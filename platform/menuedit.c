@@ -21,6 +21,10 @@ static float s_gx0, s_gy0, s_gx1, s_gy1;
 static struct {
     int x, y, w;
 } s_start[MAXN];
+static struct {
+    int x, y, w, h;
+} s_box0[MAXN]; /* their boxes when the drag began */
+static int s_gui_x[12], s_gui_y[12], s_ngx, s_ngy; /* the lines the dragged group is aligned with */
 
 /* Undo: the table's values before each change */
 typedef struct {
@@ -49,6 +53,25 @@ static const struct {
     {"lab.title.bg", "fondo del titulo y la ayuda, se ensancha"},
     {"lab.caps.bg", "fondo de las capsulas (los tubos no se mueven)"},
 };
+
+/* Containers: what sits on a panel, so its place can be read from the panel's edges and the panel brings it along */
+static const struct {
+    const char *child, *parent;
+} KIN[] = {
+    {"lab.statlabel", "lab.stats.bg"}, {"lab.statvalue", "lab.stats.bg"}, {"lab.name", "lab.stats.bg"}, {"lab.partner", "lab.stats.bg"},
+    {"lab.header", "lab.header.bg"}, {"lab.hint", "lab.hint.bg"}, {"lab.title", "lab.title.bg"},
+};
+static int s_kids = 1; /* G: picking a container picks what is on it */
+
+/* The id's container, or NULL: the child's name, then a number at most (a stat's row) */
+static const char *parent_of(const char *id) {
+    for (size_t i = 0; i < SDL_arraysize(KIN); i++) {
+        size_t l = strlen(KIN[i].child);
+
+        if (strncmp(id, KIN[i].child, l) == 0 && (id[l] == 0 || (id[l] >= '0' && id[l] <= '9' && id[l + 1] == 0))) return KIN[i].parent;
+    }
+    return NULL;
+}
 
 static const char *describe(const char *id) {
     for (size_t i = 0; i < SDL_arraysize(DESC); i++) {
@@ -232,10 +255,60 @@ static void align(int key, int vertical) {
     }
 }
 
+/* Where a dragged group's edges and centre line up with the other elements' and the screen's: the move is eased onto them
+   (up to 3 pixels away, Alt turns it off) and the lines are kept for drawing */
+static void snap(int *dx, int *dy) {
+    int n, lo_x = 100000, hi_x = -100000, lo_y = 100000, hi_y = -100000;
+    LayEntry *e = lay_entries(&n);
+
+    s_ngx = s_ngy = 0;
+    for (int i = 0; i < n && i < MAXN; i++) {
+        if (!s_set[i]) continue;
+        lo_x = SDL_min(lo_x, s_box0[i].x), hi_x = SDL_max(hi_x, s_box0[i].x + s_box0[i].w);
+        lo_y = SDL_min(lo_y, s_box0[i].y), hi_y = SDL_max(hi_y, s_box0[i].y + s_box0[i].h);
+    }
+    if (hi_x < lo_x || (SDL_GetModState() & SDL_KMOD_ALT)) return;
+    for (int axis = 0; axis < 2; axis++) {
+        int lo = axis ? lo_y : lo_x, hi = axis ? hi_y : hi_x, *d = axis ? dy : dx, best = 4, shift = 0;
+        int mine[3] = {lo + *d, (lo + hi) / 2 + *d, hi + *d}, t[3 * MAXN + 3], nt = 0, *guides = axis ? s_gui_y : s_gui_x, *ng = axis ? &s_ngy : &s_ngx;
+
+        t[nt++] = 0, t[nt++] = axis ? 120 : 160, t[nt++] = axis ? 240 : 320; /* the screen */
+        for (int i = 0; i < n && i < MAXN; i++) {
+            if (s_set[i] || !lay_visible(&e[i])) continue;
+            t[nt++] = axis ? e[i].ry : e[i].rx;
+            t[nt++] = axis ? e[i].ry + e[i].rh / 2 : e[i].rx + e[i].rw / 2;
+            t[nt++] = axis ? e[i].ry + e[i].rh : e[i].rx + e[i].rw;
+        }
+        for (int a = 0; a < 3; a++) {
+            for (int k = 0; k < nt; k++) {
+                if (abs(t[k] - mine[a]) < best) best = abs(t[k] - mine[a]), shift = t[k] - mine[a];
+            }
+        }
+        if (best < 4) {
+            *d += shift;
+            for (int a = 0; a < 3; a++) {
+                for (int k = 0; k < nt && *ng < 12; k++) {
+                    if (t[k] == mine[a] + shift) guides[(*ng)++] = t[k];
+                }
+            }
+        }
+    }
+}
+
 static void pick_only(int i) {
     memset(s_set, 0, sizeof s_set);
     if (i >= 0 && i < MAXN) s_set[i] = 1;
     s_prim = i;
+    if (i >= 0 && s_kids) {
+        int n;
+        LayEntry *e = lay_entries(&n);
+
+        for (int k = 0; k < n && k < MAXN; k++) {
+            const char *p = parent_of(e[k].id);
+
+            if (p != NULL && strcmp(p, e[i].id) == 0) s_set[k] = 1;
+        }
+    }
 }
 
 static void next(void) {
@@ -271,13 +344,14 @@ int menuedit_event(const SDL_Event *ev) {
         s_hover = hit(gx, gy);
         s_gx1 = gx, s_gy1 = gy;
         if (s_drag == 1) {
-            int n;
+            int n, dx = (int)lroundf(gx - s_gx0), dy = (int)lroundf(gy - s_gy0);
 
             lay_entries(&n);
+            snap(&dx, &dy);
             for (int i = 0; i < n && i < MAXN; i++) {
                 LayEntry *m = entry(i);
 
-                if (s_set[i]) m->x = s_start[i].x + (int)lroundf(gx - s_gx0), m->y = s_start[i].y + (int)lroundf(gy - s_gy0), m->pos = 1;
+                if (s_set[i]) m->x = s_start[i].x + dx, m->y = s_start[i].y + dy, m->pos = 1;
             }
         } else if (s_drag == 2 && e != NULL) {
             e->w = SDL_clamp((int)lroundf((320 - gx) * 100 / ((320 - s_gx0) * 100.0f / s_start[s_prim].w)), 30, 300);
@@ -289,7 +363,10 @@ int menuedit_event(const SDL_Event *ev) {
 
         to_game(ev->button.x, ev->button.y, &gx, &gy);
         lay_entries(&n);
-        for (i = 0; i < n && i < MAXN; i++) s_start[i].x = entry(i)->x, s_start[i].y = entry(i)->y, s_start[i].w = entry(i)->w;
+        for (i = 0; i < n && i < MAXN; i++) {
+            s_start[i].x = entry(i)->x, s_start[i].y = entry(i)->y, s_start[i].w = entry(i)->w;
+            s_box0[i].x = entry(i)->rx, s_box0[i].y = entry(i)->ry, s_box0[i].w = entry(i)->rw, s_box0[i].h = entry(i)->rh;
+        }
         s_gx0 = s_gx1 = gx, s_gy0 = s_gy1 = gy;
         begin();
         if (on_edge(e, gx, gy) && count() == 1) {
@@ -322,6 +399,7 @@ int menuedit_event(const SDL_Event *ev) {
             commit();
         }
         s_drag = 0;
+        s_ngx = s_ngy = 0;
         return 1;
     }
     if (ev->type == SDL_EVENT_KEY_DOWN) {
@@ -340,6 +418,10 @@ int menuedit_event(const SDL_Event *ev) {
             return 1;
         }
         if (ctrl) return 0;
+        if (k == SDLK_G) {
+            if (!ev->key.repeat) s_kids = !s_kids;
+            return 1;
+        }
         if (k == SDLK_TAB) {
             if (!ev->key.repeat) next();
             return 1;
@@ -382,7 +464,7 @@ void menuedit_draw(SDL_Renderer *r) {
     int n, c = count();
     LayEntry *e = lay_entries(&n), *pick;
     char line[96];
-    SDL_FRect band = {0, 203, 320, 37};
+    SDL_FRect band = {0, 196, 320, 44};
 
     lay_frame++;
     SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
@@ -406,6 +488,9 @@ void menuedit_draw(SDL_Renderer *r) {
             SDL_RenderFillRect(r, &edge);
         }
     }
+    SDL_SetRenderDrawColor(r, 255, 60, 220, 220);
+    for (int i = 0; i < s_ngx; i++) SDL_RenderLine(r, (float)s_gui_x[i], 0, (float)s_gui_x[i], 240); /* aligned in X */
+    for (int i = 0; i < s_ngy; i++) SDL_RenderLine(r, 0, (float)s_gui_y[i], 320, (float)s_gui_y[i]); /* aligned in Y */
     if (s_drag == 3) {
         SDL_FRect m = {fminf(s_gx0, s_gx1), fminf(s_gy0, s_gy1), fabsf(s_gx1 - s_gx0), fabsf(s_gy1 - s_gy0)};
 
@@ -415,8 +500,27 @@ void menuedit_draw(SDL_Renderer *r) {
     SDL_SetRenderDrawColor(r, 0, 0, 0, 215);
     SDL_RenderFillRect(r, &band);
     SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
-    text(r, 2, 205, "clic / Mayus+clic / recuadro | flechas (Mayus 8)");
-    text(r, 2, 212, "L R T B H V alinea | D reparte | Ctrl+Z/Y | F2");
+    text(r, 2, 198, "clic / Mayus+clic / recuadro | flechas (Mayus 8)");
+    text(r, 2, 205, "L R T B H V alinea | D reparte | Alt sin iman");
+    {
+        const char *par = c == 1 && s_prim >= 0 && s_prim < n ? parent_of(e[s_prim].id) : NULL;
+        int shown = 0;
+
+        for (int i = 0; par != NULL && i < n; i++) {
+            if (strcmp(e[i].id, par) == 0 && lay_visible(&e[i]) && lay_visible(&e[s_prim])) {
+                snprintf(line, sizeof line, "en %s: izq %d arr %d der %d aba %d", par, e[s_prim].rx - e[i].rx, e[s_prim].ry - e[i].ry,
+                         e[i].rx + e[i].rw - (e[s_prim].rx + e[s_prim].rw), e[i].ry + e[i].rh - (e[s_prim].ry + e[s_prim].rh));
+                SDL_SetRenderDrawColor(r, 255, 60, 220, 255);
+                text(r, 2, 212, line);
+                SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
+                shown = 1;
+            }
+        }
+        if (!shown) {
+            snprintf(line, sizeof line, "G: elegir un contenedor elige lo que lleva (%s)", s_kids ? "si" : "no");
+            text(r, 2, 212, line);
+        }
+    }
     pick = c > 1 ? NULL : entry(s_prim >= 0 && s_set[s_prim] ? s_prim : s_hover);
     if (c > 1) {
         snprintf(line, sizeof line, "%d elementos elegidos", c);
