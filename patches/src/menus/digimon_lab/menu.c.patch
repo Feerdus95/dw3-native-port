@@ -1,6 +1,6 @@
---- a/src/menus/digimon_lab/menu.c	2026-11-16 13:02:44.129437000 -0300
-+++ b/src/menus/digimon_lab/menu.c	2026-11-16 13:02:46.016072500 -0300
-@@ -2,6 +2,115 @@
+--- a/src/menus/digimon_lab/menu.c	2026-11-16 13:11:52.429487100 -0300
++++ b/src/menus/digimon_lab/menu.c	2026-11-16 13:11:54.226513400 -0300
+@@ -2,6 +2,128 @@
  
  #include "menus/digimon_lab.h"
  
@@ -43,6 +43,18 @@
 +#define LAB_STRETCH(sprite, level, x, y, id) \
 +    STRETCH_SPRITE(sprite, level, 0x140, y); \
 +    LAB_WIDEN(sprite, level, x, y, id)
++/* the party cursor sits over the capsule of member m, at the offset lab.cursor puts it from the first capsule: one id for the three
++   (edit it with the first member selected) */
++#define LAB_CURSOR(sprite, file, frame, m)                                          \
++    {                                                                               \
++        s32 qx = (m) * 0x30 + 0xA5, qy = 0x81, q0x = 0xA5, q0y = 0x81, kx = 0xA5, ky = 0x65; \
++        labAt("lab.capsule", (m), 0, &qx, &qy);                                     \
++        labAt("lab.capsule", 0, 0, &q0x, &q0y);                                     \
++        labAt("lab.cursor", -1, 0, &kx, &ky);                                       \
++        native_lay_begin("lab.cursor");                                             \
++        (sprite).draw(file, frame, qx + kx - q0x, qy + ky - q0y);                   \
++        native_lay_end();                                                           \
++    }
 +/* a sprite at its id's place (the numbered ones do not move with the left panels) */
 +#define LAB_SPR(sprite, file, frame, id, n, X, Y)  \
 +    {                                              \
@@ -111,12 +123,13 @@
 +#define LAB_WIDEN(sprite, level, x, y, id)
 +#define LAB_STRETCH(sprite, level, x, y, id) STRETCH_SPRITE(sprite, level, 0x140, y)
 +#define LAB_SPR(sprite, file, frame, id, n, X, Y) (sprite).draw(file, frame, X, Y)
++#define LAB_CURSOR(sprite, file, frame, m) (sprite).draw(file, frame, (m) * 0x30 + 0xA5, 0x65)
 +#endif
 +
  /* The main menu's open: fades its page back in, which then shows the party
     member's stats again (STGDGLAB_updateMenu) */
  void STGDGLAB_openMenu(LabMenu *menu) {
-@@ -47,7 +156,10 @@
+@@ -47,7 +169,10 @@
      for (i = 0; i < 5; i++) {
          pos = &STGDGLAB_data.layout[i];
          if (windows->statLabels[i] == NULL) {
@@ -128,7 +141,7 @@
              windows->statLabels[i]->setDepth(windows->statLabels[i], menu->depth - 1);
          }
          windows->statLabels[i]->setString(windows->statLabels[i], FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), pos->string);
-@@ -59,7 +171,10 @@
+@@ -59,7 +184,10 @@
      for (i = 0; i < 5; i++) {
          pos = &STGDGLAB_data.layout[i + 5];
          if (windows->statValues[i] == NULL) {
@@ -140,7 +153,7 @@
              windows->statValues[i]->setDepth(windows->statValues[i], menu->depth - 1);
          }
          if (member < 0) {
-@@ -75,7 +190,10 @@
+@@ -75,7 +203,10 @@
      }
      pos = &STGDGLAB_data.layout[10];
      if (windows->name == NULL) {
@@ -152,7 +165,7 @@
          windows->name->setDepth(windows->name, menu->depth - 1);
      }
      if (member < 0) {
-@@ -251,11 +369,14 @@
+@@ -251,11 +382,14 @@
      STGDGLAB_data.funcs.updateFade(&menu->panels[3]);
      if (STGDGLAB_data.funcs.updateFade(&menu->panels[4])) {
          STGDGLAB_showMenuPage(menu, windows);
@@ -169,7 +182,7 @@
          windows->label->setString(windows->label, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 6);
          menu->substate++;
      }
-@@ -266,17 +387,26 @@
+@@ -266,17 +400,26 @@
  static inline void showMenuPageTitle(LabMenu *menu, LabMenuWindows *windows) {
      if (menu->choice == 0 && STGDGLAB_data.funcs.updateFade(&menu->panels[8])) {
          if (windows->entriesHint == NULL) {
@@ -199,7 +212,7 @@
          windows->title->setString(windows->title, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), menu->choice + 0x18);
          menu->substate++;
      }
-@@ -428,8 +558,10 @@
+@@ -428,8 +571,10 @@
      s32 member;
      s32 id;
      s32 i;
@@ -210,7 +223,7 @@
      if (menu->substate < 10) {
          sprite.setTexture(0x280, 0x100);
          sprite.setLayerId(menu->layer, menu->depth);
-@@ -438,15 +570,27 @@
+@@ -438,15 +583,27 @@
                  sprite.setScale(menu->panels[0].level, ONE, ONE);
                  sprite.setPivot(0x140, 0x15);
              }
@@ -243,16 +256,16 @@
          }
          return;
      }
-@@ -488,7 +632,7 @@
+@@ -488,7 +645,7 @@
              sprite.setTexture(0x140, 0);
              sprite.setLayerId(menu->layer, menu->depth - 1);
              sprite.setClutRow(menu->frames[4]);
 -            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xD, menu->lab->member * 0x30 + 0xA5, 0x65);
-+            LAB_SPR(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xD, "lab.cursor", menu->lab->member, menu->lab->member * 0x30 + 0xA5, 0x65);
++            LAB_CURSOR(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xD, menu->lab->member);
              sprite.setLayerId(menu->layer, menu->depth);
              sprite.setClutRow(0);
          }
-@@ -500,7 +644,7 @@
+@@ -500,7 +657,7 @@
                      sprite.setPivot(i * 0x30 + 0xB4, 0x8A);
                  }
                  anim = &STGDGLAB_data.anim[id];
@@ -261,7 +274,7 @@
              }
          }
      }
-@@ -508,36 +652,61 @@
+@@ -508,36 +665,61 @@
          STRETCH_SPRITE(sprite, menu->panels[6].level, 0x140, 0x8A);
          sprite.setTexture(0x140, 0);
          sprite.setLayerId(menu->layer, menu->depth - 1);
