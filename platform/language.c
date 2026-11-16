@@ -1,10 +1,11 @@
-/* The language screen (CNTY_SEL) with two more rows than the five of the European disc:
+/* The language screen (CNTY_SEL) with two more languages than the five of the European disc:
    Japanese (LANGUAGE 0), whose text files the disc has in full, and RETRAD, the Spanish copy with
    the corrections of tools/text_sheet.py (data/retrad, files.c), Mexico's flag marked "RETRAD.".
    The disc's sprite bank has Japan's flag (a hidden second column used it) but not Mexico's, which
    is drawn here; the label NIHONGO is made of the other labels' letters, RETRAD's is ESPANOL's.
-   Seven rows fit 27 pixels apart: the flags lose two rows at their top and bottom (flat bands),
-   the highlight boxes the middle of theirs. */
+   The panel shows five rows as the disc's and scrolls to the highlighted one; arrows at its right,
+   bobbing, say there are more above or below. */
+#include <SDL3/SDL.h>
 #include <stdint.h>
 #include <string.h>
 #include "platform.h"
@@ -12,6 +13,7 @@
 int LoadImage(RECT *r, uint32_t *p); /* gpu.c */
 const void *native_cnty_bank(const void *bank);
 void native_cnty_upload(void);
+void native_cnty_select(int selection);
 
 /* The screen's sprite bank (CNTY_SEL_SPRITES): s32 offsets to its parts, its frame ids and
    each frame; a part is 7 s16 (u, v, w, h, clutX, clutY, mode), a frame its count, CLUT row
@@ -19,19 +21,19 @@ void native_cnty_upload(void);
 #define BANK_MAX 4096
 #define FRAMES_MAX 16
 #define PANEL 2         /* the right panel: flags, their shadows and labels */
-#define OPTION 4        /* the highlight of option 0 (two parts: around the flag, the label); 5 options, then the hidden two */
+#define OPTION 4        /* the highlight of option 0 (around the flag, the label); 5 options, then the hidden two */
 #define ROWS 7
-#define OLD_TOP 50      /* the disc's rows: row r's flag at 52 + 34 r, its shadow 3 lower, its label 7 */
-#define OLD_STEP 34
-#define ROW_Y 48        /* the new ones: row r at ROW_Y + STEP r (the top of a 28-pixel flag) */
-#define STEP 27
-#define CROP 2          /* the rows a flag loses at its top and its bottom */
-#define FLAG_FIRST 12   /* the flags: 12-16 the five rows', 17 Japan (18, the USA, unused) */
-#define FLAG_JP 17
+#define VISIBLE 5
+#define TOP 50          /* row r's flag at 52 + 34 r, its shadow 3 lower, its label 7 */
+#define STEP 34
+#define ROW_PIECES 12
+#define FLAG_JP 17      /* the hidden column's flags: 17 Japan, 18 the USA */
 #define SHADOW 19
 #define LABEL_ES 9
 #define LABEL_X 73
 #define LABEL_DY 7
+#define ARROW_X 159     /* in the panel, right of the labels and their highlight */
+#define BOB_MS 400
 
 static const struct {
     int16_t u, v, w, h, advance;
@@ -44,9 +46,11 @@ static const struct {
 #define LETTER_CLUT_X 32
 #define LETTER_CLUT_Y 255
 
-/* Mexico's flag, 44 x 28 at 4 bits a pixel (two columns clear, as the others'), with its CLUT:
-   beside the screen's image (640, 0, 64 halfwords wide), at (704, 0), its CLUT under it */
+/* Mexico's flag, 44 x 28 at 4 bits a pixel (two columns clear, as the others'), and the arrows
+   (12 x 14: down, then up from row 8), with their CLUT: beside the screen's image (640, 0, 64
+   halfwords wide), at (704, 0) and (716, 0), the CLUT under the flag */
 #define MX_X 704
+#define ARROW_VX 716
 #define MX_CLUT_Y 28
 static const uint8_t MX_PIXELS[28 * 22] = {
     0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x00,
@@ -78,16 +82,45 @@ static const uint8_t MX_PIXELS[28 * 22] = {
     0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x00,
     0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x11, 0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x22, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x33, 0x00,
 };
+static const uint8_t ARROWS[14 * 6] = {
+    0x22, 0x22, 0x22, 0x22, 0x02, 0x00,
+    0x20, 0x22, 0x22, 0x22, 0x77, 0x00,
+    0x00, 0x22, 0x22, 0x72, 0x07, 0x00,
+    0x00, 0x20, 0x22, 0x77, 0x00, 0x00,
+    0x00, 0x00, 0x72, 0x07, 0x00, 0x00,
+    0x00, 0x00, 0x70, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x02, 0x00, 0x00, 0x00,
+    0x00, 0x20, 0x22, 0x00, 0x00, 0x00,
+    0x00, 0x22, 0x22, 0x02, 0x00, 0x00,
+    0x20, 0x22, 0x22, 0x22, 0x00, 0x00,
+    0x22, 0x22, 0x22, 0x22, 0x02, 0x00,
+    0x70, 0x77, 0x77, 0x77, 0x77, 0x00,
+};
 static const uint16_t MX_CLUT[16] = {
     0x0000, 0x1100, 0x7FFF, 0x1057, 0x0D2F, 0x0488, 0x0DC5, 0x1063, 0x7FFF, 0x5186,
 };
 
-/* After the screen's images: Mexico's flag and its CLUT into VRAM */
+static int s_top; /* the first row shown */
+
+/* After the screen's images: Mexico's flag, the arrows and their CLUT into VRAM; the list at its top */
 void native_cnty_upload(void) {
-    RECT image = {MX_X, 0, 11, 28}, clut = {MX_X, MX_CLUT_Y, 16, 1};
+    RECT image = {MX_X, 0, 11, 28}, arrows = {ARROW_VX, 0, 3, 14}, clut = {MX_X, MX_CLUT_Y, 16, 1};
 
     LoadImage(&image, (uint32_t *)(void *)MX_PIXELS);
+    LoadImage(&arrows, (uint32_t *)(void *)ARROWS);
     LoadImage(&clut, (uint32_t *)(void *)MX_CLUT);
+    s_top = 0;
+}
+
+/* The highlighted option: the list scrolls to show it */
+void native_cnty_select(int selection) {
+    if (selection < s_top) {
+        s_top = selection;
+    } else if (selection >= s_top + VISIBLE) {
+        s_top = selection - VISIBLE + 1;
+    }
 }
 
 static int32_t rd(const uint8_t *p) {
@@ -106,17 +139,7 @@ static int16_t rd16(const uint8_t *p) {
 
 /* The pieces that move with their row: the flags, their shadows and the labels */
 static int on_a_row(int part) {
-    return part == SHADOW || (part >= 5 && part <= 9) || (part >= FLAG_FIRST && part <= FLAG_JP);
-}
-
-/* Part `part` of the bank cut to `h` rows from row `from` */
-static uint8_t *cut(uint8_t *out, const uint8_t *in, int part, int from, int h) {
-    int16_t p[7];
-
-    memcpy(p, in + 14 * part, 14);
-    p[1] = (int16_t)(p[1] + from), p[3] = (int16_t)h;
-    memcpy(out, p, 14);
-    return out + 14;
+    return part == SHADOW || (part >= 5 && part <= 9) || (part >= 12 && part <= 16);
 }
 
 /* A piece into a frame's list */
@@ -125,16 +148,35 @@ static void put(int16_t *dst, int *n, int part, int x, int y) {
     (*n)++;
 }
 
-/* The bank with seven rows, or the bank as it is when it isn't the one expected */
+/* A part into the bank */
+static uint8_t *add(uint8_t *o, int u, int v, int w, int h, int clutX, int clutY) {
+    const int16_t p[7] = {(int16_t)u, (int16_t)v, (int16_t)w, (int16_t)h, (int16_t)clutX, (int16_t)clutY, 0};
+
+    memcpy(o, p, 14);
+    return o + 14;
+}
+
+/* The bank with the seven rows, five shown from s_top, or the bank as it is when it isn't the one expected */
 const void *native_cnty_bank(const void *bank) {
     static int32_t words[BANK_MAX / 4]; /* aligned for the s16 */
+    static const void *s_from;
+    static int s_built = -1;
+    static struct {
+        int16_t part, x, dy;
+    } row[ROWS][ROW_PIECES];
+    static int pieces[ROWS];
     uint8_t *out = (uint8_t *)words, *o;
-    const uint8_t *in = bank, *part;
+    const uint8_t *in = bank, *p0;
     int32_t parts, ids, frame[FRAMES_MAX];
-    int nparts, nframes, i, at, f, letters, flags, shadow, high, mexico, hx[2];
+    int nparts, nframes, i, at, f, r, letters, mexico, arrows, bob, key;
 
     if (in == NULL) {
         return bank;
+    }
+    bob = (int)(SDL_GetTicks() / BOB_MS % 2);
+    key = s_top * 2 + bob;
+    if (bank == s_from && key == s_built) {
+        return out;
     }
     parts = rd(in);
     ids = rd(in + 4);
@@ -150,38 +192,45 @@ const void *native_cnty_bank(const void *bank) {
     for (f = 0; f < nframes; f++) {
         frame[f] = rd(in + 8 + 4 * f);
     }
-    hx[0] = rd16(in + frame[OPTION] + 8), hx[1] = rd16(in + frame[OPTION] + 14);
-    /* the header; the parts, then the new ones: the letters, the cut flags (12-17), the cut
-       shadow, the highlight's two parts in halves, Mexico's flag; the ids */
-    part = in + parts;
+    /* the header; the parts, then the new ones: the letters, Mexico's flag, the arrows; the ids */
     o = out + 8 + 4 * nframes;
-    memcpy(o, part, nparts * 14), o += nparts * 14;
+    memcpy(o, in + parts, nparts * 14), o += nparts * 14;
     letters = nparts;
-    for (i = 0; i < N_LETTERS; i++, o += 14) {
-        const int16_t p[7] = {LETTERS[i].u, LETTERS[i].v, LETTERS[i].w, LETTERS[i].h, LETTER_CLUT_X, LETTER_CLUT_Y, 0};
-
-        memcpy(o, p, 14);
+    for (i = 0; i < N_LETTERS; i++) {
+        o = add(o, LETTERS[i].u, LETTERS[i].v, LETTERS[i].w, LETTERS[i].h, LETTER_CLUT_X, LETTER_CLUT_Y);
     }
-    flags = letters + N_LETTERS;
-    for (i = FLAG_FIRST; i <= FLAG_JP; i++) {
-        o = cut(o, part, i, CROP, 28 - 2 * CROP);
-    }
-    shadow = flags + FLAG_JP - FLAG_FIRST + 1;
-    o = cut(o, part, SHADOW, 2 * CROP, 28 - 2 * CROP);
-    high = shadow + 1; /* around the flag: 13 rows of 30, its top and bottom; the label's: 14 of 32 */
-    o = cut(o, part, 0, 0, 13), o = cut(o, part, 0, 17, 13);
-    o = cut(o, part, 1, 0, 14), o = cut(o, part, 1, 18, 14);
-    mexico = high + 4;
-    {
-        const int16_t p[7] = {256 + 0, CROP, 44, 28 - 2 * CROP, MX_X - 640, MX_CLUT_Y, 0}; /* u past 255: the next texture page, 704 */
-
-        memcpy(o, p, 14), o += 14;
-    }
+    mexico = letters + N_LETTERS; /* u past 255: the next texture page, 704 */
+    o = add(o, 256, 0, 44, 28, MX_X - 640, MX_CLUT_Y);
+    arrows = mexico + 1; /* down, up */
+    o = add(o, 256 + 4 * (ARROW_VX - MX_X), 0, 10, 6, MX_X - 640, MX_CLUT_Y);
+    o = add(o, 256 + 4 * (ARROW_VX - MX_X), 8, 10, 6, MX_X - 640, MX_CLUT_Y);
     at = (int)(o - out);
     memcpy(out, &(int32_t){8 + 4 * nframes}, 4);
     memcpy(out + 4, &at, 4);
     memcpy(out + at, in + ids, nframes + 1);
     at = (at + nframes + 1 + 3) & ~3;
+    /* the rows' pieces, at their offset from their flag's top: the disc's five, Japan's, Mexico's */
+    memset(pieces, 0, sizeof pieces);
+    p0 = in + frame[PANEL];
+    for (i = 0; i < rd16(p0); i++) {
+        int part = rd16(p0 + 6 + 6 * i), y = rd16(p0 + 10 + 6 * i);
+
+        r = (y - TOP) / STEP;
+        if (on_a_row(part) && r >= 0 && r < VISIBLE && pieces[r] < ROW_PIECES) {
+            row[r][pieces[r]].part = (int16_t)part, row[r][pieces[r]].x = rd16(p0 + 8 + 6 * i);
+            row[r][pieces[r]++].dy = (int16_t)(y - (TOP + 2 + STEP * r));
+        }
+    }
+    row[5][0].part = SHADOW, row[5][0].x = 22, row[5][0].dy = 3;
+    row[5][1].part = FLAG_JP, row[5][1].x = 20, row[5][1].dy = 0;
+    for (i = 0, f = LABEL_X; i < N_LETTERS; f += LETTERS[i].advance, i++) {
+        row[5][2 + i].part = (int16_t)(letters + i), row[5][2 + i].x = (int16_t)f, row[5][2 + i].dy = LABEL_DY;
+    }
+    pieces[5] = 2 + N_LETTERS;
+    row[6][0] = row[5][0];
+    row[6][1].part = (int16_t)mexico, row[6][1].x = 20, row[6][1].dy = 0;
+    row[6][2].part = LABEL_ES, row[6][2].x = LABEL_X, row[6][2].dy = LABEL_DY;
+    pieces[6] = 3;
     for (f = 0; f < nframes; f++) {
         const uint8_t *src = in + frame[f];
         int count = rd16(src), n = 0, k;
@@ -193,49 +242,37 @@ const void *native_cnty_bank(const void *bank) {
         memcpy(out + 8 + 4 * f, &at, 4);
         dst = (int16_t *)(out + at);
         dst[1] = rd16(src + 2), dst[2] = rd16(src + 4);
-        if (f >= OPTION && f < OPTION + ROWS) { /* option f - OPTION's highlight, in halves */
-            int y = ROW_Y + STEP * (f - OPTION);
+        if (f >= OPTION && f < OPTION + ROWS) { /* option f - OPTION's highlight, on its row if shown */
+            const uint8_t *first = in + frame[OPTION];
 
-            put(dst, &n, high, hx[0], y + 1), put(dst, &n, high + 1, hx[0], y + 14);
-            put(dst, &n, high + 2, hx[1], y), put(dst, &n, high + 3, hx[1], y + 14);
+            r = f - OPTION - s_top;
+            for (k = 0; k < rd16(first) && r >= 0 && r < VISIBLE; k++) {
+                put(dst, &n, rd16(first + 6 + 6 * k), rd16(first + 8 + 6 * k), rd16(first + 10 + 6 * k) + STEP * r);
+            }
         } else {
-            /* the panel's tiles first, then its rows, which move onto other tiles: on top */
-            int pass;
+            /* the panel's tiles, then the rows shown, on top; the arrows */
+            for (k = 0; k < count; k++) {
+                int part = rd16(src + 6 + 6 * k);
 
-            for (pass = 0; pass < (f == PANEL ? 2 : 1); pass++) {
-                for (k = 0; k < count; k++) {
-                    int p = rd16(src + 6 + 6 * k), x = rd16(src + 8 + 6 * k), y = rd16(src + 10 + 6 * k);
-                    int moves = f == PANEL && on_a_row(p), row = (y - OLD_TOP) / OLD_STEP;
-
-                    if (f == PANEL && moves != pass) {
-                        continue;
-                    }
-                    if (moves) { /* its offset from its flag's top, the flags and shadows cut */
-                        y = ROW_Y + STEP * row + (y - (OLD_TOP + 2 + OLD_STEP * row));
-                        if (p >= FLAG_FIRST && p <= FLAG_JP) {
-                            p = flags + p - FLAG_FIRST, y += CROP;
-                        } else if (p == SHADOW) {
-                            p = shadow, y += CROP;
-                        }
-                    }
-                    put(dst, &n, p, x, y);
+                if (f != PANEL || !on_a_row(part)) {
+                    put(dst, &n, part, rd16(src + 8 + 6 * k), rd16(src + 10 + 6 * k));
                 }
             }
-        }
-        if (f == PANEL) { /* the sixth row: Japan's flag, NIHONGO; the seventh: Mexico's, ESPANOL */
-            int y = ROW_Y + STEP * 5, x = LABEL_X;
-
-            put(dst, &n, shadow, 22, y + 3 + CROP), put(dst, &n, flags + FLAG_JP - FLAG_FIRST, 20, y + CROP);
-            for (i = 0; i < N_LETTERS; i++) {
-                put(dst, &n, letters + i, x, y + LABEL_DY);
-                x += LETTERS[i].advance;
+            for (r = 0; f == PANEL && r < VISIBLE; r++) {
+                for (k = 0; k < pieces[s_top + r]; k++) {
+                    put(dst, &n, row[s_top + r][k].part, row[s_top + r][k].x, TOP + 2 + STEP * r + row[s_top + r][k].dy);
+                }
             }
-            y += STEP;
-            put(dst, &n, shadow, 22, y + 3 + CROP), put(dst, &n, mexico, 20, y + CROP);
-            put(dst, &n, LABEL_ES, LABEL_X, y + LABEL_DY);
+            if (f == PANEL && s_top > 0) {
+                put(dst, &n, arrows + 1, ARROW_X, TOP + 2 - bob);
+            }
+            if (f == PANEL && s_top + VISIBLE < ROWS) {
+                put(dst, &n, arrows, ARROW_X, TOP + 2 + STEP * (VISIBLE - 1) + 22 + bob);
+            }
         }
         dst[0] = (int16_t)n;
         at += 6 + 6 * n;
     }
+    s_from = bank, s_built = key;
     return out;
 }

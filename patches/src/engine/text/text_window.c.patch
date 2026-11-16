@@ -1,16 +1,53 @@
---- a/src/engine/text/text_window.c
-+++ b/src/engine/text/text_window.c
-@@ -167,6 +167,9 @@
+--- a/src/engine/text/text_window.c	2026-11-16 00:59:50.778692800 -0300
++++ b/src/engine/text/text_window.c	2026-11-16 00:59:52.686170500 -0300
+@@ -1,5 +1,9 @@
+ #include "engine/game.h"
+ 
++#ifdef NATIVE
++#define TEXT_RIGHT (SCREEN_WIDTH - 4) /* where a condensed line ends */
++#endif
++
+ /* The debug messages, in Shift-JIS */
+ /* "Null message was passed" */
+ const char STR_NULL_MESSAGE[] = "\x82\x6D\x82\x95\x82\x8C\x82\x8C\x83\x81\x83\x62\x83\x5A\x81\x5B"
+@@ -167,6 +171,13 @@
      u8 v;
      s32 i;
      s32 j;
 +#ifdef NATIVE
 +    s32 glyphW;
++    MATRIX squeeze;
++    MATRIX *mat;
++    s32 pivotX;
++    s32 pivotY;
 +#endif
  
      prevTpage = 0;
      tpage = 0;
-@@ -229,6 +232,26 @@
+@@ -195,6 +206,22 @@
+             ScaleMatrix(&obj->mat, &obj->scale);
+         }
+     }
++#ifdef NATIVE
++    mat = &obj->mat, pivotX = obj->pivotX, pivotY = obj->pivotY;
++    /* RETRAD: a line wider than the screen right of the window is condensed to fit (not a window
++       clipped to a box, a right-aligned one or one off the screen) */
++    if (!rotated && native_retrad() && obj->clipR <= obj->clipL && obj->alignWidth == 0 && obj->x >= 0 &&
++        obj->x < TEXT_RIGHT - 32) {
++        s32 w = measureText(&obj->text[0], obj->style, obj->fixedSpacing ? obj->spacingX : 0);
++
++        if (obj->x + w > TEXT_RIGHT) {
++            HEAP.zero(&squeeze, sizeof squeeze);
++            squeeze.m[0][0] = (s16)((TEXT_RIGHT - obj->x) * ONE / w);
++            squeeze.m[1][1] = squeeze.m[2][2] = ONE;
++            mat = &squeeze, pivotX = obj->x, pivotY = obj->y, rotated = 1;
++        }
++    }
++#endif
+     i = 0;
+     draw.layer = GFX.funcs.getLayer(obj->layerId);
+     draw.ot = draw.layer->getOtEntry(draw.layer, obj->depth);
+@@ -229,6 +256,26 @@
              } else {
                  tpage = getTPage(0, obj->blend & 3, obj->texX + (draw.glyph->page << 6), obj->texY);
              }
@@ -37,7 +74,7 @@
              if (!rotated) {
                  if (i == 0) {
                      prevTpage = tpage;
-@@ -249,7 +272,11 @@
+@@ -249,7 +296,11 @@
                  draw.prim.sprt->y0 = y;
                  draw.prim.sprt->u0 = u;
                  draw.prim.sprt->v0 = v;
@@ -49,7 +86,34 @@
                  draw.prim.sprt->h = draw.glyph->h;
                  draw.prim.sprt->clut = clut;
                  addPrim(draw.ot, draw.prim.any);
-@@ -283,6 +310,9 @@
+@@ -261,6 +312,18 @@
+                 setlen(draw.prim.ft4, 9);
+                 setcode(draw.prim.ft4, 0x2C);
+                 draw.prim.ft4->r0 = draw.prim.ft4->g0 = draw.prim.ft4->b0 = 0x80;
++#ifdef NATIVE
++                in[0].vx = in[2].vx = x - pivotX;
++                in[1].vx = in[3].vx = in[0].vx + draw.glyph->w;
++                in[0].vy = in[1].vy = y - pivotY;
++                in[2].vy = in[3].vy = in[0].vy + draw.glyph->h;
++                in[0].vz = in[1].vz = in[2].vz = in[3].vz = 0;
++                for (j = 0; j < 4; j++) {
++                    ApplyMatrixSV(mat, &in[j], &out);
++                    (&draw.prim.ft4->x0)[j * 4] = out.vx + pivotX;
++                    (&draw.prim.ft4->y0)[j * 4] = out.vy + pivotY;
++                }
++#else
+                 in[0].vx = in[2].vx = x - obj->pivotX;
+                 in[1].vx = in[3].vx = in[0].vx + draw.glyph->w;
+                 in[0].vy = in[1].vy = y - obj->pivotY;
+@@ -271,6 +334,7 @@
+                     (&draw.prim.ft4->x0)[j * 4] = out.vx + obj->pivotX;
+                     (&draw.prim.ft4->y0)[j * 4] = out.vy + obj->pivotY;
+                 }
++#endif
+                 draw.prim.ft4->u0 = draw.prim.ft4->u2 = u;
+                 draw.prim.ft4->u1 = draw.prim.ft4->u3 = draw.prim.ft4->u0 + draw.glyph->w - 1;
+                 draw.prim.ft4->v0 = draw.prim.ft4->v1 = v;
+@@ -283,6 +347,9 @@
                  addPrim(draw.ot, draw.prim.any);
                  draw.prim.ft4++;
              }
@@ -59,7 +123,7 @@
              if (obj->fixedSpacing != 0) {
                  obj->cursorX += obj->spacingX;
              } else {
-@@ -811,7 +841,11 @@
+@@ -811,7 +878,11 @@
              }
              break;
          case 1:
@@ -71,7 +135,7 @@
                  obj->text[0].data[obj->counter] = 5;
                  obj->typeTimer = obj->typeDelay;
                  obj->setState(obj, TASK_RUN);
-@@ -873,6 +907,9 @@
+@@ -873,6 +944,9 @@
      ret->lines = 1;
      ret->blend = ret->style->blend;
      ret->scale.vx = ret->scale.vy = ret->scale.vz = ONE;
@@ -80,4 +144,3 @@
 +#endif
      return ret;
  }
- 

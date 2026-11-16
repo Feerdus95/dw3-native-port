@@ -1,10 +1,10 @@
 --- a/src/menus/country_select/country_select.c	2026-11-16 00:46:22.123130000 -0300
-+++ b/src/menus/country_select/country_select.c	2026-11-16 00:46:23.309384400 -0300
++++ b/src/menus/country_select/country_select.c	2026-11-16 00:59:46.703840900 -0300
 @@ -1,5 +1,12 @@
  #include "menus/country_select.h"
  
 +#ifdef NATIVE
-+/* The screen's sprites with a sixth and a seventh row, Japanese and RETRAD (platform/language.c) */
++/* The screen's sprites with Japanese and RETRAD, a list of seven that scrolls (platform/language.c) */
 +#define CNTY_SEL_SHEET() ((void *)native_cnty_bank(FILE_CACHE.getEntry(CNTY_SEL_SPRITES)))
 +#else
 +#define CNTY_SEL_SHEET() FILE_CACHE.getEntry(CNTY_SEL_SPRITES)
@@ -32,7 +32,7 @@
              loader.setClutPos(0, 0x1F0);
              loader.loadArchive(FILE_CACHE.getEntry(CNTY_SEL_IMAGES));
 +#ifdef NATIVE
-+            native_cnty_upload(); /* RETRAD's flag */
++            native_cnty_upload(); /* RETRAD's flag, the list's arrows */
 +#endif
              /* A full-screen layer cleared to dark gray */
              layer = GFX.funcs.createLayer(&CNTY_SEL_screenRect, 3, CNTY_SEL_LAYER);
@@ -94,7 +94,7 @@
                  SOUND.playSound(SOUND_MENU_MOVE);
                  task->selection++;
              }
-@@ -561,6 +580,9 @@
+@@ -561,9 +580,15 @@
                  task->timer = 0;
  #if VERSION_EU
                  LANGUAGE = CNTY_SEL_languages[task->selection];
@@ -104,3 +104,9 @@
  #endif
              } else {
                  moveSelection(task);
++#ifdef NATIVE
++                native_cnty_select(task->selection); /* the list scrolls to it */
++#endif
+             }
+             children->cursor->setSelection(children->cursor, task->selection);
+             break;

@@ -105,8 +105,10 @@ extern const int NATIVE_EXTRA_PACKS[3][3]; /* their partners */
    port's other texts: 14 fast travel's question */
 const void *native_packs_text(int language);
 const void *native_cnty_bank(const void *bank); /* CNTY_SEL's sprites with Japanese and RETRAD rows (platform/language.c) */
-void native_cnty_upload(void); /* RETRAD's flag into VRAM, after the screen's images (platform/language.c) */
+void native_cnty_upload(void); /* RETRAD's flag and the list's arrows into VRAM, after the screen's images (platform/language.c) */
+void native_cnty_select(int selection); /* CNTY_SEL's list scrolls to the highlighted option (platform/language.c) */
 void native_set_retrad(int on); /* RETRAD chosen: Spanish text files from data/retrad/<fid>.bin first (platform/files.c) */
+int native_retrad(void); /* 1 with RETRAD chosen (text_window.c condenses a line too wide for the screen) */
 /* The journal's picture of a field (data/postcards, tools/postcards.py): whether there is one. It is drawn by a
    primitive of its own, three words: 0x1B000000 | mode, the place (y << 16 | x) and the size (h << 16 | w) */
 int native_postcard(int mode);

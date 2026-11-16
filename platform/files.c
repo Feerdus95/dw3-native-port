@@ -14,6 +14,10 @@
 static long s_size[MAX_FILES]; /* bytes; 0 unknown, -1 missing */
 static int s_retrad; /* RETRAD (Spanish, LANGUAGE 6) was chosen */
 
+int native_retrad(void) {
+    return s_retrad;
+}
+
 void native_set_retrad(int on) {
     if (on != s_retrad) {
         s_retrad = on;
