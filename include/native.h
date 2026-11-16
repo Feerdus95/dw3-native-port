@@ -113,7 +113,9 @@ int native_retrad(void); /* 1 with RETRAD chosen (text_window.c condenses a line
    the width of a panel's background in percent, or pct when the file gives none */
 int native_lay(const char *id, int *x, int *y);
 int native_lay_w(const char *id, int pct);
+int native_lay_n(const char *id, int n, int *x, int *y); /* the same for an id with a number (a list's row; -1 for none) */
 #ifdef MENU_EDITOR
+void native_lay_bind_n(const char *id, int n, void *window);
 /* The menu editor (platform/menuedit.c): the box each element is drawn in. A sprite's: its id around the draws,
    spriteDrawerDraw gives the boxes. A text window's: bound to its id, textWindowDraw gives the box */
 void native_lay_begin(const char *id);
@@ -126,6 +128,7 @@ void native_lay_text(void *window, int x, int y, int w, int h);
 #define native_lay_box(x0, y0, x1, y1) ((void)0)
 #define native_lay_end() ((void)0)
 #define native_lay_bind(id, window) ((void)0)
+#define native_lay_bind_n(id, n, window) ((void)0)
 #define native_lay_text(window, x, y, w, h) ((void)0)
 #endif
 /* The journal's picture of a field (data/postcards, tools/postcards.py): whether there is one. It is drawn by a

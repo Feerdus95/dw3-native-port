@@ -1,6 +1,6 @@
---- a/src/menus/digimon_lab/entry_list.c	2026-11-16 05:54:27.265494700 -0300
-+++ b/src/menus/digimon_lab/entry_list.c	2026-11-16 05:54:40.038132100 -0300
-@@ -3,12 +3,23 @@
+--- a/src/menus/digimon_lab/entry_list.c	2026-11-16 06:57:22.947555500 -0300
++++ b/src/menus/digimon_lab/entry_list.c	2026-11-16 06:57:25.177053200 -0300
+@@ -3,26 +3,85 @@
  
  #include "menus/digimon_lab.h"
  
@@ -10,9 +10,54 @@
 +#define LEVEL_X (native_retrad() ? 0x13D : 0x12D)
 +#define LEVEL_LABEL_RIGHT 0x12A
 +#define TITLE_X (native_retrad() ? 0xA0 : 0xAE)
++/* each text window and frame has an id (data/retrad/layout.txt, platform/layout.c); the numbers here are its place without one */
++static TextWindow *mk(s32 layer, const char *id, s32 n, s32 x, s32 y) {
++    native_lay_n(id, n, &x, &y);
++    return createTextWindow(layer, 1, x, y);
++}
++#define LAB_DRAW(sprite, file, frame, id, X, Y)       \
++    {                                                  \
++        s32 px = (X), py = (Y);                        \
++        native_lay_n(id, -1, &px, &py);                \
++        native_lay_begin(id);                          \
++        (sprite).draw(file, frame, px, py);            \
++        native_lay_end();                              \
++    }
++#ifdef MENU_EDITOR
++/* the editor: the windows follow the layout every frame, and are tied to their ids for their boxes */
++static void syncText(const char *id, s32 n, TextWindow *w, s32 x, s32 y) {
++    native_lay_n(id, n, &x, &y);
++    native_lay_bind_n(id, n, w);
++    if (w->x != x || w->y != y) {
++        w->setPos(w, x, y);
++    }
++}
++static void syncList(LabEntryListWindows *windows) {
++    s32 i;
++
++    syncText("list.title", -1, windows->title, TITLE_X, 0x15);
++    for (i = 0; i < 3; i++) {
++        syncText("list.option", i, windows->options[i], 0xA7, i * 0xE + 0x31);
++    }
++    syncText("list.name", -1, windows->digimonName, 0x5B, 0x6A);
++    for (i = 0; i < 6; i++) {
++        syncText("list.stat", i, windows->values[i], 0x7D, i * 0xE + 0x7F);
++    }
++    for (i = 0; i < 7; i++) {
++        syncText("list.stat", i + 6, windows->values[i + 6], 0xA7, i * 0xE + 0x7F);
++    }
++    syncText("list.levellabel", -1, windows->levelLabel, 0xEB, 0x6A);
++    syncText("list.level", -1, windows->values[13], LEVEL_X, 0x6A);
++    for (i = 0; i < 6; i++) {
++        syncText("list.skill", i, windows->skills[i], 0xC2, i * 0xE + 0x8B);
++    }
++}
++#endif
 +#else
 +#define LEVEL_X 0x12D
 +#define TITLE_X 0xAE
++#define mk(layer, id, n, x, y) createTextWindow(layer, 1, x, y)
++#define LAB_DRAW(sprite, file, frame, id, X, Y) (sprite).draw(file, frame, X, Y)
 +#endif
 +
  /* Creates the panel's windows */
@@ -21,19 +66,71 @@
      TextWindow **items;
  
 -    windows->title = createTextWindow(panel->layer, 1, 0xAE, 0x15);
-+    windows->title = createTextWindow(panel->layer, 1, TITLE_X, 0x15);
++    windows->title = mk(panel->layer, "list.title", -1, TITLE_X, 0x15);
      for (i = 0; i < 3; i++) {
-         windows->options[i] = createTextWindow(panel->layer, 1, 0xA7, i * 0xE + 0x31);
+-        windows->options[i] = createTextWindow(panel->layer, 1, 0xA7, i * 0xE + 0x31);
++        windows->options[i] = mk(panel->layer, "list.option", i, 0xA7, i * 0xE + 0x31);
      }
-@@ -20,7 +31,10 @@
-         windows->values[i + 6] = createTextWindow(panel->layer, 1, 0xA7, i * 0xE + 0x7F);
+-    windows->digimonName = createTextWindow(panel->layer, 1, 0x5B, 0x6A);
++    windows->digimonName = mk(panel->layer, "list.name", -1, 0x5B, 0x6A);
+     for (i = 0; i < 6; i++) {
+-        windows->values[i] = createTextWindow(panel->layer, 1, 0x7D, i * 0xE + 0x7F);
++        windows->values[i] = mk(panel->layer, "list.stat", i, 0x7D, i * 0xE + 0x7F);
      }
-     windows->levelLabel = createTextWindow(panel->layer, 1, 0xEB, 0x6A);
+     for (i = 0; i < 7; i++) {
+-        windows->values[i + 6] = createTextWindow(panel->layer, 1, 0xA7, i * 0xE + 0x7F);
++        windows->values[i + 6] = mk(panel->layer, "list.stat", i + 6, 0xA7, i * 0xE + 0x7F);
+     }
+-    windows->levelLabel = createTextWindow(panel->layer, 1, 0xEB, 0x6A);
 -    windows->values[13] = createTextWindow(panel->layer, 1, 0x12D, 0x6A);
-+    windows->values[13] = createTextWindow(panel->layer, 1, LEVEL_X, 0x6A);
++    windows->levelLabel = mk(panel->layer, "list.levellabel", -1, 0xEB, 0x6A);
++    windows->values[13] = mk(panel->layer, "list.level", -1, LEVEL_X, 0x6A);
 +#ifdef NATIVE
 +    windows->levelLabel->fitRight = LEVEL_LABEL_RIGHT;
 +#endif
      for (i = 0; i < 6; i++) {
-         windows->skills[i] = createTextWindow(panel->layer, 1, 0xC2, i * 0xE + 0x8B);
+-        windows->skills[i] = createTextWindow(panel->layer, 1, 0xC2, i * 0xE + 0x8B);
++        windows->skills[i] = mk(panel->layer, "list.skill", i, 0xC2, i * 0xE + 0x8B);
      }
+     for (i = 0, items = panel->children; i < panel->childCount - 2; i++, items++) {
+         if (*items != NULL) {
+@@ -244,13 +303,16 @@
+     s32 i;
+ 
+     initSpriteDrawer(&sprite);
++#ifdef MENU_EDITOR
++    syncList(windows);
++#endif
+     sprite.setTexture(0x280, 0x100);
+     sprite.setLayerId(panel->layer, panel->depth);
+     if (panel->titlePanel.level != ONE) {
+         sprite.setScale(panel->titlePanel.level, ONE, ONE);
+         sprite.setPivot(0x140, 0x15);
+     }
+-    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x20, 0x92, 0xF);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x20, "list.title.bg", 0x92, 0xF);
+     STRETCH_SPRITE(sprite, panel->listPanel.level, 0x140, 0x45);
+     if (panel->listPanel.level == ONE) {
+         if (GFX.funcs.getTime() - panel->blinkTime >= 8) {
+@@ -266,7 +328,7 @@
+             }
+         }
+     }
+-    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x22, 0x92, 0x2A);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x22, "list.frame", 0x92, 0x2A);
+     if (panel->count > 0) {
+         if (panel->fade.level != ONE) {
+             sprite.setScale(panel->listPanel.level, ONE, ONE);
+@@ -274,10 +336,10 @@
+         } else {
+             sprite.setScale(ONE, ONE, ONE);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x2A, 0x54, 0x64);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x2A, "list.name.bg", 0x54, 0x64);
+         sprite.setTexture(0x140, 0);
+         sprite.setLayerId(panel->layer, panel->depth - 1);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x14, 0x5B, 0x7F);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x14, "list.stats.bg", 0x5B, 0x7F);
+         GAME.funcs.getPartnerEntry(panel->partner, panel->ids[panel->scroll + panel->cursor], &entry);
+         for (i = 0; i < 6; i++) {
+             if (entry.skills[i] != 0) {

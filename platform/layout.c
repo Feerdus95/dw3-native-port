@@ -183,6 +183,26 @@ int native_lay(const char *id, int *x, int *y) {
     return 1;
 }
 
+/* An id with a number after it (a list's row) */
+int native_lay_n(const char *id, int n, int *x, int *y) {
+    char name[56];
+
+    if (n >= 0) {
+        snprintf(name, sizeof name, "%s%d", id, n);
+        id = name;
+    }
+    return native_lay(id, x, y);
+}
+
+#ifdef MENU_EDITOR
+void native_lay_bind_n(const char *id, int n, void *window) {
+    char name[56];
+
+    snprintf(name, sizeof name, "%s%d", id, n);
+    native_lay_bind(n >= 0 ? name : id, window);
+}
+#endif
+
 int native_lay_w(const char *id, int pct) {
     int i = find(id);
 
