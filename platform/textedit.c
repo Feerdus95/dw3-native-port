@@ -521,7 +521,7 @@ const char *textedit_line(int n) {
     static char line[96];
 
     if (n == 0) return "EDITANDO: Enter guarda | Esc cancela | Shift+Enter salto";
-    snprintf(line, sizeof line, "flechas, Inicio/Fin, clic, Mayus eligen | Ctrl+A/C/X/V%s%s", ed.status[0] == 'o' ? "" : " | ", ed.status[0] == 'o' ? "" : ed.status);
+    snprintf(line, sizeof line, "fid %d/%d %s", ed.src->fid, ed.src->idx, ed.status);
     return line;
 }
 #endif

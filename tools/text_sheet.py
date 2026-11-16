@@ -341,6 +341,9 @@ def export(xlsx):
           (f", {PT_GUIDE}" if PT_GUIDE in new else ""))
 
 
+SCREEN_W = 318
+
+
 TAG = re.compile(r"\[[a-z_0-9]+\]|\{\d\}")
 
 
@@ -392,8 +395,9 @@ def check(xlsx, write):
                 limit_w, limit_l = file_limits(name_, b, widths)
                 wide = max(max(p) for p in pages)
                 tall = max(len(p) for p in pages)
-                if wide > limit_w:
-                    warnings.append(f"{where}: a line {wide} px wide, the widest in this file's Spanish is {limit_w}")
+                # RETRAD condenses a line to the screen's right edge (text_window.c), so only one that cannot fit the 320 px screen is a problem
+                if wide > SCREEN_W:
+                    warnings.append(f"{where}: a line {wide} px wide, wider than the {SCREEN_W} px screen: break it in two")
                 if tall > limit_l:
                     warnings.append(f"{where}: a page of {tall} lines, this file's Spanish has at most {limit_l}")
             by_fid.setdefault(sfid, {})[(entry, line)] = raw
