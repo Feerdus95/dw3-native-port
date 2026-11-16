@@ -164,6 +164,10 @@ static void dump_game(void) {
     }
 }
 
+#ifdef MENU_EDITOR
+extern int32_t LANGUAGE; /* the game's: 6 is RETRAD */
+#endif
+
 void state_frame(void) {
     int key = s_key;
 
@@ -189,6 +193,10 @@ void state_frame(void) {
            back where a field was left (GAME.fieldPos, 0, 0 here), not at
            its start (fieldstg/field.c startField) */
         memcpy(GAME + GAME_MODE, &title, 4);
+#ifdef MENU_EDITOR
+        native_set_retrad(1); /* the layout is RETRAD's: its text, its file */
+        LANGUAGE = 6;
+#endif
         requestMode(g_field_mode, g_field_arg);
         g_field_mode = 0;
     }

@@ -1,78 +1,113 @@
---- a/src/menus/digimon_lab/menu.c	2026-11-16 05:42:19.837314300 -0300
-+++ b/src/menus/digimon_lab/menu.c	2026-11-16 06:00:23.638758000 -0300
-@@ -2,6 +2,26 @@
+--- a/src/menus/digimon_lab/menu.c	2026-11-16 06:11:36.685132200 -0300
++++ b/src/menus/digimon_lab/menu.c	2026-11-16 06:12:37.155583800 -0300
+@@ -2,6 +2,45 @@
  
  #include "menus/digimon_lab.h"
  
 +#ifdef NATIVE
 +/* RETRAD: on a page the left panels (and their text) move LAB_SHIFT px to the left and the right ones grow
 +   into that room, so the longer Spanish lines fit; the capsules stay where they were: the group sits left of its panel's centre in the original, and
-+   the panel's centre moves half of what it grows, so they come out centred */
++   the panel's centre moves half of what it grows, so they come out centred.
++   Each element has an id (data/retrad/layout.txt, platform/layout.c): a line for it replaces these defaults */
 +#define LAB_SHIFT (native_retrad() ? 8 : 0)
-+/* the right panel's background, drawn at x, widened to the left (its right edge stays on the screen's) */
-+#define LAB_WIDEN(sprite, level, x, y)                                                 \
-+    if ((level) == ONE && LAB_SHIFT != 0) {                                            \
-+        (sprite).setScale(ONE * (0x140 - (x) + LAB_SHIFT) / (0x140 - (x)), ONE, ONE);  \
-+        (sprite).setPivot(0x140, y);                                                   \
++/* the id's position: n is its number among several (-1 for none); left is 1 for what moves with the left panels */
++static void labAt(const char *id, s32 n, s32 left, s32 *x, s32 *y) {
++    char name[48];
++    s32 i = 0;
++
++    if (n >= 0) {
++        for (; id[i] != 0 && i < 40; i++) {
++            name[i] = id[i];
++        }
++        name[i] = '0' + n; /* n is a stat's row, 0 to 4 */
++        name[i + 1] = 0;
++        id = name;
 +    }
-+#define LAB_STRETCH(sprite, level, x, y) \
++    if (left) {
++        *x -= LAB_SHIFT;
++    }
++    native_lay(id, x, y);
++}
++/* the right panel's background, drawn at x, widened to the left (its right edge stays on the screen's) */
++#define LAB_WIDEN(sprite, level, x, y, id)                                                              \
++    if ((level) == ONE && (LAB_SHIFT != 0 || native_lay_w(id, 100) != 100)) {                           \
++        (sprite).setScale(ONE * native_lay_w(id, 100 * (0x140 - (x) + LAB_SHIFT) / (0x140 - (x))) / 100, ONE, ONE); \
++        (sprite).setPivot(0x140, y);                                                                    \
++    }
++#define LAB_STRETCH(sprite, level, x, y, id) \
 +    STRETCH_SPRITE(sprite, level, 0x140, y); \
-+    LAB_WIDEN(sprite, level, x, y)
++    LAB_WIDEN(sprite, level, x, y, id)
 +#else
-+#define LAB_SHIFT 0
-+#define LAB_WIDEN(sprite, level, x, y)
-+#define LAB_STRETCH(sprite, level, x, y) STRETCH_SPRITE(sprite, level, 0x140, y)
++#define labAt(id, n, left, x, y)
++#define LAB_WIDEN(sprite, level, x, y, id)
++#define LAB_STRETCH(sprite, level, x, y, id) STRETCH_SPRITE(sprite, level, 0x140, y)
 +#endif
 +
  /* The main menu's open: fades its page back in, which then shows the party
     member's stats again (STGDGLAB_updateMenu) */
  void STGDGLAB_openMenu(LabMenu *menu) {
-@@ -47,7 +67,7 @@
+@@ -47,7 +86,10 @@
      for (i = 0; i < 5; i++) {
          pos = &STGDGLAB_data.layout[i];
          if (windows->statLabels[i] == NULL) {
 -            windows->statLabels[i] = createTextWindow(menu->layer, 3, pos->x, pos->y);
-+            windows->statLabels[i] = createTextWindow(menu->layer, 3, pos->x - LAB_SHIFT, pos->y);
++            s32 lx = pos->x, ly = pos->y;
++
++            labAt("lab.statlabel", i, 1, &lx, &ly);
++            windows->statLabels[i] = createTextWindow(menu->layer, 3, lx, ly);
              windows->statLabels[i]->setDepth(windows->statLabels[i], menu->depth - 1);
          }
          windows->statLabels[i]->setString(windows->statLabels[i], FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), pos->string);
-@@ -59,7 +79,7 @@
+@@ -59,7 +101,10 @@
      for (i = 0; i < 5; i++) {
          pos = &STGDGLAB_data.layout[i + 5];
          if (windows->statValues[i] == NULL) {
 -            windows->statValues[i] = createTextWindow(menu->layer, 3, pos->x, pos->y);
-+            windows->statValues[i] = createTextWindow(menu->layer, 3, pos->x - LAB_SHIFT, pos->y);
++            s32 lx = pos->x, ly = pos->y;
++
++            labAt("lab.statvalue", i, 1, &lx, &ly);
++            windows->statValues[i] = createTextWindow(menu->layer, 3, lx, ly);
              windows->statValues[i]->setDepth(windows->statValues[i], menu->depth - 1);
          }
          if (member < 0) {
-@@ -75,7 +95,7 @@
+@@ -75,7 +120,10 @@
      }
      pos = &STGDGLAB_data.layout[10];
      if (windows->name == NULL) {
 -        windows->name = createTextWindow(menu->layer, 1, pos->x, pos->y);
-+        windows->name = createTextWindow(menu->layer, 1, pos->x - LAB_SHIFT, pos->y);
++        s32 lx = pos->x, ly = pos->y;
++
++        labAt("lab.name", -1, 1, &lx, &ly);
++        windows->name = createTextWindow(menu->layer, 1, lx, ly);
          windows->name->setDepth(windows->name, menu->depth - 1);
      }
      if (member < 0) {
-@@ -252,10 +272,10 @@
+@@ -251,11 +299,14 @@
+     STGDGLAB_data.funcs.updateFade(&menu->panels[3]);
      if (STGDGLAB_data.funcs.updateFade(&menu->panels[4])) {
          STGDGLAB_showMenuPage(menu, windows);
++        s32 lx = 0xA1, ly = 0x17;
++
++        labAt("lab.header", -1, 1, &lx, &ly);
          if (windows->label == NULL) {
 -            windows->label = createTextWindow(menu->layer, 1, 0xA1, 0x17);
-+            windows->label = createTextWindow(menu->layer, 1, 0xA1 - LAB_SHIFT, 0x17);
++            windows->label = createTextWindow(menu->layer, 1, lx, ly);
              windows->label->setDepth(windows->label, menu->depth - 1);
          }
 -        windows->label->setPos(windows->label, 0xA1, 0x17);
-+        windows->label->setPos(windows->label, 0xA1 - LAB_SHIFT, 0x17);
++        windows->label->setPos(windows->label, lx, ly);
          windows->label->setString(windows->label, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 6);
          menu->substate++;
      }
-@@ -266,17 +286,20 @@
+@@ -266,17 +317,26 @@
  static inline void showMenuPageTitle(LabMenu *menu, LabMenuWindows *windows) {
      if (menu->choice == 0 && STGDGLAB_data.funcs.updateFade(&menu->panels[8])) {
          if (windows->entriesHint == NULL) {
 -            windows->entriesHint = createTextWindow(menu->layer, 1, 0xF, 0x55);
-+            windows->entriesHint = createTextWindow(menu->layer, 1, 0xF - LAB_SHIFT, 0x55);
++            s32 hx = 0xF, hy = 0x55;
++
++            labAt("lab.hint", -1, 1, &hx, &hy);
++            windows->entriesHint = createTextWindow(menu->layer, 1, hx, hy);
              windows->entriesHint->setDepth(windows->entriesHint, menu->depth - 1);
 +#ifdef NATIVE
 +            windows->entriesHint->fitRight = 0x7C; /* the panel's right edge, moved too */
@@ -82,50 +117,76 @@
      }
      STGDGLAB_data.funcs.updateFade(&menu->panels[5]);
      if (STGDGLAB_data.funcs.updateFade(&menu->panels[6])) {
++        s32 tx = 0xAE, ty = 0x49;
++
++        labAt("lab.title", -1, 1, &tx, &ty);
          if (windows->title == NULL) {
 -            windows->title = createTextWindow(menu->layer, 1, 0xAE, 0x49);
-+            windows->title = createTextWindow(menu->layer, 1, 0xAE - LAB_SHIFT, 0x49);
++            windows->title = createTextWindow(menu->layer, 1, tx, ty);
          }
 -        windows->title->setPos(windows->title, 0xAE, 0x49);
-+        windows->title->setPos(windows->title, 0xAE - LAB_SHIFT, 0x49);
++        windows->title->setPos(windows->title, tx, ty);
          windows->title->setString(windows->title, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), menu->choice + 0x18);
          menu->substate++;
      }
-@@ -513,31 +536,32 @@
+@@ -428,6 +488,7 @@
+     s32 member;
+     s32 id;
+     s32 i;
++    s32 bx, by; /* a panel's position */
+ 
+     initSpriteDrawer(&sprite);
+     if (menu->substate < 10) {
+@@ -513,31 +574,44 @@
          sprite.setLayerId(menu->layer, menu->depth);
          sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x11, 0x90, 0x5F);
          sprite.setTexture(0x280, 0x100);
-+        LAB_WIDEN(sprite, menu->panels[6].level, 0x90, 0x8A); /* only the panel's background, not the capsules */
-         sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x27, 0x90, 0x5F);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x27, 0x90, 0x5F);
++        LAB_WIDEN(sprite, menu->panels[6].level, 0x90, 0x8A, "lab.caps.bg"); /* only the panel's background, not the capsules */
++        bx = 0x90, by = 0x5F;
++        labAt("lab.caps.bg", -1, 0, &bx, &by);
++        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x27, bx, by);
      }
      if (menu->panels[3].level != 0) {
          STRETCH_SPRITE(sprite, menu->panels[3].level, 0, 0x2F);
          if (member >= 0) {
++            bx = 0x10, by = 0x16;
++            labAt("lab.partner", -1, 1, &bx, &by);
              anim = &STGDGLAB_data.anim[member];
 -            sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), anim->frames[menu->frames[3]], 0x10, 0x16);
-+            sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), anim->frames[menu->frames[3]], 0x10 - LAB_SHIFT, 0x16);
++            sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), anim->frames[menu->frames[3]], bx, by);
          }
++        bx = 0, by = 0x13;
++        labAt("lab.stats.bg", -1, 1, &bx, &by);
          sprite.setTexture(0x140, 0);
 -        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xE, 0, 0x13);
-+        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xE, 0 - LAB_SHIFT, 0x13);
++        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xE, bx, by);
          sprite.setTexture(0x280, 0x100);
 -        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x1E, 0, 0x13);
-+        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x1E, 0 - LAB_SHIFT, 0x13);
++        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x1E, bx, by);
      }
      sprite.setTexture(0x280, 0x100);
      if (menu->panels[4].level != 0) {
 -        STRETCH_SPRITE(sprite, menu->panels[4].level, 0x140, 0x1D);
-+        LAB_STRETCH(sprite, menu->panels[4].level, 0x8F, 0x1D);
-         sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x25, 0x8F, 0xF);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x25, 0x8F, 0xF);
++        LAB_STRETCH(sprite, menu->panels[4].level, 0x8F, 0x1D, "lab.header.bg");
++        bx = 0x8F, by = 0xF;
++        labAt("lab.header.bg", -1, 0, &bx, &by);
++        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x25, bx, by);
      }
      if (menu->panels[5].level != 0) {
 -        STRETCH_SPRITE(sprite, menu->panels[5].level, 0x140, 0x4E);
-+        LAB_STRETCH(sprite, menu->panels[5].level, 0x92, 0x4E);
-         sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x20, 0x92, 0x43);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x20, 0x92, 0x43);
++        LAB_STRETCH(sprite, menu->panels[5].level, 0x92, 0x4E, "lab.title.bg");
++        bx = 0x92, by = 0x43;
++        labAt("lab.title.bg", -1, 0, &bx, &by);
++        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x20, bx, by);
      }
      if (menu->panels[8].level != 0) {
          STRETCH_SPRITE(sprite, menu->panels[8].level, 0, 0x5A);
 -        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x26, 0, 0x4D);
-+        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x26, 0 - LAB_SHIFT, 0x4D);
++        bx = 0, by = 0x4D;
++        labAt("lab.hint.bg", -1, 1, &bx, &by);
++        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x26, bx, by);
      }
  }

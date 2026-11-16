@@ -380,6 +380,10 @@ int main(int argc, char **argv) {
     for (int i = 1; i + 1 < argc; i++) {
         if (SDL_strcmp(argv[i], "--field") == 0) {
             g_field_mode = SDL_atoi(argv[++i]);
+#ifdef MENU_EDITOR
+        } else if (SDL_strcmp(argv[i], "--menu") == 0) { /* the menu editor opens a menu straight away: lab */
+            g_field_mode = SDL_strcmp(argv[++i], "lab") == 0 ? 0xD00 : 0;
+#endif
         } else if (SDL_strcmp(argv[i], "--arg") == 0) {
             g_field_arg = (int)SDL_strtol(argv[++i], NULL, 0);
         } else if (SDL_strcmp(argv[i], "--event") == 0 && i + 1 < argc) {

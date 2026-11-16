@@ -11,6 +11,7 @@ gets a stub that logs once and returns 0; native/build/report.md lists them.
                                            native/build-san, logging and going on
     python native/build.py --O2            the game optimised, into native/build-o2
                                            (to become the default once played through)
+    python native/build.py --editor        the menu editor (a dev exe), into native/build-editor
     python native/build.py --x64           a 64-bit exe, into native/build-x64 (an experiment)
 """
 import collections
@@ -46,7 +47,9 @@ GAME_OPT = ["-O2", *LENIENT] if O2 else GAME_OPT
 # --x64: the same game as a 64-bit exe, into native/build-x64 (an experiment: what a 64-bit port needs)
 X64 = "--x64" in sys.argv  # with both renderers, platform/gl/ and platform/d3d12/ (gfx.c picks one at start)
 ARCH = "x86_64" if X64 else "i686"
-OUT = NATIVE / ("build-x64" if X64 else "build-san" if SANITIZE else "build-o2" if O2 else "build")
+# --editor: the menu editor's exe (platform/menuedit*.c, menus' layout by mouse), into native/build-editor. A dev tool: not packaged
+EDITOR = "--editor" in sys.argv
+OUT = NATIVE / ("build-editor" if EDITOR else "build-x64" if X64 else "build-san" if SANITIZE else "build-o2" if O2 else "build")
 PATCHED = OUT / "patched"
 
 
@@ -79,7 +82,7 @@ GAME_CFLAGS = [
     f"-I{DECOMP / 'external/psyq_headers/psyq_lib47/include'}", f"-I{DECOMP / 'src/field/stages'}", f"-I{DECOMP / 'src'}",
     "-DVERSION_EU", "-D_LANGUAGE_C", "-DLANGUAGE_C", "-DSKIP_ASM", '-DASM_DIR="asm/eu"', *SAN_FLAGS,
 ]
-PLATFORM_CFLAGS = ["-std=c11", "-c", "-O2", "-g", "-Wall", "-Wno-unused-parameter", f"-I{SDL / 'include'}", f"-I{OUT}", *SAN_FLAGS]
+PLATFORM_CFLAGS = ["-std=c11", "-c", "-O2", "-g", "-Wall", "-Wno-unused-parameter", f"-I{SDL / 'include'}", f"-I{OUT}", *SAN_FLAGS, *(["-DMENU_EDITOR"] if EDITOR else [])]
 # fixed image base (no ASLR): the GPU tags keep 24-bit addresses, so the
 # game's memory has to stay below 16 MB (main.c checks it at startup)
 # -mwindows: a window's program, not a console's (started from the launcher or Explorer, no console window opens)
@@ -419,7 +422,7 @@ def main():
 
     rsp = OUT / "objs.rsp"
     rsp.write_text("\n".join('"%s"' % str(o).replace("\\", "/") for o in game_objs + platform + [stub_obj, manifest_obj]))
-    exe = OUT / (sys.argv[sys.argv.index("--exe") + 1] if "--exe" in sys.argv else "dw2003.exe")
+    exe = OUT / (sys.argv[sys.argv.index("--exe") + 1] if "--exe" in sys.argv else "dw2003-menuedit.exe" if EDITOR else "dw2003.exe")
     r = run([CC, f"@{rsp}", "-o", exe, *LDFLAGS])
     if r.returncode != 0:
         sys.exit(f"link failed:\n{r.stderr[:4000]}")

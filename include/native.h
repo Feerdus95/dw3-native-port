@@ -109,6 +109,10 @@ void native_cnty_upload(void); /* RETRAD's flag and the list's arrows into VRAM,
 void native_cnty_select(int selection); /* CNTY_SEL's list scrolls to the highlighted option (platform/language.c) */
 void native_set_retrad(int on); /* RETRAD chosen: Spanish text files from data/retrad/<fid>.bin first (platform/files.c) */
 int native_retrad(void); /* 1 with RETRAD chosen (text_window.c condenses a line too wide for the screen) */
+/* RETRAD's menu layout (data/retrad/layout.txt, platform/layout.c): the id's x and y replace *x and *y (1 if it has them);
+   the width of a panel's background in percent, or pct when the file gives none */
+int native_lay(const char *id, int *x, int *y);
+int native_lay_w(const char *id, int pct);
 /* The journal's picture of a field (data/postcards, tools/postcards.py): whether there is one. It is drawn by a
    primitive of its own, three words: 0x1B000000 | mode, the place (y << 16 | x) and the size (h << 16 | w) */
 int native_postcard(int mode);
