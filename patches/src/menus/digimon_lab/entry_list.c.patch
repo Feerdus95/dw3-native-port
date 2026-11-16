@@ -1,5 +1,5 @@
---- a/src/menus/digimon_lab/entry_list.c	2026-11-16 07:27:05.973805300 -0300
-+++ b/src/menus/digimon_lab/entry_list.c	2026-11-16 07:28:12.718505400 -0300
+--- a/src/menus/digimon_lab/entry_list.c	2026-11-16 10:24:05.957102200 -0300
++++ b/src/menus/digimon_lab/entry_list.c	2026-11-16 10:24:07.812292400 -0300
 @@ -3,26 +3,89 @@
  
  #include "menus/digimon_lab.h"
@@ -98,6 +98,17 @@
      }
      for (i = 0, items = panel->children; i < panel->childCount - 2; i++, items++) {
          if (*items != NULL) {
+@@ -158,8 +221,8 @@
+             windows->cursor->setVisible(windows->cursor, 1);
+             if (panel->count >= 4) {
+                 windows->scrollBar = STGDGLAB_createScrollBar();
+-                windows->scrollBar->setX(windows->scrollBar, 0x122, 0xC);
+-                windows->scrollBar->setRange(windows->scrollBar, 0x35, 0x55);
++                windows->scrollBar->setX(windows->scrollBar, 0x124, 0xC);
++                windows->scrollBar->setRange(windows->scrollBar, 0x36, 0x56);
+                 windows->scrollBar->setCount(windows->scrollBar, 3, panel->count);
+                 windows->scrollBar->setPos(windows->scrollBar, panel->cursor);
+             }
 @@ -244,13 +307,14 @@
      s32 i;
  
@@ -114,7 +125,16 @@
      STRETCH_SPRITE(sprite, panel->listPanel.level, 0x140, 0x45);
      if (panel->listPanel.level == ONE) {
          if (GFX.funcs.getTime() - panel->blinkTime >= 8) {
-@@ -266,7 +330,7 @@
+@@ -259,14 +323,14 @@
+         }
+         if (panel->blink) {
+             if (panel->scroll != 0) {
+-                sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x34, 0x123, 0x2D);
++                sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x34, 0x125, 0x2E);
+             }
+             if (panel->scroll < panel->count - 3) {
+-                sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x35, 0x123, 0x55);
++                sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x35, 0x125, 0x56);
              }
          }
      }
