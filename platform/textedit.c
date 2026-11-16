@@ -41,7 +41,7 @@ static int s_applying, s_loaded;
 
 /* Ids whose text is data (a name, a number) and not for the editor */
 static int data_id(const char *id) {
-    static const char *const PREFIX[] = {"lab.name", "lab.statvalue", "list.name", "list.stat", "list.skill", "ep.entry", "ep.name", "ep.levelnum", "ep.stat", "ep.skill", "ep.slot"};
+    static const char *const PREFIX[] = {"lab.name", "lab.statvalue", "list.name", "list.stat", "list.skill", "ep.entry", "ep.name", "ep.levelnum", "ep.stat", "ep.skill", "ep.slot", "ss.slot", "ss.list", "sk.name", "sk.learnednum", "sk.left", "sk.right", "sk.mpnum"};
 
     for (size_t i = 0; i < SDL_arraysize(PREFIX); i++) {
         if (strncmp(id, PREFIX[i], strlen(PREFIX[i])) == 0 && strncmp(id, "list.stats.bg", 13) != 0) return 1;
