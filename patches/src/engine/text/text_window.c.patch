@@ -1,16 +1,16 @@
---- a/src/engine/text/text_window.c	2026-11-16 00:59:50.778692800 -0300
-+++ b/src/engine/text/text_window.c	2026-11-16 00:59:52.686170500 -0300
+--- a/src/engine/text/text_window.c	2026-11-16 05:31:38.953170000 -0300
++++ b/src/engine/text/text_window.c	2026-11-16 05:32:04.835905600 -0300
 @@ -1,5 +1,9 @@
  #include "engine/game.h"
  
 +#ifdef NATIVE
-+#define TEXT_RIGHT (SCREEN_WIDTH - 4) /* where a condensed line ends */
++#define TEXT_RIGHT (SCREEN_WIDTH - 2) /* where a condensed line ends */
 +#endif
 +
  /* The debug messages, in Shift-JIS */
  /* "Null message was passed" */
  const char STR_NULL_MESSAGE[] = "\x82\x6D\x82\x95\x82\x8C\x82\x8C\x83\x81\x83\x62\x83\x5A\x81\x5B"
-@@ -167,6 +171,13 @@
+@@ -167,6 +171,17 @@
      u8 v;
      s32 i;
      s32 j;
@@ -20,34 +20,50 @@
 +    MATRIX *mat;
 +    s32 pivotX;
 +    s32 pivotY;
++    s32 limit;
++    s32 tightN;
++    s32 tightT;
++    s32 tightAcc;
 +#endif
  
      prevTpage = 0;
      tpage = 0;
-@@ -195,6 +206,22 @@
+@@ -195,6 +210,34 @@
              ScaleMatrix(&obj->mat, &obj->scale);
          }
      }
 +#ifdef NATIVE
 +    mat = &obj->mat, pivotX = obj->pivotX, pivotY = obj->pivotY;
-+    /* RETRAD: a line wider than the screen right of the window is condensed to fit (not a window
-+       clipped to a box, a right-aligned one or one off the screen) */
++    tightN = tightT = tightAcc = 0;
++    limit = obj->fitRight != 0 ? obj->fitRight : TEXT_RIGHT;
++    /* RETRAD: a line wider than the screen right of the window (or than its fitRight) is condensed to fit
++       (not a window clipped to a box, a right-aligned one or one off the screen). First the advance is
++       tightened, up to 1 px per glyph, so the glyphs keep their shape; only what is left is scaled */
 +    if (!rotated && native_retrad() && obj->clipR <= obj->clipL && obj->alignWidth == 0 && obj->x >= 0 &&
-+        obj->x < TEXT_RIGHT - 32) {
++        obj->x < limit - 32) {
 +        s32 w = measureText(&obj->text[0], obj->style, obj->fixedSpacing ? obj->spacingX : 0);
 +
-+        if (obj->x + w > TEXT_RIGHT) {
-+            HEAP.zero(&squeeze, sizeof squeeze);
-+            squeeze.m[0][0] = (s16)((TEXT_RIGHT - obj->x) * ONE / w);
-+            squeeze.m[1][1] = squeeze.m[2][2] = ONE;
-+            mat = &squeeze, pivotX = obj->x, pivotY = obj->y, rotated = 1;
++        if (obj->x + w > limit) {
++            s32 avail = limit - obj->x;
++
++            tightN = obj->text[0].sjis != 0 ? obj->text[0].len / 2 : obj->text[0].len;
++            tightT = w - avail;
++            if (tightT > tightN) {
++                tightT = tightN;
++            }
++            if (w - tightT > avail) {
++                HEAP.zero(&squeeze, sizeof squeeze);
++                squeeze.m[0][0] = (s16)(avail * ONE / (w - tightT));
++                squeeze.m[1][1] = squeeze.m[2][2] = ONE;
++                mat = &squeeze, pivotX = obj->x, pivotY = obj->y, rotated = 1;
++            }
 +        }
 +    }
 +#endif
      i = 0;
      draw.layer = GFX.funcs.getLayer(obj->layerId);
      draw.ot = draw.layer->getOtEntry(draw.layer, obj->depth);
-@@ -229,6 +256,26 @@
+@@ -229,6 +272,26 @@
              } else {
                  tpage = getTPage(0, obj->blend & 3, obj->texX + (draw.glyph->page << 6), obj->texY);
              }
@@ -74,7 +90,7 @@
              if (!rotated) {
                  if (i == 0) {
                      prevTpage = tpage;
-@@ -249,7 +296,11 @@
+@@ -249,7 +312,11 @@
                  draw.prim.sprt->y0 = y;
                  draw.prim.sprt->u0 = u;
                  draw.prim.sprt->v0 = v;
@@ -86,7 +102,7 @@
                  draw.prim.sprt->h = draw.glyph->h;
                  draw.prim.sprt->clut = clut;
                  addPrim(draw.ot, draw.prim.any);
-@@ -261,6 +312,18 @@
+@@ -261,6 +328,18 @@
                  setlen(draw.prim.ft4, 9);
                  setcode(draw.prim.ft4, 0x2C);
                  draw.prim.ft4->r0 = draw.prim.ft4->g0 = draw.prim.ft4->b0 = 0x80;
@@ -105,7 +121,7 @@
                  in[0].vx = in[2].vx = x - obj->pivotX;
                  in[1].vx = in[3].vx = in[0].vx + draw.glyph->w;
                  in[0].vy = in[1].vy = y - obj->pivotY;
-@@ -271,6 +334,7 @@
+@@ -271,6 +350,7 @@
                      (&draw.prim.ft4->x0)[j * 4] = out.vx + obj->pivotX;
                      (&draw.prim.ft4->y0)[j * 4] = out.vy + obj->pivotY;
                  }
@@ -113,7 +129,7 @@
                  draw.prim.ft4->u0 = draw.prim.ft4->u2 = u;
                  draw.prim.ft4->u1 = draw.prim.ft4->u3 = draw.prim.ft4->u0 + draw.glyph->w - 1;
                  draw.prim.ft4->v0 = draw.prim.ft4->v1 = v;
-@@ -283,6 +347,9 @@
+@@ -283,11 +363,23 @@
                  addPrim(draw.ot, draw.prim.any);
                  draw.prim.ft4++;
              }
@@ -123,7 +139,21 @@
              if (obj->fixedSpacing != 0) {
                  obj->cursorX += obj->spacingX;
              } else {
-@@ -811,7 +878,11 @@
+                 obj->cursorX += draw.glyph->advance + draw.glyph->dx;
+             }
++#ifdef NATIVE
++            if (tightT > 0) {
++                tightAcc += tightT;
++                if (tightAcc >= tightN) {
++                    tightAcc -= tightN;
++                    obj->cursorX -= 1;
++                }
++            }
++#endif
+             break;
+         case 3:
+             break;
+@@ -811,7 +903,11 @@
              }
              break;
          case 1:
@@ -135,12 +165,13 @@
                  obj->text[0].data[obj->counter] = 5;
                  obj->typeTimer = obj->typeDelay;
                  obj->setState(obj, TASK_RUN);
-@@ -873,6 +944,9 @@
+@@ -873,6 +969,10 @@
      ret->lines = 1;
      ret->blend = ret->style->blend;
      ret->scale.vx = ret->scale.vy = ret->scale.vz = ONE;
 +#ifdef NATIVE
 +    ret->clipL = ret->clipR = 0;
++    ret->fitRight = 0;
 +#endif
      return ret;
  }

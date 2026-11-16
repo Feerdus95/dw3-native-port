@@ -1,0 +1,39 @@
+--- a/src/menus/field_menu/digivolve_panel.c	2026-11-16 05:31:47.596104500 -0300
++++ b/src/menus/field_menu/digivolve_panel.c	2026-11-16 05:32:23.339678300 -0300
+@@ -3,6 +3,15 @@
+ 
+ #include "menus/field_menu.h"
+ 
++#ifdef NATIVE
++/* RETRAD: the level number is right-aligned to the edge of its cell and the label is condensed to end before
++   it, so a 2-digit level does not run over the label */
++#define LEVEL_X (native_retrad() ? 0x13D : 0x12F)
++#define LEVEL_LABEL_RIGHT 0x12A
++#else
++#define LEVEL_X 0x12F
++#endif
++
+ /* Creates the digivolution panel's windows: the three slots, the question about
+    a slot, the entry's techniques and stats, the help and the MP cost */
+ void STSTATUS_createDigivolveWindows(DigivolvePanel *panel, DigivolvePanelWindows *windows) {
+@@ -24,7 +33,10 @@
+     windows->optionCursor->setVisible(windows->optionCursor, 0);
+     windows->entryName = createTextWindow(panel->layer, 1, 0x4F, 0x68);
+     windows->skillLabel = createTextWindow(panel->layer, 1, 0xEB, 0x68);
+-    windows->skillLevel = createTextWindow(panel->layer, 1, 0x12F, 0x68);
++    windows->skillLevel = createTextWindow(panel->layer, 1, LEVEL_X, 0x68);
++#ifdef NATIVE
++    windows->skillLabel->fitRight = LEVEL_LABEL_RIGHT;
++#endif
+     for (i = 0; i < 6; i++) {
+         windows->list[i] = createTextWindow(panel->layer, 1, 0x71, i * 14 + 0x7C);
+     }
+@@ -238,7 +250,7 @@
+        0x7C and 0x88 go into i * 14's induction variable */
+     windows->entryName->setPos(windows->entryName, 0x4F, panel->scroll.value + 0x68);
+     windows->skillLabel->setPos(windows->skillLabel, 0xEB, panel->scroll.value + 0x68);
+-    windows->skillLevel->setPos(windows->skillLevel, 0x12F, panel->scroll.value + 0x68);
++    windows->skillLevel->setPos(windows->skillLevel, LEVEL_X, panel->scroll.value + 0x68);
+     for (i = 0; i < 6; i++) {
+         windows->list[i]->setPos(windows->list[i], 0x71, i * 14 + (s16)(panel->scroll.value + 0x7C));
+     }
