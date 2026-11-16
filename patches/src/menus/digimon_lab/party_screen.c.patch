@@ -1,0 +1,33 @@
+--- a/src/menus/digimon_lab/party_screen.c	2026-11-16 05:54:33.959257900 -0300
++++ b/src/menus/digimon_lab/party_screen.c	2026-11-16 05:54:47.594484700 -0300
+@@ -2,6 +2,14 @@
+ 
+ #include "menus/digimon_lab.h"
+ 
++#ifdef NATIVE
++/* RETRAD: the title starts where its panel's slant ends, and the hint is condensed to its panel's edge */
++#define TITLE_X (native_retrad() ? 0xA0 : 0xAE)
++#define HINT_RIGHT 0x82
++#else
++#define TITLE_X 0xAE
++#endif
++
+ /* Shows the first screen's page: the name and five stats (STGDGLAB_pageStats)
+    of the picked partner, or empty strings and a grey entries hint without one;
+    lower by pageRow */
+@@ -199,11 +207,14 @@
+         STGDGLAB_data.funcs.startFade(&screen->panels[0], 1);
+         STGDGLAB_data.funcs.startFade(&screen->panels[3], 1);
+         if (windows->title == NULL) {
+-            windows->title = createTextWindow(screen->layer, 1, 0xAE, 0x15);
++            windows->title = createTextWindow(screen->layer, 1, TITLE_X, 0x15);
+         }
+         windows->title->setString(windows->title, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x1D);
+         if (windows->entriesHint == NULL) {
+             windows->entriesHint = createTextWindow(screen->layer, 1, 0xF, 0xCC);
++#ifdef NATIVE
++            windows->entriesHint->fitRight = HINT_RIGHT;
++#endif
+         }
+         windows->entriesHint->setString(windows->entriesHint, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x14);
+         if (screen->count == 0) {

@@ -1,0 +1,39 @@
+--- a/src/menus/digimon_lab/entry_list.c	2026-11-16 05:54:27.265494700 -0300
++++ b/src/menus/digimon_lab/entry_list.c	2026-11-16 05:54:40.038132100 -0300
+@@ -3,12 +3,23 @@
+ 
+ #include "menus/digimon_lab.h"
+ 
++#ifdef NATIVE
++/* RETRAD: the level number sits at the edge of its cell and the label is condensed to end before it, so a
++   2-digit level does not run over the label; the title starts where its panel's slant ends */
++#define LEVEL_X (native_retrad() ? 0x13D : 0x12D)
++#define LEVEL_LABEL_RIGHT 0x12A
++#define TITLE_X (native_retrad() ? 0xA0 : 0xAE)
++#else
++#define LEVEL_X 0x12D
++#define TITLE_X 0xAE
++#endif
++
+ /* Creates the panel's windows */
+ void STGDGLAB_createEntryListWindows(LabEntryList *panel, LabEntryListWindows *windows) {
+     s32 i;
+     TextWindow **items;
+ 
+-    windows->title = createTextWindow(panel->layer, 1, 0xAE, 0x15);
++    windows->title = createTextWindow(panel->layer, 1, TITLE_X, 0x15);
+     for (i = 0; i < 3; i++) {
+         windows->options[i] = createTextWindow(panel->layer, 1, 0xA7, i * 0xE + 0x31);
+     }
+@@ -20,7 +31,10 @@
+         windows->values[i + 6] = createTextWindow(panel->layer, 1, 0xA7, i * 0xE + 0x7F);
+     }
+     windows->levelLabel = createTextWindow(panel->layer, 1, 0xEB, 0x6A);
+-    windows->values[13] = createTextWindow(panel->layer, 1, 0x12D, 0x6A);
++    windows->values[13] = createTextWindow(panel->layer, 1, LEVEL_X, 0x6A);
++#ifdef NATIVE
++    windows->levelLabel->fitRight = LEVEL_LABEL_RIGHT;
++#endif
+     for (i = 0; i < 6; i++) {
+         windows->skills[i] = createTextWindow(panel->layer, 1, 0xC2, i * 0xE + 0x8B);
+     }

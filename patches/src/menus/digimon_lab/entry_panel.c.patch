@@ -1,15 +1,32 @@
---- a/src/menus/digimon_lab/entry_panel.c
-+++ b/src/menus/digimon_lab/entry_panel.c
-@@ -397,7 +397,12 @@
-         panel->fades[0].duration = 10;
-         STGDGLAB_data.funcs.startFade(panel->fades, 1);
-         GAME.funcs.getPartnerSlots(panel->partner, panel->slots);
+--- a/src/menus/digimon_lab/entry_panel.c	2026-11-16 05:54:30.698179800 -0300
++++ b/src/menus/digimon_lab/entry_panel.c	2026-11-16 05:54:43.262433600 -0300
+@@ -3,6 +3,17 @@
+ 
+ #include "menus/digimon_lab.h"
+ 
 +#ifdef NATIVE
-+        /* entries[45]: room for BladeGarurumon past a partner's 44 (native.h) */
-+        panel->entryCount = native_list_partner_entries(panel->partner, (u16 *)panel->entries, PARTNER_ENTRY_COUNT + NATIVE_EXTRA_FORMS);
++/* RETRAD: the level number sits at the edge of its cell and the label is condensed to end before it, so a
++   2-digit level does not run over the label; the title starts where its panel's slant ends */
++#define LEVEL_X (native_retrad() ? 0x13D : 0x12D)
++#define LEVEL_LABEL_RIGHT 0x12A
++#define TITLE_X (native_retrad() ? 0xA0 : 0xAE)
 +#else
-         panel->entryCount = GAME.funcs.listPartnerEntries(panel->partner, panel->entries);
++#define LEVEL_X 0x12D
++#define TITLE_X 0xAE
 +#endif
-         STGDGLAB_createEntryPanelWindows(panel, windows);
-         panel->fades[1].duration = 10;
-         break;
++
+ /* Creates the panel's windows and cursors */
+ void STGDGLAB_createEntryPanelWindows(LabEntryPanel *panel, LabEntryPanelWindows *windows) {
+     s32 i;
+@@ -13,7 +24,10 @@
+     }
+     windows->digimonName = createTextWindow(panel->layer, 1, 0x5B, 0x6A);
+     windows->levelLabel = createTextWindow(panel->layer, 1, 0xF5, 0x6A);
+-    windows->values[13] = createTextWindow(panel->layer, 1, 0x12D, 0x6A);
++    windows->values[13] = createTextWindow(panel->layer, 1, LEVEL_X, 0x6A);
++#ifdef NATIVE
++    windows->levelLabel->fitRight = LEVEL_LABEL_RIGHT;
++#endif
+     for (i = 0; i < 6; i++) {
+         windows->skills[i] = createTextWindow(panel->layer, 1, 0xC2, i * 0xE + 0x8B);
+     }
