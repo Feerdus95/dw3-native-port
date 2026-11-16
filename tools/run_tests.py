@@ -26,6 +26,7 @@ TESTS = {
     "scriptmod": ["platform/scriptmod.c", "platform/json.c"],
     "forms": ["platform/forms.c"],
     "layout": ["platform/layout.c"],
+    "menuedit": [],  # the test includes platform/menuedit.c, to reach its static snap
     "memcard_forms": ["platform/memcard.c", "platform/forms.c"],
     "gte": [],
     "softvram": ["platform/gpu_draw.c", "platform/gpu.c"],

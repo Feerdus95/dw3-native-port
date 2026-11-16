@@ -266,6 +266,8 @@ static void align(int key, int vertical) {
 
 /* Where a dragged group's edges and centre line up with the other elements' and the screen's: the move is eased onto them
    (up to 3 pixels away, Alt turns it off) and the lines are kept for drawing */
+static int s_reach = 4; /* pixels away that still count as lined up */
+
 static void snap(int *dx, int *dy) {
     int n, lo_x = 100000, hi_x = -100000, lo_y = 100000, hi_y = -100000;
     LayEntry *e = lay_entries(&n);
@@ -278,7 +280,7 @@ static void snap(int *dx, int *dy) {
     }
     if (hi_x < lo_x || (SDL_GetModState() & SDL_KMOD_ALT)) return;
     for (int axis = 0; axis < 2; axis++) {
-        int lo = axis ? lo_y : lo_x, hi = axis ? hi_y : hi_x, *d = axis ? dy : dx, best = 4, shift = 0;
+        int lo = axis ? lo_y : lo_x, hi = axis ? hi_y : hi_x, *d = axis ? dy : dx, best = s_reach, shift = 0;
         int mine[3] = {lo + *d, (lo + hi) / 2 + *d, hi + *d}, t[3 * MAXN + 3], from[3 * MAXN + 3], nt = 0, *ng = axis ? &s_ngy : &s_ngx;
         Guide *guides = axis ? s_gui_y : s_gui_x;
         int olo = axis ? lo_x : lo_y, ohi = axis ? hi_x : hi_y, od = axis ? *dx : *dy; /* the group along the other axis */
@@ -298,7 +300,7 @@ static void snap(int *dx, int *dy) {
                 if (abs(t[k] - mine[a]) < best) best = abs(t[k] - mine[a]), shift = t[k] - mine[a];
             }
         }
-        if (best < 4) {
+        if (best < s_reach) {
             *d += shift;
             for (int a = 0; a < 3; a++) {
                 for (int k = 0; k < nt && *ng < 12; k++) {
@@ -324,6 +326,19 @@ static void snap(int *dx, int *dy) {
             }
         }
     }
+}
+
+/* The lines for where the picked ones are now (a drag eases onto them; the arrows and the other ways of moving only show them) */
+static void guides_now(void) {
+    int n, dx = 0, dy = 0;
+    LayEntry *e = lay_entries(&n);
+
+    for (int i = 0; i < n && i < MAXN; i++) {
+        s_box0[i].x = e[i].rx, s_box0[i].y = e[i].ry, s_box0[i].w = e[i].rw, s_box0[i].h = e[i].rh;
+    }
+    s_reach = 1; /* exactly */
+    snap(&dx, &dy);
+    s_reach = 4;
 }
 
 static void pick_only(int i) {
@@ -523,6 +538,8 @@ void menuedit_draw(SDL_Renderer *r) {
             SDL_RenderFillRect(r, &edge);
         }
     }
+    if (s_drag != 1 && c > 0) guides_now();
+    else if (s_drag != 1) s_ngx = s_ngy = 0;
     /* aligned in X and in Y: magenta with another element or the screen, green with a container (over its stretch only) */
     for (int i = 0; i < s_ngx; i++) {
         SDL_SetRenderDrawColor(r, s_gui_x[i].kind ? 90 : 255, s_gui_x[i].kind ? 255 : 60, s_gui_x[i].kind ? 120 : 220, 230);
