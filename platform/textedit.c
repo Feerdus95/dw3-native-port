@@ -260,13 +260,13 @@ int native_text_hook(void *win, char **text, int *id) {
     return 0;
 }
 
-/* --- the editing */
+/* --- the editing: the caret and the selection live in the window itself, like a cell */
 static struct {
     int on;
     Src *src;
-    Ov *had; /* the edit it began with, to go back to */
     char buf[CAP], saved[CAP], status[64];
     int had_text;
+    int cur, anchor; /* the caret (a byte of buf) and where a selection began, -1 for none */
 } ed;
 
 int textedit_active(void) {
@@ -317,6 +317,8 @@ void textedit_begin(const LayEntry *e) {
     else decode(ed.src->orig, ed.buf, sizeof ed.buf);
     snprintf(ed.saved, sizeof ed.saved, "%s", ed.buf);
     snprintf(ed.status, sizeof ed.status, "ok");
+    ed.cur = (int)strlen(ed.buf);
+    ed.anchor = 0; /* all selected, as a cell opens: typing replaces it */
     ed.on = 1;
     SDL_StartTextInput(video_window());
 }
@@ -336,27 +338,133 @@ static void finish(int keep) {
     stop();
 }
 
+/* One step left or right of byte i: a UTF-8 character, or a whole \xNN code */
+static int step(int i, int dir) {
+    int n = (int)strlen(ed.buf);
+
+    if (dir < 0) {
+        if (i >= 4 && ed.buf[i - 4] == '\\' && ed.buf[i - 3] == 'x' && isxdigit((unsigned char)ed.buf[i - 2]) && isxdigit((unsigned char)ed.buf[i - 1])) return i - 4;
+        for (i = SDL_max(i - 1, 0); i > 0 && (ed.buf[i] & 0xC0) == 0x80;) i--;
+        return i;
+    }
+    if (i + 3 < n && ed.buf[i] == '\\' && ed.buf[i + 1] == 'x' && isxdigit((unsigned char)ed.buf[i + 2]) && isxdigit((unsigned char)ed.buf[i + 3])) return i + 4;
+    for (i = SDL_min(i + 1, n); i < n && (ed.buf[i] & 0xC0) == 0x80;) i++;
+    return i;
+}
+
+static int sel_lo(void) {
+    return ed.anchor < 0 ? ed.cur : SDL_min(ed.anchor, ed.cur);
+}
+
+static int sel_hi(void) {
+    return ed.anchor < 0 ? ed.cur : SDL_max(ed.anchor, ed.cur);
+}
+
+static void erase_sel(void) {
+    int lo = sel_lo(), hi = sel_hi();
+
+    if (hi > lo) memmove(ed.buf + lo, ed.buf + hi, strlen(ed.buf + hi) + 1);
+    ed.cur = lo, ed.anchor = -1;
+}
+
+static void insert(const char *s) {
+    size_t n = strlen(s);
+
+    erase_sel();
+    if (strlen(ed.buf) + n >= sizeof ed.buf - 1) return;
+    memmove(ed.buf + ed.cur + n, ed.buf + ed.cur, strlen(ed.buf + ed.cur) + 1);
+    memcpy(ed.buf + ed.cur, s, n);
+    ed.cur += (int)n;
+    apply();
+}
+
+static void move_to(int pos, int extend) {
+    if (extend && ed.anchor < 0) ed.anchor = ed.cur;
+    if (!extend) ed.anchor = -1;
+    ed.cur = pos;
+}
+
+/* The window's own width of the first n bytes of the text, in the game's pixels at the window's size; -1 when it cannot be encoded */
+static int width_of(int n, int size) {
+    char head[CAP];
+    unsigned char raw[CAP];
+    char *nl;
+    int len;
+
+    snprintf(head, sizeof head, "%.*s", n, ed.buf);
+    nl = strrchr(head, '\n');
+    len = encode(nl != NULL ? nl + 1 : head, raw, CAP);
+    return len < 0 ? -1 : native_text_measure(ed.src->win, (char *)raw, len) * (size > 0 ? size : 100) / 100;
+}
+
+static const LayEntry *edited(void) {
+    int n;
+    LayEntry *e = lay_entries(&n);
+
+    for (int i = 0; ed.on && i < n; i++) {
+        if (e[i].win == ed.src->win && lay_visible(&e[i])) return &e[i];
+    }
+    return NULL;
+}
+
+/* A click in the text puts the caret between the characters; 1 when it was in the box */
+int textedit_click(float gx, float gy) {
+    const LayEntry *e = edited();
+    int best = 0, bestd = 100000, i = 0;
+
+    if (e == NULL || gx < e->rx - 2 || gx > e->rx + e->rw + 6 || gy < e->ry - 2 || gy > e->ry + e->rh + 2) return 0;
+    for (;; i = step(i, 1)) {
+        int w = width_of(i, e->w);
+
+        if (w >= 0 && abs((int)(e->rx + w - gx)) < bestd) bestd = abs((int)(e->rx + w - gx)), best = i;
+        if (i >= (int)strlen(ed.buf)) break;
+    }
+    move_to(best, (SDL_GetModState() & SDL_KMOD_SHIFT) != 0);
+    return 1;
+}
+
 int textedit_event(const SDL_Event *ev) {
-    size_t n = strlen(ed.buf);
+    int n = (int)strlen(ed.buf);
 
     if (!ed.on) return 0;
     if (ev->type == SDL_EVENT_TEXT_INPUT) {
-        if (n + strlen(ev->text.text) < sizeof ed.buf - 1) strcat(ed.buf, ev->text.text), apply();
+        insert(ev->text.text);
         return 1;
     }
     if (ev->type == SDL_EVENT_KEY_DOWN) {
         SDL_Keycode k = ev->key.key;
+        int shift = (ev->key.mod & SDL_KMOD_SHIFT) != 0, ctrl = (ev->key.mod & SDL_KMOD_CTRL) != 0;
 
         if (k == SDLK_ESCAPE) finish(0);
         else if (k == SDLK_RETURN || k == SDLK_KP_ENTER) {
-            if (ev->key.mod & SDL_KMOD_SHIFT) {
-                if (n + 1 < sizeof ed.buf - 1) strcat(ed.buf, "\n"), apply();
-            } else {
-                finish(1);
+            if (shift) insert("\n");
+            else finish(1);
+        } else if (ctrl && k == SDLK_A) ed.anchor = 0, ed.cur = n;
+        else if (ctrl && (k == SDLK_C || k == SDLK_X)) {
+            char part[CAP];
+
+            snprintf(part, sizeof part, "%.*s", sel_hi() - sel_lo(), ed.buf + sel_lo());
+            SDL_SetClipboardText(part);
+            if (k == SDLK_X) erase_sel(), apply();
+        } else if (ctrl && k == SDLK_V) {
+            char *clip = SDL_GetClipboardText();
+
+            if (clip != NULL) insert(clip);
+            SDL_free(clip);
+        } else if (k == SDLK_LEFT) {
+            if (ed.anchor >= 0 && !shift) move_to(sel_lo(), 0);
+            else move_to(step(ed.cur, -1), shift);
+        } else if (k == SDLK_RIGHT) {
+            if (ed.anchor >= 0 && !shift) move_to(sel_hi(), 0);
+            else move_to(step(ed.cur, 1), shift);
+        } else if (k == SDLK_HOME) move_to(0, shift);
+        else if (k == SDLK_END) move_to(n, shift);
+        else if (k == SDLK_BACKSPACE || k == SDLK_DELETE) {
+            if (ed.anchor < 0 || ed.anchor == ed.cur) {
+                ed.anchor = ed.cur;
+                ed.cur = k == SDLK_BACKSPACE ? step(ed.cur, -1) : step(ed.cur, 1);
             }
-        } else if (k == SDLK_BACKSPACE && n > 0) {
-            do n--; while (n > 0 && (ed.buf[n] & 0xC0) == 0x80); /* a whole UTF-8 character */
-            ed.buf[n] = 0;
+            erase_sel();
             apply();
         }
         return 1;
@@ -368,12 +476,30 @@ int textedit_event(const SDL_Event *ev) {
     return ev->type == SDL_EVENT_KEY_UP;
 }
 
-const char *textedit_line(int n) {
-    static char line[3][64];
+/* The cell: a frame round the text, the selection and the caret, over the game's own picture of it */
+void textedit_draw(SDL_Renderer *r) {
+    const LayEntry *e = edited();
+    int x0, x1;
 
-    if (n == 0) return "EDITANDO: Enter guarda, Esc cancela, Shift+Enter salto";
-    if (n == 3) return ed.status;
-    snprintf(line[n], sizeof line[n], "%.*s", 52, ed.buf + (strlen(ed.buf) > 104 ? strlen(ed.buf) - 104 : 0) + (n == 2 ? 52 : 0));
-    return line[n];
+    if (e == NULL) return;
+    SDL_SetRenderDrawColor(r, 255, 230, 0, 255);
+    SDL_RenderRect(r, &(SDL_FRect){(float)e->rx - 2, (float)e->ry - 2, (float)e->rw + 4, (float)e->rh + 4});
+    x0 = width_of(sel_lo(), e->w), x1 = width_of(sel_hi(), e->w);
+    if (x0 >= 0 && x1 > x0) {
+        SDL_SetRenderDrawColor(r, 255, 230, 0, 110);
+        SDL_RenderFillRect(r, &(SDL_FRect){(float)(e->rx + x0), (float)e->ry, (float)(x1 - x0), (float)e->rh});
+    }
+    if ((SDL_GetTicks() / 500) % 2 == 0 && (x1 = width_of(ed.cur, e->w)) >= 0) {
+        SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
+        SDL_RenderLine(r, e->rx + x1 + 0.5f, (float)e->ry, e->rx + x1 + 0.5f, (float)e->ry + e->rh);
+    }
+}
+
+const char *textedit_line(int n) {
+    static char line[96];
+
+    if (n == 0) return "EDITANDO: Enter guarda | Esc cancela | Shift+Enter salto";
+    snprintf(line, sizeof line, "flechas, Inicio/Fin, clic, Mayus eligen | Ctrl+A/C/X/V%s%s", ed.status[0] == 'o' ? "" : " | ", ed.status[0] == 'o' ? "" : ed.status);
+    return line;
 }
 #endif

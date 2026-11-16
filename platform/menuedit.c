@@ -392,7 +392,15 @@ int menuedit_event(const SDL_Event *ev) {
         return 1;
     }
     if (!s_on) return 0;
-    if (textedit_active() && textedit_event(ev)) return 1;
+    if (textedit_active()) {
+        if (ev->type == SDL_EVENT_MOUSE_BUTTON_DOWN && ev->button.button == SDL_BUTTON_LEFT) {
+            float cx, cy;
+
+            to_game(ev->button.x, ev->button.y, &cx, &cy);
+            if (textedit_click(cx, cy)) return 1;
+        }
+        if (textedit_event(ev)) return 1;
+    }
     if (ev->type == SDL_EVENT_MOUSE_MOTION) {
         to_game(ev->motion.x, ev->motion.y, &gx, &gy);
         s_hover = hit(gx, gy);
@@ -576,6 +584,7 @@ void menuedit_draw(SDL_Renderer *r) {
         SDL_SetRenderDrawColor(r, s_gui_y[i].kind ? 90 : 255, s_gui_y[i].kind ? 255 : 60, s_gui_y[i].kind ? 120 : 220, 230);
         SDL_RenderLine(r, (float)s_gui_y[i].lo, (float)s_gui_y[i].pos, (float)s_gui_y[i].hi, (float)s_gui_y[i].pos);
     }
+    textedit_draw(r);
     if (s_drag == 3) {
         SDL_FRect m = {fminf(s_gx0, s_gx1), fminf(s_gy0, s_gy1), fabsf(s_gx1 - s_gx0), fabsf(s_gy1 - s_gy0)};
 
@@ -590,8 +599,6 @@ void menuedit_draw(SDL_Renderer *r) {
         text(r, 2, 198, textedit_line(0));
         SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
         text(r, 2, 207, textedit_line(1));
-        text(r, 2, 216, textedit_line(2));
-        text(r, 2, 228, textedit_line(3));
         SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_NONE);
         return;
     }

@@ -1,5 +1,5 @@
 --- a/src/engine/text/text_window.c	2026-11-16 07:26:54.796902800 -0300
-+++ b/src/engine/text/text_window.c	2026-11-16 07:33:56.365314200 -0300
++++ b/src/engine/text/text_window.c	2026-11-16 07:56:13.663442000 -0300
 @@ -1,5 +1,14 @@
  #include "engine/game.h"
  
@@ -34,7 +34,7 @@
  /* Writes a number's decimal digits (0 for zero or less) */
  void formatNumber(u8 *buf, s32 value) {
      s32 saved;
-@@ -150,6 +168,55 @@
+@@ -150,6 +168,67 @@
      obj->text[index].sjis = 0;
  }
  
@@ -87,10 +87,22 @@
 +    w->pivotY = w->y;
 +}
 +
++#ifdef MENU_EDITOR
++/* the menu editor's caret: how wide the first len bytes of a raw string are in the window's font, before its size */
++int native_text_measure(void *win, char *raw, int len) {
++    TextWindow *w = win;
++    TextBuffer tb = w->text[0];
++
++    tb.data = (u8 *)raw;
++    tb.len = len;
++    return len <= 0 ? 0 : measureText(&tb, w->style, w->fixedSpacing ? w->spacingX : 0);
++}
++#endif
++
  /* Text window method: draws the visible part of the text as sprites, running the control codes */
  void textWindowDraw(TextWindow *obj) {
      TextDraw draw;
-@@ -167,6 +234,17 @@
+@@ -167,6 +246,17 @@
      u8 v;
      s32 i;
      s32 j;
@@ -108,7 +120,7 @@
  
      prevTpage = 0;
      tpage = 0;
-@@ -195,6 +273,44 @@
+@@ -195,6 +285,49 @@
              ScaleMatrix(&obj->mat, &obj->scale);
          }
      }
@@ -147,13 +159,18 @@
 +
 +        s32 sc = obj->scaled != 0 ? obj->scale.vx : ONE;
 +
-+        native_lay_text(obj, obj->x, obj->y, (NATIVE_CONDENSE && obj->x + boxW > limit ? limit - obj->x : boxW) * sc / ONE, 13 * sc / ONE);
++        s32 bw = NATIVE_CONDENSE && obj->x + boxW > limit ? limit - obj->x : boxW;
++
++        if (bw < 12) {
++            bw = 12; /* an empty text keeps a box to click */
++        }
++        native_lay_text(obj, obj->x, obj->y, bw * sc / ONE, 13 * sc / ONE);
 +    }
 +#endif
      i = 0;
      draw.layer = GFX.funcs.getLayer(obj->layerId);
      draw.ot = draw.layer->getOtEntry(draw.layer, obj->depth);
-@@ -229,6 +345,26 @@
+@@ -229,6 +362,26 @@
              } else {
                  tpage = getTPage(0, obj->blend & 3, obj->texX + (draw.glyph->page << 6), obj->texY);
              }
@@ -180,7 +197,7 @@
              if (!rotated) {
                  if (i == 0) {
                      prevTpage = tpage;
-@@ -249,7 +385,11 @@
+@@ -249,7 +402,11 @@
                  draw.prim.sprt->y0 = y;
                  draw.prim.sprt->u0 = u;
                  draw.prim.sprt->v0 = v;
@@ -192,7 +209,7 @@
                  draw.prim.sprt->h = draw.glyph->h;
                  draw.prim.sprt->clut = clut;
                  addPrim(draw.ot, draw.prim.any);
-@@ -261,6 +401,18 @@
+@@ -261,6 +418,18 @@
                  setlen(draw.prim.ft4, 9);
                  setcode(draw.prim.ft4, 0x2C);
                  draw.prim.ft4->r0 = draw.prim.ft4->g0 = draw.prim.ft4->b0 = 0x80;
@@ -211,7 +228,7 @@
                  in[0].vx = in[2].vx = x - obj->pivotX;
                  in[1].vx = in[3].vx = in[0].vx + draw.glyph->w;
                  in[0].vy = in[1].vy = y - obj->pivotY;
-@@ -271,6 +423,7 @@
+@@ -271,6 +440,7 @@
                      (&draw.prim.ft4->x0)[j * 4] = out.vx + obj->pivotX;
                      (&draw.prim.ft4->y0)[j * 4] = out.vy + obj->pivotY;
                  }
@@ -219,7 +236,7 @@
                  draw.prim.ft4->u0 = draw.prim.ft4->u2 = u;
                  draw.prim.ft4->u1 = draw.prim.ft4->u3 = draw.prim.ft4->u0 + draw.glyph->w - 1;
                  draw.prim.ft4->v0 = draw.prim.ft4->v1 = v;
-@@ -283,11 +436,23 @@
+@@ -283,11 +453,23 @@
                  addPrim(draw.ot, draw.prim.any);
                  draw.prim.ft4++;
              }
@@ -243,7 +260,7 @@
              break;
          case 3:
              break;
-@@ -811,7 +976,11 @@
+@@ -811,7 +993,11 @@
              }
              break;
          case 1:
@@ -255,7 +272,7 @@
                  obj->text[0].data[obj->counter] = 5;
                  obj->typeTimer = obj->typeDelay;
                  obj->setState(obj, TASK_RUN);
-@@ -873,6 +1042,10 @@
+@@ -873,6 +1059,10 @@
      ret->lines = 1;
      ret->blend = ret->style->blend;
      ret->scale.vx = ret->scale.vy = ret->scale.vz = ONE;

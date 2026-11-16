@@ -16,6 +16,8 @@ int textedit_can(const LayEntry *e) { return 0; }
 void textedit_begin(const LayEntry *e) {}
 int textedit_event(const union SDL_Event *ev) { return 0; }
 const char *textedit_line(int n) { return ""; }
+int textedit_click(float gx, float gy) { return 0; }
+void textedit_draw(struct SDL_Renderer *r) {}
 #include "../platform/menuedit.c"
 
 static void mk(LayEntry *e, const char *id, int text, int x, int y, int w, int h) {

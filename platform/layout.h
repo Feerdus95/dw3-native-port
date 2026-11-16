@@ -25,6 +25,9 @@ int textedit_can(const LayEntry *e);
 void textedit_begin(const LayEntry *e);
 int textedit_active(void);
 int textedit_event(const union SDL_Event *ev); /* 1 when it took the event */
-const char *textedit_line(int n); /* the strip's lines while editing: 0 title, 1 and 2 the text, 3 the status */
+int textedit_click(float gx, float gy); /* a click while editing: 1 when it put the caret in the text */
+struct SDL_Renderer;
+void textedit_draw(struct SDL_Renderer *r); /* the cell round the text, the selection and the caret */
+const char *textedit_line(int n); /* the strip's lines while editing: 0 the keys, 1 the keys again or the error */
 
 #endif
