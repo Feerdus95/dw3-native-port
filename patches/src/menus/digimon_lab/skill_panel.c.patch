@@ -1,5 +1,5 @@
---- a/src/menus/digimon_lab/skill_panel.c	2026-11-16 08:54:49.997301800 -0300
-+++ b/src/menus/digimon_lab/skill_panel.c	2026-11-16 08:54:52.009342100 -0300
+--- a/src/menus/digimon_lab/skill_panel.c	2026-11-16 13:01:19.423554800 -0300
++++ b/src/menus/digimon_lab/skill_panel.c	2026-11-16 13:01:21.318523800 -0300
 @@ -2,25 +2,77 @@
  
  #include "menus/digimon_lab.h"
@@ -14,7 +14,7 @@
 +    {                                                  \
 +        s32 px = (X), py = (Y);                        \
 +        native_lay_n(id, n, &px, &py);                 \
-+        native_lay_begin(id);                          \
++        native_lay_begin_n(id, n);                      \
 +        (sprite).draw(file, frame, px, py);            \
 +        native_lay_end();                              \
 +    }
@@ -89,7 +89,15 @@
      for (i = 0, items = panel->children; i < panel->childCount - 2; i++, items++) {
          if (*items != NULL) {
              (*items)->setDepth(*items, panel->depth - 1);
-@@ -122,19 +174,19 @@
+@@ -116,25 +168,25 @@
+         for (i = 0; i < 6; i++) {
+             if (panel->entry.skills[i] != 0) {
+                 id = panel->entry.skills[i] & SKILL_ID;
+-                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), TECHS[id - 1].icon + 0x37, 0x5D,
+-                            i * 0x11 + 0x58);
++                LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), TECHS[id - 1].icon + 0x37, "sk.icon", i, 0x5D,
++                         i * 0x11 + 0x58)
+             }
          }
      }
      sprite.setTexture(0x280, 0x100);

@@ -1,5 +1,5 @@
---- a/src/menus/digimon_lab/entry_panel.c	2026-11-16 08:54:31.701563900 -0300
-+++ b/src/menus/digimon_lab/entry_panel.c	2026-11-16 08:54:33.624892000 -0300
+--- a/src/menus/digimon_lab/entry_panel.c	2026-11-16 13:01:10.680338600 -0300
++++ b/src/menus/digimon_lab/entry_panel.c	2026-11-16 13:01:12.459872500 -0300
 @@ -3,25 +3,91 @@
  
  #include "menus/digimon_lab.h"
@@ -19,7 +19,7 @@
 +    {                                                  \
 +        s32 px = (X), py = (Y);                        \
 +        native_lay_n(id, n, &px, &py);                 \
-+        native_lay_begin(id);                          \
++        native_lay_begin_n(id, n);                      \
 +        (sprite).draw(file, frame, px, py);            \
 +        native_lay_end();                              \
 +    }
@@ -121,7 +121,7 @@
              }
          }
      }
-@@ -350,17 +415,17 @@
+@@ -350,23 +415,23 @@
      }
      if (panel->fades[0].level == ONE && panel->blink) {
          if (panel->scroll > 0) {
@@ -144,6 +144,14 @@
      GAME.funcs.getPartnerEntry(panel->partner, panel->entries[(panel->scroll + panel->row) * 2 + panel->col],
                                 &entry);
      for (i = 0; i < 6; i++) {
+         if (entry.skills[i] != 0) {
+-            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16),
+-                        TECHS[(entry.skills[i] & SKILL_ID) - 1].icon + 0x37, 0xB4, i * 0xE + 0x8B);
++            LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), TECHS[(entry.skills[i] & SKILL_ID) - 1].icon + 0x37,
++                     "ep.skillicon", i, 0xB4, i * 0xE + 0x8B)
+         }
+     }
+     if (panel->fades[1].level != 0) {
 @@ -377,11 +442,11 @@
              sprite.setScale(panel->fades[1].level, ONE, ONE);
              sprite.setPivot(0x140, 0x9D);

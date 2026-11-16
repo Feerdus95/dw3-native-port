@@ -125,6 +125,16 @@ void native_lay_begin(const char *id) {
     }
 }
 
+void native_lay_begin_n(const char *id, int n) {
+    char name[56];
+
+    if (n >= 0) {
+        snprintf(name, sizeof name, "%s%d", id, n);
+        id = name;
+    }
+    native_lay_begin(id);
+}
+
 void native_lay_box(int x0, int y0, int x1, int y1) {
     LayEntry *e = s_cur >= 0 ? &s_lay[s_cur] : NULL;
 

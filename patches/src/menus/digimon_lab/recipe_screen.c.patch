@@ -1,5 +1,5 @@
---- a/src/menus/digimon_lab/recipe_screen.c	2026-11-16 08:49:29.614201600 -0300
-+++ b/src/menus/digimon_lab/recipe_screen.c	2026-11-16 08:49:31.545218700 -0300
+--- a/src/menus/digimon_lab/recipe_screen.c	2026-11-16 13:02:14.198958800 -0300
++++ b/src/menus/digimon_lab/recipe_screen.c	2026-11-16 13:02:16.649920600 -0300
 @@ -3,6 +3,52 @@
  
  #include "menus/digimon_lab.h"
@@ -14,7 +14,7 @@
 +    {                                                  \
 +        s32 px = (X), py = (Y);                        \
 +        native_lay_n(id, n, &px, &py);                 \
-+        native_lay_begin(id);                          \
++        native_lay_begin_n(id, n);                      \
 +        (sprite).draw(file, frame, px, py);            \
 +        native_lay_end();                              \
 +    }
@@ -105,6 +105,29 @@
      STRETCH_SPRITE(sprite, screen->panels[4].level, 0x44, 0x42);
      if (screen->found[screen->row][0][0] != -1) {
          if (complete) {
+@@ -205,18 +252,18 @@
+     }
+     STRETCH_SPRITE_V(sprite, screen->panels[3].level, 0x40, 0x3F);
+     for (k = screen->slots - 2; k >= 0; k--) {
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x3C, 0x3D, k * 0x2E + 0x3F);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x3C, "rc.rail", k, 0x3D, k * 0x2E + 0x3F)
+     }
+     STRETCH_SPRITE_V(sprite, screen->panels[2].level, 0x3D, 0x42);
+-    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x3D, 0x14, 0x32);
+-    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x40, 0x24, 0x32);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x3D, "rc.item.bg", -1, 0x14, 0x32)
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x40, "rc.item.end", -1, 0x24, 0x32)
+     initSpriteDrawer(&sprite);
+     sprite.setTexture(0x140, 0x100);
+     sprite.setAltClut(0x280, 0);
+     sprite.setLayerId(screen->layer, screen->depth - 1);
+     STRETCH_SPRITE_V(sprite, screen->panels[2].level, 0x3D, 0x42);
+     id = STGDGLAB_tableItems[screen->table];
+-    sprite.draw(FILE_CACHE.getEntry((FILE_LAB_SPRITES << 16) | 1), STGDGLAB_data.funcs.getSprite(id), 0x14, 0x32);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry((FILE_LAB_SPRITES << 16) | 1), STGDGLAB_data.funcs.getSprite(id), "rc.item.icon", -1, 0x14, 0x32)
+     STRETCH_SPRITE(sprite, screen->panels[4].level, 0x44, 0x42);
+     if (screen->found[screen->row][0][0] != -1) {
+         for (m = 0; m < 4; m++) {
 @@ -548,16 +595,16 @@
              screen->nextState(screen);
              screen->table = GAME.funcs.getPartyMember(screen->lab->member);

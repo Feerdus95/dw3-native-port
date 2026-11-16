@@ -1,5 +1,5 @@
---- a/src/menus/digimon_lab/slot_screen.c	2026-11-16 08:54:40.633447900 -0300
-+++ b/src/menus/digimon_lab/slot_screen.c	2026-11-16 08:54:42.490316200 -0300
+--- a/src/menus/digimon_lab/slot_screen.c	2026-11-16 13:01:28.211650000 -0300
++++ b/src/menus/digimon_lab/slot_screen.c	2026-11-16 13:01:30.083657800 -0300
 @@ -3,23 +3,76 @@
  
  #include "menus/digimon_lab.h"
@@ -14,7 +14,7 @@
 +    {                                                  \
 +        s32 px = (X), py = (Y);                        \
 +        native_lay_n(id, n, &px, &py);                 \
-+        native_lay_begin(id);                          \
++        native_lay_begin_n(id, n);                      \
 +        (sprite).draw(file, frame, px, py);            \
 +        native_lay_end();                              \
 +    }

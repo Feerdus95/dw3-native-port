@@ -1,6 +1,6 @@
---- a/src/menus/digimon_lab/menu.c	2026-11-16 07:27:00.403706100 -0300
-+++ b/src/menus/digimon_lab/menu.c	2026-11-16 07:44:28.815791300 -0300
-@@ -2,6 +2,103 @@
+--- a/src/menus/digimon_lab/menu.c	2026-11-16 13:02:44.129437000 -0300
++++ b/src/menus/digimon_lab/menu.c	2026-11-16 13:02:46.016072500 -0300
+@@ -2,6 +2,115 @@
  
  #include "menus/digimon_lab.h"
  
@@ -43,6 +43,17 @@
 +#define LAB_STRETCH(sprite, level, x, y, id) \
 +    STRETCH_SPRITE(sprite, level, 0x140, y); \
 +    LAB_WIDEN(sprite, level, x, y, id)
++/* a sprite at its id's place (the numbered ones do not move with the left panels) */
++#define LAB_SPR(sprite, file, frame, id, n, X, Y)  \
++    {                                              \
++        s32 qx = (X), qy = (Y);                    \
++        char qn[48];                               \
++        labAt(id, n, 0, &qx, &qy);                 \
++        labName(id, n, qn);                        \
++        native_lay_begin(qn);                      \
++        (sprite).draw(file, frame, qx, qy);        \
++        native_lay_end();                          \
++    }
 +/* the same for the first screen's panels, which are not widened unless the layout says so */
 +#define MENU_STRETCH(sprite, level, x, y, id)            \
 +    STRETCH_SPRITE(sprite, level, 0x140, y);             \
@@ -99,12 +110,13 @@
 +#define MENU_STRETCH(sprite, level, x, y, id) STRETCH_SPRITE(sprite, level, 0x140, y)
 +#define LAB_WIDEN(sprite, level, x, y, id)
 +#define LAB_STRETCH(sprite, level, x, y, id) STRETCH_SPRITE(sprite, level, 0x140, y)
++#define LAB_SPR(sprite, file, frame, id, n, X, Y) (sprite).draw(file, frame, X, Y)
 +#endif
 +
  /* The main menu's open: fades its page back in, which then shows the party
     member's stats again (STGDGLAB_updateMenu) */
  void STGDGLAB_openMenu(LabMenu *menu) {
-@@ -47,7 +144,10 @@
+@@ -47,7 +156,10 @@
      for (i = 0; i < 5; i++) {
          pos = &STGDGLAB_data.layout[i];
          if (windows->statLabels[i] == NULL) {
@@ -116,7 +128,7 @@
              windows->statLabels[i]->setDepth(windows->statLabels[i], menu->depth - 1);
          }
          windows->statLabels[i]->setString(windows->statLabels[i], FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), pos->string);
-@@ -59,7 +159,10 @@
+@@ -59,7 +171,10 @@
      for (i = 0; i < 5; i++) {
          pos = &STGDGLAB_data.layout[i + 5];
          if (windows->statValues[i] == NULL) {
@@ -128,7 +140,7 @@
              windows->statValues[i]->setDepth(windows->statValues[i], menu->depth - 1);
          }
          if (member < 0) {
-@@ -75,7 +178,10 @@
+@@ -75,7 +190,10 @@
      }
      pos = &STGDGLAB_data.layout[10];
      if (windows->name == NULL) {
@@ -140,7 +152,7 @@
          windows->name->setDepth(windows->name, menu->depth - 1);
      }
      if (member < 0) {
-@@ -251,11 +357,14 @@
+@@ -251,11 +369,14 @@
      STGDGLAB_data.funcs.updateFade(&menu->panels[3]);
      if (STGDGLAB_data.funcs.updateFade(&menu->panels[4])) {
          STGDGLAB_showMenuPage(menu, windows);
@@ -157,7 +169,7 @@
          windows->label->setString(windows->label, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 6);
          menu->substate++;
      }
-@@ -266,17 +375,26 @@
+@@ -266,17 +387,26 @@
  static inline void showMenuPageTitle(LabMenu *menu, LabMenuWindows *windows) {
      if (menu->choice == 0 && STGDGLAB_data.funcs.updateFade(&menu->panels[8])) {
          if (windows->entriesHint == NULL) {
@@ -187,7 +199,7 @@
          windows->title->setString(windows->title, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), menu->choice + 0x18);
          menu->substate++;
      }
-@@ -428,8 +546,10 @@
+@@ -428,8 +558,10 @@
      s32 member;
      s32 id;
      s32 i;
@@ -198,7 +210,7 @@
      if (menu->substate < 10) {
          sprite.setTexture(0x280, 0x100);
          sprite.setLayerId(menu->layer, menu->depth);
-@@ -438,15 +558,27 @@
+@@ -438,15 +570,27 @@
                  sprite.setScale(menu->panels[0].level, ONE, ONE);
                  sprite.setPivot(0x140, 0x15);
              }
@@ -231,9 +243,34 @@
          }
          return;
      }
-@@ -513,31 +645,56 @@
+@@ -488,7 +632,7 @@
+             sprite.setTexture(0x140, 0);
+             sprite.setLayerId(menu->layer, menu->depth - 1);
+             sprite.setClutRow(menu->frames[4]);
+-            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xD, menu->lab->member * 0x30 + 0xA5, 0x65);
++            LAB_SPR(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xD, "lab.cursor", menu->lab->member, menu->lab->member * 0x30 + 0xA5, 0x65);
+             sprite.setLayerId(menu->layer, menu->depth);
+             sprite.setClutRow(0);
+         }
+@@ -500,7 +644,7 @@
+                     sprite.setPivot(i * 0x30 + 0xB4, 0x8A);
+                 }
+                 anim = &STGDGLAB_data.anim[id];
+-                sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), anim->frames[menu->frames[i]], i * 0x30 + 0xA5, 0x81);
++                LAB_SPR(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), anim->frames[menu->frames[i]], "lab.capsule", i, i * 0x30 + 0xA5, 0x81);
+             }
+         }
+     }
+@@ -508,36 +652,61 @@
+         STRETCH_SPRITE(sprite, menu->panels[6].level, 0x140, 0x8A);
+         sprite.setTexture(0x140, 0);
+         sprite.setLayerId(menu->layer, menu->depth - 1);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x10, 0x90, 0x5F);
++        LAB_SPR(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x10, "lab.caps.tube", -1, 0x90, 0x5F);
+         sprite.setTexture(0x140, 0);
          sprite.setLayerId(menu->layer, menu->depth);
-         sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x11, 0x90, 0x5F);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x11, 0x90, 0x5F);
++        LAB_SPR(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x11, "lab.caps.glass", -1, 0x90, 0x5F);
          sprite.setTexture(0x280, 0x100);
 -        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x27, 0x90, 0x5F);
 +        LAB_WIDEN(sprite, menu->panels[6].level, 0x90, 0x8A, "lab.caps.bg"); /* only the panel's background, not the capsules */

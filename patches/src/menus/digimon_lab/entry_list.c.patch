@@ -1,6 +1,6 @@
---- a/src/menus/digimon_lab/entry_list.c	2026-11-16 10:24:05.957102200 -0300
-+++ b/src/menus/digimon_lab/entry_list.c	2026-11-16 10:24:07.812292400 -0300
-@@ -3,26 +3,89 @@
+--- a/src/menus/digimon_lab/entry_list.c	2026-11-16 13:02:04.572916800 -0300
++++ b/src/menus/digimon_lab/entry_list.c	2026-11-16 13:02:06.422117800 -0300
+@@ -3,26 +3,98 @@
  
  #include "menus/digimon_lab.h"
  
@@ -20,6 +20,14 @@
 +        s32 px = (X), py = (Y);                        \
 +        native_lay_n(id, -1, &px, &py);                \
 +        native_lay_begin(id);                          \
++        (sprite).draw(file, frame, px, py);            \
++        native_lay_end();                              \
++    }
++#define LAB_DRAWN(sprite, file, frame, id, n, X, Y)    \
++    {                                                  \
++        s32 px = (X), py = (Y);                        \
++        native_lay_n(id, n, &px, &py);                 \
++        native_lay_begin_n(id, n);                     \
 +        (sprite).draw(file, frame, px, py);            \
 +        native_lay_end();                              \
 +    }
@@ -62,6 +70,7 @@
 +#define mk(layer, id, n, x, y) createTextWindow(layer, 1, x, y)
 +#define syncList(windows)
 +#define LAB_DRAW(sprite, file, frame, id, X, Y) (sprite).draw(file, frame, X, Y)
++#define LAB_DRAWN(sprite, file, frame, id, n, X, Y) (sprite).draw(file, frame, X, Y)
 +#endif
 +
  /* Creates the panel's windows */
@@ -98,7 +107,7 @@
      }
      for (i = 0, items = panel->children; i < panel->childCount - 2; i++, items++) {
          if (*items != NULL) {
-@@ -158,8 +221,8 @@
+@@ -158,8 +230,8 @@
              windows->cursor->setVisible(windows->cursor, 1);
              if (panel->count >= 4) {
                  windows->scrollBar = STGDGLAB_createScrollBar();
@@ -109,7 +118,7 @@
                  windows->scrollBar->setCount(windows->scrollBar, 3, panel->count);
                  windows->scrollBar->setPos(windows->scrollBar, panel->cursor);
              }
-@@ -244,13 +307,14 @@
+@@ -244,13 +316,14 @@
      s32 i;
  
      initSpriteDrawer(&sprite);
@@ -125,7 +134,7 @@
      STRETCH_SPRITE(sprite, panel->listPanel.level, 0x140, 0x45);
      if (panel->listPanel.level == ONE) {
          if (GFX.funcs.getTime() - panel->blinkTime >= 8) {
-@@ -259,14 +323,14 @@
+@@ -259,14 +332,14 @@
          }
          if (panel->blink) {
              if (panel->scroll != 0) {
@@ -143,7 +152,7 @@
      if (panel->count > 0) {
          if (panel->fade.level != ONE) {
              sprite.setScale(panel->listPanel.level, ONE, ONE);
-@@ -274,10 +338,10 @@
+@@ -274,15 +347,15 @@
          } else {
              sprite.setScale(ONE, ONE, ONE);
          }
@@ -156,3 +165,10 @@
          GAME.funcs.getPartnerEntry(panel->partner, panel->ids[panel->scroll + panel->cursor], &entry);
          for (i = 0; i < 6; i++) {
              if (entry.skills[i] != 0) {
+-                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16),
+-                            TECHS[(entry.skills[i] & SKILL_ID) - 1].icon + 0x37, 0xB4, i * 0xE + 0x8B);
++                LAB_DRAWN(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), TECHS[(entry.skills[i] & SKILL_ID) - 1].icon + 0x37,
++                          "list.skillicon", i, 0xB4, i * 0xE + 0x8B);
+             }
+         }
+     }
