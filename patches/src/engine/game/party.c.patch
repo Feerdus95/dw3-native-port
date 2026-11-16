@@ -1,6 +1,6 @@
---- a/src/engine/game/party.c	2026-11-16 07:37:01.745024700 -0300
-+++ b/src/engine/game/party.c	2026-11-16 07:37:08.596335800 -0300
-@@ -46,17 +46,80 @@
+--- a/src/engine/game/party.c	2026-11-16 13:29:44.054522500 -0300
++++ b/src/engine/game/party.c	2026-11-16 13:35:01.077746400 -0300
+@@ -46,17 +46,104 @@
      return GAME.party[index];
  }
  
@@ -31,11 +31,28 @@
 +            DigimonData *digimon = &DIGIMON_DATA[k == 0 ? partner : 8 + (partner * 5 + k * 4) % 44];
 +            PartnerEntry entry;
 +
++            if (p == 0 && k == 1) { /* one with all six skills, at a level that has them, to lay out the full lists */
++                s32 best = 0;
++                s32 n;
++
++                for (j = 0; j < 52; j++) { /* the Digimon with the most skills filled */
++                    for (n = 0; n < 6 && DIGIMON_DATA[j].skills[n + 1] != 0; n++) {
++                    }
++                    if (n > best) {
++                        best = n;
++                        digimon = &DIGIMON_DATA[j];
++                    }
++                }
++            }
++
 +            GAME.funcs.addPartnerEntry(partner, digimon->id);
 +            if (GAME.funcs.getPartnerEntry(partner, digimon->id, &entry) < 0) {
 +                continue;
 +            }
 +            entry.level = LEVELS[(k + p * 3) % 9];
++            if (p == 0 && k == 1) {
++                entry.level = 99;
++            }
 +            entry.exp = entry.level * 90;
 +            for (j = 0; j < 6; j++) {
 +                entry.skills[j] = 0;
@@ -46,6 +63,13 @@
 +                    }
 +                    if (j == 5) {
 +                        entry.skills[j] |= SKILL_LAST;
++                    }
++                }
++            }
++            if (p == 0 && k == 1) { /* a gap is filled with another Digimon's skill: all six rows are laid out */
++                for (j = 0; j < 6; j++) {
++                    if (entry.skills[j] == 0) {
++                        entry.skills[j] = (DIGIMON_DATA[0].skills[1] & SKILL_ID) | (j == 5 ? SKILL_LAST : SKILL_KNOWN);
 +                    }
 +                }
 +            }
