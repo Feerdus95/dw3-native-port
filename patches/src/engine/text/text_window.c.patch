@@ -1,16 +1,21 @@
---- a/src/engine/text/text_window.c	2026-11-16 06:35:06.934492600 -0300
-+++ b/src/engine/text/text_window.c	2026-11-16 06:35:10.692884800 -0300
-@@ -1,5 +1,9 @@
+--- a/src/engine/text/text_window.c	2026-11-16 07:26:54.796902800 -0300
++++ b/src/engine/text/text_window.c	2026-11-16 07:27:26.855814500 -0300
+@@ -1,5 +1,14 @@
  #include "engine/game.h"
  
 +#ifdef NATIVE
 +#define TEXT_RIGHT (SCREEN_WIDTH - 2) /* where a condensed line ends */
++#ifdef MENU_EDITOR
++#define NATIVE_CONDENSE 0 /* the menu editor shows the text as wide as it is: its size is set by hand (layout.txt) */
++#else
++#define NATIVE_CONDENSE native_retrad()
++#endif
 +#endif
 +
  /* The debug messages, in Shift-JIS */
  /* "Null message was passed" */
  const char STR_NULL_MESSAGE[] = "\x82\x6D\x82\x95\x82\x8C\x82\x8C\x83\x81\x83\x62\x83\x5A\x81\x5B"
-@@ -150,6 +154,36 @@
+@@ -150,6 +159,55 @@
      obj->text[index].sjis = 0;
  }
  
@@ -44,10 +49,29 @@
 +}
 +#endif
 +
++/* RETRAD's layout gives a text its size in percent (layout.c): the game's own scaling about the window's corner; 0 or 100 is as drawn.
++   A scaled window is not condensed */
++void native_text_size(void *win, int pct) {
++    TextWindow *w = win;
++
++    if (pct <= 0 || pct == 100) {
++        if (w->scaled != 0) {
++            w->scaled = 0;
++            w->scale.vx = w->scale.vy = w->scale.vz = ONE;
++        }
++        return;
++    }
++    w->scaled = 1;
++    w->scale.vx = w->scale.vy = pct * ONE / 100;
++    w->scale.vz = ONE;
++    w->pivotX = w->x;
++    w->pivotY = w->y;
++}
++
  /* Text window method: draws the visible part of the text as sprites, running the control codes */
  void textWindowDraw(TextWindow *obj) {
      TextDraw draw;
-@@ -167,6 +201,17 @@
+@@ -167,6 +225,17 @@
      u8 v;
      s32 i;
      s32 j;
@@ -65,7 +89,7 @@
  
      prevTpage = 0;
      tpage = 0;
-@@ -195,6 +240,42 @@
+@@ -195,6 +264,44 @@
              ScaleMatrix(&obj->mat, &obj->scale);
          }
      }
@@ -76,7 +100,7 @@
 +    /* RETRAD: a line wider than the screen right of the window (or than its fitRight) is condensed to fit
 +       (not a window clipped to a box, a right-aligned one or one off the screen). First the advance is
 +       tightened, up to 1 px per glyph, so the glyphs keep their shape; only what is left is scaled */
-+    if (!rotated && native_retrad() && obj->clipR <= obj->clipL && obj->alignWidth == 0 && obj->x >= 0 &&
++    if (!rotated && NATIVE_CONDENSE && obj->clipR <= obj->clipL && obj->alignWidth == 0 && obj->x >= 0 &&
 +        obj->x < limit - 32) {
 +        s32 w = measureText(&obj->text[0], obj->style, obj->fixedSpacing ? obj->spacingX : 0);
 +
@@ -102,13 +126,15 @@
 +        /* the menu editor's box for this window: where it starts and as wide as it is drawn */
 +        s32 boxW = measureText(&obj->text[0], obj->style, obj->fixedSpacing ? obj->spacingX : 0);
 +
-+        native_lay_text(obj, obj->x, obj->y, native_retrad() && obj->x + boxW > limit ? limit - obj->x : boxW, 13);
++        s32 sc = obj->scaled != 0 ? obj->scale.vx : ONE;
++
++        native_lay_text(obj, obj->x, obj->y, (NATIVE_CONDENSE && obj->x + boxW > limit ? limit - obj->x : boxW) * sc / ONE, 13 * sc / ONE);
 +    }
 +#endif
      i = 0;
      draw.layer = GFX.funcs.getLayer(obj->layerId);
      draw.ot = draw.layer->getOtEntry(draw.layer, obj->depth);
-@@ -229,6 +310,26 @@
+@@ -229,6 +336,26 @@
              } else {
                  tpage = getTPage(0, obj->blend & 3, obj->texX + (draw.glyph->page << 6), obj->texY);
              }
@@ -135,7 +161,7 @@
              if (!rotated) {
                  if (i == 0) {
                      prevTpage = tpage;
-@@ -249,7 +350,11 @@
+@@ -249,7 +376,11 @@
                  draw.prim.sprt->y0 = y;
                  draw.prim.sprt->u0 = u;
                  draw.prim.sprt->v0 = v;
@@ -147,7 +173,7 @@
                  draw.prim.sprt->h = draw.glyph->h;
                  draw.prim.sprt->clut = clut;
                  addPrim(draw.ot, draw.prim.any);
-@@ -261,6 +366,18 @@
+@@ -261,6 +392,18 @@
                  setlen(draw.prim.ft4, 9);
                  setcode(draw.prim.ft4, 0x2C);
                  draw.prim.ft4->r0 = draw.prim.ft4->g0 = draw.prim.ft4->b0 = 0x80;
@@ -166,7 +192,7 @@
                  in[0].vx = in[2].vx = x - obj->pivotX;
                  in[1].vx = in[3].vx = in[0].vx + draw.glyph->w;
                  in[0].vy = in[1].vy = y - obj->pivotY;
-@@ -271,6 +388,7 @@
+@@ -271,6 +414,7 @@
                      (&draw.prim.ft4->x0)[j * 4] = out.vx + obj->pivotX;
                      (&draw.prim.ft4->y0)[j * 4] = out.vy + obj->pivotY;
                  }
@@ -174,7 +200,7 @@
                  draw.prim.ft4->u0 = draw.prim.ft4->u2 = u;
                  draw.prim.ft4->u1 = draw.prim.ft4->u3 = draw.prim.ft4->u0 + draw.glyph->w - 1;
                  draw.prim.ft4->v0 = draw.prim.ft4->v1 = v;
-@@ -283,11 +401,23 @@
+@@ -283,11 +427,23 @@
                  addPrim(draw.ot, draw.prim.any);
                  draw.prim.ft4++;
              }
@@ -198,7 +224,7 @@
              break;
          case 3:
              break;
-@@ -811,7 +941,11 @@
+@@ -811,7 +967,11 @@
              }
              break;
          case 1:
@@ -210,7 +236,7 @@
                  obj->text[0].data[obj->counter] = 5;
                  obj->typeTimer = obj->typeDelay;
                  obj->setState(obj, TASK_RUN);
-@@ -873,6 +1007,10 @@
+@@ -873,6 +1033,10 @@
      ret->lines = 1;
      ret->blend = ret->style->blend;
      ret->scale.vx = ret->scale.vy = ret->scale.vz = ONE;
@@ -220,4 +246,3 @@
 +#endif
      return ret;
  }
- 

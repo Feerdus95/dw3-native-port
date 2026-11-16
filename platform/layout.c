@@ -183,6 +183,22 @@ int native_lay(const char *id, int *x, int *y) {
     return 1;
 }
 
+int native_lay_size(const char *id) {
+    int i = find(id);
+
+    return i >= 0 ? s_lay[i].w : 0;
+}
+
+int native_lay_size_n(const char *id, int n) {
+    char name[56];
+
+    if (n >= 0) {
+        snprintf(name, sizeof name, "%s%d", id, n);
+        id = name;
+    }
+    return native_lay_size(id);
+}
+
 /* An id with a number after it (a list's row) */
 int native_lay_n(const char *id, int n, int *x, int *y) {
     char name[56];

@@ -114,6 +114,9 @@ int native_retrad(void); /* 1 with RETRAD chosen (text_window.c condenses a line
 int native_lay(const char *id, int *x, int *y);
 int native_lay_w(const char *id, int pct);
 int native_lay_n(const char *id, int n, int *x, int *y); /* the same for an id with a number (a list's row; -1 for none) */
+int native_lay_size(const char *id); /* a text's size in percent, 0 when the file gives none */
+int native_lay_size_n(const char *id, int n);
+void native_text_size(void *window, int pct); /* text_window.c: scales a text window by it */
 #ifdef MENU_EDITOR
 void native_lay_bind_n(const char *id, int n, void *window);
 /* The menu editor (platform/menuedit.c): the box each element is drawn in. A sprite's: its id around the draws,

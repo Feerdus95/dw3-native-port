@@ -133,7 +133,7 @@ static int hit(float gx, float gy) {
 }
 
 static int on_edge(const LayEntry *e, float gx, float gy) {
-    return e != NULL && e->w > 0 && fabsf(gx - e->rx) <= 3 && gy >= e->ry && gy < e->ry + e->rh;
+    return e != NULL && !e->text && e->w > 0 && fabsf(gx - e->rx) <= 3 && gy >= e->ry && gy < e->ry + e->rh;
 }
 
 static void take(Snap *s) {
@@ -467,6 +467,19 @@ int menuedit_event(const SDL_Event *ev) {
             save_now();
             return 1;
         }
+        if (ctrl && (k == SDLK_PLUS || k == SDLK_EQUALS || k == SDLK_KP_PLUS || k == SDLK_MINUS || k == SDLK_KP_MINUS)) {
+            int n, up = k == SDLK_PLUS || k == SDLK_EQUALS || k == SDLK_KP_PLUS;
+
+            lay_entries(&n);
+            begin();
+            for (int i = 0; i < n && i < MAXN; i++) { /* a text's size, in percent; 5 a press, Shift 1 */
+                LayEntry *m = entry(i);
+
+                if (s_set[i] && m->text) m->w = SDL_clamp((m->w > 0 ? m->w : 100) + (up ? 1 : -1) * (shift ? 1 : 5), 30, 300), m->pos = 1;
+            }
+            commit();
+            return 1;
+        }
         if (ctrl) return 0;
         if (k == SDLK_G) {
             if (!ev->key.repeat) s_kids = !s_kids;
@@ -565,7 +578,7 @@ void menuedit_draw(SDL_Renderer *r) {
     } else {
         text(r, 2, 198, "Ctrl+S guarda (tambien solo) | clic / recuadro");
     }
-    text(r, 2, 205, "L R T B H V alinea | D reparte | Alt sin iman");
+    text(r, 2, 205, "L R T B H V alinea | D reparte | Ctrl +/- tamano");
     {
         const char *par = c == 1 && s_prim >= 0 && s_prim < n ? parent_of(e[s_prim].id) : NULL;
         int shown = 0;
@@ -597,7 +610,7 @@ void menuedit_draw(SDL_Renderer *r) {
         SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
         text(r, 2, 226, describe(pick->id));
         snprintf(line, sizeof line, "x=%d y=%d  caja %dx%d", pick->x, pick->y, pick->rw, pick->rh);
-        if (pick->w > 0) snprintf(line + strlen(line), sizeof line - strlen(line), "  ancho=%d%%", pick->w);
+        if (pick->w > 0) snprintf(line + strlen(line), sizeof line - strlen(line), pick->text ? "  tamano=%d%%" : "  ancho=%d%%", pick->w);
         text(r, 2, 233, line);
     } else {
         text(r, 2, 226, "celeste = texto, naranja = sprite");

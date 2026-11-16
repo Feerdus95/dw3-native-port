@@ -1,6 +1,6 @@
---- a/src/menus/digimon_lab/menu.c	2026-11-16 06:11:36.685132200 -0300
-+++ b/src/menus/digimon_lab/menu.c	2026-11-16 06:35:44.029269800 -0300
-@@ -2,6 +2,80 @@
+--- a/src/menus/digimon_lab/menu.c	2026-11-16 07:27:00.403706100 -0300
++++ b/src/menus/digimon_lab/menu.c	2026-11-16 07:28:10.880217100 -0300
+@@ -2,6 +2,84 @@
  
  #include "menus/digimon_lab.h"
  
@@ -43,8 +43,7 @@
 +#define LAB_STRETCH(sprite, level, x, y, id) \
 +    STRETCH_SPRITE(sprite, level, 0x140, y); \
 +    LAB_WIDEN(sprite, level, x, y, id)
-+#ifdef MENU_EDITOR
-+/* the menu editor: each frame the text windows are tied to their ids (for their boxes) and put where the layout says
++/* each frame the text windows are tied to their ids (for the menu editor's boxes), put where the layout says and given its size
 +   (a window is placed when it is made; the others are drawn at the layout's place every frame) */
 +static void labText(const char *id, s32 n, TextWindow *w, s32 x, s32 y) {
 +    char name[48];
@@ -58,9 +57,14 @@
 +    if (w->x != x || w->y != y) {
 +        w->setPos(w, x, y);
 +    }
++    native_text_size(w, native_lay_size(name));
 +}
 +static void labSync(LabMenuWindows *windows) {
 +    s32 i;
++
++    if (!native_retrad()) {
++        return;
++    }
 +
 +    for (i = 0; i < 5; i++) {
 +        labText("lab.statlabel", i, windows->statLabels[i], STGDGLAB_data.layout[i].x, STGDGLAB_data.layout[i].y);
@@ -71,9 +75,9 @@
 +    labText("lab.hint", -1, windows->entriesHint, 0xF, 0x55);
 +    labText("lab.title", -1, windows->title, 0xAE, 0x49);
 +}
-+#endif
 +#else
 +#define labAt(id, n, left, x, y)
++#define labSync(windows)
 +#define LAB_WIDEN(sprite, level, x, y, id)
 +#define LAB_STRETCH(sprite, level, x, y, id) STRETCH_SPRITE(sprite, level, 0x140, y)
 +#endif
@@ -81,7 +85,7 @@
  /* The main menu's open: fades its page back in, which then shows the party
     member's stats again (STGDGLAB_updateMenu) */
  void STGDGLAB_openMenu(LabMenu *menu) {
-@@ -47,7 +121,10 @@
+@@ -47,7 +125,10 @@
      for (i = 0; i < 5; i++) {
          pos = &STGDGLAB_data.layout[i];
          if (windows->statLabels[i] == NULL) {
@@ -93,7 +97,7 @@
              windows->statLabels[i]->setDepth(windows->statLabels[i], menu->depth - 1);
          }
          windows->statLabels[i]->setString(windows->statLabels[i], FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), pos->string);
-@@ -59,7 +136,10 @@
+@@ -59,7 +140,10 @@
      for (i = 0; i < 5; i++) {
          pos = &STGDGLAB_data.layout[i + 5];
          if (windows->statValues[i] == NULL) {
@@ -105,7 +109,7 @@
              windows->statValues[i]->setDepth(windows->statValues[i], menu->depth - 1);
          }
          if (member < 0) {
-@@ -75,7 +155,10 @@
+@@ -75,7 +159,10 @@
      }
      pos = &STGDGLAB_data.layout[10];
      if (windows->name == NULL) {
@@ -117,7 +121,7 @@
          windows->name->setDepth(windows->name, menu->depth - 1);
      }
      if (member < 0) {
-@@ -251,11 +334,14 @@
+@@ -251,11 +338,14 @@
      STGDGLAB_data.funcs.updateFade(&menu->panels[3]);
      if (STGDGLAB_data.funcs.updateFade(&menu->panels[4])) {
          STGDGLAB_showMenuPage(menu, windows);
@@ -134,7 +138,7 @@
          windows->label->setString(windows->label, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 6);
          menu->substate++;
      }
-@@ -266,17 +352,26 @@
+@@ -266,17 +356,26 @@
  static inline void showMenuPageTitle(LabMenu *menu, LabMenuWindows *windows) {
      if (menu->choice == 0 && STGDGLAB_data.funcs.updateFade(&menu->panels[8])) {
          if (windows->entriesHint == NULL) {
@@ -164,20 +168,18 @@
          windows->title->setString(windows->title, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), menu->choice + 0x18);
          menu->substate++;
      }
-@@ -428,8 +523,12 @@
+@@ -428,8 +527,10 @@
      s32 member;
      s32 id;
      s32 i;
 +    s32 bx, by; /* a panel's position */
  
      initSpriteDrawer(&sprite);
-+#ifdef MENU_EDITOR
 +    labSync((LabMenuWindows *)children);
-+#endif
      if (menu->substate < 10) {
          sprite.setTexture(0x280, 0x100);
          sprite.setLayerId(menu->layer, menu->depth);
-@@ -513,31 +612,56 @@
+@@ -513,31 +614,56 @@
          sprite.setLayerId(menu->layer, menu->depth);
          sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x11, 0x90, 0x5F);
          sprite.setTexture(0x280, 0x100);
@@ -243,4 +245,3 @@
 +        native_lay_end();
      }
  }
- 
