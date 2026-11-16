@@ -1,6 +1,6 @@
---- a/src/menus/digimon_lab/slot_screen.c	2026-11-16 08:29:33.814408300 -0300
-+++ b/src/menus/digimon_lab/slot_screen.c	2026-11-16 08:29:35.797398000 -0300
-@@ -3,23 +3,67 @@
+--- a/src/menus/digimon_lab/slot_screen.c	2026-11-16 08:54:40.633447900 -0300
++++ b/src/menus/digimon_lab/slot_screen.c	2026-11-16 08:54:42.490316200 -0300
+@@ -3,23 +3,76 @@
  
  #include "menus/digimon_lab.h"
  
@@ -10,6 +10,14 @@
 +    native_lay_n(id, n, &x, &y);
 +    return createTextWindow(layer, 1, x, y);
 +}
++#define LAB_DRAW(sprite, file, frame, id, n, X, Y)     \
++    {                                                  \
++        s32 px = (X), py = (Y);                        \
++        native_lay_n(id, n, &px, &py);                 \
++        native_lay_begin(id);                          \
++        (sprite).draw(file, frame, px, py);            \
++        native_lay_end();                              \
++    }
 +/* under RETRAD the windows follow the layout every frame, with its size, and are tied to their ids for the menu editor */
 +static void syncText(const char *id, s32 n, TextWindow *w, s32 x, s32 y) {
 +    if (w == NULL) {
@@ -45,6 +53,7 @@
 +}
 +#else
 +#define mk(layer, id, n, x, y) createTextWindow(layer, 1, x, y)
++#define LAB_DRAW(sprite, file, frame, id, n, X, Y) (sprite).draw(file, frame, X, Y)
 +#define syncSlotScreen(windows)
 +#endif
 +
@@ -73,7 +82,7 @@
      }
      for (i = 0, items = screen->children; i < screen->childCount - 4; i++, items++) {
          if (*items != NULL) {
-@@ -102,7 +146,12 @@
+@@ -102,7 +155,12 @@
  
      member = GAME.funcs.getPartyMember(screen->lab->member);
      GAME.funcs.getPartnerSlots(member, screen->slots);
@@ -86,7 +95,7 @@
      STGDGLAB_data.funcs.startFade(&screen->panels[0], 1);
      STGDGLAB_data.funcs.startFade(&screen->panels[1], 1);
      STGDGLAB_data.funcs.startFade(&screen->panels[2], 1);
-@@ -308,7 +357,7 @@
+@@ -308,7 +366,7 @@
      case 30:
          if (STGDGLAB_data.funcs.updateFade(&screen->panels[4])) {
              if (windows->message == NULL) {
@@ -95,7 +104,7 @@
              }
              windows->message->setDepth(windows->message, screen->depth - 1);
              windows->message->setString(windows->message, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), screen->choice + 0x24);
-@@ -327,7 +376,7 @@
+@@ -327,7 +385,7 @@
      case 50:
          if (STGDGLAB_data.funcs.updateFade(&screen->panels[5])) {
              if (windows->message == NULL) {
@@ -104,7 +113,42 @@
              }
              windows->message->setDepth(windows->message, 0);
              windows->message->setString(windows->message, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x25);
-@@ -400,6 +449,7 @@
+@@ -360,27 +418,27 @@
+             sprite.setPivot(0x140, 0xBE);
+         }
+         sprite.setTexture(0x280, 0x100);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x25, 0x92, 0xB0);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x25, "ss.message.bg", -1, 0x92, 0xB0)
+     }
+     STRETCH_SPRITE(sprite, screen->panels[0].level, 0, 0x7F);
+     sprite.setTexture(0x140, 0);
+-    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xF, 0, 0x4B);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xF, "ss.list.menu", -1, 0, 0x4B)
+     sprite.setTexture(0x280, 0x100);
+-    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x1F, 0, 0x4B);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x1F, "ss.list.bg", -1, 0, 0x4B)
+     STRETCH_SPRITE(sprite, screen->panels[1].level, 0x140, 0x2A);
+-    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x22, 0x92, 0xF);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x22, "ss.title.bg", -1, 0x92, 0xF)
+     if (screen->panels[2].level != ONE) {
+         sprite.setScale(screen->panels[3].level, ONE, ONE);
+         sprite.setPivot(0x140, 0x5C);
+     } else {
+         sprite.setScale(ONE, ONE, ONE);
+     }
+-    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x20, 0x92, 0x51);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x20, "ss.options.bg", -1, 0x92, 0x51)
+     STRETCH_SPRITE(sprite, screen->panels[3].level, 0x140, 0x87);
+-    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x23, 0x92, 0x6C);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x23, "ss.slots.bg", -1, 0x92, 0x6C)
+     if (screen->panels[4].level != 0) {
+         STRETCH_SPRITE(sprite, screen->panels[4].level, 0x140, 0xBE);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x25, 0x92, 0xB0);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x25, "ss.message.bg", -1, 0x92, 0xB0)
+     }
+ }
+ 
+@@ -400,6 +458,7 @@
          break;
      case TASK_RUN:
          STGDGLAB_runSlotScreen(screen, children);

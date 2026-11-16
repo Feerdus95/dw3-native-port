@@ -1,6 +1,6 @@
---- a/src/menus/digimon_lab/entry_panel.c	2026-11-16 08:27:52.929428000 -0300
-+++ b/src/menus/digimon_lab/entry_panel.c	2026-11-16 08:27:50.904484000 -0300
-@@ -3,25 +3,82 @@
+--- a/src/menus/digimon_lab/entry_panel.c	2026-11-16 08:54:31.701563900 -0300
++++ b/src/menus/digimon_lab/entry_panel.c	2026-11-16 08:54:33.624892000 -0300
+@@ -3,25 +3,91 @@
  
  #include "menus/digimon_lab.h"
  
@@ -15,6 +15,14 @@
 +    native_lay_n(id, n, &x, &y);
 +    return createTextWindow(layer, 1, x, y);
 +}
++#define LAB_DRAW(sprite, file, frame, id, n, X, Y)     \
++    {                                                  \
++        s32 px = (X), py = (Y);                        \
++        native_lay_n(id, n, &px, &py);                 \
++        native_lay_begin(id);                          \
++        (sprite).draw(file, frame, px, py);            \
++        native_lay_end();                              \
++    }
 +/* under RETRAD the windows follow the layout every frame, with its size, and are tied to their ids for the menu editor */
 +static void syncText(const char *id, s32 n, TextWindow *w, s32 x, s32 y) {
 +    native_lay_n(id, n, &x, &y);
@@ -55,6 +63,7 @@
 +#define LEVEL_X 0x12D
 +#define TITLE_X 0xAE
 +#define mk(layer, id, n, x, y) createTextWindow(layer, 1, x, y)
++#define LAB_DRAW(sprite, file, frame, id, n, X, Y) (sprite).draw(file, frame, X, Y)
 +#define syncEntryPanel(windows)
 +#endif
 +
@@ -90,7 +99,7 @@
      }
      for (i = 0, items = panel->children; i < panel->childCount - 3; i++, items++) {
          if (*items != NULL) {
-@@ -33,9 +90,9 @@
+@@ -33,9 +99,9 @@
      windows->optionCursor = createCursor(panel->layer, panel->depth - 3, 0x9A, 0x83);
      windows->optionCursor->setVisible(windows->optionCursor, 0);
      for (i = 0; i < 4; i++) {
@@ -102,7 +111,54 @@
  }
  
  /* Shows the page of the partner's entries, and the stats and skills of the
-@@ -480,6 +537,7 @@
+@@ -339,8 +405,7 @@
+     } else {
+         for (j = 0; j < 10; j++) {
+             if (panel->entries[panel->scroll * 2 + j] >= 3) {
+-                sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x3E, (j % 2) * 0x85 + 0x18,
+-                            (j / 2) * 0xE + 0x16);
++                LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x3E, "ep.entry.mark", j, (j % 2) * 0x85 + 0x18, (j / 2) * 0xE + 0x16)
+             }
+         }
+     }
+@@ -350,17 +415,17 @@
+     }
+     if (panel->fades[0].level == ONE && panel->blink) {
+         if (panel->scroll > 0) {
+-            sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x34, 0x123, 0x13);
++            LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x34, "ep.arrow.up", -1, 0x123, 0x13)
+         }
+         if (panel->entryCount >= 10 && panel->scroll < panel->entryCount - panel->entryCount / 2 - 5) {
+-            sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x35, 0x123, 0x55);
++            LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x35, "ep.arrow.down", -1, 0x123, 0x55)
+         }
+     }
+-    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x29, 0x12, 0xF);
+-    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x2A, 0x54, 0x64);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x29, "ep.list.bg", -1, 0x12, 0xF)
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x2A, "ep.name.bg", -1, 0x54, 0x64)
+     sprite.setTexture(0x140, 0);
+     sprite.setLayerId(panel->layer, panel->depth - 1);
+-    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x14, 0x5B, 0x7F);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x14, "ep.stats.icons", -1, 0x5B, 0x7F)
+     GAME.funcs.getPartnerEntry(panel->partner, panel->entries[(panel->scroll + panel->row) * 2 + panel->col],
+                                &entry);
+     for (i = 0; i < 6; i++) {
+@@ -377,11 +442,11 @@
+             sprite.setScale(panel->fades[1].level, ONE, ONE);
+             sprite.setPivot(0x140, 0x9D);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x2C, 0x95, 0x7C);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x2C, "ep.options.bg", -1, 0x95, 0x7C)
+         if (panel->fades[1].level != ONE) {
+             sprite.setPivot(0, 0xD0);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x2B, 0, 0xBF);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x2B, "ep.help.bg", -1, 0, 0xBF)
+     }
+ }
+ 
+@@ -480,6 +545,7 @@
              }
              break;
          }
