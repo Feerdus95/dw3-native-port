@@ -1,6 +1,6 @@
---- a/src/menus/digimon_lab/party_screen.c	2026-11-16 08:35:15.877452400 -0300
-+++ b/src/menus/digimon_lab/party_screen.c	2026-11-16 08:35:17.721525300 -0300
-@@ -2,6 +2,42 @@
+--- a/src/menus/digimon_lab/party_screen.c	2026-11-16 08:51:13.502406300 -0300
++++ b/src/menus/digimon_lab/party_screen.c	2026-11-16 08:51:15.560620900 -0300
+@@ -2,6 +2,52 @@
  
  #include "menus/digimon_lab.h"
  
@@ -8,6 +8,15 @@
 +/* RETRAD: the title starts where its panel's slant ends, and the hint is condensed to its panel's edge */
 +#define TITLE_X (native_retrad() ? 0xA0 : 0xAE)
 +#define HINT_RIGHT 0x82
++/* each frame has an id (data/retrad/layout.txt, platform/layout.c); the numbers here are its place without one */
++#define LAB_DRAW(sprite, file, frame, id, n, X, Y)     \
++    {                                                  \
++        s32 px = (X), py = (Y);                        \
++        native_lay_n(id, n, &px, &py);                 \
++        native_lay_begin(id);                          \
++        (sprite).draw(file, frame, px, py);            \
++        native_lay_end();                              \
++    }
 +static void syncText(const char *id, s32 n, TextWindow *w, s32 x, s32 y) {
 +    if (w == NULL) {
 +        return;
@@ -38,12 +47,100 @@
 +#else
 +#define TITLE_X 0xAE
 +#define syncPartyScreen(screen, windows)
++#define LAB_DRAW(sprite, file, frame, id, n, X, Y) (sprite).draw(file, frame, X, Y)
 +#endif
 +
  /* Shows the first screen's page: the name and five stats (STGDGLAB_pageStats)
     of the picked partner, or empty strings and a grey entries hint without one;
     lower by pageRow */
-@@ -199,11 +235,14 @@
+@@ -119,21 +165,20 @@
+         STRETCH_SPRITE(sprite, screen->panels[0].level, 0, screen->pageRow * 0x7A + 0x2F);
+         if (member >= 0) {
+             anim = &STGDGLAB_data.anim[member];
+-            sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), anim->frames[screen->frame], 0x10,
+-                        screen->pageRow * 0x7A + 0x16);
++            LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), anim->frames[screen->frame], "pc.portrait", -1, 0x10, screen->pageRow * 0x7A + 0x16)
+         }
+         sprite.setTexture(0x140, 0);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xE, 0, screen->pageRow * 0x7A + 0x13);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xE, "pc.page.menu", -1, 0, screen->pageRow * 0x7A + 0x13)
+         sprite.setTexture(0x280, 0x100);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x1E, 0, screen->pageRow * 0x7A + 0x13);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x1E, "pc.page.bg", -1, 0, screen->pageRow * 0x7A + 0x13)
+     }
+     if (screen->panels[1].level != 0) {
+         STRETCH_SPRITE(sprite, screen->panels[1].level, 0, 0xD1);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x26, 0, 0xC4);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x26, "pc.hint.bg", -1, 0, 0xC4)
+     }
+     if (screen->panels[2].level != 0) {
+         STRETCH_SPRITE(sprite, screen->panels[2].level, 0x140, 0x15);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x20, 0x92, 0xF);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x20, "pc.title.bg", -1, 0x92, 0xF)
+     }
+     if (screen->panels[4].level != 0) {
+         if (screen->panels[4].level != ONE) {
+@@ -143,8 +188,8 @@
+             if (screen->count >= 2) {
+                 sprite.setLayerId(screen->layer, screen->depth - 1);
+                 sprite.setClutRow(screen->clut);
+-                sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x31, 0xB8, 0xB6);
+-                sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x32, 0x100, 0xB6);
++                LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x31, "pc.party.left", -1, 0xB8, 0xB6)
++                LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x32, "pc.party.right", -1, 0x100, 0xB6)
+                 sprite.setLayerId(screen->layer, screen->depth);
+                 sprite.setClutRow(0);
+             }
+@@ -156,7 +201,7 @@
+                     sprite.setPivot(i * 0x30 + 0xB4, 0x4E);
+                 }
+                 anim = &STGDGLAB_data.anim[id];
+-                sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), anim->frames[screen->frames[i]], i * 0x30 + 0xA5, 0x47);
++                LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), anim->frames[screen->frames[i]], "pc.party", i, i * 0x30 + 0xA5, 0x47)
+             }
+         }
+         if (member >= 0) {
+@@ -164,30 +209,30 @@
+                 sprite.setPivot(0xE4, 0xB5);
+             }
+             anim = &STGDGLAB_data.anim[member];
+-            sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), anim->frames[screen->frame], 0xD5, 0xAE);
++            LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), anim->frames[screen->frame], "pc.picked", -1, 0xD5, 0xAE)
+         }
+     }
+     if (screen->panels[3].level != 0) {
+         STRETCH_SPRITE(sprite, screen->panels[3].level, 0x140, 0x85);
+         sprite.setTexture(0x280, 0x100);
+         sprite.setLayerId(screen->layer, screen->depth - 1);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x33, 0xAD, 0x66);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x33, "pc.member.bg", -1, 0xAD, 0x66)
+         sprite.setClutRow(screen->clut);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), screen->lab->member + 0x38, 0xA5, 0x41);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), screen->lab->member + 0x38, "pc.member", -1, 0xA5, 0x41)
+         sprite.setClutRow(0);
+         sprite.setTexture(0x140, 0);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x10, 0x90, 0x25);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xB, 0xD5, 0x92);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x10, "pc.arrow.back", -1, 0x90, 0x25)
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xB, "pc.deco.back", -1, 0xD5, 0x92)
+         sprite.setLayerId(screen->layer, screen->depth);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x11, 0x90, 0x25);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xC, 0xD5, 0x92);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x11, "pc.arrow.front", -1, 0x90, 0x25)
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xC, "pc.deco.front", -1, 0xD5, 0x92)
+         sprite.setTexture(0x280, 0x100);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x2D, 0x90, 0x2A);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x2D, "pc.pick.bg", -1, 0x90, 0x2A)
+         if (screen->panels[3].level != ONE) {
+             sprite.setPivot(0x48, 0x69);
+         }
+         sprite.setClutRow(screen->clut2);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x3B, 0x33, 0x4A);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x3B, "pc.pick.anim", -1, 0x33, 0x4A)
+     }
+ }
+ 
+@@ -199,11 +244,14 @@
          STGDGLAB_data.funcs.startFade(&screen->panels[0], 1);
          STGDGLAB_data.funcs.startFade(&screen->panels[3], 1);
          if (windows->title == NULL) {
@@ -59,7 +156,7 @@
          }
          windows->entriesHint->setString(windows->entriesHint, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x14);
          if (screen->count == 0) {
-@@ -404,6 +443,7 @@
+@@ -404,6 +452,7 @@
          break;
      case TASK_RUN:
          STGDGLAB_runPartyScreen(screen, children);
