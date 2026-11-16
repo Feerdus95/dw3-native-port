@@ -290,10 +290,13 @@ static void show(const unsigned char *raw) {
     s_applying = 0;
 }
 
+static const LayEntry *edited(void);
+
 static int apply(void) {
     unsigned char tmp[CAP];
     Ov *o;
 
+    if (edited() == NULL) return 0; /* its window is gone */
     if (encode(ed.buf, tmp, CAP) < 0) {
         snprintf(ed.status, sizeof ed.status, "un caracter no esta en la fuente");
         return 0;
@@ -331,6 +334,12 @@ void textedit_begin(const LayEntry *e) {
 
 static void finish(int keep) {
     Ov *o = find_ov(ed.src->fid, ed.src->idx);
+
+    if (edited() == NULL) { /* its window is gone: only what was typed stays */
+        if (keep) save_edits();
+        stop();
+        return;
+    }
 
     if (keep && ed.buf[0] == 0) keep = 0; /* an empty cell would blank the text for good: go back instead */
     if (keep) {
@@ -398,6 +407,7 @@ static int width_of(int n, int size) {
     char *nl;
     int len;
 
+    if (edited() == NULL) return -1; /* its window is gone: the game freed it and its style with it */
     snprintf(head, sizeof head, "%.*s", n, ed.buf);
     nl = strrchr(head, '\n');
     len = encode(nl != NULL ? nl + 1 : head, raw, CAP);
@@ -407,10 +417,15 @@ static int width_of(int n, int size) {
 static const LayEntry *edited(void) {
     int n;
     LayEntry *e = lay_entries(&n);
+    int found = 0;
 
     for (int i = 0; ed.on && i < n; i++) {
-        if (e[i].win == ed.src->win && lay_visible(&e[i])) s_box = e[i];
+        if (e[i].win == ed.src->win && lay_visible(&e[i])) {
+            s_box = e[i];
+            found = 1;
+        }
     }
+    if (ed.on && !found) stop(); /* the screen moved on and freed the window */
     return ed.on ? &s_box : NULL;
 }
 
