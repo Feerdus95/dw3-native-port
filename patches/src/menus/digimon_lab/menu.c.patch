@@ -1,6 +1,6 @@
 --- a/src/menus/digimon_lab/menu.c	2026-11-16 06:11:36.685132200 -0300
-+++ b/src/menus/digimon_lab/menu.c	2026-11-16 06:12:37.155583800 -0300
-@@ -2,6 +2,45 @@
++++ b/src/menus/digimon_lab/menu.c	2026-11-16 06:22:23.492527000 -0300
+@@ -2,6 +2,48 @@
  
  #include "menus/digimon_lab.h"
  
@@ -29,10 +29,13 @@
 +    native_lay(id, x, y);
 +}
 +/* the right panel's background, drawn at x, widened to the left (its right edge stays on the screen's) */
-+#define LAB_WIDEN(sprite, level, x, y, id)                                                              \
-+    if ((level) == ONE && (LAB_SHIFT != 0 || native_lay_w(id, 100) != 100)) {                           \
-+        (sprite).setScale(ONE * native_lay_w(id, 100 * (0x140 - (x) + LAB_SHIFT) / (0x140 - (x))) / 100, ONE, ONE); \
-+        (sprite).setPivot(0x140, y);                                                                    \
++#define LAB_WIDEN(sprite, level, x, y, id)                                                  \
++    if ((level) == ONE) {                                                                       \
++        s32 pct = native_lay_w(id, 100 * (0x140 - (x) + LAB_SHIFT) / (0x140 - (x)));            \
++        if (pct != 100) {                                                                       \
++            (sprite).setScale(ONE * pct / 100, ONE, ONE);                                       \
++            (sprite).setPivot(0x140, y);                                                        \
++        }                                                                                       \
 +    }
 +#define LAB_STRETCH(sprite, level, x, y, id) \
 +    STRETCH_SPRITE(sprite, level, 0x140, y); \
@@ -46,7 +49,7 @@
  /* The main menu's open: fades its page back in, which then shows the party
     member's stats again (STGDGLAB_updateMenu) */
  void STGDGLAB_openMenu(LabMenu *menu) {
-@@ -47,7 +86,10 @@
+@@ -47,7 +89,10 @@
      for (i = 0; i < 5; i++) {
          pos = &STGDGLAB_data.layout[i];
          if (windows->statLabels[i] == NULL) {
@@ -58,7 +61,7 @@
              windows->statLabels[i]->setDepth(windows->statLabels[i], menu->depth - 1);
          }
          windows->statLabels[i]->setString(windows->statLabels[i], FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), pos->string);
-@@ -59,7 +101,10 @@
+@@ -59,7 +104,10 @@
      for (i = 0; i < 5; i++) {
          pos = &STGDGLAB_data.layout[i + 5];
          if (windows->statValues[i] == NULL) {
@@ -70,7 +73,7 @@
              windows->statValues[i]->setDepth(windows->statValues[i], menu->depth - 1);
          }
          if (member < 0) {
-@@ -75,7 +120,10 @@
+@@ -75,7 +123,10 @@
      }
      pos = &STGDGLAB_data.layout[10];
      if (windows->name == NULL) {
@@ -82,7 +85,7 @@
          windows->name->setDepth(windows->name, menu->depth - 1);
      }
      if (member < 0) {
-@@ -251,11 +299,14 @@
+@@ -251,11 +302,14 @@
      STGDGLAB_data.funcs.updateFade(&menu->panels[3]);
      if (STGDGLAB_data.funcs.updateFade(&menu->panels[4])) {
          STGDGLAB_showMenuPage(menu, windows);
@@ -99,7 +102,7 @@
          windows->label->setString(windows->label, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 6);
          menu->substate++;
      }
-@@ -266,17 +317,26 @@
+@@ -266,17 +320,26 @@
  static inline void showMenuPageTitle(LabMenu *menu, LabMenuWindows *windows) {
      if (menu->choice == 0 && STGDGLAB_data.funcs.updateFade(&menu->panels[8])) {
          if (windows->entriesHint == NULL) {
@@ -129,7 +132,7 @@
          windows->title->setString(windows->title, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), menu->choice + 0x18);
          menu->substate++;
      }
-@@ -428,6 +488,7 @@
+@@ -428,6 +491,7 @@
      s32 member;
      s32 id;
      s32 i;
@@ -137,7 +140,7 @@
  
      initSpriteDrawer(&sprite);
      if (menu->substate < 10) {
-@@ -513,31 +574,44 @@
+@@ -513,31 +577,44 @@
          sprite.setLayerId(menu->layer, menu->depth);
          sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x11, 0x90, 0x5F);
          sprite.setTexture(0x280, 0x100);

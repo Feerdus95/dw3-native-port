@@ -403,6 +403,11 @@ int main(int argc, char **argv) {
             }
         }
     }
+#ifdef MENU_EDITOR
+    if (g_field_mode == 0) {
+        g_field_mode = 0xD00; /* always a menu: the lab, unless --menu says another */
+    }
+#endif
     if (s_scale == 0) {
         /* the biggest whole multiple of 320x240 that fits the screen, title bar
            and taskbar aside: the PSX's pixels even; the 3D as fine, up to 4x */
