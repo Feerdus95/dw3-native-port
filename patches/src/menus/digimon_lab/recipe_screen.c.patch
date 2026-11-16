@@ -1,0 +1,131 @@
+--- a/src/menus/digimon_lab/recipe_screen.c	2026-11-16 08:49:29.614201600 -0300
++++ b/src/menus/digimon_lab/recipe_screen.c	2026-11-16 08:49:31.545218700 -0300
+@@ -3,6 +3,52 @@
+ 
+ #include "menus/digimon_lab.h"
+ 
++#ifdef NATIVE
++/* each text window and frame has an id (data/retrad/layout.txt, platform/layout.c); the numbers here are its place without one */
++static TextWindow *mk(s32 layer, const char *id, s32 n, s32 x, s32 y) {
++    native_lay_n(id, n, &x, &y);
++    return createTextWindow(layer, 1, x, y);
++}
++#define LAB_DRAW(sprite, file, frame, id, n, X, Y)     \
++    {                                                  \
++        s32 px = (X), py = (Y);                        \
++        native_lay_n(id, n, &px, &py);                 \
++        native_lay_begin(id);                          \
++        (sprite).draw(file, frame, px, py);            \
++        native_lay_end();                              \
++    }
++/* under RETRAD the windows follow the layout every frame, with its size, and are tied to their ids for the menu editor */
++static void syncText(const char *id, s32 n, TextWindow *w, s32 x, s32 y) {
++    if (w == NULL) {
++        return;
++    }
++    native_lay_n(id, n, &x, &y);
++    native_lay_bind_n(id, n, w);
++    if (w->x != x || w->y != y) {
++        w->setPos(w, x, y);
++    }
++    native_text_size(w, native_lay_size_n(id, n));
++}
++static void syncRecipeScreen(LabRecipeScreen *screen, LabRecipeScreenWindows *win) {
++    s32 low = screen->slot < 2;
++
++    if (!native_retrad()) {
++        return;
++    }
++    syncText("rc.title", -1, win->title, 0x14, 0x19);
++    syncText("rc.rownum", -1, win->rowNumber, 0xFF, 0x19);
++    syncText("rc.rowlabel", -1, win->rowLabel, 0x101, 0x19);
++    syncText("rc.prev", -1, win->prev, 0x27, 0xC4);
++    syncText("rc.next", -1, win->next, 0x115, 0xC4);
++    syncText("rc.name", low, win->name, 0x3A, low ? 0xAD : 0x37);
++    syncText("rc.desc", low, win->desc, 0x3A, low ? 0xBC : 0x46);
++}
++#else
++#define mk(layer, id, n, x, y) createTextWindow(layer, 1, x, y)
++#define LAB_DRAW(sprite, file, frame, id, n, X, Y) (sprite).draw(file, frame, X, Y)
++#define syncRecipeScreen(screen, win)
++#endif
++
+ /* Puts in found[row][slot] the owned ids of the recipe (row, col) and clears
+    complete[row] when they're fewer than the recipe needs; gives the ids
+    checked, 0 for a column past the recipes */
+@@ -117,6 +163,7 @@
+     s32 m;
+     s32 n;
+ 
++    syncRecipeScreen(screen, win);
+     complete = 0;
+     if (screen->complete[0] != 0 && screen->complete[1] != 0 && screen->complete[2] != 0) {
+         complete = screen->complete[3] != 0;
+@@ -135,7 +182,7 @@
+                 sprite.draw(FILE_CACHE.getEntry((FILE_LAB_SPRITES << 16) | 1), frame, 0x14, 0xAF);
+             }
+             sprite.setTexture(0x280, 0x100);
+-            sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x42, 0, 0xA8);
++            LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x42, "rc.descbg", 1, 0, 0xA8)
+         } else {
+             sprite.setPivot(0, 0x4C);
+             if (id != 0) {
+@@ -143,7 +190,7 @@
+                 sprite.draw(FILE_CACHE.getEntry((FILE_LAB_SPRITES << 16) | 1), frame, 0x14, 0x39);
+             }
+             sprite.setTexture(0x280, 0x100);
+-            sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x42, 0, 0x32);
++            LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x42, "rc.descbg", 0, 0, 0x32)
+         }
+     }
+     initSpriteDrawer(&sprite);
+@@ -160,21 +207,21 @@
+         sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x47, screen->col * 0x28 + 0x4A, screen->slot * 0x2E + 0x32);
+     }
+     if (screen->arrowLeft != 0) {
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x45, 0x17, 0xC9);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x45, "rc.arrow.left", -1, 0x17, 0xC9)
+     }
+     if (screen->arrowRight != 0) {
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x46, 0x110, 0xC9);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x46, "rc.arrow.right", -1, 0x110, 0xC9)
+     }
+     sprite.setClutRow(0);
+     if (screen->panels[0].level != ONE) {
+         sprite.setScale(screen->panels[0].level, ONE, ONE);
+         sprite.setPivot(0, 0x1F);
+     }
+-    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x44, 0, 0x11);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x44, "rc.top.left", -1, 0, 0x11)
+     if (screen->panels[0].level != ONE) {
+         sprite.setPivot(0x140, 0x1F);
+     }
+-    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x43, 0xF0, 0x11);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x43, "rc.top.right", -1, 0xF0, 0x11)
+     STRETCH_SPRITE(sprite, screen->panels[4].level, 0x44, 0x42);
+     if (screen->found[screen->row][0][0] != -1) {
+         if (complete) {
+@@ -548,16 +595,16 @@
+             screen->nextState(screen);
+             screen->table = GAME.funcs.getPartyMember(screen->lab->member);
+             screen->ownedCount = GAME.funcs.listPartnerEntries(screen->table, screen->owned);
+-            win->title = createTextWindow(screen->layer, 1, 0x14, 0x19);
+-            win->rowNumber = createTextWindow(screen->layer, 1, 0xFF, 0x19);
+-            win->rowLabel = createTextWindow(screen->layer, 1, 0x101, 0x19);
+-            win->prev = createTextWindow(screen->layer, 1, 0x27, 0xC4);
++            win->title = mk(screen->layer, "rc.title", -1, 0x14, 0x19);
++            win->rowNumber = mk(screen->layer, "rc.rownum", -1, 0xFF, 0x19);
++            win->rowLabel = mk(screen->layer, "rc.rowlabel", -1, 0x101, 0x19);
++            win->prev = mk(screen->layer, "rc.prev", -1, 0x27, 0xC4);
+             win->prev->setDepth(win->prev, 2);
+-            win->next = createTextWindow(screen->layer, 1, 0x115, 0xC4);
++            win->next = mk(screen->layer, "rc.next", -1, 0x115, 0xC4);
+             win->next->setDepth(win->next, 2);
+-            win->name = createTextWindow(screen->layer, 1, 0x14, 0x19);
++            win->name = mk(screen->layer, "rc.name", -1, 0x14, 0x19);
+             win->name->setDepth(win->name, 0);
+-            win->desc = createTextWindow(screen->layer, 1, 0x14, 0x19);
++            win->desc = mk(screen->layer, "rc.desc", -1, 0x14, 0x19);
+             win->desc->setDepth(win->desc, 0);
+             checkRecipes(screen);
+             screen->rowCount = 4;

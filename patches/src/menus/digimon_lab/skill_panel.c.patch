@@ -1,0 +1,123 @@
+--- a/src/menus/digimon_lab/skill_panel.c	2026-11-16 08:54:49.997301800 -0300
++++ b/src/menus/digimon_lab/skill_panel.c	2026-11-16 08:54:52.009342100 -0300
+@@ -2,25 +2,77 @@
+ 
+ #include "menus/digimon_lab.h"
+ 
++#ifdef NATIVE
++/* each text window has an id (data/retrad/layout.txt, platform/layout.c); the numbers here are its place without one */
++static TextWindow *mk(s32 layer, const char *id, s32 n, s32 x, s32 y) {
++    native_lay_n(id, n, &x, &y);
++    return createTextWindow(layer, 1, x, y);
++}
++#define LAB_DRAW(sprite, file, frame, id, n, X, Y)     \
++    {                                                  \
++        s32 px = (X), py = (Y);                        \
++        native_lay_n(id, n, &px, &py);                 \
++        native_lay_begin(id);                          \
++        (sprite).draw(file, frame, px, py);            \
++        native_lay_end();                              \
++    }
++/* under RETRAD the windows follow the layout every frame, with its size, and are tied to their ids for the menu editor */
++static void syncText(const char *id, s32 n, TextWindow *w, s32 x, s32 y) {
++    if (w == NULL) {
++        return;
++    }
++    native_lay_n(id, n, &x, &y);
++    native_lay_bind_n(id, n, w);
++    if (w->x != x || w->y != y) {
++        w->setPos(w, x, y);
++    }
++    native_text_size(w, native_lay_size_n(id, n));
++}
++static void syncSkillPanel(LabSkillPanelWindows *windows) {
++    s32 i;
++
++    if (!native_retrad()) {
++        return;
++    }
++    syncText("sk.name", -1, windows->digimonName, 0x9A, 0x46);
++    syncText("sk.learnedlabel", -1, windows->learnedLabel, 0x122, 0x46);
++    syncText("sk.learnednum", -1, windows->learned, 0x121, 0x46);
++    for (i = 0; i < 6; i++) {
++        syncText("sk.left", i, windows->left[i], 0x6B, i * 0x11 + 0x58);
++        syncText("sk.right", i, windows->right[i], 0xF1, i * 0x11 + 0x58);
++    }
++    syncText("sk.message", -1, windows->message, 0x9A, 0x1A);
++    syncText("sk.yes", -1, windows->yes, 0xC3, 0x38);
++    syncText("sk.no", -1, windows->no, 0xC3, 0x48);
++    syncText("sk.help", -1, windows->help, 0x14, 0xC3);
++    syncText("sk.mplabel", -1, windows->mpLabel, 0x109, 0xD1);
++    syncText("sk.mpnum", -1, windows->mp, 0x12C, 0xD1);
++}
++#else
++#define mk(layer, id, n, x, y) createTextWindow(layer, 1, x, y)
++#define LAB_DRAW(sprite, file, frame, id, n, X, Y) (sprite).draw(file, frame, X, Y)
++#define syncSkillPanel(windows)
++#endif
++
+ /* Creates the panel's windows and cursors */
+ void STGDGLAB_createSkillPanelWindows(LabSkillPanel *panel, LabSkillPanelWindows *windows) {
+     s32 i;
+     TextWindow **items;
+ 
+-    windows->digimonName = createTextWindow(panel->layer, 1, 0x9A, 0x46);
+-    windows->learnedLabel = createTextWindow(panel->layer, 1, 0x122, 0x46);
+-    windows->learned = createTextWindow(panel->layer, 1, 0x121, 0x46);
++    windows->digimonName = mk(panel->layer, "sk.name", -1, 0x9A, 0x46);
++    windows->learnedLabel = mk(panel->layer, "sk.learnedlabel", -1, 0x122, 0x46);
++    windows->learned = mk(panel->layer, "sk.learnednum", -1, 0x121, 0x46);
+     for (i = 0; i < 6; i++) {
+-        windows->left[i] = createTextWindow(panel->layer, 1, 0x6B, i * 0x11 + 0x58);
+-        windows->right[i] = createTextWindow(panel->layer, 1, 0xF1, i * 0x11 + 0x58);
++        windows->left[i] = mk(panel->layer, "sk.left", i, 0x6B, i * 0x11 + 0x58);
++        windows->right[i] = mk(panel->layer, "sk.right", i, 0xF1, i * 0x11 + 0x58);
+     }
+-    windows->message = createTextWindow(panel->layer, 1, 0x9A, 0x1A);
+-    windows->yes = createTextWindow(panel->layer, 1, 0xC3, 0x38);
+-    windows->no = createTextWindow(panel->layer, 1, 0xC3, 0x48);
+-    windows->help = createTextWindow(panel->layer, 1, 0x14, 0xC3);
++    windows->message = mk(panel->layer, "sk.message", -1, 0x9A, 0x1A);
++    windows->yes = mk(panel->layer, "sk.yes", -1, 0xC3, 0x38);
++    windows->no = mk(panel->layer, "sk.no", -1, 0xC3, 0x48);
++    windows->help = mk(panel->layer, "sk.help", -1, 0x14, 0xC3);
+     windows->help->setLines(windows->help, 2);
+-    windows->mpLabel = createTextWindow(panel->layer, 1, 0x109, 0xD1);
+-    windows->mp = createTextWindow(panel->layer, 1, 0x12C, 0xD1);
++    windows->mpLabel = mk(panel->layer, "sk.mplabel", -1, 0x109, 0xD1);
++    windows->mp = mk(panel->layer, "sk.mpnum", -1, 0x12C, 0xD1);
+     for (i = 0, items = panel->children; i < panel->childCount - 2; i++, items++) {
+         if (*items != NULL) {
+             (*items)->setDepth(*items, panel->depth - 1);
+@@ -122,19 +174,19 @@
+         }
+     }
+     sprite.setTexture(0x280, 0x100);
+-    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x28, 0x46, 0x41);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x28, "sk.name.bg", -1, 0x46, 0x41)
+     if (panel->fade.level != ONE) {
+         sprite.setPivot(0, 0xD0);
+     }
+-    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x2B, 0, 0xBF);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x2B, "sk.help.bg", -1, 0, 0xBF)
+     if (panel->fade.level != ONE) {
+         sprite.setPivot(0x140, 0x1F);
+     }
+-    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x24, 0x92, 0x13);
++    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x24, "sk.title.bg", -1, 0x92, 0x13)
+     if (panel->confirm.level != 0) {
+         STRETCH_SPRITE(sprite, panel->confirm.level, 0x140, 0x46);
+         sprite.setLayerId(panel->layer, 1);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x23, 0xAE, 0x32);
++        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x23, "sk.yesno.bg", -1, 0xAE, 0x32)
+     }
+ }
+ 
+@@ -326,6 +378,7 @@
+             }
+             break;
+         }
++        syncSkillPanel(windows);
+         STGDGLAB_drawSkillPanel(panel);
+         break;
+     case TASK_DONE:
