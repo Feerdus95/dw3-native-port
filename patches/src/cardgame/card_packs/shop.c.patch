@@ -1,0 +1,54 @@
+--- a/src/cardgame/card_packs/shop.c	2026-11-16 17:32:13.245344800 -0300
++++ b/src/cardgame/card_packs/shop.c	2026-11-16 17:32:13.249251100 -0300
+@@ -3,6 +3,20 @@
+ 
+ #include "cardgame/card_packs.h"
+ 
++#ifdef NATIVE
++/* RETRAD: the title's panel grows to its (longer) name, up to the money's panel; 0 for the game's own width */
++static s32 titleGrow(TextWindow *title, s32 right, s32 limit) {
++    s32 need;
++
++    if (!native_retrad() || title == NULL) {
++        return 0;
++    }
++    need = 0x1D + native_text_width(title) + 8 - right;
++    return need < 0 ? 0 : (need > limit ? limit : need);
++}
++#define TITLE_W 134 /* the title panel's own width */
++#endif
++
+ /* Creates the shop's windows and its cursor */
+ void STCRDSHP_createShopWindows(CardShop *shop, CardShopWindows *win) {
+     TextWindow **windows;
+@@ -61,6 +75,10 @@
+ /* Draws the scrolling background and the panels as they open */
+ void STCRDSHP_drawShop(CardShop *shop) {
+     SpriteDrawer sprite;
++#ifdef NATIVE
++    CardShopWindows *win = shop->children;
++    s32 titleDx;
++#endif
+ 
+     initSpriteDrawer(&sprite);
+     sprite.setLayerId(shop->layer, 7);
+@@ -79,7 +97,19 @@
+             sprite.setScale(shop->fades[0].level, ONE, ONE);
+             sprite.setPivot(0x57, 0x1B);
+         }
++#ifdef NATIVE
++        titleDx = titleGrow(win->title, 0x16 + TITLE_W, 0x33);
++        if (titleDx != 0) {
++            sprite.setScale(shop->fades[0].level * (TITLE_W + titleDx) / TITLE_W, ONE, ONE);
++            sprite.setPivot(0x57 + titleDx / 2, 0x1B);
++        }
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x28, 0x16 + titleDx / 2, 0x14);
++        if (titleDx != 0) { /* the money's panel is not the title's */
++            sprite.setScale(shop->fades[0].level, ONE, ONE);
++        }
++#else
+         sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x28, 0x16, 0x14);
++#endif
+         if (shop->fades[0].level != ONE) {
+             sprite.setPivot(0x140, 0x1D);
+         }

@@ -1,0 +1,50 @@
+--- a/src/menus/item_shop/shop.c	2026-11-16 17:32:13.174389900 -0300
++++ b/src/menus/item_shop/shop.c	2026-11-16 17:32:13.177326300 -0300
+@@ -3,6 +3,20 @@
+ 
+ #include "menus/item_shop.h"
+ 
++#ifdef NATIVE
++/* RETRAD: the title's panel grows to its (longer) name, up to the money's panel; 0 for the game's own width */
++static s32 titleGrow(TextWindow *title, s32 right, s32 limit) {
++    s32 need;
++
++    if (!native_retrad() || title == NULL) {
++        return 0;
++    }
++    need = 0x1D + native_text_width(title) + 8 - right;
++    return need < 0 ? 0 : (need > limit ? limit : need);
++}
++#define TITLE_W 127 /* the title panel's own width */
++#endif
++
+ /* Creates the shop's windows: the help, the shop's name, the money, buy and sell,
+    and the cursor */
+ void STITSHOP_createShopWindows(ItemShop *shop, ItemShopWindows *win) {
+@@ -20,6 +34,9 @@
+    which scrolls one pixel every other frame, wrapping at 96 */
+ void STITSHOP_drawShop(ItemShop *shop, ItemShopWindows *win) {
+     SpriteDrawer sprite;
++#ifdef NATIVE
++    s32 titleDx = 0;
++#endif
+ 
+     initSpriteDrawer(&sprite);
+     sprite.setLayerId(shop->layer, 1);
+@@ -29,7 +46,16 @@
+             sprite.setScale(shop->panels[0].level, ONE, ONE);
+             sprite.setPivot(0x57, 0x19);
+         }
++#ifdef NATIVE
++        titleDx = titleGrow(win->title, 0x16 + TITLE_W, 0x3B);
++        if (titleDx != 0) {
++            sprite.setScale(shop->panels[0].level * (TITLE_W + titleDx) / TITLE_W, ONE, ONE);
++            sprite.setPivot(0x57 + titleDx / 2, 0x19);
++        }
++        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 1, 0x16 + titleDx / 2, 0x12);
++#else
+         sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 1, 0x16, 0x12);
++#endif
+     }
+     if (shop->panels[1].level != 0) {
+         STRETCH_SPRITE(sprite, shop->panels[1].level, 0x140, 0x18);
