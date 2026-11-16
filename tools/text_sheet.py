@@ -1,12 +1,12 @@
 """The game's texts in a spreadsheet, Japanese beside Spanish, for a retranslation into Latin American
-Spanish, and the corrected Spanish back into the game as data/mods/NNNN.bin (platform/files.c: a mod's
-file wins over the disc's).
+Spanish, and the corrected Spanish back into the game as data/retrad/NNNN.bin: the RETRAD row of the language
+screen (Mexico's flag) reads them before the disc's (platform/files.c); plain Spanish stays as it is.
 
     python tools/text_sheet.py export [xlsx]   the texts into a workbook (default data/retrad/retrad-es.xlsx); on one
                                                that exists, only the sheets it lacks are added (the others are your work)
     python tools/text_sheet.py check [xlsx]    checks the "Corrected" column, writes nothing
-    python tools/text_sheet.py build [xlsx]    checks it and writes the corrected files to data/mods
-    python tools/text_sheet.py restore         removes those files, putting back any mod they replaced
+    python tools/text_sheet.py build [xlsx]    checks it and writes the corrected files to data/retrad
+    python tools/text_sheet.py restore         removes those files (RETRAD is plain Spanish again)
 
 The files are dw3_decomp's TEXT_* (include/engine/file.h, the EU numbers: TEXT_FILE() is LANGUAGE + it - 1).
 The text encoding is ddw3's codepoint table (https://github.com/markisha64/ddw3,
@@ -18,9 +18,7 @@ The widths are the font's (the exe's FONT_GLYPHS_1/FONT_ICONS_1, measureText's s
 a line wider, or a page with more lines, than any in the same file's Spanish is a warning.
 The sheet and the files hold the disc's text: they stay in data/ (not in the repository).
 """
-import json
 import re
-import shutil
 import struct
 import sys
 from pathlib import Path
@@ -28,7 +26,7 @@ from pathlib import Path
 NATIVE = Path(__file__).resolve().parents[1]
 DATA = NATIVE / "data"
 MODS = DATA / "mods"
-MANIFEST = MODS / "retrad-es.json"
+OUT = DATA / "retrad"  # RETRAD's files (platform/files.c)
 DEFAULT_XLSX = DATA / "retrad" / "retrad-es.xlsx"
 JPN, ENG, SPN = 0, 2, 6  # LANGUAGE: copy 0 Japanese, 2 English, 6 Spanish (platform/packs.c)
 HEADERS = ["ID", "File", "Entry", "Line", "Japanese", "Spanish (current)", "Corrected", "Notes", "Status"]
@@ -193,11 +191,7 @@ def lang_fid(jfid, language):
 
 
 def base_file(fid):
-    """The Spanish file the corrections go over: a mod of the user's (kept aside while ours is in), or the disc's"""
-    ours = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
-    if str(fid) in ours:
-        kept = MODS / f"{fid:04d}.bin.pre-retrad"
-        return (kept if kept.exists() else DATA / "files" / f"{fid:04d}.bin").read_bytes()
+    """The Spanish file the corrections go over: a mod of the user's (RETRAD has it too), or the disc's"""
     mod = MODS / f"{fid:04d}.bin"
     return (mod if mod.exists() else DATA / "files" / f"{fid:04d}.bin").read_bytes()
 
@@ -422,44 +416,31 @@ def file_limits(name, b, widths):
 
 
 def build(files, by_fid):
-    ours = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
+    OUT.mkdir(parents=True, exist_ok=True)
+    made = []
     for name, (sfid, b) in files.items():
         changes = by_fid.get(sfid)
-        if not changes and str(sfid) not in ours:
+        out = OUT / f"{sfid:04d}.bin"
+        if not changes:  # none (left) in the sheet: RETRAD reads the plain Spanish
+            out.unlink(missing_ok=True)
             continue
         ents = []
         for entry, strings in entries(name, b):
             strings = [changes.get((entry, i), s) if changes else s for i, s in enumerate(strings)]
             ents.append(write_lang(strings) if strings or entry == "-" else b"")
-        new = write_pack(ents) if name.startswith("DMG") else ents[0]
-        mod = MODS / f"{sfid:04d}.bin"
-        if str(sfid) not in ours and mod.exists():
-            shutil.copy2(mod, mod.with_name(mod.name + ".pre-retrad"))
-        if changes:
-            mod.write_bytes(new)
-            ours[str(sfid)] = name
-        else:  # no corrections left in the sheet for it
-            restore_one(sfid)
-            ours.pop(str(sfid))
-    MODS.mkdir(parents=True, exist_ok=True)
-    MANIFEST.write_text(json.dumps(ours, indent=1) + "\n")
-    print(f"data/mods: {len(ours)} text files ({', '.join(sorted(ours.values()))})" if ours else "data/mods: no text files")
-
-
-def restore_one(fid):
-    mod, kept = MODS / f"{fid:04d}.bin", MODS / f"{fid:04d}.bin.pre-retrad"
-    if kept.exists():
-        kept.replace(mod)
-    elif mod.exists():
-        mod.unlink()
+        out.write_bytes(write_pack(ents) if name.startswith("DMG") else ents[0])
+        made.append(name)
+    print(f"data/retrad: {len(made)} text files ({', '.join(sorted(made))})" if made else "data/retrad: no text files")
 
 
 def restore():
-    ours = json.loads(MANIFEST.read_text()) if MANIFEST.exists() else {}
-    for fid in ours:
-        restore_one(int(fid))
-    MANIFEST.unlink(missing_ok=True)
-    print(f"{len(ours)} text files restored")
+    gone = 0
+    for _, _, sfid in text_files():
+        out = OUT / f"{sfid:04d}.bin"
+        if out.exists():
+            out.unlink()
+            gone += 1
+    print(f"{gone} text files removed from data/retrad")
 
 
 def selftest():

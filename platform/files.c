@@ -1,6 +1,7 @@
 /* The game's files: data/files/<fid>.bin from the user's disc
    (extract.c), read whole and at once. A mod's file in
-   data/mods/<fid>.bin wins. Sectors stay 2048 bytes, the game's unit. */
+   data/mods/<fid>.bin wins; with RETRAD chosen on the language screen,
+   data/retrad/<fid>.bin before both (tools/text_sheet.py build). Sectors stay 2048 bytes, the game's unit. */
 #include <SDL3/SDL.h>
 #include <stdlib.h>
 #include <string.h>
@@ -11,6 +12,14 @@
 #define MAX_FILES NATIVE_MAX_FIDS /* the disc's, then the field editor's new ones (3000 on) */
 
 static long s_size[MAX_FILES]; /* bytes; 0 unknown, -1 missing */
+static int s_retrad; /* RETRAD (Spanish, LANGUAGE 6) was chosen */
+
+void native_set_retrad(int on) {
+    if (on != s_retrad) {
+        s_retrad = on;
+        memset(s_size, 0, sizeof s_size); /* the sizes found may be the other copy's */
+    }
+}
 
 /* Check the same priority used by open_file. A known file ID alone does not
    prove that its bytes are the generated script: user mods always win. */
@@ -53,10 +62,16 @@ static char s_path[1200]; /* the last file open_file found (the game's thread) *
 
 static FILE *open_file(int fid) {
     char *path = s_path;
-    FILE *f;
+    FILE *f = NULL;
 
-    snprintf(path, sizeof s_path, "%s/mods/%04d.bin", data_dir(), fid);
-    f = fopen(path, "rb");
+    if (s_retrad) {
+        snprintf(path, sizeof s_path, "%s/retrad/%04d.bin", data_dir(), fid);
+        f = fopen(path, "rb");
+    }
+    if (f == NULL) {
+        snprintf(path, sizeof s_path, "%s/mods/%04d.bin", data_dir(), fid);
+        f = fopen(path, "rb");
+    }
     if (f == NULL && native_launch_archives_ready() && native_launch_archive_listed(fid)) {
         snprintf(path, sizeof s_path, "%s/generated/%04d.bin", data_dir(), fid);
         f = fopen(path, "rb");
