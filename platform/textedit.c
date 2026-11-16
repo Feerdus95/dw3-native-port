@@ -77,6 +77,8 @@ static int table(void) {
         char *tab = strchr(line, '\t'), *p = line;
         int n = 0;
 
+        line[strcspn(line, "\r")] = 0; /* the file was written with Windows line ends */
+        tab = strchr(line, '\t');
         if (tab == NULL) continue;
         *tab = 0;
         for (; p[0] && p[1] && n < 8; p += 2) {
@@ -202,6 +204,7 @@ static void load_edits(void) {
     for (line = strtok(text, "\n"); line != NULL; line = strtok(NULL, "\n")) {
         int fid, idx, at = 0;
 
+        line[strcspn(line, "\r")] = 0;
         if (sscanf(line, "%d\t%d\t%n", &fid, &idx, &at) >= 2 && at > 0) {
             Ov *o = new_ov(fid, idx);
             char tmp[CAP * 2];

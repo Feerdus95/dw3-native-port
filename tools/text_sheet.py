@@ -450,7 +450,7 @@ def codepoints():
     """The table for the menu editor's C code: the bytes in hex, a tab, the text (\\ and a new line escaped), in the table's order"""
     OUT.mkdir(parents=True, exist_ok=True)
     esc = lambda s: s.replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "\\t")
-    (OUT / "codepoints.txt").write_text("".join(f"{raw.hex()}\t{esc(rep)}\n" for raw, rep in TABLE), encoding="utf-8")
+    (OUT / "codepoints.txt").write_bytes("".join(f"{raw.hex()}\t{esc(rep)}\n" for raw, rep in TABLE).encode("utf-8"))  # bytes: no \r\n
     print(f"{OUT / 'codepoints.txt'}: {len(TABLE)} codepoints")
 
 
