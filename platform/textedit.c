@@ -332,6 +332,7 @@ void textedit_begin(const LayEntry *e) {
 static void finish(int keep) {
     Ov *o = find_ov(ed.src->fid, ed.src->idx);
 
+    if (keep && ed.buf[0] == 0) keep = 0; /* an empty cell would blank the text for good: go back instead */
     if (keep) {
         save_edits();
     } else if (ed.had_text) {
