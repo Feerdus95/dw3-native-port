@@ -363,7 +363,7 @@ def check(xlsx, write):
             errors.append(f"{ws.title}: not the sheet's columns ({', '.join(HEADERS)})")
             continue
         for r in rows:
-            key, name, _, _, _, current, fixed = (list(r) + [None] * 9)[:7]
+            key, name, _, _, japanese, current, fixed = (list(r) + [None] * 9)[:7]
             if not key or fixed is None or str(fixed).strip() == "":
                 continue
             where = f"{ws.title} {name} {key}"
@@ -384,7 +384,7 @@ def check(xlsx, write):
             except ValueError as e:
                 errors.append(f"{where}: {e}")
                 continue
-            if sorted(TAG.findall(fixed)) != sorted(TAG.findall(now)):
+            if sorted(TAG.findall(fixed)) != sorted(TAG.findall(now)) and sorted(TAG.findall(fixed)) != sorted(TAG.findall(str(japanese or ""))):  # the disc's Spanish has some broken tags: the Japanese's are right too
                 errors.append(f"{where}: tags {sorted(TAG.findall(fixed))} instead of the original's {sorted(TAG.findall(now))}")
                 continue
             if widths:
@@ -397,6 +397,7 @@ def check(xlsx, write):
                 limit_l = max(limit_l, file_limits(name_, (DATA / "files" / f"{jfid:04d}.bin").read_bytes(), widths, name_ + "/ja")[1])  # the Japanese pages show the window's height too
                 wide = max(max(p) for p in pages)
                 tall = max(len(p) for p in pages)
+                limit_l = max(limit_l, LINES_OK.get(name_, 0))
                 # RETRAD condenses a line to the screen's right edge (text_window.c), so only one that cannot fit the 320 px screen is a problem
                 if wide > SCREEN_W:
                     warnings.append(f"{where}: a line {wide} px wide, wider than the {SCREEN_W} px screen: break it in two")
@@ -415,6 +416,8 @@ def check(xlsx, write):
 
 
 LIMITS = {}
+# lines a page may have where the Spanish retranslation goes past the original's (checked in game: the window has the room)
+LINES_OK = {"DIGINF": 2, "SKLINF": 2}
 
 
 def file_limits(name, b, widths, key=None):
