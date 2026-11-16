@@ -336,7 +336,7 @@ static void guides_now(void) {
     for (int i = 0; i < n && i < MAXN; i++) {
         s_box0[i].x = e[i].rx, s_box0[i].y = e[i].ry, s_box0[i].w = e[i].rw, s_box0[i].h = e[i].rh;
     }
-    s_reach = 1; /* exactly */
+    s_reach = 2; /* within a pixel: a stretched panel or an odd-sized text has its centre between two pixels */
     snap(&dx, &dy);
     s_reach = 4;
 }
