@@ -269,6 +269,8 @@ static struct {
     int cur, anchor; /* the caret (a byte of buf) and where a selection began, -1 for none */
 } ed;
 
+static LayEntry s_box; /* the edited window's box: the last it was drawn in (an empty text is not drawn at all) */
+
 int textedit_active(void) {
     return ed.on;
 }
@@ -317,6 +319,7 @@ void textedit_begin(const LayEntry *e) {
     else decode(ed.src->orig, ed.buf, sizeof ed.buf);
     snprintf(ed.saved, sizeof ed.saved, "%s", ed.buf);
     snprintf(ed.status, sizeof ed.status, "ok");
+    s_box = *e;
     ed.cur = (int)strlen(ed.buf);
     ed.anchor = 0; /* all selected, as a cell opens: typing replaces it */
     ed.on = 1;
@@ -402,9 +405,9 @@ static const LayEntry *edited(void) {
     LayEntry *e = lay_entries(&n);
 
     for (int i = 0; ed.on && i < n; i++) {
-        if (e[i].win == ed.src->win && lay_visible(&e[i])) return &e[i];
+        if (e[i].win == ed.src->win && lay_visible(&e[i])) s_box = e[i];
     }
-    return NULL;
+    return ed.on ? &s_box : NULL;
 }
 
 /* A click in the text puts the caret between the characters; 1 when it was in the box */
@@ -412,7 +415,7 @@ int textedit_click(float gx, float gy) {
     const LayEntry *e = edited();
     int best = 0, bestd = 100000, i = 0;
 
-    if (e == NULL || gx < e->rx - 2 || gx > e->rx + e->rw + 6 || gy < e->ry - 2 || gy > e->ry + e->rh + 2) return 0;
+    if (e == NULL || gx < e->rx - 4 || gx > e->rx + e->rw + 8 || gy < e->ry - 4 || gy > e->ry + e->rh + 4) return 0;
     for (;; i = step(i, 1)) {
         int w = width_of(i, e->w);
 
