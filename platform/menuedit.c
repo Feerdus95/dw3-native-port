@@ -61,6 +61,11 @@ static const struct {
     {"lab.statlabel", "lab.stats.bg"}, {"lab.statvalue", "lab.stats.bg"}, {"lab.name", "lab.stats.bg"}, {"lab.partner", "lab.stats.bg"},
     {"lab.header", "lab.header.bg"}, {"lab.hint", "lab.hint.bg"}, {"lab.title", "lab.title.bg"},
 };
+static Uint64 s_saved; /* when the file was last written, for the strip */
+static void save_now(void) {
+    lay_save();
+    s_saved = SDL_GetTicks();
+}
 static int s_kids = 1; /* G: picking a container picks what is on it */
 
 /* The id's container, or NULL: the child's name, then a number at most (a stat's row) */
@@ -175,7 +180,7 @@ static void commit(void) {
         push(s_undo, &s_nu, &s_pre);
         s_nr = 0;
     }
-    lay_save();
+    save_now();
 }
 
 static void undo(int redo) {
@@ -187,7 +192,7 @@ static void undo(int redo) {
     take(&now);
     push(redo ? s_undo : s_redo, redo ? &s_nu : &s_nr, &now);
     put(&from[--*nf]);
-    lay_save();
+    save_now();
 }
 
 /* The picked elements, visible ones */
@@ -263,7 +268,7 @@ static void snap(int *dx, int *dy) {
 
     s_ngx = s_ngy = 0;
     for (int i = 0; i < n && i < MAXN; i++) {
-        if (!s_set[i]) continue;
+        if (!s_set[i] || s_box0[i].w <= 0) continue; /* one not drawn has no box */
         lo_x = SDL_min(lo_x, s_box0[i].x), hi_x = SDL_max(hi_x, s_box0[i].x + s_box0[i].w);
         lo_y = SDL_min(lo_y, s_box0[i].y), hi_y = SDL_max(hi_y, s_box0[i].y + s_box0[i].h);
     }
@@ -417,6 +422,10 @@ int menuedit_event(const SDL_Event *ev) {
             for (int i = 0; i < n && i < MAXN; i++) s_set[i] = lay_visible(entry(i)), s_prim = s_set[i] ? i : s_prim;
             return 1;
         }
+        if (ctrl && k == SDLK_S) {
+            save_now();
+            return 1;
+        }
         if (ctrl) return 0;
         if (k == SDLK_G) {
             if (!ev->key.repeat) s_kids = !s_kids;
@@ -436,7 +445,7 @@ int menuedit_event(const SDL_Event *ev) {
             if (!ev->key.repeat) begin();
             move_by(dx, dy);
             if (!ev->key.repeat) commit();
-            else lay_save();
+            else save_now();
             return 1;
         }
     }
@@ -500,7 +509,13 @@ void menuedit_draw(SDL_Renderer *r) {
     SDL_SetRenderDrawColor(r, 0, 0, 0, 215);
     SDL_RenderFillRect(r, &band);
     SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
-    text(r, 2, 198, "clic / Mayus+clic / recuadro | flechas (Mayus 8)");
+    if (s_saved != 0 && SDL_GetTicks() - s_saved < 2500) {
+        SDL_SetRenderDrawColor(r, 120, 255, 120, 255);
+        text(r, 2, 198, "GUARDADO en data/retrad/layout.txt");
+        SDL_SetRenderDrawColor(r, 255, 255, 255, 255);
+    } else {
+        text(r, 2, 198, "Ctrl+S guarda (tambien solo) | clic / recuadro");
+    }
     text(r, 2, 205, "L R T B H V alinea | D reparte | Alt sin iman");
     {
         const char *par = c == 1 && s_prim >= 0 && s_prim < n ? parent_of(e[s_prim].id) : NULL;
