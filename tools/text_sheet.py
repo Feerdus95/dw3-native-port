@@ -2,11 +2,13 @@
 Spanish, and the corrected Spanish back into the game as data/mods/NNNN.bin (platform/files.c: a mod's
 file wins over the disc's).
 
-    python tools/text_sheet.py export [xlsx]   the texts into a new sheet (default data/retrad/retrad-es.xlsx)
+    python tools/text_sheet.py export [xlsx]   the texts into a workbook (default data/retrad/retrad-es.xlsx); on one
+                                               that exists, only the sheets it lacks are added (the others are your work)
     python tools/text_sheet.py check [xlsx]    checks the "Corrected" column, writes nothing
     python tools/text_sheet.py build [xlsx]    checks it and writes the corrected files to data/mods
     python tools/text_sheet.py restore         removes those files, putting back any mod they replaced
 
+The files are dw3_decomp's TEXT_* (include/engine/file.h, the EU numbers: TEXT_FILE() is LANGUAGE + it - 1).
 The text encoding is ddw3's codepoint table (https://github.com/markisha64/ddw3,
 tools/ddw3-lang-file/src/codepoint.rs, read from --ddw3, default the folder beside native/); its
 unlang-file decodes nothing (string.rs loops "while bytes.is_empty()"), so the files are read here.
@@ -28,9 +30,29 @@ DATA = NATIVE / "data"
 MODS = DATA / "mods"
 MANIFEST = MODS / "retrad-es.json"
 DEFAULT_XLSX = DATA / "retrad" / "retrad-es.xlsx"
-JPN, SPN = 0, 6  # LANGUAGE: copy 0 Japanese, 6 Spanish (platform/packs.c)
+JPN, ENG, SPN = 0, 2, 6  # LANGUAGE: copy 0 Japanese, 2 English, 6 Spanish (platform/packs.c)
 HEADERS = ["ID", "File", "Entry", "Line", "Japanese", "Spanish (current)", "Corrected", "Notes", "Status"]
 STATUSES = ["pending", "translated", "reviewed"]
+# The Brazilian Portuguese sheet, translated from the Japanese with the English beside it; it is only handed to
+# a translator (the game has no Portuguese copy to build into), so check and build leave it alone
+PT, PT_GUIDE = "PT-BR", "PT-BR guia"
+PT_HEADERS = ["ID", "Group", "File", "Entry", "Line", "Japanese", "English (reference)", "Português (BR)", "Notes", "Status"]
+PT_STATUSES = ["pendente", "traduzido", "revisado"]
+PT_GUIDE_TEXT = [
+    "Como traduzir (folha PT-BR)",
+    "",
+    "Traduza a coluna \"Português (BR)\" a partir do japonês; o inglês é só referência. O que ficar vazio não muda.",
+    "Não mude as colunas ID, Group, File, Entry e Line: dizem ao jogo onde vai cada linha.",
+    "Uma quebra de linha dentro da célula (Alt+Enter) é uma quebra de linha no jogo. As caixas de diálogo têm até 3 linhas por página.",
+    "Uma linha não deve ficar muito mais longa que as do inglês: a caixa tem largura fixa.",
+    "Mantenha as tags como estão, na mesma quantidade:",
+    "    [pause]  espera o botão        [clear]  limpa a caixa (nova página)",
+    "    [name]Nome.[name]  quem fala (traduza o nome se for o caso, mantendo as duas tags)",
+    "    [player_name], [player_name2]...  o nome do jogador        {1} {2} {3}  valores do jogo (números, nomes)",
+    "Acentos: ã õ ç â ê ô á é í ó ú à funcionam. Evite aspas curvas (“ ”), travessão (—) e €.",
+    "Linhas amarelas existem em um só idioma: \"Japanese only\" o jogo nunca mostra.",
+    "Use Status (pendente / traduzido / revisado) e Notes para dúvidas ou contexto.",
+]
 SHEETS = [("Events", ("DMG",)), ("Talks", ("TALK",)), ("Cards", ("CARD", "CRD")),
           ("Data", ("DIG", "ITM", "SKL", "HTLNAM", "SHPNAM", "STAREA", "STNAME", "AMTMAP", "ASKMAP")),
           ("Menus", ("",))]
@@ -143,9 +165,31 @@ def write_pack(entries):
 
 
 def text_files():
-    """(name, Japanese fid, Spanish fid) of each text file: lbas.toml's order is the files' numbers"""
-    names = re.findall(r'"([^"]+)"', (DDW3 / "iso/dw2003-bootstrap/lbas.toml").read_text(encoding="utf-8"))
-    return [(n[2:-4], i, i + SPN - JPN) for i, n in enumerate(names) if n.startswith("MS") and n.endswith("_BIN")]
+    """(name, Japanese fid, Spanish fid) of each text file, from dw3_decomp's TEXT_* (include/engine/file.h): the
+    USA block's comments name them (the disc's US<name>.BIN), the EU numbers are the shared ones and the EU block's"""
+    names, eu, branch = {}, {}, "all"
+    for line in (DECOMP / "include/engine/file.h").read_text(encoding="utf-8").splitlines():
+        if line.startswith("#if"):
+            branch = "eu" if "VERSION_EU" in line else "other"
+        elif line.startswith("#elif"):
+            branch = "eu" if "VERSION_EU" in line else "other"
+        elif line.startswith("#endif"):
+            branch = "all"
+        m = re.match(r"#define (TEXT_\w+) (0x[0-9A-Fa-f]+)(?: /\* ([A-Z0-9]+))?", line)
+        if m:
+            names.setdefault(m[1], m[3])
+            if branch in ("all", "eu"):
+                eu[m[1]] = int(m[2], 16)
+    # SYSTEM: on the disc between STNAME and TALK00 (US 0xBF, EU too: the TALK files move only after it), with no
+    # TEXT_* as no code of dw3_decomp names it
+    files = sorted([(eu[k], names[k]) for k in eu] + [(eu["TEXT_STAGE_NAMES"] + 7, "SYSTEM")])
+    if len(files) != 50 or not all(n for _, n in files):
+        sys.exit(f"{DECOMP}: include/engine/file.h's TEXT_* are not the 50 named text files")
+    return [(n, v + JPN - 1, v + SPN - 1) for v, n in files]
+
+
+def lang_fid(jfid, language):
+    return jfid - JPN + language
 
 
 def base_file(fid):
@@ -222,58 +266,82 @@ def measure(raw, widths):
 
 # --- the sheet
 
-def cell(s):
-    return s  # newlines are the game's line ends; the tags ([pause], [clear], [name]...) stay as written
-
-
 def export(xlsx):
-    from openpyxl import Workbook
+    from openpyxl import Workbook, load_workbook
     from openpyxl.styles import Alignment, Font, PatternFill
     from openpyxl.worksheet.datavalidation import DataValidation
 
-    if xlsx.exists():
-        sys.exit(f"{xlsx} exists: the sheet holds your work, so export never overwrites it (move it first)")
-    wb = Workbook()
-    wb.remove(wb.active)
-    sheets = {}
-    for title, _ in SHEETS:
-        ws = wb.create_sheet(title)
-        ws.append(HEADERS)
-        for c in ws[1]:
-            c.font = Font(bold=True)
-        ws.freeze_panes = "E2"
-        for col, w in zip("ABCDEFGHI", (11, 9, 6, 6, 42, 42, 42, 24, 11)):
-            ws.column_dimensions[col].width = w
-        dv = DataValidation(type="list", formula1='"' + ",".join(STATUSES) + '"', allow_blank=True)
-        ws.add_data_validation(dv)
-        dv.add("I2:I1048576")
-        ws.column_dimensions["A"].hidden = True
-        sheets[title] = ws
+    wb = load_workbook(xlsx) if xlsx.exists() else Workbook()
+    fresh = not xlsx.exists()
+    if fresh:
+        wb.remove(wb.active)
+    titles = [t for t, _ in SHEETS] + [PT, PT_GUIDE]
+    new = [t for t in titles if t not in wb.sheetnames]
+    if not new:
+        sys.exit(f"{xlsx} has every sheet already: nothing to add")
     wrap = Alignment(wrap_text=True, vertical="top")
     only = PatternFill("solid", fgColor="FFF2CC")
+
+    def sheet(title, headers, widths, statuses):
+        ws = wb.create_sheet(title)
+        ws.append(headers)
+        for c in ws[1]:
+            c.font = Font(bold=True)
+        ws.freeze_panes = f"{chr(65 + headers.index('Japanese'))}2"  # not ws.cell(), which would make row 2
+        for i, w in enumerate(widths):
+            ws.column_dimensions[chr(65 + i)].width = w
+        dv = DataValidation(type="list", formula1='"' + ",".join(statuses) + '"', allow_blank=True)
+        ws.add_data_validation(dv)
+        last = chr(64 + len(headers))
+        dv.add(f"{last}2:{last}1048576")
+        ws.column_dimensions["A"].hidden = True
+        ws.auto_filter.ref = f"A1:{last}1"
+        return ws
+
+    def add(ws, row, texts, flagged):
+        ws.append(row)
+        for c in ws[ws.max_row][texts[0]:texts[1]]:
+            c.alignment = wrap
+        if flagged:
+            for c in ws[ws.max_row]:
+                c.fill = only
+
+    sheets = {t: sheet(t, HEADERS, (11, 9, 6, 6, 42, 42, 42, 24, 11), STATUSES) for t, _ in SHEETS if t in new}
+    pt = sheet(PT, PT_HEADERS, (11, 8, 9, 6, 6, 42, 42, 42, 24, 11), PT_STATUSES) if PT in new else None
     counts = {}
     for name, jfid, sfid in text_files():
-        title = next(t for t, prefixes in SHEETS if name.startswith(prefixes))
-        ws = sheets[title]
+        group = next(t for t, prefixes in SHEETS if name.startswith(prefixes))
         jp = dict(entries(name, (DATA / "files" / f"{jfid:04d}.bin").read_bytes()))
-        for entry, es in entries(name, base_file(sfid)):
-            ja = jp.get(entry, [])
-            for line in range(max(len(es), len(ja))):
-                j = decode(TABLE, ja[line]) if line < len(ja) else None
-                e = decode(TABLE, es[line]) if line < len(es) else None
-                if not j and not e:
-                    continue
-                note = "" if j is not None and e is not None else ("Spanish only" if j is None else "Japanese only: the game never shows it")
-                ws.append([f"{sfid}:{entry}:{line}", name, entry, line, cell(j or ""), cell(e or ""), None, note or None, "pending"])
-                for c in ws[ws.max_row][4:8]:
-                    c.alignment = wrap
-                if note:
-                    for c in ws[ws.max_row]:
-                        c.fill = only
-                counts[title] = counts.get(title, 0) + 1
+        targets = []
+        if group in sheets:
+            targets.append((sheets[group], dict(entries(name, base_file(sfid))), "Spanish"))
+        if pt is not None:
+            targets.append((pt, dict(entries(name, base_file(lang_fid(jfid, ENG)))), "English"))
+        for ws, other, lang in targets:
+            for entry in sorted(set(jp) | set(other), key=lambda e: (e == "-", int(e) if e != "-" else 0)):
+                ja, ot = jp.get(entry, []), other.get(entry, [])
+                for line in range(max(len(ot), len(ja))):
+                    j = decode(TABLE, ja[line]) if line < len(ja) else None
+                    o = decode(TABLE, ot[line]) if line < len(ot) else None
+                    if not j and not o:
+                        continue
+                    note = None if j is not None and o is not None else \
+                        (f"{lang} only" if j is None else "Japanese only: the game never shows it")
+                    if ws is pt:
+                        add(ws, [f"{jfid}:{entry}:{line}", group, name, entry, line, j or "", o or "", None, note, "pendente"], (5, 9), note)
+                    else:
+                        add(ws, [f"{sfid}:{entry}:{line}", name, entry, line, j or "", o or "", None, note, "pending"], (4, 8), note)
+                    counts[ws.title] = counts.get(ws.title, 0) + 1
+    if PT_GUIDE in new:
+        ws = wb.create_sheet(PT_GUIDE)
+        ws.column_dimensions["A"].width = 130
+        for line in PT_GUIDE_TEXT:
+            ws.append([line])
+        ws["A1"].font = Font(bold=True, size=13)
     xlsx.parent.mkdir(parents=True, exist_ok=True)
     wb.save(xlsx)
-    print(f"{xlsx}: " + ", ".join(f"{t} {n}" for t, n in counts.items()) + " rows")
+    print(f"{xlsx}: {'new' if fresh else 'added'} " + ", ".join(f"{t} {n} rows" for t, n in counts.items()) +
+          (f", {PT_GUIDE}" if PT_GUIDE in new else ""))
 
 
 TAG = re.compile(r"\[[a-z_0-9]+\]|\{\d\}")
@@ -288,6 +356,8 @@ def check(xlsx, write):
     by_fid = {}
     errors, warnings, done = [], [], 0
     for ws in wb.worksheets:
+        if ws.title not in [t for t, _ in SHEETS]:
+            continue  # PT-BR: handed to a translator, not built
         rows = ws.iter_rows(values_only=True)
         if list(next(rows, ()))[:len(HEADERS)] != HEADERS:
             errors.append(f"{ws.title}: not the sheet's columns ({', '.join(HEADERS)})")
@@ -416,7 +486,7 @@ if __name__ == "__main__":
         i = args.index("--ddw3")
         ddw3 = Path(args[i + 1])
         del args[i:i + 2]
-    DDW3 = ddw3
+    DECOMP = NATIVE.parent / "dw3_decomp"
     TABLE = load_table(ddw3)
     cmd = args[0] if args else ""
     xlsx = Path(args[1]) if len(args) > 1 else DEFAULT_XLSX
