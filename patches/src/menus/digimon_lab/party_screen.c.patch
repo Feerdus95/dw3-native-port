@@ -1,6 +1,6 @@
---- a/src/menus/digimon_lab/party_screen.c	2026-11-16 08:51:13.502406300 -0300
-+++ b/src/menus/digimon_lab/party_screen.c	2026-11-16 08:51:15.560620900 -0300
-@@ -2,6 +2,52 @@
+--- a/src/menus/digimon_lab/party_screen.c	2026-11-16 10:18:26.760763900 -0300
++++ b/src/menus/digimon_lab/party_screen.c	2026-11-16 10:18:28.672349400 -0300
+@@ -2,6 +2,77 @@
  
  #include "menus/digimon_lab.h"
  
@@ -8,6 +8,17 @@
 +/* RETRAD: the title starts where its panel's slant ends, and the hint is condensed to its panel's edge */
 +#define TITLE_X (native_retrad() ? 0xA0 : 0xAE)
 +#define HINT_RIGHT 0x82
++/* the page moves down a row (pageRow 1) and up (0): a layout line is the place with the page down, as the editor shows it first */
++#define LAB_DRAW_ROW(sprite, file, frame, id, n, X, Y, row) \
++    {                                                       \
++        s32 px = (X), py = (Y);                             \
++        if (native_lay_n(id, n, &px, &py)) {                \
++            py -= (1 - (row)) * 0x7A;                       \
++        }                                                   \
++        native_lay_begin(id);                               \
++        (sprite).draw(file, frame, px, py);                 \
++        native_lay_end();                                   \
++    }
 +/* each frame has an id (data/retrad/layout.txt, platform/layout.c); the numbers here are its place without one */
 +#define LAB_DRAW(sprite, file, frame, id, n, X, Y)     \
 +    {                                                  \
@@ -29,6 +40,19 @@
 +    native_text_size(w, native_lay_size_n(id, n));
 +}
 +/* under RETRAD the windows follow the layout every frame, with its size, and are tied to their ids for the menu editor */
++static void syncRowText(const char *id, s32 n, TextWindow *w, s32 x, s32 y, s32 row) {
++    if (w == NULL) {
++        return;
++    }
++    if (native_lay_n(id, n, &x, &y)) {
++        y -= (1 - row) * 0x7A;
++    }
++    native_lay_bind_n(id, n, w);
++    if (w->x != x || w->y != y) {
++        w->setPos(w, x, y);
++    }
++    native_text_size(w, native_lay_size_n(id, n));
++}
 +static void syncPartyScreen(LabPartyScreen *screen, LabPartyScreenWindows *windows) {
 +    s32 i;
 +    s32 row = screen->pageRow * 0x7A;
@@ -39,34 +63,35 @@
 +    syncText("pc.title", -1, windows->title, TITLE_X, 0x15);
 +    syncText("pc.hint", -1, windows->entriesHint, 0xF, 0xCC);
 +    for (i = 0; i < 5; i++) {
-+        syncText("pc.label", i, windows->labels[i], STGDGLAB_data.layout[i].x, STGDGLAB_data.layout[i].y + row);
-+        syncText("pc.value", i, windows->values[i], STGDGLAB_data.layout[i + 5].x, STGDGLAB_data.layout[i + 5].y + row);
++        syncRowText("pc.label", i, windows->labels[i], STGDGLAB_data.layout[i].x, STGDGLAB_data.layout[i].y + row, screen->pageRow);
++        syncRowText("pc.value", i, windows->values[i], STGDGLAB_data.layout[i + 5].x, STGDGLAB_data.layout[i + 5].y + row, screen->pageRow);
 +    }
-+    syncText("pc.name", -1, windows->name, STGDGLAB_data.layout[10].x, STGDGLAB_data.layout[10].y + row);
++    syncRowText("pc.name", -1, windows->name, STGDGLAB_data.layout[10].x, STGDGLAB_data.layout[10].y + row, screen->pageRow);
 +}
 +#else
 +#define TITLE_X 0xAE
 +#define syncPartyScreen(screen, windows)
 +#define LAB_DRAW(sprite, file, frame, id, n, X, Y) (sprite).draw(file, frame, X, Y)
++#define LAB_DRAW_ROW(sprite, file, frame, id, n, X, Y, row) (sprite).draw(file, frame, X, Y)
 +#endif
 +
  /* Shows the first screen's page: the name and five stats (STGDGLAB_pageStats)
     of the picked partner, or empty strings and a grey entries hint without one;
     lower by pageRow */
-@@ -119,21 +165,20 @@
+@@ -119,21 +190,20 @@
          STRETCH_SPRITE(sprite, screen->panels[0].level, 0, screen->pageRow * 0x7A + 0x2F);
          if (member >= 0) {
              anim = &STGDGLAB_data.anim[member];
 -            sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), anim->frames[screen->frame], 0x10,
 -                        screen->pageRow * 0x7A + 0x16);
-+            LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), anim->frames[screen->frame], "pc.portrait", -1, 0x10, screen->pageRow * 0x7A + 0x16)
++            LAB_DRAW_ROW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), anim->frames[screen->frame], "pc.portrait", -1, 0x10, screen->pageRow * 0x7A + 0x16, screen->pageRow)
          }
          sprite.setTexture(0x140, 0);
 -        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xE, 0, screen->pageRow * 0x7A + 0x13);
-+        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xE, "pc.page.menu", -1, 0, screen->pageRow * 0x7A + 0x13)
++        LAB_DRAW_ROW(sprite, FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xE, "pc.page.menu", -1, 0, screen->pageRow * 0x7A + 0x13, screen->pageRow)
          sprite.setTexture(0x280, 0x100);
 -        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x1E, 0, screen->pageRow * 0x7A + 0x13);
-+        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x1E, "pc.page.bg", -1, 0, screen->pageRow * 0x7A + 0x13)
++        LAB_DRAW_ROW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x1E, "pc.page.bg", -1, 0, screen->pageRow * 0x7A + 0x13, screen->pageRow)
      }
      if (screen->panels[1].level != 0) {
          STRETCH_SPRITE(sprite, screen->panels[1].level, 0, 0xD1);
@@ -80,7 +105,7 @@
      }
      if (screen->panels[4].level != 0) {
          if (screen->panels[4].level != ONE) {
-@@ -143,8 +188,8 @@
+@@ -143,8 +213,8 @@
              if (screen->count >= 2) {
                  sprite.setLayerId(screen->layer, screen->depth - 1);
                  sprite.setClutRow(screen->clut);
@@ -91,7 +116,7 @@
                  sprite.setLayerId(screen->layer, screen->depth);
                  sprite.setClutRow(0);
              }
-@@ -156,7 +201,7 @@
+@@ -156,7 +226,7 @@
                      sprite.setPivot(i * 0x30 + 0xB4, 0x4E);
                  }
                  anim = &STGDGLAB_data.anim[id];
@@ -100,7 +125,7 @@
              }
          }
          if (member >= 0) {
-@@ -164,30 +209,30 @@
+@@ -164,30 +234,30 @@
                  sprite.setPivot(0xE4, 0xB5);
              }
              anim = &STGDGLAB_data.anim[member];
@@ -140,7 +165,7 @@
      }
  }
  
-@@ -199,11 +244,14 @@
+@@ -199,11 +269,14 @@
          STGDGLAB_data.funcs.startFade(&screen->panels[0], 1);
          STGDGLAB_data.funcs.startFade(&screen->panels[3], 1);
          if (windows->title == NULL) {
@@ -156,7 +181,7 @@
          }
          windows->entriesHint->setString(windows->entriesHint, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x14);
          if (screen->count == 0) {
-@@ -404,6 +452,7 @@
+@@ -404,6 +477,7 @@
          break;
      case TASK_RUN:
          STGDGLAB_runPartyScreen(screen, children);
