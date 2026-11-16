@@ -53,6 +53,12 @@ static const struct {
     {"lab.partner", "animacion del companero (izquierda)"},
     {"lab.stats.bg", "fondo del panel de estadisticas (2 capas)"},
     {"lab.hint.bg", "fondo del panel de abajo a la izquierda"},
+    {"menu.title.bg", "primera pantalla: fondo del titulo"},
+    {"menu.options.bg", "primera pantalla: fondo de las 3 opciones, se ensancha"},
+    {"menu.label.bg", "primera pantalla: fondo del boton Volver, se ensancha"},
+    {"menu.title", "primera pantalla: titulo (Que quieres hacer)"},
+    {"menu.label", "primera pantalla: boton Volver"},
+    {"menu.option", "primera pantalla: una de las 3 opciones"},
     {"lab.header.bg", "fondo del encabezado, se ensancha"},
     {"lab.title.bg", "fondo del titulo y la ayuda, se ensancha"},
     {"lab.caps.bg", "fondo de las capsulas (los tubos no se mueven)"},
@@ -64,6 +70,7 @@ static const struct {
 } KIN[] = {
     {"lab.statlabel", "lab.stats.bg"}, {"lab.statvalue", "lab.stats.bg"}, {"lab.name", "lab.stats.bg"}, {"lab.partner", "lab.stats.bg"},
     {"lab.header", "lab.header.bg"}, {"lab.hint", "lab.hint.bg"}, {"lab.title", "lab.title.bg"},
+    {"menu.title", "menu.title.bg"}, {"menu.label", "menu.label.bg"}, {"menu.option", "menu.options.bg"},
 };
 static Uint64 s_saved; /* when the file was last written, for the strip */
 static void save_now(void) {

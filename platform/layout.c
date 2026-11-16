@@ -148,6 +148,9 @@ void native_lay_bind(const char *id, void *window) {
     int i = named(id);
 
     if (i >= 0) {
+        for (int k = 0; k < s_n; k++) {
+            if (k != i && s_lay[k].win == window) s_lay[k].win = NULL; /* one window is one id at a time: the lab's title is two (its first screen's and its page's) */
+        }
         s_lay[i].win = window;
         s_lay[i].text = 1;
     }
