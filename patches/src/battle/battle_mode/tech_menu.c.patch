@@ -1,0 +1,100 @@
+--- a/src/battle/battle_mode/tech_menu.c	2026-11-16 18:56:48.091064200 -0300
++++ b/src/battle/battle_mode/tech_menu.c	2026-11-16 18:56:48.095573300 -0300
+@@ -2,6 +2,50 @@
+ 
+ #include "battle/battle_mode.h"
+ 
++#ifdef NATIVE
++/* RETRAD: the icons sit centered between the cursor and the names; a name longer than the frame
++   is clipped to it and scrolls (the frame itself stays as the game draws it) */
++#define TECH_IX (native_retrad() ? -1 : 0)
++#define TECH_NAME_LEFT 0x2A
++#define TECH_NAME_RIGHT 0xA6
++#define TECH_DX 10 /* the frame is wider by this, to the right; nothing in it moves */
++#define TECH_FRAME_W 0x98 /* the frame, as the game draws it */
++#define TECH_WAIT 60
++#define TECH_FRAMES 2
++static unsigned techStart;
++static s32 techLast = -1;
++
++static void techMarquee(TechMenu *task, TechMenuChild *children) {
++    s32 i;
++    s32 key = children[0].cursor->sel * 16 + task->page;
++    s32 over;
++    s32 t;
++    s32 scroll;
++
++    if (!native_retrad()) {
++        return;
++    }
++    if (key != techLast) {
++        techLast = key;
++        techStart = native_frame();
++    }
++    for (i = 0; i < TECH_MENU_LINES; i++) {
++        scroll = 0;
++        over = native_text_width(children[7 + i].window) - (TECH_NAME_RIGHT - TECH_NAME_LEFT);
++        if (i == children[0].cursor->sel && over > 0) {
++            t = (s32)(native_frame() - techStart) % (TECH_WAIT * 2 + over * TECH_FRAMES);
++            if (t >= TECH_WAIT) {
++                t = (t - TECH_WAIT) / TECH_FRAMES;
++                scroll = t < over ? t : over;
++            }
++        }
++        children[7 + i].window->setPos(children[7 + i].window, TECH_NAME_LEFT - scroll, 0x45 + i * 0xE);
++    }
++}
++#else
++#define TECH_IX 0
++#endif
++
+ /* Draws the page's technique icons, the page arrows (blinking) and the frame */
+ void FIGHTSTG_drawTechMenu(TechMenu *task) {
+     SpriteDrawer drawer;
+@@ -21,7 +65,7 @@
+             if (tech == 0) {
+                 break;
+             }
+-            drawer.draw(sheet, TECHS[tech - 1].icon + 0x37, 0x1D, 0x45 + i * 0xE);
++            drawer.draw(sheet, TECHS[tech - 1].icon + 0x37, 0x1D + TECH_IX, 0x45 + i * 0xE);
+         }
+     }
+     drawer.setTexture(0x200, 0);
+@@ -34,7 +78,16 @@
+             drawer.draw(sheet, 0x20, 0x90, 0x9F);
+         }
+     }
++#ifdef NATIVE
++    if (native_retrad()) {
++        drawer.setScale((TECH_FRAME_W + TECH_DX) * ONE / TECH_FRAME_W, ONE, ONE);
++        drawer.setPivot(8, 0x3E);
++    }
++#endif
+     drawer.draw(sheet, 0x2A, 8, 0x3E);
++#ifdef NATIVE
++    drawer.setScale(ONE, ONE, ONE);
++#endif
+     drawer.draw(sheet, 0x29, 0xA3, 0x21);
+     drawer.draw(sheet, 0x31, 0xB, 0xBC);
+ }
+@@ -75,6 +128,10 @@
+     children[4].window->setRightAlign(children[4].window, 1);
+     for (i = 0; i < TECH_MENU_LINES; i++) {
+         children[7 + i].window = createTextWindow(BATTLE_LAYER_MENUS, 1, 0x2A, 0x45 + i * 0xE);
++#ifdef NATIVE
++        children[7 + i].window->clipL = TECH_NAME_LEFT;
++        children[7 + i].window->clipR = TECH_NAME_RIGHT;
++#endif
+     }
+     children[13].window = createTextWindow(BATTLE_LAYER_MENUS, 1, 0x14, 0xC2);
+     children[14].window = createTextWindow(BATTLE_LAYER_MENUS, 1, 0x100, 0xD0);
+@@ -284,6 +341,9 @@
+         break;
+     case TASK_RUN:
+         FIGHTSTG_drawTechMenu(task);
++#ifdef NATIVE
++        techMarquee(task, children);
++#endif
+         /* the match depends on the do-while and its breaks, which skip the
+            update of sel, the stages' early exit */
+         do {
