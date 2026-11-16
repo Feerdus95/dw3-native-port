@@ -393,6 +393,8 @@ def check(xlsx, write):
                     errors.append(f"{where}: the font has no glyph for {', '.join(decode(TABLE, m) for m in missing)}")
                     continue
                 limit_w, limit_l = file_limits(name_, b, widths)
+                jfid = next(j for n, j, s in text_files() if n == name_)
+                limit_l = max(limit_l, file_limits(name_, (DATA / "files" / f"{jfid:04d}.bin").read_bytes(), widths, name_ + "/ja")[1])  # the Japanese pages show the window's height too
                 wide = max(max(p) for p in pages)
                 tall = max(len(p) for p in pages)
                 # RETRAD condenses a line to the screen's right edge (text_window.c), so only one that cannot fit the 320 px screen is a problem
@@ -415,11 +417,12 @@ def check(xlsx, write):
 LIMITS = {}
 
 
-def file_limits(name, b, widths):
-    if name not in LIMITS:
+def file_limits(name, b, widths, key=None):
+    key = key or name
+    if key not in LIMITS:
         pages = [p for _, ss in entries(name, b) for s in ss for p in measure(s, widths)[0]]
-        LIMITS[name] = (max((max(p) for p in pages), default=0), max((len(p) for p in pages), default=0))
-    return LIMITS[name]
+        LIMITS[key] = (max((max(p) for p in pages), default=0), max((len(p) for p in pages), default=0))
+    return LIMITS[key]
 
 
 def build(files, by_fid):
