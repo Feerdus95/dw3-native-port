@@ -117,6 +117,7 @@ int native_lay_n(const char *id, int n, int *x, int *y); /* the same for an id w
 int native_lay_size(const char *id); /* a text's size in percent, 0 when the file gives none */
 int native_lay_size_n(const char *id, int n);
 void native_text_size(void *window, int pct); /* text_window.c: scales a text window by it */
+int native_text_width(void *window); /* text_window.c: how wide its text is drawn, in pixels */
 #ifdef MENU_EDITOR
 int native_file_of(const void *p, long *size); /* files.c: the file a buffer was read from, -1 if unknown */
 int native_text_hook(void *window, char **text, int *id); /* textedit.c: called by setString; 1 when the editor's text replaces it */

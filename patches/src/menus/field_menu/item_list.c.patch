@@ -1,5 +1,5 @@
---- a/src/menus/field_menu/item_list.c
-+++ b/src/menus/field_menu/item_list.c
+--- a/src/menus/field_menu/item_list.c	2026-11-16 18:34:16.209521000 -0300
++++ b/src/menus/field_menu/item_list.c	2026-11-16 18:34:16.213970500 -0300
 @@ -142,11 +142,17 @@
          if (panel->cursor < first) {
              panel->cursor = first;
@@ -18,7 +18,7 @@
      }
      if (PAD_PRESSED(PAD_LEFT) || PAD_REPEATED(PAD_LEFT)) {
          if (!PAD_HELD(PAD_DOWN)) {
-@@ -367,3 +373,928 @@
+@@ -367,3 +373,934 @@
      panel->list = list;
      return panel;
  }
@@ -104,6 +104,8 @@
 +#define TITLE_RIGHT (INNER_X + INNER_W - BADGE_W - 4) /* the detail's title's, short of the kind's badge */
 +#define MARQUEE_WAIT 60
 +#define MARQUEE_FRAMES 2
++#define AREA_LEFT (INNER_X + 5)
++#define AREA_RIGHT (INNER_X + INNER_W - 3)
 +/* what is drawn over what, from the journal's depth to the front */
 +#define OVER_FILL 0
 +#define OVER_MAP 1
@@ -487,6 +489,8 @@
 +    }
 +    scroll = journalScroll(journal->tick, journal->titleWidth, TITLE_RIGHT - INNER_X);
 +    windows->questTitle->setPos(windows->questTitle, INNER_X - scroll, TITLE_Y);
++    scroll = journalScroll(journal->tick, journal->placeWidth, AREA_RIGHT - AREA_LEFT);
++    windows->area->setPos(windows->area, AREA_LEFT - scroll, CANVAS_Y + CANVAS_H - 15);
 +}
 +
 +/* The chosen entry: its place, its title and kind, its record, its reward
@@ -885,7 +889,9 @@
 +        windows->pageSeparator = createTextWindow(journal->layer, 1, LIST_X + LIST_W / 2 - 1, LIST_FOOT_Y);
 +        windows->pageCount = createTextWindow(journal->layer, 1, LIST_X + LIST_W / 2 + 19, LIST_FOOT_Y);
 +        windows->placeLabel = createTextWindow(journal->layer, 1, INNER_X, PANELS_Y + 3);
-+        windows->area = createTextWindow(journal->layer, 1, INNER_X + 5, CANVAS_Y + CANVAS_H - 15);
++        windows->area = createTextWindow(journal->layer, 1, AREA_LEFT, CANVAS_Y + CANVAS_H - 15);
++        windows->area->clipL = AREA_LEFT;
++        windows->area->clipR = AREA_RIGHT;
 +        windows->questTitle = createTextWindow(journal->layer, 1, INNER_X, TITLE_Y);
 +        for (i = 0; i < JOURNAL_ROWS; i++) {
 +            windows->entries[i]->clipL = ROW_LEFT;

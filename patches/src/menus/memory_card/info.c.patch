@@ -1,6 +1,65 @@
---- a/src/menus/memory_card/info.c
-+++ b/src/menus/memory_card/info.c
-@@ -47,6 +47,11 @@
+--- a/src/menus/memory_card/info.c	2026-11-16 18:25:28.253996800 -0300
++++ b/src/menus/memory_card/info.c	2026-11-16 18:25:28.257909600 -0300
+@@ -2,6 +2,48 @@
+ 
+ #include "menus/memory_card.h"
+ 
++#ifdef NATIVE
++/* RETRAD: the save's name, area and place are cut at the partners' frame, and one wider than that scrolls left as a
++   marquee (the Digilog's): it waits, scrolls a pixel every INFO_FRAMES until its end shows, waits and starts over */
++#define INFO_LEFT 24
++#define INFO_RIGHT 0x90
++#define INFO_WAIT 60
++#define INFO_FRAMES 2
++static unsigned infoStart;
++
++static s32 infoScroll(s32 tick, s32 width, s32 room) {
++    s32 over = width - room;
++    s32 t;
++
++    if (over <= 0) {
++        return 0;
++    }
++    t = tick % (INFO_WAIT * 2 + over * INFO_FRAMES);
++    if (t < INFO_WAIT) {
++        return 0;
++    }
++    t = (t - INFO_WAIT) / INFO_FRAMES;
++    return t < over ? t : over;
++}
++
++static void infoMarquee(MemCardInfo *info) {
++    TextWindow **windows = info->children;
++    s32 i;
++
++    if (!native_retrad()) {
++        return;
++    }
++    for (i = 0; i < 3; i++) {
++        TextWindow *w = windows[i];
++
++        if (w != NULL) {
++            w->setPos(w, INFO_LEFT - infoScroll((s32)(native_frame() - infoStart), native_text_width(w), INFO_RIGHT - INFO_LEFT),
++                      STGMCARD_detailWindows[i].y);
++        }
++    }
++}
++#endif
++
+ /* Starts fading the details window in (info->show) */
+ void STGMCARD_showInfo(MemCardInfo *info) {
+     info->setSubstate(info, 1);
+@@ -30,6 +72,9 @@
+     s32 i;
+ 
+     save = &info->saves->file.saves[STGMCARD_funcs.slot];
++#ifdef NATIVE
++    infoStart = native_frame();
++#endif
+     windows = info->children;
+     if (info->shown == 0) {
+         for (i = 0, w = windows; i < info->childCount; i++, w++) {
+@@ -47,6 +92,11 @@
      } else {
          windows[0]->setString(windows[0], save, -1);
          windows[1]->setString(windows[1], FILE_CACHE.load(TEXT_FILE(TEXT_AREA_NAMES)), save->area);
@@ -12,3 +71,26 @@
          windows[2]->setString(windows[2], FILE_CACHE.load(TEXT_FILE(TEXT_SHOP_NAMES)), save->place);
          for (i = 0; i < 2; i++) {
              windows[i + 3]->setString(windows[i + 3], FILE_CACHE.load(TEXT_FILE(TEXT_MEMORY_CARD)), 0x15);
+@@ -117,6 +167,12 @@
+             /* the match depends on the unsigned compare, which GCC makes a sltiu */
+             if (i < 3U) {
+                 (*windows)->setPalette(*windows, PALETTE_BLUE);
++#ifdef NATIVE
++                if (native_retrad()) {
++                    (*windows)->clipL = INFO_LEFT;
++                    (*windows)->clipR = INFO_RIGHT;
++                }
++#endif
+             }
+         }
+         info->fade.duration = 8;
+@@ -161,6 +217,9 @@
+         if (info->drawing == 0) {
+             break;
+         }
++#ifdef NATIVE
++        infoMarquee(info);
++#endif
+         initSpriteDrawer(&sprite);
+         sprite.setTexture(0x280, 0);
+         sprite.setLayerId(info->layer, info->depth);
