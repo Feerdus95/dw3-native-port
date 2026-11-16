@@ -294,6 +294,11 @@ void pad_update(void) {
         stick(SDL_GAMEPAD_AXIS_RIGHTX, SDL_GAMEPAD_AXIS_RIGHTY, b + 4);
         stick(SDL_GAMEPAD_AXIS_LEFTX, SDL_GAMEPAD_AXIS_LEFTY, b + 6);
     }
+#ifdef MENU_EDITOR
+    if (menuedit_on()) {
+        held = 0; /* the menu editor's layer has the keys */
+    }
+#endif
     record_replay(&held, b + 4);
     {
         static uint16_t last;

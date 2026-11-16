@@ -6,14 +6,11 @@
 #include <string.h>
 #include "platform.h"
 #include "../include/native.h"
+#include "layout.h"
 
 #define MAX_LAY 256
 
-static struct {
-    char id[48];
-    int x, y, w; /* w: 0 when the line gave none */
-    int pos;     /* x and y are known (always, but for an id the editor only knows the width of yet) */
-} s_lay[MAX_LAY];
+static LayEntry s_lay[MAX_LAY]; /* w: 0 when the line gave none; pos: x and y are known (not for an id the editor only knows the width of yet) */
 static int s_n;
 static SDL_Time s_mtime;
 static Uint64 s_checked;
@@ -27,6 +24,7 @@ int lay_parse(const char *text) {
         size_t n = strcspn(text, "\n");
         int w = 0;
 
+        memset(&s_lay[s_n], 0, sizeof s_lay[s_n]);
         snprintf(line, sizeof line, "%.*s", (int)(n < sizeof line - 1 ? n : sizeof line - 1), text);
         text += n + (text[n] == '\n');
         if (strchr(line, '#') != NULL) *strchr(line, '#') = 0;
@@ -72,7 +70,7 @@ static int find(const char *id) {
 
 #ifdef MENU_EDITOR
 /* The editor's file lists every id a menu has asked for, with the values it used: what is there is kept, what is new is added */
-static void save(void) {
+void lay_save(void) {
     char path[1200];
     FILE *f;
     SDL_PathInfo info;
@@ -98,6 +96,71 @@ static int add(const char *id) {
     snprintf(s_lay[s_n].id, sizeof s_lay[s_n].id, "%s", id);
     return s_n++;
 }
+
+int lay_frame;
+static int s_cur = -1; /* the sprite id between native_lay_begin and native_lay_end */
+
+LayEntry *lay_entries(int *n) {
+    *n = s_n;
+    return s_lay;
+}
+
+int lay_visible(const LayEntry *e) {
+    return e->rw > 0 && lay_frame - e->frame <= 2;
+}
+
+static int named(const char *id) {
+    int i = find(id);
+
+    return i >= 0 ? i : native_retrad() ? add(id) : -1;
+}
+
+/* A menu's sprites: the boxes of what is drawn between begin and end become the id's box */
+void native_lay_begin(const char *id) {
+    s_cur = named(id);
+    if (s_cur >= 0) {
+        s_lay[s_cur].text = 0;
+        s_lay[s_cur].min_x = s_lay[s_cur].min_y = 100000;
+        s_lay[s_cur].max_x = s_lay[s_cur].max_y = -100000;
+    }
+}
+
+void native_lay_box(int x0, int y0, int x1, int y1) {
+    LayEntry *e = s_cur >= 0 ? &s_lay[s_cur] : NULL;
+
+    if (e == NULL) return;
+    e->min_x = SDL_min(e->min_x, SDL_min(x0, x1)), e->max_x = SDL_max(e->max_x, SDL_max(x0, x1));
+    e->min_y = SDL_min(e->min_y, SDL_min(y0, y1)), e->max_y = SDL_max(e->max_y, SDL_max(y0, y1));
+}
+
+void native_lay_end(void) {
+    LayEntry *e = s_cur >= 0 ? &s_lay[s_cur] : NULL;
+
+    if (e != NULL && e->max_x > e->min_x) {
+        e->rx = e->min_x, e->ry = e->min_y, e->rw = e->max_x - e->min_x, e->rh = e->max_y - e->min_y;
+        e->frame = lay_frame;
+    }
+    s_cur = -1;
+}
+
+/* A text window: bound to its id, then the box it is drawn in (text_window.c) */
+void native_lay_bind(const char *id, void *window) {
+    int i = named(id);
+
+    if (i >= 0) {
+        s_lay[i].win = window;
+        s_lay[i].text = 1;
+    }
+}
+
+void native_lay_text(void *window, int x, int y, int w, int h) {
+    for (int i = 0; i < s_n; i++) {
+        if (s_lay[i].win == window) {
+            s_lay[i].rx = x, s_lay[i].ry = y, s_lay[i].rw = w, s_lay[i].rh = h;
+            s_lay[i].frame = lay_frame;
+        }
+    }
+}
 #endif
 
 int native_lay(const char *id, int *x, int *y) {
@@ -110,7 +173,7 @@ int native_lay(const char *id, int *x, int *y) {
             s_lay[i].x = *x;
             s_lay[i].y = *y;
             s_lay[i].pos = 1;
-            save();
+            lay_save();
         }
     }
 #endif
@@ -128,7 +191,7 @@ int native_lay_w(const char *id, int pct) {
         if (i < 0) i = add(id);
         if (i >= 0) {
             s_lay[i].w = pct;
-            if (s_lay[i].pos) save();
+            if (s_lay[i].pos) lay_save();
         }
     }
 #endif

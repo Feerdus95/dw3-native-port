@@ -272,6 +272,13 @@ int native_render_parse(const char *dir, const char *list); /* the indexes to re
 int stage_dump(const char *dir); /* stagedump.c: --dump-stages DIR */
 int postcards_make(void);   /* postcards.c: --postcards, the journal's pictures of the fields */
 void postcards_start(void); /* makes them apart, the first time */
+#ifdef MENU_EDITOR
+int menuedit_on(void); /* the menu editor's layer is shown: the game gets no keys (menuedit.c) */
+int menuedit_event(const union SDL_Event *e);
+void menuedit_draw(struct SDL_Renderer *r);
+#else
+#define menuedit_on() 0
+#endif
 extern int g_field_mode, g_field_progress, g_field_arg; /* state.c: --field MODE --progress N */
 extern int g_field_sets[64][2], g_field_set_count; /* --set CODE=VALUE (hex code), repeated */
 extern int g_field_party; /* --party N: the starter set given when there is no party */

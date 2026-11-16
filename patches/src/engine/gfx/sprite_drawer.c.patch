@@ -1,5 +1,5 @@
---- a/src/engine/gfx/sprite_drawer.c
-+++ b/src/engine/gfx/sprite_drawer.c
+--- a/src/engine/gfx/sprite_drawer.c	2026-11-16 06:35:08.364934900 -0300
++++ b/src/engine/gfx/sprite_drawer.c	2026-11-16 06:35:12.848313400 -0300
 @@ -5,6 +5,14 @@
  
  /* Small variables, addressed through $gp (see the Makefile) */
@@ -27,7 +27,17 @@
      /* the sheet starts with byte offsets: to its parts, its frame ids, then
         each frame's list of parts */
      ids = (u8 *)sheet + sheet[1];
-@@ -139,6 +152,27 @@
+@@ -130,6 +143,9 @@
+             }
+             prim.sprt->x0 = p[1] + x - scroll.x;
+             prim.sprt->y0 = p[2] + y - scroll.y;
++#ifdef MENU_EDITOR
++            native_lay_box(prim.sprt->x0, prim.sprt->y0, prim.sprt->x0 + part->w, prim.sprt->y0 + part->h);
++#endif
+             if (part->mode) {
+                 prim.sprt->u0 = part->u & 0x7F;
+             } else {
+@@ -139,6 +155,27 @@
              prim.sprt->w = part->w;
              prim.sprt->h = part->h;
              prim.sprt->clut = clut;
@@ -55,3 +65,13 @@
              addPrim(SPRITE_DRAWER->ot, prim.any);
              prim.sprt++;
              p -= 3;
+@@ -172,6 +209,9 @@
+                 ApplyMatrixSV(&SPRITE_DRAWER->matrix, &in[k], &out);
+                 (&prim.ft4->x0)[k * 4] = out.vx - scroll.x + SPRITE_DRAWER->pivotX;
+                 (&prim.ft4->y0)[k * 4] = out.vy - scroll.y + SPRITE_DRAWER->pivotY;
++#ifdef MENU_EDITOR
++                native_lay_box((&prim.ft4->x0)[k * 4], (&prim.ft4->y0)[k * 4], (&prim.ft4->x0)[k * 4], (&prim.ft4->y0)[k * 4]);
++#endif
+             }
+             if (part->mode) {
+                 u = part->u & 0x7F;

@@ -80,7 +80,7 @@ GAME_CFLAGS = [
     "-Wno-error=incompatible-function-pointer-types", "-Wno-error=incompatible-pointer-types",
     f"-I{NATIVE / 'include'}", f"-I{PATCHED / 'include'}",
     f"-I{DECOMP / 'external/psyq_headers/psyq_lib47/include'}", f"-I{DECOMP / 'src/field/stages'}", f"-I{DECOMP / 'src'}",
-    "-DVERSION_EU", "-D_LANGUAGE_C", "-DLANGUAGE_C", "-DSKIP_ASM", '-DASM_DIR="asm/eu"', *SAN_FLAGS,
+    "-DVERSION_EU", "-D_LANGUAGE_C", "-DLANGUAGE_C", "-DSKIP_ASM", '-DASM_DIR="asm/eu"', *SAN_FLAGS, *(["-DMENU_EDITOR"] if "--editor" in sys.argv else []),
 ]
 PLATFORM_CFLAGS = ["-std=c11", "-c", "-O2", "-g", "-Wall", "-Wno-unused-parameter", f"-I{SDL / 'include'}", f"-I{OUT}", *SAN_FLAGS, *(["-DMENU_EDITOR"] if EDITOR else [])]
 # fixed image base (no ASLR): the GPU tags keep 24-bit addresses, so the

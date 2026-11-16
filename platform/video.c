@@ -151,6 +151,11 @@ int pump_events(void) {
         if (e.type == SDL_EVENT_WINDOW_FOCUS_GAINED) {
             audio_mute(0);
         }
+#ifdef MENU_EDITOR
+        if (menuedit_event(&e)) {
+            continue;
+        }
+#endif
         if (menu_event(&e)) {
             continue;
         }
@@ -329,10 +334,17 @@ void present_frame(void) {
         return;
     }
     s_boot_shown = 0;
-    if (menu_active() || ff || pf || sk) {
+    int ed = menuedit_on();
+
+    if (menu_active() || ff || pf || sk || ed) {
         SDL_SetRenderDrawColor(s_menu_renderer, 0, 0, 0, 0);
         SDL_RenderClear(s_menu_renderer);
         menu_draw(s_menu_renderer);
+#ifdef MENU_EDITOR
+        if (ed) {
+            menuedit_draw(s_menu_renderer);
+        }
+#endif
         if (ff) {
             ff_draw(s_menu_renderer);
         }
@@ -352,7 +364,7 @@ void present_frame(void) {
         }
         shot = NULL;
     }
-    gfx_present(menu_active() || ff || pf || sk ? s_menu : NULL, n ? &shot : NULL);
+    gfx_present(menu_active() || ff || pf || sk || ed ? s_menu : NULL, n ? &shot : NULL);
     if (n) {
         dump_vram(n, shot);
     }
