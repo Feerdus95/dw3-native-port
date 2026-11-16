@@ -1,6 +1,6 @@
---- a/src/engine/game/party.c	2026-11-16 06:52:14.368192700 -0300
-+++ b/src/engine/game/party.c	2026-11-16 06:52:16.497242800 -0300
-@@ -46,17 +46,74 @@
+--- a/src/engine/game/party.c	2026-11-16 07:37:01.745024700 -0300
++++ b/src/engine/game/party.c	2026-11-16 07:37:08.596335800 -0300
+@@ -46,17 +46,80 @@
      return GAME.party[index];
  }
  
@@ -17,6 +17,7 @@
 +        s32 partner = GAME.party[p];
 +        s32 level = p == 0 ? 5 : p == 1 ? 24 : 48;
 +        PartnerStats *stats = &GAME.partners[partner].info;
++        s16 slots[4] = {0, 0, 0, 0};
 +
 +        stats->stats[STAT_LEVEL] = level;
 +        stats->exp = level * 140;
@@ -49,7 +50,12 @@
 +                }
 +            }
 +            GAME.funcs.setPartnerEntry(partner, digimon->id, &entry);
++            if (k >= 1 && k <= 3) {
++                slots[k - 1] = digimon->id; /* the three forms it can digivolve to: what the lab lists first and its skills panel uses */
++            }
 +        }
++        GAME.funcs.setPartnerSlots(partner, slots);
++        GAME.partners[partner].battleDigivolve = slots[p % 3];
 +    }
 +}
 +#endif
