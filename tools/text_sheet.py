@@ -7,6 +7,9 @@ screen (Mexico's flag) reads them before the disc's (platform/files.c); plain Sp
     python tools/text_sheet.py check [xlsx]    checks the "Corrected" column, writes nothing
     python tools/text_sheet.py build [xlsx]    checks it and writes the corrected files to data/retrad
     python tools/text_sheet.py restore         removes those files (RETRAD is plain Spanish again)
+    python tools/text_sheet.py codepoints      writes data/retrad/codepoints.txt, the table the menu editor encodes its texts with
+    python tools/text_sheet.py edits [xlsx]    puts the texts the menu editor saved (data/retrad/text-edits.txt) into the "Corrected" column, builds
+                                               and empties that file
 
 The files are dw3_decomp's TEXT_* (include/engine/file.h, the EU numbers: TEXT_FILE() is LANGUAGE + it - 1).
 The text encoding is ddw3's codepoint table (https://github.com/markisha64/ddw3,
@@ -443,7 +446,41 @@ def restore():
     print(f"{gone} text files removed from data/retrad")
 
 
-def selftest():
+def codepoints():
+    """The table for the menu editor's C code: the bytes in hex, a tab, the text (\\ and a new line escaped), in the table's order"""
+    OUT.mkdir(parents=True, exist_ok=True)
+    esc = lambda s: s.replace("\\", "\\\\").replace("\n", "\\n").replace("\t", "\\t")
+    (OUT / "codepoints.txt").write_text("".join(f"{raw.hex()}\t{esc(rep)}\n" for raw, rep in TABLE), encoding="utf-8")
+    print(f"{OUT / 'codepoints.txt'}: {len(TABLE)} codepoints")
+
+
+def edits(xlsx):
+    """The menu editor's texts (fid, string, text) into the sheet's "Corrected" column, then the usual check and build"""
+    from openpyxl import load_workbook
+
+    path = OUT / "text-edits.txt"
+    if not path.exists() or not path.read_text(encoding="utf-8").strip():
+        sys.exit(f"{path}: no edits")
+    todo = {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        fid, idx, txt = line.split("\t", 2)
+        todo[f"{fid}:-:{idx}"] = txt.replace("\\n", "\n")
+    wb = load_workbook(xlsx)
+    left = dict(todo)
+    for ws in wb.worksheets:
+        if ws.title not in [t for t, _ in SHEETS]:
+            continue
+        for row in ws.iter_rows(min_row=2):
+            key = row[0].value
+            if key in left:
+                row[HEADERS.index("Corrected")].value = left.pop(key)
+    if left:
+        sys.exit(f"not in the sheet (nothing written): {', '.join(left)}")
+    wb.save(xlsx)
+    print(f"{len(todo)} texts into {xlsx}")
+    if check(xlsx, True):
+        path.write_text("", encoding="utf-8")
+
     """Every text file, Japanese and Spanish, read and written back as the disc has it"""
     bad = 0
     for name, jfid, sfid in text_files():
@@ -475,6 +512,10 @@ if __name__ == "__main__":
         export(xlsx)
     elif cmd in ("check", "build"):
         sys.exit(0 if check(xlsx, cmd == "build") else 1)
+    elif cmd == "codepoints":
+        codepoints()
+    elif cmd == "edits":
+        edits(xlsx)
     elif cmd == "restore":
         restore()
     elif cmd == "selftest":

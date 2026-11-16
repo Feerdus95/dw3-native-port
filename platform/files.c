@@ -14,6 +14,37 @@
 static long s_size[MAX_FILES]; /* bytes; 0 unknown, -1 missing */
 static int s_retrad; /* RETRAD (Spanish, LANGUAGE 6) was chosen */
 
+#ifdef MENU_EDITOR
+/* the menu editor: which file a text table in memory was read from (the last 64 reads), for the texts it edits */
+static struct {
+    const void *dst;
+    long bytes;
+    int fid;
+} s_ring[64];
+static int s_ringn;
+
+static void note_read(int fid, int sector, int count, void *dst) {
+    if (sector == 0) {
+        s_ring[s_ringn & 63].dst = dst, s_ring[s_ringn & 63].bytes = (long)count * 2048, s_ring[s_ringn & 63].fid = fid;
+        s_ringn++;
+    }
+}
+
+int native_file_of(const void *p, long *size) {
+    for (int k = 1; k <= 64 && k <= s_ringn; k++) {
+        int i = (s_ringn - k) & 63;
+
+        if (s_ring[i].dst == p) {
+            *size = s_ring[i].bytes;
+            return s_ring[i].fid;
+        }
+    }
+    return -1;
+}
+#else
+#define note_read(fid, sector, count, dst)
+#endif
+
 int native_retrad(void) {
     return s_retrad;
 }
@@ -180,6 +211,7 @@ void native_read_file(int fid, int sector, int count, void *dst) {
     const uint8_t *made = made_file(fid, &size); /* a file an option makes anew (mods.c) */
 
     LOGC(LOG_CD, "cd: file %d, %d sectors from %d", fid, count, sector);
+    note_read(fid, sector, count, dst);
     if (made != NULL) {
         got = (long)sector * SECTOR < size ? (size_t)(size - (long)sector * SECTOR) : 0;
         got = got < (size_t)count * SECTOR ? got : (size_t)count * SECTOR;
@@ -251,6 +283,7 @@ static int reader_up(void) {
 void native_read_start(int fid, int sector, int count, void *dst) {
     long size;
 
+    note_read(fid, sector, count, dst);
     if (made_file(fid, &size) != NULL || !reader_up()) {
         native_read_file(fid, sector, count, dst); /* a made file is in memory; no thread: at once */
         return;

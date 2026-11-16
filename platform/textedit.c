@@ -1,0 +1,379 @@
+/* The menu editor's text editing (dw2003-menuedit.exe): a double click on a text window edits it where it is shown. Where each
+   window's text comes from (the file and the string in it) is noted when the game gives it the string (native_text_hook, called
+   by text_window.c's setString); an edit replaces it from then on and is kept in data/retrad/text-edits.txt, one "fid index text"
+   a line (a new line is the two characters \n), which "python tools/text_sheet.py edits" puts into the sheet and the game's files.
+   The text is the sheet's: the codepoint table (data/retrad/codepoints.txt, "python tools/text_sheet.py codepoints") encodes it. */
+#ifdef MENU_EDITOR
+#include <SDL3/SDL.h>
+#include <ctype.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "platform.h"
+#include "../include/native.h"
+#include "layout.h"
+
+#define CAP 512
+#define MAXSRC 128
+#define MAXOV 128
+
+static struct {
+    unsigned char raw[8];
+    int rn;
+    char rep[32];
+} *s_tab;
+static int s_ntab;
+
+typedef struct {
+    void *win;
+    int fid, idx;
+    unsigned char orig[256]; /* the game's string, kept for the window to go back to */
+} Src;
+typedef struct {
+    int fid, idx; /* fid -1: free */
+    char text[CAP];
+    unsigned char raw[CAP]; /* what the window shows: it keeps the pointer */
+} Ov;
+static Src s_src[MAXSRC];
+static Ov s_ov[MAXOV];
+static int s_applying, s_loaded;
+
+/* Ids whose text is data (a name, a number) and not for the editor */
+static int data_id(const char *id) {
+    static const char *const PREFIX[] = {"lab.name", "lab.statvalue", "list.name", "list.stat", "list.skill"};
+
+    for (size_t i = 0; i < SDL_arraysize(PREFIX); i++) {
+        if (strncmp(id, PREFIX[i], strlen(PREFIX[i])) == 0 && strncmp(id, "list.stats.bg", 13) != 0) return 1;
+    }
+    return strcmp(id, "list.level") == 0;
+}
+
+static void unescape(char *d, const char *s) {
+    for (; *s; s++) {
+        if (*s == '\\' && s[1] == 'n') *d++ = '\n', s++;
+        else if (*s == '\\' && s[1] == 't') *d++ = '\t', s++;
+        else if (*s == '\\' && s[1] == '\\') *d++ = '\\', s++;
+        else *d++ = *s;
+    }
+    *d = 0;
+}
+
+static int table(void) {
+    static int tried;
+    char path[1200];
+    size_t size;
+    char *text, *line;
+    int lines = 1;
+
+    if (tried) return s_ntab > 0;
+    tried = 1;
+    snprintf(path, sizeof path, "%s/retrad/codepoints.txt", data_dir());
+    text = SDL_LoadFile(path, &size);
+    if (text == NULL) return 0;
+    for (size_t i = 0; i < size; i++) lines += text[i] == '\n';
+    s_tab = SDL_calloc(lines, sizeof *s_tab);
+    for (line = strtok(text, "\n"); line != NULL; line = strtok(NULL, "\n")) {
+        char *tab = strchr(line, '\t'), *p = line;
+        int n = 0;
+
+        if (tab == NULL) continue;
+        *tab = 0;
+        for (; p[0] && p[1] && n < 8; p += 2) {
+            char h[3] = {p[0], p[1], 0};
+
+            s_tab[s_ntab].raw[n++] = (unsigned char)strtol(h, NULL, 16);
+        }
+        s_tab[s_ntab].rn = n;
+        if (strlen(tab + 1) < sizeof s_tab[0].rep) unescape(s_tab[s_ntab].rep, tab + 1);
+        s_ntab++;
+    }
+    SDL_free(text);
+    return s_ntab > 0;
+}
+
+/* The game's bytes as the sheet writes them (text_sheet.py decode) */
+static void decode(const unsigned char *b, char *out, int cap) {
+    static const int CODE_LENGTHS[] = {1, 2, 3, 2, 5, 3, 3, 2, 3, 2, 0};
+    int o = 0;
+
+    while (*b && o < cap - 8) {
+        int k, hit = 0;
+
+        for (k = 0; k < s_ntab && !hit; k++) {
+            if (s_tab[k].rn > 0 && memcmp(b, s_tab[k].raw, s_tab[k].rn) == 0) {
+                o += snprintf(out + o, cap - o, "%s", s_tab[k].rep);
+                b += s_tab[k].rn;
+                hit = 1;
+            }
+        }
+        if (!hit) {
+            int n = b[0] == 2 && b[1] < 11 ? CODE_LENGTHS[b[1]] : 1;
+
+            for (n = n < 1 ? 1 : n; n > 0 && *b; n--) o += snprintf(out + o, cap - o, "\\x%02x", *b++);
+        }
+    }
+    out[o < cap ? o : cap - 1] = 0;
+}
+
+/* The sheet's text as the game's bytes; the length, -1 when a character has no glyph */
+static int encode(const char *s, unsigned char *out, int cap) {
+    int n = 0;
+
+    while (*s) {
+        int k, hit = 0;
+
+        if (n + 8 >= cap) return -1;
+        for (k = 0; k < s_ntab && !hit; k++) {
+            size_t l = strlen(s_tab[k].rep);
+
+            if (l > 0 && strncmp(s, s_tab[k].rep, l) == 0) {
+                memcpy(out + n, s_tab[k].raw, s_tab[k].rn);
+                n += s_tab[k].rn, s += l, hit = 1;
+            }
+        }
+        if (!hit) {
+            if (s[0] == '\\' && s[1] == 'x' && isxdigit((unsigned char)s[2]) && isxdigit((unsigned char)s[3])) {
+                char h[3] = {s[2], s[3], 0};
+
+                out[n++] = (unsigned char)strtol(h, NULL, 16);
+                s += 4;
+            } else {
+                return -1;
+            }
+        }
+    }
+    out[n] = 0;
+    return n;
+}
+
+static Ov *find_ov(int fid, int idx) {
+    for (int i = 0; i < MAXOV; i++) {
+        if (s_ov[i].fid == fid && s_ov[i].idx == idx) return &s_ov[i];
+    }
+    return NULL;
+}
+
+static Ov *new_ov(int fid, int idx) {
+    Ov *o = find_ov(fid, idx);
+
+    for (int i = 0; o == NULL && i < MAXOV; i++) {
+        if (s_ov[i].fid == 0) o = &s_ov[i]; /* a free one: the fids are above 0 */
+    }
+    if (o != NULL) o->fid = fid, o->idx = idx;
+    return o;
+}
+
+static void drop_ov(Ov *o) {
+    memset(o, 0, sizeof *o);
+}
+
+static void save_edits(void) {
+    char path[1200], esc[CAP * 2];
+    FILE *f;
+
+    snprintf(path, sizeof path, "%s/retrad/text-edits.txt", data_dir());
+    f = fopen(path, "wb");
+    if (f == NULL) return;
+    for (int i = 0; i < MAXOV; i++) {
+        char *d = esc;
+
+        if (s_ov[i].fid <= 0) continue;
+        for (const char *s = s_ov[i].text; *s; s++) {
+            if (*s == '\n') *d++ = '\\', *d++ = 'n';
+            else *d++ = *s;
+        }
+        *d = 0;
+        fprintf(f, "%d\t%d\t%s\n", s_ov[i].fid, s_ov[i].idx, esc);
+    }
+    fclose(f);
+}
+
+static void load_edits(void) {
+    char path[1200];
+    size_t size;
+    char *text, *line;
+
+    s_loaded = 1;
+    if (!table()) return;
+    snprintf(path, sizeof path, "%s/retrad/text-edits.txt", data_dir());
+    text = SDL_LoadFile(path, &size);
+    if (text == NULL) return;
+    for (line = strtok(text, "\n"); line != NULL; line = strtok(NULL, "\n")) {
+        int fid, idx, at = 0;
+
+        if (sscanf(line, "%d\t%d\t%n", &fid, &idx, &at) >= 2 && at > 0) {
+            Ov *o = new_ov(fid, idx);
+            char tmp[CAP * 2];
+
+            unescape(tmp, line + at);
+            if (o != NULL && strlen(tmp) < CAP && encode(tmp, o->raw, CAP) >= 0) strcpy(o->text, tmp);
+            else if (o != NULL) drop_ov(o);
+        }
+    }
+    SDL_free(text);
+}
+
+static Src *src_of(void *win, int make) {
+    Src *free_slot = NULL;
+
+    if (win == NULL) return NULL;
+    for (int i = 0; i < MAXSRC; i++) {
+        if (s_src[i].win == win) return &s_src[i];
+        if (free_slot == NULL && s_src[i].win == NULL) free_slot = &s_src[i];
+    }
+    if (make && free_slot != NULL) free_slot->win = win;
+    return make ? free_slot : NULL;
+}
+
+/* text_window.c's setString: where the window's text comes from, and the editor's text in its place when it has one */
+int native_text_hook(void *win, char **text, int *id) {
+    long size = 0;
+    int fid;
+    uint32_t n, off;
+    Src *s;
+    Ov *o;
+
+    if (!s_loaded) load_edits();
+    if (*id < 0 || *text == NULL) {
+        if (!s_applying && (s = src_of(win, 0)) != NULL) memset(s, 0, sizeof *s);
+        return 0;
+    }
+    fid = native_file_of(*text, &size);
+    if (fid < 0 || size < 8) {
+        if ((s = src_of(win, 0)) != NULL) memset(s, 0, sizeof *s);
+        return 0;
+    }
+    memcpy(&n, *text, 4);
+    if (*id >= (int)n || 4 + 4 * (long)n > size) return 0;
+    memcpy(&off, *text + 4 + 4 * *id, 4);
+    if (off >= (uint32_t)size) return 0;
+    if ((s = src_of(win, 1)) != NULL) {
+        s->fid = fid, s->idx = *id;
+        snprintf((char *)s->orig, sizeof s->orig, "%.*s", (int)SDL_min((long)sizeof s->orig - 1, size - (long)off), *text + off);
+    }
+    o = find_ov(fid, *id);
+    if (o != NULL) {
+        *text = (char *)o->raw, *id = -1;
+        return 1;
+    }
+    return 0;
+}
+
+/* --- the editing */
+static struct {
+    int on;
+    Src *src;
+    Ov *had; /* the edit it began with, to go back to */
+    char buf[CAP], saved[CAP], status[64];
+    int had_text;
+} ed;
+
+int textedit_active(void) {
+    return ed.on;
+}
+
+int textedit_can(const LayEntry *e) {
+    Src *s;
+
+    return e->text && !data_id(e->id) && (s = src_of(e->win, 0)) != NULL && s->fid > 0;
+}
+
+static void show(const unsigned char *raw) {
+    s_applying = 1;
+    native_text_set(ed.src->win, (char *)raw);
+    s_applying = 0;
+}
+
+static int apply(void) {
+    unsigned char tmp[CAP];
+    Ov *o;
+
+    if (encode(ed.buf, tmp, CAP) < 0) {
+        snprintf(ed.status, sizeof ed.status, "un caracter no esta en la fuente");
+        return 0;
+    }
+    if ((o = new_ov(ed.src->fid, ed.src->idx)) == NULL) return 0;
+    snprintf(o->text, sizeof o->text, "%s", ed.buf);
+    memcpy(o->raw, tmp, strlen((char *)tmp) + 1);
+    show(o->raw);
+    snprintf(ed.status, sizeof ed.status, "ok");
+    return 1;
+}
+
+static void stop(void) {
+    ed.on = 0;
+    SDL_StopTextInput(video_window());
+}
+
+void textedit_begin(const LayEntry *e) {
+    Ov *o;
+
+    if (!textedit_can(e) || !table()) return;
+    ed.src = src_of(e->win, 0);
+    o = find_ov(ed.src->fid, ed.src->idx);
+    ed.had_text = o != NULL;
+    if (o != NULL) snprintf(ed.buf, sizeof ed.buf, "%s", o->text);
+    else decode(ed.src->orig, ed.buf, sizeof ed.buf);
+    snprintf(ed.saved, sizeof ed.saved, "%s", ed.buf);
+    snprintf(ed.status, sizeof ed.status, "ok");
+    ed.on = 1;
+    SDL_StartTextInput(video_window());
+}
+
+static void finish(int keep) {
+    Ov *o = find_ov(ed.src->fid, ed.src->idx);
+
+    if (keep) {
+        save_edits();
+    } else if (ed.had_text) {
+        snprintf(ed.buf, sizeof ed.buf, "%s", ed.saved);
+        apply();
+    } else {
+        if (o != NULL) drop_ov(o);
+        show(ed.src->orig);
+    }
+    stop();
+}
+
+int textedit_event(const SDL_Event *ev) {
+    size_t n = strlen(ed.buf);
+
+    if (!ed.on) return 0;
+    if (ev->type == SDL_EVENT_TEXT_INPUT) {
+        if (n + strlen(ev->text.text) < sizeof ed.buf - 1) strcat(ed.buf, ev->text.text), apply();
+        return 1;
+    }
+    if (ev->type == SDL_EVENT_KEY_DOWN) {
+        SDL_Keycode k = ev->key.key;
+
+        if (k == SDLK_ESCAPE) finish(0);
+        else if (k == SDLK_RETURN || k == SDLK_KP_ENTER) {
+            if (ev->key.mod & SDL_KMOD_SHIFT) {
+                if (n + 1 < sizeof ed.buf - 1) strcat(ed.buf, "\n"), apply();
+            } else {
+                finish(1);
+            }
+        } else if (k == SDLK_BACKSPACE && n > 0) {
+            do n--; while (n > 0 && (ed.buf[n] & 0xC0) == 0x80); /* a whole UTF-8 character */
+            ed.buf[n] = 0;
+            apply();
+        }
+        return 1;
+    }
+    if (ev->type == SDL_EVENT_MOUSE_BUTTON_DOWN) { /* a click elsewhere keeps the text */
+        finish(1);
+        return 0;
+    }
+    return ev->type == SDL_EVENT_KEY_UP;
+}
+
+const char *textedit_line(int n) {
+    static char line[3][64];
+
+    if (n == 0) return "EDITANDO: Enter guarda, Esc cancela, Shift+Enter salto";
+    if (n == 3) return ed.status;
+    snprintf(line[n], sizeof line[n], "%.*s", 52, ed.buf + (strlen(ed.buf) > 104 ? strlen(ed.buf) - 104 : 0) + (n == 2 ? 52 : 0));
+    return line[n];
+}
+#endif

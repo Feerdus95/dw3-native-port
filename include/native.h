@@ -118,6 +118,11 @@ int native_lay_size(const char *id); /* a text's size in percent, 0 when the fil
 int native_lay_size_n(const char *id, int n);
 void native_text_size(void *window, int pct); /* text_window.c: scales a text window by it */
 #ifdef MENU_EDITOR
+int native_file_of(const void *p, long *size); /* files.c: the file a buffer was read from, -1 if unknown */
+int native_text_hook(void *window, char **text, int *id); /* textedit.c: called by setString; 1 when the editor's text replaces it */
+void native_text_set(void *window, char *raw); /* text_window.c: shows a raw string in the window */
+#endif
+#ifdef MENU_EDITOR
 void native_lay_bind_n(const char *id, int n, void *window);
 /* The menu editor (platform/menuedit.c): the box each element is drawn in. A sprite's: its id around the draws,
    spriteDrawerDraw gives the boxes. A text window's: bound to its id, textWindowDraw gives the box */

@@ -11,6 +11,11 @@ LayEntry *lay_entries(int *n) { *n = 2; return s_t; }
 void lay_save(void) {}
 int lay_visible(const LayEntry *e) { return e->rw > 0 && lay_frame - e->frame <= 2; }
 SDL_Window *video_window(void) { return NULL; }
+int textedit_active(void) { return 0; }
+int textedit_can(const LayEntry *e) { return 0; }
+void textedit_begin(const LayEntry *e) {}
+int textedit_event(const union SDL_Event *ev) { return 0; }
+const char *textedit_line(int n) { return ""; }
 #include "../platform/menuedit.c"
 
 static void mk(LayEntry *e, const char *id, int text, int x, int y, int w, int h) {

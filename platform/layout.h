@@ -18,4 +18,13 @@ LayEntry *lay_entries(int *n);
 void lay_save(void);
 int lay_visible(const LayEntry *e); /* drawn in the last pictures */
 
+
+/* textedit.c: editing a text by double click */
+union SDL_Event;
+int textedit_can(const LayEntry *e);
+void textedit_begin(const LayEntry *e);
+int textedit_active(void);
+int textedit_event(const union SDL_Event *ev); /* 1 when it took the event */
+const char *textedit_line(int n); /* the strip's lines while editing: 0 title, 1 and 2 the text, 3 the status */
+
 #endif
