@@ -24,7 +24,11 @@ static struct {
 static struct {
     int x, y, w, h;
 } s_box0[MAXN]; /* their boxes when the drag began */
-static int s_gui_x[12], s_gui_y[12], s_ngx, s_ngy; /* the lines the dragged group is aligned with */
+typedef struct {
+    int pos, lo, hi, kind; /* the line, the stretch it is drawn over, 1 when it is a container's */
+} Guide;
+static Guide s_gui_x[12], s_gui_y[12];
+static int s_ngx, s_ngy; /* the lines the dragged group is aligned with */
 
 /* Undo: the table's values before each change */
 typedef struct {
@@ -275,14 +279,19 @@ static void snap(int *dx, int *dy) {
     if (hi_x < lo_x || (SDL_GetModState() & SDL_KMOD_ALT)) return;
     for (int axis = 0; axis < 2; axis++) {
         int lo = axis ? lo_y : lo_x, hi = axis ? hi_y : hi_x, *d = axis ? dy : dx, best = 4, shift = 0;
-        int mine[3] = {lo + *d, (lo + hi) / 2 + *d, hi + *d}, t[3 * MAXN + 3], nt = 0, *guides = axis ? s_gui_y : s_gui_x, *ng = axis ? &s_ngy : &s_ngx;
+        int mine[3] = {lo + *d, (lo + hi) / 2 + *d, hi + *d}, t[3 * MAXN + 3], from[3 * MAXN + 3], nt = 0, *ng = axis ? &s_ngy : &s_ngx;
+        Guide *guides = axis ? s_gui_y : s_gui_x;
+        int olo = axis ? lo_x : lo_y, ohi = axis ? hi_x : hi_y, od = axis ? *dx : *dy; /* the group along the other axis */
 
-        t[nt++] = 0, t[nt++] = axis ? 120 : 160, t[nt++] = axis ? 240 : 320; /* the screen */
+        for (int a = 0; a < 3; a++) {
+            from[nt] = -1; /* the screen */
+            t[nt++] = a == 0 ? 0 : a == 1 ? (axis ? 120 : 160) : (axis ? 240 : 320);
+        }
         for (int i = 0; i < n && i < MAXN; i++) {
             if (s_set[i] || !lay_visible(&e[i])) continue;
-            t[nt++] = axis ? e[i].ry : e[i].rx;
-            t[nt++] = axis ? e[i].ry + e[i].rh / 2 : e[i].rx + e[i].rw / 2;
-            t[nt++] = axis ? e[i].ry + e[i].rh : e[i].rx + e[i].rw;
+            from[nt] = i, t[nt++] = axis ? e[i].ry : e[i].rx;
+            from[nt] = i, t[nt++] = axis ? e[i].ry + e[i].rh / 2 : e[i].rx + e[i].rw / 2;
+            from[nt] = i, t[nt++] = axis ? e[i].ry + e[i].rh : e[i].rx + e[i].rw;
         }
         for (int a = 0; a < 3; a++) {
             for (int k = 0; k < nt; k++) {
@@ -293,7 +302,24 @@ static void snap(int *dx, int *dy) {
             *d += shift;
             for (int a = 0; a < 3; a++) {
                 for (int k = 0; k < nt && *ng < 12; k++) {
-                    if (t[k] == mine[a] + shift) guides[(*ng)++] = t[k];
+                    if (t[k] == mine[a] + shift) {
+                        Guide *g = &guides[(*ng)++];
+                        int src = from[k], box = 0;
+
+                        g->pos = t[k], g->kind = 0, g->lo = 0, g->hi = axis ? 320 : 240;
+                        for (int j = 0; src >= 0 && j < n && j < MAXN; j++) {
+                            const char *par = parent_of(e[j].id);
+
+                            box |= par != NULL && strcmp(par, e[src].id) == 0;
+                        }
+                        if (box) { /* a container: the line runs over it and the group, to read the group's place in it */
+                            int slo = axis ? e[src].rx : e[src].ry, shi = slo + (axis ? e[src].rw : e[src].rh);
+
+                            g->kind = 1, g->lo = SDL_min(slo, olo + od), g->hi = SDL_max(shi, ohi + od);
+                        } else if (src >= 0) {
+                            g->lo = 0, g->hi = axis ? 320 : 240;
+                        }
+                    }
                 }
             }
         }
@@ -497,9 +523,15 @@ void menuedit_draw(SDL_Renderer *r) {
             SDL_RenderFillRect(r, &edge);
         }
     }
-    SDL_SetRenderDrawColor(r, 255, 60, 220, 220);
-    for (int i = 0; i < s_ngx; i++) SDL_RenderLine(r, (float)s_gui_x[i], 0, (float)s_gui_x[i], 240); /* aligned in X */
-    for (int i = 0; i < s_ngy; i++) SDL_RenderLine(r, 0, (float)s_gui_y[i], 320, (float)s_gui_y[i]); /* aligned in Y */
+    /* aligned in X and in Y: magenta with another element or the screen, green with a container (over its stretch only) */
+    for (int i = 0; i < s_ngx; i++) {
+        SDL_SetRenderDrawColor(r, s_gui_x[i].kind ? 90 : 255, s_gui_x[i].kind ? 255 : 60, s_gui_x[i].kind ? 120 : 220, 230);
+        SDL_RenderLine(r, (float)s_gui_x[i].pos, (float)s_gui_x[i].lo, (float)s_gui_x[i].pos, (float)s_gui_x[i].hi);
+    }
+    for (int i = 0; i < s_ngy; i++) {
+        SDL_SetRenderDrawColor(r, s_gui_y[i].kind ? 90 : 255, s_gui_y[i].kind ? 255 : 60, s_gui_y[i].kind ? 120 : 220, 230);
+        SDL_RenderLine(r, (float)s_gui_y[i].lo, (float)s_gui_y[i].pos, (float)s_gui_y[i].hi, (float)s_gui_y[i].pos);
+    }
     if (s_drag == 3) {
         SDL_FRect m = {fminf(s_gx0, s_gx1), fminf(s_gy0, s_gy1), fabsf(s_gx1 - s_gx0), fabsf(s_gy1 - s_gy0)};
 
@@ -532,7 +564,7 @@ void menuedit_draw(SDL_Renderer *r) {
             }
         }
         if (!shown) {
-            snprintf(line, sizeof line, "G: elegir un contenedor elige lo que lleva (%s)", s_kids ? "si" : "no");
+            snprintf(line, sizeof line, "G: panel elige lo que lleva (%s) | verde = contenedor", s_kids ? "si" : "no");
             text(r, 2, 212, line);
         }
     }
