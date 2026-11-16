@@ -1,6 +1,62 @@
---- a/src/engine/game/party.c
-+++ b/src/engine/game/party.c
-@@ -52,7 +52,11 @@
+--- a/src/engine/game/party.c	2026-11-16 06:52:14.368192700 -0300
++++ b/src/engine/game/party.c	2026-11-16 06:52:16.497242800 -0300
+@@ -46,17 +46,74 @@
+     return GAME.party[index];
+ }
+ 
++#ifdef MENU_EDITOR
++/* The menu editor's party: a low level, a middle and a high one, with Digimon of every level and the skills they have by
++   then, stats that differ, so a menu is laid out with the data it will have and not three partners at level 1 */
++static void editorParty(void) {
++    static const s32 LEVELS[] = {1, 6, 13, 22, 31, 40, 57, 75, 99};
++    s32 p;
++    s32 j;
++    s32 k;
++
++    for (p = 0; p < PARTY_SIZE; p++) {
++        s32 partner = GAME.party[p];
++        s32 level = p == 0 ? 5 : p == 1 ? 24 : 48;
++        PartnerStats *stats = &GAME.partners[partner].info;
++
++        stats->stats[STAT_LEVEL] = level;
++        stats->exp = level * 140;
++        stats->stats[STAT_TP] = 20 + level;
++        stats->stats[STAT_HP] = stats->stats[STAT_MAX_HP] = 100 + level * 9 + partner * 17;
++        stats->stats[STAT_MP] = stats->stats[STAT_MAX_MP] = 40 + level * 4 + partner * 11;
++        for (j = 0; j < 6; j++) {
++            stats->stats[STAT_STRENGTH + j] = 10 + level * 2 + (partner * 5 + j * 7) % 31;
++        }
++        for (k = 0; k < 9; k++) {
++            DigimonData *digimon = &DIGIMON_DATA[k == 0 ? partner : 8 + (partner * 5 + k * 4) % 44];
++            PartnerEntry entry;
++
++            GAME.funcs.addPartnerEntry(partner, digimon->id);
++            if (GAME.funcs.getPartnerEntry(partner, digimon->id, &entry) < 0) {
++                continue;
++            }
++            entry.level = LEVELS[(k + p * 3) % 9];
++            entry.exp = entry.level * 90;
++            for (j = 0; j < 6; j++) {
++                entry.skills[j] = 0;
++                if (digimon->skills[j + 1] != 0 && entry.level >= digimon->skillLevels[j]) {
++                    entry.skills[j] = digimon->skills[j + 1];
++                    if (j < 5 && entry.level >= digimon->knownLevels[j]) {
++                        entry.skills[j] |= SKILL_KNOWN;
++                    }
++                    if (j == 5) {
++                        entry.skills[j] |= SKILL_LAST;
++                    }
++                }
++            }
++            GAME.funcs.setPartnerEntry(partner, digimon->id, &entry);
++        }
++    }
++}
++#endif
++
+ /* Gives the party STARTER_PARTIES[set], unlocking its partners */
+ void setParty(s32 set) {
+     s32 i;
      u8 partner;
  
      for (i = 0; i < PARTY_SIZE; i++) {
@@ -12,3 +68,10 @@
          GAME.party[i] = partner;
          GAME.partners[partner].unlocked = partner + 3;
      }
+     GAME.partySet = set;
++#ifdef MENU_EDITOR
++    editorParty();
++#endif
+ }
+ 
+ /* Gives `count` copies of a card (up to CARD_COPIES_MAX) and marks it seen */
