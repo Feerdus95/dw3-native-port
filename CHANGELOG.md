@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Japanese** on the language screen, as a sixth row (NIHONGO, with Japan's flag). The European disc has every text in Japanese too, and the game the option for it, which its screen never shows; the rows close up to make room, and the label is made of the other labels' letters. Saves stay the European ones and the buttons are the same as in the other languages (✕ confirms). The port's own texts (DIGILOG, the starter packs, the Quit menu) have a Japanese version in kana, like the game's.
+- **`tools/text_sheet.py`**, the game's texts in a spreadsheet for a retranslation: `export` writes every text file's lines with the Japanese beside the Spanish and an empty Corrected column (`data/retrad/retrad-es.xlsx`, 5 tabs: events, talks, cards, data, menus); `check` and `build` take the corrected lines back into `data/mods` as the game's files, refusing a line whose tags differ from the original's, a character the font hasn't or a Spanish that changed since the export, and warning about a line wider or a page longer than any in the same file; `restore` takes them out again, putting back any mod they replaced.
 
 ## v0.21.0 (beta)
 
