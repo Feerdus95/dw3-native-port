@@ -12,14 +12,17 @@ And the port's other texts: 14 fast travel's question, 15 DIGILOG's name (the
 journal), 16-17 its tabs (active, done), 18-109 each story step's title and
 text (GAME.progress 0 to 0x2D), 110-112 the bar's kinds (main, side, done),
 then from 113 each side quest's text (ststatus/item_list.c's SIDE_QUESTS).
+lat.toml is RETRAD's: only the indices whose text differs from spn.toml's.
 """
+import json
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
 NATIVE = Path(__file__).resolve().parents[1]
-LANGUAGES = ["eng", "fra", "ita", "ger", "spn", "jpn"]
+LANGUAGES = ["eng", "fra", "ita", "ger", "spn", "jpn", "lat"]
 
 
 def main():
@@ -27,6 +30,12 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         for lang in LANGUAGES:
             src, dst = NATIVE / "tools/packs_text" / f"{lang}.toml", Path(tmp) / f"{lang}.bin"
+            if lang == "lat":  # spn.toml with RETRAD's own texts over it
+                strings = tomllib.loads((src.parent / "spn.toml").read_text(encoding="utf-8"))["strings"]
+                for i, s in tomllib.loads(src.read_text(encoding="utf-8"))["strings"].items():
+                    strings[int(i)] = s
+                src = Path(tmp) / "lat.toml"
+                src.write_text("strings = [\n" + "".join(f"\t{json.dumps(s, ensure_ascii=False)},\n" for s in strings) + "]\n", encoding="utf-8")
             subprocess.run([sys.argv[1], str(src), "--output", str(dst)], check=True)
             b = dst.read_bytes()
             b += bytes(-len(b) % 4)

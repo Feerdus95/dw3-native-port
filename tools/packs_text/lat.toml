@@ -1,0 +1,20 @@
+# RETRAD's own texts (the Latin American retranslation, language screen's Mexico row): each index here
+# replaces spn.toml's, the rest is spn.toml's (tools/packs_text.py)
+[strings]
+18 = "Centro en Línea"
+20 = "Sala de Acceso"
+24 = "Domador Genji"
+25 = "Habla con el Domador Genji para aprender\nlo básico de combates y entrenamiento."
+36 = "Sésamo Ahuyentador"
+65 = "Vemmon se apodera de la red óptica.\nVuelve al Vestíbulo Principal."
+76 = "Lago Subterráneo de Zhu Que"
+79 = "Lucha hasta llegar al Jefe Xuan Wu y\nquítale el Pase ID Negro."
+80 = "Sala de la Cámara"
+81 = "Encuentra la Cámara Matriz de\nemergencia para ir al Mundo Real."
+94 = "Sala de Mando A.o.A."
+95 = "Asalta la Sala de Mando de la A.o.A."
+97 = "Sigue avanzando por la Sala de Mando\nde la A.o.A en Ciudad Amaterasu."
+98 = "Satélite Militar"
+99 = "Sube al Satélite Militar y abre sus\nbloques con los paneles."
+100 = "Sala de Mando"
+101 = "Llega a la Sala de Mando del satélite\ny enfréntate a Lord Megadeath."
