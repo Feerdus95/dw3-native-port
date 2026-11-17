@@ -1,12 +1,35 @@
---- a/src/menus/item_shop/trade.c
-+++ b/src/menus/item_shop/trade.c
-@@ -3,6 +3,18 @@
+--- a/src/menus/item_shop/trade.c	2026-11-17 02:27:42.337102000 -0300
++++ b/src/menus/item_shop/trade.c	2026-11-17 02:27:42.341007500 -0300
+@@ -3,6 +3,41 @@
  
  #include "menus/item_shop.h"
  
 +#ifdef NATIVE
 +/* The disc's Spanish has "Buy" and "Sell" in English: those two are the port's own (native.h) */
 +#define LANGUAGE_SPANISH 6
++/* RETRAD: "How many do you want to buy?" is drawn at its own size, starting further left */
++#define QTY_LABEL_X 0xAD
++/* RETRAD: the question's banner is wider to the left (the text starts further left); the widening is
++   about its right edge, and the scale goes back to the game's for what is drawn next */
++#define BANNER_W 166 /* the banner's own width, from 0x9A to its pivot */
++#define BANNER_DX 8
++#define BANNER_DRAW(sprite, level) \
++    do { \
++        if (native_retrad()) { \
++            (sprite).setScale((level) * (BANNER_W + BANNER_DX) / BANNER_W, ONE, ONE); \
++            (sprite).setPivot(0x140, 0x42); \
++        } \
++        (sprite).draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0xA, 0x9A, 0x34); \
++        if (native_retrad()) { \
++            (sprite).setScale(level, ONE, ONE); \
++        } \
++    } while (0)
++#define QTY_LABEL_POS(win) \
++    do { \
++        if (native_retrad()) { \
++            (win)->quantityLabel->setPos((win)->quantityLabel, QTY_LABEL_X, 0x3A); \
++        } \
++    } while (0)
 +#define TEXT_SHOP_BUY 212
 +#define TEXT_SHOP_SELL 213
 +#define SHOP_VERB(window, index, own) \
@@ -19,7 +42,17 @@
  /* Creates the buying dialog's windows: the quantity, the total with its yes and
     no, and the cursor */
  void STITSHOP_createBuyWindows(ShopBuy *buy, ShopBuyWindows *win) {
-@@ -35,7 +47,7 @@
+@@ -19,6 +54,9 @@
+ /* Shows the quantity to buy; or hides it */
+ void STITSHOP_showQuantity(ShopBuy *buy, ShopBuyWindows *win, s32 show) {
+     if (show) {
++#ifdef NATIVE
++        QTY_LABEL_POS(win);
++#endif
+         win->quantityLabel->setString(win->quantityLabel, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x11);
+         win->times->setString(win->times, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 8);
+         win->quantity->setNumber(win->quantity, 0, buy->quantity);
+@@ -35,7 +73,7 @@
      if (show) {
          win->total->setString(win->total, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x12);
          win->total->setNumber(win->total, 1, ITEM_FUNCS.get(buy->item)->price * buy->quantity);
@@ -28,7 +61,74 @@
          win->no->setString(win->no, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x14);
      } else {
          win->total->setVisible(win->total, 0);
-@@ -903,7 +915,7 @@
+@@ -57,7 +95,11 @@
+         if (buy->panels[0].level != ONE) {
+             sprite.setPivot(0x140, 0x42);
+         }
++#ifdef NATIVE
++        BANNER_DRAW(sprite, buy->panels[0].level);
++#else
+         sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0xA, 0x9A, 0x34);
++#endif
+         if (buy->panels[0].level != ONE) {
+             sprite.setPivot(0x140, 0x59);
+         } else {
+@@ -78,7 +120,7 @@
+     }
+     if (buy->panels[1].level != 0) {
+         STRETCH_SPRITE(sprite, buy->panels[1].level, 0x140, 0x32);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
++        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
+         if (buy->panels[1].level != ONE) {
+             sprite.setPivot(0x140, 0x57);
+         }
+@@ -87,12 +129,12 @@
+     if (buy->panels[2].level != 0) {
+         sprite.setLayerId(buy->layer, buy->depth - 2);
+         STRETCH_SPRITE(sprite, buy->panels[2].level, 0x140, 0x32);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
++        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
+     }
+     if (buy->panels[3].level != 0) {
+         sprite.setLayerId(buy->layer, buy->depth - 2);
+         STRETCH_SPRITE(sprite, buy->panels[3].level, 0x140, 0x32);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
++        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
+     }
+     if (buy->markerShown) {
+         if (GFX.funcs.getTime() - buy->markerTime >= 9) {
+@@ -736,7 +778,11 @@
+             sprite.setScale(sell->panels[1].level, ONE, ONE);
+             sprite.setPivot(0x140, 0x42);
+         }
++#ifdef NATIVE
++        BANNER_DRAW(sprite, sell->panels[1].level);
++#else
+         sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0xA, 0x9A, 0x34);
++#endif
+         if (sell->panels[1].level != ONE) {
+             sprite.setPivot(0x140, 0x59);
+         } else {
+@@ -760,7 +806,7 @@
+             sprite.setScale(sell->panels[2].level, ONE, ONE);
+             sprite.setPivot(0x140, 0x32);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
++        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
+         if (sell->panels[2].level != ONE) {
+             sprite.setPivot(0x140, 0x57);
+         }
+@@ -826,6 +872,9 @@
+    the item the bag holds */
+ static inline void STITSHOP_openSellQuantity(ShopSell *sell, ShopSellWindows *win) {
+     if (STITSHOP_funcs.updateFade(&sell->panels[1]) != 0) {
++#ifdef NATIVE
++        QTY_LABEL_POS(win);
++#endif
+         win->quantityLabel->setString(win->quantityLabel, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x21);
+         win->times->setString(win->times, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 8);
+         win->quantity->setNumber(win->quantity, 0, sell->quantity);
+@@ -903,7 +952,7 @@
      if (STITSHOP_funcs.updateFade(&sell->panels[2]) != 0) {
          win->total->setString(win->total, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x12);
          win->total->setNumber(win->total, 1, ITEM_FUNCS.get(sell->item)->sellPrice * sell->quantity);

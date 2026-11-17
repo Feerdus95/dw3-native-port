@@ -1,0 +1,57 @@
+--- a/src/menus/item_shop/info.c	2026-11-17 02:05:18.383693500 -0300
++++ b/src/menus/item_shop/info.c	2026-11-17 02:05:18.386624000 -0300
+@@ -389,7 +389,11 @@
+             win->partners[i].changes[7] = createTextWindow(info->layer, 1, x + 0x63, 0xD6);
+             column++;
+         }
++        #ifdef NATIVE
++        win->pageHint = createTextWindow(info->layer, 1, native_retrad() ? 0xE : 0x13, 0x87);
++#else
+         win->pageHint = createTextWindow(info->layer, 1, 0x13, 0x87);
++#endif
+     }
+ }
+ 
+@@ -478,17 +482,42 @@
+     }
+ }
+ 
++#ifdef NATIVE
++/* RETRAD: the hint bar ("Button: equipment effects") grows to its (longer) text, up to the money's panel */
++#define HINT_W 164 /* the bar's own width */
++#define HINT_X 0xE
++#define HINT_SLANT 24
++static s32 hintGrow(TextWindow *hint) {
++    s32 need;
++
++    if (!native_retrad() || hint == NULL) {
++        return 0;
++    }
++    need = HINT_X + native_text_width(hint) + 6 - (HINT_W - HINT_SLANT);
++    return need < 0 ? 0 : (need > 46 ? 46 : need);
++}
++#endif
++
+ /* Draws the second page's frames: the panel, then for each partner its frame
+    and either the icons of the stats the item changes or a cross */
+ void STITSHOP_drawStatsPage(ShopInfo *info, ShopInfoWindows *win) {
+     SpriteDrawer sprite;
+     s32 i;
+     s32 j;
++#ifdef NATIVE
++    s32 hintDx = hintGrow(win->pageHint);
++#endif
+ 
+     initSpriteDrawer(&sprite);
+     sprite.setLayerId(info->layer, info->depth);
+     sprite.setTexture(0x280, 0x100);
+     if (info->panels[1].level != 0) {
++#ifdef NATIVE
++        if (hintDx != 0) {
++            sprite.setScale(info->panels[1].level * (HINT_W + hintDx) / HINT_W, ONE, ONE);
++            sprite.setPivot(0, 0x8C);
++        } else
++#endif
+         if (info->panels[1].level != ONE) {
+             sprite.setScale(info->panels[1].level, ONE, ONE);
+             sprite.setPivot(0, 0x8C);
