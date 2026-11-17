@@ -1,6 +1,7 @@
 # RETRAD's own texts (the Latin American retranslation, language screen's Mexico row): each index here
 # replaces spn.toml's, the rest is spn.toml's (tools/packs_text.py)
 [strings]
+23 = "El Servicio de Tamer descargará a tus\nDigimon. Espera sobre la marca online."
 18 = "Centro en Línea"
 20 = "Sala de Acceso"
 36 = "Sésamo Ahuyentador"
