@@ -1,5 +1,5 @@
---- a/src/menus/digimon_lab/recipe_screen.c	2026-11-17 17:02:12.620719600 -0300
-+++ b/src/menus/digimon_lab/recipe_screen.c	2026-11-17 17:02:12.624654800 -0300
+--- a/src/menus/digimon_lab/recipe_screen.c	2026-11-17 17:19:22.598940500 -0300
++++ b/src/menus/digimon_lab/recipe_screen.c	2026-11-17 17:19:22.603380800 -0300
 @@ -3,6 +3,60 @@
  
  #include "menus/digimon_lab.h"
@@ -187,7 +187,29 @@
      }
  }
  
-@@ -548,16 +611,16 @@
+@@ -308,9 +371,21 @@
+         win->rowNumber->setNumber(win->rowNumber, 0, screen->row + 1);
+         win->rowNumber->setRightAlign(win->rowNumber, 1);
+         win->rowLabel->setString(win->rowLabel, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x28);
++#ifdef NATIVE
++        { /* the keys or buttons that turn the row, not the PlayStation's "L1" and "R1" */
++            char label[16];
++
++            controls_shoulder_text(10, label, sizeof label);
++            win->prev->setText(win->prev, label);
++            win->prev->setVisible(win->prev, 0);
++            controls_shoulder_text(11, label, sizeof label);
++            win->next->setText(win->next, label);
++        }
++#else
+         win->prev->setString(win->prev, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x29);
+         win->prev->setVisible(win->prev, 0);
+         win->next->setString(win->next, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x2A);
++#endif
+         STGDGLAB_data.funcs.startFade(&screen->panels[3], 1);
+         screen->substate++;
+     }
+@@ -548,16 +623,16 @@
              screen->nextState(screen);
              screen->table = GAME.funcs.getPartyMember(screen->lab->member);
              screen->ownedCount = GAME.funcs.listPartnerEntries(screen->table, screen->owned);
