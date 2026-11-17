@@ -193,7 +193,7 @@
 +            windows->entriesHint = createTextWindow(menu->layer, 1, hx, hy);
              windows->entriesHint->setDepth(windows->entriesHint, menu->depth - 1);
 +#ifdef NATIVE
-+            windows->entriesHint->fitRight = 0x7C; /* the panel's right edge, moved too */
++            windows->entriesHint->fitRight = 0x82; /* the panel's right edge, as on the party screen (pc.hint) */
 +#endif
          }
          windows->entriesHint->setString(windows->entriesHint, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x14);

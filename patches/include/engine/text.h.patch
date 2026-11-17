@@ -1,6 +1,6 @@
---- a/include/engine/text.h	2026-11-16 05:31:43.491363700 -0300
-+++ b/include/engine/text.h	2026-11-16 05:32:14.347805800 -0300
-@@ -186,6 +186,13 @@
+--- a/include/engine/text.h	2026-11-17 16:04:04.601499700 -0300
++++ b/include/engine/text.h	2026-11-17 16:04:04.643428600 -0300
+@@ -186,6 +186,17 @@
      /* 0x168 */ s32 (*isFinished)(); /* s32: callers don't truncate the result to a byte */
      /* 0x16C */ s32 (*isVisible)(); /* s32: callers don't truncate the result to a byte */
      /* 0x170 */ s32 (*isWaitingForButton)();
@@ -8,8 +8,12 @@
 +    /* the port's: when clipR > clipL the glyphs are cut to the screen columns [clipL, clipR) (the Digilog's long titles) */
 +    s16 clipL;
 +    s16 clipR;
-+    /* the port's: RETRAD condenses a line to end at this screen column instead of the screen's right edge (0 = the edge) */
++    /* the port's: RETRAD cuts a longer line at this screen column and scrolls it, instead of at the screen's right edge (0 = the edge) */
 +    s16 fitRight;
++    /* the port's: the text shown and when it was set, so a scrolling line starts from its beginning */
++    char *marqueeText;
++    s32 marqueeId;
++    s32 marqueeT;
 +#endif
  } TextWindow;
  
