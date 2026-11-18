@@ -146,6 +146,15 @@ inactive_window = 0
 # partners get neither. The report uses the setting it had when it began.
 full_exp_share = 0
 
+# Experimental: 1 draws the partner Agumon on the field as its 3D battle model
+# (idle pose only). f3d_scale is the size in percent, f3d_pitch the view's tilt
+# and f3d_yaw the model's turn, both in degrees, f3d_ground moves the feet in pixels.
+field_model3d = 0
+f3d_scale = 100
+f3d_pitch = 15
+f3d_yaw = 0
+f3d_ground = 0
+
 # 1: player techniques with prepared scripts 9/13 use the projectile, launch,
 # impact and stage choices in technique_visuals.ini. Off uses the original
 # values. Switches in game from the Mods tab; the next technique uses the new

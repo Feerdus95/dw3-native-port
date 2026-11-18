@@ -10,7 +10,155 @@
          pad = (PAD.getHeld(0) >> PAD_UP) & 0xF;
          pressed = (PAD.getPressed(0) & (1 << PAD_CROSS)) != 0;
          forced = FLAGS_00.checkCondition(FIELD_FLAG_TALK_AHEAD, 1);
-@@ -823,9 +826,14 @@
+@@ -752,6 +755,121 @@
+     return actor->animDone;
+ }
+ 
++#ifdef NATIVE
++#include "battle/battle_mode.h"
++float sinf(float);
++float cosf(float);
++long lroundf(float);
++
++/* field_model3d = 1: the partner Agumon is drawn as its battle model (the
++   game's Model and Mesh, posed by its own task), projected by a fixed oblique
++   view onto the actor's foot, instead of its sprite. The polygons go into the
++   actor's own slot of the map layer's ordering table, so the order against the
++   map and the other actors is the sprite's. Proof of concept: idle only. */
++#define F3D_FID 499      /* the Agumon fighter file */
++#define F3D_BONES 20     /* its bone list entry, and the motions' entry 0 (0460.bin) */
++#define F3D_KEY (FIELD_CHARACTER_PARTNERS + PARTNER_AGUMON)
++#define F3D_Z 24000.0f   /* the view's distance: weak perspective */
++static Model *f3dModel;
++static ModelControl f3dControl;
++static void *f3dData;
++static Layer f3dLayer;
++static u_long *f3dOt;
++
++static u_long *f3dGetOt(Layer *layer) {
++    return f3dOt;
++}
++
++static s32 f3dGetShift(void) {
++    return -6; /* every polygon in the actor's slot */
++}
++
++/* Makes the model once the file is in, and drops it when the file or the task is gone */
++static void f3dTick(Actor *actor) {
++    FileSlot *slot;
++    Vec2 tex = { 320, 0 };
++    s32 i;
++
++    if (!g_field_model3d || actor->key1 != F3D_KEY) {
++        return;
++    }
++    slot = findFileSlot(F3D_FID);
++    if (f3dModel != NULL) {
++        for (i = 0; i < TASK_REGISTRY_SIZE && TASK_REGISTRY.tasks[i] != (Task *)f3dModel; i++) {
++        }
++        if (i == TASK_REGISTRY_SIZE) {
++            f3dModel = NULL;
++        } else if (slot == NULL || slot->state != FILE_LOADED || slot->data != f3dData) {
++            f3dModel->setState(f3dModel, TASK_KILL);
++            f3dModel = NULL;
++        }
++    }
++    if (f3dModel == NULL && isFileLoading(F3D_FID) == 0) {
++        f3dData = findFileSlot(F3D_FID)->data;
++        HEAP.zero(&f3dControl, sizeof f3dControl);
++        f3dControl.active = 1;
++        f3dControl.motion = 1;
++        f3dModel = FIGHTSTG_createIdlingModel((F3D_FID << 16) | F3D_BONES, (F3D_FID << 16) | 0, tex, &f3dControl);
++    }
++}
++
++/* Draws the model at the actor's foot (pos) into ot; 0 when there is none yet */
++static s32 f3dDraw(Actor *actor, Layer *layer, u_long *ot, Vec2 *pos) {
++    Model *m = f3dModel;
++    Mesh **ch;
++    MATRIX saveWS = GsWSMATRIX, saveLight = GsLIGHTWSMATRIX;
++    GsF_LIGHT lt;
++    float R[3][3], Lv[3] = { -0.3f, -0.6f, -0.7f }, a, c, s, cp, sp, zc = F3D_Z;
++    s32 i, j;
++
++    if (m == NULL || actor->key1 != F3D_KEY || m->state != TASK_RUN) {
++        return 0;
++    }
++    a = (actor->dir * 45 + g_f3d_yaw) * 3.14159265f / 180.0f;
++    c = cosf(a);
++    s = sinf(a);
++    cp = cosf(g_f3d_pitch * 3.14159265f / 180.0f);
++    sp = sinf(g_f3d_pitch * 3.14159265f / 180.0f);
++    R[0][0] = c;      R[0][1] = 0;  R[0][2] = s;
++    R[1][0] = sp * s; R[1][1] = cp; R[1][2] = -sp * c;
++    R[2][0] = -cp * s; R[2][1] = sp; R[2][2] = cp * c;
++    for (i = 0; i < 3; i++) {
++        for (j = 0; j < 3; j++) {
++            GsWSMATRIX.m[i][j] = (s16)lroundf(R[i][j] * 4096);
++        }
++        GsWSMATRIX.t[i] = 0;
++    }
++    GsWSMATRIX.t[2] = (s32)zc;
++    GsSetProjection((s32)(zc * 0.03f * g_f3d_scale / 100));
++    SetGeomOffset(pos->x, pos->y + g_f3d_ground);
++    /* one light, fixed against the screen: its direction in the model's axes */
++    for (i = 0; i < 3; i++) {
++        lt.vx = 0; lt.vy = 0; lt.vz = 4096;
++        lt.r = lt.g = lt.b = i == 0 ? 70 : 0;
++        GsSetFlatLight(i, &lt);
++    }
++    for (j = 0; j < 3; j++) {
++        GsLIGHTWSMATRIX.m[0][j] = (s16)lroundf(4096 * (R[0][j] * Lv[0] + R[1][j] * Lv[1] + R[2][j] * Lv[2]) / 0.9695f);
++    }
++    SetBackColor(90, 90, 90);
++    f3dLayer = *layer;
++    f3dLayer.getOt = f3dGetOt;
++    f3dLayer.getOtShift = f3dGetShift;
++    f3dOt = ot;
++    ch = m->children;
++    for (i = 1; i < m->boneCount; i++) {
++        if (m->bones[i].visible) {
++            ch[i + 1]->noBoundsCheck = 1;
++            ch[i + 1]->matrix = m->bones[i].world;
++            FIGHTSTG_drawMesh(ch[i + 1], &f3dLayer);
++        }
++    }
++    GsWSMATRIX = saveWS;
++    GsLIGHTWSMATRIX = saveLight;
++    return 1;
++}
++#endif
++
+ /* The layer's sorted callback that draws an actor: its frame from its image,
+  * mirrored for the directions 5 and up, and, when it has one, its shadow, a
+  * sprite with its own texture page. The match depends on the shadow's y offset
+@@ -773,6 +891,15 @@
+         layer->getScroll(layer, &scroll);
+         pos.x -= scroll.x;
+         pos.y -= scroll.y;
++#ifdef NATIVE
++        pos.y -= actor->z >> 8;
++        if (f3dDraw(actor, layer, ot, &pos)) {
++            pos.y += actor->z >> 8;
++            prim.any = GFX.funcs.getPrim();
++            goto f3dShadow;
++        }
++        pos.y += actor->z >> 8;
++#endif
+         prim.any = GFX.funcs.getPrim();
+         pos.y -= actor->z >> 8;
+         setPolyFT4(prim.ft4);
+@@ -811,6 +938,9 @@
+         addPrim(ot, prim.any);
+         pos.y += actor->z >> 8;
+         prim.ft4++;
++#ifdef NATIVE
++    f3dShadow:
++#endif
+         if (actor->hasShadow != 0) {
+             ot = layer->getOtEntry(layer, actor->depth + 1);
+             shadow = actor->fieldImage;
+@@ -823,9 +953,14 @@
              prim.sprt->w = 0x20;
              prim.sprt->h = 0x10;
              prim.sprt->clut = getClut(shadow->shadow.clutX, shadow->shadow.clutY);
@@ -26,3 +174,13 @@
              addPrim(ot, prim.any);
              prim.tpage++;
          }
+@@ -874,6 +1009,9 @@
+     s32 i;
+     ActorImage *image;
+ 
++#ifdef NATIVE
++    f3dTick(actor);
++#endif
+     set = actor->animSet;
+     file = actor->animFile & 0xFFFF0000;
+     if (actor->loadedSet != set) {

@@ -193,6 +193,16 @@ static void read_ini(int data_only) {
             g_journal = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "bladegarurumon") == 0) {
             g_bladegarurumon = atoi(value) != 0;
+        } else if (SDL_strcasecmp(key, "field_model3d") == 0) {
+            g_field_model3d = atoi(value) != 0;
+        } else if (SDL_strcasecmp(key, "f3d_scale") == 0) {
+            g_f3d_scale = atoi(value);
+        } else if (SDL_strcasecmp(key, "f3d_pitch") == 0) {
+            g_f3d_pitch = atoi(value);
+        } else if (SDL_strcasecmp(key, "f3d_yaw") == 0) {
+            g_f3d_yaw = atoi(value);
+        } else if (SDL_strcasecmp(key, "f3d_ground") == 0) {
+            g_f3d_ground = atoi(value);
         } else if (SDL_strcasecmp(key, "full_exp_share") == 0) {
             g_full_exp_share = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "technique_visuals") == 0) {

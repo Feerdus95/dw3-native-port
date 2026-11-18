@@ -163,6 +163,7 @@ void native_bladegarurumon_setup(void);
 /* Full EXP Share: battle-end eligibility and the option frozen for this report
    (platform/mods.c; WFIGHTMN and STFGTREP patches). */
 extern int g_full_exp_share;
+extern int g_field_model3d, g_f3d_scale, g_f3d_pitch, g_f3d_yaw, g_f3d_ground; /* field_model3d and its view (mods.c) */
 extern int g_skip_press_start; /* skip_press_start = 1: the title has no PRESS START (STDWTITL menu.c) */
 /* skip_scenes = 1: square held about two thirds of a second skips an event's script to its end
    (FIELDSTG event.c) and the welcome before the name (STPLNMET welcome.c) */
