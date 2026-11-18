@@ -1,6 +1,6 @@
 --- a/src/battle/battle_mode/model_mesh.c
 +++ b/src/battle/battle_mode/model_mesh.c
-@@ -288,6 +288,247 @@
+@@ -288,6 +288,270 @@
      }
  }
  
@@ -15,8 +15,10 @@
 +   chunks of at most 256 vertices, each one an ordinary Mesh drawn by
 +   FIGHTSTG_drawMesh with no matrix, so the lighting, the render scale's
 +   fractions, the shadow and the face's VRAM copies stay the game's. The
-+   bones' own meshes are then not drawn. The chunks' packets go to a buffer
-+   of their own: the game's is sized for its own models.
++   bones' own meshes are then not drawn. The chunks' packets go to buffers
++   of their own in the game's heap (the GPU's 24-bit tags reach it; a
++   static buffer would push the game past 16 MB): the game's packet buffer
++   is sized for its own models.
 +   The entry: "DWSK", u16 version 1, u16 bones, u16 vertices, u16 chunks;
 +   s16 xyz joint a bone; aligned to 4, NativeSkinVertex a vertex; u32 offset
 +   a chunk; each chunk u16 count, u16 its commands' offset (a Mesh's, the
@@ -24,7 +26,7 @@
 +   low-poly tools (export_skin.py), outside this repository */
 +#define NATIVE_SKIN_MAGIC 0x4B535744 /* "DWSK" */
 +#define NATIVE_SKINS 8
-+#define NATIVE_SKIN_BYTES 0x100000
++#define NATIVE_SKIN_BYTES 0x50000 /* a frame's: 4000 polygons of 40 bytes, twice (the partner view) */
 +typedef struct NativeSkinVertex {
 +    s16 pos[3];
 +    s16 nrm[3];
@@ -40,11 +42,11 @@
 +    u32 *table; /* the chunks' offsets: u16 count, u16 commands' offset, u16 vertex[count] */
 +    ShortVec3 *world, *normal; /* this frame's */
 +    Mesh *mesh; /* one a chunk */
++    u8 *packets[2]; /* NATIVE_SKIN_BYTES each, one a display buffer */
++    u8 *next[2];
++    u32 frame[2];
 +} NativeSkin;
 +static NativeSkin nativeSkins[NATIVE_SKINS];
-+static u8 nativeSkinPackets[2][NATIVE_SKIN_BYTES];
-+static u8 *nativeSkinNext[2];
-+static u32 nativeSkinFrame[2];
 +
 +static NativeSkin *nativeSkinOf(Model *model) {
 +    s32 i;
@@ -72,6 +74,12 @@
 +        free(s->mesh[k].colors);
 +    }
 +    free(s->mesh);
++    if (s->packets[0] != NULL) {
++        HEAP.free(s->packets[0]);
++    }
++    if (s->packets[1] != NULL) {
++        HEAP.free(s->packets[1]);
++    }
 +    free(s->world);
 +    free(s->normal);
 +    memset(s, 0, sizeof *s);
@@ -115,6 +123,12 @@
 +        return;
 +    }
 +    s->model = model;
++    s->packets[0] = HEAP.alloc(NATIVE_SKIN_BYTES, 2);
++    s->packets[1] = HEAP.alloc(NATIVE_SKIN_BYTES, 2);
++    if (s->packets[0] == NULL || s->packets[1] == NULL) {
++        nativeSkinFree(model);
++        return;
++    }
 +    for (k = 0; k < s->chunks; k++) {
 +        Mesh *m = &s->mesh[k];
 +        u8 *c = d + s->table[k];
@@ -140,24 +154,33 @@
 +/* A layer's callback: FIGHTSTG_drawMesh (or its wireframe) into the skins'
 +   own packet buffer */
 +static void nativeSkinDrawChunk(void *arg, Layer *layer, s32 wireframe) {
-+    s32 buf = GFX.buffer & 1;
++    s32 buf = GFX.buffer & 1, i;
 +    void *keep = GFX.funcs.getPrim();
++    NativeSkin *s = NULL;
 +
-+    if (nativeSkinFrame[buf] != native_frame() || nativeSkinNext[buf] == NULL) {
-+        nativeSkinFrame[buf] = native_frame();
-+        nativeSkinNext[buf] = nativeSkinPackets[buf];
++    for (i = 0; i < NATIVE_SKINS && s == NULL; i++) {
++        if (nativeSkins[i].model != NULL && (Mesh *)arg >= nativeSkins[i].mesh && (Mesh *)arg < nativeSkins[i].mesh + nativeSkins[i].chunks) {
++            s = &nativeSkins[i];
++        }
 +    }
-+    /* the most a chunk adds: 256 * 2 polygons of 40 bytes */
-+    if (nativeSkinNext[buf] + 256 * 2 * 40 > nativeSkinPackets[buf] + NATIVE_SKIN_BYTES) {
++    if (s == NULL) {
 +        return;
 +    }
-+    GFX.funcs.setPrim(nativeSkinNext[buf]);
++    if (s->frame[buf] != native_frame() || s->next[buf] == NULL) {
++        s->frame[buf] = native_frame();
++        s->next[buf] = s->packets[buf];
++    }
++    /* the most a chunk adds: 256 * 2 polygons of 40 bytes */
++    if (s->next[buf] + 256 * 2 * 40 > s->packets[buf] + NATIVE_SKIN_BYTES) {
++        return;
++    }
++    GFX.funcs.setPrim(s->next[buf]);
 +    if (wireframe) {
 +        FIGHTSTG_drawMeshWireframe(arg, layer);
 +    } else {
 +        FIGHTSTG_drawMesh(arg, layer);
 +    }
-+    nativeSkinNext[buf] = GFX.funcs.getPrim();
++    s->next[buf] = GFX.funcs.getPrim();
 +    GFX.funcs.setPrim(keep);
 +}
 +static void nativeSkinDrawSolid(void *arg, Layer *layer) {
@@ -248,7 +271,7 @@
  /* The model's task: loads its textures and makes its meshes and face, then
     each frame follows its control's motion, steps and poses it, places the
     root at the control's position, builds each bone's matrices (a bone scaled
-@@ -380,6 +621,19 @@
+@@ -380,6 +644,19 @@
                  gte_CompMatrix(bone->parentMatrix, &bone->local, &bone->world);
              }
          }
@@ -268,7 +291,7 @@
          for (j = 0; j < 2; j++) {
              if (model->control->layers[j].enabled) {
                  for (d = 0, drawn = model->bones; d < model->boneCount; d++, drawn++) {
-@@ -397,6 +651,9 @@
+@@ -397,6 +674,9 @@
      case TASK_DONE:
          break;
      case TASK_KILL:
@@ -278,7 +301,7 @@
          if (model->bones != NULL) {
              HEAP.free(model->bones);
          }
-@@ -484,6 +741,9 @@
+@@ -484,6 +764,9 @@
          model->bones[i].file = *entry++ | high;
          model->bones[i].keyFile = *entry++ | high;
      }
@@ -288,7 +311,7 @@
      model->setMotion = FIGHTSTG_setMotion;
      model->isMotionDone = FIGHTSTG_isMotionDone;
      model->setColor = FIGHTSTG_setModelColor;
-@@ -536,6 +796,134 @@
+@@ -536,6 +819,134 @@
      }
  }
  
@@ -423,7 +446,7 @@
  /* The screen positions of a Mesh's vertices and their depths in the layer's
     ordering table */
  void FIGHTSTG_projectMesh(Mesh *mesh, Layer *layer) {
-@@ -599,9 +987,15 @@
+@@ -599,9 +1010,15 @@
          }
          *(s32 *)&state->prim.gt4->x3 = state->sxy[3];
          *(u16 *)&state->prim.gt4->u3 = *(u16 *)state->uv[3];
@@ -439,7 +462,7 @@
          setPolyGT3(state->prim.gt3);
          if (state->abr) {
              setSemiTrans(state->prim.gt3, 1);
-@@ -629,9 +1023,15 @@
+@@ -629,9 +1046,15 @@
          }
          *(s32 *)&state->prim.ft4->x3 = state->sxy[3];
          *(u16 *)&state->prim.ft4->u3 = *(u16 *)state->uv[3];
@@ -455,7 +478,7 @@
          setPolyFT3(state->prim.ft3);
          if (state->abr) {
              setSemiTrans(state->prim.ft3, 1);
-@@ -736,12 +1136,28 @@
+@@ -736,12 +1159,28 @@
          if (state->quad) {
              state->sxy[3] = state->screen[i3];
          }
@@ -484,7 +507,7 @@
              if (state->sxy[0] == state->sxy[1] || state->sxy[0] == state->sxy[2] ||
                  state->sxy[1] == state->sxy[2]) {
                  break;
-@@ -754,6 +1170,9 @@
+@@ -754,6 +1193,9 @@
              if (opz <= 0) {
                  break;
              }
@@ -494,7 +517,7 @@
              if (state->lit) {
                  p = state->cmd + (state->quad + 3);
                  state->colors[0] = state->normalColors[p[0]];
-@@ -812,6 +1231,89 @@
+@@ -812,6 +1254,89 @@
     (drawMeshPolygons). The match depends on the mesh coming in as a void *,
     on the ?: for q and on each polygon's checks and drawing being a
     do-while (0) with breaks (both in drawMeshPolygons). */
@@ -584,7 +607,7 @@
  void FIGHTSTG_drawMesh(void *arg, Layer *layer) {
      Mesh *mesh = arg;
      MATRIX m;
-@@ -820,13 +1322,51 @@
+@@ -820,13 +1345,51 @@
      s32 hi;
      s32 lo;
  
@@ -636,7 +659,7 @@
      FIGHTSTG_lightMesh(mesh);
      state.cmd = mesh->commands;
      state.texPos = mesh->texPos;
-@@ -891,6 +1431,12 @@
+@@ -891,6 +1454,12 @@
          }
      }
      GFX.funcs.setPrim(state.prim.ptr);
@@ -649,7 +672,7 @@
  }
  
  /* A primitive tag's word with its address replaced: the top byte of tag and
-@@ -1069,6 +1615,9 @@
+@@ -1069,6 +1638,9 @@
      mesh->texPos = texPos;
      mesh->draw = FIGHTSTG_queueMeshDraw;
      mesh->drawWireframe = FIGHTSTG_queueMeshWireframe;
