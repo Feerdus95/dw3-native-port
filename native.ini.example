@@ -150,8 +150,8 @@ full_exp_share = 0
 # (idle pose only). f3d_scale is the size in percent, f3d_pitch the view's tilt
 # and f3d_yaw the model's turn, both in degrees, f3d_ground moves the feet in pixels.
 field_model3d = 0
-f3d_scale = 100
-f3d_pitch = 15
+f3d_scale = 60
+f3d_pitch = 0
 f3d_yaw = 0
 f3d_ground = 0
 

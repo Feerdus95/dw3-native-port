@@ -10,7 +10,7 @@
          pad = (PAD.getHeld(0) >> PAD_UP) & 0xF;
          pressed = (PAD.getPressed(0) & (1 << PAD_CROSS)) != 0;
          forced = FLAGS_00.checkCondition(FIELD_FLAG_TALK_AHEAD, 1);
-@@ -752,6 +755,125 @@
+@@ -752,6 +755,146 @@
      return actor->animDone;
  }
  
@@ -43,22 +43,40 @@
 +    return -6; /* every polygon in the actor's slot */
 +}
 +
++/* Whether the model's task is still registered (a map change frees it without telling us) */
++static s32 f3dAlive(void) {
++    s32 i;
++
++    if (f3dModel == NULL) {
++        return 0;
++    }
++    for (i = 0; i < TASK_REGISTRY_SIZE; i++) {
++        if (TASK_REGISTRY.tasks[i] == (Task *)f3dModel) {
++            return 1;
++        }
++    }
++    f3dModel = NULL;
++    return 0;
++}
++
 +/* Makes the model once the file is in, and drops it when the file or the task is gone */
 +static void f3dTick(Actor *actor) {
 +    FileSlot *slot;
 +    Vec2 tex = { 320, 0 };
-+    s32 i;
 +
-+    if (!g_field_model3d || actor->key1 != F3D_KEY) {
++    if (!g_field_model3d) {
++        if (f3dAlive()) {
++            killTask((Task *)f3dModel);
++            f3dModel = NULL;
++        }
++        return;
++    }
++    if (actor->key1 != F3D_KEY) {
 +        return;
 +    }
 +    slot = findFileSlot(F3D_FID);
-+    if (f3dModel != NULL) {
-+        for (i = 0; i < TASK_REGISTRY_SIZE && TASK_REGISTRY.tasks[i] != (Task *)f3dModel; i++) {
-+        }
-+        if (i == TASK_REGISTRY_SIZE) {
-+            f3dModel = NULL;
-+        } else if (slot == NULL || slot->state != FILE_LOADED || slot->data != f3dData) {
++    if (f3dAlive()) {
++        if (slot == NULL || slot->state != FILE_LOADED || slot->data != f3dData) {
 +            killTask((Task *)f3dModel);
 +            f3dModel = NULL;
 +        }
@@ -85,7 +103,7 @@
 +    float R[3][3], Lv[3] = { -0.3f, -0.6f, -0.7f }, a, c, s, cp, sp, zc = F3D_Z;
 +    s32 i, j;
 +
-+    if (m == NULL || actor->key1 != F3D_KEY || m->state != TASK_RUN) {
++    if (!g_field_model3d || !f3dAlive() || actor->key1 != F3D_KEY || m->state != TASK_RUN) {
 +        return 0;
 +    }
 +    a = (actor->dir * 45 + g_f3d_yaw) * 3.14159265f / 180.0f;
@@ -122,6 +140,9 @@
 +    ch = m->children;
 +    for (i = 1; i < m->boneCount; i++) {
 +        if (m->bones[i].visible) {
++            if (ch[i + 1] == NULL) {
++                continue;
++            }
 +            ch[i + 1]->noBoundsCheck = 1;
 +            ch[i + 1]->matrix = m->bones[i].world;
 +            FIGHTSTG_drawMesh(ch[i + 1], &f3dLayer);
@@ -136,7 +157,7 @@
  /* The layer's sorted callback that draws an actor: its frame from its image,
   * mirrored for the directions 5 and up, and, when it has one, its shadow, a
   * sprite with its own texture page. The match depends on the shadow's y offset
-@@ -773,6 +895,15 @@
+@@ -773,6 +916,15 @@
          layer->getScroll(layer, &scroll);
          pos.x -= scroll.x;
          pos.y -= scroll.y;
@@ -152,7 +173,7 @@
          prim.any = GFX.funcs.getPrim();
          pos.y -= actor->z >> 8;
          setPolyFT4(prim.ft4);
-@@ -811,6 +942,9 @@
+@@ -811,6 +963,9 @@
          addPrim(ot, prim.any);
          pos.y += actor->z >> 8;
          prim.ft4++;
@@ -162,7 +183,7 @@
          if (actor->hasShadow != 0) {
              ot = layer->getOtEntry(layer, actor->depth + 1);
              shadow = actor->fieldImage;
-@@ -823,9 +957,14 @@
+@@ -823,9 +978,14 @@
              prim.sprt->w = 0x20;
              prim.sprt->h = 0x10;
              prim.sprt->clut = getClut(shadow->shadow.clutX, shadow->shadow.clutY);
@@ -178,7 +199,7 @@
              addPrim(ot, prim.any);
              prim.tpage++;
          }
-@@ -874,6 +1013,9 @@
+@@ -874,6 +1034,9 @@
      s32 i;
      ActorImage *image;
  
