@@ -10,7 +10,7 @@
          pad = (PAD.getHeld(0) >> PAD_UP) & 0xF;
          pressed = (PAD.getPressed(0) & (1 << PAD_CROSS)) != 0;
          forced = FLAGS_00.checkCondition(FIELD_FLAG_TALK_AHEAD, 1);
-@@ -752,6 +755,121 @@
+@@ -752,6 +755,125 @@
      return actor->animDone;
  }
  
@@ -59,7 +59,7 @@
 +        if (i == TASK_REGISTRY_SIZE) {
 +            f3dModel = NULL;
 +        } else if (slot == NULL || slot->state != FILE_LOADED || slot->data != f3dData) {
-+            f3dModel->setState(f3dModel, TASK_KILL);
++            killTask((Task *)f3dModel);
 +            f3dModel = NULL;
 +        }
 +    }
@@ -69,6 +69,10 @@
 +        f3dControl.active = 1;
 +        f3dControl.motion = 1;
 +        f3dModel = FIGHTSTG_createIdlingModel((F3D_FID << 16) | F3D_BONES, (F3D_FID << 16) | 0, tex, &f3dControl);
++    }
++    /* nothing owns the model, so the actor runs it (and the meshes under it) */
++    if (f3dModel != NULL) {
++        f3dModel = (Model *)runTask((Task *)f3dModel);
 +    }
 +}
 +
@@ -132,7 +136,7 @@
  /* The layer's sorted callback that draws an actor: its frame from its image,
   * mirrored for the directions 5 and up, and, when it has one, its shadow, a
   * sprite with its own texture page. The match depends on the shadow's y offset
-@@ -773,6 +891,15 @@
+@@ -773,6 +895,15 @@
          layer->getScroll(layer, &scroll);
          pos.x -= scroll.x;
          pos.y -= scroll.y;
@@ -148,7 +152,7 @@
          prim.any = GFX.funcs.getPrim();
          pos.y -= actor->z >> 8;
          setPolyFT4(prim.ft4);
-@@ -811,6 +938,9 @@
+@@ -811,6 +942,9 @@
          addPrim(ot, prim.any);
          pos.y += actor->z >> 8;
          prim.ft4++;
@@ -158,7 +162,7 @@
          if (actor->hasShadow != 0) {
              ot = layer->getOtEntry(layer, actor->depth + 1);
              shadow = actor->fieldImage;
-@@ -823,9 +953,14 @@
+@@ -823,9 +957,14 @@
              prim.sprt->w = 0x20;
              prim.sprt->h = 0x10;
              prim.sprt->clut = getClut(shadow->shadow.clutX, shadow->shadow.clutY);
@@ -174,7 +178,7 @@
              addPrim(ot, prim.any);
              prim.tpage++;
          }
-@@ -874,6 +1009,9 @@
+@@ -874,6 +1013,9 @@
      s32 i;
      ActorImage *image;
  
