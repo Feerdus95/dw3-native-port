@@ -1,6 +1,254 @@
 --- a/src/battle/battle_mode/model_mesh.c
 +++ b/src/battle/battle_mode/model_mesh.c
-@@ -380,6 +380,16 @@
+@@ -288,6 +288,247 @@
+     }
+ }
+ 
++#ifdef NATIVE
++void *calloc(__SIZE_TYPE__ count, __SIZE_TYPE__ size);
++void free(void *ptr);
++unsigned native_frame(void);
++/* One-piece skinned meshes: a fighter file
++   whose bone list is followed by "DWSK" and an entry index keeps its whole
++   body in that entry, each vertex following up to 4 bones (bind = the bones'
++   joints with no rotation). Each frame it is skinned here into world-space
++   chunks of at most 256 vertices, each one an ordinary Mesh drawn by
++   FIGHTSTG_drawMesh with no matrix, so the lighting, the render scale's
++   fractions, the shadow and the face's VRAM copies stay the game's. The
++   bones' own meshes are then not drawn. The chunks' packets go to a buffer
++   of their own: the game's is sized for its own models.
++   The entry: "DWSK", u16 version 1, u16 bones, u16 vertices, u16 chunks;
++   s16 xyz joint a bone; aligned to 4, NativeSkinVertex a vertex; u32 offset
++   a chunk; each chunk u16 count, u16 its commands' offset (a Mesh's, the
++   normal of a vertex at its index), u16 vertex[count]. Written by the CS
++   low-poly tools (export_skin.py), outside this repository */
++#define NATIVE_SKIN_MAGIC 0x4B535744 /* "DWSK" */
++#define NATIVE_SKINS 8
++#define NATIVE_SKIN_BYTES 0x100000
++typedef struct NativeSkinVertex {
++    s16 pos[3];
++    s16 nrm[3];
++    u8 bone[4]; /* the Model's bones (1 and up) */
++    u8 weight[4]; /* 255ths, 0 ends them */
++} NativeSkinVertex;
++typedef struct NativeSkin {
++    Model *model;
++    u8 *data;
++    s32 vertices, chunks;
++    ShortVec3 *bind; /* the joints of bones 1 and up */
++    NativeSkinVertex *vertex;
++    u32 *table; /* the chunks' offsets: u16 count, u16 commands' offset, u16 vertex[count] */
++    ShortVec3 *world, *normal; /* this frame's */
++    Mesh *mesh; /* one a chunk */
++} NativeSkin;
++static NativeSkin nativeSkins[NATIVE_SKINS];
++static u8 nativeSkinPackets[2][NATIVE_SKIN_BYTES];
++static u8 *nativeSkinNext[2];
++static u32 nativeSkinFrame[2];
++
++static NativeSkin *nativeSkinOf(Model *model) {
++    s32 i;
++
++    for (i = 0; i < NATIVE_SKINS; i++) {
++        if (nativeSkins[i].model == model) {
++            return &nativeSkins[i];
++        }
++    }
++    return NULL;
++}
++
++static void nativeSkinFree(Model *model) {
++    NativeSkin *s = nativeSkinOf(model);
++    s32 k;
++
++    if (s == NULL) {
++        return;
++    }
++    for (k = 0; k < s->chunks; k++) {
++        free(s->mesh[k].vertices);
++        free(s->mesh[k].normals);
++        free(s->mesh[k].screen);
++        free(s->mesh[k].depth);
++        free(s->mesh[k].colors);
++    }
++    free(s->mesh);
++    free(s->world);
++    free(s->normal);
++    memset(s, 0, sizeof *s);
++}
++
++/* After the bone list (AFTER): "DWSK" and the skin's entry in the file HIGH */
++static void nativeSkinAttach(Model *model, s32 *after, s32 high) {
++    u8 *d;
++    NativeSkin *s;
++    s32 i, k, bones, n;
++
++    if ((u32)after[0] != NATIVE_SKIN_MAGIC || (d = FILE_CACHE.getEntry(high | after[1])) == NULL) {
++        return;
++    }
++    bones = *(u16 *)(d + 6);
++    if (*(u32 *)d != NATIVE_SKIN_MAGIC || *(u16 *)(d + 4) != 1 || bones + 1 != model->boneCount) {
++        return;
++    }
++    nativeSkinFree(model);
++    if ((s = nativeSkinOf(NULL)) == NULL) {
++        return;
++    }
++    s->data = d;
++    s->vertices = *(u16 *)(d + 8);
++    s->chunks = *(u16 *)(d + 10);
++    s->bind = (ShortVec3 *)(d + 12);
++    s->vertex = (NativeSkinVertex *)(d + ((12 + bones * 6 + 3) & ~3));
++    s->table = (u32 *)(s->vertex + s->vertices);
++    for (i = 0; i < s->vertices; i++) {
++        for (k = 0; k < 4 && s->vertex[i].weight[k]; k++) {
++            if (s->vertex[i].bone[k] < 1 || s->vertex[i].bone[k] > bones) {
++                return;
++            }
++        }
++    }
++    s->world = calloc(s->vertices, sizeof(ShortVec3));
++    s->normal = calloc(s->vertices, sizeof(ShortVec3));
++    s->mesh = calloc(s->chunks, sizeof(Mesh));
++    if (s->world == NULL || s->normal == NULL || s->mesh == NULL) {
++        nativeSkinFree(NULL);
++        return;
++    }
++    s->model = model;
++    for (k = 0; k < s->chunks; k++) {
++        Mesh *m = &s->mesh[k];
++        u8 *c = d + s->table[k];
++
++        n = *(u16 *)c;
++        m->vertices = calloc(n + 1, sizeof(ShortVec3));
++        m->normals = calloc(n + 1, sizeof(ShortVec3));
++        m->screen = calloc(n, 4);
++        m->depth = calloc(n, 4);
++        m->colors = calloc(n, 4);
++        if (m->vertices == NULL || m->normals == NULL || m->screen == NULL || m->depth == NULL || m->colors == NULL) {
++            nativeSkinFree(model);
++            return;
++        }
++        m->vertices[0].x = n;
++        m->normals[0].x = n;
++        m->commands = c + *(u16 *)(c + 2);
++        m->noBoundsCheck = 1;
++        m->texPos = model->texPos;
++    }
++}
++
++/* A layer's callback: FIGHTSTG_drawMesh (or its wireframe) into the skins'
++   own packet buffer */
++static void nativeSkinDrawChunk(void *arg, Layer *layer, s32 wireframe) {
++    s32 buf = GFX.buffer & 1;
++    void *keep = GFX.funcs.getPrim();
++
++    if (nativeSkinFrame[buf] != native_frame() || nativeSkinNext[buf] == NULL) {
++        nativeSkinFrame[buf] = native_frame();
++        nativeSkinNext[buf] = nativeSkinPackets[buf];
++    }
++    /* the most a chunk adds: 256 * 2 polygons of 40 bytes */
++    if (nativeSkinNext[buf] + 256 * 2 * 40 > nativeSkinPackets[buf] + NATIVE_SKIN_BYTES) {
++        return;
++    }
++    GFX.funcs.setPrim(nativeSkinNext[buf]);
++    if (wireframe) {
++        FIGHTSTG_drawMeshWireframe(arg, layer);
++    } else {
++        FIGHTSTG_drawMesh(arg, layer);
++    }
++    nativeSkinNext[buf] = GFX.funcs.getPrim();
++    GFX.funcs.setPrim(keep);
++}
++static void nativeSkinDrawSolid(void *arg, Layer *layer) {
++    nativeSkinDrawChunk(arg, layer, 0);
++}
++static void nativeSkinDrawWire(void *arg, Layer *layer) {
++    nativeSkinDrawChunk(arg, layer, 1);
++}
++
++static s16 nativeClamp16(s32 v) {
++    return v < -0x7FFF ? -0x7FFF : v > 0x7FFF ? 0x7FFF : v;
++}
++
++/* Skins the model's body and queues its chunks on the control's layers;
++   0 when it has no skin */
++static s32 nativeSkinDraw(Model *model, Mesh **children) {
++    static MATRIX place[256];
++    NativeSkin *s = nativeSkinOf(model);
++    s32 b, i, j, k, a;
++
++    if (s == NULL) {
++        return 0;
++    }
++    /* each bone's matrix, from its joint at rest */
++    for (b = 1; b < model->boneCount; b++) {
++        MATRIX *w = &model->bones[b].world;
++        ShortVec3 *jt = &s->bind[b - 1];
++
++        place[b] = *w;
++        for (a = 0; a < 3; a++) {
++            place[b].t[a] = w->t[a] - ((w->m[a][0] * jt->x + w->m[a][1] * jt->y + w->m[a][2] * jt->z) >> 12);
++        }
++    }
++    for (i = 0; i < s->vertices; i++) {
++        NativeSkinVertex *v = &s->vertex[i];
++        s32 p[3] = { 0, 0, 0 }, q[3] = { 0, 0, 0 }, sum = 0;
++        float len;
++
++        for (k = 0; k < 4 && v->weight[k]; k++) {
++            MATRIX *m = &place[v->bone[k]];
++
++            for (a = 0; a < 3; a++) {
++                p[a] += v->weight[k] * (((m->m[a][0] * v->pos[0] + m->m[a][1] * v->pos[1] + m->m[a][2] * v->pos[2]) >> 12) + m->t[a]);
++                q[a] += v->weight[k] * ((m->m[a][0] * v->nrm[0] + m->m[a][1] * v->nrm[1] + m->m[a][2] * v->nrm[2]) >> 12);
++            }
++            sum += v->weight[k];
++        }
++        if (sum == 0) {
++            sum = 1;
++        }
++        s->world[i].x = nativeClamp16(p[0] / sum);
++        s->world[i].y = nativeClamp16(p[1] / sum);
++        s->world[i].z = nativeClamp16(p[2] / sum);
++        len = __builtin_sqrtf((float)q[0] * q[0] + (float)q[1] * q[1] + (float)q[2] * q[2]);
++        if (len > 0) {
++            s->normal[i].x = (s16)(q[0] * 4096.0f / len);
++            s->normal[i].y = (s16)(q[1] * 4096.0f / len);
++            s->normal[i].z = (s16)(q[2] * 4096.0f / len);
++        }
++    }
++    for (k = 0; k < s->chunks; k++) {
++        Mesh *m = &s->mesh[k];
++        u16 *index = (u16 *)(s->data + s->table[k]) + 2;
++
++        for (i = 0; i < m->vertices[0].x; i++) {
++            m->vertices[i + 1] = s->world[index[i]];
++            m->normals[i + 1] = s->normal[index[i]];
++        }
++        /* Model.setColor's colour and the shadow, as the first bone's mesh has them */
++        m->colorMode = children[2]->colorMode;
++        m->color = children[2]->color;
++        m->nativeShadow = children[2]->nativeShadow;
++        m->matrix = IDENTITY_MATRIX;
++    }
++    for (j = 0; j < 2; j++) {
++        if (model->control->layers[j].enabled) {
++            Layer *layer = GFX.funcs.getLayer(model->control->layers[j].layerId);
++
++            for (k = 0; k < s->chunks; k++) {
++                layer->addCallback(layer, model->control->layers[j].wireframe ? nativeSkinDrawWire : nativeSkinDrawSolid, &s->mesh[k]);
++            }
++        }
++    }
++    return 1;
++}
++#endif
++
+ /* The model's task: loads its textures and makes its meshes and face, then
+    each frame follows its control's motion, steps and poses it, places the
+    root at the control's position, builds each bone's matrices (a bone scaled
+@@ -380,6 +621,19 @@
                  gte_CompMatrix(bone->parentMatrix, &bone->local, &bone->world);
              }
          }
@@ -13,11 +261,34 @@
 +                children[d + 1]->nativeShadow = fighter;
 +            }
 +        }
++        if (nativeSkinDraw(model, children)) {
++            break;
++        }
 +#endif
          for (j = 0; j < 2; j++) {
              if (model->control->layers[j].enabled) {
                  for (d = 0, drawn = model->bones; d < model->boneCount; d++, drawn++) {
-@@ -536,6 +546,134 @@
+@@ -397,6 +651,9 @@
+     case TASK_DONE:
+         break;
+     case TASK_KILL:
++#ifdef NATIVE
++        nativeSkinFree(model);
++#endif
+         if (model->bones != NULL) {
+             HEAP.free(model->bones);
+         }
+@@ -484,6 +741,9 @@
+         model->bones[i].file = *entry++ | high;
+         model->bones[i].keyFile = *entry++ | high;
+     }
++#ifdef NATIVE
++    nativeSkinAttach(model, entry, high);
++#endif
+     model->setMotion = FIGHTSTG_setMotion;
+     model->isMotionDone = FIGHTSTG_isMotionDone;
+     model->setColor = FIGHTSTG_setModelColor;
+@@ -536,6 +796,134 @@
      }
  }
  
@@ -152,7 +423,7 @@
  /* The screen positions of a Mesh's vertices and their depths in the layer's
     ordering table */
  void FIGHTSTG_projectMesh(Mesh *mesh, Layer *layer) {
-@@ -599,9 +737,15 @@
+@@ -599,9 +987,15 @@
          }
          *(s32 *)&state->prim.gt4->x3 = state->sxy[3];
          *(u16 *)&state->prim.gt4->u3 = *(u16 *)state->uv[3];
@@ -168,7 +439,7 @@
          setPolyGT3(state->prim.gt3);
          if (state->abr) {
              setSemiTrans(state->prim.gt3, 1);
-@@ -629,9 +773,15 @@
+@@ -629,9 +1023,15 @@
          }
          *(s32 *)&state->prim.ft4->x3 = state->sxy[3];
          *(u16 *)&state->prim.ft4->u3 = *(u16 *)state->uv[3];
@@ -184,7 +455,7 @@
          setPolyFT3(state->prim.ft3);
          if (state->abr) {
              setSemiTrans(state->prim.ft3, 1);
-@@ -736,12 +886,28 @@
+@@ -736,12 +1136,28 @@
          if (state->quad) {
              state->sxy[3] = state->screen[i3];
          }
@@ -213,7 +484,7 @@
              if (state->sxy[0] == state->sxy[1] || state->sxy[0] == state->sxy[2] ||
                  state->sxy[1] == state->sxy[2]) {
                  break;
-@@ -754,6 +920,9 @@
+@@ -754,6 +1170,9 @@
              if (opz <= 0) {
                  break;
              }
@@ -223,7 +494,7 @@
              if (state->lit) {
                  p = state->cmd + (state->quad + 3);
                  state->colors[0] = state->normalColors[p[0]];
-@@ -813,6 +982,89 @@
+@@ -812,6 +1231,89 @@
     (drawMeshPolygons). The match depends on the mesh coming in as a void *,
     on the ?: for q and on each polygon's checks and drawing being a
     do-while (0) with breaks (both in drawMeshPolygons). */
@@ -313,7 +584,7 @@
  void FIGHTSTG_drawMesh(void *arg, Layer *layer) {
      Mesh *mesh = arg;
      MATRIX m;
-@@ -821,13 +1073,51 @@
+@@ -820,13 +1322,51 @@
      s32 hi;
      s32 lo;
  
@@ -365,7 +636,7 @@
      FIGHTSTG_lightMesh(mesh);
      state.cmd = mesh->commands;
      state.texPos = mesh->texPos;
-@@ -892,6 +1182,12 @@
+@@ -891,6 +1431,12 @@
          }
      }
      GFX.funcs.setPrim(state.prim.ptr);
@@ -378,7 +649,7 @@
  }
  
  /* A primitive tag's word with its address replaced: the top byte of tag and
-@@ -1070,6 +1366,9 @@
+@@ -1069,6 +1615,9 @@
      mesh->texPos = texPos;
      mesh->draw = FIGHTSTG_queueMeshDraw;
      mesh->drawWireframe = FIGHTSTG_queueMeshWireframe;
@@ -387,4 +658,3 @@
 +#endif
      return mesh;
  }
- 
