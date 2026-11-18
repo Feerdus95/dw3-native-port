@@ -767,6 +767,26 @@ void soft_age(void) {
     soft_masks();
 }
 
+/* Packet buffers only the card draws (gpu_soft_skip): the one-piece skinned
+   meshes' (model_mesh.c), whose pixels nothing reads back. Out of the 1x
+   VRAM, a face's texture copy (DR_MOVE) no longer has to rasterise thousands
+   of their polygons first */
+#define SOFT_SKIP_MAX 16
+static const char *s_skip[SOFT_SKIP_MAX][2];
+static int s_soft_off;
+
+void gpu_soft_skip(const void *lo, const void *hi, int on) {
+    int i;
+
+    for (i = 0; i < SOFT_SKIP_MAX; i++) {
+        if (on ? s_skip[i][0] == NULL : s_skip[i][0] == lo) {
+            s_skip[i][0] = on ? lo : NULL;
+            s_skip[i][1] = on ? hi : NULL;
+            return;
+        }
+    }
+}
+
 static void soft_tri(Vtx a, Vtx b, Vtx c, int flags, int clut) {
     Soft e;
 
@@ -889,9 +909,11 @@ void gpu_gp0(const uint32_t *p, int n) {
         if (!tex && semi) {
             i |= 8;
         }
-        soft_tri(v[0], v[1], v[2], i, clut);
-        if (quad) {
-            soft_tri(v[1], v[2], v[3], i, clut);
+        if (!s_soft_off) {
+            soft_tri(v[0], v[1], v[2], i, clut);
+            if (quad) {
+                soft_tri(v[1], v[2], v[3], i, clut);
+            }
         }
         {
             int dither = g.dither && g_dither_on && (gouraud || (tex && !raw));
@@ -1082,6 +1104,14 @@ static int cmd_words(const uint32_t *p) {
 }
 
 void gpu_packet(const uint32_t *p, int n) {
+    int i;
+
+    s_soft_off = 0;
+    for (i = 0; i < SOFT_SKIP_MAX; i++) {
+        if (s_skip[i][0] != NULL && (const char *)p >= s_skip[i][0] && (const char *)p < s_skip[i][1]) {
+            s_soft_off = 1;
+        }
+    }
     while (n > 0) {
         uint32_t cmd = p[0] >> 24;
         int k = (cmd >= 0x40 && cmd < 0x60) ? n : cmd_words(p); /* lines take the rest */
