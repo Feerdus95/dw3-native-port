@@ -62,7 +62,7 @@
 +/* Makes the model once the file is in, and drops it when the file or the task is gone */
 +static void f3dTick(Actor *actor) {
 +    FileSlot *slot;
-+    Vec2 tex = { 320, 0 };
++    Vec2 tex = { 448, 0 }; /* 0x140,0 is the font; nothing of the field uses 0x1C0,0 */
 +
 +    if (!g_field_model3d) {
 +        if (f3dAlive()) {
