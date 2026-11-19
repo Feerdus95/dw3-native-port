@@ -89,10 +89,10 @@ def idle_poses(model, sel="A:0", arms=None, cross=False, legs=(), up=None):
     return out
 
 def sleeping(model, P):
-    """the pose lying on its side (the roots turned a quarter about the forward axis), breathing slowly"""
+    """the first pose lying on its side (the roots turned a quarter about the forward axis), the battle idle's motion gone, breathing slowly"""
     R = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]]); n = len(P); out = []
-    for i, row in enumerate(P):
-        br = 1.0 + 0.03 * math.sin(2 * math.pi * i / n); new = list(row)
+    for i in range(n):
+        row = P[0]; br = 1.0 + 0.03 * math.sin(2 * math.pi * i / n); new = list(row)
         for b, bo in enumerate(model["bones"]):
             if bo["parent"] < 0:
                 M = R @ (rotm(row[b][1]) * (np.array(row[b][2]) / 4096.0)[None, :]); M[:, 1] *= br; M[:, 0] *= 1.0
@@ -284,8 +284,8 @@ def build(name, fid, height, sel="A:0", arms=None, sleep=False):
     open(tmp, "wb").write(data); os.replace(tmp, path)
     return dict(name=name, fid=fid, bones=nb, frames=n, ticks=ticks, scale=round(k, 3), height=round(hi - lo + 0, 1), size=len(data))
 
-# the NPCs whose sprite sleeps (Gabumon and Biyomon in Asuka's inn, Airdramon in the Gale Tower): the same models lying down, under files of their own
-SLEEPERS = [("017_Gabumon", 8202, 1250), ("045_Biyomon", 8203, 1100), ("007_Airdramon", 8204, 2600)]
+# the NPCs whose sprite sleeps (Gabumon and Biyomon in Asuka's inn; Airdramon's sprite stays: its model has no closed eyes and only a flying loop): the same models lying down, under files of their own
+SLEEPERS = [("017_Gabumon", 8202, 1250), ("045_Biyomon", 8203, 1100)]
 
 if __name__ == "__main__":
     want = sys.argv[1:]
