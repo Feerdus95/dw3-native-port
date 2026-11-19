@@ -223,7 +223,7 @@ custom_digimons = 1
 custom_agumon = 1
 custom_veemon = 1
 
-# NPC Digimon drawn as 3D models (Wizardmon, Gatomon, Gomamon, Piximon) from data/custom/8180.bin..8183.bin, which tools/dw2_npc.py makes from your own Digimon World 2 extraction.
+# NPC Digimon drawn as 3D models (22 of them: Wizardmon, Gatomon, Leomon, Guardromon...) from data/custom/8180.bin..8201.bin, which tools/dw2_npc.py makes from your own Digimon World 2 extraction.
 # 0 = sprites (default). Experimental.
 field_npc3d = 0
 

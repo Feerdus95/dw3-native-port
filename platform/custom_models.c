@@ -20,7 +20,8 @@ static const struct {
 /* The field NPCs that can be drawn as a 3D model (npc3d): the character (the stage's actor id) and the file made by tools/dw2_npc.py */
 static const struct {
     int key1, fid;
-} NPC3D[] = {{22, 8180}, {20, 8181}, {121, 8181}, {183, 8182}, {24, 8183}}; /* Wizardmon, Gatomon (two ids), Gomamon, Piximon */
+} NPC3D[] = {{22, 8180}, {20, 8181}, {121, 8181}, {183, 8182}, {24, 8183},
+                                                  {34, 8184}, {226, 8184}, {227, 8184}, {365, 8184}, {35, 8185}, {41, 8186}, {42, 8187}, {66, 8188}, {371, 8188}, {405, 8188}, {105, 8189}, {27, 8190}, {404, 8190}, {21, 8191}, {62, 8192}, {97, 8193}, {98, 8193}, {193, 8194}, {298, 8194}, {123, 8195}, {124, 8196}, {134, 8197}, {135, 8198}, {136, 8199}, {151, 8200}, {165, 8201}}; /* Wizardmon, Gatomon (two ids), Gomamon, Piximon, then the DW2 Digimon of the rest (ids from the stage tables) */
 
 /* the path of the file a custom model stands for, or NULL when the disc's (or a mod's) is the one: the option is off, or fid isn't one */
 const char *custom_model_path(int fid, char *buf, size_t size) {

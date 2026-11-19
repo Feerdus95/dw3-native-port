@@ -12,7 +12,25 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.environ.get("DW2_EXPORT", os.path.join(HERE, "..", "..", "DW2-export", "digimon"))
 OUT = os.environ.get("NPC_OUT", os.path.join(HERE, "..", "data", "custom"))
 # DW2 folder, file id (platform/npc3d.c), height in model units (the DW3 Agumon is 1205 tall): the field's sprites are about this big
-NPCS = [("194_Wizardmon", 8180, 1600), ("233_Gatomon", 8181, 1150), ("182_Gomamon", 8182, 900), ("055_Piximon", 8183, 700)]
+NPCS = [("194_Wizardmon", 8180, 1600), ("233_Gatomon", 8181, 1150), ("182_Gomamon", 8182, 900), ("055_Piximon", 8183, 700),
+        ("003_Agumon", 8184, 1205),
+        ("145_Veemon", 8185, 1100),
+        ("017_Gabumon", 8186, 1250),
+        ("045_Biyomon", 8187, 1100),
+        ("031_Patamon", 8188, 800),
+        ("011_Numemon", 8189, 1000),
+        ("048_Leomon", 8190, 2100),
+        ("092_Guardromon", 8191, 1800),
+        ("007_Airdramon", 8192, 2600),
+        ("042_Etemon", 8193, 2000),
+        ("065_MetalEtemon", 8194, 2400),
+        ("012_MetalGreymon", 8195, 2400),
+        ("211_MagnaAngemon", 8196, 2200),
+        ("187_Garudamon", 8197, 2400),
+        ("184_Togemon", 8198, 1700),
+        ("146_Flamedramon", 8199, 1700),
+        ("070_WaruMonzaemon", 8200, 1500),
+        ("141_Datamon", 8201, 1500)]
 END = 30000
 FEET = 10            # the model's y points down: its lowest point sits here, on the field's floor
 SLOTS = 64           # the motions the file answers to: all the same loop
