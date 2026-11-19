@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.environ.get("DW2_EXPORT", os.path.join(HERE, "..", "..", "DW2-export", "digimon"))
 OUT = os.environ.get("NPC_OUT", os.path.join(HERE, "..", "data", "custom"))
 # DW2 folder, file id (platform/npc3d.c), height in model units (the DW3 Agumon is 1205 tall): the field's sprites are about this big
-NPCS = [("194_Wizardmon", 8180, 1600), ("233_Gatomon", 8181, 1150), ("182_Gomamon", 8182, 900), ("055_Piximon", 8183, 700),
+NPCS = [("194_Wizardmon", 8180, 1600), ("233_Gatomon", 8181, 1150), ("182_Gomamon", 8182, 900), ("055_Piximon", 8183, 1300),
         ("003_Agumon", 8184, 1205),
         ("145_Veemon", 8185, 1100),
         ("017_Gabumon", 8186, 1250),
@@ -31,6 +31,14 @@ NPCS = [("194_Wizardmon", 8180, 1600), ("233_Gatomon", 8181, 1150), ("182_Gomamo
         ("146_Flamedramon", 8199, 1700),
         ("070_WaruMonzaemon", 8200, 1500),
         ("141_Datamon", 8201, 1500)]
+# the motion each Digimon stands in (default A:0, the battle idle): letter and index in its model.json
+ANIM = {}
+# the arm chains (bones, shoulder to hand) turned to hang: DW2's idle is a fighting stance; CROSS: arms folded
+ARMS = {"003_Agumon": [[3, 4, 5], [6, 7, 8]], "017_Gabumon": [[3, 4, 5], [6, 7, 8]], "048_Leomon": [[3, 4, 5], [6, 7, 8]],
+        "042_Etemon": [[3, 4, 5], [6, 7, 8]], "065_MetalEtemon": [[3, 4, 5], [6, 7, 8]], "145_Veemon": [[13, 14, 15], [16, 17, 18]],
+        "146_Flamedramon": [[15, 16], [17, 18]], "012_MetalGreymon": [[4, 5, 6], [7, 8, 9]], "092_Guardromon": [[4, 5, 6], [7, 8, 9]],
+        "184_Togemon": [[1, 2], [3, 4]], "211_MagnaAngemon": [[18, 19, 20], [21, 22, 23]], "045_Biyomon": [[3, 4, 5], [6, 7, 8]]}
+CROSS = {"048_Leomon"}
 END = 30000
 FEET = 10            # the model's y points down: its lowest point sits here, on the field's floor
 SLOTS = 64           # the motions the file answers to: all the same loop
@@ -59,10 +67,11 @@ def euler(M):
     k = 4096 / (2 * math.pi)
     return tuple(int(round(a * k)) for a in (rx, ry, rz)), tuple(int(round(max(-7.99, min(7.99, x)) * 4096)) for x in s)
 
-def idle_poses(model):
-    """[frame][bone] = (position, rotation, scale) of the first motion of the first motion file (DW2's idle)"""
-    A = next(a for fn, a in sorted(model["animfiles"].items()) if fn[0] == "A")
-    an = next(a for a in A["anims"] if a["index"] == 0 and a["frames"])
+def idle_poses(model, sel="A:0", arms=None, cross=False):
+    """[frame][bone] = (position, rotation, scale) of a motion of a motion file, "letter:index": A:0 is DW2's battle idle"""
+    letter, ix = sel.split(":")
+    A = next(a for fn, a in sorted(model["animfiles"].items()) if fn[0] == letter)
+    an = next(a for a in A["anims"] if a["index"] == int(ix) and a["frames"])
     out = []
     for fr in an["frames"]:
         row = []
@@ -71,7 +80,39 @@ def idle_poses(model):
             if not t: row.append(((0, 0, 0), (0, 0, 0), (4096, 4096, 4096))); continue
             r, tr = t[min(fr[b], len(t) - 1)]
             rot, sc = euler(r); row.append((tuple(tr), rot, sc))
-        out.append(row)
+        out.append(hang(model, row, arms, cross) if arms else row)
+    return out
+
+def rot_between(a, b):
+    """the rotation that takes the unit vector a to b (Rodrigues)"""
+    v = np.cross(a, b); c = float(np.dot(a, b))
+    if c < -0.9999: return np.diag([1.0, -1.0, -1.0])
+    K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
+    return np.eye(3) + K + K @ K / (1 + c)
+
+def hang(model, row, arms, cross):
+    """DW2 fights with its arms up: each arm chain (bones from shoulder to hand) is turned to hang, a bit outward; with cross, the forearms lie across the chest"""
+    nb = len(row); M = [rotm(r) * (np.array(s) / 4096.0)[None, :] for p, r, s in row]
+    Wl, Wt = [None] * nb, [None] * nb
+    for b, bo in enumerate(model["bones"]):
+        p = bo["parent"]
+        Wl[b] = M[b] if p < 0 else Wl[p] @ M[b]
+        Wt[b] = np.array(row[b][0], float) if p < 0 else Wt[p] + Wl[p] @ np.array(row[b][0], float)
+    Nl = list(Wl); out = list(row)
+    for chain in arms:
+        side = 1.0 if Wt[chain[0]][0] > 0 else -1.0
+        for k, b in enumerate(chain):
+            if k + 1 < len(chain):
+                d = Wt[chain[k + 1]] - Wt[b]; d /= np.linalg.norm(d)
+                if cross and k == 1: want = np.array([-side * 1.0, -0.1, -0.35 * side])    # the forearm: across, one over the other
+                elif cross: want = np.array([side * 0.1, 1.0, -0.25])
+                else: want = np.array([side * 0.18, 1.0, 0.0])
+                Q = rot_between(d, want / np.linalg.norm(want))
+            Nl[b] = Q @ Wl[b]
+            p = model["bones"][b]["parent"]
+            m = np.linalg.inv(Nl[p]) @ Nl[b]
+            rot, sc = euler(np.round(m * 4096).astype(int))
+            out[b] = (out[b][0], rot, sc)
     return out
 
 def rotm(r):
@@ -146,11 +187,11 @@ def motions(ticks):
     head = SLOTS * 4
     return struct.pack("<%dI" % SLOTS, *([head] * SLOTS)) + steps
 
-def build(name, fid, height):
+def build(name, fid, height, sel="A:0", arms=None):
     d = os.path.join(SRC, name)
     model = json.load(open(os.path.join(d, "model.json")))
     image = open(os.path.join(d, "image.bin"), "rb").read()
-    P = idle_poses(model); n = len(P); nb = len(model["bones"])
+    P = idle_poses(model, sel, ARMS.get(name) if arms is None else arms, name in CROSS); n = len(P); nb = len(model["bones"])
     lo, hi = extent(model, P[0]); k = height / (hi - lo)
     # scale: the meshes and the distances between joints; the feet on the floor: the roots lifted
     for bo in model["bones"]: bo["verts"] = [[r16(c * k) for c in v] for v in bo["verts"]]
@@ -182,4 +223,4 @@ def build(name, fid, height):
 if __name__ == "__main__":
     want = sys.argv[1:]
     for name, fid, height in NPCS:
-        if not want or any(w.lower() in name.lower() for w in want): print(json.dumps(build(name, fid, height)))
+        if not want or any(w.lower() in name.lower() for w in want): print(json.dumps(build(name, fid, height, os.environ.get("NPC_ANIM") or ANIM.get(name, "A:0"))))
