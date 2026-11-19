@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 int g_log;
+int g_f3d_tag; /* gte.c: the field's 3D actor's polygons */
 int getMode(void) { return 0; } /* gte.c asks the game which mode it is in */
 #include "../platform/gte.c"
 static void view_of(MATRIX *w, const int32_t q[3], int32_t out[3]) {

@@ -400,7 +400,9 @@ static void remember(void) {
     s_sxy2[0] = (float)x;
     s_sxy2[1] = (float)y;
     s_sxy2[2] = (float)s_exact[2];
-    put(&s_by_value, key, key, (float)x, (float)y, s_sxy2[2], 0, 0);
+    if (!g_f3d_tag) { /* the field's 3D actor is found by its packets' addresses: by value, a sprite's corner that fell on one of its points took its fraction, and stretched */
+        put(&s_by_value, key, key, (float)x, (float)y, s_sxy2[2], 0, 0);
+    }
 }
 
 /* V0 through RT and TR, then the perspective into SXY2/SZ3 and the depth cue into IR0 */
