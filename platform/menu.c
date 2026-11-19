@@ -10,11 +10,11 @@
 extern int NTSC_MODE; /* the game's: 60 Hz (its NTSC mode) rather than 50 */
 void SsSetTickMode(long mode);
 
-enum { FPS, SCALE, SUBPIXEL, DEPTH, WIDESCREEN, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, MOVIES, VSYNC, FULLSCREEN, WINDOW, INACTIVE, RUMBLE, DEADZONE, FAST_TEXT, FAST_FORWARD, FF_MENUS, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, EXTRA_PACKS, BLADEGARURUMON, FULL_EXP_SHARE, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, CUSTOM_EFFECTS, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, ICONS, CONTROLS, SKIP_START, SKIP_SCENES, MENU_WRAP, QUIT_GAME, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, INTEGER_SCALE, SMAA, FSR, PRESET, UP_MODE, RENDERER, ITEMS };
+enum { FPS, SCALE, SUBPIXEL, DEPTH, WIDESCREEN, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, MOVIES, VSYNC, FULLSCREEN, WINDOW, INACTIVE, RUMBLE, DEADZONE, FAST_TEXT, FAST_FORWARD, FF_MENUS, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, EXTRA_PACKS, BLADEGARURUMON, FULL_EXP_SHARE, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, CUSTOM_EFFECTS, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, ICONS, CONTROLS, SKIP_START, SKIP_SCENES, MENU_WRAP, QUIT_GAME, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, INTEGER_SCALE, SMAA, FSR, PRESET, UP_MODE, RENDERER, ITEMS };
 
 static const char *LABELS[ITEMS] = {
     "Frame rate", "Resolution", "Sub-pixel 3D", "Depth buffer", "Widescreen battles", "Perspective 3D", "Smooth 3D textures", "True colour", "Dithering", "Soft shadows", "Battle shadows", "Battle sky and fog", "Form name in battle", "Smooth movies", "VSync", "Fullscreen", "Window size", "Inactive window", "Vibration", "Stick deadzone",
-    "Fast text (hold X)", "Fast forward (Tab/R3)", "Menus in fast forward", "Fast travel (map, X)", "Objective on map", "Digilog (field menu)", "Extra starter packs", "BladeGarurumon", "Full EXP Share", "Tech visual upgrade", "Items while confused", "Heal on level up", "Save anywhere", "Crest fix", "Custom effects", "Custom sounds", "Custom scripts", "3D Agumon (field)",
+    "Fast text (hold X)", "Fast forward (Tab/R3)", "Menus in fast forward", "Fast travel (map, X)", "Objective on map", "Digilog (field menu)", "Extra starter packs", "BladeGarurumon", "Full EXP Share", "Tech visual upgrade", "Items while confused", "Heal on level up", "Save anywhere", "Crest fix", "Custom effects", "Custom sounds", "Custom scripts", "3D Agumon (field)", "Custom Battle Digimons", "  Custom Agumon", "  Custom Veemon",
     "Button icons", "Controls", "Skip PRESS START", "Skip scenes (hold Sq)", "Menu cursor wraps", "Quit game",
     "Sharpen", "Brightness", "Gamma", "Saturation", "Scanlines", "Integer scaling", "SMAA anti-aliasing", "Upscaling", "Preset", "Upscaler mode", "Renderer",
 };
@@ -33,7 +33,7 @@ static const int TAB_ITEMS[TABS][MAX_ITEMS + 1] = {
     {PRESET, SCALE, SUBPIXEL, DEPTH, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, SMAA, FSR, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, -1},
 #endif
     {ICONS, CONTROLS, FAST_FORWARD, FF_MENUS, SKIP_START, SKIP_SCENES, MENU_WRAP, RUMBLE, DEADZONE, -1},
-    {FAST_TEXT, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, EXTRA_PACKS, BLADEGARURUMON, FULL_EXP_SHARE, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, CUSTOM_EFFECTS, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, -1},
+    {FAST_TEXT, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, EXTRA_PACKS, BLADEGARURUMON, FULL_EXP_SHARE, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, CUSTOM_EFFECTS, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, -1},
 };
 
 static int s_open, s_tab, s_cursor[TABS], s_top[TABS], s_changed; /* s_top: the first row shown */
@@ -42,8 +42,11 @@ static int s_renderer_was = -1;      /* native.ini's renderer at start, once the
 
 static void save(void);
 
-/* Upscaler mode sets FSR 3.1's and DLSS's render size alone: hidden with the others */
+/* Upscaler mode sets FSR 3.1's and DLSS's render size alone: hidden with the others; so are the custom Digimons' rows with their master off */
 static int shown(int item) {
+    if (item == CUSTOM_AGUMON || item == CUSTOM_VEEMON) {
+        return g_custom_digimons;
+    }
     return item != UP_MODE || g_fsr >= 2;
 }
 
@@ -198,6 +201,9 @@ static void value(int item, char *out, size_t size) {
     case SKIP_START: on = g_skip_press_start; break;
     case SKIP_SCENES: on = g_skip_scenes; break;
     case FIELD_MODEL3D: on = g_field_model3d; break;
+    case CUSTOM_DIGIMONS: on = g_custom_digimons; break;
+    case CUSTOM_AGUMON: on = g_custom_agumon; break;
+    case CUSTOM_VEEMON: on = g_custom_veemon; break;
     case FF_MENUS: on = g_ff_menu_speed; break;
     case MENU_WRAP: on = g_menu_wrap; break;
     case BATTLE_FORM_NAME: on = g_battle_form_name; break;
@@ -250,6 +256,9 @@ static void change(int item, int dir) {
     case SKIP_START: g_skip_press_start = !g_skip_press_start; break;
     case SKIP_SCENES: g_skip_scenes = !g_skip_scenes; break;
     case FIELD_MODEL3D: g_field_model3d = !g_field_model3d; break;
+    case CUSTOM_DIGIMONS: g_custom_digimons = !g_custom_digimons; native_files_changed(); break;
+    case CUSTOM_AGUMON: g_custom_agumon = !g_custom_agumon; native_files_changed(); break;
+    case CUSTOM_VEEMON: g_custom_veemon = !g_custom_veemon; native_files_changed(); break;
     case FF_MENUS: g_ff_menu_speed = !g_ff_menu_speed; break;
     case MENU_WRAP: g_menu_wrap = !g_menu_wrap; break;
     case BATTLE_FORM_NAME: g_battle_form_name = !g_battle_form_name; break;
@@ -321,7 +330,7 @@ static void change(int item, int dir) {
 /* native.ini's "key = value" lines get the new values; missing keys are
    added, the bindings' only when not the default */
 static void save(void) {
-    static const char *KEYS[] = {"fps", "render_scale", "dither", "smooth_movies", "fullscreen", "scale", "rumble", "deadzone", "fast_text", "extra_packs", "bladegarurumon", "soft_shadows", "true_color", "perspective", "smooth_3d", "battle_shadows", "widescreen", "vsync", "fast_travel", "map_objective", "journal", "icons", "battle_sky", "full_exp_share", "save_anywhere", "custom_effects", "custom_sounds", "custom_scripts", "inactive_window", "heal_on_levelup", "skip_press_start", "ff_menu_speed", "menu_wrap", "battle_form_name", "fix_equip_stacking", "technique_visuals", "sharpen", "brightness", "gamma", "saturation", "scanlines", "integer_scale", "smaa", "fsr", "upscale_mode", "renderer", "sober_disk_shops", "skip_scenes", "field_model3d"};
+    static const char *KEYS[] = {"fps", "render_scale", "dither", "smooth_movies", "fullscreen", "scale", "rumble", "deadzone", "fast_text", "extra_packs", "bladegarurumon", "soft_shadows", "true_color", "perspective", "smooth_3d", "battle_shadows", "widescreen", "vsync", "fast_travel", "map_objective", "journal", "icons", "battle_sky", "full_exp_share", "save_anywhere", "custom_effects", "custom_sounds", "custom_scripts", "inactive_window", "heal_on_levelup", "skip_press_start", "ff_menu_speed", "menu_wrap", "battle_form_name", "fix_equip_stacking", "technique_visuals", "sharpen", "brightness", "gamma", "saturation", "scanlines", "integer_scale", "smaa", "fsr", "upscale_mode", "renderer", "sober_disk_shops", "skip_scenes", "field_model3d", "custom_digimons", "custom_agumon", "custom_veemon"};
     enum { FIXED = SDL_arraysize(KEYS), ALL = FIXED + 32 };
     char path[1100], line[1200], key[32], names[ALL][32], vals[ALL][64];
     int done[ALL] = {0}, i, n = ALL;
@@ -378,6 +387,9 @@ static void save(void) {
     SDL_snprintf(vals[46], 16, "%d", g_sober_disk_shops);
     SDL_snprintf(vals[47], 16, "%d", g_skip_scenes);
     SDL_snprintf(vals[48], 16, "%d", g_field_model3d);
+    SDL_snprintf(vals[49], 16, "%d", g_custom_digimons);
+    SDL_snprintf(vals[50], 16, "%d", g_custom_agumon);
+    SDL_snprintf(vals[51], 16, "%d", g_custom_veemon);
     for (i = 0; i < ALL; i++) {
         if (i < FIXED) {
             SDL_strlcpy(names[i], KEYS[i], sizeof names[i]);

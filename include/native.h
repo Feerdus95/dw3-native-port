@@ -165,6 +165,9 @@ void native_bladegarurumon_setup(void);
 extern int g_full_exp_share;
 extern int g_f3d_tag, g_f3d_capture; /* field_model3d: its texture is the port's own (f3d.c) */
 extern int g_field_model3d, g_f3d_scale, g_f3d_pitch, g_f3d_yaw, g_f3d_ground; /* field_model3d and its view (mods.c) */
+#define NATIVE_F3D_BATTLE_FID 499 /* the Agumon fighter file */
+#define NATIVE_F3D_FID 8190       /* the field model's own file: data/custom/0499-field.bin (custom_models.c) */
+int native_f3d_fid(int *own);     /* the file the field's 3D Agumon is made from; *own: it has the field motions */
 extern int g_skip_press_start; /* skip_press_start = 1: the title has no PRESS START (STDWTITL menu.c) */
 /* skip_scenes = 1: square held about two thirds of a second skips an event's script to its end
    (FIELDSTG event.c) and the welcome before the name (STPLNMET welcome.c) */

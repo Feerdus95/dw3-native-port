@@ -1,5 +1,5 @@
 """Field motions for the 3D Agumon (patches/src/field/field_mode/actor_control.c.patch): idle, walk, run, stop.
-Adds four looping/one-shot motions to a DW3 model archive (the CS mod's data/mods/0499.bin) as NEW slots, with the viewer's writer
+Adds four looping/one-shot motions to a DW3 model archive (the custom battle model data/custom/0499.bin) as NEW slots; the output is the field model, data/custom/0499-field.bin, with the viewer's writer
 (viewer/tools/euler/e41_writer.add_motion, found at ../../viewer/tools/euler or F3D_EULER). The ticks follow the sprite's sets (stand 52, walk 72,
 run 20, stop 24). Poses are forward kinematics on a rest pose (hanging arms, planted legs); angles in degrees, + pitch = lean forward, + arm/thigh = back.
   F3D_SRC=<model.bin> F3D_OUT=<out.bin> python tools/f3d_motions.py     (prints the motion numbers; the patch expects 53 idle, 54 walk, 55 run, 56 stop)
@@ -11,7 +11,7 @@ from e7_compare import load_raw, pose_track
 from e8_resample import parents_of, World
 from dw3_euler import key_matrix, rotations_to_keys
 from PIL import Image, ImageDraw
-SRC=os.environ.get("F3D_SRC", os.path.join(HERE,"..","data","mods","0499.bin"))
+SRC=os.environ.get("F3D_SRC", os.path.join(HERE,"..","data","custom","0499.bin"))
 tr,mo=load_raw(SRC); par=parents_of(SRC); N=18
 BASE=[[list(pose_track(tr[b][0],10)),list(pose_track(tr[b][1],10)),list(pose_track(tr[b][2],10))] for b in range(N)]
 def world(pose):
@@ -144,4 +144,4 @@ def rebuild(srcpath,outpath,only=None):
     open(outpath,'wb').write(raw); return slots
 
 if __name__=="__main__":
-    print(rebuild(SRC,os.environ.get("F3D_OUT","0499_field_motions.bin")))
+    print(rebuild(SRC,os.environ.get("F3D_OUT",os.path.join(HERE,"..","data","custom","0499-field.bin"))))

@@ -217,6 +217,12 @@ custom_sounds = 1
 # out and the game's own run. Switches in game, from the Mods tab.
 custom_scripts = 1
 
+# 1: the battle models in data/custom/<file id>.bin (Agumon 499, Veemon 526) are read instead of the disc's; 0 plays the game's own.
+# custom_digimons is the master, custom_agumon and custom_veemon one per Digimon. Switches in game from the Mods tab; a model shows at the next battle.
+custom_digimons = 1
+custom_agumon = 1
+custom_veemon = 1
+
 # 1: debug keys. F1 the developers' stage select (stages, sound test, test
 # battles), F3 the sound test, F4 the vibration test, F2 the game state to game_<n>.bin, F5 / F9 save / load a state
 # (saves/quick.state, only for this same build)

@@ -1,6 +1,6 @@
 /* The game's files: data/files/<fid>.bin from the user's disc
    (extract.c), read whole and at once. A mod's file in
-   data/mods/<fid>.bin wins; with RETRAD chosen on the language screen,
+   data/mods/<fid>.bin wins, then data/custom/<fid>.bin while its option is on (custom_models.c); with RETRAD chosen on the language screen,
    data/retrad/<fid>.bin before both (tools/text_sheet.py build). Sectors stay 2048 bytes, the game's unit. */
 #include <SDL3/SDL.h>
 #include <stdlib.h>
@@ -56,6 +56,11 @@ void native_set_retrad(int on) {
     }
 }
 
+/* A custom model switched on or off: the sizes found may be the other file's */
+void native_files_changed(void) {
+    memset(s_size, 0, sizeof s_size);
+}
+
 /* Check the same priority used by open_file. A known file ID alone does not
    prove that its bytes are the generated script: user mods always win. */
 int native_launch_generated_source(int fid) {
@@ -105,6 +110,9 @@ static FILE *open_file(int fid) {
     }
     if (f == NULL) {
         snprintf(path, sizeof s_path, "%s/mods/%04d.bin", data_dir(), fid);
+        f = fopen(path, "rb");
+    }
+    if (f == NULL && custom_model_path(fid, path, sizeof s_path) != NULL) {
         f = fopen(path, "rb");
     }
     if (f == NULL && native_launch_archives_ready() && native_launch_archive_listed(fid)) {

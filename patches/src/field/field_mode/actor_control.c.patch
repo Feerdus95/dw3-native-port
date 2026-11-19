@@ -1,5 +1,5 @@
---- a/src/field/field_mode/actor_control.c	2026-11-18 22:51:08.605232600 -0300
-+++ b/src/field/field_mode/actor_control.c	2026-11-18 22:51:20.955303700 -0300
+--- a/src/field/field_mode/actor_control.c	2026-11-19 12:19:02.443238800 -0300
++++ b/src/field/field_mode/actor_control.c	2026-11-19 12:19:05.734681800 -0300
 @@ -393,6 +393,9 @@
      s32 forced;
  
@@ -10,7 +10,7 @@
          pad = (PAD.getHeld(0) >> PAD_UP) & 0xF;
          pressed = (PAD.getPressed(0) & (1 << PAD_CROSS)) != 0;
          forced = FLAGS_00.checkCondition(FIELD_FLAG_TALK_AHEAD, 1);
-@@ -752,6 +755,187 @@
+@@ -752,6 +755,198 @@
      return actor->animDone;
  }
  
@@ -20,6 +20,7 @@
 +float cosf(float);
 +long lroundf(float);
 +extern int g_f3d_tag, g_f3d_capture;
++int native_f3d_fid(int *own);
 +s32 native_skin_draw(Model *model, Layer *layer);
 +void gte_push(void);
 +void gte_pop(void);
@@ -29,11 +30,11 @@
 +   view onto the actor's foot, instead of its sprite. The polygons go into the
 +   actor's own slot of the map layer's ordering table, so the order against the
 +   map and the other actors is the sprite's. Proof of concept: idle only. */
-+#define F3D_FID 499      /* the Agumon fighter file */
 +#define F3D_BONES 20     /* its bone list entry, and the motions' entry 0 (0460.bin) */
 +#define F3D_KEY (FIELD_CHARACTER_PARTNERS + PARTNER_AGUMON)
 +#define F3D_Z 24000.0f   /* the view's distance: weak perspective */
-+/* the field motions added to the CS mod's 0499.bin (slots 53 to 56): idle, walk, run, stop, as long as the sprite's sets */
++/* the field motions of the model's own file (data/custom/0499-field.bin, slots 53 to 56): idle, walk, run, stop, as long as the sprite's sets.
++   Without that file the model is the battle one's and keeps its idle motion (1) */
 +#define F3D_MOT_IDLE 53
 +#define F3D_MOT_WALK 54
 +#define F3D_MOT_RUN 55
@@ -42,6 +43,8 @@
 +static s32 f3dWant; /* the motion asked for */
 +static ModelControl f3dControl;
 +static void *f3dData;
++static s32 f3dFid; /* the file the model was made from (native_f3d_fid) */
++static s32 f3dOwn; /* it carries the field motions */
 +static Layer f3dLayer;
 +static u_long *f3dOt;
 +
@@ -74,6 +77,8 @@
 +    FileSlot *slot;
 +    Vec2 tex = { 0, 0 }; /* the texture is kept by the port (f3d.c), never in VRAM: any place does */
 +    s32 want;
++    s32 fid;
++    int own;
 +
 +    if (!g_field_model3d) {
 +        if (f3dAlive()) {
@@ -85,20 +90,23 @@
 +    if (actor->key1 != F3D_KEY) {
 +        return;
 +    }
-+    slot = findFileSlot(F3D_FID);
++    fid = native_f3d_fid(&own);
++    slot = findFileSlot(fid);
 +    if (f3dAlive()) {
-+        if (slot == NULL || slot->state != FILE_LOADED || slot->data != f3dData) {
++        if (fid != f3dFid || slot == NULL || slot->state != FILE_LOADED || slot->data != f3dData) {
 +            killTask((Task *)f3dModel);
 +            f3dModel = NULL;
 +        }
 +    }
-+    if (f3dModel == NULL && isFileLoading(F3D_FID) == 0) {
-+        f3dData = findFileSlot(F3D_FID)->data;
++    if (f3dModel == NULL && isFileLoading(fid) == 0) {
++        f3dFid = fid;
++        f3dOwn = own;
++        f3dData = findFileSlot(fid)->data;
 +        HEAP.zero(&f3dControl, sizeof f3dControl);
 +        f3dControl.active = 1;
 +        f3dControl.motion = 1;
 +        f3dWant = 0;
-+        f3dModel = FIGHTSTG_createIdlingModel((F3D_FID << 16) | F3D_BONES, (F3D_FID << 16) | 0, tex, &f3dControl);
++        f3dModel = FIGHTSTG_createIdlingModel((fid << 16) | F3D_BONES, (fid << 16) | 0, tex, &f3dControl);
 +    }
 +    /* nothing owns the model, so the actor runs it (and the meshes under it) */
 +    if (f3dModel != NULL) {
@@ -108,7 +116,7 @@
 +        g_f3d_capture = 0;
 +        if (f3dModel != NULL && f3dModel->state == TASK_RUN) {
 +            /* the motion follows the sprite's set: the same moments, the same frames' lengths */
-+            switch (actor->animSet) {
++            switch (f3dOwn ? actor->animSet : -1) {
 +            case ACTOR_ANIM_WALK:
 +                want = F3D_MOT_WALK;
 +                break;
@@ -117,6 +125,9 @@
 +                break;
 +            case ACTOR_ANIM_STOP:
 +                want = F3D_MOT_STOP;
++                break;
++            case -1:
++                want = 1; /* the battle model's idle */
 +                break;
 +            default:
 +                want = F3D_MOT_IDLE;
@@ -198,7 +209,7 @@
  /* The layer's sorted callback that draws an actor: its frame from its image,
   * mirrored for the directions 5 and up, and, when it has one, its shadow, a
   * sprite with its own texture page. The match depends on the shadow's y offset
-@@ -773,6 +957,15 @@
+@@ -773,6 +968,15 @@
          layer->getScroll(layer, &scroll);
          pos.x -= scroll.x;
          pos.y -= scroll.y;
@@ -214,7 +225,7 @@
          prim.any = GFX.funcs.getPrim();
          pos.y -= actor->z >> 8;
          setPolyFT4(prim.ft4);
-@@ -811,6 +1004,9 @@
+@@ -811,6 +1015,9 @@
          addPrim(ot, prim.any);
          pos.y += actor->z >> 8;
          prim.ft4++;
@@ -224,7 +235,7 @@
          if (actor->hasShadow != 0) {
              ot = layer->getOtEntry(layer, actor->depth + 1);
              shadow = actor->fieldImage;
-@@ -823,9 +1019,14 @@
+@@ -823,9 +1030,14 @@
              prim.sprt->w = 0x20;
              prim.sprt->h = 0x10;
              prim.sprt->clut = getClut(shadow->shadow.clutX, shadow->shadow.clutY);
@@ -240,7 +251,7 @@
              addPrim(ot, prim.any);
              prim.tpage++;
          }
-@@ -874,6 +1075,9 @@
+@@ -874,6 +1086,9 @@
      s32 i;
      ActorImage *image;
  

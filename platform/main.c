@@ -193,6 +193,12 @@ static void read_ini(int data_only) {
             g_journal = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "bladegarurumon") == 0) {
             g_bladegarurumon = atoi(value) != 0;
+        } else if (SDL_strcasecmp(key, "custom_digimons") == 0) {
+            g_custom_digimons = atoi(value) != 0;
+        } else if (SDL_strcasecmp(key, "custom_agumon") == 0) {
+            g_custom_agumon = atoi(value) != 0;
+        } else if (SDL_strcasecmp(key, "custom_veemon") == 0) {
+            g_custom_veemon = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "field_model3d") == 0) {
             g_field_model3d = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "f3d_scale") == 0) {
