@@ -241,7 +241,7 @@ int main(void) {
     REJECTS(manifest(476, 7000, NULL), "id is 476, but it can be 472 to 475");
     REJECTS("{\"id\": \"472\", \"fid\": 7000, " TECHS "}", "id must be a number");
     REJECTS("{\"id\": 472.5, \"fid\": 7000, " TECHS "}", "whole number");
-    REJECTS(manifest(472, 8192, NULL), "fid is 8192, but it can be 1 to 8191");
+    REJECTS(manifest(472, 8320, NULL), "fid is 8320, but it can be 1 to 8319");
     REJECTS(manifest(472, 0, NULL), "fid is 0");
     REJECTS(manifest(472, 7001, NULL), "data/mods/7001.bin isn't there");
     REJECTS(manifest(472, 7000, ", \"enabled\": \"yes\""), "enabled must be true");
