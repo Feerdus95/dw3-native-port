@@ -1,5 +1,5 @@
---- a/src/field/field_mode/actor_control.c	2026-11-19 16:21:33.141313200 -0300
-+++ b/src/field/field_mode/actor_control.c	2026-11-19 16:21:38.497819400 -0300
+--- a/src/field/field_mode/actor_control.c	2026-11-19 16:31:18.892829300 -0300
++++ b/src/field/field_mode/actor_control.c	2026-11-19 16:31:21.429122000 -0300
 @@ -393,6 +393,9 @@
      s32 forced;
  
@@ -10,7 +10,7 @@
          pad = (PAD.getHeld(0) >> PAD_UP) & 0xF;
          pressed = (PAD.getPressed(0) & (1 << PAD_CROSS)) != 0;
          forced = FLAGS_00.checkCondition(FIELD_FLAG_TALK_AHEAD, 1);
-@@ -752,6 +755,297 @@
+@@ -752,6 +755,307 @@
      return actor->animDone;
  }
  
@@ -177,7 +177,17 @@
 +        s->control.active = 1;
 +        s->control.motion = 1;
 +        s->want = 0;
-+        native_heap_report(s == &f3dSlots[0] ? "partner" : "npc", HEAP.first, HEAP.end);
++        {
++            /* the bone list the model reads: a count out of range would ask the allocator for gigabytes (a crash in evictOldestFile) */
++            s32 *e = FILE_CACHE.getEntry((fid << 16) | bones);
++            char note[128];
++
++            SDL_snprintf(note, sizeof note, "%s key%d fid%d slot%d state%d e0=%d e1=%d", s == &f3dSlots[0] ? "partner" : "npc", actor->key1, fid, (int)(s - f3dSlots), findFileSlot(fid)->state, (int)e[0], (int)e[1]);
++            native_heap_report(note, HEAP.first, HEAP.end);
++            if (e[1] < 1 || e[1] > 64) {
++                return;
++            }
++        }
 +        s->model = FIGHTSTG_createIdlingModel((fid << 16) | bones, (fid << 16) | 0, tex, &s->control);
 +    }
 +    /* nothing owns the model, so the actor runs it (and the meshes under it) */
@@ -308,7 +318,7 @@
  /* The layer's sorted callback that draws an actor: its frame from its image,
   * mirrored for the directions 5 and up, and, when it has one, its shadow, a
   * sprite with its own texture page. The match depends on the shadow's y offset
-@@ -773,6 +1067,15 @@
+@@ -773,6 +1077,15 @@
          layer->getScroll(layer, &scroll);
          pos.x -= scroll.x;
          pos.y -= scroll.y;
@@ -324,7 +334,7 @@
          prim.any = GFX.funcs.getPrim();
          pos.y -= actor->z >> 8;
          setPolyFT4(prim.ft4);
-@@ -811,6 +1114,9 @@
+@@ -811,6 +1124,9 @@
          addPrim(ot, prim.any);
          pos.y += actor->z >> 8;
          prim.ft4++;
@@ -334,7 +344,7 @@
          if (actor->hasShadow != 0) {
              ot = layer->getOtEntry(layer, actor->depth + 1);
              shadow = actor->fieldImage;
-@@ -823,9 +1129,14 @@
+@@ -823,9 +1139,14 @@
              prim.sprt->w = 0x20;
              prim.sprt->h = 0x10;
              prim.sprt->clut = getClut(shadow->shadow.clutX, shadow->shadow.clutY);
@@ -350,7 +360,7 @@
              addPrim(ot, prim.any);
              prim.tpage++;
          }
-@@ -874,6 +1185,9 @@
+@@ -874,6 +1195,9 @@
      s32 i;
      ActorImage *image;
  
