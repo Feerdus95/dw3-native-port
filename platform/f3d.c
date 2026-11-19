@@ -4,6 +4,7 @@
    gpu_draw.c gives them to f3d_add instead of drawing them from VRAM, and they go to the graphics card
    as props textured with an image of the page and CLUT they name, in the ordering table's order */
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <SDL3/SDL.h>
@@ -143,6 +144,22 @@ void f3d_add(int tp, int clut, int nv, const float *x, const float *y, const flo
         f3d_flush();
     }
     s_page = pg;
+    if (SDL_getenv("DW3_F3D") != NULL) { /* the first polygons seen: page, CLUT, texels, colours, depth */
+        static FILE *log;
+        static int n;
+
+        if (log == NULL) {
+            log = fopen("f3d_log.txt", "w");
+        }
+        if (log != NULL && n++ < 400) {
+            fprintf(log, "tp %04x clut %04x nv %d", tp, clut, nv);
+            for (k = 0; k < nv; k++) {
+                fprintf(log, " | uv %d,%d c %d,%d,%d z %.0f xy %.1f,%.1f", uv[k][0], uv[k][1], c[k][0], c[k][1], c[k][2], z[k], x[k], y[k]);
+            }
+            fprintf(log, "\n");
+            fflush(log);
+        }
+    }
     memcpy(s_clip, clip, sizeof s_clip);
     for (t = 0; t < (nv == 4 ? 2 : 1); t++) {
         for (k = 0; k < 3; k++) {
