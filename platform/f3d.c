@@ -97,7 +97,7 @@ static int page_for(int tp, int clut) {
 
 /* The polygons waiting, of one page, to go to the card together */
 #define TRIS 1024
-static PropVtx s_v[TRIS * 3];
+static PropVtx *s_v; /* malloc'd: a static one would push the game's memory past the GPU's 24-bit tags */
 static int s_n, s_page = -1, s_clip[4];
 
 int f3d_pending(void) {
@@ -125,7 +125,7 @@ void f3d_add(int tp, int clut, int nv, const float *x, const float *y, const flo
     static const int T[2][3] = {{0, 1, 2}, {1, 2, 3}};
     int pg = page_for(tp, clut), t, k, a;
 
-    if (pg < 0) {
+    if (pg < 0 || (s_v == NULL && (s_v = malloc(TRIS * 3 * sizeof *s_v)) == NULL)) {
         return;
     }
     if (s_n > 0 && (pg != s_page || memcmp(clip, s_clip, sizeof s_clip) != 0 || s_n >= TRIS - 2)) {
