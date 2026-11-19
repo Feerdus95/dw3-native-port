@@ -89,6 +89,10 @@ def idle_poses(model, sel="A:0", arms=None, cross=False, legs=(), up=None):
     if up:    # a person standing: the body (torso, arms, legs) holds frame 0's pose and breathes; the rest (wings, head, tail) keeps its motion
         root = up[0]; n = len(out)
         fixed = {b for b, bo in enumerate(model["bones"]) if bo["parent"] < 0} | {b for c in list(arms) + list(legs) for b in c}
+        for b, bo in enumerate(model["bones"]):    # the head too, with what hangs from it: it does not sway
+            a = b
+            while a >= 0 and a != up[2]: a = model["bones"][a]["parent"]
+            if a == up[2]: fixed.add(b)
         out = [[(q[0], q[1], tuple(int(c * (1 + 0.015 * math.sin(2 * math.pi * i / n))) for c in q[2])) if b == root else q for b, q in enumerate([out[0][b] if b in fixed else out[i][b] for b in range(len(out[0]))])] for i in range(n)]
     return out
 
@@ -135,6 +139,15 @@ def upright(model, row, root, hip, head):
     rot, sc = euler(np.round(N * 4096).astype(int)); out = list(row); out[root] = (out[root][0], rot, sc)
     return out
 
+def point_down(model, b, N, side):
+    """a hand hanging: its mesh (seen from the wrist) points down, as the forearm does"""
+    V = np.array(model["bones"][b]["verts"], float)
+    if len(V) < 3: return N
+    v = N @ V.mean(0)
+    if np.linalg.norm(v) < 1: return N
+    t = np.array([side * 0.1, 1.0, 0.0])
+    return rot_between(v / np.linalg.norm(v), t / np.linalg.norm(t)) @ N
+
 def flat_foot(model, b, N):
     """a foot flat on the floor: the long axis of its mesh (the toes') turned horizontal, its heading kept"""
     V = np.array(model["bones"][b]["verts"], float)
@@ -163,6 +176,7 @@ def hang(model, row, arms, cross, st=None, legs=()):
                 else:
                     N = Q @ Wl[b]
                     if ci >= len(arms) and k == len(chain) - 1: N = flat_foot(model, b, N)
+                    elif legs and not cross and k == len(chain) - 1: N = point_down(model, b, N, side)
                     Nl[b] = cache[b] = N
                 p = model["bones"][b]["parent"]
                 m = np.linalg.inv(Nl[p]) @ Nl[b]
