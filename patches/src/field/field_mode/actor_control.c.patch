@@ -1,5 +1,5 @@
 --- a/src/field/field_mode/actor_control.c	2026-11-18 19:47:31.913633600 -0300
-+++ b/src/field/field_mode/actor_control.c	2026-11-18 21:12:01.649181300 -0300
++++ b/src/field/field_mode/actor_control.c	2026-11-18 21:30:41.562452000 -0300
 @@ -393,6 +393,9 @@
      s32 forced;
  
@@ -10,7 +10,7 @@
          pad = (PAD.getHeld(0) >> PAD_UP) & 0xF;
          pressed = (PAD.getPressed(0) & (1 << PAD_CROSS)) != 0;
          forced = FLAGS_00.checkCondition(FIELD_FLAG_TALK_AHEAD, 1);
-@@ -752,6 +755,152 @@
+@@ -752,6 +755,154 @@
      return actor->animDone;
  }
  
@@ -20,6 +20,7 @@
 +float cosf(float);
 +long lroundf(float);
 +extern int g_f3d_tag, g_f3d_capture;
++s32 native_skin_draw(Model *model, Layer *layer);
 +
 +/* field_model3d = 1: the partner Agumon is drawn as its battle model (the
 +   game's Model and Mesh, posed by its own task), projected by a fixed oblique
@@ -143,7 +144,8 @@
 +    f3dOt = ot;
 +    ch = m->children;
 +    g_f3d_tag = 1; /* its polygons are textured from the port's copy (model_mesh.c) */
-+    for (i = 1; i < m->boneCount; i++) {
++    /* a one-piece skinned model (a mod's) draws its body's chunks, not its bones' meshes */
++    for (i = native_skin_draw(m, &f3dLayer) ? m->boneCount : 1; i < m->boneCount; i++) {
 +        if (m->bones[i].visible) {
 +            if (ch[i + 1] == NULL) {
 +                continue;
@@ -163,7 +165,7 @@
  /* The layer's sorted callback that draws an actor: its frame from its image,
   * mirrored for the directions 5 and up, and, when it has one, its shadow, a
   * sprite with its own texture page. The match depends on the shadow's y offset
-@@ -773,6 +922,15 @@
+@@ -773,6 +924,15 @@
          layer->getScroll(layer, &scroll);
          pos.x -= scroll.x;
          pos.y -= scroll.y;
@@ -179,7 +181,7 @@
          prim.any = GFX.funcs.getPrim();
          pos.y -= actor->z >> 8;
          setPolyFT4(prim.ft4);
-@@ -811,6 +969,9 @@
+@@ -811,6 +971,9 @@
          addPrim(ot, prim.any);
          pos.y += actor->z >> 8;
          prim.ft4++;
@@ -189,7 +191,7 @@
          if (actor->hasShadow != 0) {
              ot = layer->getOtEntry(layer, actor->depth + 1);
              shadow = actor->fieldImage;
-@@ -823,9 +984,14 @@
+@@ -823,9 +986,14 @@
              prim.sprt->w = 0x20;
              prim.sprt->h = 0x10;
              prim.sprt->clut = getClut(shadow->shadow.clutX, shadow->shadow.clutY);
@@ -205,7 +207,7 @@
              addPrim(ot, prim.any);
              prim.tpage++;
          }
-@@ -874,6 +1040,9 @@
+@@ -874,6 +1042,9 @@
      s32 i;
      ActorImage *image;
  
