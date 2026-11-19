@@ -1,5 +1,5 @@
---- a/src/field/field_mode/actor_control.c
-+++ b/src/field/field_mode/actor_control.c
+--- a/src/field/field_mode/actor_control.c	2026-11-18 19:47:31.913633600 -0300
++++ b/src/field/field_mode/actor_control.c	2026-11-18 20:59:25.916738300 -0300
 @@ -393,6 +393,9 @@
      s32 forced;
  
@@ -10,7 +10,7 @@
          pad = (PAD.getHeld(0) >> PAD_UP) & 0xF;
          pressed = (PAD.getPressed(0) & (1 << PAD_CROSS)) != 0;
          forced = FLAGS_00.checkCondition(FIELD_FLAG_TALK_AHEAD, 1);
-@@ -752,6 +755,146 @@
+@@ -752,6 +755,151 @@
      return actor->animDone;
  }
  
@@ -19,6 +19,7 @@
 +float sinf(float);
 +float cosf(float);
 +long lroundf(float);
++extern int g_f3d_tag, g_f3d_capture;
 +
 +/* field_model3d = 1: the partner Agumon is drawn as its battle model (the
 +   game's Model and Mesh, posed by its own task), projected by a fixed oblique
@@ -62,7 +63,7 @@
 +/* Makes the model once the file is in, and drops it when the file or the task is gone */
 +static void f3dTick(Actor *actor) {
 +    FileSlot *slot;
-+    Vec2 tex = { 448, 0 }; /* 0x140,0 is the font; nothing of the field uses 0x1C0,0 */
++    Vec2 tex = { 0, 0 }; /* the texture is kept by the port (f3d.c), never in VRAM: any place does */
 +
 +    if (!g_field_model3d) {
 +        if (f3dAlive()) {
@@ -90,7 +91,9 @@
 +    }
 +    /* nothing owns the model, so the actor runs it (and the meshes under it) */
 +    if (f3dModel != NULL) {
++        g_f3d_capture = f3dModel->state != TASK_RUN; /* its TIM loads into the port's own copy */
 +        f3dModel = (Model *)runTask((Task *)f3dModel);
++        g_f3d_capture = 0;
 +    }
 +}
 +
@@ -138,6 +141,7 @@
 +    f3dLayer.getOtShift = f3dGetShift;
 +    f3dOt = ot;
 +    ch = m->children;
++    g_f3d_tag = 1; /* its polygons are textured from the port's copy (model_mesh.c) */
 +    for (i = 1; i < m->boneCount; i++) {
 +        if (m->bones[i].visible) {
 +            if (ch[i + 1] == NULL) {
@@ -148,6 +152,7 @@
 +            FIGHTSTG_drawMesh(ch[i + 1], &f3dLayer);
 +        }
 +    }
++    g_f3d_tag = 0;
 +    GsWSMATRIX = saveWS;
 +    GsLIGHTWSMATRIX = saveLight;
 +    return 1;
@@ -157,7 +162,7 @@
  /* The layer's sorted callback that draws an actor: its frame from its image,
   * mirrored for the directions 5 and up, and, when it has one, its shadow, a
   * sprite with its own texture page. The match depends on the shadow's y offset
-@@ -773,6 +916,15 @@
+@@ -773,6 +921,15 @@
          layer->getScroll(layer, &scroll);
          pos.x -= scroll.x;
          pos.y -= scroll.y;
@@ -173,7 +178,7 @@
          prim.any = GFX.funcs.getPrim();
          pos.y -= actor->z >> 8;
          setPolyFT4(prim.ft4);
-@@ -811,6 +963,9 @@
+@@ -811,6 +968,9 @@
          addPrim(ot, prim.any);
          pos.y += actor->z >> 8;
          prim.ft4++;
@@ -183,7 +188,7 @@
          if (actor->hasShadow != 0) {
              ot = layer->getOtEntry(layer, actor->depth + 1);
              shadow = actor->fieldImage;
-@@ -823,9 +978,14 @@
+@@ -823,9 +983,14 @@
              prim.sprt->w = 0x20;
              prim.sprt->h = 0x10;
              prim.sprt->clut = getClut(shadow->shadow.clutX, shadow->shadow.clutY);
@@ -199,7 +204,7 @@
              addPrim(ot, prim.any);
              prim.tpage++;
          }
-@@ -874,6 +1034,9 @@
+@@ -874,6 +1039,9 @@
      s32 i;
      ActorImage *image;
  

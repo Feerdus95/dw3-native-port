@@ -71,6 +71,10 @@ int LoadImage(RECT *r, uint32_t *p) {
     const uint16_t *src = (const uint16_t *)p;
     int y;
 
+    if (g_f3d_capture) { /* field_model3d's texture: the port keeps it, VRAM stays as it is */
+        f3d_load(r, src);
+        return 0;
+    }
     soft_write(r->x, r->y, r->w, r->h);
     for (y = 0; y < r->h && r->y + y < VRAM_H; y++) {
         memcpy(&g_vram[(r->y + y) * VRAM_W + r->x], src + y * r->w, (size_t)r->w * 2);

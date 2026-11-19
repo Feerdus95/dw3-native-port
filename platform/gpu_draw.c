@@ -871,9 +871,14 @@ static void line(int x0, int y0, int c0, int x1, int y1, int c1, int gouraud, in
 void gpu_gp0(const uint32_t *p, int n) {
     uint32_t cmd = p[0] >> 24;
 
+    /* field_model3d's polygons wait to go together (f3d.c): anything else ends the run */
+    if (f3d_pending() && !(cmd >= 0x34 && cmd < 0x40 && (cmd & 0x34) == 0x34 && n >= 6 && (p[5] >> 16 & 0x8000))) {
+        f3d_flush();
+    }
+
     if (cmd >= 0x20 && cmd < 0x40) {
         int gouraud = cmd & 0x10, quad = cmd & 8, tex = cmd & 4, semi = cmd & 2, raw = cmd & 1;
-        int nv = quad ? 4 : 3, i, k = 0, clut = 0;
+        int nv = quad ? 4 : 3, i, k = 0, clut = 0, tpg = 0;
         Vtx v[4];
         float fx[4], fy[4], fz[4], fmx[4] = {0, 0, 0, 0}, fmy[4] = {0, 0, 0, 0};
         uint32_t color = p[k++] & 0xFFFFFF;
@@ -898,12 +903,24 @@ void gpu_gp0(const uint32_t *p, int n) {
                 if (i == 0) {
                     clut = p[k] >> 16;
                 } else if (i == 1) {
-                    set_tpage(p[k] >> 16);
+                    tpg = p[k] >> 16;
+                    set_tpage(tpg & 0x7FFF);
                 }
                 k++;
             } else {
                 v[i].u = v[i].v = 0;
             }
+        }
+        if (tex && (tpg & 0x8000)) { /* field_model3d's (model_mesh.c): the card alone, from the port's own texture (f3d.c) */
+            uint8_t uv[4][2], col[4][3];
+            int clip[4] = { CLIP };
+
+            for (i = 0; i < nv; i++) {
+                uv[i][0] = v[i].u, uv[i][1] = v[i].v;
+                col[i][0] = v[i].r, col[i][1] = v[i].g, col[i][2] = v[i].b;
+            }
+            f3d_add(tpg & 0x7FFF, clut, nv, fx, fy, fz, uv, col, clip);
+            return;
         }
         i = (gouraud ? 1 : 0) | (tex ? 2 : 0) | (raw ? 4 : 0) | (semi ? 8 : 0);
         if (!tex && semi) {
@@ -1305,6 +1322,7 @@ void DrawOTag(uint32_t *p) {
         }
         p = (uint32_t *)(uintptr_t)(tag & 0xFFFFFF);
     }
+    f3d_flush(); /* field_model3d's last polygons (f3d.c) */
     s_map_a = 0, s_map_s = 1, s_map_d = 0;
     s_clip_a = 0, s_clip_s = 1;
     gfx_shadows_resolve();

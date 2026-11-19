@@ -34,6 +34,11 @@ void gfx_depth_models(void) {}
 void gfx_image(const struct SDL_Surface *img, unsigned *tex, float x0, float y0, float x1, float y1, int add, int cx1, int cy1, int cx2, int cy2) {}
 void gfx_battle_fog(int r, int g, int b) {}
 void native_effect_draw(unsigned key, float x, float y, float xs, int cx1, int cy1, int cx2, int cy2) {}
+int g_f3d_capture;
+void f3d_load(const RECT *r, const uint16_t *src) {}
+int f3d_pending(void) { return 0; }
+void f3d_flush(void) {}
+void f3d_add(int tp, int clut, int nv, const float *x, const float *y, const float *z, const uint8_t (*uv)[2], const uint8_t (*c)[3], const int *clip) {}
 void postcard_draw(int mode, float x, float y, float w, float h, int cx1, int cy1, int cx2, int cy2) {}
 int gte_precise(const uint32_t *word, float *x, float *y, float *z) { return 0; }
 int gte_precise_motion(const uint32_t *word, float *mx, float *my) { return 0; }

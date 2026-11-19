@@ -77,6 +77,12 @@ void perf_draw(struct SDL_Renderer *r);
 void native_effects_warm(void); /* once a frame from the start: the mod's effects read and put on the card, one picture a frame */
 void postcard_draw(int mode, float x, float y, float w, float h, int cx1, int cy1, int cx2, int cy2); /* postcards.c */
 void native_effect_draw(unsigned key, float x, float y, float xs, int cx1, int cy1, int cx2, int cy2);
+/* field_model3d's texture, kept by the port rather than in VRAM (f3d.c) */
+extern int g_f3d_tag, g_f3d_capture;
+void f3d_load(const RECT *r, const uint16_t *src);
+int f3d_pending(void);
+void f3d_flush(void);
+void f3d_add(int tp, int clut, int nv, const float *x, const float *y, const float *z, const uint8_t (*uv)[2], const uint8_t (*c)[3], const int *clip);
 int gte_precise(const uint32_t *word, float *x, float *y, float *z);
 int gte_precise_motion(const uint32_t *word, float *mx, float *my); /* DW3_UPSCALE_DATA=motion: the vertex's motion since last frame */
 int gte_motion_on(void);

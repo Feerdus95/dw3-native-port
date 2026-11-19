@@ -1,5 +1,5 @@
---- a/src/battle/battle_mode/model_mesh.c
-+++ b/src/battle/battle_mode/model_mesh.c
+--- a/src/battle/battle_mode/model_mesh.c	2026-11-18 20:59:35.775100200 -0300
++++ b/src/battle/battle_mode/model_mesh.c	2026-11-18 20:59:39.356106600 -0300
 @@ -288,6 +288,274 @@
      }
  }
@@ -482,7 +482,23 @@
          setPolyFT3(state->prim.ft3);
          if (state->abr) {
              setSemiTrans(state->prim.ft3, 1);
-@@ -736,12 +1163,28 @@
+@@ -706,6 +1133,15 @@
+     tp = state->cmd[6];
+     state->clut = getClut(cx, cy);
+     state->tpage = getTPage(tp, state->abr ? state->abr - 1 : 0, x + (state->cmd[2] << 6), y);
++#ifdef NATIVE
++    {
++        extern int g_f3d_tag;
++
++        if (g_f3d_tag) {
++            state->tpage |= 0x8000; /* field_model3d: the port textures it from its own copy (f3d.c) */
++        }
++    }
++#endif
+     state->cmd += 7;
+ }
+ 
+@@ -736,12 +1172,28 @@
          if (state->quad) {
              state->sxy[3] = state->screen[i3];
          }
@@ -511,7 +527,7 @@
              if (state->sxy[0] == state->sxy[1] || state->sxy[0] == state->sxy[2] ||
                  state->sxy[1] == state->sxy[2]) {
                  break;
-@@ -754,6 +1197,9 @@
+@@ -754,6 +1206,9 @@
              if (opz <= 0) {
                  break;
              }
@@ -521,7 +537,7 @@
              if (state->lit) {
                  p = state->cmd + (state->quad + 3);
                  state->colors[0] = state->normalColors[p[0]];
-@@ -812,6 +1258,89 @@
+@@ -812,6 +1267,89 @@
     (drawMeshPolygons). The match depends on the mesh coming in as a void *,
     on the ?: for q and on each polygon's checks and drawing being a
     do-while (0) with breaks (both in drawMeshPolygons). */
@@ -611,7 +627,7 @@
  void FIGHTSTG_drawMesh(void *arg, Layer *layer) {
      Mesh *mesh = arg;
      MATRIX m;
-@@ -820,13 +1349,51 @@
+@@ -820,13 +1358,51 @@
      s32 hi;
      s32 lo;
  
@@ -663,7 +679,7 @@
      FIGHTSTG_lightMesh(mesh);
      state.cmd = mesh->commands;
      state.texPos = mesh->texPos;
-@@ -891,6 +1458,12 @@
+@@ -891,6 +1467,12 @@
          }
      }
      GFX.funcs.setPrim(state.prim.ptr);
@@ -676,7 +692,7 @@
  }
  
  /* A primitive tag's word with its address replaced: the top byte of tag and
-@@ -1069,6 +1642,9 @@
+@@ -1069,6 +1651,9 @@
      mesh->texPos = texPos;
      mesh->draw = FIGHTSTG_queueMeshDraw;
      mesh->drawWireframe = FIGHTSTG_queueMeshWireframe;
