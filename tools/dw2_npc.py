@@ -34,14 +34,14 @@ NPCS = [("194_Wizardmon", 8180, 1600), ("233_Gatomon", 8181, 1150), ("182_Gomamo
 # the motion each Digimon stands in (default A:0, the battle idle): letter and index in its model.json
 ANIM = {}
 # the arm chains (bones, shoulder to hand) turned to hang: DW2's idle is a fighting stance; CROSS: arms folded
-ARMS = {"003_Agumon": [[3, 4, 5], [6, 7, 8]], "017_Gabumon": [[3, 4, 5], [6, 7, 8]], "048_Leomon": [[3, 4, 5], [6, 7, 8]],
+ARMS = {"003_Agumon": [[3, 4, 5], [6, 7, 8]], "017_Gabumon": [[3, 4, 5], [6, 7, 8]], 
         "042_Etemon": [[3, 4, 5], [6, 7, 8]], "065_MetalEtemon": [[3, 4, 5], [6, 7, 8]], "145_Veemon": [[13, 14, 15], [16, 17, 18]],
         "146_Flamedramon": [[15, 16], [17, 18]], "012_MetalGreymon": [[4, 5, 6], [7, 8, 9]], "092_Guardromon": [[4, 5, 6], [7, 8, 9]],
-        "184_Togemon": [[1, 2], [3, 4]], "187_Garudamon": [[9, 10, 11], [14, 15, 16]], "211_MagnaAngemon": [[18, 19, 20], [21, 22, 23]], "045_Biyomon": [[3, 4, 5], [6, 7, 8]]}
-CROSS = {"048_Leomon"}
+        "184_Togemon": [[1, 2], [3, 4]], "211_MagnaAngemon": [[18, 19, 20], [21, 22, 23]], "045_Biyomon": [[3, 4, 5], [6, 7, 8]]}
+CROSS = set()
 # the anthropomorphic ones stand as a person: legs straight down, the torso upright (root, hip, head bones)
-LEGS = {"048_Leomon": [[13, 14, 15, 16], [17, 18, 19, 20]], "187_Garudamon": [[18, 19, 20, 21], [23, 24, 25, 26]]}
-UPRIGHT = {"048_Leomon": (0, 9, 1), "187_Garudamon": (0, 17, 3)}
+LEGS = {}
+UPRIGHT = {}
 END = 30000
 FEET = 10            # the model's y points down: its lowest point sits here, on the field's floor
 SLOTS = 64           # the motions the file answers to: all the same loop
