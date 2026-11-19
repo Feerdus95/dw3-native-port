@@ -18,7 +18,7 @@ import dw1_models as m
 import dw2_npc as npc
 
 # (Digimon number, motion = the animation table's index, file id, height in model units, which texture change to keep: 1 = the second one the motion sets)
-NPCS = [(131, 30, 8202, 1400, 1)]
+NPCS = [(131, 30, 8202, 1960, 1)]
 SPLIT = 120          # the right part of the texture starts here: it holds the columns SPLIT to SPLIT + 127, a face reading both sides of 128 goes to it
 PAL_ROW = 248        # the palettes sit from this row of the 128 x 256 image, two a row
 
