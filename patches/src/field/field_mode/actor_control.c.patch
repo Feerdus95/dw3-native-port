@@ -1,5 +1,5 @@
---- a/src/field/field_mode/actor_control.c	2026-11-18 19:47:31.913633600 -0300
-+++ b/src/field/field_mode/actor_control.c	2026-11-18 22:03:34.300009500 -0300
+--- a/src/field/field_mode/actor_control.c	2026-11-18 22:51:08.605232600 -0300
++++ b/src/field/field_mode/actor_control.c	2026-11-18 22:51:20.955303700 -0300
 @@ -393,6 +393,9 @@
      s32 forced;
  
@@ -10,7 +10,7 @@
          pad = (PAD.getHeld(0) >> PAD_UP) & 0xF;
          pressed = (PAD.getPressed(0) & (1 << PAD_CROSS)) != 0;
          forced = FLAGS_00.checkCondition(FIELD_FLAG_TALK_AHEAD, 1);
-@@ -752,6 +755,158 @@
+@@ -752,6 +755,187 @@
      return actor->animDone;
  }
  
@@ -33,7 +33,13 @@
 +#define F3D_BONES 20     /* its bone list entry, and the motions' entry 0 (0460.bin) */
 +#define F3D_KEY (FIELD_CHARACTER_PARTNERS + PARTNER_AGUMON)
 +#define F3D_Z 24000.0f   /* the view's distance: weak perspective */
++/* the field motions added to the CS mod's 0499.bin (slots 53 to 56): idle, walk, run, stop, as long as the sprite's sets */
++#define F3D_MOT_IDLE 53
++#define F3D_MOT_WALK 54
++#define F3D_MOT_RUN 55
++#define F3D_MOT_STOP 56
 +static Model *f3dModel;
++static s32 f3dWant; /* the motion asked for */
 +static ModelControl f3dControl;
 +static void *f3dData;
 +static Layer f3dLayer;
@@ -67,6 +73,7 @@
 +static void f3dTick(Actor *actor) {
 +    FileSlot *slot;
 +    Vec2 tex = { 0, 0 }; /* the texture is kept by the port (f3d.c), never in VRAM: any place does */
++    s32 want;
 +
 +    if (!g_field_model3d) {
 +        if (f3dAlive()) {
@@ -90,6 +97,7 @@
 +        HEAP.zero(&f3dControl, sizeof f3dControl);
 +        f3dControl.active = 1;
 +        f3dControl.motion = 1;
++        f3dWant = 0;
 +        f3dModel = FIGHTSTG_createIdlingModel((F3D_FID << 16) | F3D_BONES, (F3D_FID << 16) | 0, tex, &f3dControl);
 +    }
 +    /* nothing owns the model, so the actor runs it (and the meshes under it) */
@@ -98,6 +106,27 @@
 +        FIGHTSTG_battle.frames = 1; /* a battle sets the frames each tick gone by; the motion steps by them */
 +        f3dModel = (Model *)runTask((Task *)f3dModel);
 +        g_f3d_capture = 0;
++        if (f3dModel != NULL && f3dModel->state == TASK_RUN) {
++            /* the motion follows the sprite's set: the same moments, the same frames' lengths */
++            switch (actor->animSet) {
++            case ACTOR_ANIM_WALK:
++                want = F3D_MOT_WALK;
++                break;
++            case ACTOR_ANIM_RUN:
++                want = F3D_MOT_RUN;
++                break;
++            case ACTOR_ANIM_STOP:
++                want = F3D_MOT_STOP;
++                break;
++            default:
++                want = F3D_MOT_IDLE;
++                break;
++            }
++            if (want != f3dWant) {
++                f3dWant = want;
++                f3dControl.motion = want;
++            }
++        }
 +    }
 +}
 +
@@ -169,7 +198,7 @@
  /* The layer's sorted callback that draws an actor: its frame from its image,
   * mirrored for the directions 5 and up, and, when it has one, its shadow, a
   * sprite with its own texture page. The match depends on the shadow's y offset
-@@ -773,6 +928,15 @@
+@@ -773,6 +957,15 @@
          layer->getScroll(layer, &scroll);
          pos.x -= scroll.x;
          pos.y -= scroll.y;
@@ -185,7 +214,7 @@
          prim.any = GFX.funcs.getPrim();
          pos.y -= actor->z >> 8;
          setPolyFT4(prim.ft4);
-@@ -811,6 +975,9 @@
+@@ -811,6 +1004,9 @@
          addPrim(ot, prim.any);
          pos.y += actor->z >> 8;
          prim.ft4++;
@@ -195,7 +224,7 @@
          if (actor->hasShadow != 0) {
              ot = layer->getOtEntry(layer, actor->depth + 1);
              shadow = actor->fieldImage;
-@@ -823,9 +990,14 @@
+@@ -823,9 +1019,14 @@
              prim.sprt->w = 0x20;
              prim.sprt->h = 0x10;
              prim.sprt->clut = getClut(shadow->shadow.clutX, shadow->shadow.clutY);
@@ -211,7 +240,7 @@
              addPrim(ot, prim.any);
              prim.tpage++;
          }
-@@ -874,6 +1046,9 @@
+@@ -874,6 +1075,9 @@
      s32 i;
      ActorImage *image;
  
