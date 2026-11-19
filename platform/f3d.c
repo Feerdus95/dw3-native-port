@@ -92,6 +92,12 @@ static int page_for(int tp, int clut) {
         }
     }
     s_pg[i].tp = tp & 0x9F, s_pg[i].clut = clut, s_pg[i].hash = h, s_pg[i].tex = 0;
+    if (SDL_getenv("DW3_F3D") != NULL) { /* a look at the page: f3d_<tpage>_<clut>.bmp */
+        char name[64];
+
+        SDL_snprintf(name, sizeof name, "f3d_%04x_%04x.bmp", tp, clut);
+        SDL_SaveBMP(s_pg[i].img, name);
+    }
     return i;
 }
 
