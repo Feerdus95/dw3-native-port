@@ -2,42 +2,12 @@
    All of it static, so it sits in the exe's image below 16 MB: the GPU's
    ordering tables keep 24-bit addresses (main.c checks it at startup). */
 #include "platform.h"
-#include <SDL3/SDL.h>
-#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include "../include/native.h"
 
 /* HEAP_BASE..+NATIVE_HEAP_SIZE (the game's heap.h, patched) */
 uint32_t HEAP_BASE[NATIVE_HEAP_SIZE / 4];
-
-/* Debug (heap_log.txt next to the exe): what the heap holds by tag, written when a field model is made (npc3d), to find who fills it */
-void native_heap_report(const char *why, void *first, void *end) {
-    struct blk { struct blk *prev, *next; int tag; } *b;
-    long bytes[8] = {0}, count[8] = {0}, big[8] = {0};
-    static int s_n;
-    char path[1024];
-    FILE *f;
-    int t;
-
-    if (s_n++ >= 400) {
-        return;
-    }
-    for (b = first; b != NULL && b != (struct blk *)end - 1; b = b->next) {
-        long n = (char *)b->next - (char *)b;
-
-        t = b->tag >= 0 && b->tag < 8 ? b->tag : 7;
-        bytes[t] += n, count[t]++;
-        if (n > big[t]) {
-            big[t] = n;
-        }
-    }
-    SDL_snprintf(path, sizeof path, "%sheap_log.txt", SDL_GetBasePath());
-    if ((f = fopen(path, "a")) != NULL) {
-        fprintf(f, "%s #%d: free %ld/%ld (max %ld) mode %ld/%ld (max %ld) file %ld/%ld (max %ld) locked %ld/%ld\n", why, s_n, bytes[0], count[0], big[0], bytes[2], count[2], big[2], bytes[3], count[3], big[3], bytes[4], count[4]);
-        fclose(f);
-    }
-}
 
 /* The mode overlays load at OVERLAY_VRAM and the stages at STAGE_VRAM: only
    data now (the code is linked in), but the game still copies the files
