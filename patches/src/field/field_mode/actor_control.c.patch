@@ -1,5 +1,5 @@
---- a/src/field/field_mode/actor_control.c	2026-11-19 15:58:58.991977800 -0300
-+++ b/src/field/field_mode/actor_control.c	2026-11-19 15:59:02.941391400 -0300
+--- a/src/field/field_mode/actor_control.c	2026-11-19 16:04:37.130964100 -0300
++++ b/src/field/field_mode/actor_control.c	2026-11-19 16:04:40.645086600 -0300
 @@ -393,6 +393,9 @@
      s32 forced;
  
@@ -10,7 +10,7 @@
          pad = (PAD.getHeld(0) >> PAD_UP) & 0xF;
          pressed = (PAD.getPressed(0) & (1 << PAD_CROSS)) != 0;
          forced = FLAGS_00.checkCondition(FIELD_FLAG_TALK_AHEAD, 1);
-@@ -752,6 +755,299 @@
+@@ -752,6 +755,286 @@
      return actor->animDone;
  }
  
@@ -120,21 +120,6 @@
 +    return NULL;
 +}
 +
-+/* The bytes the heap can give a new model: the free blocks and the cached files (evicted when an allocation needs them) */
-+static u32 f3dHeapRoom(void) {
-+    MemBlock *b;
-+    u32 n = 0;
-+
-+    for (b = HEAP.first; b != NULL && b != HEAP.end - 1; b = b->next) {
-+        if (b->tag == MEM_FREE || b->tag == MEM_FILE_CACHE) {
-+            n += (u8 *)b->next - (u8 *)b;
-+        }
-+    }
-+    return n;
-+}
-+
-+#define F3D_NPC_ROOM 0x40000 /* an NPC's model and file need this much: with less the allocator would evict files that are not there (a crash), the sprite stays */
-+
 +/* Makes the model once the file is in, and drops it when the file or the task is gone */
 +static void f3dTick(Actor *actor) {
 +    F3dSlot *s;
@@ -170,14 +155,16 @@
 +        tex.x = 64 * (s - f3dSlots);
 +    }
 +    slot = findFileSlot(fid);
++    if (slot != NULL && f3dAlive(s)) {
++        /* the model reads its file every frame, so the cache must see it used: else it is the oldest, evicted under the model
++           (a crash), and the model made again and again as the map streams in */
++        slot->lastUsed = GFX.funcs.getTime();
++    }
 +    if (f3dAlive(s)) {
 +        if (fid != s->fid || slot == NULL || slot->state != FILE_LOADED || slot->data != s->data) {
 +            killTask((Task *)s->model);
 +            s->model = NULL;
 +        }
-+    }
-+    if (s->model == NULL && s != &f3dSlots[0] && f3dHeapRoom() < F3D_NPC_ROOM) {
-+        return;
 +    }
 +    if (s->model == NULL && isFileLoading(fid) == 0) {
 +        s->fid = fid;
@@ -310,7 +297,7 @@
  /* The layer's sorted callback that draws an actor: its frame from its image,
   * mirrored for the directions 5 and up, and, when it has one, its shadow, a
   * sprite with its own texture page. The match depends on the shadow's y offset
-@@ -773,6 +1069,15 @@
+@@ -773,6 +1056,15 @@
          layer->getScroll(layer, &scroll);
          pos.x -= scroll.x;
          pos.y -= scroll.y;
@@ -326,7 +313,7 @@
          prim.any = GFX.funcs.getPrim();
          pos.y -= actor->z >> 8;
          setPolyFT4(prim.ft4);
-@@ -811,6 +1116,9 @@
+@@ -811,6 +1103,9 @@
          addPrim(ot, prim.any);
          pos.y += actor->z >> 8;
          prim.ft4++;
@@ -336,7 +323,7 @@
          if (actor->hasShadow != 0) {
              ot = layer->getOtEntry(layer, actor->depth + 1);
              shadow = actor->fieldImage;
-@@ -823,9 +1131,14 @@
+@@ -823,9 +1118,14 @@
              prim.sprt->w = 0x20;
              prim.sprt->h = 0x10;
              prim.sprt->clut = getClut(shadow->shadow.clutX, shadow->shadow.clutY);
@@ -352,7 +339,7 @@
              addPrim(ot, prim.any);
              prim.tpage++;
          }
-@@ -874,6 +1187,9 @@
+@@ -874,6 +1174,9 @@
      s32 i;
      ActorImage *image;
  
