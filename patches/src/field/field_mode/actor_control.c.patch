@@ -1,5 +1,5 @@
---- a/src/field/field_mode/actor_control.c	2026-11-19 15:12:32.766555300 -0300
-+++ b/src/field/field_mode/actor_control.c	2026-11-19 15:12:26.653208900 -0300
+--- a/src/field/field_mode/actor_control.c	2026-11-19 15:35:44.519445000 -0300
++++ b/src/field/field_mode/actor_control.c	2026-11-19 15:36:04.060225400 -0300
 @@ -393,6 +393,9 @@
      s32 forced;
  
@@ -10,7 +10,7 @@
          pad = (PAD.getHeld(0) >> PAD_UP) & 0xF;
          pressed = (PAD.getPressed(0) & (1 << PAD_CROSS)) != 0;
          forced = FLAGS_00.checkCondition(FIELD_FLAG_TALK_AHEAD, 1);
-@@ -752,6 +755,261 @@
+@@ -752,6 +755,281 @@
      return actor->animDone;
  }
  
@@ -50,6 +50,7 @@
 +    s32 fid; /* the file the model was made from */
 +    s32 own; /* it carries the field motions */
 +    s32 want; /* the motion asked for */
++    u32 cost; /* the most packet bytes one draw has taken: the field's buffer is small (0x6400) and a model that finds no room is left out */
 +} F3dSlot;
 +static F3dSlot f3dSlots[F3D_SLOTS];
 +static Layer f3dLayer;
@@ -212,9 +213,25 @@
 +    GsF_LIGHT lt;
 +    float R[3][3], Lv[3] = { -0.3f, -0.6f, -0.7f }, a, c, s, cp, sp, zc = F3D_Z;
 +    s32 i, j;
++    u8 *primAt;
 +
 +    if (fs == NULL || !(fs == &f3dSlots[0] ? g_field_model3d : g_field_npc3d) || !f3dAlive(fs) || m->state != TASK_RUN) {
 +        return 0;
++    }
++    {
++        u8 *at = (u8 *)GFX.prim, *end = NULL;
++        s32 k;
++
++        for (k = 0; k < 2; k++) {
++            if (at >= (u8 *)GFX.primBufs[k] && at <= (u8 *)GFX.primBufs[k] + GFX.primBufSize) {
++                end = (u8 *)GFX.primBufs[k] + GFX.primBufSize;
++            }
++        }
++        /* the sprites drawn after it need room too: a model that would overrun the buffer is left out (the heap's next block is past it) */
++        if (end == NULL || end - at < (s32)(fs->cost != 0 ? fs->cost : 0x4000) + 0x1000) {
++            return 0;
++        }
++        primAt = at;
 +    }
 +    gte_push(); /* the layer's projection, offset and lights come back when the model is drawn */
 +    a = (actor->dir * 45 + g_f3d_yaw) * 3.14159265f / 180.0f;
@@ -262,6 +279,9 @@
 +        }
 +    }
 +    g_f3d_tag = 0;
++    if ((u32)((u8 *)GFX.prim - primAt) > fs->cost) {
++        fs->cost = (u8 *)GFX.prim - primAt;
++    }
 +    GsWSMATRIX = saveWS;
 +    GsLIGHTWSMATRIX = saveLight;
 +    gte_pop();
@@ -272,7 +292,7 @@
  /* The layer's sorted callback that draws an actor: its frame from its image,
   * mirrored for the directions 5 and up, and, when it has one, its shadow, a
   * sprite with its own texture page. The match depends on the shadow's y offset
-@@ -773,6 +1031,15 @@
+@@ -773,6 +1051,15 @@
          layer->getScroll(layer, &scroll);
          pos.x -= scroll.x;
          pos.y -= scroll.y;
@@ -288,7 +308,7 @@
          prim.any = GFX.funcs.getPrim();
          pos.y -= actor->z >> 8;
          setPolyFT4(prim.ft4);
-@@ -811,6 +1078,9 @@
+@@ -811,6 +1098,9 @@
          addPrim(ot, prim.any);
          pos.y += actor->z >> 8;
          prim.ft4++;
@@ -298,7 +318,7 @@
          if (actor->hasShadow != 0) {
              ot = layer->getOtEntry(layer, actor->depth + 1);
              shadow = actor->fieldImage;
-@@ -823,9 +1093,14 @@
+@@ -823,9 +1113,14 @@
              prim.sprt->w = 0x20;
              prim.sprt->h = 0x10;
              prim.sprt->clut = getClut(shadow->shadow.clutX, shadow->shadow.clutY);
@@ -314,7 +334,7 @@
              addPrim(ot, prim.any);
              prim.tpage++;
          }
-@@ -874,6 +1149,9 @@
+@@ -874,6 +1169,9 @@
      s32 i;
      ActorImage *image;
  
