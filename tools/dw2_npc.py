@@ -86,9 +86,10 @@ def idle_poses(model, sel="A:0", arms=None, cross=False, legs=(), up=None):
         if up: row = upright(model, row, *up)
         if arms: row, st = hang(model, row, arms, cross, st, legs)
         out.append(row)
-    if up:    # a person standing: the stance's motion (the torso swaying) is gone, the one pose breathes
-        root = up[0]; p, r, s = out[0][root]; n = len(out)
-        out = [[(p, r, tuple(int(c * (1 + 0.015 * math.sin(2 * math.pi * i / n))) for c in s)) if b == root else q for b, q in enumerate(out[0])] for i in range(n)]
+    if up:    # a person standing: the body (torso, arms, legs) holds frame 0's pose and breathes; the rest (wings, head, tail) keeps its motion
+        root = up[0]; n = len(out)
+        fixed = {b for b, bo in enumerate(model["bones"]) if bo["parent"] < 0} | {b for c in list(arms) + list(legs) for b in c}
+        out = [[(q[0], q[1], tuple(int(c * (1 + 0.015 * math.sin(2 * math.pi * i / n))) for c in q[2])) if b == root else q for b, q in enumerate([out[0][b] if b in fixed else out[i][b] for b in range(len(out[0]))])] for i in range(n)]
     return out
 
 def rot_between(a, b):
@@ -134,6 +135,15 @@ def upright(model, row, root, hip, head):
     rot, sc = euler(np.round(N * 4096).astype(int)); out = list(row); out[root] = (out[root][0], rot, sc)
     return out
 
+def flat_foot(model, b, N):
+    """a foot flat on the floor: the long axis of its mesh (the toes') turned horizontal, its heading kept"""
+    V = np.array(model["bones"][b]["verts"], float)
+    if len(V) < 3: return N
+    C = V - V.mean(0); a = np.linalg.eigh(C.T @ C)[1][:, 2]
+    v = N @ a; v /= np.linalg.norm(v); h = np.array([v[0], 0.0, v[2]])
+    if np.linalg.norm(h) < 1e-3: return N
+    return rot_between(v, h / np.linalg.norm(h)) @ N
+
 def hang(model, row, arms, cross, st=None, legs=()):
     """DW2 fights with its arms up: each arm chain (bones from shoulder to hand) is turned to hang, outward as far as it takes not to cut through the body (the first frame's choice, OUTS, is kept for the rest); with cross, the forearms lie across the chest. Returns (pose, outs)"""
     Wl, Wt = fk(model, row); chains = list(arms) + list(legs); outs = st["outs"] if st else None
@@ -150,7 +160,10 @@ def hang(model, row, arms, cross, st=None, legs=()):
                     else: want = np.array([side * outs[ci], 1.0, 0.0])
                     Q = rot_between(d, want / np.linalg.norm(want))
                 if b in cache: Nl[b] = cache[b]       # the first frame's orientation: the limb does not spin with the stance's motion
-                else: Nl[b] = cache[b] = Q @ Wl[b]
+                else:
+                    N = Q @ Wl[b]
+                    if ci >= len(arms) and k == len(chain) - 1: N = flat_foot(model, b, N)
+                    Nl[b] = cache[b] = N
                 p = model["bones"][b]["parent"]
                 m = np.linalg.inv(Nl[p]) @ Nl[b]
                 rot, sc = euler(np.round(m * 4096).astype(int))
