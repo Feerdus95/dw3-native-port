@@ -223,6 +223,10 @@ custom_digimons = 1
 custom_agumon = 1
 custom_veemon = 1
 
+# NPC Digimon drawn as 3D models (Wizardmon, Gatomon, Gomamon, Piximon) from data/custom/8180.bin..8183.bin, which tools/dw2_npc.py makes from your own Digimon World 2 extraction.
+# 0 = sprites (default). Experimental.
+field_npc3d = 0
+
 # 1: debug keys. F1 the developers' stage select (stages, sound test, test
 # battles), F3 the sound test, F4 the vibration test, F2 the game state to game_<n>.bin, F5 / F9 save / load a state
 # (saves/quick.state, only for this same build)

@@ -185,6 +185,8 @@ const Lang LANG_IT = {
         [O_CUSTOM_DIGIMONS] = {"Digimon da battaglia custom", "Interruttore generale dei modelli di battaglia personalizzati in data/custom (Agumon, Veemon). Spento usa quelli del gioco."},
         [O_CUSTOM_AGUMON] = {"Agumon custom", "Il modello Agumon personalizzato in battaglia, al posto di quello del gioco."},
         [O_CUSTOM_VEEMON] = {"Veemon custom", "Il modello Veemon personalizzato in battaglia, al posto di quello del gioco."},
+
+        [O_FIELD_NPC3D] = {"NPC 3D sul campo", "Sperimentale. Disegna alcuni NPC Digimon sul campo come modelli 3D da data/custom (creati con tools/dw2_npc.py) invece degli sprite."},
         [O_MENU_WRAP] = {"Cursore a giro", "Su dalla prima riga porta all'ultima e giù dall'ultima alla prima: menu, liste oggetti, negozi e tecniche."},
         [O_FAST_TEXT] = {"Testo rapido (tieni X)", "Tenere premuto X fa avanzare i dialoghi senza premere a ogni riga, fuori da battaglie e giochi di carte, dove X conferma i comandi. Da Dmw2003FastText di markisha64."},
         [O_FAST_TRAVEL] = {"Viaggio rapido (mappa, X)", "Sulla mappa, X su una zona visitata ti porta lì subito, da una delle porte del gioco aperte in quel punto della storia. Da Flawe's Mod di Flawe."},

@@ -187,6 +187,7 @@ button can be changed in the options menu's Input tab, **Controls**.
 | Custom sounds | on by default: the sound an effect's `effect.json` gives (see below) plays instead of the game's hit sound (an effect without one keeps the game's), and so do the sounds of the sound library that replace one of the game's. It switches in game, from the Mods tab |
 | Custom scripts | on by default: the battle scripts of `data/mods/scripts/` (see below) play instead of the game's for the fighters that have one. Off plays the game's own; it switches in game, from the Mods tab |
 | Custom Battle Digimons | on by default: the battle models of `data/custom/<file id>.bin` (Agumon 499, Veemon 526) play instead of the disc's, which stays untouched. Off plays the game's own; one switch for all (`custom_digimons`) and one per Digimon (`custom_agumon`, `custom_veemon`), from the Mods tab; a model shows at the next battle. A file in `data/mods/` still wins. The field's 3D Agumon has its own file, `data/custom/0499-field.bin` (without it, it uses the battle model in its idle motion) |
+| 3D NPCs (field) | off by default (`field_npc3d`, Mods tab and launcher): some NPC Digimon (Wizardmon, Gatomon, Gomamon, Piximon) are drawn as 3D models in their idle loop instead of sprites. The models are `data/custom/8180.bin` to `8183.bin`, made by `tools/dw2_npc.py` from the player's own Digimon World 2 extraction; they are never shipped, and without them the sprites stay. Experimental |
 
 `native.ini` can also be written by hand (see `native.ini.example`); every line is optional:
 

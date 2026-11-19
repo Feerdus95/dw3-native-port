@@ -17,10 +17,21 @@ static const struct {
     int *on;
 } MODELS[] = {{499, &g_custom_agumon}, {526, &g_custom_veemon}};
 
+/* The field NPCs that can be drawn as a 3D model (npc3d): the character (the stage's actor id) and the file made by tools/dw2_npc.py */
+static const struct {
+    int key1, fid;
+} NPC3D[] = {{22, 8180}, {20, 8181}, {121, 8181}, {183, 8182}, {24, 8183}}; /* Wizardmon, Gatomon (two ids), Gomamon, Piximon */
+
 /* the path of the file a custom model stands for, or NULL when the disc's (or a mod's) is the one: the option is off, or fid isn't one */
 const char *custom_model_path(int fid, char *buf, size_t size) {
     size_t i;
 
+    for (i = 0; i < SDL_arraysize(NPC3D); i++) { /* a field NPC's model (npc3d): never in place of a disc file, its id is the port's */
+        if (NPC3D[i].fid == fid) {
+            SDL_snprintf(buf, size, "%s/custom/%04d.bin", data_dir(), fid);
+            return buf;
+        }
+    }
     if (fid == NATIVE_F3D_FID) {
         SDL_snprintf(buf, size, "%s/custom/%04d-field.bin", data_dir(), NATIVE_F3D_BATTLE_FID);
         return buf;
@@ -32,6 +43,32 @@ const char *custom_model_path(int fid, char *buf, size_t size) {
         }
     }
     return NULL;
+}
+
+/* The file of a field NPC's 3D model: 0 when the option is off, the character has none, or its file is not in data/custom (checked once) */
+int native_npc3d_fid(int key1) {
+    static signed char have[SDL_arraysize(NPC3D)]; /* 0 unknown, 1 there, -1 not */
+    char path[1200];
+    size_t i;
+    FILE *f;
+
+    if (!g_field_npc3d) {
+        return 0;
+    }
+    for (i = 0; i < SDL_arraysize(NPC3D); i++) {
+        if (NPC3D[i].key1 == key1) {
+            if (have[i] == 0) {
+                SDL_snprintf(path, sizeof path, "%s/custom/%04d.bin", data_dir(), NPC3D[i].fid);
+                f = fopen(path, "rb");
+                have[i] = f != NULL ? 1 : -1;
+                if (f != NULL) {
+                    fclose(f);
+                }
+            }
+            return have[i] > 0 ? NPC3D[i].fid : 0;
+        }
+    }
+    return 0;
 }
 
 /* The file id the field's 3D Agumon is made from: its own file when it is there (*own = 1, and then it carries the field motions),

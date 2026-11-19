@@ -13,12 +13,13 @@
 
 int g_f3d_tag, g_f3d_capture;
 
-static uint16_t *s_sh; /* the copy of VRAM the model's images went to */
+static uint16_t *s_sh; /* the copy of VRAM the models' images went to */
 #define TRIS 8192
 static PropVtx *s_v; /* malloc'd: a static one would push the game's memory past the GPU's 24-bit tags */
-static int s_n, s_clip[4];
-static unsigned s_gen = 1; /* bumped by each load: the atlas is made again */
+static int s_n, s_clip[4], s_cur = -1; /* s_cur: the atlas the waiting polygons are textured from */
+static unsigned s_gen[16]; /* per page: bumped by each load into it, its atlas is made again */
 
+/* a model's image went to (r->x, r->y): each model has a page of its own (the texPos the field gives it), so its atlas is its own */
 void f3d_load(const RECT *r, const uint16_t *src) {
     int y;
 
@@ -28,22 +29,22 @@ void f3d_load(const RECT *r, const uint16_t *src) {
     for (y = 0; y < r->h && r->y + y < VRAM_H; y++) {
         memcpy(&s_sh[(r->y + y) * VRAM_W + r->x], src + y * r->w, (size_t)r->w * 2);
     }
-    s_gen++;
+    s_gen[(r->x / 64) & 15]++;
 }
 
-/* The atlas: a 256 x 256 image of each page seen through each CLUT in use, stacked, so that the whole model is
-   one draw. The card's texture is made once per image: a CLUT that turns up later makes a new image */
-#define SLOTS 8
+/* The atlases: one per page, a 256 x 256 image of the page seen through each CLUT in use, stacked, so that a model is one draw.
+   The card's texture is made once per image: a CLUT that turns up later makes a new image */
+#define SLOTS 24
 static struct {
     int tp[SLOTS], clut[SLOTS], n;
     unsigned gen;
     SDL_Surface *img;
     unsigned tex;
-} s_at;
+} s_at[16];
 
-static void decode(int slot, int tp, int clut) {
+static void decode(int a, int slot, int tp, int clut) {
     int mode = tp >> 7 & 3, x0 = (tp & 15) * 64, y0 = (tp >> 4 & 1) * 256, cx = (clut & 63) * 16, cy = clut >> 6;
-    uint32_t *out = (uint32_t *)s_at.img->pixels + slot * 256 * 256;
+    uint32_t *out = (uint32_t *)s_at[a].img->pixels + slot * 256 * 256;
     int j, u;
 
     for (j = 0; j < 256; j++) {
@@ -60,41 +61,41 @@ static void decode(int slot, int tp, int clut) {
 void f3d_flush(void);
 
 static int slot_for(int tp, int clut) {
-    int mode = tp >> 7 & 3, x0 = (tp & 15) * 64, cx = (clut & 63) * 16, i;
+    int mode = tp >> 7 & 3, x0 = (tp & 15) * 64, cx = (clut & 63) * 16, i, a = tp & 15;
     int w = mode == 0 ? 64 : 128, cn = mode == 0 ? 16 : 256;
 
     if (s_sh == NULL || mode > 1 || x0 + w > VRAM_W || cx + cn > VRAM_W) {
         return -1;
     }
-    if (s_at.img != NULL && s_at.gen != s_gen) { /* a new load: what was seen is stale */
+    if (s_at[a].img != NULL && s_at[a].gen != s_gen[a]) { /* a new load: what was seen is stale */
         f3d_flush();
-        SDL_DestroySurface(s_at.img);
-        s_at.img = NULL, s_at.n = 0;
+        SDL_DestroySurface(s_at[a].img);
+        s_at[a].img = NULL, s_at[a].n = 0;
     }
-    for (i = 0; i < s_at.n; i++) {
-        if (s_at.tp[i] == (tp & 0x9F) && s_at.clut[i] == clut) {
+    for (i = 0; i < s_at[a].n; i++) {
+        if (s_at[a].tp[i] == (tp & 0x9F) && s_at[a].clut[i] == clut) {
             return i;
         }
     }
-    if (s_at.n >= SLOTS) {
+    if (s_at[a].n >= SLOTS) {
         return -1;
     }
-    if (s_at.img == NULL || s_at.tex != 0) { /* a new image: the old one's texture is on the card already */
+    if (s_at[a].img == NULL || s_at[a].tex != 0) { /* a new image: the old one's texture is on the card already */
         f3d_flush();
         SDL_Surface *img = SDL_CreateSurface(256, 256 * SLOTS, SDL_PIXELFORMAT_RGBA32);
 
         if (img == NULL) {
             return -1;
         }
-        if (s_at.img != NULL) {
-            memcpy(img->pixels, s_at.img->pixels, (size_t)256 * 256 * 4 * s_at.n);
-            SDL_DestroySurface(s_at.img);
+        if (s_at[a].img != NULL) {
+            memcpy(img->pixels, s_at[a].img->pixels, (size_t)256 * 256 * 4 * s_at[a].n);
+            SDL_DestroySurface(s_at[a].img);
         }
-        s_at.img = img, s_at.tex = 0, s_at.gen = s_gen;
+        s_at[a].img = img, s_at[a].tex = 0, s_at[a].gen = s_gen[a];
     }
-    s_at.tp[s_at.n] = tp & 0x9F, s_at.clut[s_at.n] = clut;
-    decode(s_at.n, tp, clut);
-    return s_at.n++;
+    s_at[a].tp[s_at[a].n] = tp & 0x9F, s_at[a].clut[s_at[a].n] = clut;
+    decode(a, s_at[a].n, tp, clut);
+    return s_at[a].n++;
 }
 
 /* The polygons waiting to go together */
@@ -111,9 +112,9 @@ static int by_far(const void *a, const void *b) { /* the triangles' mean depth, 
 }
 
 void f3d_flush(void) {
-    if (s_n > 0 && s_at.img != NULL) {
+    if (s_n > 0 && s_cur >= 0 && s_at[s_cur].img != NULL) {
         qsort(s_v, (size_t)s_n, sizeof(PropVtx) * 3, by_far);
-        gfx_props(s_at.img, &s_at.tex, s_v, s_n * 3, s_clip[0], s_clip[1], s_clip[2], s_clip[3], NULL);
+        gfx_props(s_at[s_cur].img, &s_at[s_cur].tex, s_v, s_n * 3, s_clip[0], s_clip[1], s_clip[2], s_clip[3], NULL);
     }
     s_n = 0;
 }
@@ -124,10 +125,11 @@ void f3d_add(int tp, int clut, int nv, const float *x, const float *y, const flo
     static const int T[2][3] = {{0, 1, 2}, {1, 2, 3}};
     int slot, t, k, a;
 
-    if (s_n > 0 && memcmp(clip, s_clip, sizeof s_clip) != 0) {
+    if (s_n > 0 && (memcmp(clip, s_clip, sizeof s_clip) != 0 || s_cur != (tp & 15))) { /* another clip, or another model's atlas */
         f3d_flush();
     }
     slot = slot_for(tp, clut);
+    s_cur = tp & 15;
     if (slot < 0 || (s_v == NULL && (s_v = malloc(TRIS * 3 * sizeof *s_v)) == NULL)) {
         return;
     }

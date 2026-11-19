@@ -1,5 +1,5 @@
---- a/src/field/field_mode/actor_control.c	2026-11-19 12:19:02.443238800 -0300
-+++ b/src/field/field_mode/actor_control.c	2026-11-19 12:19:05.734681800 -0300
+--- a/src/field/field_mode/actor_control.c	2026-11-19 15:12:32.766555300 -0300
++++ b/src/field/field_mode/actor_control.c	2026-11-19 15:12:26.653208900 -0300
 @@ -393,6 +393,9 @@
      s32 forced;
  
@@ -10,7 +10,7 @@
          pad = (PAD.getHeld(0) >> PAD_UP) & 0xF;
          pressed = (PAD.getPressed(0) & (1 << PAD_CROSS)) != 0;
          forced = FLAGS_00.checkCondition(FIELD_FLAG_TALK_AHEAD, 1);
-@@ -752,6 +755,198 @@
+@@ -752,6 +755,261 @@
      return actor->animDone;
  }
  
@@ -19,7 +19,8 @@
 +float sinf(float);
 +float cosf(float);
 +long lroundf(float);
-+extern int g_f3d_tag, g_f3d_capture;
++extern int g_f3d_tag, g_f3d_capture, g_field_model3d, g_field_npc3d;
++int native_npc3d_fid(int key1);
 +int native_f3d_fid(int *own);
 +s32 native_skin_draw(Model *model, Layer *layer);
 +void gte_push(void);
@@ -39,12 +40,18 @@
 +#define F3D_MOT_WALK 54
 +#define F3D_MOT_RUN 55
 +#define F3D_MOT_STOP 56
-+static Model *f3dModel;
-+static s32 f3dWant; /* the motion asked for */
-+static ModelControl f3dControl;
-+static void *f3dData;
-+static s32 f3dFid; /* the file the model was made from (native_f3d_fid) */
-+static s32 f3dOwn; /* it carries the field motions */
++#define F3D_SLOTS 9 /* 0 the partner's, 1 to 8 the NPCs' (npc3d) */
++#define F3D_NPC_BONES 1 /* an NPC's file lists its bones in entry 1 (tools/dw2_npc.py) */
++typedef struct F3dSlot {
++    Model *model;
++    Actor *actor; /* the NPC it is for (the partner's slot has none) */
++    ModelControl control;
++    void *data; /* the file's data when the model was made */
++    s32 fid; /* the file the model was made from */
++    s32 own; /* it carries the field motions */
++    s32 want; /* the motion asked for */
++} F3dSlot;
++static F3dSlot f3dSlots[F3D_SLOTS];
 +static Layer f3dLayer;
 +static u_long *f3dOt;
 +
@@ -56,67 +63,122 @@
 +    return -6; /* every polygon in the actor's slot */
 +}
 +
-+/* Whether the model's task is still registered (a map change frees it without telling us) */
-+static s32 f3dAlive(void) {
++/* Whether a task is still registered (a map change frees them without telling us) */
++static s32 f3dTaskAlive(Task *task) {
 +    s32 i;
 +
-+    if (f3dModel == NULL) {
-+        return 0;
-+    }
 +    for (i = 0; i < TASK_REGISTRY_SIZE; i++) {
-+        if (TASK_REGISTRY.tasks[i] == (Task *)f3dModel) {
++        if (TASK_REGISTRY.tasks[i] == task) {
 +            return 1;
 +        }
 +    }
-+    f3dModel = NULL;
 +    return 0;
++}
++
++static s32 f3dAlive(F3dSlot *s) {
++    if (s->model == NULL) {
++        return 0;
++    }
++    if (f3dTaskAlive((Task *)s->model)) {
++        return 1;
++    }
++    s->model = NULL;
++    return 0;
++}
++
++static void f3dDrop(F3dSlot *s) {
++    if (f3dAlive(s)) {
++        killTask((Task *)s->model);
++    }
++    s->model = NULL;
++    s->actor = NULL;
++}
++
++/* The slot of an actor that has a model (the partner Agumon, or an NPC whose file is in data/custom), made when MAKE; NULL for any other */
++static F3dSlot *f3dSlotOf(Actor *actor, s32 make) {
++    s32 i;
++
++    if (actor->key1 == F3D_KEY) {
++        return &f3dSlots[0];
++    }
++    if (!g_field_npc3d || native_npc3d_fid(actor->key1) == 0) {
++        return NULL;
++    }
++    for (i = 1; i < F3D_SLOTS; i++) {
++        if (f3dSlots[i].actor == actor) {
++            return &f3dSlots[i];
++        }
++    }
++    for (i = 1; make && i < F3D_SLOTS; i++) { /* a free one, or one whose actor is gone */
++        if (f3dSlots[i].actor == NULL || !f3dTaskAlive((Task *)f3dSlots[i].actor)) {
++            f3dDrop(&f3dSlots[i]);
++            f3dSlots[i].actor = actor;
++            return &f3dSlots[i];
++        }
++    }
++    return NULL;
 +}
 +
 +/* Makes the model once the file is in, and drops it when the file or the task is gone */
 +static void f3dTick(Actor *actor) {
++    F3dSlot *s;
 +    FileSlot *slot;
-+    Vec2 tex = { 0, 0 }; /* the texture is kept by the port (f3d.c), never in VRAM: any place does */
++    Vec2 tex = { 0, 0 }; /* the texture is kept by the port (f3d.c), never in VRAM: each model has a page of its own */
 +    s32 want;
 +    s32 fid;
++    s32 bones;
++    s32 i;
 +    int own;
 +
 +    if (!g_field_model3d) {
-+        if (f3dAlive()) {
-+            killTask((Task *)f3dModel);
-+            f3dModel = NULL;
++        f3dDrop(&f3dSlots[0]);
++    }
++    if (!g_field_npc3d) {
++        for (i = 1; i < F3D_SLOTS; i++) {
++            if (f3dSlots[i].actor == actor) {
++                f3dDrop(&f3dSlots[i]);
++            }
 +        }
++    }
++    s = f3dSlotOf(actor, 1);
++    if (s == NULL || (s == &f3dSlots[0] && !g_field_model3d)) {
 +        return;
 +    }
-+    if (actor->key1 != F3D_KEY) {
-+        return;
++    if (s == &f3dSlots[0]) {
++        fid = native_f3d_fid(&own);
++        bones = F3D_BONES;
++    } else {
++        fid = native_npc3d_fid(actor->key1);
++        own = 1;
++        bones = F3D_NPC_BONES;
++        tex.x = 64 * (s - f3dSlots);
 +    }
-+    fid = native_f3d_fid(&own);
 +    slot = findFileSlot(fid);
-+    if (f3dAlive()) {
-+        if (fid != f3dFid || slot == NULL || slot->state != FILE_LOADED || slot->data != f3dData) {
-+            killTask((Task *)f3dModel);
-+            f3dModel = NULL;
++    if (f3dAlive(s)) {
++        if (fid != s->fid || slot == NULL || slot->state != FILE_LOADED || slot->data != s->data) {
++            killTask((Task *)s->model);
++            s->model = NULL;
 +        }
 +    }
-+    if (f3dModel == NULL && isFileLoading(fid) == 0) {
-+        f3dFid = fid;
-+        f3dOwn = own;
-+        f3dData = findFileSlot(fid)->data;
-+        HEAP.zero(&f3dControl, sizeof f3dControl);
-+        f3dControl.active = 1;
-+        f3dControl.motion = 1;
-+        f3dWant = 0;
-+        f3dModel = FIGHTSTG_createIdlingModel((fid << 16) | F3D_BONES, (fid << 16) | 0, tex, &f3dControl);
++    if (s->model == NULL && isFileLoading(fid) == 0) {
++        s->fid = fid;
++        s->own = own;
++        s->data = findFileSlot(fid)->data;
++        HEAP.zero(&s->control, sizeof s->control);
++        s->control.active = 1;
++        s->control.motion = 1;
++        s->want = 0;
++        s->model = FIGHTSTG_createIdlingModel((fid << 16) | bones, (fid << 16) | 0, tex, &s->control);
 +    }
 +    /* nothing owns the model, so the actor runs it (and the meshes under it) */
-+    if (f3dModel != NULL) {
-+        g_f3d_capture = f3dModel->state != TASK_RUN; /* its TIM loads into the port's own copy */
++    if (s->model != NULL) {
++        g_f3d_capture = s->model->state != TASK_RUN; /* its TIM loads into the port's own copy */
 +        FIGHTSTG_battle.frames = 1; /* a battle sets the frames each tick gone by; the motion steps by them */
-+        f3dModel = (Model *)runTask((Task *)f3dModel);
++        s->model = (Model *)runTask((Task *)s->model);
 +        g_f3d_capture = 0;
-+        if (f3dModel != NULL && f3dModel->state == TASK_RUN) {
-+            /* the motion follows the sprite's set: the same moments, the same frames' lengths */
-+            switch (f3dOwn ? actor->animSet : -1) {
++        if (s->model != NULL && s->model->state == TASK_RUN) {
++            /* the motion follows the sprite's set: the same moments, the same frames' lengths (an NPC's one loop is every motion's) */
++            switch (s != &f3dSlots[0] ? -2 : s->own ? actor->animSet : -1) {
 +            case ACTOR_ANIM_WALK:
 +                want = F3D_MOT_WALK;
 +                break;
@@ -133,9 +195,9 @@
 +                want = F3D_MOT_IDLE;
 +                break;
 +            }
-+            if (want != f3dWant) {
-+                f3dWant = want;
-+                f3dControl.motion = want;
++            if (want != s->want) {
++                s->want = want;
++                s->control.motion = want;
 +            }
 +        }
 +    }
@@ -143,14 +205,15 @@
 +
 +/* Draws the model at the actor's foot (pos) into ot; 0 when there is none yet */
 +static s32 f3dDraw(Actor *actor, Layer *layer, u_long *ot, Vec2 *pos) {
-+    Model *m = f3dModel;
++    F3dSlot *fs = f3dSlotOf(actor, 0);
++    Model *m = fs != NULL ? fs->model : NULL;
 +    Mesh **ch;
 +    MATRIX saveWS = GsWSMATRIX, saveLight = GsLIGHTWSMATRIX;
 +    GsF_LIGHT lt;
 +    float R[3][3], Lv[3] = { -0.3f, -0.6f, -0.7f }, a, c, s, cp, sp, zc = F3D_Z;
 +    s32 i, j;
 +
-+    if (!g_field_model3d || !f3dAlive() || actor->key1 != F3D_KEY || m->state != TASK_RUN) {
++    if (fs == NULL || !(fs == &f3dSlots[0] ? g_field_model3d : g_field_npc3d) || !f3dAlive(fs) || m->state != TASK_RUN) {
 +        return 0;
 +    }
 +    gte_push(); /* the layer's projection, offset and lights come back when the model is drawn */
@@ -209,7 +272,7 @@
  /* The layer's sorted callback that draws an actor: its frame from its image,
   * mirrored for the directions 5 and up, and, when it has one, its shadow, a
   * sprite with its own texture page. The match depends on the shadow's y offset
-@@ -773,6 +968,15 @@
+@@ -773,6 +1031,15 @@
          layer->getScroll(layer, &scroll);
          pos.x -= scroll.x;
          pos.y -= scroll.y;
@@ -225,7 +288,7 @@
          prim.any = GFX.funcs.getPrim();
          pos.y -= actor->z >> 8;
          setPolyFT4(prim.ft4);
-@@ -811,6 +1015,9 @@
+@@ -811,6 +1078,9 @@
          addPrim(ot, prim.any);
          pos.y += actor->z >> 8;
          prim.ft4++;
@@ -235,7 +298,7 @@
          if (actor->hasShadow != 0) {
              ot = layer->getOtEntry(layer, actor->depth + 1);
              shadow = actor->fieldImage;
-@@ -823,9 +1030,14 @@
+@@ -823,9 +1093,14 @@
              prim.sprt->w = 0x20;
              prim.sprt->h = 0x10;
              prim.sprt->clut = getClut(shadow->shadow.clutX, shadow->shadow.clutY);
@@ -251,7 +314,7 @@
              addPrim(ot, prim.any);
              prim.tpage++;
          }
-@@ -874,6 +1086,9 @@
+@@ -874,6 +1149,9 @@
      s32 i;
      ActorImage *image;
  

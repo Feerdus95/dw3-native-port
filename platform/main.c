@@ -201,6 +201,8 @@ static void read_ini(int data_only) {
             g_custom_veemon = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "field_model3d") == 0) {
             g_field_model3d = atoi(value) != 0;
+        } else if (SDL_strcasecmp(key, "field_npc3d") == 0) {
+            g_field_npc3d = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "f3d_scale") == 0) {
             g_f3d_scale = atoi(value);
         } else if (SDL_strcasecmp(key, "f3d_pitch") == 0) {

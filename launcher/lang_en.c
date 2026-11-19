@@ -185,6 +185,8 @@ const Lang LANG_EN = {
         [O_CUSTOM_DIGIMONS] = {"Custom Battle Digimons", "Master switch for the custom battle models in data/custom (Agumon, Veemon). Off plays the game's own."},
         [O_CUSTOM_AGUMON] = {"Custom Agumon", "The custom Agumon model in battle, instead of the game's."},
         [O_CUSTOM_VEEMON] = {"Custom Veemon", "The custom Veemon model in battle, instead of the game's."},
+
+        [O_FIELD_NPC3D] = {"3D NPCs on the field", "Experimental. Draws some NPC Digimon on the field as 3D models from data/custom (made with tools/dw2_npc.py) instead of sprites."},
         [O_MENU_WRAP] = {"Menu cursor wraps", "Up from the first row goes to the last and down from the last to the first, in the field menu, item lists, shops and techniques."},
         [O_FAST_TEXT] = {"Fast text (hold X)", "Holding X advances the dialogue instead of pressing it for each line, outside battles and card games, where X confirms commands. After Dmw2003FastText, by markisha64."},
         [O_FAST_TRAVEL] = {"Fast travel (map, X)", "On the map screen, X on an area you have visited takes you there at once, through one of the game's own doors open at that point of the story. After Flawe's Mod, by Flawe."},
