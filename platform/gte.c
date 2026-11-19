@@ -35,6 +35,8 @@ SAVED static int16_t RT[3][3], LM[3][3], LCM[3][3];
 SAVED static int32_t TR[3], BK[3];
 SAVED static int32_t OFX, OFY, H = 1000, DQA, DQB, ZSF3 = 0x155, ZSF4 = 0x100;
 
+static struct { int32_t h, ofx, ofy, bk[3]; int16_t lcm[3][3]; } s_push; /* gte_push's */
+
 /* MAC1-3 before their shift, for the render scale's fractions */
 static double s_exact[3];
 
@@ -554,6 +556,20 @@ void InitGeom(void) {
 void SetGeomOffset(int ofx, int ofy) {
     OFX = ofx << 16;
     OFY = ofy << 16;
+}
+
+/* The projection, offset, back colour and light colours kept, and given back: what draws with its own view
+   in the middle of a layer (the field's 3D actor) leaves the layer's as it found it */
+void gte_push(void) {
+    s_push.h = H, s_push.ofx = OFX, s_push.ofy = OFY;
+    memcpy(s_push.bk, BK, sizeof BK);
+    memcpy(s_push.lcm, LCM, sizeof LCM);
+}
+
+void gte_pop(void) {
+    H = s_push.h, OFX = s_push.ofx, OFY = s_push.ofy;
+    memcpy(BK, s_push.bk, sizeof BK);
+    memcpy(LCM, s_push.lcm, sizeof LCM);
 }
 
 void SetBackColor(int r, int g, int b) {

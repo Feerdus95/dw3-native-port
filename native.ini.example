@@ -151,7 +151,7 @@ full_exp_share = 0
 # and f3d_yaw the model's turn, both in degrees, f3d_ground moves the feet in pixels.
 field_model3d = 0
 f3d_scale = 60
-f3d_pitch = 0
+f3d_pitch = 30
 f3d_yaw = 0
 f3d_ground = 0
 
