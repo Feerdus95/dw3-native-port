@@ -19,7 +19,7 @@ import dw2_npc as npc
 
 # (Digimon number, motion = the animation table's index, file id, height in model units, which texture change to keep: 1 = the second one the motion sets,
 #  how far below the floor its lowest point sits: it moves down the screen, the sprite sits lower than the model's centre)
-NPCS = [(131, 30, 8202, 2350, 1, 500)]
+NPCS = [(131, 30, 8202, 2750, 1, 650)]
 SPLIT = 120          # the right part of the texture starts here: it holds the columns SPLIT to SPLIT + 127, a face reading both sides of 128 goes to it
 PAL_ROW = 248        # the palettes sit from this row of the 128 x 256 image, two a row
 
