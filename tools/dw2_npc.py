@@ -21,7 +21,6 @@ NPCS = [("194_Wizardmon", 8180, 1600), ("233_Gatomon", 8181, 1150), ("182_Gomamo
         ("011_Numemon", 8189, 1000),
         ("048_Leomon", 8190, 2100),
         ("092_Guardromon", 8191, 1800),
-        ("007_Airdramon", 8192, 2600),
         ("042_Etemon", 8193, 2000),
         ("065_MetalEtemon", 8194, 2400),
         ("012_MetalGreymon", 8195, 2400),
