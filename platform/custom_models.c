@@ -21,7 +21,9 @@ static const struct {
 static const struct {
     int key1, fid;
 } NPC3D[] = {{22, 8180}, {20, 8181}, {121, 8181}, {183, 8182}, {24, 8183},
-                                                  {34, 8184}, {226, 8184}, {227, 8184}, {365, 8184}, {35, 8185}, {41, 8186}, {42, 8187}, {66, 8188}, {371, 8188}, {405, 8188}, {105, 8189}, {27, 8190}, {404, 8190}, {21, 8191}, {62, 8192}, {97, 8193}, {98, 8193}, {193, 8194}, {298, 8194}, {123, 8195}, {124, 8196}, {134, 8197}, {135, 8198}, {136, 8199}, {151, 8200}, {165, 8201}}; /* Wizardmon, Gatomon (two ids), Gomamon, Piximon, then the DW2 Digimon of the rest (ids from the stage tables) */
+                                                  {34, 8184}, {226, 8184}, {227, 8184}, {365, 8184}, {35, 8185}, {41, 8186}, {42, 8187}, {66, 8188}, {371, 8188}, {405, 8188}, {105, 8189}, {27, 8190}, {404, 8190}, {21, 8191}, {62, 8192}, {97, 8193}, {98, 8193}, {193, 8194}, {298, 8194}, {123, 8195}, {124, 8196}, {134, 8197}, {135, 8198}, {136, 8199}, {151, 8200}, {165, 8201},
+    /* the other ids with the same sprite file (characters.json animFiles): variants and event copies */
+    {120, 8181}, {366, 8184}, {228, 8185}, {229, 8185}, {233, 8188}, {234, 8188}, {372, 8188}, {285, 8189}, {345, 8189}, {346, 8189}, {348, 8189}, {349, 8189}, {350, 8189}, {373, 8190}, {374, 8190}, {184, 8193}, {185, 8193}, {186, 8193}, {187, 8193}, {188, 8193}, {189, 8193}, {190, 8193}, {191, 8193}, {297, 8193}, {323, 8193}, {324, 8193}, {325, 8193}, {363, 8193}, {364, 8193}, {387, 8193}, {388, 8193}, {207, 8194}, {286, 8200}}; /* Wizardmon, Gatomon, Gomamon, Piximon, then the DW2 Digimon of the rest (ids from the stage tables), then the ids that share their sprites */
 
 /* the path of the file a custom model stands for, or NULL when the disc's (or a mod's) is the one: the option is off, or fid isn't one */
 const char *custom_model_path(int fid, char *buf, size_t size) {
