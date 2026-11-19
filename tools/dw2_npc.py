@@ -86,6 +86,9 @@ def idle_poses(model, sel="A:0", arms=None, cross=False, legs=(), up=None):
         if up: row = upright(model, row, *up)
         if arms: row, st = hang(model, row, arms, cross, st, legs)
         out.append(row)
+    if up:    # a person standing: the stance's motion (the torso swaying) is gone, the one pose breathes
+        root = up[0]; p, r, s = out[0][root]; n = len(out)
+        out = [[(p, r, tuple(int(c * (1 + 0.015 * math.sin(2 * math.pi * i / n))) for c in s)) if b == root else q for b, q in enumerate(out[0])] for i in range(n)]
     return out
 
 def rot_between(a, b):
@@ -159,7 +162,7 @@ def hang(model, row, arms, cross, st=None, legs=()):
         if not cross:
             for ci in range(len(arms)):
                 best = None
-                for o in OUTS:
+                for o in (OUTS[:2] if legs else OUTS):     # a person's arms stay close to the body
                     outs[ci] = o; score = penetration(model, apply(outs, {}), arms, ci) + 3 * o
                     if best is None or score < best[0]: best = (score, o)
                 outs[ci] = best[1]
