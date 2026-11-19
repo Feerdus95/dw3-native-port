@@ -19,13 +19,15 @@ import dw2_npc as npc
 
 # (Digimon number, motion = the animation table's index, file id, height in model units, which texture change to keep: 1 = the second one the motion sets,
 #  how far below the floor its lowest point sits: it moves down the screen, the sprite sits lower than the model's centre)
-NPCS = [(131, 30, 8202, 2750, 1, 650)]
+NPCS = [(131, 30, 8202, 2750, 1, 650, None),
+        (17, 9, 8186, 1250, 1, 250, (22, 24)),      # Gabumon (Asuka inn): the last frames of the lying down, in a loop; the height is the one standing
+        (45, 9, 8187, 1100, 2, 250, (45, 49))]      # Biyomon
 SPLIT = 120          # the right part of the texture starts here: it holds the columns SPLIT to SPLIT + 127, a face reading both sides of 128 goes to it
 PAL_ROW = 248        # the palettes sit from this row of the 128 x 256 image, two a row
 
 def rd(path): return open(os.path.join(FILES, path), "rb").read()
 
-def load(i, k, bake):
+def load(i, k, bake, keys=None):
     exe = rd("SLUS_010.32")
     code = exe[m.T_NAME + 8 * i:m.T_NAME + 8 * i + 8].split(b"\0")[0].decode()
     name = exe[m.T_PARA + 52 * i:m.T_PARA + 52 * i + 20].split(b"\0")[0].decode() or code
@@ -37,6 +39,7 @@ def load(i, k, bake):
     off = struct.unpack_from("<%dI" % (m.u32(mmd, anims) // 4), mmd, anims)[k]
     an = m.Anim(mmd, anims + off, n)
     frames, _ = an.play()
+    if keys: frames = frames[keys[0]:keys[1] + 1]      # a stretch of the motion, played as a loop
     cx, cy, pals, w, h, pix = m.read_tim(rd("CHDAT/ALLTIM.TIM")[m.TIM_STRIDE * i:m.TIM_STRIDE * (i + 1)])
     assert (w, h) == (256, 128) and len(pals) <= 16
     px = np.zeros((128, 256), np.uint8)       # the 4 bit pixels unpacked, low nibble first
@@ -60,6 +63,7 @@ def load(i, k, bake):
     objs = []
     for j, (obj, parent) in enumerate(skel):
         verts, faces, _ = m.read_object(mmd, tmd, obj) if obj < m.u32(mmd, tmd + 8) else ([], [], 0)
+        if j and not verts: verts = [[0, 0, 0]]     # a mesh with no vertex would have its first screen position written past its empty buffer (a heap header)
         objs.append((parent, verts, faces))
     # the image: the first 128 columns, the columns from SPLIT under them, the palettes at the bottom; a face that fits neither is moved to free texels
     T = np.zeros((256, 128), np.uint8); used = np.zeros((256, 128), bool); used[PAL_ROW:] = True
@@ -117,10 +121,13 @@ def load(i, k, bake):
 SIGN = -1.0      # DW2's stored normals point the other way than (b - a) x (c - a): the same winding as these faces
 if __name__ == "__main__":
     want = sys.argv[1:]
-    for i, k, fid, height, bake, drop in NPCS:
-        name, model, image = load(i, k, bake)
+    for i, k, fid, height, bake, drop, keys in NPCS:
+        name, model, image = load(i, k, bake, keys)
         if want and not any(w.lower() in name.lower() for w in want): continue
         d = os.environ.get("DW1_TMP", os.path.join(HERE, "..", "build", "dw1")); os.makedirs(os.path.join(d, name), exist_ok=True)
         json.dump(model, open(os.path.join(d, name, "model.json"), "w")); open(os.path.join(d, name, "image.bin"), "wb").write(image)
         npc.SRC, npc.FEET = d, 10 + drop
+        if keys:       # the height given is the Digimon standing (the motion's first frame): a lying one is as long, not as tall
+            ext = lambda mo: (lambda e: e[1] - e[0])(npc.extent(mo, npc.idle_poses(mo, "A:0")[0]))
+            height = height * ext(model) / ext(load(i, k, bake)[1])
         print(json.dumps(npc.build(name, fid, height)))

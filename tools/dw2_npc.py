@@ -15,8 +15,6 @@ OUT = os.environ.get("NPC_OUT", os.path.join(HERE, "..", "data", "custom"))
 NPCS = [("194_Wizardmon", 8180, 1600), ("233_Gatomon", 8181, 1150), ("182_Gomamon", 8182, 900), ("055_Piximon", 8183, 1300),
         ("003_Agumon", 8184, 1205),
         ("145_Veemon", 8185, 1100),
-        ("017_Gabumon", 8186, 1250),
-        ("045_Biyomon", 8187, 1100),
         ("031_Patamon", 8188, 800),
         ("011_Numemon", 8189, 1000),
         ("048_Leomon", 8190, 2100),
