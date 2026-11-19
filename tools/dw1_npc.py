@@ -17,8 +17,9 @@ sys.path.insert(0, HERE)
 import dw1_models as m
 import dw2_npc as npc
 
-# (Digimon number, motion = the animation table's index, file id, height in model units, which texture change to keep: 1 = the second one the motion sets)
-NPCS = [(131, 30, 8202, 1960, 1)]
+# (Digimon number, motion = the animation table's index, file id, height in model units, which texture change to keep: 1 = the second one the motion sets,
+#  how far below the floor its lowest point sits: it moves down the screen, the sprite sits lower than the model's centre)
+NPCS = [(131, 30, 8202, 2350, 1, 500)]
 SPLIT = 120          # the right part of the texture starts here: it holds the columns SPLIT to SPLIT + 127, a face reading both sides of 128 goes to it
 PAL_ROW = 248        # the palettes sit from this row of the 128 x 256 image, two a row
 
@@ -116,10 +117,10 @@ def load(i, k, bake):
 SIGN = -1.0      # DW2's stored normals point the other way than (b - a) x (c - a): the same winding as these faces
 if __name__ == "__main__":
     want = sys.argv[1:]
-    for i, k, fid, height, bake in NPCS:
+    for i, k, fid, height, bake, drop in NPCS:
         name, model, image = load(i, k, bake)
         if want and not any(w.lower() in name.lower() for w in want): continue
         d = os.environ.get("DW1_TMP", os.path.join(HERE, "..", "build", "dw1")); os.makedirs(os.path.join(d, name), exist_ok=True)
         json.dump(model, open(os.path.join(d, name, "model.json"), "w")); open(os.path.join(d, name, "image.bin"), "wb").write(image)
-        npc.SRC = d
+        npc.SRC, npc.FEET = d, 10 + drop
         print(json.dumps(npc.build(name, fid, height)))
