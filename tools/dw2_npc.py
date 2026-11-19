@@ -88,18 +88,6 @@ def idle_poses(model, sel="A:0", arms=None, cross=False, legs=(), up=None):
         out.append(row)
     return out
 
-def sleeping(model, P):
-    """the first pose lying on its side (the roots turned a quarter about the forward axis), the battle idle's motion gone, breathing slowly"""
-    R = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]]); n = len(P); out = []
-    for i in range(n):
-        row = P[0]; br = 1.0 + 0.03 * math.sin(2 * math.pi * i / n); new = list(row)
-        for b, bo in enumerate(model["bones"]):
-            if bo["parent"] < 0:
-                M = R @ (rotm(row[b][1]) * (np.array(row[b][2]) / 4096.0)[None, :]); M[:, 1] *= br; M[:, 0] *= 1.0
-                rot, sc = euler(np.round(M * 4096).astype(int)); new[b] = (tuple(float(c) for c in R @ np.array(row[b][0], float)), rot, sc)
-        out.append(new)
-    return out
-
 def rot_between(a, b):
     """the rotation that takes the unit vector a to b (Rodrigues)"""
     v = np.cross(a, b); c = float(np.dot(a, b))
@@ -250,13 +238,12 @@ def motions(ticks):
     head = SLOTS * 4
     return struct.pack("<%dI" % SLOTS, *([head] * SLOTS)) + steps
 
-def build(name, fid, height, sel="A:0", arms=None, sleep=False):
+def build(name, fid, height, sel="A:0", arms=None):
     d = os.path.join(SRC, name)
     model = json.load(open(os.path.join(d, "model.json")))
     image = open(os.path.join(d, "image.bin"), "rb").read()
     P = idle_poses(model, sel, ARMS.get(name) if arms is None else arms, name in CROSS, LEGS.get(name, ()), UPRIGHT.get(name)); n = len(P); nb = len(model["bones"])
-    lo, hi = extent(model, P[0]); k = height / (hi - lo)       # the standing height, also for the sleeper
-    if sleep: P = sleeping(model, P)
+    lo, hi = extent(model, P[0]); k = height / (hi - lo)
     # scale: the meshes and the distances between joints; the feet on the floor: the roots lifted
     for bo in model["bones"]: bo["verts"] = [[r16(c * k) for c in v] for v in bo["verts"]]
     P = [[(tuple(c * k for c in p), r, s) for p, r, s in row] for row in P]
@@ -284,12 +271,7 @@ def build(name, fid, height, sel="A:0", arms=None, sleep=False):
     open(tmp, "wb").write(data); os.replace(tmp, path)
     return dict(name=name, fid=fid, bones=nb, frames=n, ticks=ticks, scale=round(k, 3), height=round(hi - lo + 0, 1), size=len(data))
 
-# the NPCs whose sprite sleeps (Gabumon and Biyomon in Asuka's inn; Airdramon's sprite stays: its model has no closed eyes and only a flying loop): the same models lying down, under files of their own
-SLEEPERS = [("017_Gabumon", 8202, 1250), ("045_Biyomon", 8203, 1100)]
-
 if __name__ == "__main__":
     want = sys.argv[1:]
     for name, fid, height in NPCS:
         if not want or any(w.lower() in name.lower() for w in want): print(json.dumps(build(name, fid, height, os.environ.get("NPC_ANIM") or ANIM.get(name, "A:0"))))
-    for name, fid, height in SLEEPERS:
-        if not want or any(w.lower() in name.lower() for w in want): print(json.dumps(build(name, fid, height, ANIM.get(name, "A:0"), sleep=True)))
