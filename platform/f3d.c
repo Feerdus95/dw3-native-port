@@ -29,7 +29,7 @@ void f3d_load(const RECT *r, const uint16_t *src) {
 
 /* A texture page seen through a CLUT, as the RGBA image it makes (colour 0 is clear). The card's texture
    is made once per image, so a page whose texels did not change keeps its own */
-#define PAGES 8
+#define PAGES 32 /* the model's CLUT rows (4 a row) each make one */
 static struct {
     int tp, clut;
     uint32_t hash;
@@ -104,7 +104,7 @@ static int page_for(int tp, int clut) {
 /* The polygons waiting, of one page, to go to the card together */
 #define TRIS 1024
 static PropVtx *s_v; /* malloc'd: a static one would push the game's memory past the GPU's 24-bit tags */
-static int s_n, s_page = -1, s_clip[4];
+static int s_n, s_page = -1, s_clip[4], s_tp, s_clut;
 
 int f3d_pending(void) {
     return s_n > 0;
@@ -129,8 +129,13 @@ void f3d_flush(void) {
    (128 as the texture is) */
 void f3d_add(int tp, int clut, int nv, const float *x, const float *y, const float *z, const uint8_t (*uv)[2], const uint8_t (*c)[3], const int *clip) {
     static const int T[2][3] = {{0, 1, 2}, {1, 2, 3}};
-    int pg = page_for(tp, clut), t, k, a;
+    int pg, t, k, a;
 
+    if (s_n > 0 && (tp != s_tp || clut != s_clut)) { /* its page may be the one a new image takes the place of */
+        f3d_flush();
+    }
+    s_tp = tp, s_clut = clut;
+    pg = page_for(tp, clut);
     if (pg < 0 || (s_v == NULL && (s_v = malloc(TRIS * 3 * sizeof *s_v)) == NULL)) {
         return;
     }
