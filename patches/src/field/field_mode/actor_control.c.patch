@@ -1,5 +1,5 @@
---- a/src/field/field_mode/actor_control.c	2026-11-19 16:41:58.272708800 -0300
-+++ b/src/field/field_mode/actor_control.c	2026-11-19 16:41:51.285928300 -0300
+--- a/src/field/field_mode/actor_control.c	2026-11-19 19:36:09.576239000 -0300
++++ b/src/field/field_mode/actor_control.c	2026-11-19 19:36:02.287931700 -0300
 @@ -393,6 +393,9 @@
      s32 forced;
  
@@ -10,7 +10,7 @@
          pad = (PAD.getHeld(0) >> PAD_UP) & 0xF;
          pressed = (PAD.getPressed(0) & (1 << PAD_CROSS)) != 0;
          forced = FLAGS_00.checkCondition(FIELD_FLAG_TALK_AHEAD, 1);
-@@ -752,6 +755,286 @@
+@@ -752,6 +755,273 @@
      return actor->animDone;
  }
  
@@ -87,10 +87,9 @@
 +    return 0;
 +}
 +
++/* The model is let go, not killed: its meshes' buffers came from a heap that may have been reset since (the kill freed them: a crash), and it
++   stays on the task list until the map's tasks are cleared */
 +static void f3dDrop(F3dSlot *s) {
-+    if (f3dAlive(s)) {
-+        killTask((Task *)s->model);
-+    }
 +    s->model = NULL;
 +    s->actor = NULL;
 +}
@@ -128,20 +127,9 @@
 +    s32 want;
 +    s32 fid;
 +    s32 bones;
-+    s32 i;
 +    int own;
 +
-+    if (!g_field_model3d) {
-+        f3dDrop(&f3dSlots[0]);
-+    }
-+    if (!g_field_npc3d) {
-+        for (i = 1; i < F3D_SLOTS; i++) {
-+            if (f3dSlots[i].actor == actor) {
-+                f3dDrop(&f3dSlots[i]);
-+            }
-+        }
-+    }
-+    s = f3dSlotOf(actor, 1);
++    s = f3dSlotOf(actor, 1); /* with its option off a model is kept, not run nor drawn, for when it is on again */
 +    if (s == NULL || (s == &f3dSlots[0] && !g_field_model3d)) {
 +        return;
 +    }
@@ -162,7 +150,6 @@
 +    }
 +    if (f3dAlive(s)) {
 +        if (fid != s->fid || slot == NULL || slot->state != FILE_LOADED || slot->data != s->data) {
-+            killTask((Task *)s->model);
 +            s->model = NULL;
 +        }
 +    }
@@ -297,7 +284,7 @@
  /* The layer's sorted callback that draws an actor: its frame from its image,
   * mirrored for the directions 5 and up, and, when it has one, its shadow, a
   * sprite with its own texture page. The match depends on the shadow's y offset
-@@ -773,6 +1056,15 @@
+@@ -773,6 +1043,15 @@
          layer->getScroll(layer, &scroll);
          pos.x -= scroll.x;
          pos.y -= scroll.y;
@@ -313,7 +300,7 @@
          prim.any = GFX.funcs.getPrim();
          pos.y -= actor->z >> 8;
          setPolyFT4(prim.ft4);
-@@ -811,6 +1103,9 @@
+@@ -811,6 +1090,9 @@
          addPrim(ot, prim.any);
          pos.y += actor->z >> 8;
          prim.ft4++;
@@ -323,7 +310,7 @@
          if (actor->hasShadow != 0) {
              ot = layer->getOtEntry(layer, actor->depth + 1);
              shadow = actor->fieldImage;
-@@ -823,9 +1118,14 @@
+@@ -823,9 +1105,14 @@
              prim.sprt->w = 0x20;
              prim.sprt->h = 0x10;
              prim.sprt->clut = getClut(shadow->shadow.clutX, shadow->shadow.clutY);
@@ -339,7 +326,7 @@
              addPrim(ot, prim.any);
              prim.tpage++;
          }
-@@ -874,6 +1174,9 @@
+@@ -874,6 +1161,9 @@
      s32 i;
      ActorImage *image;
  
