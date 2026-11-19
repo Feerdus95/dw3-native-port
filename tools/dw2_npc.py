@@ -39,6 +39,9 @@ ARMS = {"003_Agumon": [[3, 4, 5], [6, 7, 8]], "017_Gabumon": [[3, 4, 5], [6, 7, 
         "146_Flamedramon": [[15, 16], [17, 18]], "012_MetalGreymon": [[4, 5, 6], [7, 8, 9]], "092_Guardromon": [[4, 5, 6], [7, 8, 9]],
         "184_Togemon": [[1, 2], [3, 4]], "187_Garudamon": [[9, 10, 11], [14, 15, 16]], "211_MagnaAngemon": [[18, 19, 20], [21, 22, 23]], "045_Biyomon": [[3, 4, 5], [6, 7, 8]]}
 CROSS = {"048_Leomon"}
+# the anthropomorphic ones stand as a person: legs straight down, the torso upright (root, hip, head bones)
+LEGS = {"048_Leomon": [[13, 14, 15, 16], [17, 18, 19, 20]], "187_Garudamon": [[18, 19, 20, 21], [23, 24, 25, 26]]}
+UPRIGHT = {"048_Leomon": (0, 9, 1), "187_Garudamon": (0, 17, 3)}
 END = 30000
 FEET = 10            # the model's y points down: its lowest point sits here, on the field's floor
 SLOTS = 64           # the motions the file answers to: all the same loop
@@ -67,12 +70,12 @@ def euler(M):
     k = 4096 / (2 * math.pi)
     return tuple(int(round(a * k)) for a in (rx, ry, rz)), tuple(int(round(max(-7.99, min(7.99, x)) * 4096)) for x in s)
 
-def idle_poses(model, sel="A:0", arms=None, cross=False):
+def idle_poses(model, sel="A:0", arms=None, cross=False, legs=(), up=None):
     """[frame][bone] = (position, rotation, scale) of a motion of a motion file, "letter:index": A:0 is DW2's battle idle"""
     letter, ix = sel.split(":")
     A = next(a for fn, a in sorted(model["animfiles"].items()) if fn[0] == letter)
     an = next(a for a in A["anims"] if a["index"] == int(ix) and a["frames"])
-    out = []
+    out = []; st = None
     for fr in an["frames"]:
         row = []
         for b in range(len(model["bones"])):
@@ -80,7 +83,21 @@ def idle_poses(model, sel="A:0", arms=None, cross=False):
             if not t: row.append(((0, 0, 0), (0, 0, 0), (4096, 4096, 4096))); continue
             r, tr = t[min(fr[b], len(t) - 1)]
             rot, sc = euler(r); row.append((tuple(tr), rot, sc))
-        out.append(hang(model, row, arms, cross) if arms else row)
+        if up: row = upright(model, row, *up)
+        if arms: row, st = hang(model, row, arms, cross, st, legs)
+        out.append(row)
+    return out
+
+def sleeping(model, P):
+    """the pose lying on its side (the roots turned a quarter about the forward axis), breathing slowly"""
+    R = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]]); n = len(P); out = []
+    for i, row in enumerate(P):
+        br = 1.0 + 0.03 * math.sin(2 * math.pi * i / n); new = list(row)
+        for b, bo in enumerate(model["bones"]):
+            if bo["parent"] < 0:
+                M = R @ (rotm(row[b][1]) * (np.array(row[b][2]) / 4096.0)[None, :]); M[:, 1] *= br; M[:, 0] *= 1.0
+                rot, sc = euler(np.round(M * 4096).astype(int)); new[b] = (tuple(float(c) for c in R @ np.array(row[b][0], float)), rot, sc)
+        out.append(new)
     return out
 
 def rot_between(a, b):
@@ -90,30 +107,76 @@ def rot_between(a, b):
     K = np.array([[0, -v[2], v[1]], [v[2], 0, -v[0]], [-v[1], v[0], 0]])
     return np.eye(3) + K + K @ K / (1 + c)
 
-def hang(model, row, arms, cross):
-    """DW2 fights with its arms up: each arm chain (bones from shoulder to hand) is turned to hang, a bit outward; with cross, the forearms lie across the chest"""
+def fk(model, row):
+    """the world matrices and positions of the bones posed as ROW"""
     nb = len(row); M = [rotm(r) * (np.array(s) / 4096.0)[None, :] for p, r, s in row]
     Wl, Wt = [None] * nb, [None] * nb
     for b, bo in enumerate(model["bones"]):
         p = bo["parent"]
         Wl[b] = M[b] if p < 0 else Wl[p] @ M[b]
         Wt[b] = np.array(row[b][0], float) if p < 0 else Wt[p] + Wl[p] @ np.array(row[b][0], float)
-    Nl = list(Wl); out = list(row)
-    for chain in arms:
-        side = 1.0 if Wt[chain[0]][0] > 0 else -1.0
-        for k, b in enumerate(chain):
-            if k + 1 < len(chain):
-                d = Wt[chain[k + 1]] - Wt[b]; d /= np.linalg.norm(d)
-                if cross and k == 1: want = np.array([-side * 1.0, -0.1, -0.35 * side])    # the forearm: across, one over the other
-                elif cross: want = np.array([side * 0.1, 1.0, -0.25])
-                else: want = np.array([side * 0.18, 1.0, 0.0])
-                Q = rot_between(d, want / np.linalg.norm(want))
-            Nl[b] = Q @ Wl[b]
-            p = model["bones"][b]["parent"]
-            m = np.linalg.inv(Nl[p]) @ Nl[b]
-            rot, sc = euler(np.round(m * 4096).astype(int))
-            out[b] = (out[b][0], rot, sc)
+    return Wl, Wt
+
+def world_verts(model, Wl, Wt, bones):
+    V = [(Wl[b] @ np.array(model["bones"][b]["verts"], float).T).T + Wt[b] for b in bones if len(model["bones"][b]["verts"])]
+    return np.concatenate(V) if V else np.zeros((0, 3))
+
+def penetration(model, row, arms, ci):
+    """how many vertices of the arm CI lie inside the body (the other bones): per band of height, the body's box in x and z, shrunk a little"""
+    Wl, Wt = fk(model, row); chain = {b for c in arms for b in c}
+    body = world_verts(model, Wl, Wt, [b for b in range(len(row)) if b not in chain]); arm = world_verts(model, Wl, Wt, arms[ci])
+    if not len(body) or not len(arm): return 0
+    band = 80.0; bb = np.floor(body[:, 1] / band).astype(int); n = 0
+    for v in arm:
+        i = int(math.floor(v[1] / band)); sel = body[(bb >= i - 1) & (bb <= i + 1)]
+        if len(sel) < 3: continue
+        lo, hi = sel.min(axis=0), sel.max(axis=0); m = 0.12 * (hi - lo)
+        if lo[0] + m[0] < v[0] < hi[0] - m[0] and lo[2] + m[2] < v[2] < hi[2] - m[2]: n += 1
+    return n
+
+OUTS = (0.18, 0.35, 0.55, 0.8, 1.1)   # how far out (x per unit down) an arm may be turned to clear the body
+
+def upright(model, row, root, hip, head):
+    """a person standing: the root (the torso) turned so that the way from the hip to the head points straight up"""
+    Wl, Wt = fk(model, row); v = Wt[head] - Wt[hip]; v /= np.linalg.norm(v)
+    N = rot_between(v, np.array([0.0, -1.0, 0.0])) @ Wl[root]
+    rot, sc = euler(np.round(N * 4096).astype(int)); out = list(row); out[root] = (out[root][0], rot, sc)
     return out
+
+def hang(model, row, arms, cross, st=None, legs=()):
+    """DW2 fights with its arms up: each arm chain (bones from shoulder to hand) is turned to hang, outward as far as it takes not to cut through the body (the first frame's choice, OUTS, is kept for the rest); with cross, the forearms lie across the chest. Returns (pose, outs)"""
+    Wl, Wt = fk(model, row); chains = list(arms) + list(legs); outs = st["outs"] if st else None
+
+    def apply(outs, cache):
+        Nl = list(Wl); out = list(row)
+        for ci, chain in enumerate(chains):
+            side = 1.0 if Wt[chain[0]][0] > 0 else -1.0
+            for k, b in enumerate(chain):
+                if k + 1 < len(chain):
+                    d = Wt[chain[k + 1]] - Wt[b]; d /= np.linalg.norm(d)
+                    if cross and ci < len(arms) and k == 1: want = np.array([-side * 1.0, -0.1, -0.35 * side])    # the forearm: across, one over the other
+                    elif cross and ci < len(arms): want = np.array([side * 0.1, 1.0, -0.25])
+                    else: want = np.array([side * outs[ci], 1.0, 0.0])
+                    Q = rot_between(d, want / np.linalg.norm(want))
+                if b in cache: Nl[b] = cache[b]       # the first frame's orientation: the limb does not spin with the stance's motion
+                else: Nl[b] = cache[b] = Q @ Wl[b]
+                p = model["bones"][b]["parent"]
+                m = np.linalg.inv(Nl[p]) @ Nl[b]
+                rot, sc = euler(np.round(m * 4096).astype(int))
+                out[b] = (out[b][0], rot, sc)
+        return out
+
+    if st is None:
+        outs = [OUTS[0]] * len(arms) + [0.04] * len(legs)
+        if not cross:
+            for ci in range(len(arms)):
+                best = None
+                for o in OUTS:
+                    outs[ci] = o; score = penetration(model, apply(outs, {}), arms, ci) + 3 * o
+                    if best is None or score < best[0]: best = (score, o)
+                outs[ci] = best[1]
+        st = {"outs": outs, "cache": {}}
+    return apply(st["outs"], st["cache"]), st
 
 def rotm(r):
     a, b, c = (x * 2 * math.pi / 4096 for x in r)
@@ -187,12 +250,13 @@ def motions(ticks):
     head = SLOTS * 4
     return struct.pack("<%dI" % SLOTS, *([head] * SLOTS)) + steps
 
-def build(name, fid, height, sel="A:0", arms=None):
+def build(name, fid, height, sel="A:0", arms=None, sleep=False):
     d = os.path.join(SRC, name)
     model = json.load(open(os.path.join(d, "model.json")))
     image = open(os.path.join(d, "image.bin"), "rb").read()
-    P = idle_poses(model, sel, ARMS.get(name) if arms is None else arms, name in CROSS); n = len(P); nb = len(model["bones"])
-    lo, hi = extent(model, P[0]); k = height / (hi - lo)
+    P = idle_poses(model, sel, ARMS.get(name) if arms is None else arms, name in CROSS, LEGS.get(name, ()), UPRIGHT.get(name)); n = len(P); nb = len(model["bones"])
+    lo, hi = extent(model, P[0]); k = height / (hi - lo)       # the standing height, also for the sleeper
+    if sleep: P = sleeping(model, P)
     # scale: the meshes and the distances between joints; the feet on the floor: the roots lifted
     for bo in model["bones"]: bo["verts"] = [[r16(c * k) for c in v] for v in bo["verts"]]
     P = [[(tuple(c * k for c in p), r, s) for p, r, s in row] for row in P]
@@ -220,7 +284,12 @@ def build(name, fid, height, sel="A:0", arms=None):
     open(tmp, "wb").write(data); os.replace(tmp, path)
     return dict(name=name, fid=fid, bones=nb, frames=n, ticks=ticks, scale=round(k, 3), height=round(hi - lo + 0, 1), size=len(data))
 
+# the NPCs whose sprite sleeps (Gabumon and Biyomon in Asuka's inn, Airdramon in the Gale Tower): the same models lying down, under files of their own
+SLEEPERS = [("017_Gabumon", 8202, 1250), ("045_Biyomon", 8203, 1100), ("007_Airdramon", 8204, 2600)]
+
 if __name__ == "__main__":
     want = sys.argv[1:]
     for name, fid, height in NPCS:
         if not want or any(w.lower() in name.lower() for w in want): print(json.dumps(build(name, fid, height, os.environ.get("NPC_ANIM") or ANIM.get(name, "A:0"))))
+    for name, fid, height in SLEEPERS:
+        if not want or any(w.lower() in name.lower() for w in want): print(json.dumps(build(name, fid, height, ANIM.get(name, "A:0"), sleep=True)))
