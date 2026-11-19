@@ -20,8 +20,8 @@ import dw2_npc as npc
 # (Digimon number, motion = the animation table's index, file id, height in model units, which texture change to keep: 1 = the second one the motion sets,
 #  how far below the floor its lowest point sits: it moves down the screen, the sprite sits lower than the model's centre)
 NPCS = [(131, 30, 8202, 2750, 1, 650, None),
-        (17, 9, 8186, 1250, 1, 250, (22, 24)),      # Gabumon (Asuka inn): the last frames of the lying down, in a loop; the height is the one standing
-        (45, 9, 8187, 1100, 2, 250, (45, 49))]      # Biyomon
+        (17, 9, 8186, 1700, 1, 250, (22, 24)),      # Gabumon (Asuka inn): the last frames of the lying down, in a loop; the height is the one standing
+        (45, 9, 8187, 1500, 2, 250, (45, 49))]      # Biyomon
 SPLIT = 120          # the right part of the texture starts here: it holds the columns SPLIT to SPLIT + 127, a face reading both sides of 128 goes to it
 PAL_ROW = 248        # the palettes sit from this row of the 128 x 256 image, two a row
 
@@ -118,11 +118,22 @@ def load(i, k, bake, keys=None):
     model = dict(bones=bones, animfiles={"A.BIN": dict(keys=keys, group=0, anims=[dict(index=0, frames=[[f] * n for f in range(len(frames))], end="loop", loop=0)])})
     return "%03d_%s" % (i, name), model, img.tobytes()
 
+TURN = {17}        # Digimon turned half a way round to face the other way (the sprite looks to the other side)
+
+def turn(model):
+    """the root turned 180 degrees about the vertical through the middle of the body (the root's origin is not in the middle: it is moved back)"""
+    P = npc.idle_poses(model, "A:0"); Wl, Wt = npc.fk(model, P[0])
+    V = np.concatenate([(Wl[b] @ np.array(bo["verts"], float).T).T + Wt[b] for b, bo in enumerate(model["bones"]) if len(bo["verts"])])
+    cx, cz = (V.min(0)[0] + V.max(0)[0]) / 2, (V.min(0)[2] + V.max(0)[2]) / 2
+    ks = model["animfiles"]["A.BIN"]["keys"][0]
+    for f in range(len(ks)): ks[f] = ([-4096, 0, 0, 0, 4096, 0, 0, 0, -4096], [int(round(2 * cx)), 0, int(round(2 * cz))])
+
 SIGN = -1.0      # DW2's stored normals point the other way than (b - a) x (c - a): the same winding as these faces
 if __name__ == "__main__":
     want = sys.argv[1:]
     for i, k, fid, height, bake, drop, keys in NPCS:
         name, model, image = load(i, k, bake, keys)
+        if i in TURN: turn(model)
         if want and not any(w.lower() in name.lower() for w in want): continue
         d = os.environ.get("DW1_TMP", os.path.join(HERE, "..", "build", "dw1")); os.makedirs(os.path.join(d, name), exist_ok=True)
         json.dump(model, open(os.path.join(d, name, "model.json"), "w")); open(os.path.join(d, name, "image.bin"), "wb").write(image)
