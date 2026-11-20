@@ -3,8 +3,7 @@
 Both skeletons share the convention (y down, the front at -z), so the world direction from a bone to its children is the common language; the
 bone's twist and every offset stay the DW2 model's own. Bones in KEEP follow the DW2 idle instead (wings). Output: data/custom/<fid>.bin through
 dw2_npc.build; the data is the player's own and never shipped. Input: DW1_FILES / DW1_TOOLS (see dw1_npc.py) and DW2_EXPORT (see dw2_npc.py; its model.json needs the normals: re-export with dw2-extractor/dw2model.py).
-Magnamon has no DW2 model: its file is the plain DCB conversion build/magnamon-dcb.bin. Leomon and Garudamon take the DW1 motion's directions as they are; the bodies unlike
-Leomon's (Flamedramon, Magnamon) keep their own standing pose and take only the motion's change (delta)."""
+Leomon's (Flamedramon) keep their own standing pose and take only the motion's change (delta)."""
 import json, os, struct, sys
 import numpy as np
 sys.dont_write_bytecode = True
@@ -25,12 +24,6 @@ MODELS = {
                           mp={0: 2, 3: 3, 9: 8, 10: 9, 11: 10, 14: 5, 15: 6, 16: 7, 17: 11, 18: 15, 19: 16, 20: 17, 21: 18, 23: 19, 24: 20, 25: 21, 26: 22}),
     "146_Flamedramon": dict(src=(48, 0), fid=8199, height=1700, keep=(), step=4, ref=(12, 13, 2, 3), leaf={16: (6, 7), 18: (9, 10)}, delta=True,
                             mp={12: 2, 13: 3, 15: 5, 16: 6, 17: 8, 18: 9, 0: 11, 1: 19, 2: 20, 3: 21, 4: 22, 5: 15, 6: 16, 7: 17, 8: 18, 9: 12, 10: 13, 11: 14}),
-    # Magnamon has no DW2 model: its file is the plain Cyber Sleuth conversion (dcb-extract/dcb2dw3.py on viewer-out/digimon/189_Magnamon with its txt files, no hand edits;
-    # kept at build/magnamon-dcb.bin with the viewer-out folder's tuning, weld, shape and pose files but not its hand.bin: independent of the combat mod 7110), bones 0-based;
-    # the rigid parts of a DCB model fit in its own pose only, so no arm or leg is turned (arms and legs empty): the motion's change is laid on DCB's idle
-    "Magnamon": dict(src=(48, 0), fid=8203, height=2000, keep=(), step=4, ref=(1, 2, 2, 3), delta=True, file="build/magnamon-dcb.bin", arms=[], legs=[],
-                     leaf={3: (3, 4), 14: (9, 10), 19: (6, 7), 6: (21, 22), 10: (17, 18), 23: (13, 14)},
-                     mp={0: 11, 1: 2, 2: 3, 12: 8, 13: 9, 14: 10, 17: 5, 18: 6, 19: 7, 4: 19, 5: 20, 6: 21, 8: 15, 9: 16, 10: 17, 22: 12, 23: 13}),
 }
 
 def dw1_motion(i, k):
@@ -117,47 +110,8 @@ def build(name, cfg):
     try: return npc.build(name, cfg["fid"], cfg["height"], arms=[])
     finally: npc.idle_poses = real
 
-def read_fighter(path):
-    """a fighter-format model file (DW3, Cyber Sleuth conversions) as the model dict the rest of the tool reads, with its archive pieces"""
-    sys.path.insert(0, os.path.join(HERE, "..", "..", "viewer", "tools", "euler")); sys.path.insert(0, os.path.join(HERE, "..", "..", "viewer", "tools"))
-    import survey_keys as sk
-    from e41_writer import player_poses
-    raw = open(path, "rb").read(); a = sk.Arc(raw); e = a.off(sk.find_bone(a)); nb = sk.u32(raw, e + 4)
-    par = [sk.u32(raw, e + 8 + 12 * k) - 1 for k in range(nb)]; mesh = [a.sub(sk.u32(raw, e + 12 + 12 * k)) for k in range(nb)]
-    verts = []
-    for ma in mesh:
-        v = ma.sub(0).b; verts.append([list(struct.unpack_from("<3h", v, 6 + 6 * i)) for i in range(struct.unpack_from("<h", v, 0)[0])])
-    rows = [(tuple(p[0]), tuple(p[1]), tuple(p[2])) for p in player_poses(path, 1, 1)[0][0]]      # the first tick of its motion 1
-    return dict(bones=[dict(parent=par[k], verts=verts[k]) for k in range(nb)]), rows, mesh, a.sub(sk.u32(raw, e)).b
-
-def build_fighter(name, cfg, root):
-    """a field NPC file from a fighter-format model: the model's meshes and texture, new keys (the DW1 motion's change on its hung pose) and one motion for all 64 slots"""
-    m2, rows, mesh, tex = read_fighter(os.path.join(root, cfg["file"])); nb = len(m2["bones"])
-    row = npc.hang(m2, rows, cfg["arms"], False, None, cfg["legs"])[0] if cfg["arms"] or cfg["legs"] else rows
-    P = retarget(m2, dw1_motion(*cfg["src"]), cfg, [row]); n = len(P)
-    lo, hi = npc.extent(m2, P[0]); k = cfg["height"] / (hi - lo)
-    bones = [dict(verts=[[npc.r16(c * k) for c in v] for v in bo["verts"]]) for bo in m2["bones"]]
-    P = [[(tuple(c * k for c in p), r, s) for p, r, s in rw] for rw in P]
-    lo, hi = npc.extent(dict(bones=[dict(parent=bo["parent"], verts=bones[i]["verts"]) for i, bo in enumerate(m2["bones"])]), P[0]); lift = npc.FEET - hi
-    P = [[((p[0], p[1] + lift, p[2]) if m2["bones"][b]["parent"] < 0 else p, r, s) for b, (p, r, s) in enumerate(rw)] for rw in P]
-    ticks = cfg["step"] * n; entries = [None, None, tex]; key_ix, mesh_ix = {}, {}
-    for b in range(nb):
-        seq = [(cfg["step"] * i, P[i][b]) for i in range(n)] + [(ticks, P[0][b])]
-        rots = list(zip(*[npc.unwrap([s[1][1][ax] for s in seq]) for ax in range(3)]))
-        key_ix[b] = len(entries)
-        entries.append(npc.archive([npc.track([(f, tuple(p[0])) for f, p in seq], npc.TOL_POS), npc.track([(f, tuple(r)) for (f, p), r in zip(seq, rots)], npc.TOL_ROT),
-                                    npc.track([(f, tuple(p[2])) for f, p in seq], npc.TOL_SCALE), struct.pack("<4h", 0, 0, npc.END, 0)]))
-    for b in range(nb):
-        mesh_ix[b] = len(entries); ma = mesh[b]; v = bones[b]["verts"]
-        entries.append(npc.archive([struct.pack("<h4x", len(v)) + b"".join(struct.pack("<3h", *p) for p in v), ma.sub(1).b, ma.sub(2).b], 6))      # no bounds: the port's own files have none either
-    entries[0] = npc.motions(ticks)
-    entries[1] = struct.pack("<II", 2, nb) + b"".join(struct.pack("<III", m2["bones"][b]["parent"] + 1, mesh_ix[b], key_ix[b]) for b in range(nb))
-    data = npc.archive(entries); os.makedirs(npc.OUT, exist_ok=True); path = os.path.join(npc.OUT, "%04d.bin" % cfg["fid"])
-    open(path + ".tmp", "wb").write(data); os.replace(path + ".tmp", path)
-    return dict(name=name, fid=cfg["fid"], bones=nb, frames=n, ticks=ticks, scale=round(k, 3), size=len(data))
-
 if __name__ == "__main__":
     want = sys.argv[1:]
     for name, cfg in MODELS.items():
         if want and not any(w.lower() in name.lower() for w in want): continue
-        print(json.dumps((build_fighter(name, cfg, os.path.join(HERE, "..")) if "file" in cfg else build(name, cfg)), default=float))
+        print(json.dumps(build(name, cfg), default=float))
