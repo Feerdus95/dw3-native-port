@@ -3,7 +3,7 @@
 Both skeletons share the convention (y down, the front at -z), so the world direction from a bone to its children is the common language; the
 bone's twist and every offset stay the DW2 model's own. Bones in KEEP follow the DW2 idle instead (wings). Output: data/custom/<fid>.bin through
 dw2_npc.build; the data is the player's own and never shipped. Input: DW1_FILES / DW1_TOOLS (see dw1_npc.py) and DW2_EXPORT (see dw2_npc.py; its model.json needs the normals: re-export with dw2-extractor/dw2model.py).
-Magnamon has no DW2 model: its file is data/mods/7110.bin (read only). Leomon and Garudamon take the DW1 motion's directions as they are; the bodies unlike
+Magnamon has no DW2 model: its file is the plain DCB conversion build/magnamon-dcb.bin. Leomon and Garudamon take the DW1 motion's directions as they are; the bodies unlike
 Leomon's (Flamedramon, Magnamon) keep their own standing pose and take only the motion's change (delta)."""
 import json, os, struct, sys
 import numpy as np
@@ -25,8 +25,9 @@ MODELS = {
                           mp={0: 2, 3: 3, 9: 8, 10: 9, 11: 10, 14: 5, 15: 6, 16: 7, 17: 11, 18: 15, 19: 16, 20: 17, 21: 18, 23: 19, 24: 20, 25: 21, 26: 22}),
     "146_Flamedramon": dict(src=(48, 0), fid=8199, height=1700, keep=(), step=4, ref=(12, 13, 2, 3), leaf={16: (6, 7), 18: (9, 10)}, delta=True,
                             mp={12: 2, 13: 3, 15: 5, 16: 6, 17: 8, 18: 9, 0: 11, 1: 19, 2: 20, 3: 21, 4: 22, 5: 15, 6: 16, 7: 17, 8: 18, 9: 12, 10: 13, 11: 14}),
-    # Magnamon has no DW2 model: its file is the Cyber Sleuth one (data/mods/7110.bin, read only here), bones 0-based, arms and legs hung straight
-    "Magnamon": dict(src=(48, 0), fid=8203, height=2000, keep=(), step=4, ref=(1, 2, 2, 3), delta=True, file="data/mods/7110.bin", arms=[[12, 13, 14, 15], [17, 18, 19, 20]], legs=[[4, 5, 6], [8, 9, 10]],
+    # Magnamon has no DW2 model: its file is the plain Cyber Sleuth conversion (dcb-extract/dcb2dw3.py on viewer-out/digimon/189_Magnamon/dw2003.txt alone, no hand edits;
+    # kept at build/magnamon-dcb.bin, independent of the combat mod 7110), bones 0-based, arms and legs hung straight
+    "Magnamon": dict(src=(48, 0), fid=8203, height=2000, keep=(), step=4, ref=(1, 2, 2, 3), delta=True, file="build/magnamon-dcb.bin", arms=[[12, 13, 14, 15], [17, 18, 19, 20]], legs=[[4, 5, 6], [8, 9, 10]],
                      leaf={3: (3, 4), 14: (9, 10), 19: (6, 7), 6: (21, 22), 10: (17, 18), 23: (13, 14)},
                      mp={0: 11, 1: 2, 2: 3, 12: 8, 13: 9, 14: 10, 17: 5, 18: 6, 19: 7, 4: 19, 5: 20, 6: 21, 8: 15, 9: 16, 10: 17, 22: 12, 23: 13}),
 }
