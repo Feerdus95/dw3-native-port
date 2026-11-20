@@ -27,9 +27,9 @@ MODELS = {
                             mp={12: 2, 13: 3, 15: 5, 16: 6, 17: 8, 18: 9, 0: 11, 1: 19, 2: 20, 3: 21, 4: 22, 5: 15, 6: 16, 7: 17, 8: 18, 9: 12, 10: 13, 11: 14}),
     # Magnamon has no DW2 model: its file is the plain Cyber Sleuth conversion (dcb-extract/dcb2dw3.py on the unedited DCB model;
     # kept at build/magnamon-dcb.bin: the unedited DCB model (dw2003.txt alone, none of the combat mod's tuning, shape, pose or hand files; independent of 7110), bones 0-based;
-    # the rigid parts of a DCB model fit in its own pose only, so no arm or leg is turned (arms and legs empty): the motion's change is laid on DCB's idle
-    "Magnamon": dict(src=(48, 0), fid=8203, height=2000, keep=(), step=4, ref=(1, 2, 2, 3), delta=True, file="build/magnamon-dcb.bin", arms=[], legs=[],
-                     leaf={3: (3, 4), 14: (9, 10), 19: (6, 7), 6: (21, 22), 10: (17, 18), 23: (13, 14)},
+    # aimed like Leomon's (no leaf aims: a DCB mesh's centre is no direction, the head and feet inherit their parent's turn)
+    "Magnamon": dict(src=(48, 0), fid=8203, height=2000, keep=(), step=4, ref=(1, 2, 2, 3), file="build/magnamon-dcb.bin", arms=[], legs=[],
+                     leaf={},
                      mp={0: 11, 1: 2, 2: 3, 12: 8, 13: 9, 14: 10, 17: 5, 18: 6, 19: 7, 4: 19, 5: 20, 6: 21, 8: 15, 9: 16, 10: 17, 22: 12, 23: 13}),
 }
 
@@ -76,7 +76,7 @@ def retarget(m2, src, cfg, base):
     mp, keep, leaf, delta = cfg["mp"], set(cfg["keep"]), cfg["leaf"], cfg.get("delta")
     nb = len(m2["bones"]); P1 = npc.idle_poses(src, "A:0"); rest = base[0]
     W1 = [npc.fk(src, p)[1] for p in P1]
-    far = lambda b, c: not delta or np.linalg.norm(W1[0][mp[c]] - W1[0][mp[b]]) > 1e-6       # delta mode turns a direction: a child at the parent's own point has none
+    far = lambda b, c: np.linalg.norm(W1[0][mp[c]] - W1[0][mp[b]]) > 1e-6       # a child at the parent's own point has no direction to aim at
     kids = {b: [c for c in range(nb) if m2["bones"][c]["parent"] == b and c in mp and far(b, c)][:2] for b in range(nb)}
     Wl2, Wt2 = npc.fk(m2, rest)
     a, b_, na, nb_ = cfg["ref"]; s = np.linalg.norm(Wt2[b_] - Wt2[a]) / np.linalg.norm(W1[0][nb_] - W1[0][na])
