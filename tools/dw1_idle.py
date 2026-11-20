@@ -25,8 +25,8 @@ MODELS = {
                           mp={0: 2, 3: 3, 9: 8, 10: 9, 11: 10, 14: 5, 15: 6, 16: 7, 17: 11, 18: 15, 19: 16, 20: 17, 21: 18, 23: 19, 24: 20, 25: 21, 26: 22}),
     "146_Flamedramon": dict(src=(48, 0), fid=8199, height=1700, keep=(), step=4, ref=(12, 13, 2, 3), leaf={16: (6, 7), 18: (9, 10)}, delta=True,
                             mp={12: 2, 13: 3, 15: 5, 16: 6, 17: 8, 18: 9, 0: 11, 1: 19, 2: 20, 3: 21, 4: 22, 5: 15, 6: 16, 7: 17, 8: 18, 9: 12, 10: 13, 11: 14}),
-    # Magnamon has no DW2 model: its file is the plain Cyber Sleuth conversion (dcb-extract/dcb2dw3.py on viewer-out/digimon/189_Magnamon with its txt files, no hand edits;
-    # kept at build/magnamon-dcb.bin with the viewer-out folder's tuning, weld, shape and pose files but not its hand.bin: independent of the combat mod 7110), bones 0-based;
+    # Magnamon has no DW2 model: its file is the plain Cyber Sleuth conversion (dcb-extract/dcb2dw3.py on the unedited DCB model;
+    # kept at build/magnamon-dcb.bin: the unedited DCB model (dw2003.txt alone, none of the combat mod's tuning, shape, pose or hand files; independent of 7110), bones 0-based;
     # the rigid parts of a DCB model fit in its own pose only, so no arm or leg is turned (arms and legs empty): the motion's change is laid on DCB's idle
     "Magnamon": dict(src=(48, 0), fid=8203, height=2000, keep=(), step=4, ref=(1, 2, 2, 3), delta=True, file="build/magnamon-dcb.bin", arms=[], legs=[],
                      leaf={3: (3, 4), 14: (9, 10), 19: (6, 7), 6: (21, 22), 10: (17, 18), 23: (13, 14)},
