@@ -265,6 +265,8 @@ def motions(ticks):
     head = SLOTS * 4
     return struct.pack("<%dI" % SLOTS, *([head] * SLOTS)) + steps
 
+STEP = 2        # ticks between two poses (dw1_npc.py slows its sleepers)
+
 def build(name, fid, height, sel="A:0", arms=None):
     d = os.path.join(SRC, name)
     model = json.load(open(os.path.join(d, "model.json")))
@@ -276,11 +278,11 @@ def build(name, fid, height, sel="A:0", arms=None):
     P = [[(tuple(c * k for c in p), r, s) for p, r, s in row] for row in P]
     lo, hi = extent(model, P[0]); lift = FEET - hi
     P = [[((p[0], p[1] + lift, p[2]) if model["bones"][b]["parent"] < 0 else p, r, s) for b, (p, r, s) in enumerate(row)] for row in P]
-    ticks = 2 * n
+    ticks = STEP * n
     entries = [None, None, None]                       # motions, bones, texture
     key_ix, mesh_ix = {}, {}
     for b in range(nb):
-        seq = [(2 * i, P[i][b]) for i in range(n)] + [(ticks, P[0][b])]       # the last key is the first pose: the loop closes
+        seq = [(STEP * i, P[i][b]) for i in range(n)] + [(ticks, P[0][b])]       # the last key is the first pose: the loop closes
         rots = list(zip(*[unwrap([s[1][1][ax] for s in seq]) for ax in range(3)]))
         pos = [(f, tuple(p[0])) for f, p in seq]; rot = [(f, tuple(r)) for (f, p), r in zip(seq, rots)]; scl = [(f, tuple(p[2])) for f, p in seq]
         key_ix[b] = len(entries)

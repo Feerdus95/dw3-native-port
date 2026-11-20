@@ -118,6 +118,7 @@ def load(i, k, bake, keys=None):
     model = dict(bones=bones, animfiles={"A.BIN": dict(keys=keys, group=0, anims=[dict(index=0, frames=[[f] * n for f in range(len(frames))], end="loop", loop=0)])})
     return "%03d_%s" % (i, name), model, img.tobytes()
 
+STEP = {17: 80, 45: 48}       # ticks between two poses: a sleeper breathes slowly (the game steps 2 for the motions of DW2)
 TURN = {17}        # Digimon turned half a way round to face the other way (the sprite looks to the other side)
 
 def turn(model):
@@ -137,7 +138,7 @@ if __name__ == "__main__":
         if want and not any(w.lower() in name.lower() for w in want): continue
         d = os.environ.get("DW1_TMP", os.path.join(HERE, "..", "build", "dw1")); os.makedirs(os.path.join(d, name), exist_ok=True)
         json.dump(model, open(os.path.join(d, name, "model.json"), "w")); open(os.path.join(d, name, "image.bin"), "wb").write(image)
-        npc.SRC, npc.FEET = d, 10 + drop
+        npc.SRC, npc.FEET, npc.STEP = d, 10 + drop, STEP.get(i, 2)
         if keys:       # the height given is the Digimon standing (the motion's first frame): a lying one is as long, not as tall
             ext = lambda mo: (lambda e: e[1] - e[0])(npc.extent(mo, npc.idle_poses(mo, "A:0")[0]))
             height = height * ext(model) / ext(load(i, k, bake)[1])
