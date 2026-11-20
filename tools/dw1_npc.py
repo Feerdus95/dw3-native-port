@@ -125,8 +125,8 @@ def turn(model):
     P = npc.idle_poses(model, "A:0"); Wl, Wt = npc.fk(model, P[0])
     V = np.concatenate([(Wl[b] @ np.array(bo["verts"], float).T).T + Wt[b] for b, bo in enumerate(model["bones"]) if len(bo["verts"])])
     cx, cz = (V.min(0)[0] + V.max(0)[0]) / 2, (V.min(0)[2] + V.max(0)[2]) / 2
-    ks = model["animfiles"]["A.BIN"]["keys"][0]
-    for f in range(len(ks)): ks[f] = ([-4096, 0, 0, 0, 4096, 0, 0, 0, -4096], [int(round(2 * cx)), 0, int(round(2 * cz))])
+    ks = model["animfiles"]["A.BIN"]["keys"][1]       # the root's only child: the game sets the root's own turn (the control's), so the turn goes in the child
+    for f, (r, t) in enumerate(ks): ks[f] = ([-c for c in r[:3]] + r[3:6] + [-c for c in r[6:]], [int(round(-t[0] + 2 * cx)), t[1], int(round(-t[2] + 2 * cz))])
 
 SIGN = -1.0      # DW2's stored normals point the other way than (b - a) x (c - a): the same winding as these faces
 if __name__ == "__main__":
@@ -141,4 +141,4 @@ if __name__ == "__main__":
         if keys:       # the height given is the Digimon standing (the motion's first frame): a lying one is as long, not as tall
             ext = lambda mo: (lambda e: e[1] - e[0])(npc.extent(mo, npc.idle_poses(mo, "A:0")[0]))
             height = height * ext(model) / ext(load(i, k, bake)[1])
-        print(json.dumps(npc.build(name, fid, height)))
+        print(json.dumps(npc.build(name, fid, height, arms=[])))        # no DW2 arm table: its bone numbers are DW2's (for Gabumon they are the head and neck)
