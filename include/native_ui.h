@@ -22,4 +22,14 @@ typedef struct {
 } NativeUiBattle;
 void native_ui_battle(const NativeUiBattle *b);
 
+/* A list menu of the battle (command, techniques...), every frame it is up: the rows as the game's own windows hold them */
+enum { NUI_MENU_COMMANDS, NUI_MENU_COUNT };
+#define NUI_MENU_ROWS 8
+typedef struct {
+    int count, sel, locked;        /* rows, the one the cursor is on, a pick made */
+    char label[NUI_MENU_ROWS][32]; /* UTF-8 */
+    int enabled[NUI_MENU_ROWS];    /* 0: greyed out */
+} NativeUiMenu;
+void native_ui_menu(int menu, const NativeUiMenu *m);
+
 #endif

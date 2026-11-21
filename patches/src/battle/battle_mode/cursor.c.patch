@@ -1,6 +1,19 @@
---- a/src/battle/battle_mode/cursor.c
-+++ b/src/battle/battle_mode/cursor.c
-@@ -39,6 +39,10 @@
+--- a/src/battle/battle_mode/cursor.c	2026-11-21 19:29:52.998281400 -0300
++++ b/src/battle/battle_mode/cursor.c	2026-11-21 19:29:51.260474200 -0300
+@@ -21,7 +21,12 @@
+             task->frame = 0;
+         }
+         ClearOTag(FIGHTSTG_cursorBarOt, 2);
++#ifdef NATIVE
++        /* a menu the HD interface draws: the bar is left out (the list stays empty) */
++        for (i = native_ui_window_hidden(task) ? 4 : 0; i < 4; i += 2) {
++#else
+         for (i = 0; i < 4; i += 2) {
++#endif
+             if (i == 2 && task->prevSel == task->sel) {
+                 break;
+             }
+@@ -39,6 +44,10 @@
          }
          while (IsIdleGPU(0)) {
          }
@@ -11,3 +24,13 @@
          ContinueDraw(FIGHTSTG_cursorBarOt, saved);
      }
      task->prevSel = task->sel;
+@@ -76,6 +85,9 @@
+         } else {
+             drawer.setClutRow(0);
+         }
++#ifdef NATIVE
++        if (!native_ui_window_hidden(task))
++#endif
+         drawer.draw(sheet, task->params.sprite, task->params.spriteX, y);
+         y += task->params.spriteStep;
+     }

@@ -177,6 +177,7 @@ int native_ui_window_hidden(const void *w) {
 /* The game's text bytes as UTF-8: Latin letters, digits and the usual punctuation (the codepoint table of text_sheet.py); anything else is dropped */
 void native_ui_utf8(const unsigned char *raw, char *out, int cap) {
     static const char P1[] = {0, ' ', 0, 0, ',', '.', 0, ':', ';', 0, 0, '^', '_', 0, 0, '/', '\\', 0, 0, 0, '\'', '"', '(', ')', 0, 0, '+', '-', 0, '='};
+    static const char *const P2[] = {"¡", NULL, "§", "µ", "¿", "Ã", "Ä", NULL, "Æ", "Ç", "Ñ", "Õ", "Ö", "Ø", "Ü", NULL, "à", "â", "ã", "ä", "ç", "è", "é", "ê", "ë", "ì", "î", "ï", "ñ", "ò", "ô", "õ", "ö", "ù", "û", "ü", "á", "í", "ó", "ú", "Â", "Ê", "Ô", "Ë", "Ï", "Á", "É", "Í", "Ó", "Ú", "À", "È", "Ì", "Ò", "Ù", "º"}; /* 0x013b-0x0172: the accented letters, ¡ and ¿ */
     int o = 0;
 
     while (raw != NULL && *raw != 0 && *raw != 2 && o < cap - 1) {
@@ -185,6 +186,12 @@ void native_ui_utf8(const unsigned char *raw, char *out, int cap) {
         if (b == 1) {
             unsigned n = *raw ? *raw++ : 0;
 
+            if (n >= 0x3b && n <= 0x72 && P2[n - 0x3b] != NULL) {
+                const char *s = P2[n - 0x3b];
+
+                for (; *s && o < cap - 1; s++) out[o++] = *s;
+                continue;
+            }
             c = n >= 0x01 && n < sizeof P1 && P1[n] ? (unsigned)P1[n] : 0;
         } else if (b >= 0x04 && b <= 0x0d) c = '0' + b - 0x04;
         else if (b >= 0x0e && b <= 0x27) c = 'A' + b - 0x0e;

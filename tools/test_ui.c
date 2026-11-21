@@ -112,6 +112,15 @@ static void test_hd(void) {
     ui_drawlist_init(&dl, 1 << 17, 512);
     ui_view_from_window(960, 720, 0, 0, &v);
     ui_screen_show(t, s, 1);
+    {
+        static NativeUiMenu m;
+        static const char *const L[] = {"Luchar", "T\xc3\xa9" "cnicas", "Digiev.", "Reserva", "Objetos", "Huir"};
+
+        m.count = 6, m.sel = 1, m.enabled[2] = 0;
+        for (i = 0; i < 6; i++) SDL_strlcpy(m.label[i], L[i], 32), m.enabled[i] = i != 2;
+        native_ui_menu(NUI_MENU_COMMANDS, &m);
+        ui_screen_show(t, ui_screen_find(t, "battle_commands"), 1);
+    }
     ui_frame(t, &v, 1.0f, &dl);
     assert(dl.nv > 300 && dl.overflow == 0);
     n1 = dl.nv;

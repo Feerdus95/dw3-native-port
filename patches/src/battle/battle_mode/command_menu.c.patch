@@ -1,0 +1,49 @@
+--- a/src/battle/battle_mode/command_menu.c	2026-11-21 19:29:49.962994400 -0300
++++ b/src/battle/battle_mode/command_menu.c	2026-11-21 19:29:47.855411600 -0300
+@@ -35,6 +35,34 @@
+     6, 17, 110, 19, 34, 16, 109, 19,
+ };
+ 
++#ifdef NATIVE
++/* Tells the HD interface (native_ui.h) the commands; with a theme drawing them, the original's windows and cursor are hidden */
++static void pushCommands(CommandMenu *task, CommandMenuWindows *w) {
++    static NativeUiMenu menu;
++    BattleFighter *fighter;
++    s32 i;
++
++    if (!native_ui_hides("battle_commands")) {
++        return;
++    }
++    fighter = &FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]];
++    menu.count = BATTLE_COMMAND_COUNT;
++    menu.sel = w->cursor->sel;
++    menu.locked = w->cursor->locked;
++    for (i = 0; i < BATTLE_COMMAND_COUNT; i++) {
++        menu.label[i][0] = 0;
++        if (w->lines[i] != NULL && w->lines[i]->text[0].data != NULL) {
++            native_ui_utf8(w->lines[i]->text[0].data + w->lines[i]->start, menu.label[i], sizeof menu.label[i]);
++            native_ui_hide_window(w->lines[i]);
++        }
++        menu.enabled[i] = !((fighter->flags & FIGHTER_ASLEEP) && i < BATTLE_COMMAND_SWITCH) &&
++                          !((fighter->flags & FIGHTER_NO_DIGIVOLVE) && i == BATTLE_COMMAND_DIGIVOLVE);
++    }
++    native_ui_hide_window(w->cursor);
++    native_ui_menu(NUI_MENU_COMMANDS, &menu);
++}
++#endif
++
+ /* The command menu's task: puts a cursor (FIGHTSTG_commandCursor) on the
+  * lines, starting on start; cross picks the line into *result and locks the
+  * cursor, but not the greyed-out ones (FIGHTSTG_showCommands).
+@@ -42,6 +70,11 @@
+ void FIGHTSTG_updateCommandMenu(CommandMenu *task, CommandMenuWindows *w) {
+     BattleFighter *fighter;
+ 
++#ifdef NATIVE
++    if (task->state != TASK_INIT && w->cursor != NULL) {
++        pushCommands(task, w);
++    }
++#endif
+     switch (task->state) {
+     case TASK_INIT:
+     default:
