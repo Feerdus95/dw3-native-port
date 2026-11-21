@@ -14,6 +14,9 @@ void native_ui_utf8(const unsigned char *raw, char *out, int cap);
 /* The same for a text of several lines (descriptions): line breaks and page breaks become spaces */
 void native_ui_text(const unsigned char *raw, char *out, int cap);
 
+/* The same with the text buffers a window fills in (control code 02 05 nn): sub[n] and its length, n = 0..5 */
+void native_ui_text_sub(const unsigned char *raw, const unsigned char *const sub[6], const int sublen[6], char *out, int cap);
+
 /* The battle HUD (FIGHTSTG_drawHud, every frame it draws) */
 typedef struct {
     int hp[2], hp_max[2];       /* [0] the partner's, [1] the enemy's; hp is the eased value on screen */
@@ -25,12 +28,12 @@ typedef struct {
 void native_ui_battle(const NativeUiBattle *b);
 
 /* A list menu of the battle (command, techniques...), every frame it is up: the rows as the game's own windows hold them */
-enum { NUI_MENU_COMMANDS, NUI_MENU_TECHS, NUI_MENU_ITEMS, NUI_MENU_SWITCH, NUI_MENU_CONFUSED, NUI_MENU_DIGIVOLVE, NUI_MENU_SWITCHIN, NUI_MENU_PAIR, NUI_MENU_COUNT };
+enum { NUI_MENU_COMMANDS, NUI_MENU_TECHS, NUI_MENU_ITEMS, NUI_MENU_SWITCH, NUI_MENU_CONFUSED, NUI_MENU_DIGIVOLVE, NUI_MENU_SWITCHIN, NUI_MENU_PAIR, NUI_MENU_MESSAGE, NUI_MENU_COUNT };
 #define NUI_MENU_ROWS 8
 typedef struct {
     int count, sel, locked;        /* the page's rows, the one the cursor is on, a pick made */
     int page, pages;               /* techniques and items: the page shown and how many there are */
-    char label[NUI_MENU_ROWS][32]; /* UTF-8 */
+    char label[NUI_MENU_ROWS][48]; /* UTF-8 */
     int enabled[NUI_MENU_ROWS];    /* 0: greyed out */
     int kind[NUI_MENU_ROWS];       /* techniques: 0 plain, 2 the signature one, 3 passed on; switch: 1 has a pair technique */
     int val[NUI_MENU_ROWS][4];     /* techniques: MP cost; items: how many; switch: HP, max HP, MP, max MP */

@@ -16,7 +16,7 @@ void native_ui_battle(const NativeUiBattle *b) {
 
 static NativeUiMenu s_menu[NUI_MENU_COUNT];
 static Uint64 s_menu_at[NUI_MENU_COUNT];
-static const char *const MENU_SCREEN[NUI_MENU_COUNT] = {"battle_commands", "battle_techs", "battle_items", "battle_switch", "battle_confused", "battle_digivolve", "battle_switch_in", "battle_pair"};
+static const char *const MENU_SCREEN[NUI_MENU_COUNT] = {"battle_commands", "battle_techs", "battle_items", "battle_switch", "battle_confused", "battle_digivolve", "battle_switch_in", "battle_pair", "battle_message"};
 
 void native_ui_menu(int menu, const NativeUiMenu *m) {
     if (menu < 0 || menu >= NUI_MENU_COUNT) return;
@@ -103,6 +103,10 @@ enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_
     X(NUI_MENU_PAIR, "pair.row[].label", UI_T_STR, 0, 0, "The choice's text", F_LABEL) \
     X(NUI_MENU_PAIR, "pair.row[].cost", UI_T_NUM, 0, 9999, "The MP the pair technique costs both fighters", F_V0) \
     X(NUI_MENU_PAIR, "pair.row[].enabled", UI_T_NUM, 0, 1, "0: it can't be done now", F_ENABLED) \
+    X(NUI_MENU_MESSAGE, "message.count", UI_T_NUM, 0, 2, "The lines of the message shown so far", F_COUNT) \
+    X(NUI_MENU_MESSAGE, "message.arrow", UI_T_NUM, 0, 1, "1: all its lines are out and it waits for the button", F_LOCKED) \
+    X(NUI_MENU_MESSAGE, "message.row", UI_T_LIST, 0, 2, "The lines shown", F_ROWS) \
+    X(NUI_MENU_MESSAGE, "message.row[].label", UI_T_STR, 0, 0, "The line's text, names and numbers included", F_LABEL) \
     X(NUI_MENU_CONFUSED, "confused.count", UI_T_NUM, 0, 8, "The confused partner's lines", F_COUNT) \
     X(NUI_MENU_CONFUSED, "confused.sel", UI_T_NUM, 0, 7, "The line the cursor is on", F_SEL) \
     X(NUI_MENU_CONFUSED, "confused.locked", UI_T_NUM, 0, 1, "1: a line was picked", F_LOCKED) \

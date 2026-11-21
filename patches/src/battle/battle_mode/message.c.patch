@@ -1,0 +1,62 @@
+--- a/src/battle/battle_mode/message.c	2026-11-21 20:06:01.758807900 -0300
++++ b/src/battle/battle_mode/message.c	2026-11-21 20:06:23.697401700 -0300
+@@ -2,11 +2,49 @@
+ 
+ #include "battle/battle_mode.h"
+ 
++#ifdef NATIVE
++/* Tells the HD interface (native_ui.h) the lines shown so far; with a theme drawing them, the original's box, arrow and windows are hidden */
++static void pushMessage(BattleMessageBox *task, BattleMessageBoxWindows *w) {
++    static NativeUiMenu menu;
++    const unsigned char *sub[6];
++    int sublen[6];
++    TextWindow *window;
++    s32 i, n;
++
++    if (!native_ui_hides("battle_message") || w == NULL || w->lines[0] == NULL || w->lines[1] == NULL) {
++        return;
++    }
++    n = task->showArrow != 0 ? task->count : task->shown + (task->substate >= 2 ? 1 : 0);
++    menu.count = n > task->count ? task->count : n;
++    menu.locked = task->showArrow != 0;
++    for (i = 0; i < 2; i++) {
++        window = w->lines[i];
++        menu.label[i][0] = 0;
++        if (window->text[0].data != NULL && i < menu.count) {
++            s32 j;
++
++            for (j = 0; j < 6; j++) {
++                sub[j] = window->text[j].data;
++                sublen[j] = window->text[j].len;
++            }
++            native_ui_text_sub(window->text[0].data + window->start, sub, sublen, menu.label[i], sizeof menu.label[i]);
++        }
++        native_ui_hide_window(window);
++    }
++    native_ui_menu(NUI_MENU_MESSAGE, &menu);
++}
++#endif
++
+ /* Draws the message box and, once its lines are out, its blinking arrow */
+ void FIGHTSTG_drawMessageBox(BattleMessageBox *task) {
+     SpriteDrawer drawer;
+     void *sheet;
+ 
++#ifdef NATIVE
++    if (native_ui_hides("battle_message")) {
++        return;
++    }
++#endif
+     initSpriteDrawer(&drawer);
+     drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
+     if (task->showArrow != 0) {
+@@ -82,6 +120,9 @@
+         task->nextState(task);
+         break;
+     case TASK_RUN:
++#ifdef NATIVE
++        pushMessage(task, children);
++#endif
+         FIGHTSTG_drawMessageBox(task);
+         FIGHTSTG_stepMessage(task, children);
+         break;

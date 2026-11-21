@@ -217,6 +217,25 @@ void native_ui_utf8(const unsigned char *raw, char *out, int cap) {
     utf8(raw, out, cap, 0);
 }
 
+void native_ui_text_sub(const unsigned char *raw, const unsigned char *const sub[6], const int sublen[6], char *out, int cap) {
+    unsigned char buf[192];
+    int o = 0;
+
+    while (raw != NULL && *raw != 0 && o < (int)sizeof buf - 24) {
+        if (raw[0] == 2 && raw[1] == 5 && raw[2] < 6) { /* 02 05 nn: text buffer nn is put here */
+            int n = raw[2], j;
+
+            for (j = 0; sub[n] != NULL && j < sublen[n] && sub[n][j] != 0 && o < (int)sizeof buf - 24; j++) buf[o++] = sub[n][j];
+            raw += 3;
+        } else if (raw[0] == 2 || raw[0] == 1) { /* a code of two bytes: kept for utf8() */
+            buf[o++] = *raw++;
+            buf[o++] = *raw ? *raw++ : 0;
+        } else buf[o++] = *raw++;
+    }
+    buf[o] = 0;
+    utf8(buf, out, cap, 1);
+}
+
 void native_ui_text(const unsigned char *raw, char *out, int cap) {
     utf8(raw, out, cap, 1);
 }

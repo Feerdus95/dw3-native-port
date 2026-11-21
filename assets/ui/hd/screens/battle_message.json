@@ -1,0 +1,91 @@
+{
+  "screen": "battle_message",
+  "show": {
+    "opacity": [
+      0,
+      1,
+      0.1
+    ]
+  },
+  "hide": {
+    "opacity": [
+      1,
+      0,
+      0.12
+    ]
+  },
+  "elements": [
+    {
+      "type": "group",
+      "id": "box",
+      "anchor": "bc",
+      "x": 0,
+      "y": -8,
+      "w": 280,
+      "h": 46,
+      "children": [
+        {
+          "type": "shape",
+          "id": "bg",
+          "preset": "cut-corner",
+          "cut": 6,
+          "w": 280,
+          "h": 46,
+          "fill": {
+            "gradient": [
+              [
+                0,
+                "$panel_top"
+              ],
+              [
+                1,
+                "$panel_bot"
+              ]
+            ],
+            "angle": 90
+          },
+          "border": [
+            1,
+            "$edge"
+          ],
+          "shadow": [
+            0,
+            2,
+            6,
+            "#00000080"
+          ]
+        },
+        {
+          "type": "group",
+          "id": "lines",
+          "x": 14,
+          "y": 5,
+          "w": 240,
+          "h": 38,
+          "children": [
+            {
+              "type": "repeat",
+              "id": "r",
+              "list": "message.row",
+              "component": "message_line",
+              "max": 2,
+              "gap": 2,
+              "layout": "column"
+            }
+          ]
+        },
+        {
+          "type": "shape",
+          "id": "arrow",
+          "preset": "chevron",
+          "w": 8,
+          "h": 8,
+          "x": 262,
+          "y": 32,
+          "fill": "$gauge",
+          "visible": "message.arrow == 1"
+        }
+      ]
+    }
+  ]
+}

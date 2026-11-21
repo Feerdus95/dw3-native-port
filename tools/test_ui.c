@@ -137,6 +137,15 @@ static void hd_lists(UiTheme *t, const UiView *v, UiDrawList *dl, const char *pn
         ui_screen_show(t, ui_screen_find(t, SCR[k]), 0);
     }
     ui_screen_show(t, ui_screen_find(t, "battle_partner_info"), 0);
+    SDL_memset(&m, 0, sizeof m);
+    m.count = 2, m.locked = 1;
+    SDL_strlcpy(m.label[0], "Agumon used", 48), SDL_strlcpy(m.label[1], "Pepper Breath for 120 damage!", 48);
+    native_ui_menu(NUI_MENU_MESSAGE, &m);
+    ui_screen_show(t, ui_screen_find(t, "battle_message"), 1);
+    ui_frame(t, v, 1.0f, dl);
+    assert(dl->nv > 60 && dl->overflow == 0);
+    if (png) SDL_snprintf(path, sizeof path, "%s.battle_message.png", png), save_png(dl, path);
+    ui_screen_show(t, ui_screen_find(t, "battle_message"), 0);
 }
 
 /* The shipped "hd" theme against the battle adapter: loads without a warning, draws a full HUD, the bar follows the HP, the gauge turns when full */

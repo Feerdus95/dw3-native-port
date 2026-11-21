@@ -1,0 +1,22 @@
+{
+  "component": "message_line",
+  "size": [
+    240,
+    18
+  ],
+  "elements": [
+    {
+      "type": "text",
+      "id": "label",
+      "x": 0,
+      "y": 1,
+      "w": 240,
+      "h": 16,
+      "text": "{{item}.label}",
+      "font": "main",
+      "size": 12,
+      "color": "$ink",
+      "overflow": "clip"
+    }
+  ]
+}
