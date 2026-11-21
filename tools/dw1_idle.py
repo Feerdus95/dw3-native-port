@@ -47,6 +47,10 @@ MODELS = {
                           mp={0: 2, 3: 3, 9: 8, 10: 9, 11: 10, 14: 5, 15: 6, 16: 7, 17: 11, 18: 15, 19: 16, 20: 17, 21: 18, 23: 19, 24: 20, 25: 21, 26: 22}),
     "146_Flamedramon": dict(src=(48, 0), fid=8199, height=1700, keep=(), step=4, ref=(12, 13, 2, 3), leaf={16: (6, 7), 18: (9, 10)}, delta=True,
                             mp={12: 2, 13: 3, 15: 5, 16: 6, 17: 8, 18: 9, 0: 11, 1: 19, 2: 20, 3: 21, 4: 22, 5: 15, 6: 16, 7: 17, 8: 18, 9: 12, 10: 13, 11: 14}),
+    # Panjyamon is Leomon recoloured (same skeleton and meshes in DW2): Leomon's recipe with its own folder and texture
+    "063_Panjyamon": dict(src=(48, 0), fid=8205, height=2100, mp={b: b + 2 for b in range(21)}, keep=(), step=4, ref=(0, 1, 2, 3), leaf={}),
+    # Master Tyrannomon: the DW3 battle model (data/files/0768.bin), its own motion 1 (151 ticks, the battle idle) in all 64 slots
+    "Master Tyrannomon": dict(fid=8204, height=2800, step=2, file="data/files/0768.bin", own=(1, 150, 2), arms=[], legs=[]),
     # Magnamon has no DW2 model: its file is the plain Cyber Sleuth conversion (dcb-extract/dcb2dw3.py on the unedited DCB model;
     # kept at build/magnamon-dcb.bin: the unedited DCB model (dw2003.txt alone, none of the combat mod's tuning, shape, pose or hand files; independent of 7110), bones 0-based;
     # aimed like Leomon's (no leaf aims: a DCB mesh's centre is no direction, the head and feet inherit their parent's turn)
@@ -160,8 +164,14 @@ def read_fighter(path):
 def build_fighter(name, cfg, root):
     """a field NPC file from a fighter-format model: the model's meshes and texture, new keys (the DW1 motion's change on its hung pose) and one motion for all 64 slots"""
     m2, rows, mesh, tex = read_fighter(os.path.join(root, cfg["file"])); nb = len(m2["bones"])
-    row = npc.hang(m2, rows, cfg["arms"], False, None, cfg["legs"])[0] if cfg["arms"] or cfg["legs"] else rows
-    P = retarget(m2, dw1_motion(*cfg["src"]), cfg, [row]); n = len(P)
+    if "own" in cfg:       # the model's own motion (a battle model's idle): sampled every SAMPLE ticks, no retarget
+        mo, count, sample = cfg["own"]; sys.path.insert(0, os.path.join(HERE, "..", "..", "viewer", "tools", "euler"))
+        from e41_writer import player_poses
+        snaps = player_poses(os.path.join(root, cfg["file"]), mo, count)[0][::sample]
+        P = [[(tuple(p[0]), tuple(p[1]), tuple(p[2])) for p in sn] for sn in snaps]; n = len(P)
+    else:
+        row = npc.hang(m2, rows, cfg["arms"], False, None, cfg["legs"])[0] if cfg["arms"] or cfg["legs"] else rows
+        P = retarget(m2, dw1_motion(*cfg["src"]), cfg, [row]); n = len(P)
     lo, hi = npc.extent(m2, P[0]); k = cfg["height"] / (hi - lo)
     bones = [dict(verts=[[npc.r16(c * k) for c in v] for v in bo["verts"]]) for bo in m2["bones"]]
     norms = {}      # a bone's normals, turned with its adjusted piece
