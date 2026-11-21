@@ -86,7 +86,7 @@ MODELS["003_Agumon"] = dict(MERA, fid=8184, height=1205, ref=(9, 2, 1, 4), leaf=
 MODELS["145_Veemon"] = dict(MERA, fid=8185, height=1600, ref=(10, 11, 2, 4), leaf={11: (3, 4)}, feet=(1, 2, 3, 4, 5, 6), mp={10: 2, 11: 4, 13: 6, 14: 7, 15: 8, 16: 10, 17: 11, 18: 12},
                             stand=dict(up=[[10, 11]], arms=[[13, 14, 15], [16, 17, 18]], legs=[[1, 2, 3], [4, 5, 6]]))
 for _n, _h, _c in (("Monmon", 1600, dict(ref=(10, 15, 2, 4), leaf={15: (3, 4)}, feet=(1, 2, 3, 7, 8, 9), mp={10: 2, 14: 3, 15: 4, 11: 6, 12: 7, 13: 8, 16: 10, 17: 11, 18: 12},
-                                           stand=dict(up=[[10, 14]], hips=[(0, (1, 7))], arms=[[11, 12, 13], [16, 17, 18]], legs=[[1, 2, 3], [7, 8, 9]], level=(3, 9)))),
+                                           stand=dict(up=[[10, 14]], hips=[(0, (1, 7))], arms=[[11, 12, 13], [16, 17, 18]], legs=[[1, 2, 3], [7, 8, 9]], level=(3, 9), heel=(2, 8)))),
                    ("Renamon", 1875, dict(ref=(13, 14, 2, 4), leaf={14: (3, 4)}, feet=(1, 2, 3, 4, 5, 6, 7, 8), mp={13: 2, 14: 4, 15: 10, 16: 11, 17: 12, 18: 6, 19: 7, 20: 8},
                                           stand=dict(up=[[13, 14]], hips=[(0, (1, 5))], arms=[[15, 16, 17], [18, 19, 20]], legs=[[1, 2, 3], [5, 6, 7]]))),
                    ("Kumamon", 1500, dict(ref=(0, 8, 2, 4), leaf={8: (3, 4)}, feet=(10, 11, 12, 13, 14, 15), mp={0: 2, 1: 6, 2: 7, 3: 8, 4: 10, 5: 11, 6: 12, 7: 3, 8: 4},
@@ -165,9 +165,40 @@ def stand(m2, row, spec):
         rot, sc = npc.euler(np.round((N[b] if par[b] < 0 else np.linalg.inv(N[par[b]]) @ N[b]) * 4096).astype(int)); out[b] = (out[b][0], rot, sc)
     if spec.get("arms") or spec.get("legs"): out = npc.hang(m2, out, spec.get("arms", []), False, None, spec.get("legs", []), spec.get("fore", 0.0))[0]
     if spec.get("level"):      # bones kept in the orientation their mesh is modelled in (a foot whose shape gives no axis to lay flat, Monmon's): the world's own
-        Wl, _ = npc.fk(m2, out)
         for b in spec["level"]:
+            Wl, Wt = npc.fk(m2, out)
             rot, sc = npc.euler(np.round((np.eye(3) if par[b] < 0 else np.linalg.inv(Wl[par[b]])) * 4096).astype(int)); out[b] = (out[b][0], rot, sc)
+            Wn, _ = npc.fk(m2, out)
+            for c in range(nb):      # what hangs from it (a toe from a heel) stays where it was: only this bone turns
+                if par[c] == b: out[c] = (tuple(int(round(v)) for v in np.linalg.inv(Wn[b]) @ (Wt[c] - Wt[b])), out[c][1], out[c][2])
+    for h in spec.get("heel", ()):      # a heel piece whose underside is tilted (Monmon's shin block): turned about its joint until most of its lowest vertices lie on one plane, then lowered to its toe's floor; the toe stays where it was
+        Wl, Wt = npc.fk(m2, out); V = np.array(m2["bones"][h]["verts"], float) @ Wl[h].T; kids = [c for c in range(nb) if par[c] == h]
+        best = None
+        for ph in np.arange(-30, 30.01, 0.5):
+            cx, sx = np.cos(np.radians(ph)), np.sin(np.radians(ph)); Rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+            for ps in np.arange(-30, 30.01, 0.5):
+                cz, sz = np.cos(np.radians(ps)), np.sin(np.radians(ps)); R = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ Rx
+                y = (V @ R.T)[:, 1]; key = (int((y > y.max() - 2).sum()), -abs(ph) - abs(ps))
+                if best is None or key > best[0]: best = (key, R)
+        Wp = np.eye(3) if par[h] < 0 else Wl[par[h]]
+        rot, sc = npc.euler(np.round((np.linalg.inv(Wp) @ best[1] @ Wl[h]) * 4096).astype(int)); out[h] = (out[h][0], rot, sc)
+        Wn, Wtn = npc.fk(m2, out); lowh = (np.array(m2["bones"][h]["verts"], float) @ Wn[h].T + Wtn[h])[:, 1].max()
+        lowt = max((np.array(m2["bones"][c]["verts"], float) @ Wl[c].T + Wt[c])[:, 1].max() for c in kids)
+        out[h] = (tuple(int(round(v)) for v in np.array(out[h][0], float) + np.linalg.inv(Wp) @ np.array([0.0, lowt - lowh, 0.0])), rot, sc)
+        Wn, Wtn = npc.fk(m2, out)
+        for c in kids:
+            r_, s_ = npc.euler(np.round((np.linalg.inv(Wn[h]) @ Wl[c]) * 4096).astype(int)); out[c] = (tuple(int(round(v)) for v in np.linalg.inv(Wn[h]) @ (Wt[c] - Wtn[h])), r_, s_)
+    for h, t in spec.get("foot", ()):      # a foot of two pieces (heel and toe) laid on the floor as one: the rotation (tilt, roll) with the most vertices on the lowest plane
+        Wl, _ = npc.fk(m2, out); Wc = Wl[h]; M = npc.rotm(row[t][1]) * (np.array(row[t][2]) / 4096.0)[None, :]
+        U = np.vstack([np.array(m2["bones"][h]["verts"], float), np.array(m2["bones"][t]["verts"], float) @ M.T + np.array(row[t][0], float)]) @ Wc.T
+        best = None
+        for ph in np.arange(-30, 30.01, 0.5):
+            cx, sx = np.cos(np.radians(ph)), np.sin(np.radians(ph)); Rx = np.array([[1, 0, 0], [0, cx, -sx], [0, sx, cx]])
+            for ps in np.arange(-30, 30.01, 0.5):
+                cz, sz = np.cos(np.radians(ps)), np.sin(np.radians(ps)); R = np.array([[cz, -sz, 0], [sz, cz, 0], [0, 0, 1]]) @ Rx
+                y = (U @ R.T)[:, 1]; key = (int((y > y.max() - 2).sum()), -abs(ph) - abs(ps))
+                if best is None or key > best[0]: best = (key, R)
+        N = best[1] @ Wc; rot, sc = npc.euler(np.round((np.linalg.inv(Wl[par[h]]) @ N) * 4096).astype(int)); out[h] = (out[h][0], rot, sc); out[t] = row[t]
     return out
 
 def retarget(m2, src, cfg, base):
