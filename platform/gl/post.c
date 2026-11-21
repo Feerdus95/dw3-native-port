@@ -517,7 +517,10 @@ void gl_present(const SDL_Surface *menu, SDL_Surface **shot) {
         const int top_vp[4] = {vp[0], h - vp[1] - vp[3], vp[2], vp[3]};
         const UiDrawList *ul = ui_game_frame(w, h, top_vp); /* the HD interface: over the picture, under the options menu */
 
-        if (ul != NULL) ui_gl_draw(ul, w, h);
+        if (ul != NULL) {
+            GL(glViewport)(0, 0, w, h); /* the list is in window pixels; the picture's viewport would squeeze it (a 4:3 picture in a wider window) */
+            ui_gl_draw(ul, w, h);
+        }
     }
     if (menu != NULL) {
         GL(glBindTexture)(GL_TEXTURE_2D, GLS.menu_tex);

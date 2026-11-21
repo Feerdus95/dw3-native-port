@@ -170,6 +170,13 @@ static void hd_lists(UiTheme *t, const UiView *v, UiDrawList *dl, const char *pn
         ui_frame(t, v, 1.0f, dl);
         assert(dl->nv > 200 && dl->overflow == 0);
         if (png) SDL_snprintf(path, sizeof path, "%s.battle_report.png", png), save_png(dl, path);
+        {
+            UiView w2;
+
+            ui_view_from_window(960, 540, 1, 0, &w2);
+            ui_frame(t, &w2, 1.0f, dl);
+            if (png) SDL_snprintf(path, sizeof path, "%s.battle_report.wide.png", png), save_png(dl, path);
+        }
         ui_screen_show(t, ui_screen_find(t, "battle_report"), 0);
         ui_screen_show(t, ui_screen_find(t, "battle_message"), 0);
     }

@@ -28,9 +28,9 @@
       "type": "group",
       "id": "head",
       "x": 0,
-      "y": 12,
+      "y": 8,
       "w": 320,
-      "h": 26,
+      "h": 24,
       "visible": "report.header > 0",
       "children": [
         {
@@ -41,7 +41,7 @@
           "x": 0,
           "y": 0,
           "w": 320,
-          "h": 26,
+          "h": 24,
           "fill": {
             "gradient": [
               [
@@ -65,7 +65,7 @@
           "type": "text",
           "id": "l",
           "x": 66,
-          "y": 6,
+          "y": 5,
           "w": 40,
           "h": 14,
           "text": "{report.exp_label}",
@@ -78,7 +78,7 @@
           "type": "text",
           "id": "v",
           "x": 108,
-          "y": 4,
+          "y": 3,
           "w": 80,
           "h": 18,
           "text": "+{report.gain}",
@@ -93,7 +93,7 @@
       "type": "group",
       "id": "partners",
       "x": 0,
-      "y": 38,
+      "y": 33,
       "w": 320,
       "h": 150,
       "children": [
