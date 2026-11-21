@@ -71,7 +71,7 @@ for _n, (_fid, _src) in OWN.items():
     MODELS["DW3 " + _n] = dict(fid=_fid, file="data/files/%04d.bin" % _src, own=(1, 2), scale=0.384, step=2, arms=[], legs=[], keep=(), leaf={})
 # Divermon: a little bigger; its eyes are two triangles on the very vertices of the head's surface (the same depth): their group goes last in the bone's list, so they win the tie
 # sizes by what the player saw in the field (a rookie about an Agumon's 1205, a champion about an Etemon's 2000, a mega 2300 and up): scale = height / the model's own height
-for _n, _h in {"Armormon": 2000, "Baronmon": 2300, "Guilmon": 1300, "Kumamon": 1000, "Kyukimon": 1900, "Monmon": 1100, "Paildramon": 2300, "Renamon": 1500, "Shadramon": 2000,
+for _n, _h in {"Armormon": 2000, "Baronmon": 2000, "Guilmon": 1300, "Kumamon": 1000, "Kyukimon": 1900, "Monmon": 1100, "Paildramon": 2300, "Renamon": 1500, "Shadramon": 2000,
                "Taomon": 2000, "WarGrowlmon": 2300, "GrapLeomon": 2200, "HiAndromon": 2600, "KingEtemon": 2400, "Zanbamon": 3200}.items():
     MODELS["DW3 " + _n]["scale"] = round(_h / _RAW[_n], 3)
 MODELS["DW3 Divermon"].update(scale=0.44, front=(7, (49, 61, 52), "last"))
