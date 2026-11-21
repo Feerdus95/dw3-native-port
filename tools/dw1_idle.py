@@ -85,8 +85,8 @@ MODELS["003_Agumon"] = dict(MERA, fid=8184, height=1205, ref=(9, 2, 1, 4), leaf=
                             stand=dict(up=[[0, 1]], hips=[(9, (10, 13))], arms=[[3, 4, 5], [6, 7, 8]], legs=[[10, 11, 12], [13, 14, 15]], fore=2.0))
 MODELS["145_Veemon"] = dict(MERA, fid=8185, height=1600, ref=(10, 11, 2, 4), leaf={11: (3, 4)}, feet=(1, 2, 3, 4, 5, 6), mp={10: 2, 11: 4, 13: 6, 14: 7, 15: 8, 16: 10, 17: 11, 18: 12},
                             stand=dict(up=[[10, 11]], arms=[[13, 14, 15], [16, 17, 18]], legs=[[1, 2, 3], [4, 5, 6]]))
-for _n, _h, _c in (("Monmon", 1600, dict(scale=1.06, src=(94, 1), ref=(10, 15, 2, 4), leaf={15: (3, 4)}, feet=(1, 2, 3, 7, 8, 9), mp={10: 2, 14: 3, 15: 4, 11: 6, 12: 7, 13: 8, 16: 10, 17: 11, 18: 12, 1: 15, 2: 16, 7: 19, 8: 20}, level=(2, 3, 8, 9), tail=((4, 5, 6), 8.0, 5.0, 0.9),
-                                           stand=dict(up=[[10, 14]], hips=[(0, (1, 7))], arms=[[11, 12, 13], [16, 17, 18]], legs=[[1, 2, 3], [7, 8, 9]], level=(2, 3, 8, 9), fore=1.3, handaim=(13, 18)))),
+for _n, _h, _c in (("Monmon", 1600, dict(scale=1.06, src=(94, 1), ref=(10, 15, 2, 4), leaf={15: (3, 4)}, feet=(1, 2, 3, 7, 8, 9), mp={10: 2, 14: 3, 15: 4, 11: 6, 12: 7, 13: 8, 16: 10, 17: 11, 18: 12, 1: 15, 2: 16, 7: 19, 8: 20}, level=(2, 3, 8, 9), tailown=("data/files/0581.bin", 1, (4, 5, 6)),
+                                           stand=dict(up=[[10, 14]], hips=[(0, (1, 7))], arms=[[11, 12, 13], [16, 17, 18]], legs=[[1, 2, 3], [7, 8, 9]], level=(2, 3, 8, 9), fore=1.3, abduct=((11, 25), (16, 25)), handaim=(13, 18)))),
                    ("Renamon", 1875, dict(ref=(13, 14, 2, 4), leaf={14: (3, 4)}, feet=(1, 2, 3, 4, 5, 6, 7, 8), mp={13: 2, 14: 4, 15: 10, 16: 11, 17: 12, 18: 6, 19: 7, 20: 8},
                                           stand=dict(up=[[13, 14]], hips=[(0, (1, 5))], arms=[[15, 16, 17], [18, 19, 20]], legs=[[1, 2, 3], [5, 6, 7]]))),
                    ("Kumamon", 1500, dict(ref=(0, 8, 2, 4), leaf={8: (3, 4)}, feet=(10, 11, 12, 13, 14, 15), mp={0: 2, 1: 6, 2: 7, 3: 8, 4: 10, 5: 11, 6: 12, 7: 3, 8: 4},
@@ -173,6 +173,10 @@ def stand(m2, row, spec):
             Wn, _ = npc.fk(m2, out)
             for c in range(nb):      # with spec["keep_kids"] what hangs from it (a toe from a heel) stays where it was: only this bone turns
                 if par[c] == b and spec.get("keep_kids"): out[c] = (tuple(int(round(v)) for v in np.linalg.inv(Wn[b]) @ (Wt[c] - Wt[b])), out[c][1], out[c][2])
+    for b, deg in spec.get("abduct", ()):      # an arm swung out sideways from the shoulder (about the front-back axis; positive = away from the body): its forearm and fist go with it, clear of the torso
+        Wl, _ = npc.fk(m2, out); Wp = np.eye(3) if par[b] < 0 else Wl[par[b]]; s_ = 1.0 if np.mean(np.array(m2["bones"][b]["verts"], float)[:, 0]) > 0 else -1.0
+        a_ = np.radians(-s_ * deg); Rz = np.array([[np.cos(a_), -np.sin(a_), 0], [np.sin(a_), np.cos(a_), 0], [0, 0, 1]])
+        rot, sc = npc.euler(np.round((np.linalg.inv(Wp) @ Rz @ Wl[b]) * 4096).astype(int)); out[b] = (out[b][0], rot, sc)
     for b in spec.get("handaim", ()):      # a fist follows its forearm: turned the least that puts it along the forearm (elbow to fist)
         Wl, Wt = npc.fk(m2, out); d = Wl[b] @ np.mean(m2["bones"][b]["verts"], axis=0); Wp = np.eye(3) if par[b] < 0 else Wl[par[b]]
         rot, sc = npc.euler(np.round((np.linalg.inv(Wp) @ aim([d], [Wt[b] - Wt[par[b]]]) @ Wl[b]) * 4096).astype(int)); out[b] = (out[b][0], rot, sc)
@@ -206,6 +210,18 @@ def stand(m2, row, spec):
         N = best[1] @ Wc; rot, sc = npc.euler(np.round((np.linalg.inv(Wl[par[h]]) @ N) * 4096).astype(int)); out[h] = (out[h][0], rot, sc); out[t] = row[t]
     return out
 
+def own_rows(path, mo):
+    """the model's own motion MO (its battle idle, say): one pose per tick over the motion's length"""
+    sys.path.insert(0, os.path.join(HERE, "..", "..", "viewer", "tools", "euler"))
+    from e41_writer import player_poses
+    import survey_keys as sk
+    e0 = sk.Arc(open(path, "rb").read()).sub(0).b; o = struct.unpack_from("<I", e0, 4 * (mo - 1))[0]; dur = 0
+    while o + 8 <= len(e0):
+        s = struct.unpack_from("<4h", e0, o); o += 8
+        if s[0] == 0x7FFF or s[2] == -32768: break
+        dur += max(s[1], 0)
+    return [[(tuple(p[0]), tuple(p[1]), tuple(p[2])) for p in sn] for sn in player_poses(path, mo, dur + 1)[0][:dur]]
+
 def retarget(m2, src, cfg, base):
     """[frame][bone] = (position, rotation, scale) of the DW2 model m2 aimed as the DW1 motion SRC; BASE: DW2's own idle"""
     mp, keep, leaf, delta = cfg["mp"], set(cfg["keep"]), cfg["leaf"], cfg.get("delta")
@@ -217,11 +233,13 @@ def retarget(m2, src, cfg, base):
     a, b_, na, nb_ = cfg["ref"]; s = np.linalg.norm(Wt2[b_] - Wt2[a]) / np.linalg.norm(W1[0][nb_] - W1[0][na])
     cen = {b: (np.mean(m2["bones"][b]["verts"], axis=0) if len(m2["bones"][b]["verts"]) else None) for b in leaf}
     n = len(base) if keep else len(P1); out = []
+    tf, tmo, tb = cfg.get("tailown", (None, 0, ())); tail = own_rows(os.path.join(HERE, "..", tf), tmo) if tf else None      # tail bones: the model's own battle motion, resampled to this loop
     for t in range(n):
         u = t * len(P1) / n; f = int(u); w_ = u - f; Wt1 = [(1 - w_) * x + w_ * y for x, y in zip(W1[f % len(P1)], W1[(f + 1) % len(P1)])]
         Wl, Wt, row = [None] * nb, [None] * nb, [None] * nb
         for b in range(nb):
             p = m2["bones"][b]["parent"]; pos, rot, sc = base[t % len(base)][b] if b in keep else rest[b]
+            if tail and b in tb: rot, sc = tail[t * len(tail) // n][b][1:]
             if p < 0 and b in mp: pos = tuple(np.array(rest[b][0], float) + s * cfg.get("bob", 1.0) * (Wt1[mp[b]] - W1[0][mp[b]]))
             M = npc.rotm(rot) * (np.array(sc) / 4096.0)[None, :]
             N = M if p < 0 else Wl[p] @ M
@@ -240,9 +258,6 @@ def retarget(m2, src, cfg, base):
                 if b in cfg.get("unyaw", ()): f = N @ np.array([0, 0, -1.0]); a_ = np.arctan2(f[0], -f[2]); N = np.array([[np.cos(a_), 0, np.sin(a_)], [0, 1, 0], [-np.sin(a_), 0, np.cos(a_)]]) @ N      # head and feet keep their own standing orientation: a part's turn from its parent's aim tilts them
             if b in cfg.get("handaim", ()) and len(m2["bones"][b]["verts"]):      # a hand follows its forearm: the rest orientation turned the least that puts it along the forearm
                 N = aim([Wl2[b] @ np.mean(m2["bones"][b]["verts"], axis=0)], [Wt[b] - Wt[p]]) @ Wl2[b]
-            if b in cfg.get("tail", ((),))[0]:      # no DW1 motion for a tail: a wave down its bones, one cycle over the loop (bones, yaw degrees, pitch degrees, lag per bone in radians)
-                ph = 2 * np.pi * t / n - cfg["tail"][3] * cfg["tail"][0].index(b); ya, pa = np.radians(cfg["tail"][1] * np.sin(ph)), np.radians(cfg["tail"][2] * np.cos(ph))
-                N = np.array([[np.cos(ya), 0, np.sin(ya)], [0, 1, 0], [-np.sin(ya), 0, np.cos(ya)]]) @ np.array([[1, 0, 0], [0, np.cos(pa), -np.sin(pa)], [0, np.sin(pa), np.cos(pa)]]) @ N
             Wl[b] = N
             if b in keep: row[b] = (tuple(pos), rot, sc)
             else:
