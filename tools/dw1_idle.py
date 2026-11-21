@@ -86,7 +86,7 @@ MODELS["003_Agumon"] = dict(MERA, fid=8184, height=1205, ref=(9, 2, 1, 4), leaf=
 MODELS["145_Veemon"] = dict(MERA, fid=8185, height=1600, ref=(10, 11, 2, 4), leaf={11: (3, 4)}, feet=(1, 2, 3, 4, 5, 6), mp={10: 2, 11: 4, 13: 6, 14: 7, 15: 8, 16: 10, 17: 11, 18: 12},
                             stand=dict(up=[[10, 11]], arms=[[13, 14, 15], [16, 17, 18]], legs=[[1, 2, 3], [4, 5, 6]]))
 for _n, _h, _c in (("Monmon", 1600, dict(ref=(10, 15, 2, 4), leaf={15: (3, 4)}, feet=(1, 2, 3, 7, 8, 9), mp={10: 2, 14: 3, 15: 4, 11: 6, 12: 7, 13: 8, 16: 10, 17: 11, 18: 12},
-                                           stand=dict(up=[[10, 14]], hips=[(0, (1, 7))], arms=[[11, 12, 13], [16, 17, 18]], legs=[[1, 2, 3], [7, 8, 9]], level=(2, 3, 8, 9)))),
+                                           stand=dict(up=[[10, 14]], hips=[(0, (1, 7))], arms=[[11, 12, 13], [16, 17, 18]], legs=[[1, 2, 3], [7, 8, 9]], level=(2, 3, 8, 9), fore=6.0))),
                    ("Renamon", 1875, dict(ref=(13, 14, 2, 4), leaf={14: (3, 4)}, feet=(1, 2, 3, 4, 5, 6, 7, 8), mp={13: 2, 14: 4, 15: 10, 16: 11, 17: 12, 18: 6, 19: 7, 20: 8},
                                           stand=dict(up=[[13, 14]], hips=[(0, (1, 5))], arms=[[15, 16, 17], [18, 19, 20]], legs=[[1, 2, 3], [5, 6, 7]]))),
                    ("Kumamon", 1500, dict(ref=(0, 8, 2, 4), leaf={8: (3, 4)}, feet=(10, 11, 12, 13, 14, 15), mp={0: 2, 1: 6, 2: 7, 3: 8, 4: 10, 5: 11, 6: 12, 7: 3, 8: 4},
@@ -96,7 +96,7 @@ for _n, _h, _c in (("Monmon", 1600, dict(ref=(10, 15, 2, 4), leaf={15: (3, 4)}, 
 # Kotemon: the same, with its shinai (bone 15) hidden
 MODELS["DW3 Kotemon"] = dict(MERA, fid=8211, file="data/files/1056.bin", scale=1.044, ref=(4, 16, 1, 4), leaf={16: (3, 4)}, hide=(15,), feet=(4, 5, 6, 7, 8, 9),      # bone 15 is its shinai (bamboo sword), not drawn in the field
                              mp={10: 2, 16: 3, 12: 6, 13: 7, 14: 8, 17: 10, 18: 11, 19: 12},
-                             stand=dict(up=[[10, 16]], hips=[(0, (4, 7))], arms=[[12, 13, 14], [17, 18, 19]], legs=[[4, 5, 6], [7, 8, 9]], fore=3.0, level=(6, 9)))
+                             stand=dict(up=[[10, 16]], hips=[(0, (4, 7))], arms=[[12, 13, 14], [17, 18, 19]], legs=[[4, 5, 6], [7, 8, 9]], fore=12.0, level=(5, 6, 8, 9)))
 
 # Shakkoumon (Digital Card Battle only): the plain DCB conversions build/<name>-dcb.bin (tools/dcb2dw3_norms.py DIR data/files/0575.bin OUT, DIR/dw2003.txt with
 # template 0575.bin, pak dcb-extract/drv/F/169 or 192, height 1.12 and no tuning/shape/pose/weld files), their DCB idle (the converted motion 1) in all 64 slots
