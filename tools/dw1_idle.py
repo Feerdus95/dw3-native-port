@@ -19,6 +19,28 @@ import dw2_npc as npc
 # the DW2 idle instead (wings; the loop is then the DW2 idle's length and the DW1 one is stretched over it), step = ticks between two poses,
 # ref = (DW2 bone a, b, DW1 node a, b): their distance gives the scale between the two models, leaf = {DW2 bone with no child: (DW1 node from, to) or ("v", (x, y, z))}:
 # the direction its mesh points in), delta = keep the model's own standing pose (dw2_npc.ARMS) and add only the change of the DW1 motion
+# Magnamon's hand-made adjustments (made in the viewer on the generated model): per bone, the rotation matrix (rows), the scale and the shift of the piece
+# about its centre, in the model's own units; applied to the vertices and the normals of the generated file, so no DCB data is kept here
+MAGNAMON_ADJUST = {
+    1: ([0.98966, -0.07095, -0.1247, 0.06034, 0.99439, -0.08686, 0.13016, 0.07844, 0.98839], 1.0, [15, 9, -14]),
+    2: ([0.99086, -0.07365, -0.11298, 0.07311, 0.99728, -0.00896, 0.11333, 0.00062, 0.99356], 1.0, [28, 2, -26]),
+    3: ([0.98164, 0.18144, 0.05881, -0.19073, 0.93358, 0.30339, 0.00015, -0.30903, 0.95105], 0.72, [-5, 67, -20]),
+    4: ([0.57291, 0.00047, -0.81962, 0.00069, 1.0, 0.00105, 0.81962, -0.00116, 0.57291], 1.0, [1, 0, -2]),
+    5: ([0.49953, 0.00016, -0.8663, -0.00025, 1.0, 4e-05, 0.8663, 0.0002, 0.49953], 1.0, [22, 0, 10]),
+    6: ([0.97029, 0.00014, 0.24193, -0.00014, 1.0, -2e-05, -0.24193, -2e-05, 0.97029], 1.0, [-70, 0, 10]),
+    8: ([0.94517, -0.00019, 0.32658, 3e-05, 1.0, 0.00047, -0.32658, -0.00044, 0.94517], 1.0, [0, 0, -1]),
+    9: ([0.89305, -0.06097, 0.44581, 0.05455, 0.99814, 0.02724, -0.44664, 0.0, 0.89471], 1.0, [-21, -1, 2]),
+    10: ([0.99356, -0.0001, -0.11327, 8e-05, 1.0, -0.00017, 0.11327, 0.00016, 0.99356], 1.0, [33, 0, 2]),
+    12: ([0.98485, -0.16803, 0.04286, 0.17341, 0.95356, -0.24628, 0.00052, 0.24998, 0.96825], 1.0, [10, -5, -11]),
+    13: ([1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], 1.0, [-20, -7, -13]),
+    14: ([0.60923, 0.793, -0.00028, -0.793, 0.60923, 0.0011, 0.00104, -0.00045, 1.0], 1.0, [51, -41, 0]),
+    15: ([0.45086, 0.67155, -0.58799, -0.42112, 0.74086, 0.52324, 0.78701, 0.01171, 0.61683], 1.0, [82, -51, 45]),
+    17: ([0.95384, 0.28571, -0.09254, -0.30032, 0.90712, -0.29486, -0.00029, 0.30904, 0.95105], 1.0, [15, 50, -5]),
+    18: ([0.99627, -0.01505, 0.08502, 8e-05, 0.98484, 0.17347, -0.08634, -0.17281, 0.98116], 1.0, [47, -11, -6]),
+    19: ([1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], 1.0, [18, 12, -7]),
+    20: ([1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0], 1.0, [13, 11, -5]),
+    21: ([0.89033, 0.4455, 0.09409, -0.45321, 0.88695, 0.08902, -0.04379, -0.1219, 0.99158], 1.0, [28, -5, -28]),
+}
 MODELS = {
     "048_Leomon": dict(src=(48, 0), fid=8190, height=2100, mp={b: b + 2 for b in range(21)}, keep=(), step=4, ref=(0, 1, 2, 3), leaf={}),
     "187_Garudamon": dict(src=(48, 0), fid=8197, height=2400, keep=(1, 2, 12, 13), step=2, ref=(0, 3, 2, 3), leaf={},
@@ -29,7 +51,7 @@ MODELS = {
     # kept at build/magnamon-dcb.bin: the unedited DCB model (dw2003.txt alone, none of the combat mod's tuning, shape, pose or hand files; independent of 7110), bones 0-based;
     # aimed like Leomon's (no leaf aims: a DCB mesh's centre is no direction, the head and feet inherit their parent's turn)
     "Magnamon": dict(src=(48, 0), fid=8203, height=2000, keep=(), step=4, ref=(1, 2, 2, 3), file="build/magnamon-dcb.bin", arms=[], legs=[],
-                     leaf={}, level=(3, 6, 10), handaim=(15, 20), unyaw=(3, 6, 10),
+                     adjust=MAGNAMON_ADJUST, leaf={}, level=(3, 6, 10), handaim=(15, 20), unyaw=(3, 6, 10),
                      mp={0: 11, 1: 2, 2: 3, 12: 8, 13: 9, 14: 10, 17: 5, 18: 6, 19: 7, 4: 19, 5: 20, 6: 21, 8: 15, 9: 16, 10: 17, 22: 12, 23: 13}),
 }
 
@@ -142,6 +164,15 @@ def build_fighter(name, cfg, root):
     P = retarget(m2, dw1_motion(*cfg["src"]), cfg, [row]); n = len(P)
     lo, hi = npc.extent(m2, P[0]); k = cfg["height"] / (hi - lo)
     bones = [dict(verts=[[npc.r16(c * k) for c in v] for v in bo["verts"]]) for bo in m2["bones"]]
+    norms = {}      # a bone's normals, turned with its adjusted piece
+    for b, (R, sc, d) in cfg.get("adjust", {}).items():
+        R, v = np.array(R).reshape(3, 3), np.array(bones[b]["verts"], float); c = v.mean(0)
+        bones[b]["verts"] = [[npc.r16(x) for x in p] for p in (v - c) @ R.T * sc + c + d]
+        nb_, raw = struct.unpack_from("<h", mesh[b].sub(1).b, 0)[0], bytearray(mesh[b].sub(1).b)
+        if not np.allclose(R, np.eye(3), atol=1e-3):
+            nn = np.frombuffer(bytes(raw[6:6 + 6 * nb_]), "<i2").reshape(-1, 3).astype(float) @ R.T
+            raw[6:6 + 6 * nb_] = np.round(nn).astype("<i2").tobytes()
+        norms[b] = bytes(raw)
     P = [[(tuple(c * k for c in p), r, s) for p, r, s in rw] for rw in P]
     lo, hi = npc.extent(dict(bones=[dict(parent=bo["parent"], verts=bones[i]["verts"]) for i, bo in enumerate(m2["bones"])]), P[0]); lift = npc.FEET - hi
     P = [[((p[0], p[1] + lift, p[2]) if m2["bones"][b]["parent"] < 0 else p, r, s) for b, (p, r, s) in enumerate(rw)] for rw in P]
@@ -154,7 +185,7 @@ def build_fighter(name, cfg, root):
                                     npc.track([(f, tuple(p[2])) for f, p in seq], npc.TOL_SCALE), struct.pack("<4h", 0, 0, npc.END, 0)]))
     for b in range(nb):
         mesh_ix[b] = len(entries); ma = mesh[b]; v = bones[b]["verts"]
-        entries.append(npc.archive([struct.pack("<h4x", len(v)) + b"".join(struct.pack("<3h", *p) for p in v), ma.sub(1).b, ma.sub(2).b], 6))      # no bounds: the port's own files have none either
+        entries.append(npc.archive([struct.pack("<h4x", len(v)) + b"".join(struct.pack("<3h", *p) for p in v), norms.get(b, ma.sub(1).b), ma.sub(2).b], 6))      # no bounds: the port's own files have none either
     entries[0] = npc.motions(ticks)
     entries[1] = struct.pack("<II", 2, nb) + b"".join(struct.pack("<III", m2["bones"][b]["parent"] + 1, mesh_ix[b], key_ix[b]) for b in range(nb))
     data = npc.archive(entries); os.makedirs(npc.OUT, exist_ok=True); path = os.path.join(npc.OUT, "%04d.bin" % cfg["fid"])
