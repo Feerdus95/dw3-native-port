@@ -188,6 +188,7 @@ const Lang LANG_FR = {
 
         [O_FIELD_NPC3D] = {"PNJ 3D sur le terrain", "Expérimental. Dessine certains PNJ Digimon du terrain en modèles 3D de data/custom (faits avec tools/dw2_npc.py) au lieu de sprites."},
         [O_MENU_WRAP] = {"Curseur en boucle", "Haut depuis la première ligne va à la dernière, et bas depuis la dernière à la première : menu, objets, boutiques et techniques."},
+        [O_HD_UI] = {"Interface HD", "Dessine l'interface du jeu avec le thème HD de data/ui/hd, nette à toute résolution et en 16:9, à la place des menus d'origine. Désactivée : l'originale."},
         [O_FAST_TEXT] = {"Texte rapide (maintenir X)", "Maintenir X fait avancer les dialogues sans appuyer à chaque ligne, hors combats et jeux de cartes, où X confirme les ordres. D'après Dmw2003FastText, de markisha64."},
         [O_FAST_TRAVEL] = {"Voyage rapide (carte, X)", "Sur la carte, X sur une zone visitée vous y emmène aussitôt, par une des portes du jeu ouvertes à ce stade de l'histoire. D'après Flawe's Mod, de Flawe."},
         [O_OBJECTIVE] = {"Objectif sur la carte", "La carte fait clignoter la zone de la prochaine étape de l'histoire, visitée ou non, y compris sur la carte de l'autre serveur si l'étape s'y trouve."},

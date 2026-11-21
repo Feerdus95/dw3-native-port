@@ -235,3 +235,8 @@ debug = 0
 # Logs to the console, per subsystem: cd, snd, pad, mc, ovl, gpu or all
 # (also the DW3_LOG environment variable)
 log =
+
+# HD interface: draws the game's menus and HUD from the theme in data/ui/<name> (1 = the shipped "hd" theme, 0 = the original).
+# ui_theme names another folder of data/ui (a mod's theme); "classic" is the original.
+hd_ui = 0
+#ui_theme = hd

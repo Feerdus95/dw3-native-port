@@ -39,6 +39,7 @@ static const struct { const char *key; Uint8 kind; short def, min, max, step; } 
     [O_CUSTOM_AGUMON] = {"custom_agumon", K_BOOL, 1},
     [O_CUSTOM_VEEMON] = {"custom_veemon", K_BOOL, 1},
     [O_FIELD_NPC3D] = {"field_npc3d", K_BOOL, 0},
+    [O_HD_UI] = {"hd_ui", K_BOOL, 0},
     [O_ICONS] = {"icons", K_ICONS, 4, 0, 9, 1},
     [O_RUMBLE] = {"rumble", K_BOOL, 1},
     [O_DEADZONE] = {"deadzone", K_PERCENT, 10, 0, 50, 5},

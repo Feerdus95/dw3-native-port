@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include "platform.h"
 #include "launch_slots.h"
+#include "ui_game.h"
 #include "../include/native.h"
 
 int psx_main(void);
@@ -211,6 +212,10 @@ static void read_ini(int data_only) {
             g_f3d_yaw = atoi(value);
         } else if (SDL_strcasecmp(key, "f3d_ground") == 0) {
             g_f3d_ground = atoi(value);
+        } else if (SDL_strcasecmp(key, "ui_theme") == 0) { /* the HD interface's theme folder in data/ui; "classic": the game's own */
+            SDL_strlcpy(g_ui_theme, value, sizeof g_ui_theme);
+        } else if (SDL_strcasecmp(key, "hd_ui") == 0) {
+            SDL_strlcpy(g_ui_theme, atoi(value) != 0 ? "hd" : "classic", sizeof g_ui_theme);
         } else if (SDL_strcasecmp(key, "full_exp_share") == 0) {
             g_full_exp_share = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "technique_visuals") == 0) {
@@ -282,6 +287,10 @@ void *native_must(void *p, const char *what) {
         exit(1);
     }
     return p;
+}
+
+static void ui_print_line(const char *s) {
+    puts(s);
 }
 
 /* --check-mods: what the loader makes of each folder of data/mods/digimon, as the game and the launcher get it from native_mods_report.
@@ -358,6 +367,16 @@ int main(int argc, char **argv) {
     int technique_archives_ready = native_prepare_launch_archives();
     if (argc == 2 && SDL_strcmp(argv[1], "--prepare-techniques") == 0) {
         return technique_archives_ready ? 0 : 1;
+    }
+    if (argc == 2 && SDL_strcmp(argv[1], "--dump-ui-bindings") == 0) { /* what a theme may bind to: name, type, range, what it is (tab separated) */
+        static char list[1 << 16];
+
+        ui_game_dump_bindings(list, sizeof list);
+        fputs(list, stdout);
+        return 0;
+    }
+    if (argc == 3 && SDL_strcmp(argv[1], "--check-ui") == 0) { /* a theme folder read and checked as the game would; the exit code is its error count */
+        return ui_game_check(argv[2], ui_print_line) != 0;
     }
     native_bladegarurumon_setup(); /* the game's tables as read, then its own */
     native_mods_load(); /* data/mods/digimon/<name>/digimon.json, before the tables take them */

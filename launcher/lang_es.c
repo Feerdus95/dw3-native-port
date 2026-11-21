@@ -188,6 +188,7 @@ const Lang LANG_ES = {
 
         [O_FIELD_NPC3D] = {"NPCs 3D en el campo", "Experimental. Dibuja algunos NPC Digimon del campo como modelos 3D de data/custom (hechos con tools/dw2_npc.py) en lugar de sprites."},
         [O_MENU_WRAP] = {"El cursor da la vuelta", "Arriba desde la primera fila va a la última y abajo desde la última a la primera: menú de campo, listas de objetos, tiendas y técnicas."},
+        [O_HD_UI] = {"Interfaz HD", "Dibuja la interfaz del juego con el tema HD de data/ui/hd, nítida a cualquier resolución y en 16:9, en lugar de los menús originales. Apagada: la original."},
         [O_FAST_TEXT] = {"Texto rápido (mantén X)", "Mantener X avanza los diálogos sin pulsar en cada línea, fuera de combates y juegos de cartas, donde X confirma órdenes. Basado en Dmw2003FastText, de markisha64."},
         [O_FAST_TRAVEL] = {"Viaje rápido (mapa, X)", "En el mapa, X sobre una zona visitada te lleva allí al momento, por una de las puertas del propio juego abiertas en ese punto de la historia. Basado en Flawe's Mod, de Flawe."},
         [O_OBJECTIVE] = {"Objetivo en el mapa", "El mapa hace parpadear la zona donde ocurre el siguiente paso de la historia, la hayas visitado o no, también en el mapa del otro servidor si el paso está allí."},
