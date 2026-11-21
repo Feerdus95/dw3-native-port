@@ -174,6 +174,11 @@ void dx_present(const SDL_Surface *menu, SDL_Surface **shot) {
             dx_quad(slot, vp, puv, DXS.pso_present);
         }
     }
+    {
+        const UiDrawList *ul = ui_game_frame(w, h, vp); /* the HD interface: over the picture, under the options menu */
+
+        if (ul != NULL) dx_ui_draw(ul, w, h, rtv);
+    }
     if (menu != NULL) {
         float uv[4] = {0, 0, 1, 1};
 

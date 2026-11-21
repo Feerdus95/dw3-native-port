@@ -1,0 +1,176 @@
+/* The UI runtime's OpenGL 3.3 drawing (platform/ui.h): a draw list's triangles, premultiplied alpha, a scissor per batch. Used by the game's
+   OpenGL backend (gl/post.c) and by the UI editor with the same code, so a theme looks the same in both. Loads its own functions through SDL,
+   so it needs no more than a current context; every state it changes it puts back. */
+#define GL_GLEXT_PROTOTYPES
+#include <SDL3/SDL.h>
+#include <SDL3/SDL_opengl.h>
+#include <stdint.h>
+#include "ui.h"
+
+#define UIGL_FUNCS(X)                                                                                                                   \
+    X(glEnable) X(glDisable) X(glScissor) X(glGenTextures) X(glDeleteTextures) X(glBindTexture) X(glTexImage2D) X(glTexParameteri)    \
+    X(glPixelStorei) X(glDrawArrays) X(glActiveTexture) X(glBlendFuncSeparate) X(glCreateShader) X(glShaderSource)                  \
+    X(glCompileShader) X(glGetShaderiv) X(glGetShaderInfoLog) X(glCreateProgram) X(glAttachShader) X(glLinkProgram)                   \
+    X(glGetProgramiv) X(glUseProgram) X(glGetUniformLocation) X(glUniform1i) X(glUniform2f) X(glGenVertexArrays) X(glBindVertexArray)  \
+    X(glGenBuffers) X(glBindBuffer) X(glBufferData) X(glEnableVertexAttribArray) X(glVertexAttribPointer) X(glIsEnabled)               \
+    X(glGetIntegerv) X(glDeleteShader) X(glDeleteProgram) X(glDeleteBuffers) X(glDeleteVertexArrays) X(glColorMask)
+
+#define X(f) static __typeof__(f) *u_##f;
+UIGL_FUNCS(X)
+#undef X
+
+static const char *VS =
+    "#version 330 core\n"
+    "layout(location = 0) in vec2 p;\n"
+    "layout(location = 1) in vec2 uv;\n"
+    "layout(location = 2) in vec4 c;\n"
+    "uniform vec2 size;\n"
+    "out vec2 v_uv;\n"
+    "out vec4 v_c;\n"
+    "void main() {\n"
+    "    v_uv = uv;\n"
+    "    v_c = c;\n"
+    "    gl_Position = vec4(p.x / size.x * 2.0 - 1.0, 1.0 - p.y / size.y * 2.0, 0.0, 1.0);\n"
+    "}\n";
+static const char *FS =
+    "#version 330 core\n"
+    "uniform sampler2D tex;\n"
+    "in vec2 v_uv;\n"
+    "in vec4 v_c;\n"
+    "out vec4 o;\n"
+    "void main() {\n"
+    "    o = texture(tex, v_uv) * v_c;\n"
+    "}\n";
+
+enum { DEV = 1 };
+static GLuint s_prog, s_vao, s_vbo;
+static GLint s_size_loc;
+static int s_ok = -1;
+
+static GLuint shader(GLenum kind, const char *src) {
+    GLuint s = u_glCreateShader(kind);
+    GLint ok = 0;
+
+    u_glShaderSource(s, 1, &src, NULL);
+    u_glCompileShader(s);
+    u_glGetShaderiv(s, GL_COMPILE_STATUS, &ok);
+    if (!ok) {
+        char log[512];
+
+        u_glGetShaderInfoLog(s, sizeof log, NULL, log);
+        SDL_Log("ui_gl: shader: %s", log);
+        u_glDeleteShader(s);
+        return 0;
+    }
+    return s;
+}
+
+static void tex_freed(UiTex *t) {
+    if (t->dev == DEV && t->id != 0 && s_ok == 1) {
+        GLuint id = t->id;
+
+        u_glDeleteTextures(1, &id);
+    }
+    t->id = 0, t->made_gen = 0;
+}
+
+int ui_gl_init(void) {
+    GLuint vs, fs;
+    GLint ok = 0;
+
+    if (s_ok >= 0) return s_ok;
+    s_ok = 0;
+#define X(f) if ((u_##f = (__typeof__(f) *)SDL_GL_GetProcAddress(#f)) == NULL) return 0;
+    UIGL_FUNCS(X)
+#undef X
+    if ((vs = shader(GL_VERTEX_SHADER, VS)) == 0 || (fs = shader(GL_FRAGMENT_SHADER, FS)) == 0) return 0;
+    s_prog = u_glCreateProgram();
+    u_glAttachShader(s_prog, vs);
+    u_glAttachShader(s_prog, fs);
+    u_glLinkProgram(s_prog);
+    u_glDeleteShader(vs);
+    u_glDeleteShader(fs);
+    u_glGetProgramiv(s_prog, GL_LINK_STATUS, &ok);
+    if (!ok) return 0;
+    s_size_loc = u_glGetUniformLocation(s_prog, "size");
+    u_glGenVertexArrays(1, &s_vao);
+    u_glGenBuffers(1, &s_vbo);
+    u_glBindVertexArray(s_vao);
+    u_glBindBuffer(GL_ARRAY_BUFFER, s_vbo);
+    u_glEnableVertexAttribArray(0);
+    u_glVertexAttribPointer(0, 2, GL_FLOAT, GL_FALSE, sizeof(UiVtx), (const void *)0);
+    u_glEnableVertexAttribArray(1);
+    u_glVertexAttribPointer(1, 2, GL_FLOAT, GL_FALSE, sizeof(UiVtx), (const void *)8);
+    u_glEnableVertexAttribArray(2);
+    u_glVertexAttribPointer(2, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(UiVtx), (const void *)16);
+    u_glBindVertexArray(0);
+    ui_tex_freed = tex_freed;
+    return s_ok = 1;
+}
+
+void ui_gl_shutdown(void) {
+    if (s_ok != 1) return;
+    u_glDeleteProgram(s_prog);
+    u_glDeleteBuffers(1, &s_vbo);
+    u_glDeleteVertexArrays(1, &s_vao);
+    ui_tex_freed = NULL;
+    s_ok = -1;
+}
+
+/* the texture on the card, made or remade when its pixels changed; bound to unit 0 */
+static void bind(UiTex *t) {
+    GLuint id = t->dev == DEV ? t->id : 0;
+
+    if (id == 0) {
+        u_glGenTextures(1, &id);
+        t->id = id, t->dev = DEV, t->made_gen = 0;
+    }
+    u_glBindTexture(GL_TEXTURE_2D, id);
+    if (t->made_gen != t->gen) {
+        u_glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        u_glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        u_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, t->w, t->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, t->px);
+        u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+        u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        t->made_gen = t->gen;
+    }
+    u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, t->nearest ? GL_NEAREST : GL_LINEAR);
+    u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, t->nearest ? GL_NEAREST : GL_LINEAR);
+}
+
+/* draws the list over the current framebuffer, w x h pixels; the vertices' y grows downward */
+void ui_gl_draw(const UiDrawList *l, int w, int h) {
+    GLint prog = 0, vao = 0, abuf = 0, tex = 0, blend, scis;
+    int i;
+
+    if (l == NULL || l->nb == 0 || l->nv == 0 || w <= 0 || h <= 0 || ui_gl_init() != 1) return;
+    u_glGetIntegerv(GL_CURRENT_PROGRAM, &prog);
+    u_glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
+    u_glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &abuf);
+    u_glGetIntegerv(GL_TEXTURE_BINDING_2D, &tex);
+    blend = u_glIsEnabled(GL_BLEND), scis = u_glIsEnabled(GL_SCISSOR_TEST);
+    u_glUseProgram(s_prog);
+    u_glUniform2f(s_size_loc, (float)w, (float)h);
+    u_glUniform1i(u_glGetUniformLocation(s_prog, "tex"), 0);
+    u_glActiveTexture(GL_TEXTURE0);
+    u_glBindVertexArray(s_vao);
+    u_glBindBuffer(GL_ARRAY_BUFFER, s_vbo);
+    u_glBufferData(GL_ARRAY_BUFFER, (GLsizeiptr)l->nv * sizeof(UiVtx), l->v, GL_STREAM_DRAW);
+    u_glEnable(GL_BLEND);
+    u_glBlendFuncSeparate(GL_ONE, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ONE_MINUS_SRC_ALPHA);
+    u_glEnable(GL_SCISSOR_TEST);
+    for (i = 0; i < l->nb; i++) {
+        const UiBatch *b = &l->b[i];
+        int x = b->clip[0], y = h - b->clip[1] - b->clip[3];
+
+        bind(b->tex);
+        u_glScissor(x, y, b->clip[2], b->clip[3]);
+        u_glDrawArrays(GL_TRIANGLES, b->first, b->count);
+    }
+    if (!scis) u_glDisable(GL_SCISSOR_TEST);
+    if (!blend) u_glDisable(GL_BLEND);
+    u_glBindTexture(GL_TEXTURE_2D, (GLuint)tex);
+    u_glBindBuffer(GL_ARRAY_BUFFER, (GLuint)abuf);
+    u_glBindVertexArray((GLuint)vao);
+    u_glUseProgram((GLuint)prog);
+}

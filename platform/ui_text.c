@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 #include <string.h>
 #include "ui_int.h"
+#pragma clang diagnostic ignored "-Wunused-function"
 #define STBTT_STATIC
 #define STB_TRUETYPE_IMPLEMENTATION
 #include "stb/stb_truetype.h"

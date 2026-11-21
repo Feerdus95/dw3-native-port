@@ -16,6 +16,7 @@
 #include <dxgi1_4.h>
 #include "fsr3.h"
 #include "dlss.h"
+#include "../ui_game.h"
 
 /* The system's calls, loaded by dx_available: the exe starts on a Windows without them, with OpenGL */
 #define DX_FUNCS(X) \
@@ -42,6 +43,7 @@ typedef struct {
 /* the SRV heap's slots; the picture's passes (post): its copies P0-P2 and FSR's output, SMAA's tables, and for SMAA's three
    passes a table of three views each (t0, t1, t2) */
 enum { S_PIC, S_MENU, S_VRAM, S_RT, S_TMP, S_MASK, S_BLUR, S_P0, S_P1, S_P2, S_FSR, S_AREA, S_SEARCH, S_DSRC, S_SD, S_FD, S_DOUT, S_MV, S_MOUT, S_F3, S_TD, S_T0 = S_TD + 3, S_T1 = S_T0 + 3, S_T2 = S_T1 + 3, S_COUNT = S_T2 + 3 };
+#define UI_DX_TEX 1024 /* the HD interface's textures (ui.c): their slots follow the images' */
 #define MAX_IMG 1024 /* the port's own images (icons, postcards, effects): their slots follow S_COUNT */
 enum { R_RT = FRAMES, R_MASK, R_BLUR, R_P0, R_P1, R_P2, R_FSR, R_SD, R_FD, R_DOUT, R_MV, R_MOUT, R_COUNT }; /* the RTV heap's, after the back buffers */
 #define OK(x) ((x) >= 0)
@@ -134,6 +136,7 @@ void dx_need_rect(uint16_t need[8], int x, int y, int w, int h);
 void dx_flush(void);
 void dx_quad(int slot, const int vp[4], const float uv[4], ID3D12PipelineState *pso);
 void dx_post_init(void);
+void dx_ui_draw(const UiDrawList *l, int w, int h, D3D12_CPU_DESCRIPTOR_HANDLE rtv);
 void dx_f3_size(int pw, int ph, const int vp[4], int *w, int *h);
 void dx_post_prepare(const PSX_RECT *d, const int vp[4]);
 void dx_rt_pass(Tex *t, int rtv, int clear);

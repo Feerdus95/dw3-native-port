@@ -341,7 +341,7 @@ static void draw_shape(Fr *f, UiNode *n, const UiXf *xf, float w, float h, float
 
 static void draw_line(Fr *f, UiNode *n, const UiXf *xf, float sc) {
     const UiProps *p = &n->cur;
-    float a[2][2] = {{0, 0}, {p->to[0], p->to[1]}}, len = hypotf(p->to[0], p->to[1]);
+    float a[2][2] = {{0, 0}, {p->to[0], p->to[1]}}, len = sqrtf(p->to[0] * p->to[0] + p->to[1] * p->to[1]);
 
     if (p->dash[0] > 0 && len > 0) {
         float on = p->dash[0], off = p->dash[1], s;

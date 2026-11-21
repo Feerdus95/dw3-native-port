@@ -115,6 +115,11 @@ const char *ui_node_path(const UiTheme *t, int node, char *buf, int n); /* "play
 /* Bindings by name: the index in p->defs and the list indices of "tech.list[3].name"; -1 for none */
 int ui_binding_parse(const UiProvider *p, const char *name, int idx[2]);
 
+/* Drawing a list: the OpenGL 3.3 renderer (ui_gl.c), shared by the game's OpenGL backend and the editor. w x h: the framebuffer's pixels */
+int ui_gl_init(void);
+void ui_gl_draw(const UiDrawList *l, int w, int h);
+void ui_gl_shutdown(void);
+
 /* The schema's property list, for the editor and the JSON Schema file: per type, the keys it takes, NULL-terminated */
 const char *const *ui_type_keys(const char *type);
 extern const char *const UI_TYPES[]; /* NULL-terminated */

@@ -513,6 +513,12 @@ void gl_present(const SDL_Surface *menu, SDL_Surface **shot) {
         /* the copy's rows go up with VRAM's y: its top row on top */
         quad(tex, vp, uv[0], uv[1], uv[2], uv[3], 1, d.h);
     }
+    {
+        const int top_vp[4] = {vp[0], h - vp[1] - vp[3], vp[2], vp[3]};
+        const UiDrawList *ul = ui_game_frame(w, h, top_vp); /* the HD interface: over the picture, under the options menu */
+
+        if (ul != NULL) ui_gl_draw(ul, w, h);
+    }
     if (menu != NULL) {
         GL(glBindTexture)(GL_TEXTURE_2D, GLS.menu_tex);
         GL(glPixelStorei)(GL_UNPACK_ALIGNMENT, 4);
