@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "hd",
+  "canvas": [
+    320,
+    240
+  ],
+  "safe": [
+    8,
+    6,
+    8,
+    6
+  ],
+  "fonts": {
+    "main": "fonts/ChakraPetch-SemiBold.ttf"
+  }
+}

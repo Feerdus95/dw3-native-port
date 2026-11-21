@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include "platform.h"
 #include "ui_game.h"
+#include "../include/native_ui.h"
 
 #define MAX_ADAPTERS 16
 #define MAX_DEFS 512
@@ -64,6 +65,21 @@ static void drop(void) {
     s_theme = NULL, s_loaded[0] = 0;
 }
 
+/* A theme's folder: the player's (data/ui/<name>), then the shipped one next to the exe (ui/<name>, or the source tree's assets/ui/<name>) */
+static int find_theme(const char *name, char *dir, size_t n) {
+    const char *base = SDL_GetBasePath();
+    char file[560];
+    int i;
+    const char *const FMT[] = {"%sui/%s", "%sui/%s", "%s../assets/ui/%s"};
+
+    for (i = 0; i < 3; i++) {
+        SDL_snprintf(dir, n, FMT[i], i == 0 ? data_dir() : base, name);
+        SDL_snprintf(file, sizeof file, "%s/theme.json", dir);
+        if (SDL_GetPathInfo(file, NULL)) return 1;
+    }
+    return 0;
+}
+
 static int try_load(const char *name) {
     char dir[512];
     UiErrors e;
@@ -74,7 +90,10 @@ static int try_load(const char *name) {
         SDL_Log("ui: theme '%s': not a folder name", name);
         return 0;
     }
-    SDL_snprintf(dir, sizeof dir, "%sui/%s", data_dir(), name);
+    if (!find_theme(name, dir, sizeof dir)) {
+        SDL_Log("ui: theme '%s' not found (data/ui/%s, ui/%s next to the exe)", name, name, name);
+        return 0;
+    }
     s_theme = ui_theme_load(dir, &s_prov, &e);
     for (i = 0; i < e.n; i++) SDL_Log("ui: %s: %s%s", name, e.item[i].warning ? "warning: " : "", e.item[i].text);
     if (s_theme == NULL) {
@@ -117,6 +136,64 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
     ui_frame(s_theme, &v, (float)((now - s_last) / 1e9), &s_dl);
     s_last = now;
     return s_dl.nv > 0 ? &s_dl : NULL;
+}
+
+/* --- native_ui.h: the patched game asks, and marks the windows it does not want drawn --- */
+#define MAX_HIDDEN 16
+#define HIDE_MS 150 /* a mark outlives the last call by this: a window is drawn by its task, the HUD may come after it in the frame */
+static struct {
+    const void *w;
+    Uint64 at;
+} s_hidden[MAX_HIDDEN];
+
+int native_ui_hides(const char *screen) {
+    return ui_game_replaces(screen);
+}
+
+void native_ui_hide_window(const void *w) {
+    Uint64 now = SDL_GetTicks();
+    int i, free_slot = -1;
+
+    for (i = 0; i < MAX_HIDDEN; i++) {
+        if (s_hidden[i].w == w) {
+            s_hidden[i].at = now;
+            return;
+        }
+        if (free_slot < 0 && (s_hidden[i].w == NULL || now - s_hidden[i].at > HIDE_MS)) free_slot = i;
+    }
+    if (free_slot >= 0) s_hidden[free_slot].w = w, s_hidden[free_slot].at = now;
+}
+
+int native_ui_window_hidden(const void *w) {
+    Uint64 now = SDL_GetTicks();
+    int i;
+
+    for (i = 0; i < MAX_HIDDEN; i++) {
+        if (s_hidden[i].w == w) return now - s_hidden[i].at <= HIDE_MS;
+    }
+    return 0;
+}
+
+/* The game's text bytes as UTF-8: Latin letters, digits and the usual punctuation (the codepoint table of text_sheet.py); anything else is dropped */
+void native_ui_utf8(const unsigned char *raw, char *out, int cap) {
+    static const char P1[] = {0, ' ', 0, 0, ',', '.', 0, ':', ';', 0, 0, '^', '_', 0, 0, '/', '\\', 0, 0, 0, '\'', '"', '(', ')', 0, 0, '+', '-', 0, '='};
+    int o = 0;
+
+    while (raw != NULL && *raw != 0 && *raw != 2 && o < cap - 1) {
+        unsigned b = *raw++, c = 0;
+
+        if (b == 1) {
+            unsigned n = *raw ? *raw++ : 0;
+
+            c = n >= 0x01 && n < sizeof P1 && P1[n] ? (unsigned)P1[n] : 0;
+        } else if (b >= 0x04 && b <= 0x0d) c = '0' + b - 0x04;
+        else if (b >= 0x0e && b <= 0x27) c = 'A' + b - 0x0e;
+        else if (b >= 0x28 && b <= 0x41) c = 'a' + b - 0x28;
+        else if (b == 0xe6) c = '?';
+        else if (b == 0xe7) c = '!';
+        if (c) out[o++] = (char)c;
+    }
+    out[o] = 0;
 }
 
 int ui_game_replaces(const char *screen) {

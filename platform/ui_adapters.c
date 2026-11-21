@@ -2,4 +2,6 @@
 #include <stddef.h>
 #include "ui_game.h"
 
-const UiAdapter *const UI_ADAPTERS[] = {NULL};
+extern const UiAdapter UI_BATTLE;
+
+const UiAdapter *const UI_ADAPTERS[] = {&UI_BATTLE, NULL};

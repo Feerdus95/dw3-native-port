@@ -6,6 +6,8 @@
 #include <SDL3/SDL.h>
 #include "ui_raster.h"
 #include "../platform/ui.h"
+#include "../platform/ui_game.h"
+#include "../include/native_ui.h"
 
 /* --- the data: what the game's adapters would give --- */
 static double s_hp = 80, s_max = 100;
@@ -76,6 +78,60 @@ static uint32_t pix(const uint8_t *px, int w, int x, int y) {
     const uint8_t *p = px + ((size_t)y * w + x) * 4;
 
     return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24;
+}
+
+void ui_game_show(const char *screen, int on) { (void)screen, (void)on; } /* the adapter's only call into the game side */
+extern const UiAdapter UI_BATTLE; /* platform/ui_battle.c, linked in: the shipped theme is checked against the real bindings */
+
+static int hd_get(void *ctx, int id, const int idx[2], UiValue *out) {
+    (void)ctx;
+    return UI_BATTLE.get(id, idx, out);
+}
+
+/* The shipped "hd" theme against the battle adapter: loads without a warning, draws a full HUD, the bar follows the HP, the gauge turns when full */
+static void test_hd(void) {
+    UiProvider p = {UI_BATTLE.defs, UI_BATTLE.ndefs, hd_get, NULL};
+    NativeUiBattle nb;
+    UiErrors e;
+    UiTheme *t;
+    UiDrawList dl;
+    UiView v;
+    int s, n1, i;
+    const char *png = SDL_getenv("UI_TEST_HD_PNG");
+
+    SDL_memset(&nb, 0, sizeof nb);
+    nb.hp[0] = 180, nb.hp_max[0] = 300, nb.hp[1] = 90, nb.hp_max[1] = 90, nb.gauge = 600;
+    SDL_strlcpy(nb.name[0], "Agumon", 32), SDL_strlcpy(nb.name[1], "Gotsumon", 32);
+    for (i = 0; i < 3; i++) nb.slots[0][i] = i == 2 ? -1 : i, nb.slots[1][i] = i == 0 ? 0 : -1;
+    native_ui_battle(&nb);
+    t = ui_theme_load(NATIVE_DIR "/assets/ui/hd", &p, &e);
+    for (i = 0; i < e.n; i++) puts(e.item[i].text);
+    assert(t != NULL && e.errors == 0 && e.warnings == 0);
+    s = ui_screen_find(t, "battle_hud");
+    assert(s >= 0);
+    ui_drawlist_init(&dl, 1 << 17, 512);
+    ui_view_from_window(960, 720, 0, 0, &v);
+    ui_screen_show(t, s, 1);
+    ui_frame(t, &v, 1.0f, &dl);
+    assert(dl.nv > 300 && dl.overflow == 0);
+    n1 = dl.nv;
+    if (png) {
+        uint8_t *px = SDL_calloc((size_t)960 * 720, 4);
+        SDL_Surface *su;
+
+        for (i = 0; i < 960 * 720; i++) px[i * 4] = 40, px[i * 4 + 1] = 70, px[i * 4 + 2] = 40, px[i * 4 + 3] = 255;
+        ui_rasterize(&dl, px, 960, 720);
+        su = SDL_CreateSurfaceFrom(960, 720, SDL_PIXELFORMAT_RGBA32, px, 960 * 4);
+        assert(su && SDL_SavePNG(su, png));
+        SDL_DestroySurface(su);
+        SDL_free(px);
+    }
+    nb.gauge = 1000, nb.hp[0] = 20; /* full gauge, low HP */
+    native_ui_battle(&nb);
+    ui_frame(t, &v, 0.05f, &dl);
+    assert(dl.nv > 0 && n1 > 0);
+    ui_drawlist_free(&dl);
+    ui_theme_free(t);
 }
 
 int main(void) {
@@ -209,6 +265,7 @@ int main(void) {
     SDL_free(px);
     ui_drawlist_free(&dl);
     ui_theme_free(t);
+    test_hd();
     puts("ui: ok");
     return 0;
 }

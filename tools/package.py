@@ -60,6 +60,7 @@ def main():
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
     shutil.copytree(NATIVE / "assets/prompts", OUT / "prompts")  # the menu's button icons (CC0)
+    shutil.copytree(NATIVE / "assets/ui", OUT / "ui")  # the HD interface's shipped theme (own art, Chakra Petch under the OFL)
     shutil.copyfile(NATIVE / "assets/stages.ini", OUT / "stages.ini")  # the battle sky and fog's stage profiles
     bad = check(OUT)
     if bad:
