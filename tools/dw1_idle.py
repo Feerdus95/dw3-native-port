@@ -74,6 +74,9 @@ for _n, (_fid, _src) in OWN.items():
 for _n, _h in {"Armormon": 2200, "Baronmon": 2000, "Guilmon": 1625, "Kumamon": 1500, "Kyukimon": 2090, "Monmon": 1600, "Paildramon": 2530, "Renamon": 1875, "Shadramon": 2000,
                "Taomon": 2200, "WarGrowlmon": 2530, "GrapLeomon": 2420, "HiAndromon": 2600, "KingEtemon": 2400, "Zanbamon": 3200}.items():
     MODELS["DW3 " + _n]["scale"] = round(_h / _RAW[_n], 3)
+# Guilmon recoloured in the viewer (pages 0008_3e20 and 0008_3e21): the CLUT words of rows 248 and 249; index 0 is the transparent one
+MODELS["DW3 Guilmon"]["pal"] = {248: [0x421, 0x848, 0xc4d, 0x1072, 0x1076, 0x1479, 0x20dc, 0x5253, 0x62f7, 0x737b, 0x7bfe, 0x314a, 0x41ce, 0x5f8, 0xedb, 0xf1d],
+                                249: [0x8421, 0x8848, 0x8c4d, 0x9072, 0x9076, 0x9479, 0xa0dc, 0x98c6, 0xa94b, 0xbdf0, 0xfbfe, 0xc630, 0xce72, 0xdad5, 0xe317, 0xeb5a]}
 MODELS["DW3 Divermon"].update(scale=0.44, front=(7, (49, 61, 52), "last"))
 # Kotemon: the DW3 model with the DW1 Penguinmon's idle (delta, as Master Tyrannomon); bone 15 is its shinai (bamboo sword), not drawn in the field
 
@@ -314,9 +317,27 @@ def regroup(c, pat, where):
         out += g
     return bytes(out) + b"\xff"
 
+def repal(tex, pal):
+    """the texture archive TEX with CLUT rows replaced (PAL = {row: 16 words}; the CLUTs sit in the last rows of the 64x256 image): the 32 bytes of a row are literals of the RLEN stream, so the size is the same"""
+    o = struct.unpack_from("<I", tex, 0)[0]; p = o + 8; dec = 0; at = {}; t = bytearray(tex)
+    while tex[p]:
+        c = tex[p]
+        if c & 0x80: dec += c & 0x7F; p += 2
+        else:
+            for k in range(c): at[dec + k] = p + 1 + k
+            dec += c; p += 1 + c
+    for row, words in pal.items():
+        for i, w in enumerate(words):
+            for j, v in enumerate(struct.pack("<H", w)): t[at[8 + 12 + row * 128 + 2 * i + j]] = v      # (a run here would KeyError: not for these rows)
+    return bytes(t)
+
 def build_fighter(name, cfg, root):
     """a field NPC file from a fighter-format model: the model's meshes and texture, new keys (the DW1 motion's change on its hung pose) and one motion for all 64 slots"""
     m2, rows, mesh, tex = read_fighter(os.path.join(root, cfg["file"])); nb = len(m2["bones"])
+    if cfg.get("pal"):      # a recoloured texture: the field file takes it, and the battle model gets the same through a mod (data/mods/<file>.bin)
+        raw = open(os.path.join(root, cfg["file"]), "rb").read(); b0 = raw.find(tex[:64]); new = repal(tex, cfg["pal"])
+        mod = os.path.join(root, "data", "mods", os.path.basename(cfg["file"])); os.makedirs(os.path.dirname(mod), exist_ok=True)
+        open(mod + ".tmp", "wb").write(raw[:b0] + new + raw[b0 + len(tex):]); os.replace(mod + ".tmp", mod); tex = new
     if "own" in cfg:       # the model's own motion (its idle): one pose every SAMPLE ticks over the motion's length
         mo, sample = cfg["own"]; path = os.path.join(root, cfg["file"]); sys.path.insert(0, os.path.join(HERE, "..", "..", "viewer", "tools", "euler"))
         from e41_writer import player_poses
