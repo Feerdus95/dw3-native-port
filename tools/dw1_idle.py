@@ -51,7 +51,7 @@ MODELS = {
     "063_Panjyamon": dict(src=(48, 0), fid=8205, height=2100, mp={b: b + 2 for b in range(21)}, keep=(), step=4, ref=(0, 1, 2, 3), leaf={}),
     # Master Tyrannomon: the DW3 battle model (data/files/0768.bin; two roots: 0 = pelvis with tail and legs, 12 = chest with head and arms) keeps its own pose
     # and takes the change of the DW1 Master Tyrannomon's idle (delta); the fingers (18-20, 24-26) and the toes follow their hand and foot
-    "Master Tyrannomon": dict(src=(124, 0), fid=8204, height=2800, step=4, file="data/files/0768.bin", arms=[], legs=[], keep=(), delta=True, ref=(4, 6, 21, 23), leaf={},
+    "Master Tyrannomon": dict(src=(124, 0), fid=8204, height=2500, step=4, file="data/files/0768.bin", arms=[], legs=[], keep=(), delta=True, ref=(4, 6, 21, 23), leaf={}, level=(6, 7, 10, 11), kids=3, ground=(4, 5, 6, 7, 8, 9, 10, 11),
                               mp={0: 17, 1: 18, 2: 19, 3: 20, 4: 21, 5: 22, 6: 23, 8: 24, 9: 25, 10: 26, 12: 2, 13: 3, 14: 4, 15: 5, 16: 6, 17: 7, 21: 11, 22: 12, 23: 13}),
     # Magnamon has no DW2 model: its file is the plain Cyber Sleuth conversion (dcb-extract/dcb2dw3.py on the unedited DCB model;
     # kept at build/magnamon-dcb.bin: the unedited DCB model (dw2003.txt alone, none of the combat mod's tuning, shape, pose or hand files; independent of 7110), bones 0-based;
@@ -105,7 +105,7 @@ def retarget(m2, src, cfg, base):
     nb = len(m2["bones"]); P1 = npc.idle_poses(src, "A:0"); rest = base[0]
     W1 = [npc.fk(src, p)[1] for p in P1]
     far = lambda b, c: np.linalg.norm(W1[0][mp[c]] - W1[0][mp[b]]) > 1e-6       # a child at the parent's own point has no direction to aim at
-    kids = {b: [c for c in range(nb) if m2["bones"][c]["parent"] == b and c in mp and far(b, c)][:2] for b in range(nb)}
+    kids = {b: [c for c in range(nb) if m2["bones"][c]["parent"] == b and c in mp and far(b, c)][:cfg.get("kids", 2)] for b in range(nb)}
     Wl2, Wt2 = npc.fk(m2, rest)
     a, b_, na, nb_ = cfg["ref"]; s = np.linalg.norm(Wt2[b_] - Wt2[a]) / np.linalg.norm(W1[0][nb_] - W1[0][na])
     cen = {b: (np.mean(m2["bones"][b]["verts"], axis=0) if len(m2["bones"][b]["verts"]) else None) for b in leaf}
@@ -139,6 +139,13 @@ def retarget(m2, src, cfg, base):
                 Mn = N if p < 0 else np.linalg.inv(Wl[p]) @ N
                 r, s_ = npc.euler(np.round(Mn * 4096).astype(int)); row[b] = (tuple(pos), r, s_)
         out.append(row)
+    if cfg.get("ground"):      # the feet keep the floor the rest pose stands on: the roots are lifted by how far the lowest foot vertex sank
+        low = lambda r: max(float((np.array(m2["bones"][b]["verts"], float) @ w.T + t)[:, 1].max()) for b in cfg["ground"] for w, t in [(npc.fk(m2, r)[0][b], npc.fk(m2, r)[1][b])])
+        l0 = low(rest)
+        for row in out:
+            d = low(row) - l0
+            for b in range(nb):
+                if m2["bones"][b]["parent"] < 0: p, r, s_ = row[b]; row[b] = ((p[0], p[1] - d, p[2]), r, s_)
     return out
 
 def build(name, cfg):
