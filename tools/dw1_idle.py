@@ -77,8 +77,23 @@ for _n, _h in {"Armormon": 2000, "Baronmon": 2000, "Guilmon": 1300, "Kumamon": 1
 MODELS["DW3 Divermon"].update(scale=0.44, front=(7, (49, 61, 52), "last"))
 # Kotemon: the DW3 model with the DW1 Penguinmon's idle (delta, as Master Tyrannomon); bone 15 is its shinai (bamboo sword), not drawn in the field
 MODELS["DW3 Kotemon"] = dict(src=(57, 0), fid=8211, file="data/files/1056.bin", scale=0.583, step=4, arms=[[12, 13, 14], [17, 18, 19]], legs=[], keep=(), delta=True, ref=(0, 6, 1, 19), kids=3,
-                             leaf={16: (3, 4)}, level=(6, 9), ground=(4, 5, 6, 7, 8, 9), hide=(15,), feet=(4, 5, 6, 7, 8, 9),
+                             leaf={16: (3, 4)}, level=(6, 9), ground=(4, 5, 6, 7, 8, 9), hide=(15,), feet=(4, 5, 6, 7, 8, 9), fore=3,
                              mp={0: 1, 4: 17, 5: 18, 6: 19, 7: 21, 8: 22, 9: 23, 10: 2, 12: 10, 13: 11, 14: 12, 17: 13, 18: 14, 19: 15, 16: 3})
+
+# Agumon, Veemon (DW2 models), Monmon, Renamon and Kumamon (DW3): the DW1 Meramon's idle (motion 1) as the change on their own hung pose (delta, as Kotemon);
+# mp = the bone -> the Meramon node it follows (torso 2, neck 3, head 4; arms 6-8 and 10-12, legs 15-17 and 19-21; a bone given its parent's node, as a toe, takes its turn)
+MERA = dict(src=(9, 1), step=4, keep=(), delta=True, kids=3)
+MODELS["003_Agumon"] = dict(MERA, fid=8184, height=1205, ref=(9, 2, 1, 4), leaf={2: (3, 4)}, level=(12, 15), ground=(10, 11, 12, 13, 14, 15),
+                            mp={0: 2, 1: 3, 2: 4, 3: 6, 4: 7, 5: 8, 6: 10, 7: 11, 8: 12, 9: 1, 10: 15, 11: 16, 12: 17, 13: 19, 14: 20, 15: 21})
+MODELS["145_Veemon"] = dict(MERA, fid=8185, height=1100, ref=(0, 11, 1, 4), leaf={11: (3, 4)}, level=(3, 6), ground=(1, 2, 3, 4, 5, 6),
+                            mp={0: 1, 10: 2, 11: 4, 13: 6, 14: 7, 15: 8, 16: 10, 17: 11, 18: 12, 4: 15, 5: 16, 6: 17, 1: 19, 2: 20, 3: 21, 7: 1})
+for _n, _c in {"Monmon": dict(fore=1.0, arms=[[11, 12, 13], [16, 17, 18]], ref=(0, 15, 1, 4), leaf={15: (3, 4)}, level=(3, 9), feet=(1, 2, 3, 7, 8, 9), ground=(1, 2, 3, 7, 8, 9),
+                              mp={0: 1, 10: 2, 19: 2, 1: 15, 2: 16, 3: 17, 7: 19, 8: 20, 9: 21, 11: 6, 12: 7, 13: 8, 16: 10, 17: 11, 18: 12, 14: 3, 15: 4}),
+               "Renamon": dict(arms=[[15, 16, 17], [18, 19, 20]], ref=(0, 14, 1, 4), leaf={14: (3, 4)}, level=(4, 8), feet=(1, 2, 3, 4, 5, 6, 7, 8), ground=(1, 2, 3, 4, 5, 6, 7, 8),
+                               mp={0: 1, 13: 2, 1: 15, 2: 16, 3: 17, 4: 17, 5: 19, 6: 20, 7: 21, 8: 21, 9: 1, 14: 4, 15: 10, 16: 11, 17: 12, 18: 6, 19: 7, 20: 8}),
+               "Kumamon": dict(arms=[[1, 2, 3], [4, 5, 6]], ref=(0, 8, 1, 4), leaf={8: (3, 4)}, level=(12, 15), feet=(9, 10, 11, 12, 13, 14, 15), ground=(9, 10, 11, 12, 13, 14, 15),
+                               mp={0: 2, 1: 6, 2: 7, 3: 8, 4: 10, 5: 11, 6: 12, 7: 3, 8: 4, 9: 1, 10: 15, 11: 16, 12: 17, 13: 19, 14: 20, 15: 21, 16: 1})}.items():
+    MODELS["DW3 " + _n].pop("own"); MODELS["DW3 " + _n].update(MERA, **_c)
 
 # Shakkoumon (Digital Card Battle only): the plain DCB conversions build/<name>-dcb.bin (tools/dcb2dw3_norms.py DIR data/files/0575.bin OUT, DIR/dw2003.txt with
 # template 0575.bin, pak dcb-extract/drv/F/169 or 192, height 1.12 and no tuning/shape/pose/weld files), their DCB idle (the converted motion 1) in all 64 slots
@@ -228,7 +243,7 @@ def build_fighter(name, cfg, root):
             dur += max(s[1], 0)
         P = [[(tuple(p[0]), tuple(p[1]), tuple(p[2])) for p in sn] for sn in player_poses(path, mo, dur + 1)[0][:dur:sample]]
     else:
-        row = npc.hang(m2, rows, cfg["arms"], False, None, cfg["legs"])[0] if cfg["arms"] or cfg["legs"] else rows
+        row = npc.hang(m2, rows, cfg["arms"], False, None, cfg["legs"], cfg.get("fore", 0.0))[0] if cfg["arms"] or cfg["legs"] else rows
         P = retarget(m2, dw1_motion(*cfg["src"]), cfg, [row])
     cmds = {}
     if "front" in cfg:      # faces drawn on the surface of another's (Divermon's eyes): the field draws a model's polygons in the file's order, so their whole group goes first (or last) in the bone's list

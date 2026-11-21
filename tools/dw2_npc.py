@@ -154,7 +154,7 @@ def flat_foot(model, b, N):
     if np.linalg.norm(h) < 1e-3: return N
     return rot_between(v, h / np.linalg.norm(h)) @ N
 
-def hang(model, row, arms, cross, st=None, legs=()):
+def hang(model, row, arms, cross, st=None, legs=(), fore=0.0):
     """DW2 fights with its arms up: each arm chain (bones from shoulder to hand) is turned to hang, outward as far as it takes not to cut through the body (the first frame's choice, OUTS, is kept for the rest); with cross, the forearms lie across the chest. Returns (pose, outs)"""
     Wl, Wt = fk(model, row); chains = list(arms) + list(legs); outs = st["outs"] if st else None
 
@@ -167,7 +167,7 @@ def hang(model, row, arms, cross, st=None, legs=()):
                     d = Wt[chain[k + 1]] - Wt[b]; d /= np.linalg.norm(d)
                     if cross and ci < len(arms) and k == 1: want = np.array([-side * 1.0, -0.1, -0.35 * side])    # the forearm: across, one over the other
                     elif cross and ci < len(arms): want = np.array([side * 0.1, 1.0, -0.25])
-                    else: want = np.array([side * outs[ci], 1.0, 0.0])
+                    else: want = np.array([side * outs[ci], 1.0, -fore if k and ci < len(arms) else 0.0])      # fore: the forearm (and its sleeve) lies forward, not to the floor
                     Q = rot_between(d, want / np.linalg.norm(want))
                 if b in cache: Nl[b] = cache[b]       # the first frame's orientation: the limb does not spin with the stance's motion
                 else:
