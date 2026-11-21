@@ -76,9 +76,6 @@ for _n, _h in {"Armormon": 2000, "Baronmon": 2000, "Guilmon": 1300, "Kumamon": 1
     MODELS["DW3 " + _n]["scale"] = round(_h / _RAW[_n], 3)
 MODELS["DW3 Divermon"].update(scale=0.44, front=(7, (49, 61, 52), "last"))
 # Kotemon: the DW3 model with the DW1 Penguinmon's idle (delta, as Master Tyrannomon); bone 15 is its shinai (bamboo sword), not drawn in the field
-MODELS["DW3 Kotemon"] = dict(src=(57, 0), fid=8211, file="data/files/1056.bin", scale=0.583, step=4, arms=[[12, 13, 14], [17, 18, 19]], legs=[], keep=(), delta=True, ref=(0, 6, 1, 19), kids=3,
-                             leaf={16: (3, 4)}, level=(6, 9), ground=(4, 5, 6, 7, 8, 9), hide=(15,), feet=(4, 5, 6, 7, 8, 9), fore=3,
-                             mp={0: 1, 4: 17, 5: 18, 6: 19, 7: 21, 8: 22, 9: 23, 10: 2, 12: 10, 13: 11, 14: 12, 17: 13, 18: 14, 19: 15, 16: 3})
 
 # Agumon, Veemon (DW2 models), Monmon, Renamon and Kumamon (DW3): they stand straight (stand: spine up, hips level, legs vertical with the feet flat, arms hung) and breathe
 # as the DW1 Meramon's idle (motion 1) above the waist: the legs and the pelvis stay still, the feet on the floor. mp = the bone -> the Meramon node it follows
@@ -93,8 +90,13 @@ for _n, _h, _c in (("Monmon", 1100, dict(ref=(10, 15, 2, 4), leaf={15: (3, 4)}, 
                    ("Renamon", 1500, dict(ref=(13, 14, 2, 4), leaf={14: (3, 4)}, feet=(1, 2, 3, 4, 5, 6, 7, 8), mp={13: 2, 14: 4, 15: 10, 16: 11, 17: 12, 18: 6, 19: 7, 20: 8},
                                           stand=dict(up=[[13, 14]], hips=[(0, (1, 5))], arms=[[15, 16, 17], [18, 19, 20]], legs=[[1, 2, 3], [5, 6, 7]]))),
                    ("Kumamon", 1000, dict(ref=(0, 8, 2, 4), leaf={8: (3, 4)}, feet=(10, 11, 12, 13, 14, 15), mp={0: 2, 1: 6, 2: 7, 3: 8, 4: 10, 5: 11, 6: 12, 7: 3, 8: 4},
-                                          stand=dict(up=[[0, 7]], hips=[(9, (10, 13))], arms=[[1, 2, 3], [4, 5, 6]], legs=[[10, 11, 12], [13, 14, 15]])))):
+                                          stand=dict(up=[[0, 7]], hips=[(9, (10, 13))], arms=[[1, 2, 3], [4, 5, 6]], legs=[[10, 11, 12], [13, 14, 15]], level=(12, 15))))):
     MODELS["DW3 " + _n].pop("own"); MODELS["DW3 " + _n].pop("scale"); MODELS["DW3 " + _n].update(MERA, height=_h, **_c)
+
+# Kotemon: the same, with its shinai (bone 15) hidden
+MODELS["DW3 Kotemon"] = dict(MERA, fid=8211, file="data/files/1056.bin", scale=0.583, ref=(4, 16, 1, 4), leaf={16: (3, 4)}, hide=(15,), feet=(4, 5, 6, 7, 8, 9),      # bone 15 is its shinai (bamboo sword), not drawn in the field
+                             mp={10: 2, 16: 3, 12: 6, 13: 7, 14: 8, 17: 10, 18: 11, 19: 12},
+                             stand=dict(up=[[10, 16]], hips=[(0, (4, 7))], arms=[[12, 13, 14], [17, 18, 19]], legs=[[4, 5, 6], [7, 8, 9]], fore=3.0, level=(6, 9)))
 
 # Shakkoumon (Digital Card Battle only): the plain DCB conversions build/<name>-dcb.bin (tools/dcb2dw3_norms.py DIR data/files/0575.bin OUT, DIR/dw2003.txt with
 # template 0575.bin, pak dcb-extract/drv/F/169 or 192, height 1.12 and no tuning/shape/pose/weld files), their DCB idle (the converted motion 1) in all 64 slots
