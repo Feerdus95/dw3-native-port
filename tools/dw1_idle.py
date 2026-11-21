@@ -71,8 +71,8 @@ for _n, (_fid, _src) in OWN.items():
     MODELS["DW3 " + _n] = dict(fid=_fid, file="data/files/%04d.bin" % _src, own=(1, 2), scale=0.384, step=2, arms=[], legs=[], keep=(), leaf={})
 # Divermon: a little bigger; its eyes are two triangles on the very vertices of the head's surface (the same depth): their group goes last in the bone's list, so they win the tie
 # sizes by what the player saw in the field (a rookie about an Agumon's 1205, a champion about an Etemon's 2000, a mega 2300 and up): scale = height / the model's own height
-for _n, _h in {"Armormon": 2000, "Baronmon": 2000, "Guilmon": 1625, "Kumamon": 1500, "Kyukimon": 1900, "Monmon": 1600, "Paildramon": 2300, "Renamon": 1875, "Shadramon": 2000,
-               "Taomon": 2000, "WarGrowlmon": 2300, "GrapLeomon": 2200, "HiAndromon": 2600, "KingEtemon": 2400, "Zanbamon": 3200}.items():
+for _n, _h in {"Armormon": 2200, "Baronmon": 2000, "Guilmon": 1625, "Kumamon": 1500, "Kyukimon": 2090, "Monmon": 1600, "Paildramon": 2530, "Renamon": 1875, "Shadramon": 2000,
+               "Taomon": 2200, "WarGrowlmon": 2530, "GrapLeomon": 2420, "HiAndromon": 2600, "KingEtemon": 2400, "Zanbamon": 3200}.items():
     MODELS["DW3 " + _n]["scale"] = round(_h / _RAW[_n], 3)
 MODELS["DW3 Divermon"].update(scale=0.44, front=(7, (49, 61, 52), "last"))
 # Kotemon: the DW3 model with the DW1 Penguinmon's idle (delta, as Master Tyrannomon); bone 15 is its shinai (bamboo sword), not drawn in the field
@@ -87,8 +87,8 @@ MODELS["145_Veemon"] = dict(MERA, fid=8185, height=1600, ref=(10, 11, 2, 4), lea
                             stand=dict(up=[[10, 11]], arms=[[13, 14, 15], [16, 17, 18]], legs=[[1, 2, 3], [4, 5, 6]]))
 for _n, _h, _c in (("Monmon", 1600, dict(scale=1.06, src=(94, 1), ref=(10, 15, 2, 4), leaf={15: (3, 4)}, feet=(1, 2, 3, 7, 8, 9), mp={10: 2, 14: 3, 15: 4, 11: 6, 12: 7, 13: 8, 16: 10, 17: 11, 18: 12, 1: 15, 2: 16, 7: 19, 8: 20}, level=(2, 3, 8, 9), tailown=("data/files/0581.bin", 1, (4, 5, 6)),
                                            stand=dict(up=[[10, 14]], hips=[(0, (1, 7))], arms=[[11, 12, 13], [16, 17, 18]], legs=[[1, 2, 3], [7, 8, 9]], level=(2, 3, 8, 9), fore=1.3, abduct=((11, 25), (16, 25)), handaim=(13, 18)))),
-                   ("Renamon", 1875, dict(scale=0.99, tailown=("data/files/0511.bin", 1, (9, 10, 11, 12)), ref=(13, 14, 2, 4), leaf={14: (3, 4)}, feet=(1, 2, 3, 4, 5, 6, 7, 8), mp={13: 2, 14: 4, 15: 10, 16: 11, 17: 12, 18: 6, 19: 7, 20: 8},
-                                          stand=dict(up=[[13, 14]], hips=[(0, (1, 5))], arms=[[15, 16, 17], [18, 19, 20]], legs=[[1, 2, 3], [5, 6, 7]]))),
+                   ("Renamon", 1875, dict(scale=0.99, level=(3, 4, 7, 8), tailown=("data/files/0511.bin", 1, (9, 10, 11, 12)), ref=(13, 14, 2, 4), leaf={14: (3, 4)}, feet=(1, 2, 3, 4, 5, 6, 7, 8), mp={13: 2, 14: 4, 15: 10, 16: 11, 17: 12, 18: 6, 19: 7, 20: 8},
+                                          stand=dict(up=[[13, 14]], hips=[(0, (1, 5))], arms=[[15, 16, 17], [18, 19, 20]], legs=[[1, 2, 3], [5, 6, 7]], level=(3, 4, 7, 8)))),
                    ("Kumamon", 1500, dict(ref=(0, 8, 2, 4), leaf={8: (3, 4)}, feet=(10, 11, 12, 13, 14, 15), mp={0: 2, 1: 6, 2: 7, 3: 8, 4: 10, 5: 11, 6: 12, 7: 3, 8: 4},
                                           stand=dict(up=[[0, 7]], hips=[(9, (10, 13))], arms=[[1, 2, 3], [4, 5, 6]], legs=[[10, 11, 12], [13, 14, 15]], level=(12, 15))))):
     MODELS["DW3 " + _n].pop("own"); MODELS["DW3 " + _n].pop("scale"); MODELS["DW3 " + _n].update(MERA, height=_h, **_c)
