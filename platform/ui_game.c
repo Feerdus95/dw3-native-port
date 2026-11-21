@@ -139,7 +139,7 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
 }
 
 /* --- native_ui.h: the patched game asks, and marks the windows it does not want drawn --- */
-#define MAX_HIDDEN 32
+#define MAX_HIDDEN 128 /* the partner info alone has 23 windows, and the one it replaces is still marked while the new one opens */
 #define HIDE_MS 150 /* a mark outlives the last call by this: a window is drawn by its task, the HUD may come after it in the frame */
 static struct {
     const void *w;
