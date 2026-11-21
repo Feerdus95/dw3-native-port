@@ -61,6 +61,23 @@ MODELS = {
                      mp={0: 11, 1: 2, 2: 3, 12: 8, 13: 9, 14: 10, 17: 5, 18: 6, 19: 7, 4: 19, 5: 20, 6: 21, 8: 15, 9: 16, 10: 17, 22: 12, 23: 13}),
 }
 
+# DW3 battle models (data/files/<fid>.bin) as field NPCs: the model's own idle (motion 1) in all 64 slots; the scale (field units per model unit) is Master Tyrannomon's
+OWN = {"Armormon": (8206, 1105), "Baronmon": (8207, 1822), "Divermon": (8208, 1798), "Guilmon": (8209, 356), "Knightmon": (8210, 1545), "Kumamon": (8212, 585),
+       "Kyukimon": (8213, 1832), "Monmon": (8214, 581), "Paildramon": (8215, 601), "Pharaohmon": (8216, 1828), "Renamon": (8217, 511), "Shadramon": (8218, 1610),
+       "Taomon": (8219, 1112), "Zanbamon": (8220, 1548), "WarGrowlmon": (8221, 1103), "GrapLeomon": (8222, 821), "HiAndromon": (8223, 1826), "KingEtemon": (8224, 1819)}
+for _n, (_fid, _src) in OWN.items():
+    MODELS["DW3 " + _n] = dict(fid=_fid, file="data/files/%04d.bin" % _src, own=(1, 2), scale=0.384, step=2, arms=[], legs=[], keep=(), leaf={})
+# Kotemon: the DW3 model with the DW1 Penguinmon's idle (delta, as Master Tyrannomon); bone 15 is its shinai (bamboo sword), not drawn in the field
+MODELS["DW3 Kotemon"] = dict(src=(57, 0), fid=8211, file="data/files/1056.bin", scale=0.384, step=4, arms=[], legs=[], keep=(), delta=True, ref=(0, 6, 1, 19), kids=3,
+                             leaf={16: (3, 4)}, level=(6, 9), ground=(4, 5, 6, 7, 8, 9), hide=(15,),
+                             mp={0: 1, 4: 17, 5: 18, 6: 19, 7: 21, 8: 22, 9: 23, 10: 2, 12: 10, 13: 11, 14: 12, 17: 13, 18: 14, 19: 15, 16: 3})
+
+# Shakkoumon (Digital Card Battle only): the plain DCB conversions build/<name>-dcb.bin (tools/dcb2dw3_norms.py DIR data/files/0575.bin OUT, DIR/dw2003.txt with
+# template 0575.bin, pak dcb-extract/drv/F/169 or 192, height 1.12 and no tuning/shape/pose/weld files), their DCB idle (the converted motion 1) in all 64 slots
+# (Shurimon is left out: its DCB skeleton lists a child before its parent, which this tool and the field's rig do not take)
+for _n, _fid in (("Shakkoumon", 8225),):
+    MODELS["DCB " + _n] = dict(fid=_fid, file="build/%s-dcb.bin" % _n.lower(), own=(1, 2), scale=0.384, step=2, arms=[], legs=[], keep=(), leaf={})
+
 def dw1_motion(i, k):
     """the DW1 motion as a model dict npc.idle_poses reads (no meshes): bones with parents, one animfile of one animation"""
     rd = lambda p: open(os.path.join(FILES, p), "rb").read()
@@ -173,9 +190,23 @@ def read_fighter(path):
 def build_fighter(name, cfg, root):
     """a field NPC file from a fighter-format model: the model's meshes and texture, new keys (the DW1 motion's change on its hung pose) and one motion for all 64 slots"""
     m2, rows, mesh, tex = read_fighter(os.path.join(root, cfg["file"])); nb = len(m2["bones"])
-    row = npc.hang(m2, rows, cfg["arms"], False, None, cfg["legs"])[0] if cfg["arms"] or cfg["legs"] else rows
-    P = retarget(m2, dw1_motion(*cfg["src"]), cfg, [row]); n = len(P)
-    lo, hi = npc.extent(m2, P[0]); k = cfg["height"] / (hi - lo)
+    if "own" in cfg:       # the model's own motion (its idle): one pose every SAMPLE ticks over the motion's length
+        mo, sample = cfg["own"]; path = os.path.join(root, cfg["file"]); sys.path.insert(0, os.path.join(HERE, "..", "..", "viewer", "tools", "euler"))
+        from e41_writer import player_poses
+        import survey_keys as sk
+        e0 = sk.Arc(open(path, "rb").read()).sub(0).b; o = struct.unpack_from("<I", e0, 4 * (mo - 1))[0]; dur = 0
+        while o + 8 <= len(e0):
+            s = struct.unpack_from("<4h", e0, o); o += 8
+            if s[0] == 0x7FFF or s[2] == -32768: break
+            dur += max(s[1], 0)
+        P = [[(tuple(p[0]), tuple(p[1]), tuple(p[2])) for p in sn] for sn in player_poses(path, mo, dur + 1)[0][:dur:sample]]
+    else:
+        row = npc.hang(m2, rows, cfg["arms"], False, None, cfg["legs"])[0] if cfg["arms"] or cfg["legs"] else rows
+        P = retarget(m2, dw1_motion(*cfg["src"]), cfg, [row])
+    P = [[(p, r, (1, 1, 1)) if b in cfg.get("hide", ()) else (p, r, s) for b, (p, r, s) in enumerate(rw)] for rw in P]      # a hidden bone (Kotemon's shinai) shrinks to a point
+    n = len(P)
+    if cfg.get("scale"): k = cfg["scale"]
+    else: lo, hi = npc.extent(m2, P[0]); k = cfg["height"] / (hi - lo)
     bones = [dict(verts=[[npc.r16(c * k) for c in v] for v in bo["verts"]]) for bo in m2["bones"]]
     norms = {}      # a bone's normals, turned with its adjusted piece
     for b, (R, sc, d) in cfg.get("adjust", {}).items():
