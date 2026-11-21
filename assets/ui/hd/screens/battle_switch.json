@@ -1,0 +1,39 @@
+{
+  "screen": "battle_switch",
+  "show": {
+    "opacity": [
+      0,
+      1,
+      0.12
+    ]
+  },
+  "hide": {
+    "opacity": [
+      1,
+      0,
+      0.1
+    ]
+  },
+  "elements": [
+    {
+      "type": "group",
+      "id": "menu",
+      "anchor": "bl",
+      "x": 0,
+      "y": -8,
+      "w": 170,
+      "h": 76,
+      "children": [
+        {
+          "type": "repeat",
+          "id": "rows",
+          "list": "switch.row",
+          "component": "switch_row",
+          "max": 2,
+          "gap": 6,
+          "layout": "column"
+        }
+      ]
+    }
+  ]
+}

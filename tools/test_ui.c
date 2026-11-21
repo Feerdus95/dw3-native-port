@@ -88,6 +88,46 @@ static int hd_get(void *ctx, int id, const int idx[2], UiValue *out) {
     return UI_BATTLE.get(id, idx, out);
 }
 
+static void save_png(const UiDrawList *dl, const char *path) {
+    uint8_t *px = SDL_calloc((size_t)960 * 720, 4);
+    SDL_Surface *su;
+    int i;
+
+    for (i = 0; i < 960 * 720; i++) px[i * 4] = 40, px[i * 4 + 1] = 70, px[i * 4 + 2] = 40, px[i * 4 + 3] = 255;
+    ui_rasterize(dl, px, 960, 720);
+    su = SDL_CreateSurfaceFrom(960, 720, SDL_PIXELFORMAT_RGBA32, px, 960 * 4);
+    assert(su && SDL_SavePNG(su, path));
+    SDL_DestroySurface(su);
+    SDL_free(px);
+}
+
+/* The other battle list menus of the "hd" theme, one at a time with sample rows (<png>.<screen>.png) */
+static void hd_lists(UiTheme *t, const UiView *v, UiDrawList *dl, const char *png) {
+    static NativeUiMenu m;
+    static const char *const N_[] = {"Pepper Breath", "Claw Fury", "Baby Flame", "Spit Fire", "Rock Fist", "Flame Hit"};
+    static const char *const SCR[] = {"battle_commands", "battle_techs", "battle_items", "battle_switch", "battle_confused"};
+    static const int MENU[] = {NUI_MENU_COMMANDS, NUI_MENU_TECHS, NUI_MENU_ITEMS, NUI_MENU_SWITCH, NUI_MENU_CONFUSED};
+    char path[512];
+    int k, i;
+
+    for (k = 0; k < 5; k++) ui_screen_show(t, ui_screen_find(t, SCR[k]), 0);
+    for (k = 1; k < 5; k++) {
+        SDL_memset(&m, 0, sizeof m);
+        m.count = k == 3 ? 2 : 6, m.sel = 1, m.page = 0, m.pages = 3, m.info[0] = 12, m.info[1] = 40;
+        SDL_strlcpy(m.desc, "Breathes a fireball at the foe. It can leave it burned for a few turns.", sizeof m.desc);
+        for (i = 0; i < m.count; i++) {
+            SDL_strlcpy(m.label[i], N_[i], 32), m.enabled[i] = i != 3, m.kind[i] = k == 1 ? (i == 0 ? 2 : i == 2 ? 3 : 0) : i == 1;
+            m.val[i][0] = 9 + i, m.val[i][1] = 120, m.val[i][2] = 8, m.val[i][3] = 30;
+        }
+        native_ui_menu(MENU[k], &m);
+        ui_screen_show(t, ui_screen_find(t, SCR[k]), 1);
+        ui_frame(t, v, 1.0f, dl);
+        assert(dl->nv > 150 && dl->overflow == 0);
+        if (png) SDL_snprintf(path, sizeof path, "%s.%s.png", png, SCR[k]), save_png(dl, path);
+        ui_screen_show(t, ui_screen_find(t, SCR[k]), 0);
+    }
+}
+
 /* The shipped "hd" theme against the battle adapter: loads without a warning, draws a full HUD, the bar follows the HP, the gauge turns when full */
 static void test_hd(void) {
     UiProvider p = {UI_BATTLE.defs, UI_BATTLE.ndefs, hd_get, NULL};
@@ -124,21 +164,12 @@ static void test_hd(void) {
     ui_frame(t, &v, 1.0f, &dl);
     assert(dl.nv > 300 && dl.overflow == 0);
     n1 = dl.nv;
-    if (png) {
-        uint8_t *px = SDL_calloc((size_t)960 * 720, 4);
-        SDL_Surface *su;
-
-        for (i = 0; i < 960 * 720; i++) px[i * 4] = 40, px[i * 4 + 1] = 70, px[i * 4 + 2] = 40, px[i * 4 + 3] = 255;
-        ui_rasterize(&dl, px, 960, 720);
-        su = SDL_CreateSurfaceFrom(960, 720, SDL_PIXELFORMAT_RGBA32, px, 960 * 4);
-        assert(su && SDL_SavePNG(su, png));
-        SDL_DestroySurface(su);
-        SDL_free(px);
-    }
+    if (png) save_png(&dl, png);
     nb.gauge = 1000, nb.hp[0] = 20; /* full gauge, low HP */
     native_ui_battle(&nb);
     ui_frame(t, &v, 0.05f, &dl);
     assert(dl.nv > 0 && n1 > 0);
+    hd_lists(t, &v, &dl, png);
     ui_drawlist_free(&dl);
     ui_theme_free(t);
 }

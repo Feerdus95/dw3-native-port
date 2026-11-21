@@ -16,7 +16,7 @@ void native_ui_battle(const NativeUiBattle *b) {
 
 static NativeUiMenu s_menu[NUI_MENU_COUNT];
 static Uint64 s_menu_at[NUI_MENU_COUNT];
-static const char *const MENU_SCREEN[NUI_MENU_COUNT] = {"battle_commands"};
+static const char *const MENU_SCREEN[NUI_MENU_COUNT] = {"battle_commands", "battle_techs", "battle_items", "battle_switch", "battle_confused"};
 
 void native_ui_menu(int menu, const NativeUiMenu *m) {
     if (menu < 0 || menu >= NUI_MENU_COUNT) return;
@@ -24,7 +24,56 @@ void native_ui_menu(int menu, const NativeUiMenu *m) {
     s_menu_at[menu] = SDL_GetTicks();
 }
 
-enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_CMD_COUNT, B_CMD_SEL, B_CMD_LOCKED, B_CMD_ROWS, B_CMD_LABEL, B_CMD_ENABLED };
+enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_MENUS };
+/* what of a NativeUiMenu a binding reads */
+enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_KIND, F_V0, F_V1, F_V2, F_V3, F_INFO0, F_INFO1, F_DESC };
+
+/* The menus' bindings: menu, name, type, min, max, what it is, field */
+#define MENU_BINDINGS(X) \
+    X(NUI_MENU_COMMANDS, "commands.count", UI_T_NUM, 0, 8, "The command menu's rows", F_COUNT) \
+    X(NUI_MENU_COMMANDS, "commands.sel", UI_T_NUM, 0, 7, "The row the cursor is on", F_SEL) \
+    X(NUI_MENU_COMMANDS, "commands.locked", UI_T_NUM, 0, 1, "1: a command was picked", F_LOCKED) \
+    X(NUI_MENU_COMMANDS, "commands.row", UI_T_LIST, 0, 8, "The command rows", F_ROWS) \
+    X(NUI_MENU_COMMANDS, "commands.row[].label", UI_T_STR, 0, 0, "The row's text, in the game's language", F_LABEL) \
+    X(NUI_MENU_COMMANDS, "commands.row[].enabled", UI_T_NUM, 0, 1, "0: greyed out (asleep, no digivolve)", F_ENABLED) \
+    X(NUI_MENU_TECHS, "techs.count", UI_T_NUM, 0, 6, "The techniques on the page", F_COUNT) \
+    X(NUI_MENU_TECHS, "techs.sel", UI_T_NUM, 0, 5, "The row the cursor is on", F_SEL) \
+    X(NUI_MENU_TECHS, "techs.locked", UI_T_NUM, 0, 1, "1: a technique was picked", F_LOCKED) \
+    X(NUI_MENU_TECHS, "techs.page", UI_T_NUM, 0, 9, "The page shown, from 1", F_PAGE) \
+    X(NUI_MENU_TECHS, "techs.pages", UI_T_NUM, 0, 10, "How many pages there are", F_PAGES) \
+    X(NUI_MENU_TECHS, "techs.mp", UI_T_NUM, -1, 9999, "The fighter's MP; -1 for a temporary Digimon, which spends none", F_INFO0) \
+    X(NUI_MENU_TECHS, "techs.max_mp", UI_T_NUM, -1, 9999, "The fighter's maximum MP; -1 for a temporary Digimon", F_INFO1) \
+    X(NUI_MENU_TECHS, "techs.desc", UI_T_STR, 0, 0, "The description of the technique under the cursor", F_DESC) \
+    X(NUI_MENU_TECHS, "techs.row", UI_T_LIST, 0, 6, "The techniques on the page", F_ROWS) \
+    X(NUI_MENU_TECHS, "techs.row[].label", UI_T_STR, 0, 0, "The technique's name", F_LABEL) \
+    X(NUI_MENU_TECHS, "techs.row[].cost", UI_T_NUM, 0, 9999, "The MP it costs", F_V0) \
+    X(NUI_MENU_TECHS, "techs.row[].enabled", UI_T_NUM, 0, 1, "0: the fighter lacks the MP", F_ENABLED) \
+    X(NUI_MENU_TECHS, "techs.row[].kind", UI_T_NUM, 0, 3, "0 plain, 2 the Digimon's signature one, 3 one passed on", F_KIND) \
+    X(NUI_MENU_ITEMS, "items.count", UI_T_NUM, 0, 7, "The items on the page", F_COUNT) \
+    X(NUI_MENU_ITEMS, "items.sel", UI_T_NUM, 0, 6, "The row the cursor is on", F_SEL) \
+    X(NUI_MENU_ITEMS, "items.locked", UI_T_NUM, 0, 1, "1: an item was picked", F_LOCKED) \
+    X(NUI_MENU_ITEMS, "items.page", UI_T_NUM, 0, 9, "The page shown, from 1", F_PAGE) \
+    X(NUI_MENU_ITEMS, "items.pages", UI_T_NUM, 0, 10, "How many pages there are", F_PAGES) \
+    X(NUI_MENU_ITEMS, "items.desc", UI_T_STR, 0, 0, "The description of the item under the cursor", F_DESC) \
+    X(NUI_MENU_ITEMS, "items.row", UI_T_LIST, 0, 7, "The items on the page", F_ROWS) \
+    X(NUI_MENU_ITEMS, "items.row[].label", UI_T_STR, 0, 0, "The item's name", F_LABEL) \
+    X(NUI_MENU_ITEMS, "items.row[].qty", UI_T_NUM, 0, 99, "How many the player has", F_V0) \
+    X(NUI_MENU_SWITCH, "switch.count", UI_T_NUM, 0, 2, "The partners that can come in", F_COUNT) \
+    X(NUI_MENU_SWITCH, "switch.sel", UI_T_NUM, 0, 1, "The row the cursor is on", F_SEL) \
+    X(NUI_MENU_SWITCH, "switch.locked", UI_T_NUM, 0, 1, "1: a partner was picked", F_LOCKED) \
+    X(NUI_MENU_SWITCH, "switch.row", UI_T_LIST, 0, 2, "The partners that can come in", F_ROWS) \
+    X(NUI_MENU_SWITCH, "switch.row[].name", UI_T_STR, 0, 0, "The partner's name", F_LABEL) \
+    X(NUI_MENU_SWITCH, "switch.row[].hp", UI_T_NUM, 0, 9999, "Its HP", F_V0) \
+    X(NUI_MENU_SWITCH, "switch.row[].max_hp", UI_T_NUM, 0, 9999, "Its maximum HP", F_V1) \
+    X(NUI_MENU_SWITCH, "switch.row[].mp", UI_T_NUM, 0, 9999, "Its MP", F_V2) \
+    X(NUI_MENU_SWITCH, "switch.row[].max_mp", UI_T_NUM, 0, 9999, "Its maximum MP", F_V3) \
+    X(NUI_MENU_SWITCH, "switch.row[].enabled", UI_T_NUM, 0, 1, "0: knocked out, it can't come in", F_ENABLED) \
+    X(NUI_MENU_SWITCH, "switch.row[].pair", UI_T_NUM, 0, 1, "1: it has a pair technique with the fighter in front", F_KIND) \
+    X(NUI_MENU_CONFUSED, "confused.count", UI_T_NUM, 0, 8, "The confused partner's lines", F_COUNT) \
+    X(NUI_MENU_CONFUSED, "confused.sel", UI_T_NUM, 0, 7, "The line the cursor is on", F_SEL) \
+    X(NUI_MENU_CONFUSED, "confused.locked", UI_T_NUM, 0, 1, "1: a line was picked", F_LOCKED) \
+    X(NUI_MENU_CONFUSED, "confused.row", UI_T_LIST, 0, 8, "The lines, shuffled", F_ROWS) \
+    X(NUI_MENU_CONFUSED, "confused.row[].label", UI_T_STR, 0, 0, "The line's text", F_LABEL)
 
 static const UiBindingDef DEFS[] = {
     {"player.hp", UI_T_NUM, 0, 9999, "The partner's HP on screen (it eases to the real value)"},
@@ -41,18 +90,42 @@ static const UiBindingDef DEFS[] = {
     {"enemy.slot", UI_T_LIST, 0, 3, "The enemy's side's fighters (3 slots)"},
     {"enemy.slot[].state", UI_T_NUM, -1, 3, "-1 nobody, 0 well, 1 hurt, 2 down, 3 with a status"},
     {"enemy.slot[].active", UI_T_NUM, 0, 1, "1: the fighter in front"},
-    {"commands.count", UI_T_NUM, 0, 8, "The command menu's rows"},
-    {"commands.sel", UI_T_NUM, 0, 7, "The row the cursor is on"},
-    {"commands.locked", UI_T_NUM, 0, 1, "1: a command was picked"},
-    {"commands.row", UI_T_LIST, 0, 8, "The command rows"},
-    {"commands.row[].label", UI_T_STR, 0, 0, "The row's text, in the game's language"},
-    {"commands.row[].enabled", UI_T_NUM, 0, 1, "0: greyed out (asleep, no digivolve)"},
+#define X(m, name, type, lo, hi, doc, f) {name, type, lo, hi, doc},
+    MENU_BINDINGS(X)
+#undef X
+};
+
+static const struct {
+    unsigned char menu, field;
+} MB[] = {
+#define X(m, name, type, lo, hi, doc, f) {m, f},
+    MENU_BINDINGS(X)
+#undef X
 };
 
 static int get(int id, const int idx[2], UiValue *o) {
     int r = idx[0] < 0 ? 0 : idx[0] > 7 ? 7 : idx[0], i = r > 2 ? 2 : r;
 
     o->type = UI_T_NUM;
+    if (id >= B_MENUS) {
+        const NativeUiMenu *m = &s_menu[MB[id - B_MENUS].menu];
+
+        switch (MB[id - B_MENUS].field) {
+        case F_COUNT: case F_ROWS: o->num = m->count; break;
+        case F_SEL: o->num = m->sel; break;
+        case F_LOCKED: o->num = m->locked; break;
+        case F_PAGE: o->num = m->page + 1; break;
+        case F_PAGES: o->num = m->pages; break;
+        case F_LABEL: o->type = UI_T_STR, o->str = m->label[r]; break;
+        case F_ENABLED: o->num = m->enabled[r]; break;
+        case F_KIND: o->num = m->kind[r]; break;
+        case F_V0: case F_V1: case F_V2: case F_V3: o->num = m->val[r][MB[id - B_MENUS].field - F_V0]; break;
+        case F_INFO0: case F_INFO1: o->num = m->info[MB[id - B_MENUS].field - F_INFO0]; break;
+        case F_DESC: o->type = UI_T_STR, o->str = m->desc; break;
+        default: return 0;
+        }
+        return 1;
+    }
     switch (id) {
     case B_HP: o->num = s_b.hp[0]; break;
     case B_HP_MAX: o->num = s_b.hp_max[0]; break;
@@ -68,12 +141,6 @@ static int get(int id, const int idx[2], UiValue *o) {
     case B_FOE: o->num = 3; break;
     case B_FOE_STATE: o->num = s_b.slots[1][i]; break;
     case B_FOE_ACTIVE: o->num = s_b.active[1] == i; break;
-    case B_CMD_COUNT: o->num = s_menu[0].count; break;
-    case B_CMD_SEL: o->num = s_menu[0].sel; break;
-    case B_CMD_LOCKED: o->num = s_menu[0].locked; break;
-    case B_CMD_ROWS: o->num = s_menu[0].count; break;
-    case B_CMD_LABEL: o->type = UI_T_STR, o->str = s_menu[0].label[r]; break;
-    case B_CMD_ENABLED: o->num = s_menu[0].enabled[r]; break;
     default: return 0;
     }
     return 1;

@@ -139,7 +139,7 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
 }
 
 /* --- native_ui.h: the patched game asks, and marks the windows it does not want drawn --- */
-#define MAX_HIDDEN 16
+#define MAX_HIDDEN 32
 #define HIDE_MS 150 /* a mark outlives the last call by this: a window is drawn by its task, the HUD may come after it in the frame */
 static struct {
     const void *w;
@@ -175,13 +175,22 @@ int native_ui_window_hidden(const void *w) {
 }
 
 /* The game's text bytes as UTF-8: Latin letters, digits and the usual punctuation (the codepoint table of text_sheet.py); anything else is dropped */
-void native_ui_utf8(const unsigned char *raw, char *out, int cap) {
+static void utf8(const unsigned char *raw, char *out, int cap, int lines) {
     static const char P1[] = {0, ' ', 0, 0, ',', '.', 0, ':', ';', 0, 0, '^', '_', 0, 0, '/', '\\', 0, 0, 0, '\'', '"', '(', ')', 0, 0, '+', '-', 0, '='};
     static const char *const P2[] = {"¡", NULL, "§", "µ", "¿", "Ã", "Ä", NULL, "Æ", "Ç", "Ñ", "Õ", "Ö", "Ø", "Ü", NULL, "à", "â", "ã", "ä", "ç", "è", "é", "ê", "ë", "ì", "î", "ï", "ñ", "ò", "ô", "õ", "ö", "ù", "û", "ü", "á", "í", "ó", "ú", "Â", "Ê", "Ô", "Ë", "Ï", "Á", "É", "Í", "Ó", "Ú", "À", "È", "Ì", "Ò", "Ù", "º"}; /* 0x013b-0x0172: the accented letters, ¡ and ¿ */
     int o = 0;
 
-    while (raw != NULL && *raw != 0 && *raw != 2 && o < cap - 1) {
+    while (raw != NULL && *raw != 0 && o < cap - 1) {
         unsigned b = *raw++, c = 0;
+
+        if (b == 2) { /* 02 nn: a control code; 1 and 3 break the line or the page */
+            unsigned n = *raw;
+
+            if (!lines || (n != 1 && n != 3)) break;
+            raw++;
+            if (o > 0 && out[o - 1] != ' ') out[o++] = ' ';
+            continue;
+        }
 
         if (b == 1) {
             unsigned n = *raw ? *raw++ : 0;
@@ -200,7 +209,16 @@ void native_ui_utf8(const unsigned char *raw, char *out, int cap) {
         else if (b == 0xe7) c = '!';
         if (c) out[o++] = (char)c;
     }
+    while (o > 0 && out[o - 1] == ' ') o--;
     out[o] = 0;
+}
+
+void native_ui_utf8(const unsigned char *raw, char *out, int cap) {
+    utf8(raw, out, cap, 0);
+}
+
+void native_ui_text(const unsigned char *raw, char *out, int cap) {
+    utf8(raw, out, cap, 1);
 }
 
 int ui_game_replaces(const char *screen) {

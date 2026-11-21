@@ -1,17 +1,73 @@
---- a/src/battle/battle_mode/switch_menu.c
-+++ b/src/battle/battle_mode/switch_menu.c
-@@ -17,6 +17,14 @@
-     fighter = &FIGHTSTG_battle.fighters[0][index];
-     next = GET_DIGIMON(fighter->id)->pairPartner;
-     count = GAME.funcs.getPartnerSlots(partner, task->slots);
+--- a/src/battle/battle_mode/switch_menu.c	2026-11-21 19:41:44.880126000 -0300
++++ b/src/battle/battle_mode/switch_menu.c	2026-11-21 19:42:08.752649600 -0300
+@@ -35,6 +35,11 @@
+     void *sheet;
+     s32 i;
+ 
 +#ifdef NATIVE
-+    /* and the port's pairs, as many as it likes for a form (native.h) */
-+    for (i = 0; i < count; i++) {
-+        if (native_pair_tech(fighter->id, task->slots[i]) != 0) {
-+            return 1;
-+        }
++    if (native_ui_hides("battle_switch")) {
++        return;
 +    }
 +#endif
-     if (count <= 0 || next == 0) {
-         return 0;
+     initSpriteDrawer(&drawer);
+     drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
+     sheet = FILE_CACHE.getEntry(FILE_BATTLE_MENU << 16);
+@@ -95,6 +100,48 @@
      }
+ }
+ 
++#ifdef NATIVE
++/* Tells the HD interface (native_ui.h) the fighters that can come in; with a theme drawing them, the original's windows and cursor are hidden */
++static void pushSwitch(SwitchMenu *task, SwitchMenuWindows *w) {
++    static NativeUiMenu menu;
++    BattleFighter *fighter;
++    TextWindow *window;
++    s32 i;
++
++    if (!native_ui_hides("battle_switch") || w->cursor == NULL) {
++        return;
++    }
++    menu.count = task->count > NUI_MENU_ROWS ? NUI_MENU_ROWS : task->count;
++    menu.sel = w->cursor->sel;
++    menu.locked = w->cursor->locked;
++    for (i = 0; i < menu.count; i++) {
++        fighter = &FIGHTSTG_battle.state.fighters[0][task->others[i]];
++        window = w->name[i];
++        menu.label[i][0] = 0;
++        if (window != NULL && window->text[0].data != NULL) {
++            native_ui_utf8(window->text[0].data + window->start, menu.label[i], sizeof menu.label[i]);
++        }
++        menu.val[i][0] = fighter->hp;
++        menu.val[i][1] = fighter->maxHp;
++        menu.val[i][2] = fighter->mp;
++        menu.val[i][3] = fighter->maxMp;
++        menu.enabled[i] = fighter->hp != 0;
++        menu.kind[i] = task->pairs[i] != 0;
++        native_ui_hide_window(w->hpLabel[i]);
++        native_ui_hide_window(w->hpSlash[i]);
++        native_ui_hide_window(w->mpLabel[i]);
++        native_ui_hide_window(w->mpSlash[i]);
++        native_ui_hide_window(w->hp[i]);
++        native_ui_hide_window(w->maxHp[i]);
++        native_ui_hide_window(w->mp[i]);
++        native_ui_hide_window(w->maxMp[i]);
++        native_ui_hide_window(w->name[i]);
++    }
++    native_ui_hide_window(w->cursor);
++    native_ui_menu(NUI_MENU_SWITCH, &menu);
++}
++#endif
++
+ /* The switch menu's task: puts a cursor on the other fighters, starting on
+    *line; cross picks one with HP into *result, triangle gives -2 when it
+    can cancel. With none to pick it shows message 0x14 and its blinking
+@@ -138,6 +185,9 @@
+         }
+         break;
+     case TASK_RUN:
++#ifdef NATIVE
++        pushSwitch(task, w);
++#endif
+         FIGHTSTG_drawSwitchMenu(task);
+         /* the match depends on the do-while and its break, the stages' early exit */
+         do {

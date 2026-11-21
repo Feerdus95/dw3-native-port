@@ -1,0 +1,78 @@
+--- a/src/battle/battle_mode/item_menu.c	2026-11-21 19:41:40.713830500 -0300
++++ b/src/battle/battle_mode/item_menu.c	2026-11-21 19:42:02.822588400 -0300
+@@ -10,6 +10,11 @@
+     s32 index;
+     s32 i;
+ 
++#ifdef NATIVE
++    if (native_ui_hides("battle_items")) {
++        return;
++    }
++#endif
+     initSpriteDrawer(&drawer);
+     drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
+     drawer.setTexture(0x140, 0);
+@@ -99,6 +104,53 @@
+     2, 17, 78, 32, 47, 16, 77, 32,
+ };
+ 
++#ifdef NATIVE
++/* Tells the HD interface (native_ui.h) the page's items; with a theme drawing them, the original's windows and cursor are hidden */
++static void pushItems(ItemMenu *task, ItemMenuWindows *w) {
++    static NativeUiMenu menu;
++    TextWindow *window;
++    s32 i;
++
++    if (!native_ui_hides("battle_items") || w->cursor == NULL) {
++        return;
++    }
++    menu.count = task->count - task->page * ITEM_MENU_LINES;
++    if (menu.count > ITEM_MENU_LINES) {
++        menu.count = ITEM_MENU_LINES;
++    }
++    if (menu.count < 0) {
++        menu.count = 0;
++    }
++    menu.sel = w->cursor->sel;
++    menu.locked = w->cursor->locked;
++    menu.page = task->page;
++    menu.pages = task->pageCount;
++    for (i = 0; i < menu.count; i++) {
++        window = w->names[i];
++        menu.label[i][0] = 0;
++        if (window != NULL && window->text[0].data != NULL) {
++            native_ui_utf8(window->text[0].data + window->start, menu.label[i], sizeof menu.label[i]);
++        }
++        menu.val[i][0] = GAME.items[task->usable[task->page * ITEM_MENU_LINES + i]];
++        menu.enabled[i] = 1;
++    }
++    menu.desc[0] = 0;
++    if (w->message != NULL && w->message->text[0].data != NULL) {
++        native_ui_text(w->message->text[0].data + w->message->start, menu.desc, sizeof menu.desc);
++    }
++    native_ui_hide_window(w->prevButton);
++    native_ui_hide_window(w->nextButton);
++    native_ui_hide_window(w->countLabel);
++    native_ui_hide_window(w->message);
++    native_ui_hide_window(w->count);
++    for (i = 0; i < ITEM_MENU_LINES; i++) {
++        native_ui_hide_window(w->names[i]);
++    }
++    native_ui_hide_window(w->cursor);
++    native_ui_menu(NUI_MENU_ITEMS, &menu);
++}
++#endif
++
+ /* The item menu's task: lists the items usable in battle (flag 2), then L1
+    and R1 turn the pages, cross picks the item under the cursor into *result
+    and triangle gives -2; frees the list when killed */
+@@ -153,6 +205,9 @@
+         task->nextState(task);
+         break;
+     case TASK_RUN:
++#ifdef NATIVE
++        pushItems(task, w);
++#endif
+         FIGHTSTG_drawItemMenu(task);
+         pressed = PAD.getPressed(0);
+         page = task->page;

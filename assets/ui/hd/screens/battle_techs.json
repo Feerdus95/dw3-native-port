@@ -1,0 +1,163 @@
+{
+  "screen": "battle_techs",
+  "show": {
+    "opacity": [
+      0,
+      1,
+      0.12
+    ]
+  },
+  "hide": {
+    "opacity": [
+      1,
+      0,
+      0.1
+    ]
+  },
+  "elements": [
+    {
+      "type": "group",
+      "id": "list",
+      "anchor": "bl",
+      "x": 0,
+      "y": -36,
+      "w": 156,
+      "h": 120,
+      "children": [
+        {
+          "type": "repeat",
+          "id": "rows",
+          "list": "techs.row",
+          "component": "tech_row",
+          "max": 6,
+          "gap": 2,
+          "layout": "column"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "desc",
+      "anchor": "bl",
+      "x": 0,
+      "y": -6,
+      "w": 300,
+      "h": 26,
+      "children": [
+        {
+          "type": "shape",
+          "id": "bg",
+          "preset": "cut-corner",
+          "cut": 5,
+          "w": 300,
+          "h": 26,
+          "fill": {
+            "gradient": [
+              [
+                0,
+                "$panel_top"
+              ],
+              [
+                1,
+                "$panel_bot"
+              ]
+            ],
+            "angle": 90
+          },
+          "border": [
+            1,
+            "$edge"
+          ],
+          "shadow": [
+            0,
+            2,
+            6,
+            "#00000080"
+          ]
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "x": 10,
+          "y": 3,
+          "w": 280,
+          "h": 20,
+          "text": "{techs.desc}",
+          "font": "main",
+          "size": 9,
+          "color": "$ink",
+          "overflow": "wrap"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "page",
+      "anchor": "bl",
+      "x": 162,
+      "y": -36,
+      "w": 92,
+      "h": 40,
+      "children": [
+        {
+          "type": "shape",
+          "id": "bg",
+          "preset": "cut-corner",
+          "cut": 5,
+          "w": 92,
+          "h": 40,
+          "fill": {
+            "gradient": [
+              [
+                0,
+                "$panel_top"
+              ],
+              [
+                1,
+                "$panel_bot"
+              ]
+            ],
+            "angle": 90
+          },
+          "border": [
+            1,
+            "$edge"
+          ],
+          "shadow": [
+            0,
+            2,
+            6,
+            "#00000080"
+          ]
+        },
+        {
+          "type": "text",
+          "id": "pg",
+          "x": 8,
+          "y": 3,
+          "w": 76,
+          "h": 14,
+          "text": "< {techs.page} / {techs.pages} >",
+          "font": "main",
+          "size": 10,
+          "color": "$dim",
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "id": "mp",
+          "x": 8,
+          "y": 20,
+          "w": 76,
+          "h": 14,
+          "text": "MP {techs.mp} / {techs.max_mp}",
+          "font": "main",
+          "size": 10,
+          "color": "$ink",
+          "align": "center",
+          "visible": "techs.mp >= 0"
+        }
+      ]
+    }
+  ]
+}
