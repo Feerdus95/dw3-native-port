@@ -40,7 +40,7 @@
 +#define F3D_MOT_WALK 54
 +#define F3D_MOT_RUN 55
 +#define F3D_MOT_STOP 56
-+#define F3D_SLOTS 9 /* 0 the partner's, 1 to 8 the NPCs' (npc3d) */
++#define F3D_SLOTS 16 /* 0 the partner's, 1 to 15 the NPCs' (npc3d): a page of the port's atlases each (f3d.c has 16) */
 +#define F3D_NPC_BONES 1 /* an NPC's file lists its bones in entry 1 (tools/dw2_npc.py) */
 +typedef struct F3dSlot {
 +    Model *model;

@@ -65,21 +65,27 @@ MODELS = {
 OWN = {"Armormon": (8206, 1105), "Baronmon": (8207, 1822), "Divermon": (8208, 1798), "Guilmon": (8209, 356), "Knightmon": (8210, 1545), "Kumamon": (8212, 585),
        "Kyukimon": (8213, 1832), "Monmon": (8214, 581), "Paildramon": (8215, 601), "Pharaohmon": (8216, 1828), "Renamon": (8217, 511), "Shadramon": (8218, 1610),
        "Taomon": (8219, 1112), "Zanbamon": (8220, 1548), "WarGrowlmon": (8221, 1103), "GrapLeomon": (8222, 821), "HiAndromon": (8223, 1826), "KingEtemon": (8224, 1819)}
+_RAW = {"Armormon": 3880, "Baronmon": 4329, "Guilmon": 1587, "Kumamon": 1287, "Kyukimon": 2379, "Monmon": 1326, "Paildramon": 3496, "Renamon": 1846, "Shadramon": 3890,
+        "Taomon": 2779, "WarGrowlmon": 3987, "GrapLeomon": 2416, "HiAndromon": 5041, "KingEtemon": 3514, "Zanbamon": 9834}      # their idle's height in model units
 for _n, (_fid, _src) in OWN.items():
     MODELS["DW3 " + _n] = dict(fid=_fid, file="data/files/%04d.bin" % _src, own=(1, 2), scale=0.384, step=2, arms=[], legs=[], keep=(), leaf={})
 # Divermon: a little bigger; its eyes are two triangles on the very vertices of the head's surface, which the field's depth sort draws behind it at times: copies of those four
 # vertices (bone 7's 49, 61, 52, 55) moved 20 units off the surface carry the eyes
+# sizes by what the player saw in the field (a rookie about an Agumon's 1205, a champion about an Etemon's 2000, a mega 2300 and up): scale = height / the model's own height
+for _n, _h in {"Armormon": 2000, "Baronmon": 2300, "Guilmon": 1300, "Kumamon": 1000, "Kyukimon": 1900, "Monmon": 1100, "Paildramon": 2300, "Renamon": 1500, "Shadramon": 2000,
+               "Taomon": 2000, "WarGrowlmon": 2300, "GrapLeomon": 2200, "HiAndromon": 2600, "KingEtemon": 2400, "Zanbamon": 3200}.items():
+    MODELS["DW3 " + _n]["scale"] = round(_h / _RAW[_n], 3)
 MODELS["DW3 Divermon"].update(scale=0.44, lift=(7, ((49, 61, 52), (61, 49, 55)), 20))
 # Kotemon: the DW3 model with the DW1 Penguinmon's idle (delta, as Master Tyrannomon); bone 15 is its shinai (bamboo sword), not drawn in the field
-MODELS["DW3 Kotemon"] = dict(src=(57, 0), fid=8211, file="data/files/1056.bin", scale=0.384, step=4, arms=[], legs=[], keep=(), delta=True, ref=(0, 6, 1, 19), kids=3,
+MODELS["DW3 Kotemon"] = dict(src=(57, 0), fid=8211, file="data/files/1056.bin", scale=0.583, step=4, arms=[[12, 13, 14], [17, 18, 19]], legs=[], keep=(), delta=True, ref=(0, 6, 1, 19), kids=3,
                              leaf={16: (3, 4)}, level=(6, 9), ground=(4, 5, 6, 7, 8, 9), hide=(15,),
                              mp={0: 1, 4: 17, 5: 18, 6: 19, 7: 21, 8: 22, 9: 23, 10: 2, 12: 10, 13: 11, 14: 12, 17: 13, 18: 14, 19: 15, 16: 3})
 
 # Shakkoumon (Digital Card Battle only): the plain DCB conversions build/<name>-dcb.bin (tools/dcb2dw3_norms.py DIR data/files/0575.bin OUT, DIR/dw2003.txt with
 # template 0575.bin, pak dcb-extract/drv/F/169 or 192, height 1.12 and no tuning/shape/pose/weld files), their DCB idle (the converted motion 1) in all 64 slots
 # (Shurimon's skeleton lists a child before its parent: tools/dcb2dw3_norms.py reorders the bones parent-first)
-for _n, _fid in (("Shakkoumon", 8225), ("Shurimon", 8226)):
-    MODELS["DCB " + _n] = dict(fid=_fid, file="build/%s-dcb.bin" % _n.lower(), own=(1, 2), scale=0.384, step=2, arms=[], legs=[], keep=(), leaf={})
+for _n, _fid, _k in (("Shakkoumon", 8225, 0.73), ("Shurimon", 8226, 0.57)):      # 2300 and 1800 tall (3151 and 3159 of their own)
+    MODELS["DCB " + _n] = dict(fid=_fid, file="build/%s-dcb.bin" % _n.lower(), own=(1, 2), scale=_k, step=2, arms=[], legs=[], keep=(), leaf={})
 
 def dw1_motion(i, k):
     """the DW1 motion as a model dict npc.idle_poses reads (no meshes): bones with parents, one animfile of one animation"""
