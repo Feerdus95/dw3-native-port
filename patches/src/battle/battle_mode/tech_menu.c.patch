@@ -1,5 +1,5 @@
---- a/src/battle/battle_mode/tech_menu.c	2026-11-21 19:41:36.252967400 -0300
-+++ b/src/battle/battle_mode/tech_menu.c	2026-11-21 19:41:56.574835300 -0300
+--- a/src/battle/battle_mode/tech_menu.c	2026-11-21 20:14:14.577889900 -0300
++++ b/src/battle/battle_mode/tech_menu.c	2026-11-21 20:14:18.457947900 -0300
 @@ -10,6 +10,11 @@
      s32 tech;
      s32 i;
@@ -74,7 +74,13 @@
  /* The battle's technique menu: the active fighter's techniques (a Digimon of
     a partner's slots has its entry's, its signature one and the ones the other
     entries can pass on), six a page. L1 and R1 turn the pages, cross picks
-@@ -283,6 +343,9 @@
+@@ -280,9 +340,15 @@
+         children[0].cursor = FIGHTSTG_createCursor(&FIGHTSTG_techCursor);
+         FIGHTSTG_createTechWindows(task, children);
+         FIGHTSTG_showTechPage(task, children);
++#ifdef NATIVE
++        pushTechs(task, children); /* the window tasks may draw before the first RUN */
++#endif
          task->nextState(task);
          break;
      case TASK_RUN:

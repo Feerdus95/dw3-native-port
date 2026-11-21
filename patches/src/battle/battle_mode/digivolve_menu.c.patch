@@ -1,5 +1,5 @@
---- a/src/battle/battle_mode/digivolve_menu.c	2026-11-21 19:53:01.273247000 -0300
-+++ b/src/battle/battle_mode/digivolve_menu.c	2026-11-21 19:53:23.843069200 -0300
+--- a/src/battle/battle_mode/digivolve_menu.c	2026-11-21 20:14:26.615202300 -0300
++++ b/src/battle/battle_mode/digivolve_menu.c	2026-11-21 20:14:30.961106300 -0300
 @@ -52,6 +52,39 @@
      0, 168, 147, 19, 36, 167, 146, 19,
  };
@@ -40,7 +40,13 @@
  /* The digivolve menu's task: L1 and R1 turn the PartnerInfo's page, cross
     picks one other than the fighter's current Digimon into *result,
     triangle gives -2. The match depends on taking the children as the
-@@ -91,6 +124,9 @@
+@@ -88,9 +121,15 @@
+         w->info[0] = FIGHTSTG_createPartnerInfo(task->partner, task->page, w->cursor->sel);
+         FIGHTSTG_showDigivolveNames(task);
+         task->sel = -1;
++#ifdef NATIVE
++        pushDigivolve(task, w); /* the window tasks may draw before the first RUN */
++#endif
          task->nextState(task);
          break;
      case TASK_RUN:
