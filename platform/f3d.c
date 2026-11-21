@@ -104,16 +104,60 @@ int f3d_pending(void) {
     return s_n > 0;
 }
 
-static int by_far(const void *a, const void *b) { /* the triangles' mean depth, far first: without a depth buffer, a painter's order */
-    const PropVtx *x = a, *y = b;
-    float dx = x[0].z + x[1].z + x[2].z, dy = y[0].z + y[1].z + y[2].z;
+typedef struct { float z; int i; } Key;
 
-    return dx < dy ? 1 : dx > dy ? -1 : 0;
+static int by_far(const void *a, const void *b) { /* the triangles' mean depth, far first: without a depth buffer, a painter's order. Equal depths (a face over a coplanar copy of itself, as the eyes) keep the order they came in, the ordering table's, as qsort alone would pick one at random */
+    const Key *x = a, *y = b;
+
+    return x->z < y->z ? 1 : x->z > y->z ? -1 : x->i - y->i;
+}
+
+/* DW_F3D_DUMP=file: the triangles of each flush in drawing order (page, then x y z u v of each corner), for finding order glitches */
+static void f3d_dump(void) {
+    static FILE *fp;
+    static int left = 4000, tried;
+    int i, k;
+
+    if (!tried) {
+        const char *p = getenv("DW_F3D_DUMP");
+
+        tried = 1, fp = p != NULL ? fopen(p, "w") : NULL;
+    }
+    if (fp == NULL || left-- <= 0) {
+        return;
+    }
+    fprintf(fp, "F %d %d\n", s_cur, s_n);
+    for (i = 0; i < s_n; i++) {
+        for (k = 0; k < 3; k++) {
+            const PropVtx *v = &s_v[i * 3 + k];
+
+            fprintf(fp, "%.2f %.2f %.2f %.4f %.4f ", v->x, v->y, v->z, v->u, v->v);
+        }
+        fputc('\n', fp);
+    }
+    fflush(fp);
 }
 
 void f3d_flush(void) {
+    static Key *key;
+    static PropVtx *tmp;
+    int i;
+
     if (s_n > 0 && s_cur >= 0 && s_at[s_cur].img != NULL) {
-        qsort(s_v, (size_t)s_n, sizeof(PropVtx) * 3, by_far);
+        if (key == NULL) {
+            key = malloc(TRIS * sizeof *key), tmp = malloc(TRIS * 3 * sizeof *tmp);
+        }
+        if (key != NULL && tmp != NULL) {
+            for (i = 0; i < s_n; i++) {
+                key[i].z = s_v[i * 3].z + s_v[i * 3 + 1].z + s_v[i * 3 + 2].z, key[i].i = i;
+            }
+            qsort(key, (size_t)s_n, sizeof *key, by_far);
+            for (i = 0; i < s_n; i++) {
+                memcpy(&tmp[i * 3], &s_v[key[i].i * 3], sizeof(PropVtx) * 3);
+            }
+            memcpy(s_v, tmp, (size_t)s_n * sizeof(PropVtx) * 3);
+        }
+        f3d_dump();
         gfx_props(s_at[s_cur].img, &s_at[s_cur].tex, s_v, s_n * 3, s_clip[0], s_clip[1], s_clip[2], s_clip[3], NULL);
     }
     s_n = 0;
