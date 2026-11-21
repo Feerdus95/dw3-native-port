@@ -71,7 +71,7 @@ for _n, (_fid, _src) in OWN.items():
     MODELS["DW3 " + _n] = dict(fid=_fid, file="data/files/%04d.bin" % _src, own=(1, 2), scale=0.384, step=2, arms=[], legs=[], keep=(), leaf={})
 # Divermon: a little bigger; its eyes are two triangles on the very vertices of the head's surface (the same depth): their group goes last in the bone's list, so they win the tie
 # sizes by what the player saw in the field (a rookie about an Agumon's 1205, a champion about an Etemon's 2000, a mega 2300 and up): scale = height / the model's own height
-for _n, _h in {"Armormon": 2000, "Baronmon": 2000, "Guilmon": 1625, "Kumamon": 1250, "Kyukimon": 1900, "Monmon": 1375, "Paildramon": 2300, "Renamon": 1875, "Shadramon": 2000,
+for _n, _h in {"Armormon": 2000, "Baronmon": 2000, "Guilmon": 1625, "Kumamon": 1500, "Kyukimon": 1900, "Monmon": 1600, "Paildramon": 2300, "Renamon": 1875, "Shadramon": 2000,
                "Taomon": 2000, "WarGrowlmon": 2300, "GrapLeomon": 2200, "HiAndromon": 2600, "KingEtemon": 2400, "Zanbamon": 3200}.items():
     MODELS["DW3 " + _n]["scale"] = round(_h / _RAW[_n], 3)
 MODELS["DW3 Divermon"].update(scale=0.44, front=(7, (49, 61, 52), "last"))
@@ -83,18 +83,18 @@ MODELS["DW3 Divermon"].update(scale=0.44, front=(7, (49, 61, 52), "last"))
 MERA = dict(src=(9, 1), step=4, keep=(), delta=True, kids=3, amp=0.35, bob=0.3)
 MODELS["003_Agumon"] = dict(MERA, fid=8184, height=1205, ref=(9, 2, 1, 4), leaf={2: (3, 4)}, feet=(10, 11, 12, 13, 14, 15), mp={0: 2, 1: 3, 2: 4, 3: 6, 4: 7, 5: 8, 6: 10, 7: 11, 8: 12},
                             stand=dict(up=[[0, 1]], hips=[(9, (10, 13))], arms=[[3, 4, 5], [6, 7, 8]], legs=[[10, 11, 12], [13, 14, 15]], fore=2.0))
-MODELS["145_Veemon"] = dict(MERA, fid=8185, height=1375, ref=(10, 11, 2, 4), leaf={11: (3, 4)}, feet=(1, 2, 3, 4, 5, 6), mp={10: 2, 11: 4, 13: 6, 14: 7, 15: 8, 16: 10, 17: 11, 18: 12},
+MODELS["145_Veemon"] = dict(MERA, fid=8185, height=1600, ref=(10, 11, 2, 4), leaf={11: (3, 4)}, feet=(1, 2, 3, 4, 5, 6), mp={10: 2, 11: 4, 13: 6, 14: 7, 15: 8, 16: 10, 17: 11, 18: 12},
                             stand=dict(up=[[10, 11]], arms=[[13, 14, 15], [16, 17, 18]], legs=[[1, 2, 3], [4, 5, 6]]))
-for _n, _h, _c in (("Monmon", 1375, dict(ref=(10, 15, 2, 4), leaf={15: (3, 4)}, feet=(1, 2, 3, 7, 8, 9), mp={10: 2, 14: 3, 15: 4, 11: 6, 12: 7, 13: 8, 16: 10, 17: 11, 18: 12},
+for _n, _h, _c in (("Monmon", 1600, dict(ref=(10, 15, 2, 4), leaf={15: (3, 4)}, feet=(1, 2, 3, 7, 8, 9), mp={10: 2, 14: 3, 15: 4, 11: 6, 12: 7, 13: 8, 16: 10, 17: 11, 18: 12},
                                            stand=dict(up=[[10, 14]], hips=[(0, (1, 7))], arms=[[11, 12, 13], [16, 17, 18]], legs=[[1, 2, 3], [7, 8, 9]], level=(3, 9)))),
                    ("Renamon", 1875, dict(ref=(13, 14, 2, 4), leaf={14: (3, 4)}, feet=(1, 2, 3, 4, 5, 6, 7, 8), mp={13: 2, 14: 4, 15: 10, 16: 11, 17: 12, 18: 6, 19: 7, 20: 8},
                                           stand=dict(up=[[13, 14]], hips=[(0, (1, 5))], arms=[[15, 16, 17], [18, 19, 20]], legs=[[1, 2, 3], [5, 6, 7]]))),
-                   ("Kumamon", 1250, dict(ref=(0, 8, 2, 4), leaf={8: (3, 4)}, feet=(10, 11, 12, 13, 14, 15), mp={0: 2, 1: 6, 2: 7, 3: 8, 4: 10, 5: 11, 6: 12, 7: 3, 8: 4},
+                   ("Kumamon", 1500, dict(ref=(0, 8, 2, 4), leaf={8: (3, 4)}, feet=(10, 11, 12, 13, 14, 15), mp={0: 2, 1: 6, 2: 7, 3: 8, 4: 10, 5: 11, 6: 12, 7: 3, 8: 4},
                                           stand=dict(up=[[0, 7]], hips=[(9, (10, 13))], arms=[[1, 2, 3], [4, 5, 6]], legs=[[10, 11, 12], [13, 14, 15]], level=(12, 15))))):
     MODELS["DW3 " + _n].pop("own"); MODELS["DW3 " + _n].pop("scale"); MODELS["DW3 " + _n].update(MERA, height=_h, **_c)
 
 # Kotemon: the same, with its shinai (bone 15) hidden
-MODELS["DW3 Kotemon"] = dict(MERA, fid=8211, file="data/files/1056.bin", scale=0.729, ref=(4, 16, 1, 4), leaf={16: (3, 4)}, hide=(15,), feet=(4, 5, 6, 7, 8, 9),      # bone 15 is its shinai (bamboo sword), not drawn in the field
+MODELS["DW3 Kotemon"] = dict(MERA, fid=8211, file="data/files/1056.bin", scale=1.044, ref=(4, 16, 1, 4), leaf={16: (3, 4)}, hide=(15,), feet=(4, 5, 6, 7, 8, 9),      # bone 15 is its shinai (bamboo sword), not drawn in the field
                              mp={10: 2, 16: 3, 12: 6, 13: 7, 14: 8, 17: 10, 18: 11, 19: 12},
                              stand=dict(up=[[10, 16]], hips=[(0, (4, 7))], arms=[[12, 13, 14], [17, 18, 19]], legs=[[4, 5, 6], [7, 8, 9]], fore=3.0, level=(6, 9)))
 
