@@ -69,16 +69,15 @@ _RAW = {"Armormon": 3880, "Baronmon": 4329, "Guilmon": 1587, "Kumamon": 1287, "K
         "Taomon": 2779, "WarGrowlmon": 3987, "GrapLeomon": 2416, "HiAndromon": 5041, "KingEtemon": 3514, "Zanbamon": 9834}      # their idle's height in model units
 for _n, (_fid, _src) in OWN.items():
     MODELS["DW3 " + _n] = dict(fid=_fid, file="data/files/%04d.bin" % _src, own=(1, 2), scale=0.384, step=2, arms=[], legs=[], keep=(), leaf={})
-# Divermon: a little bigger; its eyes are two triangles on the very vertices of the head's surface, which the field's depth sort draws behind it at times: copies of those four
-# vertices (bone 7's 49, 61, 52, 55) moved 20 units off the surface carry the eyes
+# Divermon: a little bigger; its eyes are two triangles on the very vertices of the head's surface (the same depth): their group goes last in the bone's list, so they win the tie
 # sizes by what the player saw in the field (a rookie about an Agumon's 1205, a champion about an Etemon's 2000, a mega 2300 and up): scale = height / the model's own height
 for _n, _h in {"Armormon": 2000, "Baronmon": 2300, "Guilmon": 1300, "Kumamon": 1000, "Kyukimon": 1900, "Monmon": 1100, "Paildramon": 2300, "Renamon": 1500, "Shadramon": 2000,
                "Taomon": 2000, "WarGrowlmon": 2300, "GrapLeomon": 2200, "HiAndromon": 2600, "KingEtemon": 2400, "Zanbamon": 3200}.items():
     MODELS["DW3 " + _n]["scale"] = round(_h / _RAW[_n], 3)
-MODELS["DW3 Divermon"].update(scale=0.44, lift=(7, ((49, 61, 52), (61, 49, 55)), 20))
+MODELS["DW3 Divermon"].update(scale=0.44, front=(7, (49, 61, 52), "last"))
 # Kotemon: the DW3 model with the DW1 Penguinmon's idle (delta, as Master Tyrannomon); bone 15 is its shinai (bamboo sword), not drawn in the field
 MODELS["DW3 Kotemon"] = dict(src=(57, 0), fid=8211, file="data/files/1056.bin", scale=0.583, step=4, arms=[[12, 13, 14], [17, 18, 19]], legs=[], keep=(), delta=True, ref=(0, 6, 1, 19), kids=3,
-                             leaf={16: (3, 4)}, level=(6, 9), ground=(4, 5, 6, 7, 8, 9), hide=(15,),
+                             leaf={16: (3, 4)}, level=(6, 9), ground=(4, 5, 6, 7, 8, 9), hide=(15,), feet=(4, 5, 6, 7, 8, 9),
                              mp={0: 1, 4: 17, 5: 18, 6: 19, 7: 21, 8: 22, 9: 23, 10: 2, 12: 10, 13: 11, 14: 12, 17: 13, 18: 14, 19: 15, 16: 3})
 
 # Shakkoumon (Digital Card Battle only): the plain DCB conversions build/<name>-dcb.bin (tools/dcb2dw3_norms.py DIR data/files/0575.bin OUT, DIR/dw2003.txt with
@@ -196,6 +195,25 @@ def read_fighter(path):
     rows = [(tuple(p[0]), tuple(p[1]), tuple(p[2])) for p in player_poses(path, 1, 1)[0][0]]      # the first tick of its motion 1
     return dict(bones=[dict(parent=par[k], verts=verts[k]) for k in range(nb)]), rows, mesh, a.sub(sk.u32(raw, e)).b
 
+def regroup(c, pat, where):
+    """a mesh's command list (7 bytes of start, then groups: 7 bytes of header and 13 or 17 bytes a face, a 0x80/0x81 byte (tri/quad) where the kind changes, 0xFF at the end)
+    with the group that holds the face of vertices PAT moved first or last"""
+    quad = c[1] == 0x81; pos = 7; segs = []
+    while True:
+        assert c[pos] == 1 and c[pos + 5] == 0xF8, pos
+        s0 = pos; pos += 7; n = 4 if quad else 3
+        while c[pos] == 0: pos += 1 + 4 * n
+        segs.append((c[s0:pos], quad))
+        if c[pos] == 0xFF: break
+        if c[pos] in (0x80, 0x81): quad = c[pos] == 0x81; pos += 1
+    k = next(i for i, (g, q) in enumerate(segs) if bytes([0]) + pat in g)
+    order = [segs[k]] + segs[:k] + segs[k + 1:] if where == "first" else segs[:k] + segs[k + 1:] + [segs[k]]
+    out = bytearray(c[:7]); out[1] = 0x81 if order[0][1] else 0x80; kind = order[0][1]
+    for g, q in order:
+        if q != kind: out.append(0x81 if q else 0x80); kind = q
+        out += g
+    return bytes(out) + b"\xff"
+
 def build_fighter(name, cfg, root):
     """a field NPC file from a fighter-format model: the model's meshes and texture, new keys (the DW1 motion's change on its hung pose) and one motion for all 64 slots"""
     m2, rows, mesh, tex = read_fighter(os.path.join(root, cfg["file"])); nb = len(m2["bones"])
@@ -213,16 +231,8 @@ def build_fighter(name, cfg, root):
         row = npc.hang(m2, rows, cfg["arms"], False, None, cfg["legs"])[0] if cfg["arms"] or cfg["legs"] else rows
         P = retarget(m2, dw1_motion(*cfg["src"]), cfg, [row])
     cmds = {}
-    if "lift" in cfg:       # faces of a bone drawn on another's vertices: new vertices off the surface (along the face's normal, away from the bone's middle), the faces re-indexed
-        lb, lf, d = cfg["lift"]; vs = m2["bones"][lb]["verts"]; mid = np.mean(vs, 0); new = {}; cmd = bytearray(mesh[lb].sub(2).b)
-        for f in lf:
-            a, b_, c_ = (np.array(vs[i], float) for i in f); nrm = np.cross(b_ - a, c_ - a); nrm /= np.linalg.norm(nrm)
-            if nrm @ ((a + b_ + c_) / 3 - mid) < 0: nrm = -nrm
-            for i in f:
-                if i not in new: new[i] = len(vs); vs.append([int(round(x)) for x in np.array(vs[i], float) + nrm * d])
-            pat = bytes([0] + list(f)); at = cmd.find(pat); assert at >= 0 and cmd.find(pat, at + 1) < 0, f
-            cmd[at + 1:at + 1 + len(f)] = bytes(new[i] for i in f)
-        cmds[lb] = bytes(cmd)
+    if "front" in cfg:      # faces drawn on the surface of another's (Divermon's eyes): the field draws a model's polygons in the file's order, so their whole group goes first (or last) in the bone's list
+        fb, pat, where = cfg["front"]; cmds[fb] = regroup(bytes(mesh[fb].sub(2).b), bytes(pat), where)
     P = [[(p, r, (1, 1, 1)) if b in cfg.get("hide", ()) else (p, r, s) for b, (p, r, s) in enumerate(rw)] for rw in P]      # a hidden bone (Kotemon's shinai) shrinks to a point
     n = len(P)
     if cfg.get("scale"): k = cfg["scale"]
@@ -238,7 +248,8 @@ def build_fighter(name, cfg, root):
             raw[6:6 + 6 * nb_] = np.round(nn).astype("<i2").tobytes()
         norms[b] = bytes(raw)
     P = [[(tuple(c * k for c in p), r, s) for p, r, s in rw] for rw in P]
-    lo, hi = npc.extent(dict(bones=[dict(parent=bo["parent"], verts=bones[i]["verts"]) for i, bo in enumerate(m2["bones"])]), P[0]); lift = npc.FEET - hi
+    gb = cfg.get("feet")      # the floor is the feet's (hanging hands may dip below it), not the lowest point of the body
+    lo, hi = npc.extent(dict(bones=[dict(parent=bo["parent"], verts=bones[i]["verts"] if not gb or i in gb else []) for i, bo in enumerate(m2["bones"])]), P[0]); lift = npc.FEET - hi
     P = [[((p[0], p[1] + lift, p[2]) if m2["bones"][b]["parent"] < 0 else p, r, s) for b, (p, r, s) in enumerate(rw)] for rw in P]
     ticks = cfg["step"] * n; entries = [None, None, tex]; key_ix, mesh_ix = {}, {}
     for b in range(nb):
