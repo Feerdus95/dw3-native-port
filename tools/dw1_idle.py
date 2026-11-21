@@ -85,7 +85,7 @@ MODELS["003_Agumon"] = dict(MERA, fid=8184, height=1205, ref=(9, 2, 1, 4), leaf=
                             stand=dict(up=[[0, 1]], hips=[(9, (10, 13))], arms=[[3, 4, 5], [6, 7, 8]], legs=[[10, 11, 12], [13, 14, 15]], fore=2.0))
 MODELS["145_Veemon"] = dict(MERA, fid=8185, height=1600, ref=(10, 11, 2, 4), leaf={11: (3, 4)}, feet=(1, 2, 3, 4, 5, 6), mp={10: 2, 11: 4, 13: 6, 14: 7, 15: 8, 16: 10, 17: 11, 18: 12},
                             stand=dict(up=[[10, 11]], arms=[[13, 14, 15], [16, 17, 18]], legs=[[1, 2, 3], [4, 5, 6]]))
-for _n, _h, _c in (("Monmon", 1600, dict(src=(94, 1), ref=(10, 15, 2, 4), leaf={15: (3, 4)}, feet=(1, 2, 3, 7, 8, 9), mp={10: 2, 14: 3, 15: 4, 11: 6, 12: 7, 13: 8, 16: 10, 17: 11, 18: 12},
+for _n, _h, _c in (("Monmon", 1600, dict(scale=1.06, src=(94, 1), ref=(10, 15, 2, 4), leaf={15: (3, 4)}, feet=(1, 2, 3, 7, 8, 9), mp={10: 2, 14: 3, 15: 4, 11: 6, 12: 7, 13: 8, 16: 10, 17: 11, 18: 12, 1: 15, 2: 16, 7: 19, 8: 20}, level=(2, 3, 8, 9), tail=((4, 5, 6), 8.0, 5.0, 0.9),
                                            stand=dict(up=[[10, 14]], hips=[(0, (1, 7))], arms=[[11, 12, 13], [16, 17, 18]], legs=[[1, 2, 3], [7, 8, 9]], level=(2, 3, 8, 9), fore=1.3, handaim=(13, 18)))),
                    ("Renamon", 1875, dict(ref=(13, 14, 2, 4), leaf={14: (3, 4)}, feet=(1, 2, 3, 4, 5, 6, 7, 8), mp={13: 2, 14: 4, 15: 10, 16: 11, 17: 12, 18: 6, 19: 7, 20: 8},
                                           stand=dict(up=[[13, 14]], hips=[(0, (1, 5))], arms=[[15, 16, 17], [18, 19, 20]], legs=[[1, 2, 3], [5, 6, 7]]))),
@@ -211,7 +211,7 @@ def retarget(m2, src, cfg, base):
     mp, keep, leaf, delta = cfg["mp"], set(cfg["keep"]), cfg["leaf"], cfg.get("delta")
     nb = len(m2["bones"]); P1 = npc.idle_poses(src, "A:0"); rest = base[0]
     W1 = [npc.fk(src, p)[1] for p in P1]
-    far = lambda b, c: np.linalg.norm(W1[0][mp[c]] - W1[0][mp[b]]) > 1e-6       # a child at the parent's own point has no direction to aim at
+    far = lambda b, c: b in mp and np.linalg.norm(W1[0][mp[c]] - W1[0][mp[b]]) > 1e-6       # a child at the parent's own point has no direction to aim at
     kids = {b: [c for c in range(nb) if m2["bones"][c]["parent"] == b and c in mp and far(b, c)][:cfg.get("kids", 2)] for b in range(nb)}
     Wl2, Wt2 = npc.fk(m2, rest)
     a, b_, na, nb_ = cfg["ref"]; s = np.linalg.norm(Wt2[b_] - Wt2[a]) / np.linalg.norm(W1[0][nb_] - W1[0][na])
@@ -240,6 +240,9 @@ def retarget(m2, src, cfg, base):
                 if b in cfg.get("unyaw", ()): f = N @ np.array([0, 0, -1.0]); a_ = np.arctan2(f[0], -f[2]); N = np.array([[np.cos(a_), 0, np.sin(a_)], [0, 1, 0], [-np.sin(a_), 0, np.cos(a_)]]) @ N      # head and feet keep their own standing orientation: a part's turn from its parent's aim tilts them
             if b in cfg.get("handaim", ()) and len(m2["bones"][b]["verts"]):      # a hand follows its forearm: the rest orientation turned the least that puts it along the forearm
                 N = aim([Wl2[b] @ np.mean(m2["bones"][b]["verts"], axis=0)], [Wt[b] - Wt[p]]) @ Wl2[b]
+            if b in cfg.get("tail", ((),))[0]:      # no DW1 motion for a tail: a wave down its bones, one cycle over the loop (bones, yaw degrees, pitch degrees, lag per bone in radians)
+                ph = 2 * np.pi * t / n - cfg["tail"][3] * cfg["tail"][0].index(b); ya, pa = np.radians(cfg["tail"][1] * np.sin(ph)), np.radians(cfg["tail"][2] * np.cos(ph))
+                N = np.array([[np.cos(ya), 0, np.sin(ya)], [0, 1, 0], [-np.sin(ya), 0, np.cos(ya)]]) @ np.array([[1, 0, 0], [0, np.cos(pa), -np.sin(pa)], [0, np.sin(pa), np.cos(pa)]]) @ N
             Wl[b] = N
             if b in keep: row[b] = (tuple(pos), rot, sc)
             else:
