@@ -80,20 +80,21 @@ MODELS["DW3 Kotemon"] = dict(src=(57, 0), fid=8211, file="data/files/1056.bin", 
                              leaf={16: (3, 4)}, level=(6, 9), ground=(4, 5, 6, 7, 8, 9), hide=(15,), feet=(4, 5, 6, 7, 8, 9), fore=3,
                              mp={0: 1, 4: 17, 5: 18, 6: 19, 7: 21, 8: 22, 9: 23, 10: 2, 12: 10, 13: 11, 14: 12, 17: 13, 18: 14, 19: 15, 16: 3})
 
-# Agumon, Veemon (DW2 models), Monmon, Renamon and Kumamon (DW3): the DW1 Meramon's idle (motion 1) as the change on their own hung pose (delta, as Kotemon);
-# mp = the bone -> the Meramon node it follows (torso 2, neck 3, head 4; arms 6-8 and 10-12, legs 15-17 and 19-21; a bone given its parent's node, as a toe, takes its turn)
-MERA = dict(src=(9, 1), step=4, keep=(), delta=True, kids=3)
-MODELS["003_Agumon"] = dict(MERA, fid=8184, height=1205, ref=(9, 2, 1, 4), leaf={2: (3, 4)}, level=(12, 15), ground=(10, 11, 12, 13, 14, 15),
-                            mp={0: 2, 1: 3, 2: 4, 3: 6, 4: 7, 5: 8, 6: 10, 7: 11, 8: 12, 9: 1, 10: 15, 11: 16, 12: 17, 13: 19, 14: 20, 15: 21})
-MODELS["145_Veemon"] = dict(MERA, fid=8185, height=1100, ref=(0, 11, 1, 4), leaf={11: (3, 4)}, level=(3, 6), ground=(1, 2, 3, 4, 5, 6),
-                            mp={0: 1, 10: 2, 11: 4, 13: 6, 14: 7, 15: 8, 16: 10, 17: 11, 18: 12, 4: 15, 5: 16, 6: 17, 1: 19, 2: 20, 3: 21, 7: 1})
-for _n, _c in {"Monmon": dict(fore=1.0, arms=[[11, 12, 13], [16, 17, 18]], ref=(0, 15, 1, 4), leaf={15: (3, 4)}, level=(3, 9), feet=(1, 2, 3, 7, 8, 9), ground=(1, 2, 3, 7, 8, 9),
-                              mp={0: 1, 10: 2, 19: 2, 1: 15, 2: 16, 3: 17, 7: 19, 8: 20, 9: 21, 11: 6, 12: 7, 13: 8, 16: 10, 17: 11, 18: 12, 14: 3, 15: 4}),
-               "Renamon": dict(arms=[[15, 16, 17], [18, 19, 20]], ref=(0, 14, 1, 4), leaf={14: (3, 4)}, level=(4, 8), feet=(1, 2, 3, 4, 5, 6, 7, 8), ground=(1, 2, 3, 4, 5, 6, 7, 8),
-                               mp={0: 1, 13: 2, 1: 15, 2: 16, 3: 17, 4: 17, 5: 19, 6: 20, 7: 21, 8: 21, 9: 1, 14: 4, 15: 10, 16: 11, 17: 12, 18: 6, 19: 7, 20: 8}),
-               "Kumamon": dict(arms=[[1, 2, 3], [4, 5, 6]], ref=(0, 8, 1, 4), leaf={8: (3, 4)}, level=(12, 15), feet=(9, 10, 11, 12, 13, 14, 15), ground=(9, 10, 11, 12, 13, 14, 15),
-                               mp={0: 2, 1: 6, 2: 7, 3: 8, 4: 10, 5: 11, 6: 12, 7: 3, 8: 4, 9: 1, 10: 15, 11: 16, 12: 17, 13: 19, 14: 20, 15: 21, 16: 1})}.items():
-    MODELS["DW3 " + _n].pop("own"); MODELS["DW3 " + _n].update(MERA, **_c)
+# Agumon, Veemon (DW2 models), Monmon, Renamon and Kumamon (DW3): they stand straight (stand: spine up, hips level, legs vertical with the feet flat, arms hung) and breathe
+# as the DW1 Meramon's idle (motion 1) above the waist: the legs and the pelvis stay still, the feet on the floor. mp = the bone -> the Meramon node it follows
+# (torso 2, neck 3, head 4; arms 6-8 and 10-12); height = the standing figure's (the sprites')
+MERA = dict(src=(9, 1), step=4, keep=(), delta=True, kids=3, amp=0.35, bob=0.3)
+MODELS["003_Agumon"] = dict(MERA, fid=8184, height=1205, ref=(9, 2, 1, 4), leaf={2: (3, 4)}, feet=(10, 11, 12, 13, 14, 15), mp={0: 2, 1: 3, 2: 4, 3: 6, 4: 7, 5: 8, 6: 10, 7: 11, 8: 12},
+                            stand=dict(up=[[0, 1]], hips=[(9, (10, 13))], arms=[[3, 4, 5], [6, 7, 8]], legs=[[10, 11, 12], [13, 14, 15]], fore=2.0))
+MODELS["145_Veemon"] = dict(MERA, fid=8185, height=1100, ref=(10, 11, 2, 4), leaf={11: (3, 4)}, feet=(1, 2, 3, 4, 5, 6), mp={10: 2, 11: 4, 13: 6, 14: 7, 15: 8, 16: 10, 17: 11, 18: 12},
+                            stand=dict(up=[[10, 11]], arms=[[13, 14, 15], [16, 17, 18]], legs=[[1, 2, 3], [4, 5, 6]]))
+for _n, _h, _c in (("Monmon", 1100, dict(ref=(10, 15, 2, 4), leaf={15: (3, 4)}, feet=(1, 2, 3, 7, 8, 9), mp={10: 2, 14: 3, 15: 4, 11: 6, 12: 7, 13: 8, 16: 10, 17: 11, 18: 12},
+                                           stand=dict(up=[[10, 14]], hips=[(0, (1, 7))], arms=[[11, 12, 13], [16, 17, 18]], legs=[[1, 2, 3], [7, 8, 9]]))),
+                   ("Renamon", 1500, dict(ref=(13, 14, 2, 4), leaf={14: (3, 4)}, feet=(1, 2, 3, 4, 5, 6, 7, 8), mp={13: 2, 14: 4, 15: 10, 16: 11, 17: 12, 18: 6, 19: 7, 20: 8},
+                                          stand=dict(up=[[13, 14]], hips=[(0, (1, 5))], arms=[[15, 16, 17], [18, 19, 20]], legs=[[1, 2, 3], [5, 6, 7]]))),
+                   ("Kumamon", 1000, dict(ref=(0, 8, 2, 4), leaf={8: (3, 4)}, feet=(10, 11, 12, 13, 14, 15), mp={0: 2, 1: 6, 2: 7, 3: 8, 4: 10, 5: 11, 6: 12, 7: 3, 8: 4},
+                                          stand=dict(up=[[0, 7]], hips=[(9, (10, 13))], arms=[[1, 2, 3], [4, 5, 6]], legs=[[10, 11, 12], [13, 14, 15]])))):
+    MODELS["DW3 " + _n].pop("own"); MODELS["DW3 " + _n].pop("scale"); MODELS["DW3 " + _n].update(MERA, height=_h, **_c)
 
 # Shakkoumon (Digital Card Battle only): the plain DCB conversions build/<name>-dcb.bin (tools/dcb2dw3_norms.py DIR data/files/0575.bin OUT, DIR/dw2003.txt with
 # template 0575.bin, pak dcb-extract/drv/F/169 or 192, height 1.12 and no tuning/shape/pose/weld files), their DCB idle (the converted motion 1) in all 64 slots
@@ -135,9 +136,33 @@ def aim(d2, w):
     if np.linalg.det(R) < 0: U[:, -1] *= -1; R = U @ Vt
     return R
 
+def soft(d, w, amp):
+    """the unit direction of D moved AMP of the way to W"""
+    d = d / np.linalg.norm(d); return d + amp * (w / np.linalg.norm(w) - d)
+
 def turn(now, first, d):
     """the direction D turned as the DW1 direction FIRST turned into NOW (delta mode: only the motion's change is taken, the pose stays the model's)"""
     return npc.rot_between(first / np.linalg.norm(first), now / np.linalg.norm(now)) @ (d / np.linalg.norm(d))
+
+def stand(m2, row, spec):
+    """the pose ROW as a person standing straight: the chains in spec["up"] (spine, neck) aimed straight up, each pelvis root in spec["hips"] = (root, (hip a, hip b)) turned so
+    its two hips are level and nothing leans, then the arms and legs hung (npc.hang: legs vertical, feet flat); every other bone keeps its own world orientation"""
+    nb = len(m2["bones"]); par = [b["parent"] for b in m2["bones"]]; Wl0, _ = npc.fk(m2, row); N = list(Wl0); nxt = {}
+    for ch in spec.get("up", ()):
+        for a, b in zip(ch, ch[1:]): nxt[a] = b
+    hips = dict(spec.get("hips", ()))
+    for b in range(nb):
+        if b in nxt:
+            d = Wl0[b] @ np.array(row[nxt[b]][0], float); N[b] = npc.rot_between(d / np.linalg.norm(d), np.array([0.0, -1.0, 0.0])) @ Wl0[b]
+        elif b in hips:
+            da, db = (Wl0[b] @ np.array(row[k][0], float) for k in hips[b]); s = 1.0 if da[0] > db[0] else -1.0
+            w, drop = np.linalg.norm(da - db) / 2, np.linalg.norm((da + db) / 2)
+            N[b] = aim([da, db], [np.array([s * w, drop, 0.0]), np.array([-s * w, drop, 0.0])]) @ Wl0[b]
+    out = list(row)
+    for b in range(nb):
+        rot, sc = npc.euler(np.round((N[b] if par[b] < 0 else np.linalg.inv(N[par[b]]) @ N[b]) * 4096).astype(int)); out[b] = (out[b][0], rot, sc)
+    if spec.get("arms") or spec.get("legs"): out = npc.hang(m2, out, spec.get("arms", []), False, None, spec.get("legs", []), spec.get("fore", 0.0))[0]
+    return out
 
 def retarget(m2, src, cfg, base):
     """[frame][bone] = (position, rotation, scale) of the DW2 model m2 aimed as the DW1 motion SRC; BASE: DW2's own idle"""
@@ -155,18 +180,18 @@ def retarget(m2, src, cfg, base):
         Wl, Wt, row = [None] * nb, [None] * nb, [None] * nb
         for b in range(nb):
             p = m2["bones"][b]["parent"]; pos, rot, sc = base[t % len(base)][b] if b in keep else rest[b]
-            if p < 0: pos = tuple(np.array(rest[b][0], float) + s * (Wt1[mp[b]] - W1[0][mp[b]]))
+            if p < 0 and b in mp: pos = tuple(np.array(rest[b][0], float) + s * cfg.get("bob", 1.0) * (Wt1[mp[b]] - W1[0][mp[b]]))
             M = npc.rotm(rot) * (np.array(sc) / 4096.0)[None, :]
             N = M if p < 0 else Wl[p] @ M
             Wt[b] = np.array(pos, float) if p < 0 else Wt[p] + Wl[p] @ np.array(pos, float)
             ks = [] if b in keep else kids[b]
             if ks:
                 d2 = [N @ np.array(rest[c][0], float) for c in ks]; w = [Wt1[mp[c]] - Wt1[mp[b]] for c in ks]
-                if delta: w = [turn(Wt1[mp[c]] - Wt1[mp[b]], W1[0][mp[c]] - W1[0][mp[b]], d) for c, d in zip(ks, d2)]
+                if delta: w = [soft(d, turn(Wt1[mp[c]] - Wt1[mp[b]], W1[0][mp[c]] - W1[0][mp[b]], d), cfg.get("amp", 1.0)) for c, d in zip(ks, d2)]
                 N = aim(d2, w) @ N
             elif b in leaf and cen[b] is not None and (not delta or leaf[b][0] != "v"):
                 spec = leaf[b]; w = np.array(spec[1], float) if spec[0] == "v" else Wt1[spec[1]] - Wt1[spec[0]]; d = N @ cen[b]
-                if delta: w = turn(w, W1[0][spec[1]] - W1[0][spec[0]], d)
+                if delta: w = soft(d, turn(w, W1[0][spec[1]] - W1[0][spec[0]], d), cfg.get("amp", 1.0))
                 N = aim([d], [w]) @ N
             if b in cfg.get("level", ()):
                 N = Wl2[b]
@@ -190,11 +215,11 @@ def retarget(m2, src, cfg, base):
 
 def build(name, cfg):
     m2 = json.load(open(os.path.join(npc.SRC, name, "model.json")))
-    src = dw1_motion(*cfg["src"]); base = npc.idle_poses(m2, "A:0", npc.ARMS.get(name) if cfg.get("delta") else None)
+    src = dw1_motion(*cfg["src"]); base = [stand(m2, npc.idle_poses(m2, "A:0")[0], cfg["stand"])] if "stand" in cfg else npc.idle_poses(m2, "A:0", npc.ARMS.get(name) if cfg.get("delta") else None)
     pr = retarget(m2, src, cfg, base)
     npc.STEP = cfg["step"]; real = npc.idle_poses
     npc.idle_poses = lambda *a, **kw: pr
-    try: return npc.build(name, cfg["fid"], cfg["height"], arms=[])
+    try: return npc.build(name, cfg["fid"], cfg["height"], arms=[], feet=cfg.get("feet"))
     finally: npc.idle_poses = real
 
 def read_fighter(path):
@@ -243,7 +268,7 @@ def build_fighter(name, cfg, root):
             dur += max(s[1], 0)
         P = [[(tuple(p[0]), tuple(p[1]), tuple(p[2])) for p in sn] for sn in player_poses(path, mo, dur + 1)[0][:dur:sample]]
     else:
-        row = npc.hang(m2, rows, cfg["arms"], False, None, cfg["legs"], cfg.get("fore", 0.0))[0] if cfg["arms"] or cfg["legs"] else rows
+        row = stand(m2, rows, cfg["stand"]) if "stand" in cfg else npc.hang(m2, rows, cfg["arms"], False, None, cfg["legs"], cfg.get("fore", 0.0))[0] if cfg["arms"] or cfg["legs"] else rows
         P = retarget(m2, dw1_motion(*cfg["src"]), cfg, [row])
     cmds = {}
     if "front" in cfg:      # faces drawn on the surface of another's (Divermon's eyes): the field draws a model's polygons in the file's order, so their whole group goes first (or last) in the bone's list

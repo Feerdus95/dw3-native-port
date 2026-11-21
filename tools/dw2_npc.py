@@ -176,13 +176,13 @@ def hang(model, row, arms, cross, st=None, legs=(), fore=0.0):
                     elif legs and not cross and k == len(chain) - 1: N = point_down(model, b, N, side)
                     Nl[b] = cache[b] = N
                 p = model["bones"][b]["parent"]
-                m = np.linalg.inv(Nl[p]) @ Nl[b]
+                m = Nl[b] if p < 0 else np.linalg.inv(Nl[p]) @ Nl[b]      # a root chain's first bone has no parent (Nl[-1] was the last bone's)
                 rot, sc = euler(np.round(m * 4096).astype(int))
                 out[b] = (out[b][0], rot, sc)
         return out
 
     if st is None:
-        outs = [OUTS[0]] * len(arms) + [0.04] * len(legs)
+        outs = [OUTS[0]] * len(arms) + [0.0] * len(legs)
         if not cross:
             for ci in range(len(arms)):
                 best = None
@@ -267,7 +267,7 @@ def motions(ticks):
 
 STEP = 2        # ticks between two poses (dw1_npc.py slows its sleepers)
 
-def build(name, fid, height, sel="A:0", arms=None):
+def build(name, fid, height, sel="A:0", arms=None, feet=None):
     d = os.path.join(SRC, name)
     model = json.load(open(os.path.join(d, "model.json")))
     image = open(os.path.join(d, "image.bin"), "rb").read()
@@ -276,7 +276,7 @@ def build(name, fid, height, sel="A:0", arms=None):
     # scale: the meshes and the distances between joints; the feet on the floor: the roots lifted
     for bo in model["bones"]: bo["verts"] = [[r16(c * k) for c in v] for v in bo["verts"]]
     P = [[(tuple(c * k for c in p), r, s) for p, r, s in row] for row in P]
-    lo, hi = extent(model, P[0]); lift = FEET - hi
+    lo, hi = extent(dict(bones=[dict(parent=bo["parent"], verts=bo["verts"] if not feet or i in feet else []) for i, bo in enumerate(model["bones"])]), P[0]); lift = FEET - hi      # feet: the floor is theirs
     P = [[((p[0], p[1] + lift, p[2]) if model["bones"][b]["parent"] < 0 else p, r, s) for b, (p, r, s) in enumerate(row)] for row in P]
     ticks = STEP * n
     entries = [None, None, None]                       # motions, bones, texture
