@@ -1,0 +1,114 @@
+--- a/src/battle/battle_mode/partner_info.c	2026-11-21 19:52:56.601452900 -0300
++++ b/src/battle/battle_mode/partner_info.c	2026-11-21 19:53:18.887660900 -0300
+@@ -7,6 +7,11 @@
+     SpriteDrawer drawer;
+     void *sheet = FILE_CACHE.getEntry(FILE_BATTLE_MENU << 16);
+ 
++#ifdef NATIVE
++    if (native_ui_hides("battle_partner_info")) {
++        return;
++    }
++#endif
+     initSpriteDrawer(&drawer);
+     drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
+     drawer.setTexture(0x200, 0);
+@@ -33,6 +38,11 @@
+     SpriteDrawer drawer;
+     void *sheet;
+ 
++#ifdef NATIVE
++    if (native_ui_hides("battle_partner_info")) {
++        return;
++    }
++#endif
+     initSpriteDrawer(&drawer);
+     drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
+     sheet = FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16);
+@@ -94,6 +104,11 @@
+     s32 i;
+     s32 tech;
+ 
++#ifdef NATIVE
++    if (native_ui_hides("battle_partner_info")) {
++        return;
++    }
++#endif
+     initSpriteDrawer(&drawer);
+     drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
+     sheet = FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16);
+@@ -140,6 +155,49 @@
+     }
+ }
+ 
++#ifdef NATIVE
++/* Hides the page's windows for the HD interface (native_ui.h) and, when push is set, tells it the page */
++static void pushPartnerInfo(PartnerInfo *task, TextWindow **windows, s32 push) {
++    static NativeUiInfo info;
++    TextWindow *window;
++    s32 value;
++    s32 i;
++
++    if (!native_ui_hides("battle_partner_info")) {
++        return;
++    }
++    for (i = 1; i < 24; i++) {
++        if (windows[i] != NULL) {
++            native_ui_hide_window(windows[i]);
++        }
++    }
++    if (!push) {
++        return;
++    }
++    info.page = task->page;
++    info.level = task->level;
++    for (i = 0; i < 13; i++) {
++        value = *(task->stats + FIGHTSTG_statLines[i].stat);
++        info.stat[i] = value > 999 ? 999 : value;
++    }
++    info.cut[0] = task->stats[19];
++    info.cut[1] = task->stats[20];
++    info.cut[2] = task->stats[21];
++    info.tech_count = 0;
++    for (i = 0; i < 6; i++) {
++        info.tech[i][0] = 0;
++        info.tech_kind[i] = 0;
++        window = windows[i + 18];
++        if (task->page != 0 && task->techs[i] != 0 && window != NULL && window->text[0].data != NULL) {
++            native_ui_utf8(window->text[0].data + window->start, info.tech[i], sizeof info.tech[i]);
++            info.tech_kind[i] = (task->techs[i] & 0x8000) ? 2 : (task->techs[i] & SKILL_MARKED) ? 3 : 0;
++            info.tech_count = i + 1;
++        }
++    }
++    native_ui_partner_info(&info);
++}
++#endif
++
+ /* The PartnerInfo's task: works out its page (the stats with the slot's
+    Digimon's added, that Digimon's techniques, or those the partner's other
+    Digimon can pass on) and makes its windows, then draws the page each frame */
+@@ -237,9 +295,15 @@
+             FIGHTSTG_showTechs(task, windows);
+             break;
+         }
++#ifdef NATIVE
++        pushPartnerInfo(task, windows, 1);
++#endif
+         task->nextState(task);
+         break;
+     case 1:
++#ifdef NATIVE
++        pushPartnerInfo(task, windows, 1);
++#endif
+         FIGHTSTG_drawPageArrows(task);
+         switch (task->page) {
+         case 0:
+@@ -252,6 +316,9 @@
+         }
+         break;
+     case 2:
++#ifdef NATIVE
++        pushPartnerInfo(task, windows, 0);
++#endif
+         FIGHTSTG_drawPageArrows(task);
+         switch (task->page) {
+         case 0:

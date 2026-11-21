@@ -1,0 +1,52 @@
+--- a/src/battle/battle_mode/digivolve_menu.c	2026-11-21 19:53:01.273247000 -0300
++++ b/src/battle/battle_mode/digivolve_menu.c	2026-11-21 19:53:23.843069200 -0300
+@@ -52,6 +52,39 @@
+     0, 168, 147, 19, 36, 167, 146, 19,
+ };
+ 
++#ifdef NATIVE
++/* Tells the HD interface (native_ui.h) the Digimon to pick from; with a theme drawing them, the original's names and cursor are hidden */
++static void pushDigivolve(DigivolveMenu *task, DigivolveMenuWindows *w) {
++    static NativeUiMenu menu;
++    BattleFighter *fighter;
++    TextWindow *window;
++    s32 current;
++    s32 i;
++
++    if (!native_ui_hides("battle_digivolve") || w->cursor == NULL) {
++        return;
++    }
++    fighter = &FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]];
++    current = fighter->temporary ? fighter->prevId : fighter->id;
++    menu.count = task->count > 4 ? 4 : task->count;
++    menu.sel = w->cursor->sel;
++    menu.locked = w->cursor->locked;
++    for (i = 0; i < menu.count; i++) {
++        window = w->names[i];
++        menu.label[i][0] = 0;
++        if (window != NULL) {
++            if (window->text[0].data != NULL) {
++                native_ui_utf8(window->text[0].data + window->start, menu.label[i], sizeof menu.label[i]);
++            }
++            native_ui_hide_window(window);
++        }
++        menu.enabled[i] = current != task->ids[i];
++    }
++    native_ui_hide_window(w->cursor);
++    native_ui_menu(NUI_MENU_DIGIVOLVE, &menu);
++}
++#endif
++
+ /* The digivolve menu's task: L1 and R1 turn the PartnerInfo's page, cross
+    picks one other than the fighter's current Digimon into *result,
+    triangle gives -2. The match depends on taking the children as the
+@@ -91,6 +124,9 @@
+         task->nextState(task);
+         break;
+     case TASK_RUN:
++#ifdef NATIVE
++        pushDigivolve(task, w);
++#endif
+         changed = 0;
+         show = 1; /* never cleared, but the original tests it */
+         /* the match depends on the do-while and its breaks, the stages' early exit */

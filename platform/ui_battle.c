@@ -16,7 +16,7 @@ void native_ui_battle(const NativeUiBattle *b) {
 
 static NativeUiMenu s_menu[NUI_MENU_COUNT];
 static Uint64 s_menu_at[NUI_MENU_COUNT];
-static const char *const MENU_SCREEN[NUI_MENU_COUNT] = {"battle_commands", "battle_techs", "battle_items", "battle_switch", "battle_confused"};
+static const char *const MENU_SCREEN[NUI_MENU_COUNT] = {"battle_commands", "battle_techs", "battle_items", "battle_switch", "battle_confused", "battle_digivolve", "battle_switch_in", "battle_pair"};
 
 void native_ui_menu(int menu, const NativeUiMenu *m) {
     if (menu < 0 || menu >= NUI_MENU_COUNT) return;
@@ -24,9 +24,22 @@ void native_ui_menu(int menu, const NativeUiMenu *m) {
     s_menu_at[menu] = SDL_GetTicks();
 }
 
-enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_MENUS };
+static NativeUiInfo s_info;
+static Uint64 s_info_at;
+
+void native_ui_partner_info(const NativeUiInfo *i) {
+    s_info = *i;
+    s_info_at = SDL_GetTicks();
+}
+
+enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_MENUS };
 /* what of a NativeUiMenu a binding reads */
 enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_KIND, F_V0, F_V1, F_V2, F_V3, F_INFO0, F_INFO1, F_DESC };
+
+#define INFO_STATS(S) \
+    S("strength", "Strength") S("defense", "Defense") S("spirit", "Spirit") S("wisdom", "Wisdom") S("speed", "Speed") S("charisma", "Charisma") \
+    S("resist1", "Resistance 1 (the original's fire icon)") S("resist2", "Resistance 2 (water)") S("resist3", "Resistance 3 (ice)") S("resist4", "Resistance 4 (wind)") \
+    S("resist5", "Resistance 5 (thunder)") S("resist6", "Resistance 6 (steel)") S("resist7", "Resistance 7 (dark)")
 
 /* The menus' bindings: menu, name, type, min, max, what it is, field */
 #define MENU_BINDINGS(X) \
@@ -69,6 +82,27 @@ enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_
     X(NUI_MENU_SWITCH, "switch.row[].max_mp", UI_T_NUM, 0, 9999, "Its maximum MP", F_V3) \
     X(NUI_MENU_SWITCH, "switch.row[].enabled", UI_T_NUM, 0, 1, "0: knocked out, it can't come in", F_ENABLED) \
     X(NUI_MENU_SWITCH, "switch.row[].pair", UI_T_NUM, 0, 1, "1: it has a pair technique with the fighter in front", F_KIND) \
+    X(NUI_MENU_DIGIVOLVE, "digivolve.count", UI_T_NUM, 0, 4, "The Digimon the partner can digivolve into, with its own", F_COUNT) \
+    X(NUI_MENU_DIGIVOLVE, "digivolve.sel", UI_T_NUM, 0, 3, "The row the cursor is on", F_SEL) \
+    X(NUI_MENU_DIGIVOLVE, "digivolve.locked", UI_T_NUM, 0, 1, "1: one was picked", F_LOCKED) \
+    X(NUI_MENU_DIGIVOLVE, "digivolve.row", UI_T_LIST, 0, 4, "The Digimon", F_ROWS) \
+    X(NUI_MENU_DIGIVOLVE, "digivolve.row[].label", UI_T_STR, 0, 0, "The Digimon's name", F_LABEL) \
+    X(NUI_MENU_DIGIVOLVE, "digivolve.row[].enabled", UI_T_NUM, 0, 1, "0: the form it already has", F_ENABLED) \
+    X(NUI_MENU_SWITCHIN, "switch_in.count", UI_T_NUM, 0, 4, "The incoming partner's Digimon", F_COUNT) \
+    X(NUI_MENU_SWITCHIN, "switch_in.sel", UI_T_NUM, 0, 3, "The row the cursor is on", F_SEL) \
+    X(NUI_MENU_SWITCHIN, "switch_in.locked", UI_T_NUM, 0, 1, "1: one was picked", F_LOCKED) \
+    X(NUI_MENU_SWITCHIN, "switch_in.row", UI_T_LIST, 0, 4, "The Digimon", F_ROWS) \
+    X(NUI_MENU_SWITCHIN, "switch_in.row[].label", UI_T_STR, 0, 0, "The Digimon's name", F_LABEL) \
+    X(NUI_MENU_PAIR, "pair.count", UI_T_NUM, 0, 2, "The choices: switch, and the pair technique when there is one", F_COUNT) \
+    X(NUI_MENU_PAIR, "pair.sel", UI_T_NUM, 0, 1, "The choice the cursor is on", F_SEL) \
+    X(NUI_MENU_PAIR, "pair.locked", UI_T_NUM, 0, 1, "1: one was picked", F_LOCKED) \
+    X(NUI_MENU_PAIR, "pair.digimon", UI_T_STR, 0, 0, "The Digimon coming in", F_DESC) \
+    X(NUI_MENU_PAIR, "pair.mp", UI_T_NUM, 0, 9999, "The fighter in front's MP", F_INFO0) \
+    X(NUI_MENU_PAIR, "pair.max_mp", UI_T_NUM, 0, 9999, "The fighter in front's maximum MP", F_INFO1) \
+    X(NUI_MENU_PAIR, "pair.row", UI_T_LIST, 0, 2, "The choices", F_ROWS) \
+    X(NUI_MENU_PAIR, "pair.row[].label", UI_T_STR, 0, 0, "The choice's text", F_LABEL) \
+    X(NUI_MENU_PAIR, "pair.row[].cost", UI_T_NUM, 0, 9999, "The MP the pair technique costs both fighters", F_V0) \
+    X(NUI_MENU_PAIR, "pair.row[].enabled", UI_T_NUM, 0, 1, "0: it can't be done now", F_ENABLED) \
     X(NUI_MENU_CONFUSED, "confused.count", UI_T_NUM, 0, 8, "The confused partner's lines", F_COUNT) \
     X(NUI_MENU_CONFUSED, "confused.sel", UI_T_NUM, 0, 7, "The line the cursor is on", F_SEL) \
     X(NUI_MENU_CONFUSED, "confused.locked", UI_T_NUM, 0, 1, "1: a line was picked", F_LOCKED) \
@@ -90,6 +124,19 @@ static const UiBindingDef DEFS[] = {
     {"enemy.slot", UI_T_LIST, 0, 3, "The enemy's side's fighters (3 slots)"},
     {"enemy.slot[].state", UI_T_NUM, -1, 3, "-1 nobody, 0 well, 1 hurt, 2 down, 3 with a status"},
     {"enemy.slot[].active", UI_T_NUM, 0, 1, "1: the fighter in front"},
+    {"partner_info.page", UI_T_NUM, 1, 3, "The page shown: 1 stats, 2 the Digimon's techniques, 3 those the others can pass on"},
+    {"partner_info.pages", UI_T_NUM, 3, 3, "How many pages there are"},
+    {"partner_info.level", UI_T_NUM, -1, 99, "Techniques pages: the Digimon's level; -1 for none"},
+#define S(n, d) {"partner_info." n, UI_T_NUM, 0, 999, d},
+    INFO_STATS(S)
+#undef S
+    {"partner_info.strength_cut", UI_T_NUM, 0, 1, "1: strength is reduced"},
+    {"partner_info.defense_cut", UI_T_NUM, 0, 1, "1: defense is reduced"},
+    {"partner_info.speed_cut", UI_T_NUM, 0, 1, "1: speed is reduced"},
+    {"partner_info.tech", UI_T_LIST, 0, 6, "The techniques of the page"},
+    {"partner_info.tech_count", UI_T_NUM, 0, 6, "How many techniques the page has"},
+    {"partner_info.tech[].label", UI_T_STR, 0, 0, "The technique's name"},
+    {"partner_info.tech[].kind", UI_T_NUM, 0, 3, "2 the Digimon's own, 3 one passed on"},
 #define X(m, name, type, lo, hi, doc, f) {name, type, lo, hi, doc},
     MENU_BINDINGS(X)
 #undef X
@@ -107,6 +154,20 @@ static int get(int id, const int idx[2], UiValue *o) {
     int r = idx[0] < 0 ? 0 : idx[0] > 7 ? 7 : idx[0], i = r > 2 ? 2 : r;
 
     o->type = UI_T_NUM;
+    if (id >= B_INFO_PAGE && id < B_MENUS) {
+        switch (id) {
+        case B_INFO_PAGE: o->num = s_info.page + 1; break;
+        case B_INFO_PAGES: o->num = 3; break;
+        case B_INFO_LEVEL: o->num = s_info.level; break;
+        case B_INFO_TECHS: case B_INFO_TECH_COUNT: o->num = s_info.tech_count; break;
+        case B_INFO_TECH_LABEL: o->type = UI_T_STR, o->str = s_info.tech[r > 5 ? 5 : r]; break;
+        case B_INFO_TECH_KIND: o->num = s_info.tech_kind[r > 5 ? 5 : r]; break;
+        default:
+            if (id >= B_INFO_CUT) o->num = s_info.cut[id - B_INFO_CUT];
+            else o->num = s_info.stat[id - B_INFO_STAT];
+        }
+        return 1;
+    }
     if (id >= B_MENUS) {
         const NativeUiMenu *m = &s_menu[MB[id - B_MENUS].menu];
 
@@ -150,6 +211,7 @@ static void update(void) {
     int m;
 
     ui_game_show("battle_hud", SDL_GetTicks() - s_at < HUD_MS);
+    ui_game_show("battle_partner_info", SDL_GetTicks() - s_info_at < HUD_MS);
     for (m = 0; m < NUI_MENU_COUNT; m++) ui_game_show(MENU_SCREEN[m], SDL_GetTicks() - s_menu_at[m] < HUD_MS);
 }
 

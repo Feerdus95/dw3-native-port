@@ -25,7 +25,7 @@ typedef struct {
 void native_ui_battle(const NativeUiBattle *b);
 
 /* A list menu of the battle (command, techniques...), every frame it is up: the rows as the game's own windows hold them */
-enum { NUI_MENU_COMMANDS, NUI_MENU_TECHS, NUI_MENU_ITEMS, NUI_MENU_SWITCH, NUI_MENU_CONFUSED, NUI_MENU_COUNT };
+enum { NUI_MENU_COMMANDS, NUI_MENU_TECHS, NUI_MENU_ITEMS, NUI_MENU_SWITCH, NUI_MENU_CONFUSED, NUI_MENU_DIGIVOLVE, NUI_MENU_SWITCHIN, NUI_MENU_PAIR, NUI_MENU_COUNT };
 #define NUI_MENU_ROWS 8
 typedef struct {
     int count, sel, locked;        /* the page's rows, the one the cursor is on, a pick made */
@@ -38,5 +38,17 @@ typedef struct {
     char desc[192];                /* techniques and items: the text of the one under the cursor */
 } NativeUiMenu;
 void native_ui_menu(int menu, const NativeUiMenu *m);
+
+/* The partner info beside the digivolve and switch-in menus: one of its three pages, every frame it is up */
+typedef struct {
+    int page;                 /* 0 the stats, 1 the Digimon's techniques, 2 those the others can pass on */
+    int level;                /* techniques pages: -1 for none */
+    int stat[13];             /* strength, defense, spirit, wisdom, speed, charisma, then the seven resistances (up to 999) */
+    int cut[3];               /* 1: strength, defense or speed is reduced (the original's purple) */
+    int tech_count;
+    char tech[6][32];         /* UTF-8 */
+    int tech_kind[6];         /* 2 the Digimon's own, 3 one passed on */
+} NativeUiInfo;
+void native_ui_partner_info(const NativeUiInfo *i);
 
 #endif

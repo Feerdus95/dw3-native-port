@@ -1,0 +1,467 @@
+{
+  "screen": "battle_partner_info",
+  "show": {
+    "opacity": [
+      0,
+      1,
+      0.12
+    ]
+  },
+  "hide": {
+    "opacity": [
+      1,
+      0,
+      0.1
+    ]
+  },
+  "elements": [
+    {
+      "type": "group",
+      "id": "info",
+      "anchor": "tl",
+      "x": 0,
+      "y": 58,
+      "w": 150,
+      "h": 150,
+      "children": [
+        {
+          "type": "shape",
+          "id": "bg",
+          "preset": "cut-corner",
+          "cut": 5,
+          "w": 150,
+          "h": 150,
+          "fill": {
+            "gradient": [
+              [
+                0,
+                "$panel_top"
+              ],
+              [
+                1,
+                "$panel_bot"
+              ]
+            ],
+            "angle": 90
+          },
+          "border": [
+            1,
+            "$edge"
+          ],
+          "shadow": [
+            0,
+            2,
+            6,
+            "#00000080"
+          ]
+        },
+        {
+          "type": "text",
+          "id": "l_strength",
+          "x": 10,
+          "y": 11,
+          "w": 30,
+          "h": 14,
+          "text": "STR",
+          "font": "main",
+          "size": 9,
+          "color": "#ff9a4a",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "v_strength",
+          "x": 30,
+          "y": 10,
+          "w": 36,
+          "h": 14,
+          "text": "{partner_info.strength}",
+          "font": "main",
+          "size": 11,
+          "color": "$ink",
+          "align": "right",
+          "visible": "partner_info.page == 1",
+          "states": [
+            {
+              "when": "partner_info.strength_cut == 1",
+              "set": {
+                "color": "#b05cff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "l_defense",
+          "x": 10,
+          "y": 28,
+          "w": 30,
+          "h": 14,
+          "text": "DEF",
+          "font": "main",
+          "size": 9,
+          "color": "#e6c040",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "v_defense",
+          "x": 30,
+          "y": 27,
+          "w": 36,
+          "h": 14,
+          "text": "{partner_info.defense}",
+          "font": "main",
+          "size": 11,
+          "color": "$ink",
+          "align": "right",
+          "visible": "partner_info.page == 1",
+          "states": [
+            {
+              "when": "partner_info.defense_cut == 1",
+              "set": {
+                "color": "#b05cff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "l_spirit",
+          "x": 10,
+          "y": 45,
+          "w": 30,
+          "h": 14,
+          "text": "SPI",
+          "font": "main",
+          "size": 9,
+          "color": "#ff7ad0",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "v_spirit",
+          "x": 30,
+          "y": 44,
+          "w": 36,
+          "h": 14,
+          "text": "{partner_info.spirit}",
+          "font": "main",
+          "size": 11,
+          "color": "$ink",
+          "align": "right",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "l_wisdom",
+          "x": 10,
+          "y": 62,
+          "w": 30,
+          "h": 14,
+          "text": "WIS",
+          "font": "main",
+          "size": 9,
+          "color": "#c88a5a",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "v_wisdom",
+          "x": 30,
+          "y": 61,
+          "w": 36,
+          "h": 14,
+          "text": "{partner_info.wisdom}",
+          "font": "main",
+          "size": 11,
+          "color": "$ink",
+          "align": "right",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "l_speed",
+          "x": 10,
+          "y": 79,
+          "w": 30,
+          "h": 14,
+          "text": "SPD",
+          "font": "main",
+          "size": 9,
+          "color": "#7be07b",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "v_speed",
+          "x": 30,
+          "y": 78,
+          "w": 36,
+          "h": 14,
+          "text": "{partner_info.speed}",
+          "font": "main",
+          "size": 11,
+          "color": "$ink",
+          "align": "right",
+          "visible": "partner_info.page == 1",
+          "states": [
+            {
+              "when": "partner_info.speed_cut == 1",
+              "set": {
+                "color": "#b05cff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "l_charisma",
+          "x": 10,
+          "y": 96,
+          "w": 30,
+          "h": 14,
+          "text": "CHA",
+          "font": "main",
+          "size": 9,
+          "color": "#ffe27a",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "v_charisma",
+          "x": 30,
+          "y": 95,
+          "w": 36,
+          "h": 14,
+          "text": "{partner_info.charisma}",
+          "font": "main",
+          "size": 11,
+          "color": "$ink",
+          "align": "right",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "rect",
+          "id": "c_resist1",
+          "x": 88,
+          "y": 13,
+          "w": 9,
+          "h": 9,
+          "radius": 4,
+          "fill": "#ff5a3c",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "v_resist1",
+          "x": 100,
+          "y": 10,
+          "w": 36,
+          "h": 14,
+          "text": "{partner_info.resist1}",
+          "font": "main",
+          "size": 11,
+          "color": "$ink",
+          "align": "right",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "rect",
+          "id": "c_resist2",
+          "x": 88,
+          "y": 30,
+          "w": 9,
+          "h": 9,
+          "radius": 4,
+          "fill": "#4aa8ff",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "v_resist2",
+          "x": 100,
+          "y": 27,
+          "w": 36,
+          "h": 14,
+          "text": "{partner_info.resist2}",
+          "font": "main",
+          "size": 11,
+          "color": "$ink",
+          "align": "right",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "rect",
+          "id": "c_resist3",
+          "x": 88,
+          "y": 47,
+          "w": 9,
+          "h": 9,
+          "radius": 4,
+          "fill": "#a8e0ff",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "v_resist3",
+          "x": 100,
+          "y": 44,
+          "w": 36,
+          "h": 14,
+          "text": "{partner_info.resist3}",
+          "font": "main",
+          "size": 11,
+          "color": "$ink",
+          "align": "right",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "rect",
+          "id": "c_resist4",
+          "x": 88,
+          "y": 64,
+          "w": 9,
+          "h": 9,
+          "radius": 4,
+          "fill": "#d8e8f8",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "v_resist4",
+          "x": 100,
+          "y": 61,
+          "w": 36,
+          "h": 14,
+          "text": "{partner_info.resist4}",
+          "font": "main",
+          "size": 11,
+          "color": "$ink",
+          "align": "right",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "rect",
+          "id": "c_resist5",
+          "x": 88,
+          "y": 81,
+          "w": 9,
+          "h": 9,
+          "radius": 4,
+          "fill": "#ffd24a",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "v_resist5",
+          "x": 100,
+          "y": 78,
+          "w": 36,
+          "h": 14,
+          "text": "{partner_info.resist5}",
+          "font": "main",
+          "size": 11,
+          "color": "$ink",
+          "align": "right",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "rect",
+          "id": "c_resist6",
+          "x": 88,
+          "y": 98,
+          "w": 9,
+          "h": 9,
+          "radius": 4,
+          "fill": "#9aa0b0",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "v_resist6",
+          "x": 100,
+          "y": 95,
+          "w": 36,
+          "h": 14,
+          "text": "{partner_info.resist6}",
+          "font": "main",
+          "size": 11,
+          "color": "$ink",
+          "align": "right",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "rect",
+          "id": "c_resist7",
+          "x": 88,
+          "y": 115,
+          "w": 9,
+          "h": 9,
+          "radius": 4,
+          "fill": "#b05cff",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "v_resist7",
+          "x": 100,
+          "y": 112,
+          "w": 36,
+          "h": 14,
+          "text": "{partner_info.resist7}",
+          "font": "main",
+          "size": 11,
+          "color": "$ink",
+          "align": "right",
+          "visible": "partner_info.page == 1"
+        },
+        {
+          "type": "text",
+          "id": "level",
+          "x": 10,
+          "y": 8,
+          "w": 130,
+          "h": 14,
+          "text": "Lv {partner_info.level}",
+          "font": "main",
+          "size": 10,
+          "color": "$dim",
+          "visible": "partner_info.page > 1 && partner_info.level >= 0"
+        },
+        {
+          "type": "group",
+          "id": "techs",
+          "x": 10,
+          "y": 26,
+          "w": 130,
+          "h": 100,
+          "children": [
+            {
+              "type": "repeat",
+              "id": "t",
+              "list": "partner_info.tech",
+              "component": "info_tech_row",
+              "max": 6,
+              "gap": 2,
+              "layout": "column"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "pg",
+          "x": 0,
+          "y": 132,
+          "w": 150,
+          "h": 14,
+          "text": "< {partner_info.page} / {partner_info.pages} >",
+          "font": "main",
+          "size": 10,
+          "color": "$dim",
+          "align": "center"
+        }
+      ]
+    }
+  ]
+}
