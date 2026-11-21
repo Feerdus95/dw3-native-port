@@ -31,7 +31,8 @@ static const char *const STAGES[] = {"", "rookie", "champion", "ultimate", "mega
 #define STAGE_COUNT 5
 int g_custom_effects = 1;
 int g_custom_sounds = 1;
-static struct {
+/* allocated at the first set: 540 KB of statics would push the game's own arena toward the 16 MB its GPU tags reach */
+static struct EffSet {
     int effect, critical, stage;
     int images; /* PNGs, in their names' order */
     char **names;
@@ -42,7 +43,7 @@ static struct {
     float x, y, scale;
     int add;
     NativeClip snd; /* its sound, if it has one (clips.c) */
-} s_sets[MAX_SETS];
+} *s_sets;
 static int s_count;
 static struct {
     short fighter, stage;
@@ -134,6 +135,9 @@ static void load_set(int effect, int stage, int critical) {
     char **names;
     int i, n = 0, set;
 
+    if (s_sets == NULL && (s_sets = SDL_calloc(MAX_SETS, sizeof *s_sets)) == NULL) {
+        return;
+    }
     SDL_snprintf(dir, sizeof dir, "%s/mods/effects/%d%s%s%s", data_dir(), effect, stage ? "/" : "", STAGES[stage], critical ? "/critical" : "");
     names = SDL_GlobDirectory(dir, "*.png", SDL_GLOB_CASEINSENSITIVE, &n);
     SDL_snprintf(path, sizeof path, "%s/effect.json", dir);
