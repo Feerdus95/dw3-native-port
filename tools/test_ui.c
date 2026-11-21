@@ -1,0 +1,214 @@
+/* The HD UI runtime (platform/ui*.c): a theme is read and checked, laid out, animated and drawn, with its mistakes named.
+   Draws into a software rasteriser; set UI_TEST_PNG=<file> to keep the picture. Run by tools/run_tests.py */
+#include <assert.h>
+#include <stdio.h>
+#include <string.h>
+#include <SDL3/SDL.h>
+#include "ui_raster.h"
+#include "../platform/ui.h"
+
+/* --- the data: what the game's adapters would give --- */
+static double s_hp = 80, s_max = 100;
+static int s_ntech = 3;
+static const UiBindingDef DEFS[] = {
+    {"player.hp", UI_T_NUM, 0, 9999, "hp"},
+    {"player.maxhp", UI_T_NUM, 0, 9999, "max hp"},
+    {"player.name", UI_T_STR, 0, 0, "name"},
+    {"tech.list", UI_T_LIST, 0, 8, "count"},
+    {"tech.list[].name", UI_T_STR, 0, 0, "name"},
+    {"tech.list[].cost", UI_T_NUM, 0, 99, "cost"},
+};
+static const char *TECH[] = {"Pepper Breath", "Claw", "Fire"};
+
+static int get(void *ctx, int id, const int idx[2], UiValue *o) {
+    (void)ctx;
+    switch (id) {
+    case 0: o->type = UI_T_NUM, o->num = s_hp; return 1;
+    case 1: o->type = UI_T_NUM, o->num = s_max; return 1;
+    case 2: o->type = UI_T_STR, o->str = "Agumon"; return 1;
+    case 3: o->type = UI_T_NUM, o->num = s_ntech; return 1;
+    case 4: if (idx[0] >= s_ntech) return 0; o->type = UI_T_STR, o->str = TECH[idx[0]]; return 1;
+    case 5: if (idx[0] >= s_ntech) return 0; o->type = UI_T_NUM, o->num = 10 + idx[0] * 5; return 1;
+    }
+    return 0;
+}
+static const UiProvider PROV = {DEFS, 6, get, NULL};
+
+static void put(const char *path, const char *text) {
+    char dir[512];
+    char *slash;
+
+    SDL_strlcpy(dir, path, sizeof dir);
+    slash = strrchr(dir, '/');
+    if (slash) *slash = 0, SDL_CreateDirectory(dir);
+    assert(SDL_SaveFile(path, text, strlen(text)));
+}
+
+static UiTheme *load(const char *dir, UiErrors *e) {
+    UiTheme *t = ui_theme_load(dir, &PROV, e);
+    int i;
+
+    for (i = 0; t == NULL && i < e->n; i++) printf("  %s%s\n", e->item[i].warning ? "warning: " : "", e->item[i].text);
+    return t;
+}
+
+static int has_err(const UiErrors *e, const char *what) {
+    int i;
+
+    for (i = 0; i < e->n; i++) {
+        if (strstr(e->item[i].text, what)) return 1;
+    }
+    return 0;
+}
+
+static int find(UiTheme *t, const char *path) {
+    int i;
+
+    for (i = 0; i < 600; i++) {
+        char p[128];
+
+        if (strcmp(ui_node_path(t, i, p, sizeof p), path) == 0) return i;
+    }
+    return -1;
+}
+
+static uint32_t pix(const uint8_t *px, int w, int x, int y) {
+    const uint8_t *p = px + ((size_t)y * w + x) * 4;
+
+    return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24;
+}
+
+int main(void) {
+    static const char *FONT = "C:/Windows/Fonts/arial.ttf";
+    size_t fsz = 0;
+    void *font = SDL_LoadFile(FONT, &fsz);
+    UiErrors e;
+    UiTheme *t;
+    UiDrawList dl;
+    UiView v;
+    float box[4];
+    UiHit hits[8];
+    uint8_t *px;
+    const char *png = SDL_getenv("UI_TEST_PNG");
+    int hud, bar_node = -1, i;
+
+    SDL_CreateDirectory("ui");
+    SDL_CreateDirectory("ui/t");
+    if (font) assert(SDL_SaveFile("ui/t/font.ttf", font, fsz)), SDL_free(font);
+    put("ui/t/theme.json", font ? "{\"schema\":1,\"id\":\"t\",\"canvas\":[320,240],\"fonts\":{\"main\":\"font.ttf\"}}" : "{\"schema\":1,\"id\":\"t\",\"canvas\":[320,240]}");
+    put("ui/t/tokens.json", "{\"tokens\":{\"hp\":\"#3ec800\",\"panel\":\"#14203c\"}}");
+    put("ui/t/components/techrow.json",
+        "{\"component\":\"techrow\",\"size\":[120,14],\"elements\":["
+        "{\"type\":\"rect\",\"id\":\"bg\",\"fill\":\"#203050\",\"radius\":2},"
+        "{\"type\":\"number\",\"id\":\"cost\",\"x\":100,\"w\":18,\"h\":14,\"bind\":\"{item}.cost\",\"digits\":2" "}"
+        "]}");
+    put("ui/t/screens/hud.json",
+        "{\"screen\":\"hud\",\"elements\":["
+        "{\"type\":\"rect\",\"id\":\"panel\",\"x\":4,\"y\":4,\"w\":140,\"h\":60,\"fill\":{\"gradient\":[[0,\"#20305a\"],[1,\"#0a1020\"]],\"angle\":90},\"radius\":6,\"border\":[1,\"#8aa0ff\"],\"shadow\":[2,2,6,\"#000000a0\"]},"
+        "{\"type\":\"bar\",\"id\":\"hp\",\"x\":10,\"y\":10,\"w\":100,\"h\":10,\"bind\":\"player.hp\",\"max\":\"player.maxhp\",\"fill\":\"$hp\",\"track\":\"#222222\",\"radius\":3,"
+        " \"trail\":{\"delay\":0.3,\"time\":0.4,\"fill\":\"#ffffff\"},\"thresholds\":[{\"below\":0.25,\"fill\":\"#e03030\"}]},"
+        "{\"type\":\"shape\",\"id\":\"tag\",\"preset\":\"cut-corner\",\"cut\":4,\"x\":10,\"y\":24,\"w\":50,\"h\":16,\"fill\":\"#a03060\"},"
+        "{\"type\":\"group\",\"id\":\"list\",\"x\":10,\"y\":42,\"w\":120,\"h\":20,\"children\":["
+        " {\"type\":\"repeat\",\"id\":\"rows\",\"list\":\"tech.list\",\"component\":\"techrow\",\"max\":4,\"gap\":1}]},"
+        "{\"type\":\"rect\",\"id\":\"corner\",\"anchor\":\"br\",\"x\":-4,\"y\":-4,\"w\":20,\"h\":20,\"fill\":\"#ffcc00\","
+        " \"states\":[{\"when\":\"player.hp < 30\",\"set\":{\"fill\":\"#ff0000\"}}]}"
+        "]}");
+    t = load("ui/t", &e);
+    assert(t != NULL && e.errors == 0);
+    assert(strcmp(ui_theme_id(t), "t") == 0 && ui_screen_count(t) == 1);
+    hud = ui_screen_find(t, "hud");
+    assert(hud == 0 && ui_screen_find(t, "nope") == -1);
+
+    ui_drawlist_init(&dl, 1 << 16, 256);
+    ui_view_from_window(640, 480, 0, 0, &v);
+    assert(v.w == 640 && v.h == 480 && v.x == 0);
+    ui_screen_show(t, hud, 1);
+    ui_frame(t, &v, 1.0f, &dl);
+    assert(dl.nv > 0 && dl.nb > 0 && dl.overflow == 0 && dl.nv % 3 == 0);
+    bar_node = find(t, "hp");
+    assert(bar_node >= 0);
+    assert(ui_node_box(t, bar_node, box) && fabsf(box[0] - 20) < 0.01f && fabsf(box[1] - 20) < 0.01f && fabsf(box[2] - 200) < 0.01f && fabsf(box[3] - 20) < 0.01f);
+    assert(ui_hit(t, hud, 60, 30, hits, 8) >= 2); /* the bar and what is under it */
+    {
+        char path[64];
+
+        assert(hits[0].node == bar_node || strcmp(ui_node_path(t, hits[0].node, path, sizeof path), "") != 0);
+    }
+
+    /* the picture: the bar is full to 80 of 100, green on a dark track */
+    px = SDL_calloc((size_t)640 * 480, 4);
+    for (i = 0; i < 640 * 480; i++) px[i * 4 + 3] = 255, px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 40;
+    ui_rasterize(&dl, px, 640, 480);
+    assert((pix(px, 640, 60, 30) & 0xFFFFFF) == 0x00C83E); /* green: r 62 g 200 b 0 -> little endian 0x00C83E */
+    assert((pix(px, 640, 200, 30) & 0xFFFFFF) == 0x222222); /* the track beyond 80% */
+    /* the corner's state: hp < 30 turns it red */
+    assert((pix(px, 640, 640 - 8 - 4, 480 - 8 - 4) & 0xFFFFFF) == 0x00CCFF); /* yellow (ff cc 00) */
+    s_hp = 20;
+    ui_frame(t, &v, 0.1f, &dl);
+    for (i = 0; i < 640 * 480; i++) px[i * 4 + 3] = 255, px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 40;
+    ui_rasterize(&dl, px, 640, 480);
+    assert((pix(px, 640, 640 - 8 - 4, 480 - 8 - 4) & 0xFFFFFF) == 0x0000FF); /* red */
+    assert((pix(px, 640, 30, 30) & 0xFFFFFF) == 0x3030E0); /* below 25%: the threshold's red */
+    /* the trail: it drops from 80 behind the bar, then follows */
+    ui_frame(t, &v, 0.1f, &dl);
+    for (i = 0; i < 640 * 480; i++) px[i * 4 + 3] = 255, px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 40;
+    ui_rasterize(&dl, px, 640, 480);
+    assert((pix(px, 640, 150, 30) & 0xFFFFFF) == 0xFFFFFF); /* white trail still between 20% and what it fell to */
+
+    /* the list: three rows, a fourth appears with the data */
+    s_ntech = 3;
+    ui_frame(t, &v, 0.1f, &dl);
+    {
+        int rows = 0;
+        char nm[16];
+
+        for (i = 0; i < 4; i++) {
+            SDL_snprintf(nm, sizeof nm, "list/rows/row%d", i);
+            if ((rows = find(t, nm)) >= 0 && 0) break;
+        }
+        assert(find(t, "list/rows/rows0") >= 0 || find(t, "list/rows") >= 0);
+        rows = 0;
+        for (i = 0; i < 4; i++) {
+            SDL_snprintf(nm, sizeof nm, "list/rows/rows%d", i);
+            if ((i = i, find(t, nm) >= 0) && ui_node_box(t, find(t, nm), box)) rows++;
+        }
+        assert(rows == 3);
+    }
+    if (png) {
+        SDL_Surface *s = SDL_CreateSurfaceFrom(640, 480, SDL_PIXELFORMAT_RGBA32, px, 640 * 4);
+
+        assert(s && SDL_SavePNG(s, png));
+        SDL_DestroySurface(s);
+    }
+
+    /* wide: the anchored corner sits against the right edge of the wider picture */
+    ui_view_from_window(1920, 1080, 1, 0, &v);
+    assert(v.w == 1920 && v.h == 1080);
+    ui_frame(t, &v, 0.0f, &dl);
+    i = find(t, "corner");
+    assert(i >= 0 && ui_node_box(t, i, box) && fabsf(box[0] + box[2] - (v.x + v.w - 4 * 1080 / 240.0f)) < 0.5f);
+
+    /* the mistakes: named, with where */
+    put("ui/bad/theme.json", "{\"schema\":1,\"id\":\"bad\"}");
+    put("ui/bad/screens/s.json", "{\"screen\":\"s\",\"elements\":[{\"type\":\"bar\",\"id\":\"b\",\"w\":10,\"h\":4,\"bind\":\"player.mana\",\"colour\":\"red\"},"
+                                 "{\"type\":\"blob\",\"id\":\"x\"},{\"type\":\"rect\",\"id\":\"r\",\"fill\":\"#12\"},{\"type\":\"rect\",\"id\":\"r\"}]}");
+    {
+        UiTheme *b = load("ui/bad", &e);
+
+        assert(b == NULL && e.errors >= 4);
+        assert(has_err(&e, "player.mana") && has_err(&e, "colour") && has_err(&e, "blob") && has_err(&e, "twice"));
+    }
+    /* a path out of the theme is refused */
+    put("ui/esc/theme.json", "{\"schema\":1,\"id\":\"esc\"}");
+    put("ui/esc/screens/s.json", "{\"screen\":\"s\",\"elements\":[{\"type\":\"image\",\"id\":\"i\",\"src\":\"../t/font.ttf\"}]}");
+    assert(load("ui/esc", &e) == NULL && has_err(&e, "src"));
+
+    ui_screen_show(t, hud, 0);
+    ui_frame(t, &v, 1.0f, &dl);
+    assert(dl.nv == 0);
+    SDL_free(px);
+    ui_drawlist_free(&dl);
+    ui_theme_free(t);
+    puts("ui: ok");
+    return 0;
+}

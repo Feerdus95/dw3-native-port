@@ -1,0 +1,275 @@
+/* The UI runtime's text (ui_int.h): TTF/OTF fonts through stb_truetype, glyphs put into atlases on first use, one atlas set per
+   font and pixel size (so text is rasterised at the size it is shown, never scaled). An atlas not used for a while goes. */
+#include <SDL3/SDL.h>
+#include <string.h>
+#include "ui_int.h"
+#define STBTT_STATIC
+#define STB_TRUETYPE_IMPLEMENTATION
+#include "stb/stb_truetype.h"
+
+#define ATLAS 1024
+#define GLYPHS 4096 /* a page's table, a power of two */
+#define MAX_ATLAS 48
+
+typedef struct {
+    unsigned cp;
+    int page;
+    short x, y, w, h, xoff, yoff;
+    float adv;
+} Glyph;
+
+typedef struct {
+    const UiFont *font;
+    int px, used, npage;
+    float scale, ascent, descent, gap;
+    UiTex *page[4];
+    int sx, sy, sh; /* the shelf being filled, on the last page */
+    Glyph g[GLYPHS];
+    int ng;
+} Atlas;
+
+static Atlas *s_atlas[MAX_ATLAS];
+static int s_frame;
+void (*ui_tex_freed)(UiTex *t);
+
+static void atlas_free(Atlas *a) {
+    int i;
+
+    for (i = 0; i < a->npage; i++) {
+        if (ui_tex_freed) ui_tex_freed(a->page[i]);
+        SDL_free(a->page[i]->px);
+        SDL_free(a->page[i]);
+    }
+    SDL_free(a);
+}
+
+int ui_font_load(UiTheme *t, const char *id, const char *path, char *err, int nerr) {
+    size_t size;
+    UiFont *f;
+
+    if (t->nfont >= UI_MAX_FONTS) return SDL_snprintf(err, nerr, "more than %d fonts", UI_MAX_FONTS), 0;
+    f = &t->font[t->nfont];
+    SDL_memset(f, 0, sizeof *f);
+    SDL_strlcpy(f->id, id, sizeof f->id);
+    f->data = SDL_LoadFile(path, &size);
+    if (f->data == NULL) return SDL_snprintf(err, nerr, "can't read '%s'", path), 0;
+    f->info = SDL_calloc(1, sizeof(stbtt_fontinfo));
+    if (f->info == NULL || stbtt_GetNumberOfFonts(f->data) < 1 || !stbtt_InitFont(f->info, f->data, stbtt_GetFontOffsetForIndex(f->data, 0))) {
+        SDL_free(f->info);
+        SDL_free(f->data);
+        return SDL_snprintf(err, nerr, "'%s' is not a TrueType/OpenType font", path), 0;
+    }
+    t->nfont++;
+    return 1;
+}
+
+void ui_fonts_free(UiTheme *t) {
+    int i, j;
+
+    for (i = 0; i < t->nfont; i++) {
+        for (j = 0; j < MAX_ATLAS; j++) {
+            if (s_atlas[j] != NULL && s_atlas[j]->font == &t->font[i]) {
+                atlas_free(s_atlas[j]);
+                s_atlas[j] = NULL;
+            }
+        }
+        SDL_free(t->font[i].info);
+        SDL_free(t->font[i].data);
+    }
+    t->nfont = 0;
+}
+
+static Atlas *atlas(UiTheme *t, int font, float pxf) {
+    int px = (int)(pxf + 0.5f), i, free_at = -1, old = -1;
+    const UiFont *f;
+    Atlas *a;
+    int asc, desc, gap;
+
+    if (font < 0 || font >= t->nfont || px < 1) return NULL;
+    if (px > 512) px = 512;
+    f = &t->font[font];
+    for (i = 0; i < MAX_ATLAS; i++) {
+        if (s_atlas[i] == NULL) {
+            if (free_at < 0) free_at = i;
+        } else if (s_atlas[i]->font == f && s_atlas[i]->px == px) {
+            s_atlas[i]->used = s_frame;
+            return s_atlas[i];
+        } else if (old < 0 || s_atlas[i]->used < s_atlas[old]->used) {
+            old = i;
+        }
+    }
+    if (free_at < 0) { /* full: the one used longest ago makes room */
+        atlas_free(s_atlas[old]);
+        s_atlas[old] = NULL;
+        free_at = old;
+    }
+    a = SDL_calloc(1, sizeof *a);
+    if (a == NULL) return NULL;
+    a->font = f, a->px = px, a->used = s_frame;
+    a->scale = stbtt_ScaleForPixelHeight(f->info, (float)px);
+    stbtt_GetFontVMetrics(f->info, &asc, &desc, &gap);
+    a->ascent = asc * a->scale, a->descent = desc * a->scale, a->gap = gap * a->scale;
+    s_atlas[free_at] = a;
+    return a;
+}
+
+static UiTex *page_new(Atlas *a) {
+    UiTex *tx;
+
+    if (a->npage >= 4) return NULL;
+    tx = ui_tex_new(ATLAS, ATLAS);
+    if (tx == NULL) return NULL;
+    a->page[a->npage++] = tx;
+    a->sx = 1, a->sy = 1, a->sh = 0;
+    return tx;
+}
+
+static const Glyph *glyph(Atlas *a, unsigned cp) {
+    unsigned h = (cp * 2654435761u) & (GLYPHS - 1);
+    stbtt_fontinfo *info = a->font->info;
+    int x0, y0, x1, y1, w, hh, adv, lsb, gi;
+    Glyph *g;
+    UiTex *pg;
+
+    while (a->g[h].cp != 0) {
+        if (a->g[h].cp == cp) return &a->g[h];
+        h = (h + 1) & (GLYPHS - 1);
+    }
+    if (a->ng >= GLYPHS * 3 / 4) return NULL;
+    gi = stbtt_FindGlyphIndex(info, (int)cp);
+    if (gi == 0 && cp != ' ') return NULL;
+    g = &a->g[h];
+    SDL_memset(g, 0, sizeof *g);
+    g->cp = cp, g->page = -1;
+    stbtt_GetGlyphHMetrics(info, gi, &adv, &lsb);
+    g->adv = adv * a->scale;
+    stbtt_GetGlyphBitmapBox(info, gi, a->scale, a->scale, &x0, &y0, &x1, &y1);
+    w = x1 - x0, hh = y1 - y0;
+    a->ng++;
+    if (w <= 0 || hh <= 0) return g; /* a space */
+    if (a->npage == 0 && page_new(a) == NULL) return g;
+    if (a->sx + w + 1 > ATLAS) a->sx = 1, a->sy += a->sh + 1, a->sh = 0;
+    if (a->sy + hh + 1 > ATLAS && page_new(a) == NULL) return g;
+    pg = a->page[a->npage - 1];
+    {
+        unsigned char *bm = SDL_malloc((size_t)w * hh);
+        int x, y;
+
+        if (bm == NULL) return g;
+        stbtt_MakeGlyphBitmap(info, bm, w, hh, w, a->scale, a->scale, gi);
+        for (y = 0; y < hh; y++) {
+            for (x = 0; x < w; x++) {
+                uint8_t v = bm[y * w + x], *p = pg->px + ((size_t)(a->sy + y) * ATLAS + a->sx + x) * 4;
+
+                p[0] = p[1] = p[2] = p[3] = v;
+            }
+        }
+        SDL_free(bm);
+    }
+    pg->gen++;
+    g->page = a->npage - 1, g->x = (short)a->sx, g->y = (short)a->sy, g->w = (short)w, g->h = (short)hh, g->xoff = (short)x0, g->yoff = (short)y0;
+    a->sx += w + 1;
+    if (hh > a->sh) a->sh = hh;
+    return g;
+}
+
+static unsigned utf8(const char **s) {
+    const unsigned char *p = (const unsigned char *)*s;
+    unsigned c = *p;
+    int n = c < 0x80 ? 0 : c < 0xE0 ? 1 : c < 0xF0 ? 2 : 3, i;
+
+    if (n) c &= 0x3F >> n;
+    for (i = 1; i <= n; i++) {
+        if ((p[i] & 0xC0) != 0x80) {
+            *s += i;
+            return 0xFFFD;
+        }
+        c = c << 6 | (p[i] & 0x3F);
+    }
+    *s += n + 1;
+    return c;
+}
+
+/* the font that has cp: the asked one, or a theme font marked as fallback (id starting with "fallback") */
+static Atlas *for_cp(UiTheme *t, int font, float px, unsigned cp, const Glyph **g) {
+    Atlas *a = atlas(t, font, px);
+    int i;
+
+    if (a != NULL && (*g = glyph(a, cp)) != NULL) return a;
+    for (i = 0; i < t->nfont; i++) {
+        if (i != font && strncmp(t->font[i].id, "fallback", 8) == 0 && (a = atlas(t, i, px)) != NULL && (*g = glyph(a, cp)) != NULL) return a;
+    }
+    *g = NULL;
+    return NULL;
+}
+
+int ui_font_has(UiTheme *t, int font, unsigned cp) {
+    const Glyph *g;
+
+    return for_cp(t, font, 16, cp, &g) != NULL;
+}
+
+float ui_text_line_h(UiTheme *t, int font, float px) {
+    Atlas *a = atlas(t, font, px);
+
+    return a != NULL ? a->ascent - a->descent + a->gap : px;
+}
+
+float ui_text_ascent(UiTheme *t, int font, float px) {
+    Atlas *a = atlas(t, font, px);
+
+    return a != NULL ? a->ascent : px * 0.8f;
+}
+
+float ui_text_width(UiTheme *t, int font, float px, const char *s, float tracking) {
+    float w = 0;
+    unsigned prev = 0;
+    Atlas *pa = NULL;
+
+    while (*s) {
+        unsigned cp = utf8(&s);
+        const Glyph *g;
+        Atlas *a = for_cp(t, font, px, cp, &g);
+
+        if (a == NULL) continue;
+        if (pa == a && prev) w += stbtt_GetCodepointKernAdvance(a->font->info, (int)prev, (int)cp) * a->scale;
+        w += SDL_roundf(g->adv) + tracking;
+        prev = cp, pa = a;
+    }
+    return w;
+}
+
+void ui_text_draw(UiDrawList *d, UiTheme *t, int font, float px, const char *s, float x, float y, uint32_t c, float tracking, const int clip[4]) {
+    unsigned prev = 0;
+    Atlas *pa = NULL;
+
+    x = SDL_roundf(x), y = SDL_roundf(y);
+    while (*s) {
+        unsigned cp = utf8(&s);
+        const Glyph *g;
+        Atlas *a = for_cp(t, font, px, cp, &g);
+
+        if (a == NULL) continue;
+        if (pa == a && prev) x += SDL_roundf(stbtt_GetCodepointKernAdvance(a->font->info, (int)prev, (int)cp) * a->scale);
+        if (g->page >= 0 && x + g->xoff < clip[0] + clip[2] && x + g->xoff + g->w > clip[0]) {
+            const float inv = 1.0f / ATLAS;
+            float uv[4] = {g->x * inv, g->y * inv, (g->x + g->w) * inv, (g->y + g->h) * inv};
+
+            ui_quad_px(d, clip, x + g->xoff, y + g->yoff, x + g->xoff + g->w, y + g->yoff + g->h, uv, a->page[g->page], c);
+        }
+        x += SDL_roundf(g->adv) + tracking;
+        prev = cp, pa = a;
+    }
+}
+
+void ui_text_frame(void) {
+    int i;
+
+    s_frame++;
+    for (i = 0; i < MAX_ATLAS; i++) {
+        if (s_atlas[i] != NULL && s_frame - s_atlas[i]->used > 600) {
+            atlas_free(s_atlas[i]);
+            s_atlas[i] = NULL;
+        }
+    }
+}

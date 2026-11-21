@@ -1,0 +1,122 @@
+/* The HD UI runtime (docs: ui-themes.md): themes of JSON screens, components and tokens, drawn as triangles over the game's
+   picture. Shared unchanged by the game (ui_game.c, the backends' ui.c) and the UI editor (uiedit/): no game state, window or
+   input here. A theme is read and checked once (ui_theme_load); a frame (ui_frame) only walks what was built, without allocating. */
+#ifndef DW3_UI_H
+#define DW3_UI_H
+
+#include <stdint.h>
+
+#define UI_SCHEMA 1
+
+/* --- what is drawn --- */
+typedef struct {
+    float x, y, u, v; /* window pixels; the texture's 0..1 */
+    uint32_t c;       /* premultiplied RGBA, r in the low byte */
+} UiVtx;
+
+/* A texture: premultiplied RGBA pixels the runtime owns; id is the backend's (0 until it made one), remade when gen moves on */
+typedef struct UiTex {
+    int w, h;
+    uint8_t *px;
+    unsigned id, made_gen, dev; /* the backend's texture, the gen it holds and the device it was made on */
+    unsigned gen;
+    int nearest; /* drawn without filtering (pixel art) */
+} UiTex;
+
+typedef struct {
+    int first, count; /* vertices, 3 a triangle */
+    UiTex *tex;       /* never NULL: the white texel for plain colours */
+    int clip[4];      /* x, y, w, h in window pixels */
+} UiBatch;
+
+typedef struct {
+    UiVtx *v;
+    int nv, cap_v;
+    UiBatch *b;
+    int nb, cap_b;
+    int overflow; /* triangles that did not fit this frame */
+} UiDrawList;
+
+/* Set by whoever draws (a backend): told before a texture's pixels go, so its own copy goes too */
+extern void (*ui_tex_freed)(UiTex *t);
+
+/* --- the data a theme shows --- */
+enum { UI_T_NUM = 1, UI_T_STR, UI_T_IMG, UI_T_LIST };
+typedef struct {
+    const char *name; /* "player.hp", "tech.list[].name" ([] = an index); a list: "tech.list" (its value is the count) */
+    int type;         /* UI_T_* */
+    double lo, hi;    /* the range a number keeps to (the editor's sliders) */
+    const char *desc;
+} UiBindingDef;
+
+typedef struct {
+    int type;        /* UI_T_NUM, UI_T_STR, UI_T_IMG; 0 nothing (the game has no value now) */
+    double num;
+    const char *str; /* valid for the frame */
+    UiTex *img;
+} UiValue;
+
+/* Who fills the values: the game's adapters or the editor's simulation. get gives binding id (its index in defs) with up to two list indices */
+typedef struct {
+    const UiBindingDef *defs;
+    int ndefs;
+    int (*get)(void *ctx, int id, const int idx[2], UiValue *out);
+    void *ctx;
+} UiProvider;
+
+/* --- where it is drawn --- */
+typedef struct {
+    float x, y, w, h; /* the game picture's rectangle in the window, pixels */
+    int win_w, win_h;
+    int wide;         /* 16:9 */
+} UiView;
+
+/* The game picture's place in a window, as the backends' present computes it (letterbox, integer scale) */
+void ui_view_from_window(int win_w, int win_h, int wide, int integer_scale, UiView *v);
+
+/* --- errors --- */
+#define UI_MAX_ERRORS 64
+typedef struct {
+    int n, errors, warnings;
+    struct {
+        int warning;
+        char text[240]; /* "file: element/path: property: why" */
+    } item[UI_MAX_ERRORS];
+} UiErrors;
+
+/* --- themes --- */
+typedef struct UiTheme UiTheme;
+
+/* Reads data/ui/<theme> (dir), every screen, component, token, image and font, checked against the bindings in p.
+   NULL when anything is an error (err says what); warnings do not stop it */
+UiTheme *ui_theme_load(const char *dir, const UiProvider *p, UiErrors *err);
+void ui_theme_free(UiTheme *t);
+const char *ui_theme_id(const UiTheme *t);
+int ui_screen_count(const UiTheme *t);
+const char *ui_screen_name(const UiTheme *t, int i);
+int ui_screen_find(const UiTheme *t, const char *name); /* -1: the theme has no such screen */
+void ui_screen_show(UiTheme *t, int screen, int on);    /* starts its show / hide animations */
+int ui_screen_shown(const UiTheme *t, int screen);
+
+/* The frame: animations stepped by dt seconds, values read from the provider, every shown screen's triangles into out */
+void ui_frame(UiTheme *t, const UiView *view, float dt, UiDrawList *out);
+void ui_drawlist_init(UiDrawList *d, int cap_v, int cap_b);
+void ui_drawlist_free(UiDrawList *d);
+
+/* The editor's: the elements of a screen at a window point, top first; their boxes from the last frame */
+typedef struct {
+    int node;
+    float box[4]; /* window pixels: x, y, w, h */
+} UiHit;
+int ui_hit(const UiTheme *t, int screen, float px, float py, UiHit *hits, int max);
+int ui_node_box(const UiTheme *t, int node, float box[4]); /* 0: not drawn last frame */
+const char *ui_node_path(const UiTheme *t, int node, char *buf, int n); /* "player/hp" */
+
+/* Bindings by name: the index in p->defs and the list indices of "tech.list[3].name"; -1 for none */
+int ui_binding_parse(const UiProvider *p, const char *name, int idx[2]);
+
+/* The schema's property list, for the editor and the JSON Schema file: per type, the keys it takes, NULL-terminated */
+const char *const *ui_type_keys(const char *type);
+extern const char *const UI_TYPES[]; /* NULL-terminated */
+
+#endif
