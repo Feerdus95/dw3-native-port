@@ -67,6 +67,9 @@ OWN = {"Armormon": (8206, 1105), "Baronmon": (8207, 1822), "Divermon": (8208, 17
        "Taomon": (8219, 1112), "Zanbamon": (8220, 1548), "WarGrowlmon": (8221, 1103), "GrapLeomon": (8222, 821), "HiAndromon": (8223, 1826), "KingEtemon": (8224, 1819)}
 for _n, (_fid, _src) in OWN.items():
     MODELS["DW3 " + _n] = dict(fid=_fid, file="data/files/%04d.bin" % _src, own=(1, 2), scale=0.384, step=2, arms=[], legs=[], keep=(), leaf={})
+# Divermon: a little bigger; its eyes are two triangles on the very vertices of the head's surface, which the field's depth sort draws behind it at times: copies of those four
+# vertices (bone 7's 49, 61, 52, 55) moved 20 units off the surface carry the eyes
+MODELS["DW3 Divermon"].update(scale=0.44, lift=(7, ((49, 61, 52), (61, 49, 55)), 20))
 # Kotemon: the DW3 model with the DW1 Penguinmon's idle (delta, as Master Tyrannomon); bone 15 is its shinai (bamboo sword), not drawn in the field
 MODELS["DW3 Kotemon"] = dict(src=(57, 0), fid=8211, file="data/files/1056.bin", scale=0.384, step=4, arms=[], legs=[], keep=(), delta=True, ref=(0, 6, 1, 19), kids=3,
                              leaf={16: (3, 4)}, level=(6, 9), ground=(4, 5, 6, 7, 8, 9), hide=(15,),
@@ -203,6 +206,17 @@ def build_fighter(name, cfg, root):
     else:
         row = npc.hang(m2, rows, cfg["arms"], False, None, cfg["legs"])[0] if cfg["arms"] or cfg["legs"] else rows
         P = retarget(m2, dw1_motion(*cfg["src"]), cfg, [row])
+    cmds = {}
+    if "lift" in cfg:       # faces of a bone drawn on another's vertices: new vertices off the surface (along the face's normal, away from the bone's middle), the faces re-indexed
+        lb, lf, d = cfg["lift"]; vs = m2["bones"][lb]["verts"]; mid = np.mean(vs, 0); new = {}; cmd = bytearray(mesh[lb].sub(2).b)
+        for f in lf:
+            a, b_, c_ = (np.array(vs[i], float) for i in f); nrm = np.cross(b_ - a, c_ - a); nrm /= np.linalg.norm(nrm)
+            if nrm @ ((a + b_ + c_) / 3 - mid) < 0: nrm = -nrm
+            for i in f:
+                if i not in new: new[i] = len(vs); vs.append([int(round(x)) for x in np.array(vs[i], float) + nrm * d])
+            pat = bytes([0] + list(f)); at = cmd.find(pat); assert at >= 0 and cmd.find(pat, at + 1) < 0, f
+            cmd[at + 1:at + 1 + len(f)] = bytes(new[i] for i in f)
+        cmds[lb] = bytes(cmd)
     P = [[(p, r, (1, 1, 1)) if b in cfg.get("hide", ()) else (p, r, s) for b, (p, r, s) in enumerate(rw)] for rw in P]      # a hidden bone (Kotemon's shinai) shrinks to a point
     n = len(P)
     if cfg.get("scale"): k = cfg["scale"]
@@ -229,7 +243,7 @@ def build_fighter(name, cfg, root):
                                     npc.track([(f, tuple(p[2])) for f, p in seq], npc.TOL_SCALE), struct.pack("<4h", 0, 0, npc.END, 0)]))
     for b in range(nb):
         mesh_ix[b] = len(entries); ma = mesh[b]; v = bones[b]["verts"]
-        entries.append(npc.archive([struct.pack("<h4x", len(v)) + b"".join(struct.pack("<3h", *p) for p in v), norms.get(b, ma.sub(1).b), ma.sub(2).b], 6))      # no bounds: the port's own files have none either
+        entries.append(npc.archive([struct.pack("<h4x", len(v)) + b"".join(struct.pack("<3h", *p) for p in v), norms.get(b, ma.sub(1).b), cmds.get(b, ma.sub(2).b)], 6))      # no bounds: the port's own files have none either
     entries[0] = npc.motions(ticks)
     entries[1] = struct.pack("<II", 2, nb) + b"".join(struct.pack("<III", m2["bones"][b]["parent"] + 1, mesh_ix[b], key_ix[b]) for b in range(nb))
     data = npc.archive(entries); os.makedirs(npc.OUT, exist_ok=True); path = os.path.join(npc.OUT, "%04d.bin" % cfg["fid"])
