@@ -54,4 +54,23 @@ typedef struct {
 } NativeUiInfo;
 void native_ui_partner_info(const NativeUiInfo *i);
 
+/* The text a message window has typed on its page, split in its lines (control code 02 01), with the window's text buffers put in: fills m->count and m->label */
+void native_ui_message_page(const unsigned char *text, int start, int end, const unsigned char *const sub[6], const int sublen[6], NativeUiMenu *m);
+
+/* The battle report (FightReport and its partners' panels), every frame it is up */
+typedef struct {
+    int header, footer;            /* how far the header and footer bands are faded in, 0..1000 */
+    int gain, gain_on;             /* the exp the partner on show gets, while it is shown */
+    char exp_label[16], lv_label[16]; /* the game's own words for them */
+} NativeUiReport;
+void native_ui_report(const NativeUiReport *r);
+typedef struct {
+    int fade;                      /* the panel, 0..1000: 0 not there yet */
+    int level_blink, selected, slot_sel; /* the level flashes; the cursor is on this panel; the slot under it, -1 none */
+    char name[24], level[8], exp[12];    /* UTF-8; the exp is the number as it rolls */
+    char slot_name[3][24], slot_level[3][8];
+    int slot_on[3], slot_blink[3]; /* the Digimon is there; its level flashes */
+} NativeUiReportPartner;
+void native_ui_report_partner(int index, const NativeUiReportPartner *p);
+
 #endif

@@ -236,6 +236,37 @@ void native_ui_text_sub(const unsigned char *raw, const unsigned char *const sub
     utf8(buf, out, cap, 1);
 }
 
+void native_ui_message_page(const unsigned char *text, int start, int end, const unsigned char *const sub[6], const int sublen[6], NativeUiMenu *m) {
+    unsigned char buf[2][192];
+    int len[2] = {0, 0}, line = 0, i;
+
+    m->count = 0;
+    for (i = start; text != NULL && i < end && text[i] != 0; i++) {
+        unsigned char b = text[i];
+
+        if (b == 2 || b == 1) { /* a code of two bytes */
+            if (i + 1 >= end) break;
+            if (b == 2 && text[i + 1] == 3) break; /* the page's end */
+            if (b == 2 && text[i + 1] == 1) {
+                if (++line > 1) break;
+                i++;
+                continue;
+            }
+            if (len[line] < (int)sizeof buf[0] - 8) buf[line][len[line]++] = b;
+            b = text[++i];
+        }
+        if (len[line] < (int)sizeof buf[0] - 8) buf[line][len[line]++] = b;
+    }
+    for (i = 0; i < 2; i++) {
+        buf[i][len[i]] = 0;
+        m->label[i][0] = 0;
+        if (len[i] > 0) {
+            native_ui_text_sub(buf[i], sub, sublen, m->label[i], sizeof m->label[i]);
+            m->count = i + 1;
+        }
+    }
+}
+
 void native_ui_text(const unsigned char *raw, char *out, int cap) {
     utf8(raw, out, cap, 1);
 }

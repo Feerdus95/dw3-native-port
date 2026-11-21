@@ -1,6 +1,69 @@
---- a/src/battle/report/report.c
-+++ b/src/battle/report/report.c
-@@ -296,6 +296,9 @@
+--- a/src/battle/report/report.c	2026-11-21 20:30:30.374679600 -0300
++++ b/src/battle/report/report.c	2026-11-21 20:30:41.935842100 -0300
+@@ -15,9 +15,40 @@
+     window->setLines(window, 2);
+ }
+ 
++#ifdef NATIVE
++void STFGTREP_pushMessage(TextWindow *window, s32 arrow);
++
++/* Tells the HD interface (native_ui.h) the report's header, footer and exp; with a theme drawing them, the original's windows are hidden */
++static void pushReport(FightReport *report, FightReportChildren *children) {
++    static NativeUiReport rep;
++    TextWindow *label;
++    s32 on;
++
++    if (native_ui_hides("battle_report") && children->exp != NULL && children->expLabel != NULL) {
++        native_ui_hide_window(children->exp);
++        native_ui_hide_window(children->expLabel);
++        on = children->exp->visible != 0 && report->substate >= 7 && report->substate <= 11 && report->step < report->count;
++        rep.header = report->header.level * 1000 / 0x1000;
++        rep.footer = report->footer.level * 1000 / 0x1000;
++        rep.gain_on = on;
++        rep.gain = on ? report->exp[report->step] : 0;
++        rep.exp_label[0] = 0;
++        label = children->expLabel;
++        if (label->text[0].data != NULL) {
++            native_ui_utf8(label->text[0].data + label->start, rep.exp_label, sizeof rep.exp_label);
++        }
++        native_ui_report(&rep);
++    }
++    STFGTREP_pushMessage(children->message, report->arrowOn);
++}
++#endif
++
+ /* Draws the report's message arrow, background, header and footer */
+ void STFGTREP_drawReport(FightReport *report) {
+     SpriteDrawer sprite;
++#ifdef NATIVE
++    s32 hd = native_ui_hides("battle_report");
++#endif
+ 
+     if (report->arrowOn != 0) {
+         if (GFX.funcs.getTime() - report->arrowTime >= 5) {
+@@ -30,6 +61,9 @@
+         sprite.setTexture(0x140, 0);
+         sprite.setLayerId(report->layer, report->depth - 2);
+         sprite.setClutRow(report->arrowFrame);
++#ifdef NATIVE
++        if (!hd)
++#endif
+         sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 10, 0x123, 0xD0);
+     }
+     initSpriteDrawer(&sprite);
+@@ -42,6 +76,11 @@
+     } else {
+         report->bgSkip = 1;
+     }
++#ifdef NATIVE
++    if (hd) {
++        return; /* the theme draws the background, header and footer */
++    }
++#endif
+     sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x1E, report->bgScroll, report->bgScroll);
+     sprite.setLayerId(report->layer, report->depth - 1);
+     if (report->header.level != 0) {
+@@ -297,6 +336,9 @@
          switch (report->substate) {
          case 0:
          default:
@@ -10,7 +73,7 @@
              STFGTREP_funcs.loadFiles();
              report->substate++;
              break;
-@@ -334,6 +337,17 @@
+@@ -335,6 +377,17 @@
                  break;
              }
              for (i = 0; i < report->count; i++) {
@@ -28,3 +91,20 @@
                  if (BATTLE_RESULT.partners[i].fought != 0) {
                      children->partners[i] = STFGTREP_createPartner(report, i, exp);
                      report->exp[i] = children->partners[i]->boostExp(children->partners[i]);
+@@ -344,10 +397,16 @@
+             }
+             report->header.duration = 10;
+             report->footer.duration = 10;
++#ifdef NATIVE
++            pushReport(report, children); /* the windows may draw before the first RUN */
++#endif
+             break;
+         }
+         break;
+     case TASK_RUN:
++#ifdef NATIVE
++        pushReport(report, children);
++#endif
+         STFGTREP_runReport(report, children);
+         STFGTREP_drawReport(report);
+         break;

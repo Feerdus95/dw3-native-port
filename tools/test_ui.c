@@ -146,6 +146,33 @@ static void hd_lists(UiTheme *t, const UiView *v, UiDrawList *dl, const char *pn
     assert(dl->nv > 60 && dl->overflow == 0);
     if (png) SDL_snprintf(path, sizeof path, "%s.battle_message.png", png), save_png(dl, path);
     ui_screen_show(t, ui_screen_find(t, "battle_message"), 0);
+    {
+        static NativeUiReport r;
+        static NativeUiReportPartner p;
+
+        SDL_memset(&r, 0, sizeof r), SDL_strlcpy(r.exp_label, "EXP", 16), SDL_strlcpy(r.lv_label, "Lv", 16);
+        r.header = r.footer = 1000, r.gain = 1840, r.gain_on = 1;
+        native_ui_report(&r);
+        for (i = 0; i < 3; i++) {
+            SDL_memset(&p, 0, sizeof p);
+            p.fade = i == 2 ? 0 : 1000, p.selected = i == 1, p.level_blink = i == 1, p.slot_sel = i == 1 ? 1 : -1;
+            SDL_strlcpy(p.name, i == 0 ? "Agumon" : "Gabumon", 24), SDL_strlcpy(p.level, "17", 8), SDL_strlcpy(p.exp, "12408", 12);
+            p.slot_on[0] = p.slot_on[1] = 1, p.slot_blink[1] = i == 1;
+            SDL_strlcpy(p.slot_name[0], "Agumon", 24), SDL_strlcpy(p.slot_name[1], "Greymon", 24), SDL_strlcpy(p.slot_level[0], "9", 8), SDL_strlcpy(p.slot_level[1], "12", 8);
+            native_ui_report_partner(i, &p);
+        }
+        SDL_memset(&m, 0, sizeof m);
+        m.count = 2, m.locked = 1;
+        SDL_strlcpy(m.label[0], "Agumon got 1840 EXP.", 48), SDL_strlcpy(m.label[1], "Press X to go on.", 48);
+        native_ui_menu(NUI_MENU_MESSAGE, &m);
+        ui_screen_show(t, ui_screen_find(t, "battle_report"), 1);
+        ui_screen_show(t, ui_screen_find(t, "battle_message"), 1);
+        ui_frame(t, v, 1.0f, dl);
+        assert(dl->nv > 200 && dl->overflow == 0);
+        if (png) SDL_snprintf(path, sizeof path, "%s.battle_report.png", png), save_png(dl, path);
+        ui_screen_show(t, ui_screen_find(t, "battle_report"), 0);
+        ui_screen_show(t, ui_screen_find(t, "battle_message"), 0);
+    }
 }
 
 /* The shipped "hd" theme against the battle adapter: loads without a warning, draws a full HUD, the bar follows the HP, the gauge turns when full */
