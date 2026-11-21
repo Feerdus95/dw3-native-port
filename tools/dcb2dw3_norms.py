@@ -10,6 +10,17 @@ new="""        if len(norms) > 255:      # identical normals share one index (th
             for f in faces: f['c'] = [rm[c] for c in f['c']]
         if len(verts) > 255 or len(norms) > 255: raise"""
 assert old in s
+# a skeleton that lists a child before its parent (Shurimon's): bones, root and every clip's poses reordered parent-first (stable)
+old2 = "    model0, image, clips, loops = load_dcb(pak, None, load_pose(os.path.join(d, 'pose.txt')))\n"
+new2 = old2 + """    _B = model0['bones']; _o = []
+    while len(_o) < len(_B): _o += [i for i in range(len(_B)) if i not in _o and (_B[i]['parent'] < 0 or _B[i]['parent'] in _o)]
+    if _o != list(range(len(_B))):
+        _n = {b: i for i, b in enumerate(_o)}
+        model0['bones'] = [dict(_B[b], parent=_n[_B[b]['parent']] if _B[b]['parent'] >= 0 else -1) for b in _o]; model0['root'] = _n[model0['root']]
+        clips = {c: [[row[b] for b in _o] for row in P] for c, P in clips.items()}
+"""
+assert old2 in s
+s=s.replace(old2,new2)
 s=s.replace(old,new)
 sys.argv=[p]+sys.argv[1:]
 exec(compile(s,p,"exec"),{"__name__":"__main__","__file__":p})

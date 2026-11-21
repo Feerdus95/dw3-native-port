@@ -74,8 +74,8 @@ MODELS["DW3 Kotemon"] = dict(src=(57, 0), fid=8211, file="data/files/1056.bin", 
 
 # Shakkoumon (Digital Card Battle only): the plain DCB conversions build/<name>-dcb.bin (tools/dcb2dw3_norms.py DIR data/files/0575.bin OUT, DIR/dw2003.txt with
 # template 0575.bin, pak dcb-extract/drv/F/169 or 192, height 1.12 and no tuning/shape/pose/weld files), their DCB idle (the converted motion 1) in all 64 slots
-# (Shurimon is left out: its DCB skeleton lists a child before its parent, which this tool and the field's rig do not take)
-for _n, _fid in (("Shakkoumon", 8225),):
+# (Shurimon's skeleton lists a child before its parent: tools/dcb2dw3_norms.py reorders the bones parent-first)
+for _n, _fid in (("Shakkoumon", 8225), ("Shurimon", 8226)):
     MODELS["DCB " + _n] = dict(fid=_fid, file="build/%s-dcb.bin" % _n.lower(), own=(1, 2), scale=0.384, step=2, arms=[], legs=[], keep=(), leaf={})
 
 def dw1_motion(i, k):
