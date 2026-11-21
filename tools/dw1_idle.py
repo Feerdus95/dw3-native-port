@@ -89,7 +89,7 @@ MODELS["003_Agumon"] = dict(MERA, fid=8184, height=1205, ref=(9, 2, 1, 4), leaf=
 MODELS["145_Veemon"] = dict(MERA, fid=8185, height=1100, ref=(10, 11, 2, 4), leaf={11: (3, 4)}, feet=(1, 2, 3, 4, 5, 6), mp={10: 2, 11: 4, 13: 6, 14: 7, 15: 8, 16: 10, 17: 11, 18: 12},
                             stand=dict(up=[[10, 11]], arms=[[13, 14, 15], [16, 17, 18]], legs=[[1, 2, 3], [4, 5, 6]]))
 for _n, _h, _c in (("Monmon", 1100, dict(ref=(10, 15, 2, 4), leaf={15: (3, 4)}, feet=(1, 2, 3, 7, 8, 9), mp={10: 2, 14: 3, 15: 4, 11: 6, 12: 7, 13: 8, 16: 10, 17: 11, 18: 12},
-                                           stand=dict(up=[[10, 14]], hips=[(0, (1, 7))], arms=[[11, 12, 13], [16, 17, 18]], legs=[[1, 2, 3], [7, 8, 9]]))),
+                                           stand=dict(up=[[10, 14]], hips=[(0, (1, 7))], arms=[[11, 12, 13], [16, 17, 18]], legs=[[1, 2, 3], [7, 8, 9]], level=(3, 9)))),
                    ("Renamon", 1500, dict(ref=(13, 14, 2, 4), leaf={14: (3, 4)}, feet=(1, 2, 3, 4, 5, 6, 7, 8), mp={13: 2, 14: 4, 15: 10, 16: 11, 17: 12, 18: 6, 19: 7, 20: 8},
                                           stand=dict(up=[[13, 14]], hips=[(0, (1, 5))], arms=[[15, 16, 17], [18, 19, 20]], legs=[[1, 2, 3], [5, 6, 7]]))),
                    ("Kumamon", 1000, dict(ref=(0, 8, 2, 4), leaf={8: (3, 4)}, feet=(10, 11, 12, 13, 14, 15), mp={0: 2, 1: 6, 2: 7, 3: 8, 4: 10, 5: 11, 6: 12, 7: 3, 8: 4},
@@ -162,6 +162,10 @@ def stand(m2, row, spec):
     for b in range(nb):
         rot, sc = npc.euler(np.round((N[b] if par[b] < 0 else np.linalg.inv(N[par[b]]) @ N[b]) * 4096).astype(int)); out[b] = (out[b][0], rot, sc)
     if spec.get("arms") or spec.get("legs"): out = npc.hang(m2, out, spec.get("arms", []), False, None, spec.get("legs", []), spec.get("fore", 0.0))[0]
+    if spec.get("level"):      # bones kept in the orientation their mesh is modelled in (a foot whose shape gives no axis to lay flat, Monmon's): the world's own
+        Wl, _ = npc.fk(m2, out)
+        for b in spec["level"]:
+            rot, sc = npc.euler(np.round((np.eye(3) if par[b] < 0 else np.linalg.inv(Wl[par[b]])) * 4096).astype(int)); out[b] = (out[b][0], rot, sc)
     return out
 
 def retarget(m2, src, cfg, base):
