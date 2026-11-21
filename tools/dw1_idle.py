@@ -29,7 +29,7 @@ MODELS = {
     # kept at build/magnamon-dcb.bin: the unedited DCB model (dw2003.txt alone, none of the combat mod's tuning, shape, pose or hand files; independent of 7110), bones 0-based;
     # aimed like Leomon's (no leaf aims: a DCB mesh's centre is no direction, the head and feet inherit their parent's turn)
     "Magnamon": dict(src=(48, 0), fid=8203, height=2000, keep=(), step=4, ref=(1, 2, 2, 3), file="build/magnamon-dcb.bin", arms=[], legs=[],
-                     leaf={}, level=(3, 6, 10, 15, 20),
+                     leaf={}, level=(3, 6, 10, 15, 20), unyaw=(3, 6, 10),
                      mp={0: 11, 1: 2, 2: 3, 12: 8, 13: 9, 14: 10, 17: 5, 18: 6, 19: 7, 4: 19, 5: 20, 6: 21, 8: 15, 9: 16, 10: 17, 22: 12, 23: 13}),
 }
 
@@ -100,7 +100,9 @@ def retarget(m2, src, cfg, base):
                 spec = leaf[b]; w = np.array(spec[1], float) if spec[0] == "v" else Wt1[spec[1]] - Wt1[spec[0]]; d = N @ cen[b]
                 if delta: w = turn(w, W1[0][spec[1]] - W1[0][spec[0]], d)
                 N = aim([d], [w]) @ N
-            if b in cfg.get("level", ()): N = Wl2[b]      # head and feet keep their own standing orientation: a part's turn from its parent's aim tilts them
+            if b in cfg.get("level", ()):
+                N = Wl2[b]
+                if b in cfg.get("unyaw", ()): f = N @ np.array([0, 0, -1.0]); a_ = np.arctan2(f[0], -f[2]); N = np.array([[np.cos(a_), 0, np.sin(a_)], [0, 1, 0], [-np.sin(a_), 0, np.cos(a_)]]) @ N      # head and feet keep their own standing orientation: a part's turn from its parent's aim tilts them
             Wl[b] = N
             if b in keep: row[b] = (tuple(pos), rot, sc)
             else:
