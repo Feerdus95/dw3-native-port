@@ -207,6 +207,10 @@ static void run(uint16_t *out) {
     memcpy(out, g_vram, VRAM_W * VRAM_H * 2);
 }
 
+/* gpu_draw.c logs through the HD UI debug log; the test links without it */
+int native_ui_sample(void) { return 0; }
+void native_ui_log(const char *fmt, ...) { (void)fmt; }
+
 int main(int argc, char **argv) {
     static uint16_t eager[VRAM_W * VRAM_H], queued[VRAM_W * VRAM_H];
     int i, diff = 0;
