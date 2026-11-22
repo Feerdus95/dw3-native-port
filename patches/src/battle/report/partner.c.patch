@@ -1,5 +1,5 @@
 --- a/src/battle/report/partner.c	2026-11-21 20:30:33.776100300 -0300
-+++ b/src/battle/report/partner.c	2026-11-21 20:59:35.907309400 -0300
++++ b/src/battle/report/partner.c	2026-11-21 21:07:26.751017900 -0300
 @@ -66,6 +66,72 @@
      }
  }
@@ -120,7 +120,20 @@
                  sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x25, 0x87, y + 0x26);
              }
          }
-@@ -156,6 +237,9 @@
+@@ -142,7 +223,12 @@
+         if (partner->levelBlink.on != 0) {
+             sprite.setClutRow(partner->levelBlink.frame);
+         }
++#ifdef NATIVE
++        /* with a theme the classic cell is drawn off screen (the call itself seems to matter to the portrait sprite) */
++        sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x1F, hd ? 0x11 - 1000 : 0x11, y + 0x26);
++#else
+         sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x1F, 0x11, y + 0x26);
++#endif
+         if (partner->levelBlink.on != 0) {
+             sprite.setClutRow(0);
+         }
+@@ -156,6 +242,9 @@
              } else {
                  sprite.setClutRow(0);
              }
@@ -130,7 +143,7 @@
              sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x20, 0x87, y + 0x26);
          }
      }
-@@ -196,14 +280,26 @@
+@@ -196,14 +285,26 @@
     in the battle, and blinks the slot when its level goes up */
  static inline void giveDigimonExp(ReportPartner *partner) {
      s32 member;
@@ -158,7 +171,7 @@
      }
      partner->substate++;
  }
-@@ -461,9 +557,15 @@
+@@ -461,9 +562,15 @@
          if (partner->targetExp > 999999) {
              partner->targetExp = 999999;
          }
