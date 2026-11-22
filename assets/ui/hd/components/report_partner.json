@@ -17,7 +17,7 @@
       "fill": "#00000000",
       "border": [
         1,
-        "$edge"
+        "#00000000"
       ],
       "visible": "{item}.fade > 0",
       "states": [
@@ -64,13 +64,14 @@
       "type": "text",
       "id": "name",
       "x": 54,
-      "y": 1,
+      "y": 0,
       "w": 74,
-      "h": 13,
+      "h": 14,
       "text": "{{item}.name}",
       "font": "main",
       "size": 10,
       "color": "$ink",
+      "valign": "center",
       "visible": "{item}.fade > 0"
     },
     {
@@ -79,24 +80,26 @@
       "x": 54,
       "y": 14,
       "w": 22,
-      "h": 12,
+      "h": 14,
       "text": "{report.lv_label}",
       "font": "main",
       "size": 8,
       "color": "$dim",
+      "valign": "center",
       "visible": "{item}.fade > 0"
     },
     {
       "type": "text",
       "id": "lvl",
       "x": 84,
-      "y": 13,
+      "y": 14,
       "w": 42,
-      "h": 13,
+      "h": 14,
       "text": "{{item}.level}",
       "font": "main",
       "size": 11,
       "color": "$ink",
+      "valign": "center",
       "visible": "{item}.fade > 0",
       "align": "right",
       "states": [
@@ -112,26 +115,28 @@
       "type": "text",
       "id": "exp_l",
       "x": 54,
-      "y": 27,
+      "y": 28,
       "w": 24,
-      "h": 12,
+      "h": 14,
       "text": "{report.exp_label}",
       "font": "main",
       "size": 8,
       "color": "$dim",
+      "valign": "center",
       "visible": "{item}.fade > 0"
     },
     {
       "type": "text",
       "id": "exp",
       "x": 84,
-      "y": 26,
+      "y": 28,
       "w": 42,
-      "h": 13,
+      "h": 14,
       "text": "{{item}.exp}",
       "font": "main",
       "size": 11,
       "color": "$ink",
+      "valign": "center",
       "visible": "{item}.fade > 0",
       "align": "right"
     },
@@ -185,6 +190,7 @@
       "font": "main",
       "size": 9,
       "color": "$ink",
+      "valign": "center",
       "visible": "{item}.fade > 0 && {item}.slot0_on == 1",
       "states": [
         {
@@ -206,6 +212,7 @@
       "font": "main",
       "size": 9,
       "color": "$ink",
+      "valign": "center",
       "visible": "{item}.fade > 0 && {item}.slot0_on == 1",
       "align": "right",
       "states": [
@@ -267,6 +274,7 @@
       "font": "main",
       "size": 9,
       "color": "$ink",
+      "valign": "center",
       "visible": "{item}.fade > 0 && {item}.slot1_on == 1",
       "states": [
         {
@@ -288,6 +296,7 @@
       "font": "main",
       "size": 9,
       "color": "$ink",
+      "valign": "center",
       "visible": "{item}.fade > 0 && {item}.slot1_on == 1",
       "align": "right",
       "states": [
@@ -349,6 +358,7 @@
       "font": "main",
       "size": 9,
       "color": "$ink",
+      "valign": "center",
       "visible": "{item}.fade > 0 && {item}.slot2_on == 1",
       "states": [
         {
@@ -370,6 +380,7 @@
       "font": "main",
       "size": 9,
       "color": "$ink",
+      "valign": "center",
       "visible": "{item}.fade > 0 && {item}.slot2_on == 1",
       "align": "right",
       "states": [

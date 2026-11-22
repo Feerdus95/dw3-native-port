@@ -38,7 +38,7 @@
           "x": 0,
           "y": 38,
           "w": 9,
-          "h": 202,
+          "h": 142,
           "fill": "#04101ccc"
         },
         {
@@ -47,7 +47,7 @@
           "x": 43,
           "y": 38,
           "w": 277,
-          "h": 202,
+          "h": 142,
           "fill": "#04101ccc"
         },
         {
@@ -74,7 +74,34 @@
           "x": 9,
           "y": 175,
           "w": 34,
-          "h": 65,
+          "h": 5,
+          "fill": "#04101ccc"
+        },
+        {
+          "type": "rect",
+          "id": "d_bl",
+          "x": 0,
+          "y": 180,
+          "w": 20,
+          "h": 60,
+          "fill": "#04101ccc"
+        },
+        {
+          "type": "rect",
+          "id": "d_br",
+          "x": 300,
+          "y": 180,
+          "w": 20,
+          "h": 60,
+          "fill": "#04101ccc"
+        },
+        {
+          "type": "rect",
+          "id": "d_bb",
+          "x": 20,
+          "y": 232,
+          "w": 280,
+          "h": 8,
           "fill": "#04101ccc"
         }
       ]
@@ -120,26 +147,28 @@
           "type": "text",
           "id": "l",
           "x": 66,
-          "y": 5,
+          "y": 0,
           "w": 40,
-          "h": 14,
+          "h": 24,
           "text": "{report.exp_label}",
           "font": "main",
           "size": 10,
           "color": "$dim",
+          "valign": "center",
           "visible": "report.gain_on == 1"
         },
         {
           "type": "text",
           "id": "v",
           "x": 108,
-          "y": 3,
+          "y": 0,
           "w": 80,
-          "h": 18,
+          "h": 24,
           "text": "+{report.gain}",
           "font": "main",
           "size": 14,
           "color": "$gauge",
+          "valign": "center",
           "visible": "report.gain_on == 1"
         }
       ]
