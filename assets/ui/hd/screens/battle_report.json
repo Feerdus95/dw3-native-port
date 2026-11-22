@@ -29,9 +29,9 @@
           "id": "bg",
           "preset": "cut-corner",
           "cut": 6,
-          "x": 0,
+          "x": 17,
           "y": 0,
-          "w": 320,
+          "w": 283,
           "h": 26,
           "fill": {
             "gradient": [

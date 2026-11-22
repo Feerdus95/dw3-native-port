@@ -1,5 +1,5 @@
 --- a/src/battle/report/report.c	2026-11-21 21:57:13.560233900 -0300
-+++ b/src/battle/report/report.c	2026-11-21 21:57:17.857853400 -0300
++++ b/src/battle/report/report.c	2026-11-21 22:03:34.998849900 -0300
 @@ -15,9 +15,40 @@
      window->setLines(window, 2);
  }
@@ -57,12 +57,12 @@
      }
 +#ifdef NATIVE
 +    if (hd) {
-+        /* the theme draws the background, header and footer; the picture behind the Digimon's pictures is a plain fill, as the dim around them,
++        /* the theme draws the background, header and footer; the picture behind the Digimon's pictures is a plain fill, lighter than the dim around them,
 +           or the battle's stage (its props) shows through */
 +        PrimPtr fill;
 +
 +        fill.any = GFX.funcs.getPrim();
-+        setRGB0(fill.f4, 0x04, 0x10, 0x1C);
++        setRGB0(fill.f4, 0x14, 0x22, 0x48);
 +        setPolyF4(fill.f4);
 +        fill.f4->x0 = fill.f4->x2 = 0;
 +        fill.f4->x1 = fill.f4->x3 = SCREEN_WIDTH;
