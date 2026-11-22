@@ -1,5 +1,5 @@
---- a/src/battle/report/partner.c	2026-11-21 20:30:33.776100300 -0300
-+++ b/src/battle/report/partner.c	2026-11-21 21:07:26.751017900 -0300
+--- a/src/battle/report/partner.c	2026-11-21 21:33:19.989453800 -0300
++++ b/src/battle/report/partner.c	2026-11-21 21:33:36.120094700 -0300
 @@ -66,6 +66,72 @@
      }
  }
@@ -120,7 +120,19 @@
                  sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x25, 0x87, y + 0x26);
              }
          }
-@@ -142,7 +223,12 @@
+@@ -138,11 +219,24 @@
+                 partner->frame = 0;
+             }
+         }
++#ifdef NATIVE
++        if (native_ui_sample()) {
++            native_ui_log("partner %d digimon %d frame %d sprite %d fade %d hd %d layer %d depth %d ot %p tex %d,%d clutRow %d scale %d,%d,%d substate %d",
++                          (int)partner->index, (int)digimon, (int)partner->frame, (int)STFGTREP_animations[digimon][partner->frame], (int)partner->fade.level, (int)hd,
++                          (int)partner->layer, (int)partner->depth, (void *)sprite.ot, (int)sprite.tpageX, (int)sprite.tpageY, (int)sprite.clutRow,
++                          (int)sprite.scale.vx, (int)sprite.scale.vy, (int)sprite.scale.vz, (int)partner->substate);
++        }
++#endif
+         sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), STFGTREP_animations[digimon][partner->frame], 0x14, y + 0x28);
          if (partner->levelBlink.on != 0) {
              sprite.setClutRow(partner->levelBlink.frame);
          }
@@ -133,7 +145,7 @@
          if (partner->levelBlink.on != 0) {
              sprite.setClutRow(0);
          }
-@@ -156,6 +242,9 @@
+@@ -156,6 +250,9 @@
              } else {
                  sprite.setClutRow(0);
              }
@@ -143,7 +155,7 @@
              sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x20, 0x87, y + 0x26);
          }
      }
-@@ -196,14 +285,26 @@
+@@ -196,14 +293,26 @@
     in the battle, and blinks the slot when its level goes up */
  static inline void giveDigimonExp(ReportPartner *partner) {
      s32 member;
@@ -171,7 +183,7 @@
      }
      partner->substate++;
  }
-@@ -461,9 +562,15 @@
+@@ -461,9 +570,15 @@
          if (partner->targetExp > 999999) {
              partner->targetExp = 999999;
          }

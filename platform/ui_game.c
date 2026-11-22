@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 #include <string.h>
 #include <stdio.h>
+#include <stdarg.h>
 #include "platform.h"
 #include "ui_game.h"
 #include "../include/native_ui.h"
@@ -121,6 +122,38 @@ static void sync_theme(void) {
     if (s_theme == NULL && !s_failed && active_name(w)) s_failed = !try_load(w);
 }
 
+/* --- diagnostics: DW3_UI_DEBUG=1 --- */
+static FILE *s_log;
+static int s_dbg = -1, s_sample, s_frame, s_hid_calls;
+
+int native_ui_sample(void) {
+    return s_sample;
+}
+
+void native_ui_log(const char *fmt, ...) {
+    va_list ap;
+
+    if (!s_sample) return;
+    if (s_log == NULL && (s_log = fopen("ui_debug.log", "w")) == NULL) return;
+    fprintf(s_log, "[%u] ", (unsigned)SDL_GetTicks());
+    va_start(ap, fmt);
+    vfprintf(s_log, fmt, ap);
+    va_end(ap);
+    fputc('\n', s_log);
+    fflush(s_log);
+}
+
+static void log_screens(void) {
+    char line[512];
+    int i, o = 0, n = ui_screen_count(s_theme);
+
+    for (i = 0; i < n && o < (int)sizeof line - 40; i++) {
+        if (ui_screen_shown(s_theme, i)) o += SDL_snprintf(line + o, sizeof line - (size_t)o, " %s", ui_screen_name(s_theme, i));
+    }
+    native_ui_log("frame %d screens shown:%s | hidden-window checks %d", s_frame, o ? line : " none", s_hid_calls);
+    s_hid_calls = 0;
+}
+
 const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
     UiView v;
     Uint64 now = SDL_GetTicksNS();
@@ -128,6 +161,9 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
 
     sync_theme();
     if (s_theme == NULL) return NULL;
+    if (s_dbg < 0) s_dbg = SDL_getenv("DW3_UI_DEBUG") != NULL;
+    s_sample = s_dbg && ++s_frame % 30 == 0;
+    if (s_sample) log_screens();
     for (a = 0; a < s_nad; a++) {
         if (UI_ADAPTERS[a]->update) UI_ADAPTERS[a]->update();
     }
@@ -169,7 +205,10 @@ int native_ui_window_hidden(const void *w) {
     int i;
 
     for (i = 0; i < MAX_HIDDEN; i++) {
-        if (s_hidden[i].w == w) return now - s_hidden[i].at <= HIDE_MS;
+        if (s_hidden[i].w == w) {
+            s_hid_calls++;
+            return now - s_hidden[i].at <= HIDE_MS;
+        }
     }
     return 0;
 }

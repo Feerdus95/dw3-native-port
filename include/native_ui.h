@@ -9,6 +9,9 @@ int native_ui_hides(const char *screen);
    the mark lapses on its own a moment after the calls stop */
 void native_ui_hide_window(const void *window);
 int native_ui_window_hidden(const void *window);
+/* Diagnostics (DW3_UI_DEBUG=1 writes ui_debug.log next to the exe): native_ui_sample() is 1 for the frames that are logged (one in 30) */
+int native_ui_sample(void);
+void native_ui_log(const char *fmt, ...);
 /* The game's text bytes as UTF-8 (names for the theme); stops at the end or a control code */
 void native_ui_utf8(const unsigned char *raw, char *out, int cap);
 /* The same for a text of several lines (descriptions): line breaks and page breaks become spaces */

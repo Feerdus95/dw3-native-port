@@ -1,5 +1,5 @@
---- a/src/engine/text/text_window.c	2026-11-21 18:20:36.108676500 -0300
-+++ b/src/engine/text/text_window.c	2026-11-21 18:20:17.978043400 -0300
+--- a/src/engine/text/text_window.c	2026-11-21 21:33:25.220289400 -0300
++++ b/src/engine/text/text_window.c	2026-11-21 21:33:28.583292000 -0300
 @@ -1,5 +1,16 @@
  #include "engine/game.h"
  
@@ -245,19 +245,22 @@
              if (obj->fixedSpacing != 0) {
                  obj->cursorX += obj->spacingX;
              } else {
-@@ -302,6 +465,11 @@
+@@ -302,6 +465,14 @@
          draw.prim.tpage++;
      }
  end:
 +#ifdef NATIVE
 +    if (hidden) {
 +        *draw.ot = headBefore;
++        if (native_ui_sample()) {
++            native_ui_log("hidden window %p layer %d depth %d ot %p at %d,%d start %d end %d", (void *)obj, (int)obj->layerId, (int)obj->depth, (void *)draw.ot, (int)obj->x, (int)obj->y, (int)obj->start, (int)obj->visibleEnd);
++        }
 +    }
 +#endif
      GFX.funcs.setPrim(draw.prim.any);
  }
  
-@@ -811,7 +979,11 @@
+@@ -811,7 +982,11 @@
              }
              break;
          case 1:
@@ -269,7 +272,7 @@
                  obj->text[0].data[obj->counter] = 5;
                  obj->typeTimer = obj->typeDelay;
                  obj->setState(obj, TASK_RUN);
-@@ -873,6 +1045,13 @@
+@@ -873,6 +1048,13 @@
      ret->lines = 1;
      ret->blend = ret->style->blend;
      ret->scale.vx = ret->scale.vy = ret->scale.vz = ONE;
