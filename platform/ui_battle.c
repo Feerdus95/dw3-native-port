@@ -5,6 +5,7 @@
 #include "../include/native_ui.h"
 
 #define HUD_MS 120
+#define REP_MS 70 /* the report ends with its pictures: its dim must not outlast them */
 
 static NativeUiBattle s_b;
 static Uint64 s_at;
@@ -284,8 +285,8 @@ static void update(void) {
     int m;
 
     ui_game_show("battle_hud", SDL_GetTicks() - s_at < HUD_MS);
-    ui_game_show("battle_back", SDL_GetTicks() - s_rep_at < HUD_MS);
-    ui_game_show("battle_report", SDL_GetTicks() - s_rep_at < HUD_MS);
+    ui_game_show("battle_back", SDL_GetTicks() - s_rep_at < REP_MS);
+    ui_game_show("battle_report", SDL_GetTicks() - s_rep_at < REP_MS);
     ui_game_show("battle_partner_info", SDL_GetTicks() - s_info_at < HUD_MS);
     for (m = 0; m < NUI_MENU_COUNT; m++) ui_game_show(MENU_SCREEN[m], SDL_GetTicks() - s_menu_at[m] < HUD_MS);
 }
