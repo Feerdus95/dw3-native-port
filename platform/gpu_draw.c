@@ -7,6 +7,7 @@
 #include <math.h>
 #include <string.h>
 #include <SDL3/SDL_stdinc.h>
+#include "../include/native_ui.h"
 #include "platform.h"
 
 /* Drawing state (GP0 E1-E6) */
@@ -802,6 +803,10 @@ static void rect(int x, int y, int w, int h, int col, int textured, int raw, int
     unsigned *tex;
     Soft e;
 
+    if (textured && x >= 0 && x < 70 && y >= 30 && y < 200 && native_ui_sample()) {
+        native_ui_log("rect %d,%d %dx%d uv %d,%d clut %x page %d,%d depth %d tw mask %d,%d off %d,%d semi %d/%d", x, y, w, h, u0, v0, clut, g.tx, g.ty, g.depth,
+                      g.tw_mask_x, g.tw_mask_y, g.tw_off_x, g.tw_off_y, semi, g.semi);
+    }
     /* a face button in the game's text, as the icons chosen (controls.c):
        square, centred where the glyph was */
     if (w > 0 && h > 0 && textured && (bit = controls_glyph(g.tx, g.ty, g.depth, u0, v0, w, h)) >= 0 &&

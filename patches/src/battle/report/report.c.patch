@@ -1,5 +1,5 @@
---- a/src/battle/report/report.c	2026-11-21 20:30:30.374679600 -0300
-+++ b/src/battle/report/report.c	2026-11-21 20:30:41.935842100 -0300
+--- a/src/battle/report/report.c	2026-11-21 21:57:13.560233900 -0300
++++ b/src/battle/report/report.c	2026-11-21 21:57:17.857853400 -0300
 @@ -15,9 +15,40 @@
      window->setLines(window, 2);
  }
@@ -51,19 +51,33 @@
          sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 10, 0x123, 0xD0);
      }
      initSpriteDrawer(&sprite);
-@@ -42,6 +76,11 @@
+@@ -42,6 +76,25 @@
      } else {
          report->bgSkip = 1;
      }
 +#ifdef NATIVE
 +    if (hd) {
-+        return; /* the theme draws the background, header and footer */
++        /* the theme draws the background, header and footer; the picture behind the Digimon's pictures is a plain fill, as the dim around them,
++           or the battle's stage (its props) shows through */
++        PrimPtr fill;
++
++        fill.any = GFX.funcs.getPrim();
++        setRGB0(fill.f4, 0x04, 0x10, 0x1C);
++        setPolyF4(fill.f4);
++        fill.f4->x0 = fill.f4->x2 = 0;
++        fill.f4->x1 = fill.f4->x3 = SCREEN_WIDTH;
++        fill.f4->y0 = fill.f4->y1 = 0;
++        fill.f4->y2 = fill.f4->y3 = SCREEN_HEIGHT;
++        addPrim(sprite.ot, fill.any);
++        fill.f4++;
++        GFX.funcs.setPrim(fill.any);
++        return;
 +    }
 +#endif
      sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x1E, report->bgScroll, report->bgScroll);
      sprite.setLayerId(report->layer, report->depth - 1);
      if (report->header.level != 0) {
-@@ -297,6 +336,9 @@
+@@ -297,6 +350,9 @@
          switch (report->substate) {
          case 0:
          default:
@@ -73,7 +87,7 @@
              STFGTREP_funcs.loadFiles();
              report->substate++;
              break;
-@@ -335,6 +377,17 @@
+@@ -335,6 +391,17 @@
                  break;
              }
              for (i = 0; i < report->count; i++) {
@@ -91,7 +105,7 @@
                  if (BATTLE_RESULT.partners[i].fought != 0) {
                      children->partners[i] = STFGTREP_createPartner(report, i, exp);
                      report->exp[i] = children->partners[i]->boostExp(children->partners[i]);
-@@ -344,10 +397,16 @@
+@@ -344,10 +411,16 @@
              }
              report->header.duration = 10;
              report->footer.duration = 10;

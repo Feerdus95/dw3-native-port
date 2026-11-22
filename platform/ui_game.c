@@ -159,10 +159,13 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
     Uint64 now = SDL_GetTicksNS();
     int a;
 
-    sync_theme();
-    if (s_theme == NULL) return NULL;
     if (s_dbg < 0) s_dbg = SDL_getenv("DW3_UI_DEBUG") != NULL;
     s_sample = s_dbg && ++s_frame % 30 == 0;
+    sync_theme();
+    if (s_theme == NULL) {
+        if (s_sample) native_ui_log("frame %d no theme", s_frame);
+        return NULL;
+    }
     if (s_sample) log_screens();
     for (a = 0; a < s_nad; a++) {
         if (UI_ADAPTERS[a]->update) UI_ADAPTERS[a]->update();
