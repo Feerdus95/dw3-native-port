@@ -47,7 +47,7 @@ static float fl = 0.2f, fr = 0.24f, fb = 0.26f, fr_split = 0.52f, fl_split = 0.2
 static void splitter(const char *id, ImVec2 pos, ImVec2 size, bool vertical, float *frac, float total, float lo, float hi) {
     ImGui::SetNextWindowPos(pos), ImGui::SetNextWindowSize(size);
     ImGui::Begin(id, nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoBackground | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoNav);
-    ImGui::InvisibleButton("##s", size);
+    ImGui::InvisibleButton("##s", {std::max(size.x, 1.f), std::max(size.y, 1.f)}); /* a zero side asserts */
     if (ImGui::IsItemHovered() || ImGui::IsItemActive()) ImGui::SetMouseCursor(vertical ? ImGuiMouseCursor_ResizeEW : ImGuiMouseCursor_ResizeNS);
     if (ImGui::IsItemActive()) {
         *frac += (vertical ? ImGui::GetIO().MouseDelta.x : ImGui::GetIO().MouseDelta.y) / total * (id[0] == 'R' ? -1 : 1) * (id[0] == 'B' ? -1 : 1);

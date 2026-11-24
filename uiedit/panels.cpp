@@ -175,7 +175,7 @@ void hierarchy_panel() {
         }
     }
     ImVec2 rest = ImGui::GetContentRegionAvail();
-    if (rest.y > 4) { ImGui::InvisibleButton("##end", {rest.x, rest.y}); drop_on(top, true); }
+    if (rest.y > 4 && rest.x > 0) { ImGui::InvisibleButton("##end", {rest.x, rest.y}); drop_on(top, true); }
     panel_end();
 }
 
