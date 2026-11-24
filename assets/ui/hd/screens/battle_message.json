@@ -160,14 +160,59 @@
         {
           "type": "shape",
           "id": "arrow",
-          "preset": "chevron",
-          "w": 8,
-          "h": 8,
+          "preset": "polygon",
+          "points": [
+            [
+              0,
+              0
+            ],
+            [
+              0,
+              10
+            ],
+            [
+              8,
+              5
+            ]
+          ],
+          "anchor": "br",
           "x": -14,
           "y": -8,
-          "fill": "$edge_in",
+          "w": 8,
+          "h": 10,
+          "fill": "#4fd0ff",
+          "border": [
+            1,
+            "#ffffff"
+          ],
+          "glow": [
+            0,
+            0,
+            4,
+            "#4fd0ffd0"
+          ],
           "visible": "message.arrow == 1",
-          "anchor": "br"
+          "anim": [
+            {
+              "on": "always",
+              "dur": 0.8,
+              "ease": "sine",
+              "keys": [
+                {
+                  "t": 0,
+                  "dx": 0
+                },
+                {
+                  "t": 0.5,
+                  "dx": 2
+                },
+                {
+                  "t": 1,
+                  "dx": 0
+                }
+              ]
+            }
+          ]
         }
       ]
     }
