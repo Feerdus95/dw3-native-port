@@ -75,7 +75,8 @@ static void collect_sel_orig() {
         if (!e || carried) continue;
         Orig o{s, 0, 0, 0, 0, e->str("anchor"), *e, {0, 0, 0, 0}};
         num_of(e->get("x"), o.x), num_of(e->get("y"), o.y), num_of(e->get("w"), o.w), num_of(e->get("h"), o.h);
-        int n = i < sel_paths.size() ? ui_node_find(g.proj.theme, cv.scr, sel_paths[i].c_str()) : -1;
+        std::string path = s.file == g.screen ? join_ids(s.ids) : sel_paths.size() == g.sel.size() ? sel_paths[i] : "";
+        int n = path.empty() ? -1 : ui_node_find(g.proj.theme, cv.scr, path.c_str());
         float b[4];
         if (n >= 0 && ui_node_box(g.proj.theme, n, b)) {
             ImVec2 a = to_unit({b[0], b[1]}), c = to_unit({b[0] + b[2], b[1] + b[3]});
@@ -420,7 +421,8 @@ void edit_canvas(ImDrawList *dl) {
         ImVec2 du = {mu.x - startU.x, mu.y - startU.y};
         bool moved = std::fabs(m.x - start.x) + std::fabs(m.y - start.y) > 3;
         if (mode == Move && moved) apply_move(du, g.snap && !io.KeyAlt);
-        else if (mode == Resize) { if (orig.size() == 1 && !io.KeyCtrl) apply_resize(du, io.KeyShift, io.KeyAlt); else apply_scale(du, io.KeyShift, io.KeyAlt); }
+        else if (mode == Resize) { bool box = orig.size() == 1 && (orig[0].snap.get("children") == nullptr) != io.KeyCtrl; /* a group scales what is in it; Ctrl turns that around */
+            if (box) apply_resize(du, io.KeyShift, io.KeyAlt); else apply_scale(du, io.KeyShift, io.KeyAlt); }
         else if (mode == Guide) g.guides.back().at = new_guide_v ? mu.x : mu.y;
         else if (mode == Make || mode == Marquee) {
             ImVec2 a = to_screen(start), c = io.MousePos;

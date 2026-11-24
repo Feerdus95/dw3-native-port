@@ -14,7 +14,7 @@ std::string context_hint() {
     if (!g.open) return "File > Open theme folder (Ctrl+O) to start, or File > New theme.";
     if (g.create >= 0 && g.create < 12) return std::string("Drag on the canvas to draw a ") + T[g.create] + ". Esc cancels.";
     if (g.sel.empty()) return "Click an element to select it. Add elements with the Add buttons above the canvas. F1: guide.";
-    return "Drag to move, drag the handles to resize (several selected: scales them together; Shift keeps the shape, Alt from the centre, Ctrl scales a group's contents too), drag on empty space or Ctrl+drag to box-select, arrows nudge (Shift = 10), double-click text to edit, Del deletes, right-click for more.";
+    return "Drag to move, drag the handles to resize (several selected: scales them together; Shift keeps the shape, Alt from the centre, a group's contents scale with it, Ctrl resizes just its box), drag on empty space or Ctrl+drag to box-select, arrows nudge (Shift = 10), double-click text to edit, Del deletes, right-click for more.";
 }
 
 static void sec(const char *title, const char *body) {

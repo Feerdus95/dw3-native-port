@@ -14,7 +14,7 @@ void App::select(const Sel &s, bool add) {
     if (!add) sel.clear();
     if (!selected(s)) sel.push_back(s);
     sel_paths.clear();
-    if (s.file == screen) sel_paths.push_back(join_ids(s.ids));
+    for (auto &x : sel) if (x.file == screen) sel_paths.push_back(join_ids(x.ids));
 }
 
 /* the elements of the selection, deepest and last first so that removing one leaves the others' places */
