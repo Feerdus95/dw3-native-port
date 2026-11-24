@@ -2,6 +2,10 @@ player.hp	number	0	9999	The partner's HP on screen (it eases to the real value)
 player.max_hp	number	0	9999	The partner's maximum HP
 enemy.hp	number	0	9999	The enemy's HP on screen
 enemy.max_hp	number	0	9999	The enemy's maximum HP
+player.mp	number	-1	9999	The partner's MP; -1 for a temporary Digimon, which spends none
+player.max_mp	number	-1	9999	The partner's maximum MP; -1 for a temporary Digimon
+enemy.mp	number	-1	9999	The enemy's MP
+enemy.max_mp	number	-1	9999	The enemy's maximum MP
 gauge	number	0	1000	The technique gauge; full at 1000
 gauge_full	number	0	1	1 when the technique gauge is full
 player.name	text	0	0	The partner's name

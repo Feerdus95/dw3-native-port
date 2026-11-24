@@ -1,5 +1,5 @@
---- a/src/battle/battle_mode/hud.c	2026-11-21 18:20:29.330174200 -0300
-+++ b/src/battle/battle_mode/hud.c	2026-11-21 18:20:15.332317000 -0300
+--- a/src/battle/battle_mode/hud.c	2026-11-24 14:45:31.001430500 -0300
++++ b/src/battle/battle_mode/hud.c	2026-11-24 14:45:33.900829400 -0300
 @@ -61,15 +61,67 @@
      }
  }
@@ -68,7 +68,7 @@
          windows[0]->setString(windows[0], GAME.partners[GAME.funcs.getPartyMember(FIGHTSTG_battle.state.active[0])].info.name, -1);
      }
      if (FIGHTSTG_battle.state.active[1] != task->shown[1]) {
-@@ -119,6 +171,50 @@
+@@ -119,6 +171,52 @@
      { 0x0025, 0x001A, 0x000F },
  };
  
@@ -87,6 +87,8 @@
 +        f = &FIGHTSTG_battle.state.fighters[i][FIGHTSTG_battle.state.active[i]];
 +        nb.hp[i] = task->hp[i].value;
 +        nb.hp_max[i] = f->maxHp;
++        nb.mp[i] = f->temporary ? -1 : f->mp;
++        nb.mp_max[i] = f->temporary ? -1 : f->maxMp;
 +        nb.active[i] = FIGHTSTG_battle.state.active[i];
 +        nb.name[i][0] = 0;
 +        if (windows[i] != NULL && windows[i]->text[0].data != NULL) {
@@ -119,7 +121,7 @@
  /* Draws the battle HUD: both HP bars, the technique gauge (full at 1000) and
     the fighters' icons */
  void FIGHTSTG_drawHud(HpDisplay *task, TextWindow **windows) {
-@@ -134,12 +230,15 @@
+@@ -134,12 +232,15 @@
      s32 side;
      s32 slot;
  
@@ -137,7 +139,7 @@
      FIGHTSTG_showFighterNames(task, windows);
      fighter = &FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]];
      if (windows[4] == NULL) {
-@@ -178,23 +277,28 @@
+@@ -178,23 +279,28 @@
              colors[0] = colors[2] = FIGHTSTG_hpBarColors[2];
              colors[1] = colors[3] = FIGHTSTG_hpBarColors[3];
          }
@@ -172,7 +174,7 @@
      for (side = 0; side < 2; side++) {
          for (slot = 0; slot < 3; slot++) {
              if (FIGHTSTG_battle.state.kind >= BATTLE_KIND_FINAL && slot > 0 && side > 0) {
-@@ -214,7 +318,7 @@
+@@ -214,7 +320,7 @@
                  } else {
                      frame += 0x3C;
                  }

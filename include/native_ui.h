@@ -23,6 +23,7 @@ void native_ui_text_sub(const unsigned char *raw, const unsigned char *const sub
 /* The battle HUD (FIGHTSTG_drawHud, every frame it draws) */
 typedef struct {
     int hp[2], hp_max[2];       /* [0] the partner's, [1] the enemy's; hp is the eased value on screen */
+    int mp[2], mp_max[2];       /* the same for MP; -1 for a temporary Digimon, which spends none */
     int gauge;                  /* the technique gauge, 0..1000 */
     char name[2][32];           /* UTF-8 */
     int slots[2][3];            /* -1 nobody, 0 well, 1 hurt, 2 down, 3 with a status */

@@ -48,7 +48,7 @@ void native_ui_partner_info(const NativeUiInfo *i) {
     s_info_at = SDL_GetTicks();
 }
 
-enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 19 };
+enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 19 };
 /* The report's partner fields, in the order of B_REP_P + n: name, type, min, max, what it is */
 #define REP_FIELDS(X) \
     X("fade", UI_T_NUM, 0, 1000, "How far the panel is faded in; 0 it is not there") \
@@ -147,6 +147,10 @@ static const UiBindingDef DEFS[] = {
     {"player.max_hp", UI_T_NUM, 0, 9999, "The partner's maximum HP"},
     {"enemy.hp", UI_T_NUM, 0, 9999, "The enemy's HP on screen"},
     {"enemy.max_hp", UI_T_NUM, 0, 9999, "The enemy's maximum HP"},
+    {"player.mp", UI_T_NUM, -1, 9999, "The partner's MP; -1 for a temporary Digimon, which spends none"},
+    {"player.max_mp", UI_T_NUM, -1, 9999, "The partner's maximum MP; -1 for a temporary Digimon"},
+    {"enemy.mp", UI_T_NUM, -1, 9999, "The enemy's MP"},
+    {"enemy.max_mp", UI_T_NUM, -1, 9999, "The enemy's maximum MP"},
     {"gauge", UI_T_NUM, 0, 1000, "The technique gauge; full at 1000"},
     {"gauge_full", UI_T_NUM, 0, 1, "1 when the technique gauge is full"},
     {"player.name", UI_T_STR, 0, 0, "The partner's name"},
@@ -266,6 +270,10 @@ static int get(int id, const int idx[2], UiValue *o) {
     case B_HP_MAX: o->num = s_b.hp_max[0]; break;
     case B_FOE_HP: o->num = s_b.hp[1]; break;
     case B_FOE_HP_MAX: o->num = s_b.hp_max[1]; break;
+    case B_MP: o->num = s_b.mp[0]; break;
+    case B_MP_MAX: o->num = s_b.mp_max[0]; break;
+    case B_FOE_MP: o->num = s_b.mp[1]; break;
+    case B_FOE_MP_MAX: o->num = s_b.mp_max[1]; break;
     case B_GAUGE: o->num = s_b.gauge; break;
     case B_GAUGE_FULL: o->num = s_b.gauge >= 1000; break;
     case B_NAME: o->type = UI_T_STR, o->str = s_b.name[0]; break;
