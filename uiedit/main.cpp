@@ -81,6 +81,15 @@ static void layout(int W, int H) {
     ImGui::End();
 }
 
+void uiedit_assert(const char *expr, const char *file, int line) { /* ImGui's IM_ASSERT: keep what failed, then stop */
+    std::string text = std::string(file) + ":" + std::to_string(line) + ": " + expr + "\n";
+    const char *b = SDL_GetBasePath();
+    std::string path = std::string(b ? b : "") + "uiedit-data/assert.txt";
+    if (FILE *f = fopen(path.c_str(), "ab")) fputs(text.c_str(), f), fclose(f);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "UI Studio", (text + "\nWritten to uiedit-data/assert.txt").c_str(), nullptr);
+    abort();
+}
+
 int main(int argc, char **argv) {
     SDL_SetHint(SDL_HINT_VIDEO_ALLOW_SCREENSAVER, "1");
     CliResult cli = cli_run(argc, argv);
