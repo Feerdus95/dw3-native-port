@@ -131,7 +131,7 @@ void assets_panel() {
             if (JV *e = find_el(g.proj, g.sel[0])) if (e->str("type") == "image" || e->str("type") == "nine") e->set("src", f);
             g.proj.end();
         }
-        if (ImGui::BeginPopupContextItem()) {
+        if (ImGui::BeginPopupContextItem("##ctx")) {
             if (ImGui::MenuItem("Rename...")) renaming = f, snprintf(nn, sizeof nn, "%s", f.c_str());
             if (ImGui::MenuItem("Replace file...")) { /* the next import with this name overwrites it keeping references */ }
             if (ImGui::MenuItem("Where is it used")) {
@@ -259,7 +259,7 @@ void components_panel() {
             ImGui::TextUnformatted(name.c_str());
             ImGui::EndDragDropSource();
         }
-        if (ImGui::BeginPopupContextItem()) {
+        if (ImGui::BeginPopupContextItem("##ctx")) {
             if (ImGui::MenuItem("Show an instance on the canvas")) {
                 for (auto &sc : g.proj.list("screens")) {
                     if (g.proj.text("screens/" + sc).find("\"component\": \"" + name + "\"") != std::string::npos) { g.screen = "screens/" + sc; g.component.clear(); break; }

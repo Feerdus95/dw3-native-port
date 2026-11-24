@@ -280,6 +280,45 @@
           "align": "left"
         },
         {
+          "type": "rect",
+          "id": "blast_glow",
+          "x": 74,
+          "y": 40,
+          "w": 61,
+          "h": 4,
+          "fill": "$blast_full",
+          "radius": 2,
+          "glow": [
+            0,
+            0,
+            8,
+            "#ffffffff"
+          ],
+          "visible": "gauge_full == 1",
+          "opacity": 0.5,
+          "anim": [
+            {
+              "on": "always",
+              "dur": 0.9,
+              "ease": "sine",
+              "keys": [
+                {
+                  "t": 0,
+                  "opacity": 0.3
+                },
+                {
+                  "t": 0.5,
+                  "opacity": 1
+                },
+                {
+                  "t": 1,
+                  "opacity": 0.3
+                }
+              ]
+            }
+          ]
+        },
+        {
           "type": "bar",
           "id": "gauge",
           "x": 74,
@@ -295,7 +334,7 @@
             {
               "when": "gauge_full == 1",
               "set": {
-                "fill": "$gauge_full"
+                "fill": "$blast_full"
               }
             }
           ]

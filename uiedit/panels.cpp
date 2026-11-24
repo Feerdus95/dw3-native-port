@@ -28,7 +28,7 @@ void screens_panel() {
         std::string rel = "screens/" + f;
         std::string label = g.proj.docs[rel].str("screen", f) + (g.proj.dirty(rel) ? " *" : "");
         if (ImGui::Selectable(label.c_str(), g.screen == rel)) g.screen = rel, g.sel.clear(), sel_paths.clear();
-        if (ImGui::BeginPopupContextItem()) {
+        if (ImGui::BeginPopupContextItem("##ctx")) {
             if (ImGui::MenuItem("Duplicate")) {
                 JV c = g.proj.docs[rel];
                 std::string nn = c.str("screen") + "_copy";
@@ -105,7 +105,7 @@ static void node_row(JV &el, const Sel &s, int) {
         ImGui::EndDragDropSource();
     }
     drop_on(s, takes_children(type) && ImGui::IsItemHovered() && ImGui::GetIO().KeyShift);
-    if (ImGui::BeginPopupContextItem()) {
+    if (ImGui::BeginPopupContextItem("##ctx")) {
         if (!g.selected(s)) g.select(s);
         if (ImGui::MenuItem("Rename...")) ImGui::OpenPopup("rename");
         if (ImGui::MenuItem("Duplicate", "Ctrl+D")) g.duplicateSelection();
