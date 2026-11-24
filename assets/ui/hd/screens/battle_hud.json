@@ -17,134 +17,43 @@
   "elements": [
     {
       "type": "group",
-      "id": "enemy_panel",
+      "id": "player_panel",
       "anchor": "tl",
       "x": 0,
       "y": 4,
-      "w": 144,
-      "h": 50,
+      "w": 200,
+      "h": 52,
       "children": [
         {
           "type": "shape",
-          "id": "bg",
+          "id": "b_f_outer",
           "preset": "cut-corner",
-          "cut": 6,
-          "w": 144,
-          "h": 50,
-          "fill": {
-            "gradient": [
-              [
-                0,
-                "$foe_top"
-              ],
-              [
-                1,
-                "$panel_bot"
-              ]
-            ],
-            "angle": 90
-          },
+          "cut": 7,
+          "corners": "tr br bl",
+          "x": 26,
+          "y": 2,
+          "fill": "$frame_dark",
           "border": [
-            1,
-            "$foe_edge"
-          ],
-          "shadow": [
-            0,
             2,
-            6,
-            "#00000080"
+            "$edge_hi"
           ],
-          "states": []
+          "glow": [
+            0,
+            0,
+            5,
+            "$edge_glow"
+          ],
+          "w": 174,
+          "h": 48
         },
-        {
-          "type": "text",
-          "id": "name",
-          "x": 9,
-          "y": 3,
-          "w": 92,
-          "h": 14,
-          "text": "{enemy.name}",
-          "font": "main",
-          "size": 11,
-          "color": "$ink",
-          "overflow": "clip"
-        },
-        {
-          "type": "text",
-          "id": "hpnum",
-          "x": 54,
-          "y": 3,
-          "w": 82,
-          "h": 14,
-          "text": "{enemy.hp} / {enemy.max_hp}",
-          "font": "main",
-          "size": 10,
-          "color": "$dim",
-          "align": "right"
-        },
-        {
-          "type": "bar",
-          "id": "hp",
-          "x": 9,
-          "y": 14,
-          "w": 126,
-          "h": 9,
-          "bind": "enemy.hp",
-          "max": "enemy.max_hp",
-          "fill": "$hp",
-          "track": "$track",
-          "radius": 2,
-          "trail": {
-            "delay": 0.35,
-            "time": 0.45,
-            "fill": "$trail"
-          },
-          "thresholds": [
-            {
-              "below": 0.25,
-              "fill": "$hp_low"
-            }
-          ]
-        },
-        {
-          "type": "group",
-          "id": "slots",
-          "x": 9,
-          "y": 32,
-          "w": 60,
-          "h": 10,
-          "children": [
-            {
-              "type": "repeat",
-              "id": "icons",
-              "list": "enemy.slot",
-              "component": "slot",
-              "max": 3,
-              "gap": 3,
-              "layout": "row",
-              "x": 0,
-              "y": 4
-            }
-          ]
-        }
-      ]
-    },
-    {
-      "type": "group",
-      "id": "player_panel",
-      "anchor": "tr",
-      "x": 0,
-      "y": 4,
-      "w": 144,
-      "h": 50,
-      "children": [
         {
           "type": "shape",
-          "id": "bg",
+          "id": "b_f_body",
           "preset": "cut-corner",
-          "cut": 6,
-          "w": 144,
-          "h": 50,
+          "cut": 5.5,
+          "corners": "tr br bl",
+          "x": 28,
+          "y": 4,
           "fill": {
             "gradient": [
               [
@@ -160,66 +69,178 @@
           },
           "border": [
             1,
-            "$edge"
+            "#020a24"
           ],
-          "shadow": [
-            0,
+          "w": 170,
+          "h": 44
+        },
+        {
+          "type": "shape",
+          "id": "b_f_lit",
+          "preset": "cut-corner",
+          "cut": 4.5,
+          "corners": "tr br bl",
+          "x": 29.5,
+          "y": 5.5,
+          "fill": "#00000000",
+          "border": [
+            1,
+            "$edge_in"
+          ],
+          "w": 167,
+          "h": 41
+        },
+        {
+          "type": "shape",
+          "id": "p_f_outer",
+          "preset": "cut-corner",
+          "cut": 13,
+          "x": 0,
+          "y": 0,
+          "fill": "$frame_dark",
+          "border": [
             2,
-            6,
-            "#00000080"
-          ]
+            "$edge_hi"
+          ],
+          "glow": [
+            0,
+            0,
+            5,
+            "$edge_glow"
+          ],
+          "w": 42,
+          "h": 52
+        },
+        {
+          "type": "shape",
+          "id": "p_f_body",
+          "preset": "cut-corner",
+          "cut": 11.5,
+          "x": 2,
+          "y": 2,
+          "fill": {
+            "gradient": [
+              [
+                0,
+                "$portrait_top"
+              ],
+              [
+                1,
+                "$portrait_bot"
+              ]
+            ],
+            "angle": 90
+          },
+          "border": [
+            1,
+            "#020a24"
+          ],
+          "w": 38,
+          "h": 48
+        },
+        {
+          "type": "shape",
+          "id": "p_f_lit",
+          "preset": "cut-corner",
+          "cut": 10.5,
+          "x": 3.5,
+          "y": 3.5,
+          "fill": "#00000000",
+          "border": [
+            1,
+            "$edge_in"
+          ],
+          "w": 35,
+          "h": 45
         },
         {
           "type": "text",
           "id": "name",
-          "x": 9,
-          "y": 3,
-          "w": 92,
-          "h": 14,
+          "x": 47,
+          "y": 2,
+          "w": 60,
+          "h": 15,
           "text": "{player.name}",
           "font": "main",
-          "size": 11,
+          "size": 12,
           "color": "$ink",
           "overflow": "clip"
         },
         {
           "type": "text",
-          "id": "hpnum",
-          "x": 54,
-          "y": 3,
-          "w": 82,
-          "h": 14,
-          "text": "{player.hp} / {player.max_hp}",
+          "id": "lvl",
+          "x": 106,
+          "y": 5.5,
+          "w": 14,
+          "h": 10,
+          "text": "Lv.",
           "font": "main",
-          "size": 10,
-          "color": "$dim",
-          "align": "right"
+          "size": 7.5,
+          "color": "$lv_ally",
+          "visible": "player.level > 0"
         },
         {
           "type": "text",
-          "id": "mpnum",
-          "x": 54,
-          "y": 25,
-          "w": 82,
+          "id": "lvn",
+          "x": 117,
+          "y": 2.5,
+          "w": 24,
           "h": 14,
-          "text": "{player.mp} / {player.max_mp}",
+          "text": "{player.level}",
           "font": "main",
-          "size": 10,
-          "color": "$dim",
-          "align": "right"
+          "size": 12,
+          "color": "$lv_ally",
+          "visible": "player.level > 0"
+        },
+        {
+          "type": "group",
+          "id": "slots",
+          "x": 150,
+          "y": 3,
+          "w": 36,
+          "h": 12,
+          "children": [
+            {
+              "type": "repeat",
+              "id": "icons",
+              "list": "player.slot",
+              "component": "slot",
+              "max": 3,
+              "gap": 3,
+              "layout": "row",
+              "x": 0,
+              "y": 2
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "hl",
+          "x": 47,
+          "y": 16,
+          "w": 18,
+          "h": 12,
+          "text": "HP",
+          "font": "main",
+          "size": 8.5,
+          "color": "$lbl_hp"
         },
         {
           "type": "bar",
           "id": "hp",
-          "x": 9,
-          "y": 14,
-          "w": 126,
-          "h": 9,
+          "x": 63,
+          "y": 18.5,
+          "w": 70,
+          "h": 6,
           "bind": "player.hp",
           "max": "player.max_hp",
           "fill": "$hp",
           "track": "$track",
-          "radius": 2,
+          "radius": 3,
+          "border": [
+            1,
+            "#020a24"
+          ],
           "trail": {
             "delay": 0.35,
             "time": 0.45,
@@ -233,66 +254,89 @@
           ]
         },
         {
-          "type": "group",
-          "id": "slots",
-          "x": 9,
-          "y": 32,
-          "w": 60,
-          "h": 10,
-          "children": [
-            {
-              "type": "repeat",
-              "id": "icons",
-              "list": "player.slot",
-              "component": "slot",
-              "max": 3,
-              "gap": 3,
-              "layout": "row",
-              "x": 0,
-              "y": 4
-            }
-          ]
+          "type": "text",
+          "id": "hpnum",
+          "x": 136,
+          "y": 15.5,
+          "w": 56,
+          "h": 13,
+          "text": "{player.hp} / {player.max_hp}",
+          "font": "main",
+          "size": 10,
+          "color": "$ink",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "id": "ml",
+          "x": 47,
+          "y": 27,
+          "w": 18,
+          "h": 12,
+          "text": "MP",
+          "font": "main",
+          "size": 8.5,
+          "color": "$lbl_mp",
+          "visible": "player.mp >= 0"
         },
         {
           "type": "bar",
           "id": "mp",
-          "x": 9,
-          "y": 28,
-          "w": 63.380001068115234,
-          "h": 4,
+          "x": 63,
+          "y": 29.5,
+          "w": 70,
+          "h": 6,
           "bind": "player.mp",
           "max": "player.max_mp",
-          "fill": "$gauge",
+          "fill": "$mp",
           "track": "$track",
-          "radius": 2
+          "radius": 3,
+          "border": [
+            1,
+            "#020a24"
+          ],
+          "visible": "player.mp >= 0"
         },
         {
           "type": "text",
-          "id": "blastlabel",
-          "x": 117.37999725341797,
+          "id": "mpnum",
+          "x": 136,
+          "y": 26.5,
+          "w": 56,
+          "h": 13,
+          "text": "{player.mp} / {player.max_mp}",
+          "font": "main",
+          "size": 10,
+          "color": "$ink",
+          "align": "right",
+          "visible": "player.mp >= 0"
+        },
+        {
+          "type": "text",
+          "id": "bl",
+          "x": 47,
           "y": 37.5,
-          "w": 61,
-          "h": 10,
+          "w": 30,
+          "h": 12,
           "text": "BLAST",
           "font": "main",
-          "size": 7,
-          "color": "$dim",
-          "align": "left"
+          "size": 8,
+          "color": "$lbl_blast"
         },
         {
           "type": "rect",
           "id": "blast_glow",
-          "x": 74,
-          "y": 40,
-          "w": 61,
-          "h": 4,
+          "x": 77,
+          "y": 40.5,
+          "w": 108,
+          "h": 5,
           "fill": "$blast_full",
           "radius": 2,
           "glow": [
             0,
             0,
             8,
-            "#ffffffff"
+            "#ffe65aff"
           ],
           "visible": "gauge_full == 1",
           "opacity": 0.5,
@@ -321,15 +365,19 @@
         {
           "type": "bar",
           "id": "gauge",
-          "x": 50.75,
-          "y": 38.5,
-          "w": 61,
-          "h": 4,
+          "x": 77,
+          "y": 40.5,
+          "w": 108,
+          "h": 5,
           "bind": "gauge",
           "max": 1000,
           "fill": "$blast",
           "track": "$track",
-          "radius": 2,
+          "radius": 3,
+          "border": [
+            1,
+            "#020a24"
+          ],
           "states": [
             {
               "when": "gauge_full == 1",
@@ -338,6 +386,304 @@
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "enemy_panel",
+      "anchor": "tr",
+      "x": 0,
+      "y": 4,
+      "w": 200,
+      "h": 52,
+      "children": [
+        {
+          "type": "shape",
+          "id": "b_f_outer",
+          "preset": "cut-corner",
+          "cut": 7,
+          "corners": "tl bl",
+          "x": 0,
+          "y": 2,
+          "fill": "$frame_dark",
+          "border": [
+            2,
+            "$edge_hi"
+          ],
+          "glow": [
+            0,
+            0,
+            5,
+            "$edge_glow"
+          ],
+          "w": 174,
+          "h": 48
+        },
+        {
+          "type": "shape",
+          "id": "b_f_body",
+          "preset": "cut-corner",
+          "cut": 5.5,
+          "corners": "tl bl",
+          "x": 2,
+          "y": 4,
+          "fill": {
+            "gradient": [
+              [
+                0,
+                "$panel_top"
+              ],
+              [
+                1,
+                "$panel_bot"
+              ]
+            ],
+            "angle": 90
+          },
+          "border": [
+            1,
+            "#020a24"
+          ],
+          "w": 170,
+          "h": 44
+        },
+        {
+          "type": "shape",
+          "id": "b_f_lit",
+          "preset": "cut-corner",
+          "cut": 4.5,
+          "corners": "tl bl",
+          "x": 3.5,
+          "y": 5.5,
+          "fill": "#00000000",
+          "border": [
+            1,
+            "$edge_in"
+          ],
+          "w": 167,
+          "h": 41
+        },
+        {
+          "type": "shape",
+          "id": "p_f_outer",
+          "preset": "cut-corner",
+          "cut": 13,
+          "x": 158,
+          "y": 0,
+          "fill": "$frame_dark",
+          "border": [
+            2,
+            "$edge_hi"
+          ],
+          "glow": [
+            0,
+            0,
+            5,
+            "$edge_glow"
+          ],
+          "w": 42,
+          "h": 52
+        },
+        {
+          "type": "shape",
+          "id": "p_f_body",
+          "preset": "cut-corner",
+          "cut": 11.5,
+          "x": 160,
+          "y": 2,
+          "fill": {
+            "gradient": [
+              [
+                0,
+                "$portrait_top"
+              ],
+              [
+                1,
+                "$portrait_bot"
+              ]
+            ],
+            "angle": 90
+          },
+          "border": [
+            1,
+            "#020a24"
+          ],
+          "w": 38,
+          "h": 48
+        },
+        {
+          "type": "shape",
+          "id": "p_f_lit",
+          "preset": "cut-corner",
+          "cut": 10.5,
+          "x": 161.5,
+          "y": 3.5,
+          "fill": "#00000000",
+          "border": [
+            1,
+            "$edge_in"
+          ],
+          "w": 35,
+          "h": 45
+        },
+        {
+          "type": "text",
+          "id": "name",
+          "x": 8,
+          "y": 2,
+          "w": 60,
+          "h": 15,
+          "text": "{enemy.name}",
+          "font": "main",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "clip"
+        },
+        {
+          "type": "text",
+          "id": "lvl",
+          "x": 66,
+          "y": 5.5,
+          "w": 14,
+          "h": 10,
+          "text": "Lv.",
+          "font": "main",
+          "size": 7.5,
+          "color": "$lv_foe",
+          "visible": "enemy.level > 0"
+        },
+        {
+          "type": "text",
+          "id": "lvn",
+          "x": 77,
+          "y": 2.5,
+          "w": 24,
+          "h": 14,
+          "text": "{enemy.level}",
+          "font": "main",
+          "size": 12,
+          "color": "$lv_foe",
+          "visible": "enemy.level > 0"
+        },
+        {
+          "type": "group",
+          "id": "slots",
+          "x": 108,
+          "y": 3,
+          "w": 36,
+          "h": 12,
+          "children": [
+            {
+              "type": "repeat",
+              "id": "icons",
+              "list": "enemy.slot",
+              "component": "slot",
+              "max": 3,
+              "gap": 3,
+              "layout": "row",
+              "x": 0,
+              "y": 2
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "hl",
+          "x": 8,
+          "y": 16,
+          "w": 18,
+          "h": 12,
+          "text": "HP",
+          "font": "main",
+          "size": 8.5,
+          "color": "$lbl_hp"
+        },
+        {
+          "type": "bar",
+          "id": "hp",
+          "x": 24,
+          "y": 18.5,
+          "w": 70,
+          "h": 6,
+          "bind": "enemy.hp",
+          "max": "enemy.max_hp",
+          "fill": "$hp",
+          "track": "$track",
+          "radius": 3,
+          "border": [
+            1,
+            "#020a24"
+          ],
+          "trail": {
+            "delay": 0.35,
+            "time": 0.45,
+            "fill": "$trail"
+          },
+          "thresholds": [
+            {
+              "below": 0.25,
+              "fill": "$hp_low"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "hpnum",
+          "x": 96,
+          "y": 15.5,
+          "w": 56,
+          "h": 13,
+          "text": "{enemy.hp} / {enemy.max_hp}",
+          "font": "main",
+          "size": 10,
+          "color": "$ink",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "id": "ml",
+          "x": 8,
+          "y": 27,
+          "w": 18,
+          "h": 12,
+          "text": "MP",
+          "font": "main",
+          "size": 8.5,
+          "color": "$lbl_mp",
+          "visible": "enemy.mp >= 0"
+        },
+        {
+          "type": "bar",
+          "id": "mp",
+          "x": 24,
+          "y": 29.5,
+          "w": 70,
+          "h": 6,
+          "bind": "enemy.mp",
+          "max": "enemy.max_mp",
+          "fill": "$mp",
+          "track": "$track",
+          "radius": 3,
+          "border": [
+            1,
+            "#020a24"
+          ],
+          "visible": "enemy.mp >= 0"
+        },
+        {
+          "type": "text",
+          "id": "mpnum",
+          "x": 96,
+          "y": 26.5,
+          "w": 56,
+          "h": 13,
+          "text": "{enemy.mp} / {enemy.max_mp}",
+          "font": "main",
+          "size": 10,
+          "color": "$ink",
+          "align": "right",
+          "visible": "enemy.mp >= 0"
         }
       ]
     }

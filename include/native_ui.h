@@ -28,6 +28,7 @@ typedef struct {
     char name[2][32];           /* UTF-8 */
     int slots[2][3];            /* -1 nobody, 0 well, 1 hurt, 2 down, 3 with a status */
     int active[2];              /* the slot in front */
+    int level[2];               /* the Digimon's level in front */
 } NativeUiBattle;
 void native_ui_battle(const NativeUiBattle *b);
 

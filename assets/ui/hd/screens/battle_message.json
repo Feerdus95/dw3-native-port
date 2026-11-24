@@ -21,16 +21,40 @@
       "anchor": "bc",
       "x": 0,
       "y": -8,
-      "w": 280,
+      "w": 0,
       "h": 46,
       "children": [
         {
           "type": "shape",
-          "id": "bg",
+          "id": "f_outer",
           "preset": "cut-corner",
-          "cut": 6,
-          "w": 280,
-          "h": 46,
+          "cut": 8,
+          "corners": "tl tr br bl",
+          "x": 0,
+          "y": 0,
+          "fill": "$frame_dark",
+          "border": [
+            2,
+            "$edge_hi"
+          ],
+          "glow": [
+            0,
+            0,
+            5,
+            "$edge_glow"
+          ],
+          "stretch": "x",
+          "w": 0,
+          "h": 46
+        },
+        {
+          "type": "shape",
+          "id": "f_body",
+          "preset": "cut-corner",
+          "cut": 6.5,
+          "corners": "tl tr br bl",
+          "x": 2,
+          "y": 2,
           "fill": {
             "gradient": [
               [
@@ -46,22 +70,80 @@
           },
           "border": [
             1,
-            "$edge"
+            "#020a24"
           ],
-          "shadow": [
-            0,
+          "stretch": "x",
+          "w": 2,
+          "h": 42
+        },
+        {
+          "type": "shape",
+          "id": "f_lit",
+          "preset": "cut-corner",
+          "cut": 5.5,
+          "corners": "tl tr br bl",
+          "x": 3.5,
+          "y": 3.5,
+          "fill": "#00000000",
+          "border": [
+            1,
+            "$edge_in"
+          ],
+          "stretch": "x",
+          "w": 3.5,
+          "h": 39
+        },
+        {
+          "type": "rect",
+          "id": "i_ring",
+          "x": 6,
+          "y": 11,
+          "w": 24,
+          "h": 24,
+          "radius": 12,
+          "fill": {
+            "gradient": [
+              [
+                0,
+                "#0d3a9a"
+              ],
+              [
+                1,
+                "#041544"
+              ]
+            ],
+            "angle": 90
+          },
+          "border": [
             2,
-            6,
-            "#00000080"
+            "$edge_in"
+          ],
+          "glow": [
+            0,
+            0,
+            5,
+            "$edge_glow"
           ]
+        },
+        {
+          "type": "text",
+          "id": "i_i",
+          "x": 6,
+          "y": 12.5,
+          "w": 24,
+          "h": 20,
+          "text": "i",
+          "font": "main",
+          "size": 15,
+          "color": "#ffffff",
+          "align": "center"
         },
         {
           "type": "group",
           "id": "lines",
-          "x": 14,
-          "y": 5,
-          "w": 240,
-          "h": 38,
+          "x": 40,
+          "y": 7,
+          "h": 34,
           "children": [
             {
               "type": "repeat",
@@ -80,12 +162,14 @@
           "preset": "chevron",
           "w": 8,
           "h": 8,
-          "x": 262,
-          "y": 32,
-          "fill": "$gauge",
-          "visible": "message.arrow == 1"
+          "x": -14,
+          "y": -8,
+          "fill": "$edge_in",
+          "visible": "message.arrow == 1",
+          "anchor": "br"
         }
-      ]
+      ],
+      "stretch": "x"
     }
   ]
 }

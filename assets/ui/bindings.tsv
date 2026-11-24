@@ -6,6 +6,8 @@ player.mp	number	-1	9999	The partner's MP; -1 for a temporary Digimon, which spe
 player.max_mp	number	-1	9999	The partner's maximum MP; -1 for a temporary Digimon
 enemy.mp	number	-1	9999	The enemy's MP
 enemy.max_mp	number	-1	9999	The enemy's maximum MP
+player.level	number	0	99	The partner's level
+enemy.level	number	0	99	The enemy's level
 gauge	number	0	1000	The technique gauge; full at 1000
 gauge_full	number	0	1	1 when the technique gauge is full
 player.name	text	0	0	The partner's name

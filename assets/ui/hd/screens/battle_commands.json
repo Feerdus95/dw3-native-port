@@ -19,10 +19,10 @@
       "type": "group",
       "id": "menu",
       "anchor": "bl",
-      "x": 0,
-      "y": -8,
-      "w": 140,
-      "h": 130,
+      "x": 20,
+      "y": -36,
+      "w": 112,
+      "h": 122,
       "children": [
         {
           "type": "repeat",
@@ -30,8 +30,85 @@
           "list": "commands.row",
           "component": "command_row",
           "max": 6,
-          "gap": 4,
+          "gap": 3,
           "layout": "column"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "context",
+      "anchor": "tr",
+      "x": 0,
+      "y": 70,
+      "w": 118,
+      "h": 74,
+      "children": [
+        {
+          "type": "shape",
+          "id": "f_outer",
+          "preset": "cut-corner",
+          "cut": 9,
+          "corners": "tl br",
+          "x": 0,
+          "y": 0,
+          "fill": "$frame_dark",
+          "border": [
+            2,
+            "$edge_hi"
+          ],
+          "glow": [
+            0,
+            0,
+            5,
+            "$edge_glow"
+          ],
+          "w": 118,
+          "h": 74
+        },
+        {
+          "type": "shape",
+          "id": "f_body",
+          "preset": "cut-corner",
+          "cut": 7.5,
+          "corners": "tl br",
+          "x": 2,
+          "y": 2,
+          "fill": {
+            "gradient": [
+              [
+                0,
+                "$panel_top"
+              ],
+              [
+                1,
+                "$panel_bot"
+              ]
+            ],
+            "angle": 90
+          },
+          "border": [
+            1,
+            "#020a24"
+          ],
+          "w": 114,
+          "h": 70
+        },
+        {
+          "type": "shape",
+          "id": "f_lit",
+          "preset": "cut-corner",
+          "cut": 6.5,
+          "corners": "tl br",
+          "x": 3.5,
+          "y": 3.5,
+          "fill": "#00000000",
+          "border": [
+            1,
+            "$edge_in"
+          ],
+          "w": 111,
+          "h": 67
         }
       ]
     }

@@ -1,17 +1,40 @@
 {
   "component": "command_row",
   "size": [
-    140,
+    110,
     18
   ],
   "elements": [
     {
       "type": "shape",
-      "id": "bg",
+      "id": "u_f_outer",
       "preset": "cut-corner",
-      "cut": 4,
-      "w": 120,
-      "h": 18,
+      "cut": 5,
+      "corners": "tr bl",
+      "x": 8,
+      "y": 0,
+      "fill": "$frame_dark",
+      "border": [
+        2,
+        "$edge_hi"
+      ],
+      "glow": [
+        0,
+        0,
+        5,
+        "$edge_glow"
+      ],
+      "w": 100,
+      "h": 17
+    },
+    {
+      "type": "shape",
+      "id": "u_f_body",
+      "preset": "cut-corner",
+      "cut": 3.5,
+      "corners": "tr bl",
+      "x": 10,
+      "y": 2,
       "fill": {
         "gradient": [
           [
@@ -27,22 +50,212 @@
       },
       "border": [
         1,
-        "$edge"
+        "#020a24"
       ],
+      "w": 96,
+      "h": 13
+    },
+    {
+      "type": "shape",
+      "id": "u_f_lit",
+      "preset": "cut-corner",
+      "cut": 2.5,
+      "corners": "tr bl",
+      "x": 11.5,
+      "y": 3.5,
+      "fill": "#00000000",
+      "border": [
+        1,
+        "$edge_in"
+      ],
+      "w": 93,
+      "h": 10
+    },
+    {
+      "type": "shape",
+      "id": "s_f_outer",
+      "preset": "cut-corner",
+      "cut": 5,
+      "corners": "tr bl",
+      "x": 8,
+      "y": 0,
+      "fill": "$frame_dark",
+      "border": [
+        2,
+        "#9ff0ff"
+      ],
+      "glow": [
+        0,
+        0,
+        8,
+        "#5fe6ffff"
+      ],
+      "w": 100,
+      "h": 17,
+      "visible": "commands.sel == {index}"
+    },
+    {
+      "type": "shape",
+      "id": "s_f_body",
+      "preset": "cut-corner",
+      "cut": 3.5,
+      "corners": "tr bl",
+      "x": 10,
+      "y": 2,
+      "fill": {
+        "gradient": [
+          [
+            0,
+            "$sel_top"
+          ],
+          [
+            1,
+            "$sel_bot"
+          ]
+        ],
+        "angle": 90
+      },
+      "border": [
+        1,
+        "#020a24"
+      ],
+      "w": 96,
+      "h": 13,
+      "visible": "commands.sel == {index}"
+    },
+    {
+      "type": "shape",
+      "id": "s_f_lit",
+      "preset": "cut-corner",
+      "cut": 2.5,
+      "corners": "tr bl",
+      "x": 11.5,
+      "y": 3.5,
+      "fill": "#00000000",
+      "border": [
+        1,
+        "#ffffff"
+      ],
+      "w": 93,
+      "h": 10,
+      "visible": "commands.sel == {index}"
+    },
+    {
+      "type": "image",
+      "id": "ic_sword",
+      "src": "icons/sword.png",
+      "x": 14,
+      "y": 2.5,
+      "w": 12,
+      "h": 12,
+      "fit": "contain",
+      "tint": "#ffffff",
+      "visible": "{index} == 0",
       "states": [
-        {
-          "when": "commands.sel == {index}",
-          "set": {
-            "border": [
-              2,
-              "#ffffff"
-            ]
-          }
-        },
         {
           "when": "{item}.enabled == 0",
           "set": {
-            "opacity": 0.5
+            "opacity": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "ic_chip",
+      "src": "icons/chip.png",
+      "x": 14,
+      "y": 2.5,
+      "w": 12,
+      "h": 12,
+      "fit": "contain",
+      "tint": "#ffffff",
+      "visible": "{index} == 1",
+      "states": [
+        {
+          "when": "{item}.enabled == 0",
+          "set": {
+            "opacity": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "ic_shield",
+      "src": "icons/shield.png",
+      "x": 14,
+      "y": 2.5,
+      "w": 12,
+      "h": 12,
+      "fit": "contain",
+      "tint": "#ffffff",
+      "visible": "{index} == 2",
+      "states": [
+        {
+          "when": "{item}.enabled == 0",
+          "set": {
+            "opacity": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "ic_tag",
+      "src": "icons/tag.png",
+      "x": 14,
+      "y": 2.5,
+      "w": 12,
+      "h": 12,
+      "fit": "contain",
+      "tint": "#ffffff",
+      "visible": "{index} == 3",
+      "states": [
+        {
+          "when": "{item}.enabled == 0",
+          "set": {
+            "opacity": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "ic_item",
+      "src": "icons/item.png",
+      "x": 14,
+      "y": 2.5,
+      "w": 12,
+      "h": 12,
+      "fit": "contain",
+      "tint": "#ffffff",
+      "visible": "{index} == 4",
+      "states": [
+        {
+          "when": "{item}.enabled == 0",
+          "set": {
+            "opacity": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "ic_run",
+      "src": "icons/run.png",
+      "x": 14,
+      "y": 2.5,
+      "w": 12,
+      "h": 12,
+      "fit": "contain",
+      "tint": "#ffffff",
+      "visible": "{index} == 5",
+      "states": [
+        {
+          "when": "{item}.enabled == 0",
+          "set": {
+            "opacity": 0.4
           }
         }
       ]
@@ -50,13 +263,13 @@
     {
       "type": "text",
       "id": "label",
-      "x": 12,
-      "y": 4,
-      "w": 120,
-      "h": 14,
+      "x": 32,
+      "y": 2.5,
+      "w": 72,
+      "h": 13,
       "text": "{{item}.label}",
       "font": "main",
-      "size": 11,
+      "size": 11.5,
       "color": "$ink",
       "states": [
         {
@@ -74,20 +287,58 @@
       ]
     },
     {
-      "type": "rect",
+      "type": "shape",
       "id": "pick",
-      "x": 3,
-      "y": 6,
-      "w": 5,
-      "h": 6,
-      "radius": 2,
-      "fill": "#ffffff00",
-      "states": [
+      "preset": "polygon",
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          13
+        ],
+        [
+          9,
+          6.5
+        ]
+      ],
+      "x": -1,
+      "y": 2,
+      "w": 9,
+      "h": 13,
+      "fill": "#4fd0ff",
+      "border": [
+        1,
+        "#ffffff"
+      ],
+      "glow": [
+        0,
+        0,
+        5,
+        "#4fd0ffd0"
+      ],
+      "visible": "commands.sel == {index}",
+      "anim": [
         {
-          "when": "commands.sel == {index}",
-          "set": {
-            "fill": "$gauge"
-          }
+          "on": "always",
+          "dur": 0.8,
+          "ease": "sine",
+          "keys": [
+            {
+              "t": 0,
+              "dx": 0
+            },
+            {
+              "t": 0.5,
+              "dx": 2.5
+            },
+            {
+              "t": 1,
+              "dx": 0
+            }
+          ]
         }
       ]
     }
