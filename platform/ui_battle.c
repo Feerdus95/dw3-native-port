@@ -41,6 +41,11 @@ void native_ui_report_partner(int index, const NativeUiReportPartner *p) {
 }
 
 static NativeUiInfo s_info;
+static Uint64 s_view_at; /* the partner view's frame was asked for */
+void native_ui_view(void) {
+    s_view_at = SDL_GetTicks();
+}
+
 static Uint64 s_info_at;
 
 void native_ui_partner_info(const NativeUiInfo *i) {
@@ -299,6 +304,7 @@ static void update(void) {
     ui_game_show("battle_hud", SDL_GetTicks() - s_at < HUD_MS);
     ui_game_show("battle_back", SDL_GetTicks() - s_rep_at < REP_MS);
     ui_game_show("battle_report", SDL_GetTicks() - s_rep_at < REP_MS);
+    ui_game_show("battle_view", SDL_GetTicks() - s_view_at < HUD_MS);
     ui_game_show("battle_partner_info", SDL_GetTicks() - s_info_at < HUD_MS);
     for (m = 0; m < NUI_MENU_COUNT; m++) ui_game_show(MENU_SCREEN[m], SDL_GetTicks() - s_menu_at[m] < HUD_MS);
 }

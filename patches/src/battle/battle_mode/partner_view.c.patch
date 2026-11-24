@@ -1,0 +1,15 @@
+--- pa/src/battle/battle_mode/partner_view.c	2026-11-24 18:31:01.548590500 -0300
++++ pb/src/battle/battle_mode/partner_view.c	2026-11-24 18:31:03.188535500 -0300
+@@ -6,6 +6,12 @@
+ void FIGHTSTG_drawPartnerViewFrame(PartnerView *task, FighterCamera **cameras) {
+     SpriteDrawer drawer;
+ 
++#ifdef NATIVE
++    native_ui_view();
++    if (native_ui_hides("battle_view")) { /* the HD interface frames the view */
++        return;
++    }
++#endif
+     initSpriteDrawer(&drawer);
+     drawer.setLayerId(BATTLE_LAYER_MENUS, 0);
+     drawer.setTexture(0x200, 0);
