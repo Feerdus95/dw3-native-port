@@ -30,7 +30,7 @@
           "preset": "cut-corner",
           "cut": 6,
           "w": 144,
-          "h": 44,
+          "h": 50,
           "fill": {
             "gradient": [
               [
@@ -53,7 +53,8 @@
             2,
             6,
             "#00000080"
-          ]
+          ],
+          "states": []
         },
         {
           "type": "text",
@@ -85,7 +86,7 @@
           "type": "bar",
           "id": "hp",
           "x": 9,
-          "y": 19,
+          "y": 14,
           "w": 126,
           "h": 9,
           "bind": "enemy.hp",
@@ -120,7 +121,9 @@
               "component": "slot",
               "max": 3,
               "gap": 3,
-              "layout": "row"
+              "layout": "row",
+              "x": 0,
+              "y": 4
             }
           ]
         }
@@ -141,7 +144,7 @@
           "preset": "cut-corner",
           "cut": 6,
           "w": 144,
-          "h": 44,
+          "h": 50,
           "fill": {
             "gradient": [
               [
@@ -193,10 +196,23 @@
           "align": "right"
         },
         {
+          "type": "text",
+          "id": "mpnum",
+          "x": 53,
+          "y": 25,
+          "w": 82,
+          "h": 14,
+          "text": "{player.mp} / {player.max_mp}",
+          "font": "main",
+          "size": 10,
+          "color": "$dim",
+          "align": "right"
+        },
+        {
           "type": "bar",
           "id": "hp",
           "x": 9,
-          "y": 19,
+          "y": 14,
           "w": 126,
           "h": 9,
           "bind": "player.hp",
@@ -231,20 +247,48 @@
               "component": "slot",
               "max": 3,
               "gap": 3,
-              "layout": "row"
+              "layout": "row",
+              "x": 0,
+              "y": 4
             }
           ]
         },
         {
           "type": "bar",
+          "id": "mp",
+          "x": 9,
+          "y": 28,
+          "w": 63.380001068115234,
+          "h": 4,
+          "bind": "player.mp",
+          "max": "player.max_mp",
+          "fill": "$gauge",
+          "track": "$track",
+          "radius": 2
+        },
+        {
+          "type": "text",
+          "id": "blastlabel",
+          "x": 74,
+          "y": 30,
+          "w": 61,
+          "h": 10,
+          "text": "BLAST",
+          "font": "main",
+          "size": 7,
+          "color": "$dim",
+          "align": "left"
+        },
+        {
+          "type": "bar",
           "id": "gauge",
-          "x": 80,
-          "y": 34,
-          "w": 55,
-          "h": 5,
+          "x": 74,
+          "y": 40,
+          "w": 61,
+          "h": 4,
           "bind": "gauge",
           "max": 1000,
-          "fill": "$gauge",
+          "fill": "$blast",
           "track": "$track",
           "radius": 2,
           "states": [

@@ -31,7 +31,9 @@
           "component": "digivolve_row",
           "max": 4,
           "gap": 2,
-          "layout": "column"
+          "layout": "column",
+          "x": 8,
+          "y": 0
         }
       ]
     }

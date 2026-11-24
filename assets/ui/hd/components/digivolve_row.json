@@ -10,7 +10,7 @@
       "id": "bg",
       "preset": "cut-corner",
       "cut": 4,
-      "w": 130,
+      "w": 120,
       "h": 18,
       "fill": {
         "gradient": [
@@ -51,7 +51,7 @@
       "type": "text",
       "id": "label",
       "x": 12,
-      "y": 2,
+      "y": 4,
       "w": 110,
       "h": 14,
       "text": "{{item}.label}",

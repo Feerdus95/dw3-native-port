@@ -31,7 +31,9 @@
           "component": "switch_row",
           "max": 2,
           "gap": 6,
-          "layout": "column"
+          "layout": "column",
+          "x": 3,
+          "y": 0
         }
       ]
     }
