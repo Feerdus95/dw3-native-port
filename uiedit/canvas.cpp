@@ -259,6 +259,10 @@ void canvas_panel() {
     ImVec2 a = to_screen({cv.v.x, cv.v.y}), b = {a.x + cv.v.w, a.y + cv.v.h};
     if (g.bg == 1) checker(d, a, b);
     else if (g.bg == 2 && g.bgTex) d->AddImage((ImTextureID)(intptr_t)g.bgTex, a, b);
+    if (!g.proj.theme) { /* the runtime refused the theme: say why instead of an empty canvas */
+        d->AddText({p0.x + 16, p0.y + 16}, IM_COL32(255, 120, 110, 255), "The theme does not load, so nothing can be drawn:");
+        for (int k = 0; k < g.proj.errors.n && k < 6; k++) d->AddText({p0.x + 16, p0.y + 40 + 18.f * k}, IM_COL32(230, 230, 235, 255), g.proj.errors.item[k].text);
+    }
     d->AddCallback(premul, nullptr);
     d->AddImage((ImTextureID)(intptr_t)ftex, p0, {p0.x + w, p0.y + h}, {0, 1}, {1, 0});
     d->AddCallback(normal, nullptr);

@@ -133,7 +133,7 @@ JV make_element(const std::string &type, const std::string &id, Project &p) {
     else if (type == "shape") e.set("preset", "cut-corner").set("cut", 6).set("w", 100).set("h", 30).set("fill", "$panel").set("border", [] { JV b = JV::arr(); b.push(1), b.push("$edge"); return b; }());
     else if (type == "line") e.set("to", [] { JV b = JV::arr(); b.push(60), b.push(0); return b; }()).set("width", 1).set("color", "$edge");
     else if (type == "image") e.set("w", 32).set("h", 32).set("src", "");
-    else if (type == "nine") e.set("w", 64).set("h", 32).set("src", "");
+    else if (type == "nine") e.set("w", 64).set("h", 32).set("src", ""); /* the theme fails to load until a file is chosen: the canvas says so */
     else if (type == "bar") e.set("w", 100).set("h", 8).set("bind", "").set("max", "").set("fill", "$edge").set("track", "#000000");
     else if (type == "arc") e.set("w", 40).set("h", 40).set("bind", "").set("max", "").set("fill", "$edge").set("track", "#000000");
     else if (type == "text") e.set("w", 100).set("h", 14).set("text", "Text").set("font", font()).set("size", 10).set("color", "$ink");

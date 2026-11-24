@@ -21,7 +21,12 @@ static std::string base() {
 
 std::string find_theme_dir(const std::string &n) {
     SDL_PathInfo pi;
-    if (SDL_GetPathInfo((n + "/theme.json").c_str(), &pi)) return n;
+    if (SDL_GetPathInfo((n + "/theme.json").c_str(), &pi)) {
+        char *cwd = SDL_GetCurrentDirectory();
+        std::string abs = n.size() > 1 && n[1] == ':' ? n : std::string(cwd ? cwd : "") + n; /* last.txt keeps it: a relative path breaks from another folder */
+        SDL_free(cwd);
+        return abs;
+    }
     for (const char *fmt : {"%sdata/ui/%s", "%sui/%s", "%s../assets/ui/%s", "%s../../assets/ui/%s"}) {
         char p[1024];
         snprintf(p, sizeof p, fmt, base().c_str(), n.c_str());
@@ -56,7 +61,10 @@ void app_setup(const CliResult &cli) {
     }
     std::string t = cli.open.empty() ? last : cli.open;
     if (t.empty()) t = "hd"; /* the shipped theme, to have something to look at the first time */
-    if (!t.empty()) open_theme(find_theme_dir(t).empty() ? t : find_theme_dir(t));
+    std::string dir = find_theme_dir(t);
+    if (dir.empty() && cli.open.empty()) dir = find_theme_dir("hd"); /* the last one was a path from another folder: the shipped theme instead of an empty editor */
+    if (!dir.empty()) open_theme(dir);
+    else if (!t.empty()) open_theme(t);
 }
 
 /* --selftest <theme>: open -> save writes the same bytes; 200 random commands undone give the files back byte for byte, redone give the same result */
