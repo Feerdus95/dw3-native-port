@@ -176,8 +176,12 @@ static void apply_resize(ImVec2 du, bool keep, bool center) {
     g.proj.begin("Resize", true);
     g.proj.doc(o.s.file);
     if (JV *e = find_el(g.proj, o.s)) {
-        e->set("w", round2(nw)).set("h", round2(nh));
-        e->set("x", round2(o.x + l * (1 - ax) + r * ax)).set("y", round2(o.y + t * (1 - ay) + b * ay));
+        std::string st = e->str("stretch");
+        bool stx = st == "x" || st == "xy", sty = st == "y" || st == "xy"; /* stretched: x is the left edge and w the margin on the right */
+        if (stx) e->set("x", round2(o.x + l)).set("w", round2(o.w - r));
+        else e->set("w", round2(nw)).set("x", round2(o.x + l * (1 - ax) + r * ax));
+        if (sty) e->set("y", round2(o.y + t)).set("h", round2(o.h - b));
+        else e->set("h", round2(nh)).set("y", round2(o.y + t * (1 - ay) + b * ay));
     }
     g.proj.end();
 }
@@ -226,9 +230,13 @@ static void apply_scale(ImVec2 du, bool keep, bool center) {
         anchor_of(o.anchor, ax, ay);
         double ox = o.box[0], oy = o.box[1], ow = o.box[2], oh = o.box[3];
         double px = nl + (ox - ux0) * sx, py = nt + (oy - uy0) * sy, pw = ow * sx, ph = oh * sy;
-        c.set("x", round2(c.num("x") + (px - ox) + (pw - ow) * ax)).set("y", round2(c.num("y") + (py - oy) + (ph - oh) * ay));
-        if (JV *w = c.get("w")) if (w->isNum()) w->n = round2(w->n * sx);
-        if (JV *h = c.get("h")) if (h->isNum()) h->n = round2(h->n * sy);
+        std::string st = c.str("stretch");
+        bool stx = st == "x" || st == "xy", sty = st == "y" || st == "xy"; /* stretched: w and h are margins on the far side */
+        c.set("x", round2(c.num("x") + (px - ox) + (stx ? 0 : (pw - ow) * ax))).set("y", round2(c.num("y") + (py - oy) + (sty ? 0 : (ph - oh) * ay)));
+        if (stx) c.set("w", round2(c.num("w") - ((px + pw) - (ox + ow))));
+        else if (JV *w = c.get("w")) if (w->isNum()) w->n = round2(w->n * sx);
+        if (sty) c.set("h", round2(c.num("h") - ((py + ph) - (oy + oh))));
+        else if (JV *h = c.get("h")) if (h->isNum()) h->n = round2(h->n * sy);
         scale_inner(c, sx, sy, true);
         *e = std::move(c);
     }

@@ -19,8 +19,8 @@
       "type": "group",
       "id": "list",
       "anchor": "bl",
-      "x": 0,
-      "y": -36,
+      "x": 1,
+      "y": -0.25,
       "w": 156,
       "h": 140,
       "children": [
@@ -39,9 +39,9 @@
       "type": "group",
       "id": "desc",
       "anchor": "bl",
-      "x": 0,
-      "y": -6,
-      "w": 300,
+      "x": 162,
+      "y": -0.25,
+      "w": 240,
       "h": 26,
       "children": [
         {
@@ -49,7 +49,64 @@
           "id": "bg",
           "preset": "cut-corner",
           "cut": 5,
-          "w": 300,
+          "w": 240,
+          "h": 26,
+          "fill": {
+            "gradient": [
+              [
+                0,
+                "$panel_top"
+              ],
+              [
+                1,
+                "$panel_bot"
+              ]
+            ],
+            "angle": 90
+          },
+          "border": [
+            1,
+            "$edge"
+          ],
+          "shadow": [
+            0,
+            2,
+            6,
+            "#00000080"
+          ],
+          "x": 0,
+          "y": 0
+        },
+        {
+          "type": "text",
+          "id": "text",
+          "x": 10,
+          "y": 3,
+          "w": 220,
+          "h": 20,
+          "text": "{items.desc}",
+          "font": "main",
+          "size": 9,
+          "color": "$ink",
+          "overflow": "wrap"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "page",
+      "anchor": "bl",
+      "x": 162,
+      "y": -31.84000015258789,
+      "w": 42,
+      "h": 26,
+      "children": [
+        {
+          "type": "shape",
+          "id": "bg",
+          "preset": "cut-corner",
+          "cut": 4.090000152587891,
+          "w": 42,
           "h": 26,
           "fill": {
             "gradient": [
@@ -77,69 +134,14 @@
         },
         {
           "type": "text",
-          "id": "text",
-          "x": 10,
-          "y": 3,
-          "w": 280,
-          "h": 20,
-          "text": "{items.desc}",
-          "font": "main",
-          "size": 9,
-          "color": "$ink",
-          "overflow": "wrap"
-        }
-      ]
-    },
-    {
-      "type": "group",
-      "id": "page",
-      "anchor": "bl",
-      "x": 162,
-      "y": -36,
-      "w": 92,
-      "h": 22,
-      "children": [
-        {
-          "type": "shape",
-          "id": "bg",
-          "preset": "cut-corner",
-          "cut": 5,
-          "w": 92,
-          "h": 22,
-          "fill": {
-            "gradient": [
-              [
-                0,
-                "$panel_top"
-              ],
-              [
-                1,
-                "$panel_bot"
-              ]
-            ],
-            "angle": 90
-          },
-          "border": [
-            1,
-            "$edge"
-          ],
-          "shadow": [
-            0,
-            2,
-            6,
-            "#00000080"
-          ]
-        },
-        {
-          "type": "text",
           "id": "pg",
-          "x": 8,
-          "y": 3,
-          "w": 76,
-          "h": 14,
+          "x": 4,
+          "y": 5.590000152587891,
+          "w": 34,
+          "h": 16,
           "text": "< {items.page} / {items.pages} >",
           "font": "main",
-          "size": 10,
+          "size": 8.1899995803833,
           "color": "$dim",
           "align": "center"
         }
