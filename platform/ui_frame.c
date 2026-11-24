@@ -859,6 +859,7 @@ static int screen_active(const UiTheme *t, int s) {
 }
 
 void ui_frame(UiTheme *t, const UiView *view, float dt, UiDrawList *out) {
+    t->wide = view->wide;
     Fr f;
     int s, i, a, b;
     uint8_t act[UI_MAX_SCREENS];

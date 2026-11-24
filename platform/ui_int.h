@@ -101,7 +101,7 @@ typedef struct UiProps {
 } UiProps;
 
 /* Conditions and number expressions, a tree in UiTheme.expr */
-enum { E_NUM, E_STR, E_BIND, E_NOT, E_NEG, E_AND, E_OR, E_EQ, E_NE, E_LT, E_LE, E_GT, E_GE, E_ADD, E_SUB, E_MUL, E_DIV };
+enum { E_NUM, E_STR, E_BIND, E_NOT, E_NEG, E_AND, E_OR, E_EQ, E_NE, E_LT, E_LE, E_GT, E_GE, E_ADD, E_SUB, E_MUL, E_DIV, E_WIDE };
 typedef struct {
     uint8_t op;
     int a, b;       /* operands */
@@ -186,6 +186,7 @@ typedef struct {
 
 struct UiTheme {
     char id[64], dir[1024];
+    int wide;            /* the view drawn now is 16:9 (expression view.wide) */
     UiProvider prov;
     UiNode *node;
     int nnode;

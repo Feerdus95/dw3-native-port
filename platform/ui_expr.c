@@ -99,6 +99,7 @@ static int p_atom(P *p) {
             name[n++] = *p->s++;
         }
         name[n] = 0;
+        if (SDL_strcmp(name, "view.wide") == 0) return node(p, E_WIDE, 0, 0); /* 1 in a 16:9 view, 0 in 4:3 */
         if ((e = node(p, E_BIND, 0, 0)) < 0) return -1;
         p->t->expr[e].bind = ui_binding_parse(&p->t->prov, name, idx);
         if (p->t->expr[e].bind < 0) {
@@ -203,6 +204,7 @@ int ui_expr_val(UiTheme *t, int i, UiValue *v) {
     v->type = UI_T_NUM;
     switch (e->op) {
     case E_NUM: v->num = e->num; return 1;
+    case E_WIDE: v->num = t->wide; return 1;
     case E_STR: v->type = UI_T_STR, v->str = e->str; return 1;
     case E_BIND:
         if (t->prov.get == NULL || !t->prov.get(t->prov.ctx, e->bind, e->idx, v) || v->type == 0) {

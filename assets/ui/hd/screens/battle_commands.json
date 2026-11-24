@@ -19,10 +19,10 @@
       "type": "group",
       "id": "menu",
       "anchor": "bl",
-      "x": 20,
+      "x": 12,
       "y": -36,
-      "w": 112,
-      "h": 122,
+      "w": 105,
+      "h": 104,
       "children": [
         {
           "type": "repeat",
@@ -30,10 +30,150 @@
           "list": "commands.row",
           "component": "command_row",
           "max": 6,
-          "gap": 3,
+          "gap": 1.8,
           "layout": "column",
           "x": 0,
-          "y": 22.780000686645508
+          "y": 0
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "hint",
+      "anchor": "bl",
+      "stretch": "x",
+      "x": 0,
+      "w": 0,
+      "y": -6,
+      "h": 19,
+      "children": [
+        {
+          "type": "shape",
+          "id": "f_outer",
+          "preset": "cut-corner",
+          "cut": 4.5,
+          "corners": "tl tr br bl",
+          "x": 0,
+          "y": 0,
+          "fill": "$frame_dark",
+          "border": [
+            2,
+            "$edge_hi"
+          ],
+          "glow": [
+            0,
+            0,
+            5,
+            "$edge_glow"
+          ],
+          "w": 0,
+          "h": 19,
+          "stretch": "x"
+        },
+        {
+          "type": "shape",
+          "id": "f_body",
+          "preset": "cut-corner",
+          "cut": 3.6,
+          "corners": "tl tr br bl",
+          "x": 1.4,
+          "y": 1.5,
+          "fill": {
+            "gradient": [
+              [
+                0,
+                "$panel_top"
+              ],
+              [
+                1,
+                "$panel_bot"
+              ]
+            ],
+            "angle": 90
+          },
+          "border": [
+            1,
+            "#020a24"
+          ],
+          "w": 1.4,
+          "h": 16,
+          "stretch": "x"
+        },
+        {
+          "type": "shape",
+          "id": "f_lit",
+          "preset": "cut-corner",
+          "cut": 3,
+          "corners": "tl tr br bl",
+          "x": 2.4,
+          "y": 2.8,
+          "fill": "#00000000",
+          "border": [
+            1,
+            "$edge_in"
+          ],
+          "w": 2.4,
+          "h": 13.4,
+          "stretch": "x"
+        },
+        {
+          "type": "rect",
+          "id": "i_ring",
+          "x": 5,
+          "y": 3,
+          "w": 13,
+          "h": 13,
+          "radius": 6.5,
+          "fill": {
+            "gradient": [
+              [
+                0,
+                "#0d3a9a"
+              ],
+              [
+                1,
+                "#041544"
+              ]
+            ],
+            "angle": 90
+          },
+          "border": [
+            1.5,
+            "$edge_in"
+          ],
+          "glow": [
+            0,
+            0,
+            5,
+            "$edge_glow"
+          ]
+        },
+        {
+          "type": "text",
+          "id": "i_i",
+          "x": 5,
+          "y": 3.6,
+          "w": 13,
+          "h": 12,
+          "text": "i",
+          "font": "main",
+          "size": 9,
+          "color": "#ffffff",
+          "align": "center"
+        },
+        {
+          "type": "text",
+          "id": "desc",
+          "stretch": "x",
+          "x": 22,
+          "w": 10,
+          "y": 4,
+          "h": 11,
+          "text": "{commands.desc}",
+          "font": "main",
+          "size": 8.6,
+          "color": "$ink",
+          "overflow": "clip"
         }
       ]
     }

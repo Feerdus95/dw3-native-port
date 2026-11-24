@@ -83,6 +83,7 @@ enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_
     X(NUI_MENU_COMMANDS, "commands.row", UI_T_LIST, 0, 8, "The command rows", F_ROWS) \
     X(NUI_MENU_COMMANDS, "commands.row[].label", UI_T_STR, 0, 0, "The row's text, in the game's language", F_LABEL) \
     X(NUI_MENU_COMMANDS, "commands.row[].enabled", UI_T_NUM, 0, 1, "0: greyed out (asleep, no digivolve)", F_ENABLED) \
+    X(NUI_MENU_COMMANDS, "commands.desc", UI_T_STR, 0, 0, "What the command under the cursor does, in the game's language", F_DESC) \
     X(NUI_MENU_TECHS, "techs.count", UI_T_NUM, 0, 6, "The techniques on the page", F_COUNT) \
     X(NUI_MENU_TECHS, "techs.sel", UI_T_NUM, 0, 5, "The row the cursor is on", F_SEL) \
     X(NUI_MENU_TECHS, "techs.locked", UI_T_NUM, 0, 1, "1: a technique was picked", F_LOCKED) \

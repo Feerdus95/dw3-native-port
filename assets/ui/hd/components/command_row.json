@@ -1,17 +1,17 @@
 {
   "component": "command_row",
   "size": [
-    110,
-    18
+    103.4,
+    15.84
   ],
   "elements": [
     {
       "type": "shape",
       "id": "u_f_outer",
       "preset": "cut-corner",
-      "cut": 5,
+      "cut": 4.5,
       "corners": "tr bl",
-      "x": 8,
+      "x": 7.52,
       "y": 0,
       "fill": "$frame_dark",
       "border": [
@@ -24,17 +24,17 @@
         5,
         "$edge_glow"
       ],
-      "w": 100,
-      "h": 17
+      "w": 94,
+      "h": 14.96
     },
     {
       "type": "shape",
       "id": "u_f_body",
       "preset": "cut-corner",
-      "cut": 3.5,
+      "cut": 3.15,
       "corners": "tr bl",
-      "x": 10,
-      "y": 2,
+      "x": 9.4,
+      "y": 1.76,
       "fill": {
         "gradient": [
           [
@@ -52,32 +52,32 @@
         1,
         "#020a24"
       ],
-      "w": 96,
-      "h": 13
+      "w": 90.24,
+      "h": 11.44
     },
     {
       "type": "shape",
       "id": "u_f_lit",
       "preset": "cut-corner",
-      "cut": 2.5,
+      "cut": 2.25,
       "corners": "tr bl",
-      "x": 11.5,
-      "y": 3.5,
+      "x": 10.81,
+      "y": 3.08,
       "fill": "#00000000",
       "border": [
         1,
         "$edge_in"
       ],
-      "w": 93,
-      "h": 10
+      "w": 87.42,
+      "h": 8.8
     },
     {
       "type": "shape",
       "id": "s_f_outer",
       "preset": "cut-corner",
-      "cut": 5,
+      "cut": 4.5,
       "corners": "tr bl",
-      "x": 8,
+      "x": 7.52,
       "y": 0,
       "fill": "$frame_dark",
       "border": [
@@ -90,18 +90,18 @@
         8,
         "#5fe6ffff"
       ],
-      "w": 100,
-      "h": 17,
+      "w": 94,
+      "h": 14.96,
       "visible": "commands.sel == {index}"
     },
     {
       "type": "shape",
       "id": "s_f_body",
       "preset": "cut-corner",
-      "cut": 3.5,
+      "cut": 3.15,
       "corners": "tr bl",
-      "x": 10,
-      "y": 2,
+      "x": 9.4,
+      "y": 1.76,
       "fill": {
         "gradient": [
           [
@@ -119,35 +119,35 @@
         1,
         "#020a24"
       ],
-      "w": 96,
-      "h": 13,
+      "w": 90.24,
+      "h": 11.44,
       "visible": "commands.sel == {index}"
     },
     {
       "type": "shape",
       "id": "s_f_lit",
       "preset": "cut-corner",
-      "cut": 2.5,
+      "cut": 2.25,
       "corners": "tr bl",
-      "x": 11.5,
-      "y": 3.5,
+      "x": 10.81,
+      "y": 3.08,
       "fill": "#00000000",
       "border": [
         1,
         "#ffffff"
       ],
-      "w": 93,
-      "h": 10,
+      "w": 87.42,
+      "h": 8.8,
       "visible": "commands.sel == {index}"
     },
     {
       "type": "image",
       "id": "ic_sword",
       "src": "icons/sword.png",
-      "x": 14,
-      "y": 3.5,
-      "w": 10,
-      "h": 10,
+      "x": 13.16,
+      "y": 3.08,
+      "w": 9,
+      "h": 9,
       "fit": "contain",
       "tint": "#ffffff",
       "visible": "{index} == 0",
@@ -164,10 +164,10 @@
       "type": "image",
       "id": "ic_chip",
       "src": "icons/chip.png",
-      "x": 14,
-      "y": 3.5,
-      "w": 10,
-      "h": 10,
+      "x": 13.16,
+      "y": 3.08,
+      "w": 9,
+      "h": 9,
       "fit": "contain",
       "tint": "#ffffff",
       "visible": "{index} == 1",
@@ -184,10 +184,10 @@
       "type": "image",
       "id": "ic_shield",
       "src": "icons/shield.png",
-      "x": 14,
-      "y": 3.5,
-      "w": 10,
-      "h": 10,
+      "x": 13.16,
+      "y": 3.08,
+      "w": 9,
+      "h": 9,
       "fit": "contain",
       "tint": "#ffffff",
       "visible": "{index} == 2",
@@ -204,10 +204,10 @@
       "type": "image",
       "id": "ic_tag",
       "src": "icons/tag.png",
-      "x": 14,
-      "y": 3.5,
-      "w": 10,
-      "h": 10,
+      "x": 13.16,
+      "y": 3.08,
+      "w": 9,
+      "h": 9,
       "fit": "contain",
       "tint": "#ffffff",
       "visible": "{index} == 3",
@@ -224,10 +224,10 @@
       "type": "image",
       "id": "ic_item",
       "src": "icons/item.png",
-      "x": 14,
-      "y": 2.5,
-      "w": 10,
-      "h": 10,
+      "x": 13.16,
+      "y": 2.2,
+      "w": 9,
+      "h": 9,
       "fit": "contain",
       "tint": "#ffffff",
       "visible": "{index} == 4",
@@ -244,10 +244,10 @@
       "type": "image",
       "id": "ic_run",
       "src": "icons/run.png",
-      "x": 14,
-      "y": 3.5,
-      "w": 10,
-      "h": 10,
+      "x": 13.16,
+      "y": 3.08,
+      "w": 9,
+      "h": 9,
       "fit": "contain",
       "tint": "#ffffff",
       "visible": "{index} == 5",
@@ -263,13 +263,13 @@
     {
       "type": "text",
       "id": "label",
-      "x": 32,
-      "y": 2.5,
-      "w": 72,
-      "h": 13,
+      "x": 30.08,
+      "y": 2.2,
+      "w": 67.68,
+      "h": 11.44,
       "text": "{{item}.label}",
       "font": "main",
-      "size": 11.5,
+      "size": 10.5,
       "color": "$ink",
       "states": [
         {
@@ -304,10 +304,10 @@
           6.5
         ]
       ],
-      "x": -1,
-      "y": 2,
-      "w": 9,
-      "h": 13,
+      "x": -0.94,
+      "y": 1.76,
+      "w": 8.46,
+      "h": 11.44,
       "fill": "#4fd0ff",
       "border": [
         1,

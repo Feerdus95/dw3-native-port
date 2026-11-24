@@ -73,6 +73,7 @@ commands.locked	number	0	1	1: a command was picked
 commands.row	list	0	8	The command rows
 commands.row[].label	text	0	0	The row's text, in the game's language
 commands.row[].enabled	number	0	1	0: greyed out (asleep, no digivolve)
+commands.desc	text	0	0	What the command under the cursor does, in the game's language
 techs.count	number	0	6	The techniques on the page
 techs.sel	number	0	5	The row the cursor is on
 techs.locked	number	0	1	1: a technique was picked
