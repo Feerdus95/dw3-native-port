@@ -1143,9 +1143,16 @@ static int elements(Ctx *c, Json *list, int parent) {
     return ok;
 }
 
+char *(*ui_read_hook)(const char *path, long *len);
+char **(*ui_list_hook)(const char *dir, int *n);
+
 static Json *load(Ctx *c, const char *path, const char *shown) {
     JsonInfo info;
-    Json *j = json_load(path, &(const JsonLimits){4 << 20, 48}, &info);
+    long len = 0;
+    char *mem = ui_read_hook != NULL ? ui_read_hook(path, &len) : NULL;
+    Json *j = mem != NULL ? json_parse(mem, len, &(const JsonLimits){4 << 20, 48}, &info) : json_load(path, &(const JsonLimits){4 << 20, 48}, &info);
+
+    SDL_free(mem);
 
     if (j == NULL) {
         ERR(c, "%s: line %d: %s", shown, info.line, info.msg);
@@ -1161,7 +1168,9 @@ static Json *load(Ctx *c, const char *path, const char *shown) {
 
 static int glob_sorted(const char *dir, char ***out) {
     int n = 0, i, j;
-    char **l = SDL_GlobDirectory(dir, "*.json", 0, &n);
+    char **l = ui_list_hook != NULL ? ui_list_hook(dir, &n) : NULL;
+
+    if (l == NULL) l = SDL_GlobDirectory(dir, "*.json", 0, &n);
 
     for (i = 1; l != NULL && i < n; i++) { /* the same order everywhere */
         for (j = i; j > 0 && strcmp(l[j - 1], l[j]) > 0; j--) {

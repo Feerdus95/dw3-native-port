@@ -1,0 +1,123 @@
+#include "sim.h"
+#include <SDL3/SDL.h>
+#include <algorithm>
+#include <cstring>
+#include <sstream>
+
+static int type_of(const std::string &s) {
+    return s == "number" ? UI_T_NUM : s == "text" ? UI_T_STR : s == "image" ? UI_T_IMG : s == "list" ? UI_T_LIST : 0;
+}
+
+bool Sim::load(const std::string &tsv) {
+    defs.clear(), store_.clear();
+    std::istringstream in(tsv);
+    std::string line;
+    std::vector<std::vector<std::string>> rows;
+    while (std::getline(in, line)) {
+        if (!line.empty() && line.back() == '\r') line.pop_back();
+        std::vector<std::string> f;
+        size_t a = 0;
+        for (;;) {
+            size_t b = line.find('\t', a);
+            f.push_back(line.substr(a, b == std::string::npos ? b : b - a));
+            if (b == std::string::npos) break;
+            a = b + 1;
+        }
+        if (f.size() >= 4 && type_of(f[1])) rows.push_back(f);
+    }
+    store_.reserve(rows.size() * 2);
+    for (auto &f : rows) {
+        UiBindingDef d{};
+        store_.push_back(f[0]);
+        d.name = store_.back().c_str();
+        d.type = type_of(f[1]);
+        d.lo = atof(f[2].c_str()), d.hi = atof(f[3].c_str());
+        store_.push_back(f.size() > 4 ? f[4] : "");
+        d.desc = store_.back().c_str();
+        defs.push_back(d);
+    }
+    reset();
+    return !defs.empty();
+}
+bool Sim::loadFile(const std::string &path) {
+    size_t n = 0;
+    void *d = SDL_LoadFile(path.c_str(), &n);
+    if (!d) return false;
+    manifest = path;
+    bool ok = load(std::string((const char *)d, n));
+    SDL_free(d);
+    return ok;
+}
+
+int Sim::find(const std::string &name) const {
+    for (size_t i = 0; i < defs.size(); i++) if (name == defs[i].name) return (int)i;
+    return -1;
+}
+
+/* "a.list[].b[].c" with indices {2,1} -> "a.list[2].b[1].c" */
+static std::string key_of(const char *name, const int idx[2]) {
+    std::string k;
+    int n = 0;
+    for (const char *p = name; *p; p++) {
+        if (p[0] == '[' && p[1] == ']') k += "[" + std::to_string(idx[n < 2 ? n : 1]) + "]", n++, p++;
+        else k += *p;
+    }
+    return k;
+}
+
+double Sim::getNum(const std::string &key, const UiBindingDef &d) const {
+    auto it = num.find(key);
+    if (it != num.end()) return it->second;
+    return d.type == UI_T_LIST ? d.hi : (d.lo + d.hi) / 2;
+}
+int Sim::count(const std::string &name) const {
+    int i = find(name);
+    return i < 0 ? 0 : (int)getNum(name, defs[(size_t)i]);
+}
+
+static int sim_get(void *ctx, int id, const int idx[2], UiValue *out) {
+    Sim *s = (Sim *)ctx;
+    if (id < 0 || id >= (int)s->defs.size()) return 0;
+    const UiBindingDef &d = s->defs[(size_t)id];
+    std::string k = key_of(d.name, idx);
+    out->type = d.type == UI_T_LIST ? UI_T_NUM : d.type;
+    if (d.type == UI_T_STR) {
+        auto it = s->str.find(k);
+        static thread_local std::string hold[8];
+        static thread_local int at;
+        std::string &h = hold[at++ & 7];
+        if (it != s->str.end()) h = it->second;
+        else {
+            size_t dot = std::string(d.name).rfind('.');
+            h = std::string(d.name).substr(dot == std::string::npos ? 0 : dot + 1);
+            if (!h.empty()) h[0] = (char)toupper((unsigned char)h[0]);
+            if (idx[0] && strstr(d.name, "[]")) h += " " + std::to_string(idx[0] + 1);
+        }
+        out->str = h.c_str();
+        return 1;
+    }
+    if (d.type == UI_T_IMG) return out->type = 0, 0;
+    out->num = s->getNum(k, d);
+    return 1;
+}
+UiProvider Sim::provider() {
+    UiProvider p{};
+    p.defs = defs.data(), p.ndefs = (int)defs.size(), p.get = sim_get, p.ctx = this;
+    return p;
+}
+void Sim::reset() {
+    num.clear(), str.clear();
+}
+JV Sim::toJson() const {
+    JV j = JV::obj();
+    for (auto &p : num) j.set(p.first, p.second);
+    for (auto &p : str) j.set(p.first, p.second);
+    return j;
+}
+void Sim::fromJson(const JV &j) {
+    reset();
+    for (auto &p : j.o) {
+        if (p.second.isNum()) num[p.first] = p.second.n;
+        else if (p.second.isStr()) str[p.first] = p.second.s;
+    }
+}

@@ -1,0 +1,132 @@
+player.hp	number	0	9999	The partner's HP on screen (it eases to the real value)
+player.max_hp	number	0	9999	The partner's maximum HP
+enemy.hp	number	0	9999	The enemy's HP on screen
+enemy.max_hp	number	0	9999	The enemy's maximum HP
+gauge	number	0	1000	The technique gauge; full at 1000
+gauge_full	number	0	1	1 when the technique gauge is full
+player.name	text	0	0	The partner's name
+enemy.name	text	0	0	The enemy's name
+player.slot	list	0	3	The player's side's fighters (3 slots)
+player.slot[].state	number	-1	3	-1 nobody, 0 well, 1 hurt, 2 down, 3 with a status
+player.slot[].active	number	0	1	1: the fighter in front
+enemy.slot	list	0	3	The enemy's side's fighters (3 slots)
+enemy.slot[].state	number	-1	3	-1 nobody, 0 well, 1 hurt, 2 down, 3 with a status
+enemy.slot[].active	number	0	1	1: the fighter in front
+partner_info.page	number	1	3	The page shown: 1 stats, 2 the Digimon's techniques, 3 those the others can pass on
+partner_info.pages	number	3	3	How many pages there are
+partner_info.level	number	-1	99	Techniques pages: the Digimon's level; -1 for none
+partner_info.strength	number	0	999	Strength
+partner_info.defense	number	0	999	Defense
+partner_info.spirit	number	0	999	Spirit
+partner_info.wisdom	number	0	999	Wisdom
+partner_info.speed	number	0	999	Speed
+partner_info.charisma	number	0	999	Charisma
+partner_info.resist1	number	0	999	Resistance 1 (the original's fire icon)
+partner_info.resist2	number	0	999	Resistance 2 (water)
+partner_info.resist3	number	0	999	Resistance 3 (ice)
+partner_info.resist4	number	0	999	Resistance 4 (wind)
+partner_info.resist5	number	0	999	Resistance 5 (thunder)
+partner_info.resist6	number	0	999	Resistance 6 (steel)
+partner_info.resist7	number	0	999	Resistance 7 (dark)
+partner_info.strength_cut	number	0	1	1: strength is reduced
+partner_info.defense_cut	number	0	1	1: defense is reduced
+partner_info.speed_cut	number	0	1	1: speed is reduced
+partner_info.tech	list	0	6	The techniques of the page
+partner_info.tech_count	number	0	6	How many techniques the page has
+partner_info.tech[].label	text	0	0	The technique's name
+partner_info.tech[].kind	number	0	3	2 the Digimon's own, 3 one passed on
+report.header	number	0	1000	The report's header band, faded in 0..1000
+report.footer	number	0	1000	The report's footer band, faded in 0..1000
+report.gain	number	0	99999	The exp the partner on show gets
+report.gain_on	number	0	1	1: that exp is on show
+report.exp_label	text	0	0	The game's word for exp
+report.lv_label	text	0	0	The game's word for level
+report.partner	list	0	3	The party's panels
+report.partner[].fade	number	0	1000	How far the panel is faded in; 0 it is not there
+report.partner[].name	text	0	0	The partner's name
+report.partner[].level	text	0	0	The partner's level
+report.partner[].exp	text	0	0	Its exp, the number as it rolls
+report.partner[].level_blink	number	0	1	1: the level flashes (it went up)
+report.partner[].selected	number	0	1	1: the cursor is on this panel
+report.partner[].slot_sel	number	-1	2	The Digimon the cursor is on, -1 none
+report.partner[].slot0_name	text	0	0	The first Digimon's name
+report.partner[].slot0_level	text	0	0	Its level
+report.partner[].slot0_on	number	0	1	1: it is there
+report.partner[].slot0_blink	number	0	1	1: its level flashes
+report.partner[].slot1_name	text	0	0	The second Digimon's name
+report.partner[].slot1_level	text	0	0	Its level
+report.partner[].slot1_on	number	0	1	1: it is there
+report.partner[].slot1_blink	number	0	1	1: its level flashes
+report.partner[].slot2_name	text	0	0	The third Digimon's name
+report.partner[].slot2_level	text	0	0	Its level
+report.partner[].slot2_on	number	0	1	1: it is there
+report.partner[].slot2_blink	number	0	1	1: its level flashes
+commands.count	number	0	8	The command menu's rows
+commands.sel	number	0	7	The row the cursor is on
+commands.locked	number	0	1	1: a command was picked
+commands.row	list	0	8	The command rows
+commands.row[].label	text	0	0	The row's text, in the game's language
+commands.row[].enabled	number	0	1	0: greyed out (asleep, no digivolve)
+techs.count	number	0	6	The techniques on the page
+techs.sel	number	0	5	The row the cursor is on
+techs.locked	number	0	1	1: a technique was picked
+techs.page	number	0	9	The page shown, from 1
+techs.pages	number	0	10	How many pages there are
+techs.mp	number	-1	9999	The fighter's MP; -1 for a temporary Digimon, which spends none
+techs.max_mp	number	-1	9999	The fighter's maximum MP; -1 for a temporary Digimon
+techs.desc	text	0	0	The description of the technique under the cursor
+techs.row	list	0	6	The techniques on the page
+techs.row[].label	text	0	0	The technique's name
+techs.row[].cost	number	0	9999	The MP it costs
+techs.row[].enabled	number	0	1	0: the fighter lacks the MP
+techs.row[].kind	number	0	3	0 plain, 2 the Digimon's signature one, 3 one passed on
+items.count	number	0	7	The items on the page
+items.sel	number	0	6	The row the cursor is on
+items.locked	number	0	1	1: an item was picked
+items.page	number	0	9	The page shown, from 1
+items.pages	number	0	10	How many pages there are
+items.desc	text	0	0	The description of the item under the cursor
+items.row	list	0	7	The items on the page
+items.row[].label	text	0	0	The item's name
+items.row[].qty	number	0	99	How many the player has
+switch.count	number	0	2	The partners that can come in
+switch.sel	number	0	1	The row the cursor is on
+switch.locked	number	0	1	1: a partner was picked
+switch.row	list	0	2	The partners that can come in
+switch.row[].name	text	0	0	The partner's name
+switch.row[].hp	number	0	9999	Its HP
+switch.row[].max_hp	number	0	9999	Its maximum HP
+switch.row[].mp	number	0	9999	Its MP
+switch.row[].max_mp	number	0	9999	Its maximum MP
+switch.row[].enabled	number	0	1	0: knocked out, it can't come in
+switch.row[].pair	number	0	1	1: it has a pair technique with the fighter in front
+digivolve.count	number	0	4	The Digimon the partner can digivolve into, with its own
+digivolve.sel	number	0	3	The row the cursor is on
+digivolve.locked	number	0	1	1: one was picked
+digivolve.row	list	0	4	The Digimon
+digivolve.row[].label	text	0	0	The Digimon's name
+digivolve.row[].enabled	number	0	1	0: the form it already has
+switch_in.count	number	0	4	The incoming partner's Digimon
+switch_in.sel	number	0	3	The row the cursor is on
+switch_in.locked	number	0	1	1: one was picked
+switch_in.row	list	0	4	The Digimon
+switch_in.row[].label	text	0	0	The Digimon's name
+pair.count	number	0	2	The choices: switch, and the pair technique when there is one
+pair.sel	number	0	1	The choice the cursor is on
+pair.locked	number	0	1	1: one was picked
+pair.digimon	text	0	0	The Digimon coming in
+pair.mp	number	0	9999	The fighter in front's MP
+pair.max_mp	number	0	9999	The fighter in front's maximum MP
+pair.row	list	0	2	The choices
+pair.row[].label	text	0	0	The choice's text
+pair.row[].cost	number	0	9999	The MP the pair technique costs both fighters
+pair.row[].enabled	number	0	1	0: it can't be done now
+message.count	number	0	2	The lines of the message shown so far
+message.arrow	number	0	1	1: all its lines are out and it waits for the button
+message.row	list	0	2	The lines shown
+message.row[].label	text	0	0	The line's text, names and numbers included
+confused.count	number	0	8	The confused partner's lines
+confused.sel	number	0	7	The line the cursor is on
+confused.locked	number	0	1	1: a line was picked
+confused.row	list	0	8	The lines, shuffled
+confused.row[].label	text	0	0	The line's text

@@ -1062,6 +1062,30 @@ const char *ui_node_path(const UiTheme *t, int node, char *buf, int n) {
     return buf;
 }
 
+int ui_node_find(const UiTheme *t, int screen, const char *path) {
+    int n, i = 0;
+
+    if (screen < 0 || screen >= t->nscreen) return -1;
+    n = t->screen[screen].root;
+    while (*path != 0) {
+        char id[64];
+        int l = 0, c;
+
+        while (*path != 0 && *path != '/' && l < (int)sizeof id - 1) id[l++] = *path++;
+        id[l] = 0;
+        if (*path == '/') path++;
+        for (c = t->node[n].child; c >= 0 && strcmp(t->node[c].id, id) != 0; c = t->node[c].next) {
+        }
+        if (c < 0) return -1;
+        n = c, i++;
+    }
+    return i > 0 ? n : -1;
+}
+
+float ui_screen_canvas_h(const UiTheme *t, int screen) {
+    return screen >= 0 && screen < t->nscreen ? t->screen[screen].ch : 240;
+}
+
 /* "tech.list[3].name" -> the def "tech.list[].name" and idx {3} */
 int ui_binding_parse(const UiProvider *p, const char *name, int idx[2]) {
     char g[160];

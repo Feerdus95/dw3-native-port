@@ -10,6 +10,9 @@ __pycache__/
 native.ini
 build-o2/
 build-editor/
+build-uiedit/
+build-uiedit-x64/
+uiedit-data/
 # the maintainer's own notes
 TODO.md
 tools/todo_summary.py

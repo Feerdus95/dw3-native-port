@@ -1,0 +1,117 @@
+/* Command line jobs (no window): --check <theme>, --render <theme> <screen> <scenario|-> out.png [WxH] [16:9] */
+#include <SDL3/SDL.h>
+#include <cstdio>
+#include <cstring>
+#define STB_IMAGE_WRITE_IMPLEMENTATION
+extern "C" {
+#include "../platform/stb/stb_image_write.h"
+}
+extern "C" {
+#include "../tools/ui_raster.h"
+}
+#include "app.h"
+#include "cli.h"
+
+static std::string base() {
+    const char *b = SDL_GetBasePath();
+    return b ? b : "./";
+}
+
+std::string find_theme_dir(const std::string &n) {
+    SDL_PathInfo pi;
+    if (SDL_GetPathInfo((n + "/theme.json").c_str(), &pi)) return n;
+    for (const char *fmt : {"%sdata/ui/%s", "%sui/%s", "%s../assets/ui/%s", "%s../../assets/ui/%s"}) {
+        char p[1024];
+        snprintf(p, sizeof p, fmt, base().c_str(), n.c_str());
+        if (SDL_GetPathInfo((std::string(p) + "/theme.json").c_str(), &pi)) return p;
+    }
+    return "";
+}
+
+static bool load_manifest(Sim &s) {
+    for (const char *fmt : {"%sui/bindings.tsv", "%sdata/ui/bindings.tsv", "%s../assets/ui/bindings.tsv", "%s../../assets/ui/bindings.tsv"}) {
+        char p[1024];
+        snprintf(p, sizeof p, fmt, base().c_str());
+        if (s.loadFile(p)) return true;
+    }
+    return false;
+}
+
+void app_setup(const CliResult &cli) {
+    g.exeDir = base();
+    load_manifest(g.sim);
+    g.liveDir = g.exeDir + "data/ui/.live";
+    std::string last;
+    size_t n = 0;
+    void *d = SDL_LoadFile((g.exeDir + "uiedit-data/last.txt").c_str(), &n);
+    if (d) last.assign((const char *)d, n), SDL_free(d);
+    std::string t = cli.open.empty() ? last : cli.open;
+    if (!t.empty()) open_theme(find_theme_dir(t).empty() ? t : find_theme_dir(t));
+}
+
+static void unit_view(UiView &v, int W, int H, bool wide, float ch) {
+    (void)ch;
+    ui_view_from_window(W, H, wide, 0, &v);
+}
+
+CliResult cli_run(int argc, char **argv) {
+    CliResult r;
+    for (int i = 1; i < argc; i++) {
+        if (!strcmp(argv[i], "--open") && i + 1 < argc) r.open = argv[++i];
+        else if (!strcmp(argv[i], "--check") && i + 1 < argc) {
+            SDL_Init(0);
+            Sim sim;
+            load_manifest(sim);
+            std::string dir = find_theme_dir(argv[++i]);
+            UiProvider p = sim.provider();
+            UiErrors e;
+            UiTheme *t = dir.empty() ? nullptr : ui_theme_load(dir.c_str(), &p, &e);
+            if (dir.empty()) { printf("error: no theme '%s'\n", argv[i]); return {true, 1, ""}; }
+            for (int k = 0; k < e.n; k++) printf("%s%s\n", e.item[k].warning ? "warning: " : "error: ", e.item[k].text);
+            if (t) printf("ok: theme '%s', %d screens, %d warnings\n", ui_theme_id(t), ui_screen_count(t), e.warnings), ui_theme_free(t);
+            return {true, e.errors, ""};
+        } else if (!strcmp(argv[i], "--render") && i + 4 < argc) {
+            SDL_Init(0);
+            Sim sim;
+            load_manifest(sim);
+            std::string dir = find_theme_dir(argv[i + 1]);
+            const char *screen = argv[i + 2], *scen = argv[i + 3], *out = argv[i + 4];
+            int W = 1280, H = 960;
+            bool wide = false;
+            for (int k = i + 5; k < argc; k++) {
+                if (!strcmp(argv[k], "16:9")) wide = true, H = 720;
+                else sscanf(argv[k], "%dx%d", &W, &H);
+            }
+            if (wide && W == 1280 && H == 960) H = 720;
+            if (strcmp(scen, "-")) {
+                size_t n = 0;
+                void *d = SDL_LoadFile(scen, &n);
+                JV j;
+                std::string e;
+                if (d && jv_parse(std::string((const char *)d, n), j, e) && j.get("values")) sim.fromJson(*j.get("values"));
+                SDL_free(d);
+            }
+            UiProvider p = sim.provider();
+            UiErrors er;
+            UiTheme *t = dir.empty() ? nullptr : ui_theme_load(dir.c_str(), &p, &er);
+            if (!t) { for (int k = 0; k < er.n; k++) printf("error: %s\n", er.item[k].text); return {true, 1, ""}; }
+            int s = ui_screen_find(t, screen);
+            if (s < 0) { printf("error: no screen '%s'\n", screen); return {true, 1, ""}; }
+            ui_screen_show(t, s, 1);
+            UiDrawList dl;
+            ui_drawlist_init(&dl, 1 << 18, 1024);
+            UiView v;
+            unit_view(v, W, H, wide, 240);
+            for (int f = 0; f < 4; f++) ui_frame(t, &v, 0.25f, &dl); /* the show animation done */
+            std::vector<uint8_t> px((size_t)W * H * 4, 0);
+            for (size_t k = 3; k < px.size(); k += 4) px[k] = 255;
+            ui_rasterize(&dl, px.data(), W, H);
+            bool ok = stbi_write_png(out, W, H, 4, px.data(), W * 4) != 0;
+            printf(ok ? "wrote %s\n" : "cannot write %s\n", out);
+            ui_drawlist_free(&dl);
+            ui_theme_free(t);
+            return {true, ok ? 0 : 1, ""};
+        }
+    }
+    return r;
+}

@@ -85,6 +85,11 @@ typedef struct {
 } UiErrors;
 
 /* --- themes --- */
+/* The editor's: files it holds in memory (unsaved edits) instead of the disk's. read gives malloc'd text (SDL_free) or NULL for "read the disk";
+   list gives one SDL_free block (pointers, then the names, the pointers NULL-terminated) of the *.json names in a folder, or NULL for the disk */
+extern char *(*ui_read_hook)(const char *path, long *len);
+extern char **(*ui_list_hook)(const char *dir, int *n);
+
 typedef struct UiTheme UiTheme;
 
 /* Reads data/ui/<theme> (dir), every screen, component, token, image and font, checked against the bindings in p.
@@ -111,6 +116,8 @@ typedef struct {
 int ui_hit(const UiTheme *t, int screen, float px, float py, UiHit *hits, int max);
 int ui_node_box(const UiTheme *t, int node, float box[4]); /* 0: not drawn last frame */
 const char *ui_node_path(const UiTheme *t, int node, char *buf, int n); /* "player/hp" */
+int ui_node_find(const UiTheme *t, int screen, const char *path);       /* the node of a path from ui_node_path, or -1 */
+float ui_screen_canvas_h(const UiTheme *t, int screen);                 /* the screen's design height in units */
 
 /* Bindings by name: the index in p->defs and the list indices of "tech.list[3].name"; -1 for none */
 int ui_binding_parse(const UiProvider *p, const char *name, int idx[2]);
