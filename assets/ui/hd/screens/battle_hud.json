@@ -17,7 +17,7 @@
   "elements": [
     {
       "type": "group",
-      "id": "player_panel",
+      "id": "enemy_panel",
       "anchor": "tl",
       "x": 0,
       "y": 4,
@@ -156,11 +156,11 @@
         {
           "type": "text",
           "id": "name",
-          "x": 47,
-          "y": 2,
+          "x": 46,
+          "y": 6.5,
           "w": 60,
           "h": 15,
-          "text": "{player.name}",
+          "text": "{enemy.name}",
           "font": "main",
           "size": 12,
           "color": "$ink",
@@ -169,28 +169,28 @@
         {
           "type": "text",
           "id": "lvl",
-          "x": 106,
-          "y": 5.5,
+          "x": 101,
+          "y": 8.5,
           "w": 14,
           "h": 10,
           "text": "Lv.",
           "font": "main",
           "size": 7.5,
-          "color": "$lv_ally",
-          "visible": "player.level > 0"
+          "color": "$lv_foe",
+          "visible": "enemy.level > 0"
         },
         {
           "type": "text",
           "id": "lvn",
-          "x": 117,
-          "y": 2.5,
+          "x": 112,
+          "y": 5.5,
           "w": 24,
           "h": 14,
-          "text": "{player.level}",
+          "text": "{enemy.level}",
           "font": "main",
           "size": 12,
-          "color": "$lv_ally",
-          "visible": "player.level > 0"
+          "color": "$lv_foe",
+          "visible": "enemy.level > 0"
         },
         {
           "type": "group",
@@ -203,13 +203,13 @@
             {
               "type": "repeat",
               "id": "icons",
-              "list": "player.slot",
+              "list": "enemy.slot",
               "component": "slot",
               "max": 3,
               "gap": 3,
               "layout": "row",
-              "x": 0,
-              "y": 2
+              "x": 6,
+              "y": 52.04999923706055
             }
           ]
         },
@@ -217,7 +217,7 @@
           "type": "text",
           "id": "hl",
           "x": 47,
-          "y": 16,
+          "y": 16.5,
           "w": 18,
           "h": 12,
           "text": "HP",
@@ -229,11 +229,11 @@
           "type": "bar",
           "id": "hp",
           "x": 63,
-          "y": 18.5,
+          "y": 19,
           "w": 70,
           "h": 6,
-          "bind": "player.hp",
-          "max": "player.max_hp",
+          "bind": "enemy.hp",
+          "max": "enemy.max_hp",
           "fill": "$hp",
           "track": "$track",
           "radius": 3,
@@ -260,7 +260,7 @@
           "y": 15.5,
           "w": 56,
           "h": 13,
-          "text": "{player.hp} / {player.max_hp}",
+          "text": "{enemy.hp} / {enemy.max_hp}",
           "font": "main",
           "size": 10,
           "color": "$ink",
@@ -277,7 +277,7 @@
           "font": "main",
           "size": 8.5,
           "color": "$lbl_mp",
-          "visible": "player.mp >= 0"
+          "visible": "enemy.mp >= 0"
         },
         {
           "type": "bar",
@@ -286,8 +286,8 @@
           "y": 29.5,
           "w": 70,
           "h": 6,
-          "bind": "player.mp",
-          "max": "player.max_mp",
+          "bind": "enemy.mp",
+          "max": "enemy.max_mp",
           "fill": "$mp",
           "track": "$track",
           "radius": 3,
@@ -295,7 +295,7 @@
             1,
             "#020a24"
           ],
-          "visible": "player.mp >= 0"
+          "visible": "enemy.mp >= 0"
         },
         {
           "type": "text",
@@ -304,94 +304,18 @@
           "y": 26.5,
           "w": 56,
           "h": 13,
-          "text": "{player.mp} / {player.max_mp}",
+          "text": "{enemy.mp} / {enemy.max_mp}",
           "font": "main",
           "size": 10,
           "color": "$ink",
           "align": "right",
-          "visible": "player.mp >= 0"
-        },
-        {
-          "type": "text",
-          "id": "bl",
-          "x": 47,
-          "y": 37.5,
-          "w": 30,
-          "h": 12,
-          "text": "BLAST",
-          "font": "main",
-          "size": 8,
-          "color": "$lbl_blast"
-        },
-        {
-          "type": "rect",
-          "id": "blast_glow",
-          "x": 77,
-          "y": 40.5,
-          "w": 108,
-          "h": 5,
-          "fill": "$blast_full",
-          "radius": 2,
-          "glow": [
-            0,
-            0,
-            8,
-            "#ffe65aff"
-          ],
-          "visible": "gauge_full == 1",
-          "opacity": 0.5,
-          "anim": [
-            {
-              "on": "always",
-              "dur": 0.9,
-              "ease": "sine",
-              "keys": [
-                {
-                  "t": 0,
-                  "opacity": 0.3
-                },
-                {
-                  "t": 0.5,
-                  "opacity": 1
-                },
-                {
-                  "t": 1,
-                  "opacity": 0.3
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "type": "bar",
-          "id": "gauge",
-          "x": 77,
-          "y": 40.5,
-          "w": 108,
-          "h": 5,
-          "bind": "gauge",
-          "max": 1000,
-          "fill": "$blast",
-          "track": "$track",
-          "radius": 3,
-          "border": [
-            1,
-            "#020a24"
-          ],
-          "states": [
-            {
-              "when": "gauge_full == 1",
-              "set": {
-                "fill": "$blast_full"
-              }
-            }
-          ]
+          "visible": "enemy.mp >= 0"
         }
       ]
     },
     {
       "type": "group",
-      "id": "enemy_panel",
+      "id": "player_panel",
       "anchor": "tr",
       "x": 0,
       "y": 4,
@@ -531,10 +455,10 @@
           "type": "text",
           "id": "name",
           "x": 8,
-          "y": 2,
+          "y": 7,
           "w": 60,
           "h": 15,
-          "text": "{enemy.name}",
+          "text": "{player.name}",
           "font": "main",
           "size": 12,
           "color": "$ink",
@@ -543,28 +467,28 @@
         {
           "type": "text",
           "id": "lvl",
-          "x": 66,
-          "y": 5.5,
+          "x": 73,
+          "y": 8,
           "w": 14,
           "h": 10,
           "text": "Lv.",
           "font": "main",
           "size": 7.5,
-          "color": "$lv_foe",
-          "visible": "enemy.level > 0"
+          "color": "$lv_ally",
+          "visible": "player.level > 0"
         },
         {
           "type": "text",
           "id": "lvn",
-          "x": 77,
-          "y": 2.5,
+          "x": 84,
+          "y": 5,
           "w": 24,
           "h": 14,
-          "text": "{enemy.level}",
+          "text": "{player.level}",
           "font": "main",
           "size": 12,
-          "color": "$lv_foe",
-          "visible": "enemy.level > 0"
+          "color": "$lv_ally",
+          "visible": "player.level > 0"
         },
         {
           "type": "group",
@@ -577,13 +501,13 @@
             {
               "type": "repeat",
               "id": "icons",
-              "list": "enemy.slot",
+              "list": "player.slot",
               "component": "slot",
               "max": 3,
               "gap": 3,
               "layout": "row",
-              "x": 0,
-              "y": 2
+              "x": -100,
+              "y": 52.04999923706055
             }
           ]
         },
@@ -591,7 +515,7 @@
           "type": "text",
           "id": "hl",
           "x": 8,
-          "y": 16,
+          "y": 17,
           "w": 18,
           "h": 12,
           "text": "HP",
@@ -603,11 +527,11 @@
           "type": "bar",
           "id": "hp",
           "x": 24,
-          "y": 18.5,
+          "y": 19.5,
           "w": 70,
           "h": 6,
-          "bind": "enemy.hp",
-          "max": "enemy.max_hp",
+          "bind": "player.hp",
+          "max": "player.max_hp",
           "fill": "$hp",
           "track": "$track",
           "radius": 3,
@@ -634,7 +558,7 @@
           "y": 15.5,
           "w": 56,
           "h": 13,
-          "text": "{enemy.hp} / {enemy.max_hp}",
+          "text": "{player.hp} / {player.max_hp}",
           "font": "main",
           "size": 10,
           "color": "$ink",
@@ -651,7 +575,7 @@
           "font": "main",
           "size": 8.5,
           "color": "$lbl_mp",
-          "visible": "enemy.mp >= 0"
+          "visible": "player.mp >= 0"
         },
         {
           "type": "bar",
@@ -660,8 +584,8 @@
           "y": 29.5,
           "w": 70,
           "h": 6,
-          "bind": "enemy.mp",
-          "max": "enemy.max_mp",
+          "bind": "player.mp",
+          "max": "player.max_mp",
           "fill": "$mp",
           "track": "$track",
           "radius": 3,
@@ -669,7 +593,7 @@
             1,
             "#020a24"
           ],
-          "visible": "enemy.mp >= 0"
+          "visible": "player.mp >= 0"
         },
         {
           "type": "text",
@@ -678,12 +602,88 @@
           "y": 26.5,
           "w": 56,
           "h": 13,
-          "text": "{enemy.mp} / {enemy.max_mp}",
+          "text": "{player.mp} / {player.max_mp}",
           "font": "main",
           "size": 10,
           "color": "$ink",
           "align": "right",
-          "visible": "enemy.mp >= 0"
+          "visible": "player.mp >= 0"
+        },
+        {
+          "type": "text",
+          "id": "bl",
+          "x": 8,
+          "y": 37.5,
+          "w": 30,
+          "h": 12,
+          "text": "BLAST",
+          "font": "main",
+          "size": 8,
+          "color": "$lbl_blast"
+        },
+        {
+          "type": "rect",
+          "id": "blast_glow",
+          "x": 35,
+          "y": 40.5,
+          "w": 108,
+          "h": 5,
+          "fill": "$blast_full",
+          "radius": 2,
+          "glow": [
+            0,
+            0,
+            8,
+            "#ffe65aff"
+          ],
+          "visible": "gauge_full == 1",
+          "opacity": 0.5,
+          "anim": [
+            {
+              "on": "always",
+              "dur": 0.9,
+              "ease": "sine",
+              "keys": [
+                {
+                  "t": 0,
+                  "opacity": 0.3
+                },
+                {
+                  "t": 0.5,
+                  "opacity": 1
+                },
+                {
+                  "t": 1,
+                  "opacity": 0.3
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "bar",
+          "id": "gauge",
+          "x": 35,
+          "y": 38.5,
+          "w": 108,
+          "h": 5,
+          "bind": "gauge",
+          "max": 1000,
+          "fill": "$blast",
+          "track": "$track",
+          "radius": 3,
+          "border": [
+            1,
+            "#020a24"
+          ],
+          "states": [
+            {
+              "when": "gauge_full == 1",
+              "set": {
+                "fill": "$blast_full"
+              }
+            }
+          ]
         }
       ]
     }
