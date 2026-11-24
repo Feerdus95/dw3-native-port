@@ -57,7 +57,7 @@ static void splitter(const char *id, ImVec2 pos, ImVec2 size, bool vertical, flo
 }
 
 static void layout(int W, int H) {
-    float top = ImGui::GetFrameHeight(), status = 22, wl = W * fl, wr = W * fr, hb = H * fb;
+    float top = ImGui::GetFrameHeight(), status = ImGui::GetFrameHeight() + 4, wl = W * fl, wr = W * fr, hb = H * fb;
     float ch = H - top - status;
     ImVec2 L{0, top}, C{wl, top}, R{(float)W - wr, top};
     float cw = W - wl - wr;
@@ -76,7 +76,8 @@ static void layout(int W, int H) {
     ImGui::SetNextWindowPos({0, (float)H - status}), ImGui::SetNextWindowSize({(float)W, status});
     ImGui::Begin("##status", nullptr, ImGuiWindowFlags_NoDecoration | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoBringToFrontOnFocus);
     std::string dirty = g.open && g.proj.anyDirty() ? "  * unsaved" : "";
-    ImGui::Text("%s%s   %s", g.open ? (g.proj.id + "  /  " + g.screen).c_str() : "no theme", dirty.c_str(), ImGui::GetTime() - g.statusT < 6 ? g.status.c_str() : "");
+    bool msg = ImGui::GetTime() - g.statusT < 6;
+    ImGui::Text("%s%s   |   %s", g.open ? (g.proj.id + "  /  " + g.screen).c_str() : "no theme", dirty.c_str(), msg ? g.status.c_str() : context_hint().c_str());
     ImGui::End();
 }
 
@@ -89,7 +90,9 @@ int main(int argc, char **argv) {
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 3);
     SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
     SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
-    SDL_Window *win = SDL_CreateWindow("DW2003 UI Studio", 1600, 900, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY);
+    SDL_Rect ub = {0, 0, 1600, 900}; /* the usable area: without the taskbar */
+    SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &ub);
+    SDL_Window *win = SDL_CreateWindow("DW2003 UI Studio", ub.w * 9 / 10, ub.h * 9 / 10, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY | SDL_WINDOW_MAXIMIZED);
     if (!win) { SDL_Log("window: %s", SDL_GetError()); return 1; }
     SDL_GLContext ctx = SDL_GL_CreateContext(win);
     if (!ctx) { SDL_Log("OpenGL 3.3: %s", SDL_GetError()); return 1; }
@@ -118,12 +121,12 @@ int main(int argc, char **argv) {
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplSDL3_NewFrame();
         ImGui::NewFrame();
-        int W, H;
-        SDL_GetWindowSize(win, &W, &H);
+        int W = (int)io.DisplaySize.x, H = (int)io.DisplaySize.y;
         menu_bar();
         layout(W, H);
         shortcuts();
         dialogs();
+        help_window();
         live_poll();
         live_push();
         autosave_tick();

@@ -155,7 +155,6 @@ static bool value_edit(const std::string &key, JV &v, const std::string &type) {
     } else if (v.isArr()) {
         ch = array_edit(v);
     } else if (v.isObj()) {
-        ImGui::TextDisabled("{ %d keys }", (int)v.o.size());
         for (auto &p : v.o) {
             ImGui::PushID(p.first.c_str());
             ImGui::Text("%s", p.first.c_str());
@@ -188,10 +187,43 @@ static void common_defaults(const std::string &key, JV &out) {
     else out = JV("");
 }
 
+
+static const char *label_of(const std::string &k, const char **tipText) {
+    struct L { const char *k, *label, *tip; };
+    static const L T[] = {
+        {"id", "Name", "Unique name of the element inside its parent"}, {"anchor", "Anchor", "The point of the parent that x and y are measured from: tl = top-left, c = centre, br = bottom-right..."},
+        {"x", "X", "Distance right of the anchor, in screen units"}, {"y", "Y", "Distance down from the anchor, in screen units"},
+        {"w", "Width", "Width in screen units"}, {"h", "Height", "Height in screen units"}, {"pivot", "Pivot", "Point rotation and scale turn around (0..1, 0..1)"},
+        {"rotation", "Rotation", "Degrees"}, {"scale", "Scale", "Horizontal and vertical scale"}, {"z", "Layer", "Higher draws on top of siblings"}, {"opacity", "Opacity", "0 = invisible, 1 = solid"},
+        {"fill", "Fill", "Colour: type #rrggbb[aa], or press $ to use a token"}, {"color", "Colour", "Colour: type #rrggbb[aa], or press $ to use a token"}, {"tint", "Tint", "Colour multiplied over the image"},
+        {"track", "Track", "Colour of the empty part of the bar"}, {"border", "Border", "Width, colour"}, {"shadow", "Shadow", "x, y, blur, colour"}, {"glow", "Glow", "x, y, blur, colour"},
+        {"text", "Text", "What is written. {binding} inserts a value from the game, e.g. {player.slot[0].name}"}, {"font", "Font", "A font of the theme"}, {"size", "Text size", "In screen units"},
+        {"align", "Align", "left, center or right"}, {"valign", "Vertical align", "top, middle or bottom"},
+        {"bind", "Value", "The game value this shows (a binding from the Bindings tab)"}, {"max", "Maximum", "The value that counts as full"},
+        {"visible", "Visible when", "Condition from game values, e.g. player.slot[0].active. Empty = always"}, {"when", "When", "Condition from game values"},
+        {"component", "Component", "Which reusable piece this uses"}, {"list", "List", "The game list that is repeated"}, {"src", "Image", "Image file of the theme's assets"},
+        {"preset", "Shape", "The outline of the shape"}, {"cut", "Corner cut", "Size of the cut corners"}, {"padding", "Padding", "left, top, right, bottom"}, {"layout", "Layout", "How children are placed"}, {"gap", "Gap", "Space between children"},
+    };
+    for (auto &t : T) if (k == t.k) { *tipText = t.tip; return t.label; }
+    *tipText = nullptr;
+    return k.c_str();
+}
+
+static int section_of(const std::string &k) {
+    static const char *const POS[] = {"anchor", "x", "y", "w", "h", "pivot", "rotation", "scale", "z", "padding", "layout", "gap", nullptr};
+    static const char *const VIS[] = {"visible", "when", "opacity", nullptr};
+    static const char *const CON[] = {"text", "font", "size", "align", "valign", "tracking", "line_spacing", "overflow", "src", "component", "list", "bind", "max", "digits", "frame", "frames", "fit", "filter", "preset", "dir", "start", "end", "thickness", "seg_gap", nullptr};
+    if (k == "id") return 0;
+    for (int i = 0; POS[i]; i++) if (k == POS[i]) return 1;
+    for (int i = 0; CON[i]; i++) if (k == CON[i]) return 2;
+    for (int i = 0; VIS[i]; i++) if (k == VIS[i]) return 4;
+    return 3;
+}
+
 void inspector_panel() {
     if (!panel_begin("Inspector")) return;
     if (!g.open || g.sel.empty()) {
-        ImGui::TextDisabled(g.sel.empty() ? "Nothing selected" : "");
+        ImGui::TextWrapped(g.sel.empty() ? "Nothing selected.\n\nClick an element on the canvas or in the Hierarchy to edit its properties here." : "");
         panel_end();
         return;
     }
@@ -200,7 +232,8 @@ void inspector_panel() {
     if (!e) { ImGui::TextDisabled("(gone)"); panel_end(); return; }
     std::string type = e->str("type");
     if (g.sel.size() > 1) ImGui::Text("%d elements (shared properties of the first)", (int)g.sel.size());
-    ImGui::Text("%s : %s", s.ids.back().c_str(), type.c_str());
+    ImGui::TextColored({0.55f, 0.75f, 1, 1}, "%s", type.c_str());
+    ImGui::SameLine(), ImGui::Text("%s", s.ids.back().c_str());
     if (s.file != g.screen) ImGui::TextColored({1, .8f, .3f, 1}, "in %s: edits every instance", s.file.c_str());
     ImGui::Separator();
     const char *const *keys = ui_type_keys(type.c_str());
@@ -209,20 +242,42 @@ void inspector_panel() {
     std::string rm;
     std::vector<std::string> present;
     for (auto &p : work.o) present.push_back(p.first);
-    for (auto &p : work.o) {
-        const std::string &k = p.first;
-        if (k == "type" || k == "children" || k == "states" || k == "anim" || k == "transition" || k == "comment") continue;
-        ImGui::PushID(k.c_str());
-        if (ImGui::SmallButton("x")) rm = k, remove_it = true;
-        ImGui::SameLine();
-        ImGui::Text("%s", k.c_str());
-        if (k == "id" || k == "text" || k == "component" || k == "src") ImGui::SameLine(100);
-        else ImGui::SameLine(100);
-        bool c1 = value_edit(k, p.second, type);
-        changed |= c1;
-        ImGui::PopID();
+    static const char *const SEC[] = {"Element", "Position and size", "Content", "Look", "Visibility"};
+    for (int sec = 0; sec < 5; sec++) {
+        bool first = true;
+        for (auto &p : work.o) {
+            const std::string &k = p.first;
+            if (k == "type" || k == "children" || k == "states" || k == "anim" || k == "transition" || k == "comment" || section_of(k) != sec) continue;
+            if (first) {
+                ImGui::SeparatorText(SEC[sec]);
+                if (!ImGui::BeginTable(SEC[sec], 2, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg | ImGuiTableFlags_NoSavedSettings)) break;
+                ImGui::TableSetupColumn("k", ImGuiTableColumnFlags_WidthFixed, ImGui::GetFontSize() * 8.5f);
+                ImGui::TableSetupColumn("v", ImGuiTableColumnFlags_WidthStretch);
+                first = false;
+            }
+            ImGui::TableNextRow();
+            ImGui::TableNextColumn();
+            ImGui::PushID(k.c_str());
+            const char *tp;
+            const char *lab = label_of(k, &tp);
+            ImGui::AlignTextToFramePadding();
+            ImGui::TextUnformatted(lab);
+            if (tp) tip(tp);
+            if (k != "id" && ImGui::BeginPopupContextItem("##rm")) {
+                if (ImGui::MenuItem("Remove this property")) rm = k, remove_it = true;
+                ImGui::EndPopup();
+            }
+            ImGui::TableNextColumn();
+            ImGui::SetNextItemWidth(-1);
+            changed |= value_edit(k, p.second, type);
+            ImGui::PopID();
+        }
+        if (!first) ImGui::EndTable();
     }
-    if (ImGui::BeginCombo("+ property", "add...")) {
+    ImGui::TextDisabled("Right-click a property name to remove it.");
+    ImGui::Spacing();
+    ImGui::SetNextItemWidth(-1);
+    if (ImGui::BeginCombo("##addprop", "+ Add property...")) {
         for (int i = 0; keys && keys[i]; i++) {
             std::string k = keys[i];
             if (std::find(present.begin(), present.end(), k) != present.end() || k == "children" || k == "states" || k == "anim" || k == "transition") continue;
@@ -257,7 +312,7 @@ void inspector_panel() {
     /* states */
     if (JV *st = e->get("states"); st && st->isArr()) {
         ImGui::Separator();
-        ImGui::Text("States (%d)", (int)st->a.size());
+        ImGui::SeparatorText("States: different look when a condition is true");
         for (size_t i = 0; i < st->a.size(); i++) {
             ImGui::PushID((int)i);
             JV w = st->a[i];
@@ -291,7 +346,8 @@ void inspector_panel() {
             ImGui::PopID();
         }
     }
-    if (ImGui::SmallButton("+ state")) {
+    ImGui::Spacing();
+    if (ImGui::Button("+ Add state")) {
         g.proj.begin("Add state");
         g.proj.doc(s.file);
         if (JV *t = find_el(g.proj, s)) {

@@ -28,7 +28,7 @@ struct JV {
     bool isNum() const { return t == Num; }
     JV *get(const std::string &k);
     const JV *get(const std::string &k) const;
-    JV &set(const std::string &k, JV v); /* replaces in place, or appends */
+    JV &set(const std::string &k, JV v); /* replaces in place, or appends; returns the object so calls chain */
     bool erase(const std::string &k);
     JV &push(JV v) { a.push_back(std::move(v)); return a.back(); }
     std::string str(const std::string &k, const std::string &def = "") const; /* a string member, or def */

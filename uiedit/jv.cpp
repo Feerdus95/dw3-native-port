@@ -14,9 +14,9 @@ const JV *JV::get(const std::string &k) const {
 }
 JV &JV::set(const std::string &k, JV v) {
     if (t != Obj) *this = obj();
-    if (JV *e = get(k)) return *e = std::move(v);
-    o.emplace_back(k, std::move(v));
-    return o.back().second;
+    if (JV *e = get(k)) *e = std::move(v);
+    else o.emplace_back(k, std::move(v));
+    return *this;
 }
 bool JV::erase(const std::string &k) {
     for (size_t i = 0; i < o.size(); i++) {

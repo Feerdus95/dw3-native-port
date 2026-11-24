@@ -57,8 +57,10 @@ struct App {
     void paste();
     void groupSelection();
     void ungroupSelection();
+    void selectParent();
 };
 extern App g;
+void select_parent();
 extern std::vector<std::string> sel_paths; /* the node paths of the selection on the canvas (canvas.cpp) */
 
 /* canvas.cpp */
@@ -98,7 +100,15 @@ void dialogs();
 void autosave_tick();
 void open_theme(const std::string &dir);
 void save_all();
+void open_theme_dialog();
+void new_theme_dialog();
 void write_state();
+
+/* help.cpp */
+extern bool g_help;
+void tip(const char *text);       /* tooltip of the last item, after a short hover */
+std::string context_hint();       /* what the mouse can do now, for the status line */
+void help_window();
 
 /* helpers */
 bool token_color_edit(const char *label, JV &v); /* a colour field with a token picker */

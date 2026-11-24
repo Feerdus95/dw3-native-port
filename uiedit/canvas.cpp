@@ -129,37 +129,54 @@ static void checker(ImDrawList *dl, ImVec2 a, ImVec2 b) {
 }
 
 static void toolbar() {
-    ImGui::SetNextItemWidth(70);
+    ImGui::TextDisabled("View");
+    ImGui::SameLine(), ImGui::SetNextItemWidth(70);
     ImGui::Combo("##asp", &g.aspect, "4:3\0" "16:9\0");
+    tip("Screen shape to preview: 4:3 (original) or 16:9 (widescreen)");
     ImGui::SameLine();
     if (ImGui::Button("Fit")) g.fit = true, g.pan = {0, 0};
+    tip("Fit the screen in the canvas (Home)");
     ImGui::SameLine(), ImGui::SetNextItemWidth(90);
     float pct = g.zoom * 100;
     if (ImGui::DragFloat("##z", &pct, 5, 10, 1600, "%.0f%%")) g.zoom = pct / 100, g.fit = false;
+    tip("Zoom: drag, or Ctrl+wheel over the canvas");
     ImGui::SameLine(), ImGui::Checkbox("Grid", &g.grid);
+    tip("Show a grid of 8 units");
     ImGui::SameLine(), ImGui::Checkbox("Snap", &g.snap);
+    tip("Moving and resizing snaps to other elements, the screen edges, the centre and your guides");
     ImGui::SameLine(), ImGui::Checkbox("Rulers", &g.rulers);
-    ImGui::SameLine(), ImGui::SetNextItemWidth(90);
+    tip("Rulers in screen units. Units are the game's own: the same numbers the JSON uses");
+    ImGui::SameLine(), ImGui::SetNextItemWidth(130);
     ImGui::Combo("##bg", &g.bg, "No background\0Checker\0Screenshot\0");
-    ImGui::SameLine();
-    if (ImGui::Button("Screenshot...")) {
-        const char *p = SDL_getenv("UIEDIT_BG"); /* a file dialog is the platform's; a path typed in the Assets panel too */
-        if (p) bg_load(p);
+    tip("What is behind the screen. 'Screenshot' lays a game capture under it to line things up (set UIEDIT_BG=<png> or use the Assets tab)");
+    if (g.bg == 2) {
+        ImGui::SameLine();
+        if (ImGui::Button("Load capture...")) {
+            const char *p = SDL_getenv("UIEDIT_BG");
+            if (p) bg_load(p);
+            else g.setStatus("Set the UIEDIT_BG environment variable to a PNG, then press this again");
+        }
     }
-    ImGui::SameLine(), ImGui::Checkbox("Play", &g.playing);
+    ImGui::SameLine(), ImGui::Checkbox("Animate", &g.playing);
+    tip("Run animations and transitions (F5). Off freezes the screen so you can edit a moment of it");
     ImGui::SameLine();
     if (ImGui::Button("Replay show") && g.proj.theme) {
         int s = screen_of_file();
         ui_screen_show(g.proj.theme, s, 0), ui_screen_show(g.proj.theme, s, 1);
     }
+    tip("Play the screen's opening animation again");
     static const char *const T[] = {"group", "rect", "shape", "line", "image", "nine", "bar", "arc", "text", "number", "use", "repeat"};
-    ImGui::TextUnformatted("Create:");
+    static const char *const L[] = {"Group", "Box", "Shape", "Line", "Image", "9-slice", "Bar", "Arc", "Text", "Number", "Component", "List"};
+    static const char *const D[] = {"An empty container: move several elements together, clip or lay them out", "A filled rectangle", "A panel with cut corners, a border and a fill", "A straight line", "A picture from the Assets tab", "A picture that stretches without distorting its corners (panel frames)", "A bar that fills with a value: HP, gauges", "A circular gauge", "A text, fixed or with {binding} values inside", "A number from the game, e.g. HP", "A reusable piece from the Components tab", "A component repeated for each row of a game list (menu rows, party slots)"};
+    (void)T;
+    ImGui::TextDisabled("Add");
     for (int i = 0; i < 12; i++) {
         ImGui::SameLine();
         bool on = g.create == i;
         if (on) ImGui::PushStyleColor(ImGuiCol_Button, ImGui::GetStyleColorVec4(ImGuiCol_ButtonActive));
-        if (ImGui::SmallButton(T[i])) g.create = on ? -1 : i;
+        if (ImGui::SmallButton(L[i])) g.create = on ? -1 : i;
         if (on) ImGui::PopStyleColor();
+        tip((std::string(D[i]) + ".\nThen drag on the canvas to draw it.").c_str());
     }
 }
 
@@ -196,7 +213,13 @@ void canvas_panel() {
     int w = std::max(16, (int)avail.x), h = std::max(16, (int)avail.y);
     ImVec2 p0 = ImGui::GetCursorScreenPos();
     if (!g.open) {
-        ImGui::TextUnformatted("File > Open a theme folder, or New.");
+        ImGui::Dummy({0, 40});
+        ImGui::TextWrapped("No theme open.");
+        if (ImGui::Button("Open theme folder...")) open_theme_dialog();
+        ImGui::SameLine();
+        if (ImGui::Button("New theme...")) new_theme_dialog();
+        ImGui::SameLine();
+        if (ImGui::Button("Quick guide")) g_help = true;
         ImGui::End();
         return;
     }
@@ -247,6 +270,22 @@ void canvas_panel() {
     }
     ImGui::InvisibleButton("##canvas", {(float)w, (float)h}, ImGuiButtonFlags_MouseButtonLeft | ImGuiButtonFlags_MouseButtonMiddle | ImGuiButtonFlags_MouseButtonRight);
     cv.hovered = ImGui::IsItemHovered();
+    if (ImGui::BeginPopupContextItem("##cvmenu", ImGuiPopupFlags_MouseButtonRight)) {
+        bool any = !g.sel.empty();
+        if (ImGui::MenuItem("Copy", "Ctrl+C", false, any)) g.copySelection();
+        if (ImGui::MenuItem("Cut", "Ctrl+X", false, any)) g.copySelection(), g.deleteSelection();
+        if (ImGui::MenuItem("Paste", "Ctrl+V", false, !g.clip.empty())) g.paste();
+        if (ImGui::MenuItem("Duplicate", "Ctrl+D", false, any)) g.duplicateSelection();
+        if (ImGui::MenuItem("Delete", "Del", false, any)) g.deleteSelection();
+        ImGui::Separator();
+        if (ImGui::MenuItem("Group", "Ctrl+G", false, any)) g.groupSelection();
+        if (ImGui::MenuItem("Ungroup", "Ctrl+Shift+G", false, any)) g.ungroupSelection();
+        if (ImGui::MenuItem("Select parent", "P", false, any && g.sel[0].ids.size() > 1)) select_parent();
+        ImGui::Separator();
+        if (ImGui::MenuItem("Hide (editor only)", "H", false, any)) for (auto &s : g.sel) { if (!g.hidden.erase(g.key(s))) g.hidden.insert(g.key(s)); }
+        if (ImGui::MenuItem("Lock", "L", false, any)) for (auto &s : g.sel) { if (!g.locked.erase(g.key(s))) g.locked.insert(g.key(s)); }
+        ImGui::EndPopup();
+    }
     if (cv.hovered) { /* zoom with Ctrl+wheel, pan with the middle button or Space+drag */
         ImGuiIO &io = ImGui::GetIO();
         if (io.KeyCtrl && io.MouseWheel != 0) {

@@ -7,6 +7,7 @@
 void bindings_panel() {
     if (!panel_begin("Bindings")) return;
     ImGui::TextDisabled("%s: %d bindings", g.sim.manifest.empty() ? "no manifest (assets/ui/bindings.tsv)" : g.sim.manifest.c_str(), (int)g.sim.defs.size());
+    ImGui::TextWrapped("Real game data. Drag a name onto a Text (it is inserted as {name}), a Bar or a Number field.");
     static const char *const TY[] = {"?", "number", "text", "image", "list"};
     static char filter[48];
     ImGui::SetNextItemWidth(-1);
@@ -105,7 +106,7 @@ static bool draw_def(int di, int *idx, int nidx) {
     const UiBindingDef &d = g.sim.defs[(size_t)di];
     if (d.type == UI_T_LIST) return draw_list(di, idx, nidx);
     std::string nm = d.name;
-    std::string shown = nm.substr(nm.rfind('.') == std::string::npos ? 0 : nm.rfind('.') + 1);
+    std::string shown = nidx == 0 ? nm : nm.substr(nm.rfind('.') == std::string::npos ? 0 : nm.rfind('.') + 1); /* full name at the top: "hp" alone is ambiguous */
     return control(d, subst(d.name, idx, nidx), shown.c_str());
 }
 

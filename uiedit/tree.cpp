@@ -13,7 +13,7 @@ JV *children_of(JV &el, bool create) {
     JV *c = el.get("children");
     if (c && c->isArr()) return c;
     if (!create) return nullptr;
-    return &el.set("children", JV::arr());
+    return el.set("children", JV::arr()).get("children");
 }
 static JV *by_id(JV *list, const std::string &id) {
     if (!list) return nullptr;

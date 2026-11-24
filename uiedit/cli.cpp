@@ -47,6 +47,13 @@ void app_setup(const CliResult &cli) {
     size_t n = 0;
     void *d = SDL_LoadFile((g.exeDir + "uiedit-data/last.txt").c_str(), &n);
     if (d) last.assign((const char *)d, n), SDL_free(d);
+    std::string seen = g.exeDir + "uiedit-data/seen-guide";
+    SDL_PathInfo pi;
+    if (!SDL_GetPathInfo(seen.c_str(), &pi)) { /* the first run opens the guide */
+        g_help = true;
+        SDL_CreateDirectory((g.exeDir + "uiedit-data").c_str());
+        SDL_SaveFile(seen.c_str(), "1", 1);
+    }
     std::string t = cli.open.empty() ? last : cli.open;
     if (!t.empty()) open_theme(find_theme_dir(t).empty() ? t : find_theme_dir(t));
 }
@@ -57,6 +64,11 @@ static int selftest(const std::string &dir) {
     std::string err;
     if (!p.open(dir, err)) return printf("error: %s\n", err.c_str()), 1;
     int bad = 0;
+    { /* set() chains on the object, not on the value it stored */
+        JV t = JV::obj();
+        t.set("x", 1).set("y", 2);
+        if (!t.get("x") || !t.get("x")->isNum() || !t.get("y") || t.o.size() != 2) printf("JV::set does not chain\n"), bad++;
+    }
     std::map<std::string, std::string> start;
     for (auto &d : p.docs) {
         start[d.first] = p.text(d.first);

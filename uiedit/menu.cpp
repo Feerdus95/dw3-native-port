@@ -73,6 +73,9 @@ void save_all() {
     else g.setStatus(err);
 }
 
+void open_theme_dialog() { SDL_ShowOpenFolderDialog(folder_chosen, &pending_open, nullptr, (g.exeDir + "ui").c_str(), false); }
+void new_theme_dialog() { want_new = true; }
+
 void menu_bar() {
     if (!ImGui::BeginMainMenuBar()) return;
     if (ImGui::BeginMenu("File")) {
@@ -120,12 +123,18 @@ void menu_bar() {
         if (ImGui::MenuItem("Clear guides")) g.guides.clear();
         ImGui::EndMenu();
     }
+    if (ImGui::BeginMenu("Help")) {
+        if (ImGui::MenuItem("Quick guide", "F1")) g_help = true;
+        ImGui::EndMenu();
+    }
     ImGui::EndMainMenuBar();
 }
 
 void shortcuts() {
     ImGuiIO &io = ImGui::GetIO();
+    if (ImGui::IsKeyPressed(ImGuiKey_F1)) g_help = !g_help;
     if (io.WantTextInput) return;
+    if (ImGui::IsKeyPressed(ImGuiKey_Escape)) g.create = -1;
     bool c = io.KeyCtrl;
     if (c && ImGui::IsKeyPressed(ImGuiKey_S)) save_all();
     if (c && ImGui::IsKeyPressed(ImGuiKey_N)) want_new = true;
@@ -139,6 +148,7 @@ void shortcuts() {
     if (c && ImGui::IsKeyPressed(ImGuiKey_D)) g.duplicateSelection();
     if (c && ImGui::IsKeyPressed(ImGuiKey_G)) io.KeyShift ? g.ungroupSelection() : g.groupSelection();
     if (ImGui::IsKeyPressed(ImGuiKey_Delete)) g.deleteSelection();
+    if (ImGui::IsKeyPressed(ImGuiKey_P)) g.selectParent();
     if (ImGui::IsKeyPressed(ImGuiKey_H)) for (auto &s : g.sel) { if (!g.hidden.erase(g.key(s))) g.hidden.insert(g.key(s)); }
     if (ImGui::IsKeyPressed(ImGuiKey_L)) for (auto &s : g.sel) { if (!g.locked.erase(g.key(s))) g.locked.insert(g.key(s)); }
     if (ImGui::IsKeyPressed(ImGuiKey_F5)) g.playing = !g.playing;

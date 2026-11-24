@@ -90,3 +90,14 @@ void App::ungroupSelection() {
     proj.end();
     sel.clear(), sel_paths.clear();
 }
+
+void App::selectParent() {
+    if (sel.empty() || sel[0].ids.size() < 2) return;
+    Sel p = sel[0];
+    p.ids.pop_back();
+    std::string path = sel_paths.empty() ? "" : sel_paths[0];
+    size_t at = path.rfind('/');
+    sel = {p};
+    sel_paths = {at == std::string::npos ? "" : path.substr(0, at)};
+}
+void select_parent() { g.selectParent(); }

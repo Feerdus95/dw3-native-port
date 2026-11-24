@@ -311,6 +311,7 @@ void components_panel() {
 void tokens_panel() {
     if (!panel_begin("Tokens")) return;
     if (!g.open) { panel_end(); return; }
+    ImGui::TextWrapped("Named colours of the theme. Use one on any colour field with its $ button: changing it here changes it everywhere.");
     JV &doc = g.proj.docs["tokens.json"];
     JV *toks = doc.get("tokens") ? doc.get("tokens") : &doc;
     JV copy = *toks;
@@ -319,9 +320,10 @@ void tokens_panel() {
     for (auto &p : copy.o) {
         ImGui::PushID(p.first.c_str());
         if (ImGui::SmallButton("x")) rm = p.first;
+        tip("Delete this token (elements using it will warn in Problems)");
         ImGui::SameLine();
         ImGui::Text("%s", p.first.c_str());
-        ImGui::SameLine(120);
+        ImGui::SameLine(ImGui::GetFontSize() * 10);
         if (p.second.isStr()) {
             std::string before = p.second.s;
             JV v = p.second;
