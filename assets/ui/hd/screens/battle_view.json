@@ -74,6 +74,30 @@
         },
         {
           "type": "shape",
+          "id": "tint",
+          "preset": "cut-corner",
+          "cut": 6,
+          "corners": "tl br",
+          "x": 4,
+          "y": 4,
+          "w": 100,
+          "h": 60,
+          "fill": {
+            "gradient": [
+              [
+                0,
+                "#3f5cff70"
+              ],
+              [
+                1,
+                "#1a2a9c58"
+              ]
+            ],
+            "angle": 90
+          }
+        },
+        {
+          "type": "shape",
           "id": "glass",
           "preset": "cut-corner",
           "cut": 6,
@@ -86,11 +110,11 @@
             "gradient": [
               [
                 0,
-                "#ffffff40"
+                "#ffffff60"
               ],
               [
                 0.42,
-                "#ffffff1c"
+                "#ffffff2c"
               ],
               [
                 0.43,
@@ -105,32 +129,44 @@
           }
         },
         {
-          "type": "shape",
-          "id": "glass_edge",
-          "preset": "cut-corner",
-          "cut": 6,
-          "corners": "tl br",
-          "x": 4,
-          "y": 4,
-          "w": 100,
-          "h": 60,
-          "fill": {
-            "gradient": [
-              [
-                0,
-                "#00000000"
-              ],
-              [
-                0.8,
-                "#00000000"
-              ],
-              [
-                1,
-                "#7fe4ff26"
-              ]
-            ],
-            "angle": 90
-          }
+          "type": "rect",
+          "id": "inner_line",
+          "x": 9,
+          "y": 9,
+          "w": 90,
+          "h": 50,
+          "fill": "#00000000",
+          "border": [
+            1,
+            "#8fb4ff40"
+          ]
+        },
+        {
+          "type": "rect",
+          "id": "scan0",
+          "x": 9,
+          "y": 14,
+          "w": 90,
+          "h": 1,
+          "fill": "#a8c4ff2a"
+        },
+        {
+          "type": "rect",
+          "id": "scan1",
+          "x": 9,
+          "y": 18,
+          "w": 90,
+          "h": 1,
+          "fill": "#a8c4ff2a"
+        },
+        {
+          "type": "rect",
+          "id": "scan2",
+          "x": 9,
+          "y": 22,
+          "w": 90,
+          "h": 1,
+          "fill": "#a8c4ff2a"
         }
       ]
     }
