@@ -171,6 +171,7 @@ void activate(int id)
     case S_BROWSE: first_run_browse(); break;
     case S_VIEWER: tool_row(0); break;
     case S_EDITOR: tool_row(1); break;
+    case S_STUDIO: studio_open(); break;
     case S_FOLDER: SDL_OpenURL(SDL_GetBasePath()); break;
     case S_LOG: open_log(); break;
     case S_CREDITS: open_credits(); break;

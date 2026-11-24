@@ -53,7 +53,9 @@ static void merge(void) {
 
 static const char *wanted(void) {
     const char *e = SDL_getenv("DW3_UI_THEME");
+    char d[512];
 
+    if (ui_live_theme_dir(d, sizeof d)) return ".live"; /* the UI Studio's theme, while the link is on */
     return e != NULL && e[0] ? e : g_ui_theme;
 }
 
@@ -72,6 +74,8 @@ static int find_theme(const char *name, char *dir, size_t n) {
     char file[560];
     int i;
     const char *const FMT[] = {"%sui/%s", "%sui/%s", "%s../assets/ui/%s"};
+
+    if (strcmp(name, ".live") == 0) return ui_live_theme_dir(dir, n);
 
     for (i = 0; i < 3; i++) {
         SDL_snprintf(dir, n, FMT[i], i == 0 ? data_dir() : base, name);
@@ -115,6 +119,7 @@ void ui_game_reload(void) {
 static void sync_theme(void) {
     const char *w = wanted();
 
+    if (ui_live_changed()) s_reload = 1;
     if (s_reload || (s_theme != NULL && strcmp(s_loaded, w) != 0)) {
         drop();
         s_failed = 0, s_reload = 0;
@@ -162,6 +167,7 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
     if (s_dbg < 0) s_dbg = SDL_getenv("DW3_UI_DEBUG") != NULL;
     s_sample = s_dbg && ++s_frame % 30 == 0;
     sync_theme();
+    ui_live_write(&s_prov);
     if (s_theme == NULL) {
         if (s_sample) native_ui_log("frame %d no theme", s_frame);
         return NULL;

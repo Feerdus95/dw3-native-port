@@ -240,3 +240,6 @@ log =
 # ui_theme names another folder of data/ui (a mod's theme); "classic" is the original.
 hd_ui = 0
 #ui_theme = hd
+# ui_live = 1 connects to the UI Studio (dw3uiedit.exe, Live tab): the game shows the theme the editor pushes to data/ui/.live and
+# writes the values of its bindings there ten times a second. For people who edit themes; needs hd_ui = 1.
+#ui_live = 0

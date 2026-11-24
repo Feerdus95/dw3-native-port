@@ -143,3 +143,18 @@ bool game_ended(int *code)
     s_game = NULL;
     return true;
 }
+
+/* the UI Studio ships in the zip, next to the launcher: it edits the HD interface and is never needed to play */
+void studio_open(void)
+{
+    char exe[1200];
+    path_in_root(exe, sizeof exe, "dw3uiedit.exe");
+    if (!SDL_GetPathInfo(exe, NULL)) {
+        g_app.note = L->s[S_STUDIO_MISSING];
+        return;
+    }
+    const char *args[] = {exe, NULL};
+    if (!process_open(args, SDL_GetBasePath())) {
+        g_app.note = L->s[S_T_NO_START];
+    }
+}

@@ -15,6 +15,10 @@ typedef struct {
 } UiAdapter;
 
 extern char g_ui_theme[32]; /* native.ini ui_theme; "classic": none */
+extern int g_ui_live;       /* native.ini ui_live: the UI Studio's live link (ui_live.c) */
+int ui_live_theme_dir(char *dir, size_t n);  /* the theme the editor pushed to data/ui/.live/theme, when there is one */
+int ui_live_changed(void);                   /* the editor wrote a new version */
+void ui_live_write(const UiProvider *p); /* the bindings' values, 10 Hz, to data/ui/.live/state.json */
 
 /* The backends' present: the list to draw over the picture (NULL: nothing), vp the picture's rectangle in the window (x, y from the top, w, h) */
 const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]);

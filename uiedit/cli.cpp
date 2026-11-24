@@ -55,6 +55,7 @@ void app_setup(const CliResult &cli) {
         SDL_SaveFile(seen.c_str(), "1", 1);
     }
     std::string t = cli.open.empty() ? last : cli.open;
+    if (t.empty()) t = "hd"; /* the shipped theme, to have something to look at the first time */
     if (!t.empty()) open_theme(find_theme_dir(t).empty() ? t : find_theme_dir(t));
 }
 

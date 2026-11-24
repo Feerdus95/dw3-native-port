@@ -51,7 +51,7 @@ enum {
     S_BROWSE, S_NEED, S_ONCE, S_DROP, S_OR, S_ISO, S_KEYS, S_READING, S_CANCEL,
     S_E_OPEN, S_E_GAME, S_E_BAD, S_E_WRITE, S_E_READ, S_E_TRUNCATED, S_E_CUE, S_E_SPACE, S_SEE_LOG,
     S_DISPLAY, S_GRAPHICS, S_INPUT, S_MODS, S_PLAYABLE, S_RESET, S_RESET_D, S_SWAP, S_SWAP_D, S_ON, S_OFF, S_AUTO, S_KEYBOARD, S_MUTE, S_PAUSE,
-    S_BACK, S_BACK_D, S_FOLDER, S_FOLDER_D, S_LOG, S_LOG_D, S_VIEWER, S_VIEWER_D, S_EDITOR, S_EDITOR_D, S_CHECK, S_CHECK_D,
+    S_BACK, S_BACK_D, S_FOLDER, S_FOLDER_D, S_LOG, S_LOG_D, S_VIEWER, S_VIEWER_D, S_EDITOR, S_EDITOR_D, S_STUDIO, S_STUDIO_D, S_STUDIO_MISSING, S_CHECK, S_CHECK_D,
     S_CHECKING, S_UP_TO_DATE, S_CHECK_FAILED, S_GAME_RUNNING, S_GAME_FAILED, S_NO_EXE, S_SAVE_FAILED, S_NO_LOG,
     S_HINT_MENU, S_HINT_SETTINGS,
     S_CREDITS, S_CREDITS_D, S_BUTTONS, S_GAMEPAD, S_BIND_D, S_PRESS_KEY, S_PRESS_PAD,
@@ -120,6 +120,7 @@ bool game_running(void);
 bool game_x64(void); /* dw2003.exe is the 64-bit build: the renderer and Direct3D 12's extras are offered */
 bool game_ended(int *code); /* once, when it ends */
 bool process_open(const char *const *args, const char *cwd); /* started and left alone */
+void studio_open(void);        /* dw3uiedit.exe next to the launcher, or a note that it is not there */
 int process_wait(const char *const *args, const char *cwd);  /* hidden, to its end: its exit code, or -1 */
 /* The game's own battle sounds as WAV files in data/sounds, for the model viewer (dw2003 --render-sounds): rendered once, after the
    disc is read, and again if the folder is gone. sounds_render blocks (a few seconds); sounds_prepare does it in a thread when missing */
