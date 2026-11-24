@@ -394,6 +394,17 @@ void edit_canvas(ImDrawList *dl) {
         if (n >= 0 && ui_node_box(g.proj.theme, n, b)) dl->AddRect({cv.org.x + b[0], cv.org.y + b[1]}, {cv.org.x + b[0] + b[2], cv.org.y + b[1] + b[3]}, IM_COL32(80, 170, 255, 255), 0, 0, 1.5f);
     }
     if (have && mode != Make) draw_handles(dl, bx);
+    if (g.sel.size() == 1 && !sel_paths.empty()) { /* a stretched element says so, as its w and h are margins */
+        JV *se = find_el(g.proj, g.sel[0]);
+        std::string st = se ? se->str("stretch") : "";
+        if (!st.empty()) {
+            const char *t = st == "x" ? "fills width" : st == "y" ? "fills height" : "fills width and height";
+            ImVec2 a = to_screen(to_panel({bx[0], bx[1]}));
+            ImVec2 sz = ImGui::CalcTextSize(t);
+            dl->AddRectFilled({a.x, a.y - sz.y - 4}, {a.x + sz.x + 8, a.y}, IM_COL32(40, 120, 220, 230), 3);
+            dl->AddText({a.x + 4, a.y - sz.y - 2}, IM_COL32(255, 255, 255, 255), t);
+        }
+    }
     guides_draw(dl);
 
     /* mouse */

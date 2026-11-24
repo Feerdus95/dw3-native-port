@@ -2,6 +2,7 @@
 #include <algorithm>
 #include <cstring>
 #include "app.h"
+#include "canvas.h"
 
 static const char *const ANCHORS[] = {"tl", "tc", "tr", "cl", "c", "cr", "bl", "bc", "br"};
 static const char *const COLOR_KEYS[] = {"fill", "color", "tint", "track", "border_color", nullptr};
@@ -180,7 +181,7 @@ static void common_defaults(const std::string &key, JV &out) {
     else if (key == "border") { out = JV::arr(); out.push(1), out.push("$edge"); }
     else if (key == "shadow" || key == "glow") { out = JV::arr(); out.push(0), out.push(2), out.push(4), out.push("#00000080"); }
     else if (key == "padding") { out = JV::arr(); for (int i = 0; i < 4; i++) out.push(0); }
-    else if (key == "stretch" || key == "dash" || key == "slice" || key == "frames") out = JV::arr();
+    else if (key == "dash" || key == "slice" || key == "frames") out = JV::arr();
     else if (key == "states" || key == "children" || key == "anim") out = JV::arr();
     else if (key == "layout") out = JV("row");
     else if (key == "align" || key == "valign" || key == "overflow" || key == "dir" || key == "fit" || key == "filter") out = JV("");
@@ -220,6 +221,82 @@ static int section_of(const std::string &k) {
     return 3;
 }
 
+static bool box_of(const std::string &path, float b[4]) {
+    int n = ui_node_find(g.proj.theme, cv.scr, path.c_str());
+    return n >= 0 && ui_node_box(g.proj.theme, n, b);
+}
+
+static float r2(double v) { return (float)(std::round(v * 100) / 100); }
+
+/* Anchor and "fill" in plain terms: a 3x3 grid for the anchor, and Fill width / Fill height. Every change keeps the element where it is on screen. */
+static void layout_block(const Sel &s) {
+    if (s.file != g.screen || sel_paths.empty() || !g.proj.theme || cv.scr < 0) return;
+    JV *e = find_el(g.proj, s);
+    if (!e) return;
+    std::string path = sel_paths[0], par = path.rfind('/') == std::string::npos ? "" : path.substr(0, path.rfind('/'));
+    float b[4], pb[4];
+    bool ok = box_of(path, b) && box_of(par, pb);
+    ImGui::SeparatorText("Layout");
+    std::string an = e->str("anchor", "tl"), st = e->str("stretch");
+    int cur = 0;
+    for (int i = 0; i < 9; i++) if (an == ANCHORS[i]) cur = i;
+    bool fx = st == "x" || st == "xy", fy = st == "y" || st == "xy";
+    int pick = -1;
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted("Anchor");
+    tip("Which point of the parent the element is measured from. Pick a corner, edge or the centre: x and y are the distance from it.");
+    ImGui::SameLine(ImGui::GetFontSize() * 8.5f);
+    ImGui::BeginGroup();
+    for (int i = 0; i < 9; i++) {
+        ImGui::PushID(i);
+        bool on = i == cur;
+        if (on) ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.2f, 0.45f, 0.85f, 1));
+        if (ImGui::Button(on ? "o" : "", {22, 18})) pick = i;
+        if (on) ImGui::PopStyleColor();
+        ImGui::PopID();
+        if (i % 3 != 2) ImGui::SameLine(0, 2);
+    }
+    ImGui::EndGroup();
+    bool tx = false, ty = false;
+    ImGui::AlignTextToFramePadding();
+    ImGui::TextUnformatted("Size");
+    ImGui::SameLine(ImGui::GetFontSize() * 8.5f);
+    bool nx = fx, ny = fy;
+    if (ImGui::Checkbox("Fill width", &nx)) tx = true;
+    tip("The element is as wide as its parent (the whole screen for a top-level one), minus the margins below. It adapts to 4:3 and 16:9.");
+    ImGui::SameLine();
+    if (ImGui::Checkbox("Fill height", &ny)) ty = true;
+    tip("The element is as tall as its parent, minus the margins below.");
+    if (fx || fy) ImGui::TextDisabled("Fill: %s%s%s are margins, not a size.", fx ? "X (left) and Width (right)" : "", fx && fy ? "; " : "", fy ? "Y (top) and Height (bottom)" : "");
+    if (pick < 0 && !tx && !ty) return;
+    double k = cv.k;
+    g.proj.begin("Layout");
+    g.proj.doc(s.file);
+    if (JV *t = find_el(g.proj, s)) {
+        double pw = ok ? pb[2] / k : 0, ph = ok ? pb[3] / k : 0, w = ok ? b[2] / k : t->num("w"), h = ok ? b[3] / k : t->num("h");
+        double lx = ok ? (b[0] - pb[0]) / k : t->num("x"), ly = ok ? (b[1] - pb[1]) / k : t->num("y");
+        float ox = (cur % 3) * 0.5f, oy = (cur / 3) * 0.5f;
+        if (pick >= 0 && ok) { /* the same place on screen from another anchor */
+            float px = (pick % 3) * 0.5f, py = (pick / 3) * 0.5f;
+            if (!fx) t->set("x", r2(t->num("x") + (ox - px) * (pw - w)));
+            if (!fy) t->set("y", r2(t->num("y") + (oy - py) * (ph - h)));
+        }
+        if (pick >= 0) t->set("anchor", ANCHORS[pick]), ox = (pick % 3) * 0.5f, oy = (pick / 3) * 0.5f;
+        if (tx && ok) {
+            if (nx) t->set("x", r2(lx)).set("w", r2((pb[0] + pb[2] - (b[0] + b[2])) / k));
+            else t->set("w", r2(w)).set("x", r2(lx - pw * ox + w * ox));
+        }
+        if (ty && ok) {
+            if (ny) t->set("y", r2(ly)).set("h", r2((pb[1] + pb[3] - (b[1] + b[3])) / k));
+            else t->set("h", r2(h)).set("y", r2(ly - ph * oy + h * oy));
+        }
+        std::string ns = nx && ny ? "xy" : nx ? "x" : ny ? "y" : "";
+        if (ns.empty()) t->erase("stretch");
+        else t->set("stretch", ns);
+    }
+    g.proj.end();
+}
+
 void inspector_panel() {
     if (!panel_begin("Inspector")) return;
     if (!g.open || g.sel.empty()) {
@@ -236,8 +313,13 @@ void inspector_panel() {
     ImGui::SameLine(), ImGui::Text("%s", s.ids.back().c_str());
     if (s.file != g.screen) ImGui::TextColored({1, .8f, .3f, 1}, "in %s: edits every instance", s.file.c_str());
     ImGui::Separator();
+    layout_block(s);
+    e = find_el(g.proj, s);
+    if (!e) { panel_end(); return; }
     const char *const *keys = ui_type_keys(type.c_str());
     JV work = *e;
+    std::string stt = work.str("stretch");
+    bool sfx = stt == "x" || stt == "xy", sfy = stt == "y" || stt == "xy";
     bool changed = false, remove_it = false;
     std::string rm;
     std::vector<std::string> present;
@@ -247,7 +329,7 @@ void inspector_panel() {
         bool first = true;
         for (auto &p : work.o) {
             const std::string &k = p.first;
-            if (k == "type" || k == "children" || k == "states" || k == "anim" || k == "transition" || k == "comment" || section_of(k) != sec) continue;
+            if (k == "type" || k == "stretch" || k == "children" || k == "states" || k == "anim" || k == "transition" || k == "comment" || section_of(k) != sec) continue;
             if (first) {
                 ImGui::SeparatorText(SEC[sec]);
                 if (!ImGui::BeginTable(SEC[sec], 2, ImGuiTableFlags_SizingFixedFit | ImGuiTableFlags_RowBg | ImGuiTableFlags_NoSavedSettings)) break;
@@ -260,6 +342,10 @@ void inspector_panel() {
             ImGui::PushID(k.c_str());
             const char *tp;
             const char *lab = label_of(k, &tp);
+            if (sfx && k == "x") lab = "Left margin", tp = "Distance from the parent's left edge";
+            if (sfx && k == "w") lab = "Right margin", tp = "Distance from the parent's right edge (not a width)";
+            if (sfy && k == "y") lab = "Top margin", tp = "Distance from the parent's top edge";
+            if (sfy && k == "h") lab = "Bottom margin", tp = "Distance from the parent's bottom edge (not a height)";
             ImGui::AlignTextToFramePadding();
             ImGui::TextUnformatted(lab);
             if (tp) tip(tp);
