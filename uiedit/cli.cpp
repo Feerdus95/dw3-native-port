@@ -2,6 +2,8 @@
 #include <SDL3/SDL.h>
 #include <cstdio>
 #include <cstring>
+#include <functional>
+#include <map>
 #define STB_IMAGE_WRITE_IMPLEMENTATION
 extern "C" {
 #include "../platform/stb/stb_image_write.h"
@@ -49,6 +51,60 @@ void app_setup(const CliResult &cli) {
     if (!t.empty()) open_theme(find_theme_dir(t).empty() ? t : find_theme_dir(t));
 }
 
+/* --selftest <theme>: open -> save writes the same bytes; 200 random commands undone give the files back byte for byte, redone give the same result */
+static int selftest(const std::string &dir) {
+    Project p;
+    std::string err;
+    if (!p.open(dir, err)) return printf("error: %s\n", err.c_str()), 1;
+    int bad = 0;
+    std::map<std::string, std::string> start;
+    for (auto &d : p.docs) {
+        start[d.first] = p.text(d.first);
+        if (p.dirty(d.first)) printf("round trip changes %s\n", d.first.c_str()), bad++;
+    }
+    unsigned seed = 12345;
+    auto rnd = [&](unsigned n) { seed = seed * 1103515245u + 12345u; return (seed >> 16) % (n ? n : 1); };
+    std::vector<std::string> files;
+    for (auto &d : p.docs) if (d.first.compare(0, 8, "screens/") == 0 || d.first.compare(0, 11, "components/") == 0) files.push_back(d.first);
+    std::function<void(JV &, std::vector<std::pair<JV *, int>> &)> walk = [&](JV &list, std::vector<std::pair<JV *, int>> &out) {
+        for (size_t i = 0; i < list.a.size(); i++) {
+            out.push_back({&list, (int)i});
+            if (JV *k = children_of(list.a[i])) walk(*k, out);
+        }
+    };
+    int done = 0;
+    for (int n = 0; n < 200; n++) {
+        const std::string &f = files[rnd((unsigned)files.size())];
+        p.begin("cmd " + std::to_string(n));
+        JV *doc = p.doc(f);
+        JV *list = doc ? elements_of(*doc) : nullptr;
+        std::vector<std::pair<JV *, int>> all;
+        if (list) walk(*list, all);
+        if (!all.empty()) {
+            auto pick = all[rnd((unsigned)all.size())];
+            JV &el = pick.first->a[(size_t)pick.second];
+            switch (rnd(5)) {
+            case 0: el.set("x", (double)rnd(300)); break;
+            case 1: el.set("w", (double)rnd(200) + 1); break;
+            case 2: pick.first->a.push_back(make_element("rect", "r", p)), pick.first->a.back().set("id", unique_id(*pick.first, "r")); break;
+            case 3: if (pick.first->a.size() > 1) pick.first->a.erase(pick.first->a.begin() + pick.second); break;
+            default: el.set("opacity", rnd(100) / 100.0); break;
+            }
+        }
+        p.end();
+        done++;
+    }
+    std::map<std::string, std::string> after;
+    for (auto &d : p.docs) after[d.first] = p.text(d.first);
+    int steps = (int)p.steps.size();
+    p.jump(0);
+    for (auto &d : start) if (p.text(d.first) != d.second) printf("undo differs in %s\n", d.first.c_str()), bad++;
+    p.jump(steps);
+    for (auto &d : after) if (p.text(d.first) != d.second) printf("redo differs in %s\n", d.first.c_str()), bad++;
+    printf("%s: %d commands (%d steps), %d problems\n", bad ? "FAIL" : "ok", done, steps, bad);
+    return bad ? 1 : 0;
+}
+
 static void unit_view(UiView &v, int W, int H, bool wide, float ch) {
     (void)ch;
     ui_view_from_window(W, H, wide, 0, &v);
@@ -58,7 +114,11 @@ CliResult cli_run(int argc, char **argv) {
     CliResult r;
     for (int i = 1; i < argc; i++) {
         if (!strcmp(argv[i], "--open") && i + 1 < argc) r.open = argv[++i];
-        else if (!strcmp(argv[i], "--check") && i + 1 < argc) {
+        else if (!strcmp(argv[i], "--selftest") && i + 1 < argc) {
+            SDL_Init(0);
+            std::string dir = find_theme_dir(argv[++i]);
+            return {true, dir.empty() ? 1 : selftest(dir), ""};
+        } else if (!strcmp(argv[i], "--check") && i + 1 < argc) {
             SDL_Init(0);
             Sim sim;
             load_manifest(sim);
