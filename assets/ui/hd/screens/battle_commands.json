@@ -31,7 +31,9 @@
           "component": "command_row",
           "max": 6,
           "gap": 3,
-          "layout": "column"
+          "layout": "column",
+          "x": 0,
+          "y": 22.780000686645508
         }
       ]
     },

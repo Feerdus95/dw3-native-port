@@ -9,8 +9,8 @@
       "type": "shape",
       "id": "bg",
       "preset": "cut-corner",
-      "cut": 4,
-      "w": 130,
+      "cut": 3.859999895095825,
+      "w": 120.66000366210938,
       "h": 18,
       "fill": {
         "gradient": [
@@ -45,18 +45,20 @@
             "opacity": 0.5
           }
         }
-      ]
+      ],
+      "x": 0,
+      "y": 0
     },
     {
       "type": "text",
       "id": "label",
-      "x": 12,
+      "x": 11.140000343322754,
       "y": 2,
-      "w": 70,
+      "w": 64.97000122070312,
       "h": 14,
       "text": "{{item}.label}",
       "font": "main",
-      "size": 11,
+      "size": 10.600000381469727,
       "color": "$ink",
       "overflow": "clip",
       "states": [
@@ -95,13 +97,13 @@
     {
       "type": "text",
       "id": "right",
-      "x": 78,
+      "x": 72.38999938964844,
       "y": 2,
-      "w": 46,
+      "w": 42.689998626708984,
       "h": 14,
       "text": "MP {{item}.cost}",
       "font": "main",
-      "size": 10,
+      "size": 9.640000343322754,
       "color": "$dim",
       "align": "right",
       "states": [
