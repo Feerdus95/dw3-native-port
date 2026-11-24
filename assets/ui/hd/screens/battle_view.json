@@ -71,6 +71,66 @@
           ],
           "w": 101,
           "h": 61
+        },
+        {
+          "type": "shape",
+          "id": "glass",
+          "preset": "cut-corner",
+          "cut": 6,
+          "corners": "tl br",
+          "x": 4,
+          "y": 4,
+          "w": 100,
+          "h": 60,
+          "fill": {
+            "gradient": [
+              [
+                0,
+                "#ffffff40"
+              ],
+              [
+                0.42,
+                "#ffffff1c"
+              ],
+              [
+                0.43,
+                "#ffffff00"
+              ],
+              [
+                1,
+                "#ffffff00"
+              ]
+            ],
+            "angle": 60
+          }
+        },
+        {
+          "type": "shape",
+          "id": "glass_edge",
+          "preset": "cut-corner",
+          "cut": 6,
+          "corners": "tl br",
+          "x": 4,
+          "y": 4,
+          "w": 100,
+          "h": 60,
+          "fill": {
+            "gradient": [
+              [
+                0,
+                "#00000000"
+              ],
+              [
+                0.8,
+                "#00000000"
+              ],
+              [
+                1,
+                "#7fe4ff26"
+              ]
+            ],
+            "angle": 90
+          }
         }
       ]
     }
