@@ -13,6 +13,10 @@ bool App::selected(const Sel &s) const { return std::find(sel.begin(), sel.end()
 void App::select(const Sel &s, bool add) {
     if (!add) sel.clear();
     if (!selected(s)) sel.push_back(s);
+    syncPaths();
+}
+/* the canvas paths of the selection: only the elements of the shown screen have one */
+void App::syncPaths() {
     sel_paths.clear();
     for (auto &x : sel) if (x.file == screen) sel_paths.push_back(join_ids(x.ids));
 }

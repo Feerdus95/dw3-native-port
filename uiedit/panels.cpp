@@ -96,7 +96,7 @@ static void node_row(JV &el, const Sel &s, int) {
     bool open = ImGui::TreeNodeEx(label.c_str(), fl);
     if (ImGui::IsItemClicked() && !ImGui::IsItemToggledOpen()) {
         ImGuiIO &io = ImGui::GetIO();
-        if (io.KeyCtrl) { if (g.selected(s)) g.sel.erase(std::find(g.sel.begin(), g.sel.end(), s)); else g.sel.push_back(s); }
+        if (io.KeyCtrl) { if (g.selected(s)) g.sel.erase(std::find(g.sel.begin(), g.sel.end(), s)); else g.sel.push_back(s); g.syncPaths(); }
         else g.select(s, io.KeyShift);
     }
     if (ImGui::BeginDragDropSource()) {

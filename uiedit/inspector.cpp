@@ -1,5 +1,7 @@
 /* The inspector: the properties of the selected elements, only those their type takes, with a token picker on colours and a condition editor */
 #include <algorithm>
+#include <array>
+#include <cmath>
 #include <cstring>
 #include "app.h"
 #include "canvas.h"
@@ -228,15 +230,15 @@ static bool box_of(const std::string &path, float b[4]) {
 
 static float r2(double v) { return (float)(std::round(v * 100) / 100); }
 
-/* Anchor and "fill" in plain terms: a 3x3 grid for the anchor, and Fill width / Fill height. Every change keeps the element where it is on screen. */
-static void layout_block(const Sel &s) {
-    if (s.file != g.screen || sel_paths.empty() || !g.proj.theme || cv.scr < 0) return;
-    JV *e = find_el(g.proj, s);
+/* Anchor and "fill" in plain terms: a 3x3 grid for the anchor, and Fill width / Fill height. Every change keeps the element where it is on screen, and applies to everything selected. */
+static void layout_block() {
+    ImGui::SeparatorText(g.sel.size() > 1 ? "Layout (all selected)" : "Layout");
+    if (!g.proj.theme || cv.scr < 0) { ImGui::TextDisabled("Open a screen to edit its layout."); return; }
+    std::vector<Sel> mine;
+    for (auto &s : g.sel) if (s.file == g.screen) mine.push_back(s);
+    if (mine.empty()) { ImGui::TextDisabled("This element is inside a component: its position is set by the screen that uses it."); return; }
+    JV *e = find_el(g.proj, mine[0]);
     if (!e) return;
-    std::string path = sel_paths[0], par = path.rfind('/') == std::string::npos ? "" : path.substr(0, path.rfind('/'));
-    float b[4], pb[4];
-    bool ok = box_of(path, b) && box_of(par, pb);
-    ImGui::SeparatorText("Layout");
     std::string an = e->str("anchor", "tl"), st = e->str("stretch");
     int cur = 0;
     for (int i = 0; i < 9; i++) if (an == ANCHORS[i]) cur = i;
@@ -270,27 +272,44 @@ static void layout_block(const Sel &s) {
     if (fx || fy) ImGui::TextDisabled("Fill: %s%s%s are margins, not a size.", fx ? "X (left) and Width (right)" : "", fx && fy ? "; " : "", fy ? "Y (top) and Height (bottom)" : "");
     if (pick < 0 && !tx && !ty) return;
     double k = cv.k;
+    std::vector<std::array<float, 8>> bx(mine.size()); /* each one's box and its parent's, before any change */
+    std::vector<char> okv(mine.size());
+    for (size_t i = 0; i < mine.size(); i++) {
+        std::string path = join_ids(mine[i].ids), par = path.rfind('/') == std::string::npos ? "" : path.substr(0, path.rfind('/'));
+        float b[4], pb[4];
+        okv[i] = box_of(path, b) && box_of(par, pb);
+        if (okv[i]) for (int j = 0; j < 4; j++) bx[i][j] = b[j], bx[i][4 + j] = pb[j];
+    }
     g.proj.begin("Layout");
-    g.proj.doc(s.file);
-    if (JV *t = find_el(g.proj, s)) {
+    g.proj.doc(g.screen);
+    for (size_t i = 0; i < mine.size(); i++) {
+        JV *t = find_el(g.proj, mine[i]);
+        if (!t) continue;
+        bool ok = okv[i];
+        const float *b = bx[i].data(), *pb = b + 4;
+        std::string tst = t->str("stretch");
+        bool tfx = tst == "x" || tst == "xy", tfy = tst == "y" || tst == "xy";
+        int tcur = 0;
+        for (int a = 0; a < 9; a++) if (t->str("anchor", "tl") == ANCHORS[a]) tcur = a;
         double pw = ok ? pb[2] / k : 0, ph = ok ? pb[3] / k : 0, w = ok ? b[2] / k : t->num("w"), h = ok ? b[3] / k : t->num("h");
         double lx = ok ? (b[0] - pb[0]) / k : t->num("x"), ly = ok ? (b[1] - pb[1]) / k : t->num("y");
-        float ox = (cur % 3) * 0.5f, oy = (cur / 3) * 0.5f;
+        float ox = (tcur % 3) * 0.5f, oy = (tcur / 3) * 0.5f;
         if (pick >= 0 && ok) { /* the same place on screen from another anchor */
             float px = (pick % 3) * 0.5f, py = (pick / 3) * 0.5f;
-            if (!fx) t->set("x", r2(t->num("x") + (ox - px) * (pw - w)));
-            if (!fy) t->set("y", r2(t->num("y") + (oy - py) * (ph - h)));
+            if (!tfx) t->set("x", r2(t->num("x") + (ox - px) * (pw - w)));
+            if (!tfy) t->set("y", r2(t->num("y") + (oy - py) * (ph - h)));
         }
         if (pick >= 0) t->set("anchor", ANCHORS[pick]), ox = (pick % 3) * 0.5f, oy = (pick / 3) * 0.5f;
-        if (tx && ok) {
-            if (nx) t->set("x", r2(lx)).set("w", r2((pb[0] + pb[2] - (b[0] + b[2])) / k));
+        bool wantx = tx ? nx : tfx, wanty = ty ? ny : tfy;
+        if (tx && ok && wantx != tfx) {
+            if (wantx) t->set("x", r2(lx)).set("w", r2((pb[0] + pb[2] - (b[0] + b[2])) / k));
             else t->set("w", r2(w)).set("x", r2(lx - pw * ox + w * ox));
         }
-        if (ty && ok) {
-            if (ny) t->set("y", r2(ly)).set("h", r2((pb[1] + pb[3] - (b[1] + b[3])) / k));
+        if (ty && ok && wanty != tfy) {
+            if (wanty) t->set("y", r2(ly)).set("h", r2((pb[1] + pb[3] - (b[1] + b[3])) / k));
             else t->set("h", r2(h)).set("y", r2(ly - ph * oy + h * oy));
         }
-        std::string ns = nx && ny ? "xy" : nx ? "x" : ny ? "y" : "";
+        std::string ns = wantx && wanty ? "xy" : wantx ? "x" : wanty ? "y" : "";
         if (ns.empty()) t->erase("stretch");
         else t->set("stretch", ns);
     }
@@ -308,16 +327,17 @@ void inspector_panel() {
     JV *e = find_el(g.proj, s);
     if (!e) { ImGui::TextDisabled("(gone)"); panel_end(); return; }
     std::string type = e->str("type");
-    if (g.sel.size() > 1) ImGui::Text("%d elements (shared properties of the first)", (int)g.sel.size());
+    if (g.sel.size() > 1) ImGui::Text("%d elements selected: a change applies to all of them", (int)g.sel.size());
     ImGui::TextColored({0.55f, 0.75f, 1, 1}, "%s", type.c_str());
     ImGui::SameLine(), ImGui::Text("%s", s.ids.back().c_str());
     if (s.file != g.screen) ImGui::TextColored({1, .8f, .3f, 1}, "in %s: edits every instance", s.file.c_str());
     ImGui::Separator();
-    layout_block(s);
+    layout_block();
     e = find_el(g.proj, s);
     if (!e) { panel_end(); return; }
     const char *const *keys = ui_type_keys(type.c_str());
     JV work = *e;
+    const JV before = *e;
     std::string stt = work.str("stretch");
     bool sfx = stt == "x" || stt == "xy", sfy = stt == "y" || stt == "xy";
     bool changed = false, remove_it = false;
@@ -385,6 +405,23 @@ void inspector_panel() {
             bool had = t->get("children") != nullptr;
             *t = work;
             if (had) t->set("children", kids);
+        }
+        /* the same change on the other selected elements: the properties that differ from before */
+        for (size_t i = 1; i < g.sel.size(); i++) {
+            g.proj.doc(g.sel[i].file);
+            JV *o = find_el(g.proj, g.sel[i]);
+            if (!o) continue;
+            const char *const *ok = ui_type_keys(o->str("type").c_str());
+            for (auto &p : work.o) {
+                const std::string &k = p.first;
+                if (k == "id" || k == "type" || k == "children" || k == "states" || k == "anim") continue;
+                const JV *was = before.get(k);
+                if (was && *was == p.second) continue;
+                bool takes = o->get(k) != nullptr;
+                for (int j = 0; ok && ok[j] && !takes; j++) takes = k == ok[j];
+                if (takes) o->set(k, p.second);
+            }
+            for (auto &p : before.o) if (!work.get(p.first) && p.first != "id" && p.first != "type") o->erase(p.first);
         }
         g.proj.end();
         if (nid != s.ids.back() && !nid.empty()) { /* a rename keeps the selection */

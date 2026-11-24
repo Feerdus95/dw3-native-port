@@ -47,6 +47,7 @@ struct App {
     void setStatus(const std::string &s);
     bool selected(const Sel &s) const;
     void select(const Sel &s, bool add = false);
+    void syncPaths();
     std::string key(const Sel &s) const;
     bool isHidden(const Sel &s) const { return hidden.count(key(s)) != 0; }
     bool isLocked(const Sel &s) const { return locked.count(key(s)) != 0; }
