@@ -20,7 +20,8 @@ enum Mode { None, Move, Resize, Make, Marquee, Guide };
 static Mode mode;
 static int handle; /* 0..7 clockwise from the top left */
 static ImVec2 start, startU;
-struct Orig { Sel s; double x, y, w, h; std::string anchor; };
+struct Orig { Sel s; double x, y, w, h; std::string anchor; JV snap; float box[4]; };
+static bool ctrl_marquee; /* Ctrl began the drag: a click toggles, a drag adds a marquee */
 static std::vector<Orig> orig;
 static float box0[4]; /* the selection's box in units when the drag began */
 static std::vector<std::pair<bool, float>> lines; /* snap lines shown, in units */
@@ -59,13 +60,27 @@ static bool sel_box(float out[4]) {
     return any;
 }
 
+/* a is a group (or the like) above b in the same file: moving or scaling a already carries b */
+static bool above(const Sel &a, const Sel &b) {
+    return a.file == b.file && a.ids.size() < b.ids.size() && std::equal(a.ids.begin(), a.ids.end(), b.ids.begin());
+}
+
 static void collect_sel_orig() {
     orig.clear();
-    for (auto &s : g.sel) {
+    for (size_t i = 0; i < g.sel.size(); i++) {
+        const Sel &s = g.sel[i];
+        bool carried = false;
+        for (auto &t : g.sel) carried |= above(t, s);
         JV *e = find_el(g.proj, s);
-        if (!e) continue;
-        Orig o{s, 0, 0, 0, 0, e->str("anchor")};
+        if (!e || carried) continue;
+        Orig o{s, 0, 0, 0, 0, e->str("anchor"), *e, {0, 0, 0, 0}};
         num_of(e->get("x"), o.x), num_of(e->get("y"), o.y), num_of(e->get("w"), o.w), num_of(e->get("h"), o.h);
+        int n = i < sel_paths.size() ? ui_node_find(g.proj.theme, cv.scr, sel_paths[i].c_str()) : -1;
+        float b[4];
+        if (n >= 0 && ui_node_box(g.proj.theme, n, b)) {
+            ImVec2 a = to_unit({b[0], b[1]}), c = to_unit({b[0] + b[2], b[1] + b[3]});
+            o.box[0] = a.x, o.box[1] = a.y, o.box[2] = c.x - a.x, o.box[3] = c.y - a.y;
+        }
         orig.push_back(o);
     }
 }
@@ -162,6 +177,59 @@ static void apply_resize(ImVec2 du, bool keep, bool center) {
     if (JV *e = find_el(g.proj, o.s)) {
         e->set("w", round2(nw)).set("h", round2(nh));
         e->set("x", round2(o.x + l * (1 - ax) + r * ax)).set("y", round2(o.y + t * (1 - ay) + b * ay));
+    }
+    g.proj.end();
+}
+
+/* everything inside an element that has a size of its own follows a scale: positions, sizes, text size, corner cuts, polygon points, and the children */
+static void scale_inner(JV &e, double sx, double sy, bool self) {
+    double av = (sx + sy) / 2;
+    auto mul = [&](const char *k, double f) { if (JV *v = e.get(k)) if (v->isNum()) v->n = round2(v->n * f); };
+    if (!self) mul("x", sx), mul("y", sy), mul("w", sx), mul("h", sy);
+    mul("size", av), mul("radius", av), mul("cut", av), mul("gap", av), mul("seg_gap", av);
+    if (JV *p = e.get("points")) if (p->isArr()) for (auto &pt : p->a) if (pt.isArr() && pt.a.size() >= 2 && pt.a[0].isNum() && pt.a[1].isNum()) pt.a[0].n = round2(pt.a[0].n * sx), pt.a[1].n = round2(pt.a[1].n * sy);
+    if (JV *c = e.get("children")) if (c->isArr()) for (auto &k : c->a) if (k.isObj()) scale_inner(k, sx, sy, false);
+}
+
+/* the handles scale the whole selection's box (and what is in it) from the opposite side; Shift keeps the shape, Alt scales from the centre */
+static void apply_scale(ImVec2 du, bool keep, bool center) {
+    if (orig.empty()) return;
+    float ux0 = 1e9f, uy0 = 1e9f, ux1 = -1e9f, uy1 = -1e9f;
+    for (auto &o : orig) ux0 = std::min(ux0, o.box[0]), uy0 = std::min(uy0, o.box[1]), ux1 = std::max(ux1, o.box[0] + o.box[2]), uy1 = std::max(uy1, o.box[1] + o.box[3]);
+    float w0 = ux1 - ux0, h0 = uy1 - uy0;
+    if (w0 < 0.01f || h0 < 0.01f) return;
+    bool L = handle == 0 || handle == 6 || handle == 7, R = handle == 2 || handle == 3 || handle == 4;
+    bool T = handle == 0 || handle == 1 || handle == 2, B = handle == 4 || handle == 5 || handle == 6;
+    float l = L ? du.x : 0, r = R ? du.x : 0, t = T ? du.y : 0, b = B ? du.y : 0;
+    if (center) { if (L) r = -l; if (R) l = -r; if (T) b = -t; if (B) t = -b; }
+    double nw = w0 - l + r, nh = h0 - t + b;
+    if (nw < 1) nw = 1;
+    if (nh < 1) nh = 1;
+    double sx = nw / w0, sy = nh / h0;
+    if (keep) {
+        double s = (L || R) && (T || B) ? std::max(sx, sy) : (L || R) ? sx : sy;
+        sx = sy = s;
+    }
+    nw = w0 * sx, nh = h0 * sy;
+    /* where the box's left and top end up */
+    double nl = ux0, nt = uy0;
+    if (L || R) nl = center ? ux0 - (nw - w0) / 2 : L ? ux0 + w0 - nw : ux0;
+    if (T || B) nt = center ? uy0 - (nh - h0) / 2 : T ? uy0 + h0 - nh : uy0;
+    g.proj.begin("Scale", true);
+    for (auto &o : orig) {
+        g.proj.doc(o.s.file);
+        JV *e = find_el(g.proj, o.s);
+        if (!e) continue;
+        JV c = o.snap;
+        float ax, ay;
+        anchor_of(o.anchor, ax, ay);
+        double ox = o.box[0], oy = o.box[1], ow = o.box[2], oh = o.box[3];
+        double px = nl + (ox - ux0) * sx, py = nt + (oy - uy0) * sy, pw = ow * sx, ph = oh * sy;
+        c.set("x", round2(c.num("x") + (px - ox) + (pw - ow) * ax)).set("y", round2(c.num("y") + (py - oy) + (ph - oh) * ay));
+        if (JV *w = c.get("w")) if (w->isNum()) w->n = round2(w->n * sx);
+        if (JV *h = c.get("h")) if (h->isNum()) h->n = round2(h->n * sy);
+        scale_inner(c, sx, sy, true);
+        *e = std::move(c);
     }
     g.proj.end();
 }
@@ -328,7 +396,7 @@ void edit_canvas(ImDrawList *dl) {
         } else if (g.create >= 0) {
             mode = Make, new_type = g.create;
         } else {
-            int hd = have && g.sel.size() == 1 ? handle_at(m, bx) : -1;
+            int hd = have && !g.sel.empty() ? handle_at(m, bx) : -1;
             if (hd >= 0) {
                 mode = Resize, handle = hd;
                 collect_sel_orig();
@@ -336,8 +404,9 @@ void edit_canvas(ImDrawList *dl) {
                 auto u = under(m);
                 bool onSel = false;
                 for (auto &x : u) onSel |= g.selected(x.first) && x.first == u[0].first;
-                if (!onSel || io.KeyShift || io.KeyCtrl || io.KeyAlt) pick(m, io.KeyShift, io.KeyCtrl, io.KeyAlt);
-                if (!g.sel.empty() && !io.KeyCtrl && !u.empty()) {
+                ctrl_marquee = io.KeyCtrl;
+                if (!ctrl_marquee && (!onSel || io.KeyShift || io.KeyAlt)) pick(m, io.KeyShift, false, io.KeyAlt);
+                if (!g.sel.empty() && !ctrl_marquee && !u.empty()) {
                     mode = Move;
                     collect_sel_orig();
                     sel_box(box0);
@@ -351,7 +420,7 @@ void edit_canvas(ImDrawList *dl) {
         ImVec2 du = {mu.x - startU.x, mu.y - startU.y};
         bool moved = std::fabs(m.x - start.x) + std::fabs(m.y - start.y) > 3;
         if (mode == Move && moved) apply_move(du, g.snap && !io.KeyAlt);
-        else if (mode == Resize) apply_resize(du, io.KeyShift, io.KeyAlt);
+        else if (mode == Resize) { if (orig.size() == 1 && !io.KeyCtrl) apply_resize(du, io.KeyShift, io.KeyAlt); else apply_scale(du, io.KeyShift, io.KeyAlt); }
         else if (mode == Guide) g.guides.back().at = new_guide_v ? mu.x : mu.y;
         else if (mode == Make || mode == Marquee) {
             ImVec2 a = to_screen(start), c = io.MousePos;
@@ -364,17 +433,35 @@ void edit_canvas(ImDrawList *dl) {
         else if (mode == Marquee) {
             if (std::fabs(m.x - start.x) + std::fabs(m.y - start.y) > 4) {
                 ImVec2 a = {std::min(start.x, m.x), std::min(start.y, m.y)}, c = {std::max(start.x, m.x), std::max(start.y, m.y)};
-                std::vector<std::pair<Sel, std::string>> in;
+                std::vector<std::pair<Sel, std::string>> in, all;
                 for (int n = 0; n < 4096; n++) {
                     float b[4];
                     if (!ui_node_box(g.proj.theme, n, b)) continue;
                     if (b[0] >= a.x && b[1] >= a.y && b[0] + b[2] <= c.x && b[1] + b[3] <= c.y) {
                         std::string p = node_path(n);
                         Sel s;
-                        if (!p.empty() && node_sel(p, s) && !g.isLocked(s) && !g.isHidden(s) && !(g.sel.size() == 1 && false)) in.push_back({s, p});
+                        if (p.empty() || !node_sel(p, s) || g.isLocked(s) || g.isHidden(s)) continue;
+                        bool dup = false;
+                        for (auto &x : all) dup |= x.first == s;
+                        if (!dup) all.push_back({s, p});
+                    }
+                }
+                /* a group inside the box stands for its children */
+                for (auto &x : all) {
+                    bool carried = false;
+                    for (auto &y : all) carried |= above(y.first, x.first);
+                    if (!carried) in.push_back(x);
+                }
+                if (io.KeyShift || ctrl_marquee) { /* adds to what is selected */
+                    for (size_t i = 0; i < g.sel.size(); i++) {
+                        bool dup = false;
+                        for (auto &x : in) dup |= x.first == g.sel[i];
+                        if (!dup) in.push_back({g.sel[i], i < sel_paths.size() ? sel_paths[i] : ""});
                     }
                 }
                 set_sel(in);
+            } else if (ctrl_marquee) {
+                pick(start, false, true, false); /* a Ctrl+click toggles */
             } else if (!io.KeyShift) {
                 g.sel.clear(), sel_paths.clear();
             }
