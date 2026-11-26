@@ -2,12 +2,36 @@
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cstring>
+#include <vector>
 #include "app.h"
 #include "cli.h"
 
 static std::string pending_open, pending_new;
 static bool want_new, want_quit_check, conflict_open;
 static std::string conflict_file;
+static std::vector<std::string> siblings; /* themes in the folder next to the open one */
+static std::string switch_to;
+
+static std::string themes_parent() { return g.proj.dir.substr(0, g.proj.dir.find_last_of("/\\")); }
+
+static void find_siblings() {
+    int n = 0;
+    char **l = SDL_GlobDirectory(themes_parent().c_str(), "*/theme.json", 0, &n);
+    siblings.clear();
+    for (int i = 0; l && i < n; i++) siblings.push_back(std::string(l[i]).substr(0, std::string(l[i]).find_last_of("/\\")));
+    SDL_free(l);
+    std::sort(siblings.begin(), siblings.end());
+}
+
+/* same screen and aspect in the other theme, to compare the two looks */
+static void switch_theme(const std::string &name) {
+    std::string screen = g.screen;
+    int aspect = g.aspect;
+    write_state();
+    open_theme(themes_parent() + "/" + name);
+    if (g.proj.docs.count(screen)) g.screen = screen;
+    g.aspect = aspect;
+}
 
 static void SDLCALL folder_chosen(void *u, const char *const *list, int) {
     if (list && list[0]) (*(std::string *)u) = list[0];
@@ -64,6 +88,7 @@ void open_theme(const std::string &dir) {
     read_state();
     g.setStatus("opened " + g.proj.id);
     thumbs_drop();
+    find_siblings();
 }
 
 void save_all() {
@@ -126,6 +151,14 @@ void menu_bar() {
     if (ImGui::BeginMenu("Help")) {
         if (ImGui::MenuItem("Quick guide", "F1")) g_help = true;
         ImGui::EndMenu();
+    }
+    if (g.open && siblings.size() > 1) {
+        ImGui::Separator();
+        ImGui::TextDisabled("Theme:");
+        for (auto &s : siblings) {
+            std::string cur = g.proj.dir.substr(g.proj.dir.find_last_of("/\\") + 1);
+            if (ImGui::MenuItem(s.c_str(), nullptr, s == cur) && s != cur) switch_to = s;
+        }
     }
     ImGui::EndMainMenuBar();
 }
@@ -201,6 +234,20 @@ void autosave_tick() {
 
 void dialogs() {
     if (!pending_open.empty()) { std::string p = pending_open; pending_open.clear(); open_theme(p); }
+    if (!switch_to.empty() && !g.proj.anyDirty()) { switch_theme(switch_to); switch_to.clear(); }
+    if (!switch_to.empty()) ImGui::OpenPopup("Unsaved changes");
+    if (ImGui::BeginPopupModal("Unsaved changes", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
+        ImGui::Text("%s has unsaved changes.", g.proj.id.c_str());
+        bool go = false;
+        if (ImGui::Button("Save and switch")) save_all(), go = !g.proj.anyDirty();
+        ImGui::SameLine();
+        if (ImGui::Button("Discard")) go = true;
+        ImGui::SameLine();
+        bool cancel = ImGui::Button("Cancel");
+        if (go) switch_theme(switch_to);
+        if (go || cancel) switch_to.clear(), ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+    }
     if (want_new) ImGui::OpenPopup("New theme"), want_new = false;
     if (ImGui::BeginPopupModal("New theme", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) {
         static char id[32] = "mytheme";
