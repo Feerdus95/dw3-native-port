@@ -30,6 +30,8 @@ enemy.element	text	0	0	Its element
 enemy.weaks	number	0	3	How many elements it is weak to
 enemy.weak	text	0	0	The elements it is weak to
 enemy.weak_label	text	0	0	The word for weak
+matchup	number	0	3	The partner against the enemy by element: 0 unknown, 1 advantage, 2 even, 3 disadvantage
+matchup_label	text	0	0	The word for it
 partner_info.page	number	1	3	The page shown: 1 stats, 2 the Digimon's techniques, 3 those the others can pass on
 partner_info.pages	number	3	3	How many pages there are
 partner_info.level	number	-1	99	Techniques pages: the Digimon's level; -1 for none

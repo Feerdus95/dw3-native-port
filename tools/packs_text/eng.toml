@@ -237,4 +237,7 @@ strings = [
 	"Light",
 	"Nature",
 	"Weak",
+	"Advantage",
+	"Even",
+	"Disadvantage",
 ]

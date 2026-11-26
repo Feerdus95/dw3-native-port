@@ -34,10 +34,13 @@ typedef struct {
     int weaks[2];               /* how many elements it is weak to */
     char weak[2][64];           /* their names */
     char weak_label[24];
+    int matchup;                /* the partner against the enemy: 0 unknown, 1 advantage, 2 even, 3 disadvantage */
+    char matchup_label[24];
 } NativeUiBattle;
 void native_ui_battle(const NativeUiBattle *b);
 /* Fills a side's species tags from the game's nameId, in the game's language (platform/ui_digimon.c) */
 void native_ui_species(NativeUiBattle *b, int side, int name_id, int language);
+void native_ui_matchup(NativeUiBattle *b, int name_id, int foe_id, int language);
 
 /* The partner's picture beside the command menu (FIGHTSTG_drawPartnerViewFrame), every frame its frame is drawn: the theme's screen "battle_view" frames it */
 void native_ui_view(void);

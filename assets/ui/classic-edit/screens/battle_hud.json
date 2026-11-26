@@ -4,18 +4,18 @@
     {
       "type": "group",
       "id": "enemy",
-      "x": 4,
+      "x": 3,
       "y": 5,
-      "w": 150,
-      "h": 62,
+      "w": 156,
+      "h": 68,
       "children": [
         {
           "type": "group",
           "id": "body",
           "x": 32,
           "y": 1,
-          "w": 118,
-          "h": 38,
+          "w": 124,
+          "h": 44,
           "children": [
             {
               "type": "shape",
@@ -73,25 +73,25 @@
               "type": "text",
               "id": "name",
               "x": 9,
-              "y": 2,
-              "w": 66,
+              "y": 3.5,
+              "w": 111,
               "h": 12,
               "text": "{enemy.name}",
               "font": "f1",
-              "size": 11,
+              "size": 10.5,
               "color": "$ink",
               "overflow": "marquee"
             },
             {
               "type": "text",
               "id": "level",
-              "x": 77,
-              "y": 3,
-              "w": 35,
+              "x": 91,
+              "y": 14.5,
+              "w": 28,
               "h": 11,
               "text": "Lv. {enemy.level}",
               "font": "f1",
-              "size": 9,
+              "size": 8.5,
               "color": "$lv_foe",
               "align": "right",
               "visible": "enemy.level > 0"
@@ -100,8 +100,8 @@
               "type": "text",
               "id": "tags",
               "x": 9,
-              "y": 12.5,
-              "w": 103,
+              "y": 15,
+              "w": 82,
               "h": 9,
               "text": "{enemy.attribute} / {enemy.element}",
               "font": "f1",
@@ -113,7 +113,7 @@
               "type": "text",
               "id": "hp_label",
               "x": 9,
-              "y": 20,
+              "y": 23.5,
               "w": 13,
               "h": 9,
               "text": "HP",
@@ -125,8 +125,8 @@
               "type": "bar",
               "id": "hp_bar",
               "x": 23,
-              "y": 22.5,
-              "w": 43,
+              "y": 26,
+              "w": 48,
               "h": 4.5,
               "bind": "enemy.hp",
               "max": "enemy.max_hp",
@@ -147,9 +147,9 @@
             {
               "type": "text",
               "id": "hp_text",
-              "x": 67,
-              "y": 20,
-              "w": 45,
+              "x": 73,
+              "y": 23.5,
+              "w": 46,
               "h": 9,
               "text": "{enemy.hp}/{enemy.max_hp}",
               "font": "f1",
@@ -161,7 +161,7 @@
               "type": "text",
               "id": "mp_label",
               "x": 9,
-              "y": 29,
+              "y": 32,
               "w": 13,
               "h": 9,
               "text": "MP",
@@ -174,8 +174,8 @@
               "type": "bar",
               "id": "mp_bar",
               "x": 23,
-              "y": 31.5,
-              "w": 43,
+              "y": 34.5,
+              "w": 48,
               "h": 4.5,
               "bind": "enemy.mp",
               "max": "enemy.max_mp",
@@ -191,9 +191,9 @@
             {
               "type": "text",
               "id": "mp_text",
-              "x": 67,
-              "y": 29,
-              "w": 45,
+              "x": 73,
+              "y": 32,
+              "w": 46,
               "h": 9,
               "text": "{enemy.mp}/{enemy.max_mp}",
               "font": "f1",
@@ -210,7 +210,7 @@
           "x": 0,
           "y": 0,
           "w": 38,
-          "h": 40,
+          "h": 44,
           "children": [
             {
               "type": "shape",
@@ -270,8 +270,8 @@
           "type": "image",
           "id": "enemy_i0_on0",
           "src": "disc:battle/12",
-          "x": 60,
-          "y": 42,
+          "x": 64,
+          "y": 47,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[0].state == 0 && enemy.slot[0].active == 1"
@@ -280,8 +280,8 @@
           "type": "image",
           "id": "enemy_i0_off0",
           "src": "disc:battle/60",
-          "x": 60,
-          "y": 43,
+          "x": 64,
+          "y": 48,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[0].state == 0 && enemy.slot[0].active == 0"
@@ -290,8 +290,8 @@
           "type": "image",
           "id": "enemy_i0_on1",
           "src": "disc:battle/13",
-          "x": 60,
-          "y": 42,
+          "x": 64,
+          "y": 47,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[0].state == 1 && enemy.slot[0].active == 1"
@@ -300,8 +300,8 @@
           "type": "image",
           "id": "enemy_i0_off1",
           "src": "disc:battle/61",
-          "x": 60,
-          "y": 43,
+          "x": 64,
+          "y": 48,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[0].state == 1 && enemy.slot[0].active == 0"
@@ -310,8 +310,8 @@
           "type": "image",
           "id": "enemy_i0_on2",
           "src": "disc:battle/14",
-          "x": 60,
-          "y": 42,
+          "x": 64,
+          "y": 47,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[0].state == 2 && enemy.slot[0].active == 1"
@@ -320,8 +320,8 @@
           "type": "image",
           "id": "enemy_i0_off2",
           "src": "disc:battle/62",
-          "x": 60,
-          "y": 43,
+          "x": 64,
+          "y": 48,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[0].state == 2 && enemy.slot[0].active == 0"
@@ -330,8 +330,8 @@
           "type": "image",
           "id": "enemy_i0_on3",
           "src": "disc:battle/15",
-          "x": 60,
-          "y": 42,
+          "x": 64,
+          "y": 47,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[0].state == 3 && enemy.slot[0].active == 1"
@@ -340,8 +340,8 @@
           "type": "image",
           "id": "enemy_i0_off3",
           "src": "disc:battle/63",
-          "x": 60,
-          "y": 43,
+          "x": 64,
+          "y": 48,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[0].state == 3 && enemy.slot[0].active == 0"
@@ -350,8 +350,8 @@
           "type": "image",
           "id": "enemy_i1_on0",
           "src": "disc:battle/12",
-          "x": 49,
-          "y": 42,
+          "x": 53,
+          "y": 47,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[1].state == 0 && enemy.slot[1].active == 1"
@@ -360,8 +360,8 @@
           "type": "image",
           "id": "enemy_i1_off0",
           "src": "disc:battle/60",
-          "x": 49,
-          "y": 43,
+          "x": 53,
+          "y": 48,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[1].state == 0 && enemy.slot[1].active == 0"
@@ -370,8 +370,8 @@
           "type": "image",
           "id": "enemy_i1_on1",
           "src": "disc:battle/13",
-          "x": 49,
-          "y": 42,
+          "x": 53,
+          "y": 47,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[1].state == 1 && enemy.slot[1].active == 1"
@@ -380,8 +380,8 @@
           "type": "image",
           "id": "enemy_i1_off1",
           "src": "disc:battle/61",
-          "x": 49,
-          "y": 43,
+          "x": 53,
+          "y": 48,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[1].state == 1 && enemy.slot[1].active == 0"
@@ -390,8 +390,8 @@
           "type": "image",
           "id": "enemy_i1_on2",
           "src": "disc:battle/14",
-          "x": 49,
-          "y": 42,
+          "x": 53,
+          "y": 47,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[1].state == 2 && enemy.slot[1].active == 1"
@@ -400,8 +400,8 @@
           "type": "image",
           "id": "enemy_i1_off2",
           "src": "disc:battle/62",
-          "x": 49,
-          "y": 43,
+          "x": 53,
+          "y": 48,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[1].state == 2 && enemy.slot[1].active == 0"
@@ -410,8 +410,8 @@
           "type": "image",
           "id": "enemy_i1_on3",
           "src": "disc:battle/15",
-          "x": 49,
-          "y": 42,
+          "x": 53,
+          "y": 47,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[1].state == 3 && enemy.slot[1].active == 1"
@@ -420,8 +420,8 @@
           "type": "image",
           "id": "enemy_i1_off3",
           "src": "disc:battle/63",
-          "x": 49,
-          "y": 43,
+          "x": 53,
+          "y": 48,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[1].state == 3 && enemy.slot[1].active == 0"
@@ -430,8 +430,8 @@
           "type": "image",
           "id": "enemy_i2_on0",
           "src": "disc:battle/12",
-          "x": 38,
-          "y": 42,
+          "x": 42,
+          "y": 47,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[2].state == 0 && enemy.slot[2].active == 1"
@@ -440,8 +440,8 @@
           "type": "image",
           "id": "enemy_i2_off0",
           "src": "disc:battle/60",
-          "x": 38,
-          "y": 43,
+          "x": 42,
+          "y": 48,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[2].state == 0 && enemy.slot[2].active == 0"
@@ -450,8 +450,8 @@
           "type": "image",
           "id": "enemy_i2_on1",
           "src": "disc:battle/13",
-          "x": 38,
-          "y": 42,
+          "x": 42,
+          "y": 47,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[2].state == 1 && enemy.slot[2].active == 1"
@@ -460,8 +460,8 @@
           "type": "image",
           "id": "enemy_i2_off1",
           "src": "disc:battle/61",
-          "x": 38,
-          "y": 43,
+          "x": 42,
+          "y": 48,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[2].state == 1 && enemy.slot[2].active == 0"
@@ -470,8 +470,8 @@
           "type": "image",
           "id": "enemy_i2_on2",
           "src": "disc:battle/14",
-          "x": 38,
-          "y": 42,
+          "x": 42,
+          "y": 47,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[2].state == 2 && enemy.slot[2].active == 1"
@@ -480,8 +480,8 @@
           "type": "image",
           "id": "enemy_i2_off2",
           "src": "disc:battle/62",
-          "x": 38,
-          "y": 43,
+          "x": 42,
+          "y": 48,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[2].state == 2 && enemy.slot[2].active == 0"
@@ -490,8 +490,8 @@
           "type": "image",
           "id": "enemy_i2_on3",
           "src": "disc:battle/15",
-          "x": 38,
-          "y": 42,
+          "x": 42,
+          "y": 47,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[2].state == 3 && enemy.slot[2].active == 1"
@@ -500,89 +500,11 @@
           "type": "image",
           "id": "enemy_i2_off3",
           "src": "disc:battle/63",
-          "x": 38,
-          "y": 43,
+          "x": 42,
+          "y": 48,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[2].state == 3 && enemy.slot[2].active == 0"
-        },
-        {
-          "type": "group",
-          "id": "weak",
-          "x": 72,
-          "y": 40.5,
-          "w": 94,
-          "h": 12,
-          "visible": "enemy.weaks > 0",
-          "children": [
-            {
-              "type": "shape",
-              "id": "box",
-              "preset": "cut-corner",
-              "cut": 6,
-              "corners": "tl tr br bl",
-              "x": 0,
-              "y": 0,
-              "w": 0,
-              "h": 0,
-              "fill": "$panel_bot",
-              "border": [
-                1,
-                "$edge_hi"
-              ],
-              "stretch": "xy"
-            },
-            {
-              "type": "shape",
-              "id": "warn",
-              "preset": "polygon",
-              "points": [
-                [
-                  4,
-                  0
-                ],
-                [
-                  8,
-                  7
-                ],
-                [
-                  0,
-                  7
-                ]
-              ],
-              "x": 7,
-              "y": 2.5,
-              "w": 8,
-              "h": 7,
-              "fill": "$warn"
-            },
-            {
-              "type": "text",
-              "id": "warn_mark",
-              "x": 7,
-              "y": 3.5,
-              "w": 8,
-              "h": 6,
-              "text": "!",
-              "font": "f1",
-              "size": 5.5,
-              "color": "#000000",
-              "align": "center"
-            },
-            {
-              "type": "text",
-              "id": "label",
-              "x": 17,
-              "y": 1.5,
-              "w": 74,
-              "h": 10,
-              "text": "{enemy.weak_label}: {enemy.weak}",
-              "font": "f1",
-              "size": 6.5,
-              "color": "$warn",
-              "overflow": "marquee"
-            }
-          ]
         }
       ]
     },
@@ -590,18 +512,18 @@
       "type": "group",
       "id": "player",
       "anchor": "tr",
-      "x": -4,
+      "x": -3,
       "y": 5,
-      "w": 150,
-      "h": 62,
+      "w": 156,
+      "h": 68,
       "children": [
         {
           "type": "group",
           "id": "body",
           "x": 0,
           "y": 1,
-          "w": 118,
-          "h": 47,
+          "w": 124,
+          "h": 52,
           "children": [
             {
               "type": "shape",
@@ -659,25 +581,25 @@
               "type": "text",
               "id": "name",
               "x": 6,
-              "y": 2,
-              "w": 66,
+              "y": 3.5,
+              "w": 111,
               "h": 12,
               "text": "{player.name}",
               "font": "f1",
-              "size": 11,
+              "size": 10.5,
               "color": "$ink",
               "overflow": "marquee"
             },
             {
               "type": "text",
               "id": "level",
-              "x": 74,
-              "y": 3,
-              "w": 35,
+              "x": 88,
+              "y": 14.5,
+              "w": 28,
               "h": 11,
               "text": "Lv. {player.level}",
               "font": "f1",
-              "size": 9,
+              "size": 8.5,
               "color": "$lv_ally",
               "align": "right",
               "visible": "player.level > 0"
@@ -686,8 +608,8 @@
               "type": "text",
               "id": "tags",
               "x": 6,
-              "y": 12.5,
-              "w": 103,
+              "y": 15,
+              "w": 82,
               "h": 9,
               "text": "{player.attribute} / {player.element}",
               "font": "f1",
@@ -699,7 +621,7 @@
               "type": "text",
               "id": "hp_label",
               "x": 6,
-              "y": 20,
+              "y": 23.5,
               "w": 13,
               "h": 9,
               "text": "HP",
@@ -711,8 +633,8 @@
               "type": "bar",
               "id": "hp_bar",
               "x": 20,
-              "y": 22.5,
-              "w": 43,
+              "y": 26,
+              "w": 48,
               "h": 4.5,
               "bind": "player.hp",
               "max": "player.max_hp",
@@ -733,9 +655,9 @@
             {
               "type": "text",
               "id": "hp_text",
-              "x": 64,
-              "y": 20,
-              "w": 45,
+              "x": 70,
+              "y": 23.5,
+              "w": 46,
               "h": 9,
               "text": "{player.hp}/{player.max_hp}",
               "font": "f1",
@@ -747,7 +669,7 @@
               "type": "text",
               "id": "mp_label",
               "x": 6,
-              "y": 29,
+              "y": 32,
               "w": 13,
               "h": 9,
               "text": "MP",
@@ -760,8 +682,8 @@
               "type": "bar",
               "id": "mp_bar",
               "x": 20,
-              "y": 31.5,
-              "w": 43,
+              "y": 34.5,
+              "w": 48,
               "h": 4.5,
               "bind": "player.mp",
               "max": "player.max_mp",
@@ -777,9 +699,9 @@
             {
               "type": "text",
               "id": "mp_text",
-              "x": 64,
-              "y": 29,
-              "w": 45,
+              "x": 70,
+              "y": 32,
+              "w": 46,
               "h": 9,
               "text": "{player.mp}/{player.max_mp}",
               "font": "f1",
@@ -792,7 +714,7 @@
               "type": "text",
               "id": "blast_label",
               "x": 6,
-              "y": 37.5,
+              "y": 40.5,
               "w": 26,
               "h": 9,
               "text": "BLAST",
@@ -804,8 +726,8 @@
               "type": "bar",
               "id": "blast_bar",
               "x": 34,
-              "y": 39.5,
-              "w": 75,
+              "y": 42.5,
+              "w": 82,
               "h": 4.5,
               "bind": "gauge",
               "max": 1000,
@@ -829,8 +751,8 @@
               "type": "rect",
               "id": "blast_flash",
               "x": 34,
-              "y": 39.5,
-              "w": 75,
+              "y": 42.5,
+              "w": 82,
               "h": 4.5,
               "fill": "#ffffff",
               "opacity": 0,
@@ -862,10 +784,10 @@
         {
           "type": "group",
           "id": "portrait",
-          "x": 112,
+          "x": 118,
           "y": 0,
           "w": 38,
-          "h": 40,
+          "h": 44,
           "children": [
             {
               "type": "shape",
@@ -925,8 +847,8 @@
           "type": "image",
           "id": "player_i0_on0",
           "src": "disc:battle/12",
-          "x": 80,
-          "y": 51,
+          "x": 8,
+          "y": 55,
           "w": 12,
           "h": 9,
           "visible": "player.slot[0].state == 0 && player.slot[0].active == 1"
@@ -935,8 +857,8 @@
           "type": "image",
           "id": "player_i0_off0",
           "src": "disc:battle/60",
-          "x": 80,
-          "y": 52,
+          "x": 8,
+          "y": 56,
           "w": 12,
           "h": 7,
           "visible": "player.slot[0].state == 0 && player.slot[0].active == 0"
@@ -945,8 +867,8 @@
           "type": "image",
           "id": "player_i0_on1",
           "src": "disc:battle/13",
-          "x": 80,
-          "y": 51,
+          "x": 8,
+          "y": 55,
           "w": 12,
           "h": 9,
           "visible": "player.slot[0].state == 1 && player.slot[0].active == 1"
@@ -955,8 +877,8 @@
           "type": "image",
           "id": "player_i0_off1",
           "src": "disc:battle/61",
-          "x": 80,
-          "y": 52,
+          "x": 8,
+          "y": 56,
           "w": 12,
           "h": 7,
           "visible": "player.slot[0].state == 1 && player.slot[0].active == 0"
@@ -965,8 +887,8 @@
           "type": "image",
           "id": "player_i0_on2",
           "src": "disc:battle/14",
-          "x": 80,
-          "y": 51,
+          "x": 8,
+          "y": 55,
           "w": 12,
           "h": 9,
           "visible": "player.slot[0].state == 2 && player.slot[0].active == 1"
@@ -975,8 +897,8 @@
           "type": "image",
           "id": "player_i0_off2",
           "src": "disc:battle/62",
-          "x": 80,
-          "y": 52,
+          "x": 8,
+          "y": 56,
           "w": 12,
           "h": 7,
           "visible": "player.slot[0].state == 2 && player.slot[0].active == 0"
@@ -985,8 +907,8 @@
           "type": "image",
           "id": "player_i0_on3",
           "src": "disc:battle/15",
-          "x": 80,
-          "y": 51,
+          "x": 8,
+          "y": 55,
           "w": 12,
           "h": 9,
           "visible": "player.slot[0].state == 3 && player.slot[0].active == 1"
@@ -995,8 +917,8 @@
           "type": "image",
           "id": "player_i0_off3",
           "src": "disc:battle/63",
-          "x": 80,
-          "y": 52,
+          "x": 8,
+          "y": 56,
           "w": 12,
           "h": 7,
           "visible": "player.slot[0].state == 3 && player.slot[0].active == 0"
@@ -1005,8 +927,8 @@
           "type": "image",
           "id": "player_i1_on0",
           "src": "disc:battle/12",
-          "x": 91,
-          "y": 51,
+          "x": 19,
+          "y": 55,
           "w": 12,
           "h": 9,
           "visible": "player.slot[1].state == 0 && player.slot[1].active == 1"
@@ -1015,8 +937,8 @@
           "type": "image",
           "id": "player_i1_off0",
           "src": "disc:battle/60",
-          "x": 91,
-          "y": 52,
+          "x": 19,
+          "y": 56,
           "w": 12,
           "h": 7,
           "visible": "player.slot[1].state == 0 && player.slot[1].active == 0"
@@ -1025,8 +947,8 @@
           "type": "image",
           "id": "player_i1_on1",
           "src": "disc:battle/13",
-          "x": 91,
-          "y": 51,
+          "x": 19,
+          "y": 55,
           "w": 12,
           "h": 9,
           "visible": "player.slot[1].state == 1 && player.slot[1].active == 1"
@@ -1035,8 +957,8 @@
           "type": "image",
           "id": "player_i1_off1",
           "src": "disc:battle/61",
-          "x": 91,
-          "y": 52,
+          "x": 19,
+          "y": 56,
           "w": 12,
           "h": 7,
           "visible": "player.slot[1].state == 1 && player.slot[1].active == 0"
@@ -1045,8 +967,8 @@
           "type": "image",
           "id": "player_i1_on2",
           "src": "disc:battle/14",
-          "x": 91,
-          "y": 51,
+          "x": 19,
+          "y": 55,
           "w": 12,
           "h": 9,
           "visible": "player.slot[1].state == 2 && player.slot[1].active == 1"
@@ -1055,8 +977,8 @@
           "type": "image",
           "id": "player_i1_off2",
           "src": "disc:battle/62",
-          "x": 91,
-          "y": 52,
+          "x": 19,
+          "y": 56,
           "w": 12,
           "h": 7,
           "visible": "player.slot[1].state == 2 && player.slot[1].active == 0"
@@ -1065,8 +987,8 @@
           "type": "image",
           "id": "player_i1_on3",
           "src": "disc:battle/15",
-          "x": 91,
-          "y": 51,
+          "x": 19,
+          "y": 55,
           "w": 12,
           "h": 9,
           "visible": "player.slot[1].state == 3 && player.slot[1].active == 1"
@@ -1075,8 +997,8 @@
           "type": "image",
           "id": "player_i1_off3",
           "src": "disc:battle/63",
-          "x": 91,
-          "y": 52,
+          "x": 19,
+          "y": 56,
           "w": 12,
           "h": 7,
           "visible": "player.slot[1].state == 3 && player.slot[1].active == 0"
@@ -1085,8 +1007,8 @@
           "type": "image",
           "id": "player_i2_on0",
           "src": "disc:battle/12",
-          "x": 102,
-          "y": 51,
+          "x": 30,
+          "y": 55,
           "w": 12,
           "h": 9,
           "visible": "player.slot[2].state == 0 && player.slot[2].active == 1"
@@ -1095,8 +1017,8 @@
           "type": "image",
           "id": "player_i2_off0",
           "src": "disc:battle/60",
-          "x": 102,
-          "y": 52,
+          "x": 30,
+          "y": 56,
           "w": 12,
           "h": 7,
           "visible": "player.slot[2].state == 0 && player.slot[2].active == 0"
@@ -1105,8 +1027,8 @@
           "type": "image",
           "id": "player_i2_on1",
           "src": "disc:battle/13",
-          "x": 102,
-          "y": 51,
+          "x": 30,
+          "y": 55,
           "w": 12,
           "h": 9,
           "visible": "player.slot[2].state == 1 && player.slot[2].active == 1"
@@ -1115,8 +1037,8 @@
           "type": "image",
           "id": "player_i2_off1",
           "src": "disc:battle/61",
-          "x": 102,
-          "y": 52,
+          "x": 30,
+          "y": 56,
           "w": 12,
           "h": 7,
           "visible": "player.slot[2].state == 1 && player.slot[2].active == 0"
@@ -1125,8 +1047,8 @@
           "type": "image",
           "id": "player_i2_on2",
           "src": "disc:battle/14",
-          "x": 102,
-          "y": 51,
+          "x": 30,
+          "y": 55,
           "w": 12,
           "h": 9,
           "visible": "player.slot[2].state == 2 && player.slot[2].active == 1"
@@ -1135,8 +1057,8 @@
           "type": "image",
           "id": "player_i2_off2",
           "src": "disc:battle/62",
-          "x": 102,
-          "y": 52,
+          "x": 30,
+          "y": 56,
           "w": 12,
           "h": 7,
           "visible": "player.slot[2].state == 2 && player.slot[2].active == 0"
@@ -1145,8 +1067,8 @@
           "type": "image",
           "id": "player_i2_on3",
           "src": "disc:battle/15",
-          "x": 102,
-          "y": 51,
+          "x": 30,
+          "y": 55,
           "w": 12,
           "h": 9,
           "visible": "player.slot[2].state == 3 && player.slot[2].active == 1"
@@ -1155,11 +1077,136 @@
           "type": "image",
           "id": "player_i2_off3",
           "src": "disc:battle/63",
-          "x": 102,
-          "y": 52,
+          "x": 30,
+          "y": 56,
           "w": 12,
           "h": 7,
           "visible": "player.slot[2].state == 3 && player.slot[2].active == 0"
+        },
+        {
+          "type": "group",
+          "id": "matchup",
+          "x": 62,
+          "y": 53.5,
+          "w": 86,
+          "h": 12,
+          "visible": "matchup > 0",
+          "children": [
+            {
+              "type": "shape",
+              "id": "box",
+              "preset": "cut-corner",
+              "cut": 6,
+              "corners": "tl tr br bl",
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "stretch": "xy",
+              "fill": "$panel_bot",
+              "border": [
+                1,
+                "$edge_hi"
+              ]
+            },
+            {
+              "type": "shape",
+              "id": "up",
+              "preset": "polygon",
+              "points": [
+                [
+                  4,
+                  0
+                ],
+                [
+                  8,
+                  7
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "x": 8,
+              "y": 2.5,
+              "w": 8,
+              "h": 7,
+              "fill": "$hp",
+              "visible": "matchup == 1"
+            },
+            {
+              "type": "rect",
+              "id": "eq_top",
+              "x": 8,
+              "y": 4,
+              "w": 8,
+              "h": 1.5,
+              "fill": "$tag",
+              "visible": "matchup == 2"
+            },
+            {
+              "type": "rect",
+              "id": "eq_bottom",
+              "x": 8,
+              "y": 7,
+              "w": 8,
+              "h": 1.5,
+              "fill": "$tag",
+              "visible": "matchup == 2"
+            },
+            {
+              "type": "shape",
+              "id": "down",
+              "preset": "polygon",
+              "points": [
+                [
+                  0,
+                  0
+                ],
+                [
+                  8,
+                  0
+                ],
+                [
+                  4,
+                  7
+                ]
+              ],
+              "x": 8,
+              "y": 2.5,
+              "w": 8,
+              "h": 7,
+              "fill": "$hp_low",
+              "visible": "matchup == 3"
+            },
+            {
+              "type": "text",
+              "id": "label",
+              "x": 19,
+              "y": 1.5,
+              "w": 62,
+              "h": 10,
+              "text": "{matchup_label}",
+              "font": "f1",
+              "size": 8,
+              "color": "$ink",
+              "align": "center",
+              "states": [
+                {
+                  "when": "matchup == 1",
+                  "set": {
+                    "color": "$hp"
+                  }
+                },
+                {
+                  "when": "matchup == 3",
+                  "set": {
+                    "color": "$hp_low"
+                  }
+                }
+              ]
+            }
+          ]
         }
       ]
     }
