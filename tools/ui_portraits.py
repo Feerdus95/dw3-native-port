@@ -38,7 +38,7 @@ SHEETS = """
 145:243_Chimeramon 146:329_Pukumon 147:359_MetalSeadramon 148:209_Tylomon 149:210_Anomalocarimon
 150:226_Antiramon 151:299_HerculesKabuterimon 152:307_Pinnochimon 153:364_SkullMammon 154:360_Valkyrimon
 155:216_LadyDevimon 156:301_MetalEtemon 158:330_Gryphomon 159:233_Infermon 160:260_Shadramon 161:335_Boltmon
-162:304_Piemon 163:311_Mugendramon 164:312_VenomVamdemon 165:351_Apocalymon 166:317_Deathmon 168:332_Armagemon
+162:304_Piemon 163:311_Mugendramon 164:312_VenomVamdemon 165:351_Apocalymon 166:317_Deathmon 167:305_Demon 168:332_Armagemon
 169:171_RedVegiemon 170:101_Kuwagamon 171:169_Yanmamon 172:187_Dokugamon 173:053_Goblimon 174:135_Minotarumon
 175:168_Flymon 176:166_Woodmon 177:244_Triceramon 178:089_Airdramon 179:274_Phantomon 180:099_Kokatorimon
 181:153_Tortomon 182:207_TonosamaGekomon 183:090_Seadramon 185:151_Fugamon 186:268_Vademon 188:107_Guardromon
@@ -48,7 +48,7 @@ SHEETS = """
 210:210_Anomalocarimon 211:226_Antiramon 212:366_Pharaohmon 214:338_Zanbamon 215:319_HiAndromon
 218:278_Knightmon 220:Bastemon 226:363_BlackWarGreymon 228:339_BlackSaintGalgomon
 229:334_ImperialdramonDragonBlack 230:248_BlackMegaloGrowlmon 232:195_MetalGreymon 233:224_Paildramon
-234:229_MegaloGrowlmon 235:223_HolyAngemon 236:231_Taomon 237:238_Kyukimon 239:277_GrappLeomon 251:288_Fladramon
+234:229_MegaloGrowlmon 235:223_HolyAngemon 236:231_Taomon 237:238_Kyukimon 239:277_GrappLeomon 251:288_Fladramon 217:221_Nanomon
 """
 
 
