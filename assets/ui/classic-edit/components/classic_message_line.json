@@ -1,0 +1,21 @@
+{
+  "component": "classic_message_line",
+  "size": [
+    280,
+    14
+  ],
+  "elements": [
+    {
+      "type": "text",
+      "id": "line",
+      "x": 0,
+      "y": 0,
+      "w": 280,
+      "h": 14,
+      "text": "{{item}.label}",
+      "font": "f1",
+      "size": 12,
+      "color": "#ffffff"
+    }
+  ]
+}

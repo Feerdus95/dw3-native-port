@@ -1,0 +1,230 @@
+{
+  "screen": "battle_items",
+  "elements": [
+    {
+      "type": "group",
+      "id": "list",
+      "anchor": "tl",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "children": [
+        {
+          "type": "image",
+          "id": "panel",
+          "src": "disc:battle/39",
+          "x": 8,
+          "y": 62,
+          "w": 154,
+          "h": 122
+        },
+        {
+          "type": "repeat",
+          "id": "rows",
+          "list": "items.row",
+          "component": "classic_item_row",
+          "max": 7,
+          "x": 14,
+          "y": 69,
+          "layout": "column",
+          "gap": 0
+        },
+        {
+          "type": "image",
+          "id": "prev",
+          "src": "disc:battle/31",
+          "x": 16,
+          "y": 169,
+          "w": 8,
+          "h": 8,
+          "visible": "items.page > 1"
+        },
+        {
+          "type": "image",
+          "id": "next",
+          "src": "disc:battle/32",
+          "x": 144,
+          "y": 169,
+          "w": 8,
+          "h": 8,
+          "visible": "items.page < items.pages"
+        },
+        {
+          "type": "text",
+          "id": "l1",
+          "x": 26,
+          "y": 169,
+          "w": 16,
+          "h": 9,
+          "text": "L1",
+          "font": "f3",
+          "size": 12,
+          "color": "#ffffff"
+        },
+        {
+          "type": "text",
+          "id": "r1",
+          "x": 128,
+          "y": 169,
+          "w": 16,
+          "h": 9,
+          "text": "R1",
+          "font": "f3",
+          "size": 12,
+          "color": "#ffffff"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "count",
+      "anchor": "tr",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "children": [
+        {
+          "type": "image",
+          "id": "panel",
+          "src": "disc:battle/40",
+          "x": 166,
+          "y": 160,
+          "w": 44,
+          "h": 24
+        },
+        {
+          "type": "text",
+          "id": "qty0",
+          "x": 150,
+          "y": 165,
+          "w": 48,
+          "h": 14,
+          "text": "{items.row[0].qty}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "items.sel == 0"
+        },
+        {
+          "type": "text",
+          "id": "qty1",
+          "x": 150,
+          "y": 165,
+          "w": 48,
+          "h": 14,
+          "text": "{items.row[1].qty}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "items.sel == 1"
+        },
+        {
+          "type": "text",
+          "id": "qty2",
+          "x": 150,
+          "y": 165,
+          "w": 48,
+          "h": 14,
+          "text": "{items.row[2].qty}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "items.sel == 2"
+        },
+        {
+          "type": "text",
+          "id": "qty3",
+          "x": 150,
+          "y": 165,
+          "w": 48,
+          "h": 14,
+          "text": "{items.row[3].qty}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "items.sel == 3"
+        },
+        {
+          "type": "text",
+          "id": "qty4",
+          "x": 150,
+          "y": 165,
+          "w": 48,
+          "h": 14,
+          "text": "{items.row[4].qty}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "items.sel == 4"
+        },
+        {
+          "type": "text",
+          "id": "qty5",
+          "x": 150,
+          "y": 165,
+          "w": 48,
+          "h": 14,
+          "text": "{items.row[5].qty}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "items.sel == 5"
+        },
+        {
+          "type": "text",
+          "id": "qty6",
+          "x": 150,
+          "y": 165,
+          "w": 48,
+          "h": 14,
+          "text": "{items.row[6].qty}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "items.sel == 6"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "info",
+      "anchor": "tc",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "children": [
+        {
+          "type": "image",
+          "id": "frame",
+          "src": "disc:battle/49",
+          "x": 11,
+          "y": 188,
+          "w": 296,
+          "h": 38
+        },
+        {
+          "type": "text",
+          "id": "desc",
+          "x": 20,
+          "y": 194,
+          "w": 280,
+          "h": 14,
+          "text": "{items.desc}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff"
+        }
+      ]
+    }
+  ]
+}

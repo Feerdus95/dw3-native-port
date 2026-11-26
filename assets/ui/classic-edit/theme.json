@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "id": "classic-edit",
+  "canvas": [
+    320,
+    240
+  ],
+  "safe": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "fonts": {
+    "f1": "disc:font/1",
+    "f2": "disc:font/2",
+    "f3": "disc:font/3"
+  }
+}

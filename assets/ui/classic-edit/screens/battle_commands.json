@@ -1,0 +1,27 @@
+{
+  "screen": "battle_commands",
+  "elements": [
+    {
+      "type": "group",
+      "id": "menu",
+      "anchor": "tl",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "children": [
+        {
+          "type": "repeat",
+          "id": "rows",
+          "list": "commands.row",
+          "component": "classic_command_row",
+          "max": 6,
+          "x": 16,
+          "y": 109,
+          "layout": "column",
+          "gap": 0
+        }
+      ]
+    }
+  ]
+}

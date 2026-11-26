@@ -59,6 +59,13 @@ static void ensure(int w, int h) {
     p_glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, ftex, 0);
 }
 
+/* the file dialog answers later, maybe from another thread: the toolbar loads it on the next frame */
+static char s_picked_path[1024];
+static SDL_AtomicInt s_has_pick;
+static void SDLCALL bg_picked(void *, const char *const *files, int) {
+    if (files && files[0]) SDL_strlcpy(s_picked_path, files[0], sizeof s_picked_path), SDL_SetAtomicInt(&s_has_pick, 1);
+}
+
 bool bg_load(const std::string &path) {
     int w, h, n;
     unsigned char *px = stbi_load(path.c_str(), &w, &h, &n, 4);
@@ -148,14 +155,15 @@ static void toolbar() {
     tip("Rulers in screen units. Units are the game's own: the same numbers the JSON uses");
     ImGui::SameLine(), ImGui::SetNextItemWidth(130);
     ImGui::Combo("##bg", &g.bg, "No background\0Checker\0Screenshot\0");
-    tip("What is behind the screen. 'Screenshot' lays a game capture under it to line things up (set UIEDIT_BG=<png> or use the Assets tab)");
+    tip("What is behind the screen. 'Screenshot' lays a game capture under it to line things up (Load capture..., e.g. an F12 shot from build/screenshots)");
     if (g.bg == 2) {
         ImGui::SameLine();
         if (ImGui::Button("Load capture...")) {
-            const char *p = SDL_getenv("UIEDIT_BG");
-            if (p) bg_load(p);
-            else g.setStatus("Set the UIEDIT_BG environment variable to a PNG, then press this again");
+            static const SDL_DialogFileFilter F[] = {{"Pictures", "png;bmp;jpg"}};
+
+            SDL_ShowOpenFileDialog(bg_picked, NULL, NULL, F, 1, NULL, false);
         }
+        if (SDL_GetAtomicInt(&s_has_pick) && SDL_SetAtomicInt(&s_has_pick, 0) && !bg_load(s_picked_path)) g.setStatus("That picture could not be read");
     }
     ImGui::SameLine(), ImGui::Checkbox("Animate", &g.playing);
     tip("Run animations and transitions (F5). Off freezes the screen so you can edit a moment of it");

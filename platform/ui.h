@@ -127,6 +127,11 @@ int ui_gl_init(void);
 void ui_gl_draw(const UiDrawList *l, int w, int h);
 void ui_gl_shutdown(void);
 
+/* ui_disc.c: where the game's data is (files/, SLES_039.36), for "disc:" images and fonts; and the game's text codes */
+extern const char *ui_disc_dir;
+extern const char UI_DISC_P1[30];       /* 01 nn: punctuation */
+extern const char *const UI_DISC_P2[56]; /* 01 3b..72: accented letters, UTF-8 */
+
 /* The schema's property list, for the editor and the JSON Schema file: per type, the keys it takes, NULL-terminated */
 const char *const *ui_type_keys(const char *type);
 extern const char *const UI_TYPES[]; /* NULL-terminated */

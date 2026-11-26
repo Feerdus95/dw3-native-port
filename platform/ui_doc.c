@@ -353,7 +353,7 @@ static UiTex *image(Ctx *c, const char *rel, const char *k) {
     UiTex *tx;
     int i;
 
-    if (rel[0] == '/' || rel[0] == '\\' || strchr(rel, ':') != NULL || strstr(rel, "..") != NULL) {
+    if (strncmp(rel, "disc:", 5) != 0 && (rel[0] == '/' || rel[0] == '\\' || strchr(rel, ':') != NULL || strstr(rel, "..") != NULL)) {
         ERR(c, "%s: %s: %s: '%s': paths are relative to the theme, without '..'", c->file, c->path, k, rel);
         return NULL;
     }
@@ -363,6 +363,21 @@ static UiTex *image(Ctx *c, const char *rel, const char *k) {
     if (c->t->ntex >= UI_MAX_TEX) {
         ERR(c, "%s: more than %d images", c->file, UI_MAX_TEX);
         return NULL;
+    }
+    if (strncmp(rel, "disc:", 5) == 0) {
+        int w, h;
+        uint8_t *px = ui_disc_image(rel + 5, &w, &h);
+
+        if (px == NULL || (tx = ui_tex_new(w, h)) == NULL) {
+            SDL_free(px);
+            ERR(c, "%s: %s: %s: '%s': no such picture in the game's data (data/files next to the program)", c->file, c->path, k, rel);
+            return NULL;
+        }
+        memcpy(tx->px, px, (size_t)w * h * 4), SDL_free(px);
+        tx->nearest = 1;
+        c->t->tex[c->t->ntex] = tx;
+        c->t->tex_path[c->t->ntex++] = SDL_strdup(rel);
+        return tx;
     }
     SDL_snprintf(path, sizeof path, "%s/%s", c->t->dir, rel);
     s = SDL_LoadPNG(path);
@@ -512,6 +527,7 @@ static int props(Ctx *c, Json *obj, int type, UiProps *p) {
 
             if (s == NULL) ok = 0, ERR(c, "%s: %s: src: a path expected", c->file, c->path);
             else if ((p->img = image(c, s, k)) == NULL) ok = 0;
+            else if (strncmp(s, "disc:", 5) == 0) p->nearest = 1;
         } else if (IS("frame") && v->type == 'n') p->frame = (int)v->num;
         else if (IS("frame")) {
         } else if (IS("frames")) {
@@ -1226,6 +1242,10 @@ static int library(Ctx *c, const char *dir, int depth) {
     for (m = json_get(theme, "fonts") ? json_get(theme, "fonts")->child : NULL; m != NULL; m = m->next) {
         char err[200], fp[1400];
 
+        if (m->type == 's' && strncmp(m->str, "disc:font/", 10) == 0) {
+            if (!ui_font_load(c->t, m->key, m->str, err, sizeof err)) ERR(c, "theme.json: fonts: %s: %s", m->key, err), ok = 0;
+            continue;
+        }
         if (m->type != 's' || m->str[0] == '/' || strstr(m->str, "..") || strchr(m->str, ':')) {
             ERR(c, "theme.json: fonts: %s: a path relative to the theme", m->key), ok = 0;
             continue;

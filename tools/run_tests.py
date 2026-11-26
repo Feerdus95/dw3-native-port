@@ -26,7 +26,7 @@ TESTS = {
     "scriptmod": ["platform/scriptmod.c", "platform/json.c"],
     "forms": ["platform/forms.c"],
     "layout": ["platform/layout.c"],
-    "ui": ["platform/ui_doc.c", "platform/ui_expr.c", "platform/ui_geom.c", "platform/ui_text.c", "platform/ui_frame.c", "platform/ui_battle.c", "platform/json.c"],
+    "ui": ["platform/ui_disc.c", "platform/ui_doc.c", "platform/ui_expr.c", "platform/ui_geom.c", "platform/ui_text.c", "platform/ui_frame.c", "platform/ui_battle.c", "platform/json.c"],
     "menuedit": [],  # the test includes platform/menuedit.c, to reach its static snap
     "memcard_forms": ["platform/memcard.c", "platform/forms.c"],
     "gte": [],

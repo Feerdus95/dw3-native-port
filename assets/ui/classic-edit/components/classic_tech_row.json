@@ -1,0 +1,61 @@
+{
+  "component": "classic_tech_row",
+  "size": [
+    145,
+    14
+  ],
+  "elements": [
+    {
+      "type": "image",
+      "id": "cursor",
+      "src": "disc:cursor",
+      "x": 0,
+      "y": 0,
+      "w": 12,
+      "h": 12,
+      "frames": {
+        "grid": [
+          12,
+          1
+        ]
+      },
+      "frame_anim": [
+        12,
+        30
+      ],
+      "visible": "techs.sel == {index}"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "x": 28,
+      "y": 0,
+      "w": 115,
+      "h": 14,
+      "text": "{{item}.label}",
+      "font": "f1",
+      "size": 12,
+      "color": "#ffffff",
+      "states": [
+        {
+          "when": "{item}.kind == 2",
+          "set": {
+            "color": "#ffe040"
+          }
+        },
+        {
+          "when": "{item}.kind == 3",
+          "set": {
+            "color": "#60ff80"
+          }
+        },
+        {
+          "when": "{item}.enabled == 0",
+          "set": {
+            "color": "#707070"
+          }
+        }
+      ]
+    }
+  ]
+}

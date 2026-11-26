@@ -182,6 +182,7 @@ typedef struct {
     char id[32];
     unsigned char *data; /* the TTF, kept for the rasteriser */
     void *info;          /* stbtt_fontinfo */
+    int disc;            /* 1..3: one of the game's own bitmap fonts ("disc:font/n"), data and info NULL; 0 a TTF */
 } UiFont;
 
 struct UiTheme {
@@ -249,6 +250,16 @@ float ui_text_ascent(UiTheme *t, int font, float px);
 void ui_text_draw(UiDrawList *d, UiTheme *t, int font, float px, const char *s, float x, float y, uint32_t c, float tracking_px, const int clip[4]);
 int ui_font_has(UiTheme *t, int font, unsigned cp);
 void ui_text_frame(void); /* frees atlases unused for a while */
+
+/* ui_disc.c: the original interface's graphics from the player's disc */
+#define UI_DISC_CELL 24
+typedef struct {
+    int w, h, dx, dy, advance; /* original pixels */
+    uint32_t px[UI_DISC_CELL * UI_DISC_CELL];
+} UiDiscGlyph;
+uint8_t *ui_disc_image(const char *spec, int *w, int *h); /* "battle/12": SDL_free it; NULL: no such picture, or no disc data */
+int ui_disc_font_ok(void);
+int ui_disc_glyph(int style, unsigned cp, UiDiscGlyph *g);
 
 /* ui_doc.c */
 void ui_err(UiErrors *e, int warning, const char *fmt, ...);

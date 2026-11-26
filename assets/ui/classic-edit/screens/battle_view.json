@@ -1,0 +1,25 @@
+{
+  "screen": "battle_view",
+  "elements": [
+    {
+      "type": "group",
+      "id": "frame",
+      "anchor": "tr",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "children": [
+        {
+          "type": "image",
+          "id": "frame",
+          "src": "disc:battle/10",
+          "x": 206,
+          "y": 74,
+          "w": 104,
+          "h": 64
+        }
+      ]
+    }
+  ]
+}

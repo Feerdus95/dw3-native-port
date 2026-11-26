@@ -52,6 +52,13 @@ int ui_font_load(UiTheme *t, const char *id, const char *path, char *err, int ne
     f = &t->font[t->nfont];
     SDL_memset(f, 0, sizeof *f);
     SDL_strlcpy(f->id, id, sizeof f->id);
+    if (strncmp(path, "disc:font/", 10) == 0) {
+        f->disc = SDL_atoi(path + 10);
+        if (f->disc < 1 || f->disc > 3) return SDL_snprintf(err, nerr, "the game's fonts are disc:font/1 to 3"), 0;
+        if (!ui_disc_font_ok()) return SDL_snprintf(err, nerr, "no game data (data/files and data/SLES_039.36 next to the program)"), 0;
+        t->nfont++;
+        return 1;
+    }
     f->data = SDL_LoadFile(path, &size);
     if (f->data == NULL) return SDL_snprintf(err, nerr, "can't read '%s'", path), 0;
     f->info = SDL_calloc(1, sizeof(stbtt_fontinfo));
@@ -107,9 +114,16 @@ static Atlas *atlas(UiTheme *t, int font, float pxf) {
     a = SDL_calloc(1, sizeof *a);
     if (a == NULL) return NULL;
     a->font = f, a->px = px, a->used = s_frame;
-    a->scale = stbtt_ScaleForPixelHeight(f->info, (float)px);
-    stbtt_GetFontVMetrics(f->info, &asc, &desc, &gap);
-    a->ascent = asc * a->scale, a->descent = desc * a->scale, a->gap = gap * a->scale;
+    if (f->disc) { /* size 12: one unit per original pixel; the lines are 14, 11 and 9 high */
+        static const float LINE[4] = {0, 14, 11, 9};
+
+        a->scale = px / 12.0f;
+        a->ascent = 10 * a->scale, a->descent = (10 - LINE[f->disc]) * a->scale;
+    } else {
+        a->scale = stbtt_ScaleForPixelHeight(f->info, (float)px);
+        stbtt_GetFontVMetrics(f->info, &asc, &desc, &gap);
+        a->ascent = asc * a->scale, a->descent = desc * a->scale, a->gap = gap * a->scale;
+    }
     s_atlas[free_at] = a;
     return a;
 }
@@ -125,6 +139,43 @@ static UiTex *page_new(Atlas *a) {
     return tx;
 }
 
+/* room for a w x h glyph on the atlas' shelves; NULL: no more pages */
+static UiTex *shelf(Atlas *a, Glyph *g, int w, int h) {
+    if (a->npage == 0 && page_new(a) == NULL) return NULL;
+    if (a->sx + w + 1 > ATLAS) a->sx = 1, a->sy += a->sh + 1, a->sh = 0;
+    if (a->sy + h + 1 > ATLAS && page_new(a) == NULL) return NULL;
+    g->page = a->npage - 1, g->x = (short)a->sx, g->y = (short)a->sy, g->w = (short)w, g->h = (short)h;
+    a->sx += w + 1;
+    if (h > a->sh) a->sh = h;
+    a->page[g->page]->gen++;
+    return a->page[g->page];
+}
+
+/* A glyph of one of the game's fonts, scaled up without filtering, in its own colours */
+static const Glyph *disc_glyph(Atlas *a, Glyph *g, unsigned cp) {
+    UiDiscGlyph d;
+    UiTex *pg;
+    int w, h, x, y;
+
+    if (!ui_disc_glyph(a->font->disc, cp, &d)) {
+        if (cp != ' ') return NULL;
+        memset(&d, 0, sizeof d), d.advance = 4;
+    }
+    g->cp = cp, g->page = -1, a->ng++;
+    g->adv = d.advance * a->scale;
+    w = (int)(d.w * a->scale + 0.5f), h = (int)(d.h * a->scale + 0.5f);
+    g->xoff = (short)SDL_roundf(d.dx * a->scale), g->yoff = (short)SDL_roundf(d.dy * a->scale - a->ascent);
+    if (cp == ' ' || w <= 0 || h <= 0 || w >= ATLAS || h >= ATLAS || (pg = shelf(a, g, w, h)) == NULL) return g;
+    for (y = 0; y < h; y++) {
+        for (x = 0; x < w; x++) {
+            uint32_t c = d.px[(y * d.h / h) * UI_DISC_CELL + x * d.w / w];
+
+            memcpy(pg->px + ((size_t)(g->y + y) * ATLAS + g->x + x) * 4, &c, 4);
+        }
+    }
+    return g;
+}
+
 static const Glyph *glyph(Atlas *a, unsigned cp) {
     unsigned h = (cp * 2654435761u) & (GLYPHS - 1);
     stbtt_fontinfo *info = a->font->info;
@@ -137,9 +188,10 @@ static const Glyph *glyph(Atlas *a, unsigned cp) {
         h = (h + 1) & (GLYPHS - 1);
     }
     if (a->ng >= GLYPHS * 3 / 4) return NULL;
+    g = &a->g[h];
+    if (a->font->disc) return disc_glyph(a, g, cp);
     gi = stbtt_FindGlyphIndex(info, (int)cp);
     if (gi == 0 && cp != ' ') return NULL;
-    g = &a->g[h];
     SDL_memset(g, 0, sizeof *g);
     g->cp = cp, g->page = -1;
     stbtt_GetGlyphHMetrics(info, gi, &adv, &lsb);
@@ -148,10 +200,7 @@ static const Glyph *glyph(Atlas *a, unsigned cp) {
     w = x1 - x0, hh = y1 - y0;
     a->ng++;
     if (w <= 0 || hh <= 0) return g; /* a space */
-    if (a->npage == 0 && page_new(a) == NULL) return g;
-    if (a->sx + w + 1 > ATLAS) a->sx = 1, a->sy += a->sh + 1, a->sh = 0;
-    if (a->sy + hh + 1 > ATLAS && page_new(a) == NULL) return g;
-    pg = a->page[a->npage - 1];
+    if ((pg = shelf(a, g, w, hh)) == NULL) return g;
     {
         unsigned char *bm = SDL_malloc((size_t)w * hh);
         int x, y;
@@ -160,17 +209,14 @@ static const Glyph *glyph(Atlas *a, unsigned cp) {
         stbtt_MakeGlyphBitmap(info, bm, w, hh, w, a->scale, a->scale, gi);
         for (y = 0; y < hh; y++) {
             for (x = 0; x < w; x++) {
-                uint8_t v = bm[y * w + x], *p = pg->px + ((size_t)(a->sy + y) * ATLAS + a->sx + x) * 4;
+                uint8_t v = bm[y * w + x], *p = pg->px + ((size_t)(g->y + y) * ATLAS + g->x + x) * 4;
 
                 p[0] = p[1] = p[2] = p[3] = v;
             }
         }
         SDL_free(bm);
     }
-    pg->gen++;
-    g->page = a->npage - 1, g->x = (short)a->sx, g->y = (short)a->sy, g->w = (short)w, g->h = (short)hh, g->xoff = (short)x0, g->yoff = (short)y0;
-    a->sx += w + 1;
-    if (hh > a->sh) a->sh = hh;
+    g->xoff = (short)x0, g->yoff = (short)y0;
     return g;
 }
 
@@ -233,7 +279,7 @@ float ui_text_width(UiTheme *t, int font, float px, const char *s, float trackin
         Atlas *a = for_cp(t, font, px, cp, &g);
 
         if (a == NULL) continue;
-        if (pa == a && prev) w += stbtt_GetCodepointKernAdvance(a->font->info, (int)prev, (int)cp) * a->scale;
+        if (pa == a && prev && !a->font->disc) w += stbtt_GetCodepointKernAdvance(a->font->info, (int)prev, (int)cp) * a->scale;
         w += SDL_roundf(g->adv) + tracking;
         prev = cp, pa = a;
     }
@@ -251,7 +297,7 @@ void ui_text_draw(UiDrawList *d, UiTheme *t, int font, float px, const char *s, 
         Atlas *a = for_cp(t, font, px, cp, &g);
 
         if (a == NULL) continue;
-        if (pa == a && prev) x += SDL_roundf(stbtt_GetCodepointKernAdvance(a->font->info, (int)prev, (int)cp) * a->scale);
+        if (pa == a && prev && !a->font->disc) x += SDL_roundf(stbtt_GetCodepointKernAdvance(a->font->info, (int)prev, (int)cp) * a->scale);
         if (g->page >= 0 && x + g->xoff < clip[0] + clip[2] && x + g->xoff + g->w > clip[0]) {
             const float inv = 1.0f / ATLAS;
             float uv[4] = {g->x * inv, g->y * inv, (g->x + g->w) * inv, (g->y + g->h) * inv};

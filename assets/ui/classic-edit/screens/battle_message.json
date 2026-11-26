@@ -1,0 +1,46 @@
+{
+  "screen": "battle_message",
+  "elements": [
+    {
+      "type": "group",
+      "id": "box",
+      "anchor": "tc",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "children": [
+        {
+          "type": "image",
+          "id": "frame",
+          "src": "disc:battle/49",
+          "x": 11,
+          "y": 188,
+          "w": 296,
+          "h": 38
+        },
+        {
+          "type": "repeat",
+          "id": "lines",
+          "list": "message.row",
+          "component": "classic_message_line",
+          "max": 2,
+          "x": 20,
+          "y": 194,
+          "layout": "column",
+          "gap": 0
+        },
+        {
+          "type": "image",
+          "id": "arrow",
+          "src": "disc:menu/10",
+          "x": 291,
+          "y": 208,
+          "w": 16,
+          "h": 16,
+          "visible": "message.arrow == 1"
+        }
+      ]
+    }
+  ]
+}

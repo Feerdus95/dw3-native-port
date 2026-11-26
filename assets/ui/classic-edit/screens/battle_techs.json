@@ -1,0 +1,278 @@
+{
+  "screen": "battle_techs",
+  "elements": [
+    {
+      "type": "group",
+      "id": "list",
+      "anchor": "tl",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "children": [
+        {
+          "type": "image",
+          "id": "panel",
+          "src": "disc:battle/42",
+          "x": 8,
+          "y": 62,
+          "w": 154,
+          "h": 113
+        },
+        {
+          "type": "repeat",
+          "id": "rows",
+          "list": "techs.row",
+          "component": "classic_tech_row",
+          "max": 6,
+          "x": 14,
+          "y": 69,
+          "layout": "column",
+          "gap": 0
+        },
+        {
+          "type": "image",
+          "id": "prev",
+          "src": "disc:battle/31",
+          "x": 16,
+          "y": 159,
+          "w": 8,
+          "h": 8,
+          "visible": "techs.page > 1"
+        },
+        {
+          "type": "image",
+          "id": "next",
+          "src": "disc:battle/32",
+          "x": 144,
+          "y": 159,
+          "w": 8,
+          "h": 8,
+          "visible": "techs.page < techs.pages"
+        },
+        {
+          "type": "text",
+          "id": "l1",
+          "x": 26,
+          "y": 159,
+          "w": 16,
+          "h": 9,
+          "text": "L1",
+          "font": "f3",
+          "size": 12,
+          "color": "#ffffff"
+        },
+        {
+          "type": "text",
+          "id": "r1",
+          "x": 128,
+          "y": 159,
+          "w": 16,
+          "h": 9,
+          "text": "R1",
+          "font": "f3",
+          "size": 12,
+          "color": "#ffffff"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "mp",
+      "anchor": "tr",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "children": [
+        {
+          "type": "image",
+          "id": "panel",
+          "src": "disc:battle/41",
+          "x": 163,
+          "y": 33,
+          "w": 96,
+          "h": 39
+        },
+        {
+          "type": "text",
+          "id": "label",
+          "x": 172,
+          "y": 58,
+          "w": 20,
+          "h": 9,
+          "text": "MP",
+          "font": "f3",
+          "size": 12,
+          "color": "#ffffff"
+        },
+        {
+          "type": "text",
+          "id": "mp",
+          "x": 168,
+          "y": 58,
+          "w": 48,
+          "h": 9,
+          "text": "{techs.mp}",
+          "font": "f3",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "id": "slash",
+          "x": 217,
+          "y": 58,
+          "w": 8,
+          "h": 9,
+          "text": "/",
+          "font": "f3",
+          "size": 12,
+          "color": "#ffffff"
+        },
+        {
+          "type": "text",
+          "id": "max",
+          "x": 203,
+          "y": 58,
+          "w": 48,
+          "h": 9,
+          "text": "{techs.max_mp}",
+          "font": "f3",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "info",
+      "anchor": "tc",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "children": [
+        {
+          "type": "image",
+          "id": "frame",
+          "src": "disc:battle/49",
+          "x": 11,
+          "y": 188,
+          "w": 296,
+          "h": 38
+        },
+        {
+          "type": "text",
+          "id": "desc",
+          "x": 20,
+          "y": 194,
+          "w": 280,
+          "h": 14,
+          "text": "{techs.desc}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff"
+        },
+        {
+          "type": "text",
+          "id": "cost_label",
+          "x": 256,
+          "y": 208,
+          "w": 20,
+          "h": 14,
+          "text": "MP",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff"
+        },
+        {
+          "type": "text",
+          "id": "cost0",
+          "x": 251,
+          "y": 208,
+          "w": 48,
+          "h": 14,
+          "text": "{techs.row[0].cost}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "techs.sel == 0"
+        },
+        {
+          "type": "text",
+          "id": "cost1",
+          "x": 251,
+          "y": 208,
+          "w": 48,
+          "h": 14,
+          "text": "{techs.row[1].cost}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "techs.sel == 1"
+        },
+        {
+          "type": "text",
+          "id": "cost2",
+          "x": 251,
+          "y": 208,
+          "w": 48,
+          "h": 14,
+          "text": "{techs.row[2].cost}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "techs.sel == 2"
+        },
+        {
+          "type": "text",
+          "id": "cost3",
+          "x": 251,
+          "y": 208,
+          "w": 48,
+          "h": 14,
+          "text": "{techs.row[3].cost}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "techs.sel == 3"
+        },
+        {
+          "type": "text",
+          "id": "cost4",
+          "x": 251,
+          "y": 208,
+          "w": 48,
+          "h": 14,
+          "text": "{techs.row[4].cost}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "techs.sel == 4"
+        },
+        {
+          "type": "text",
+          "id": "cost5",
+          "x": 251,
+          "y": 208,
+          "w": 48,
+          "h": 14,
+          "text": "{techs.row[5].cost}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "techs.sel == 5"
+        }
+      ]
+    }
+  ]
+}
