@@ -53,7 +53,7 @@ void native_ui_partner_info(const NativeUiInfo *i) {
     s_info_at = SDL_GetTicks();
 }
 
-enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_TAGS, B_ATTRIBUTE, B_ELEMENT, B_WEAKS, B_WEAK, B_WEAK_LABEL, B_FOE_TAGS, B_FOE_ATTRIBUTE, B_FOE_ELEMENT, B_FOE_WEAKS, B_FOE_WEAK, B_FOE_WEAK_LABEL, B_MATCHUP, B_MATCHUP_LABEL, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 20 };
+enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_TAGS, B_ATTRIBUTE, B_ELEMENT, B_WEAKS, B_WEAK, B_WEAK_LABEL, B_FOE_TAGS, B_FOE_ATTRIBUTE, B_FOE_ELEMENT, B_FOE_WEAKS, B_FOE_WEAK, B_FOE_WEAK_LABEL, B_MATCHUP, B_MATCHUP_LABEL, B_ELEMENT_ID, B_FOE_ELEMENT_ID, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 20 };
 /* The report's partner fields, in the order of B_REP_P + n: name, type, min, max, what it is */
 #define REP_FIELDS(X) \
     X("fade", UI_T_NUM, 0, 1000, "How far the panel is faded in; 0 it is not there") \
@@ -189,6 +189,8 @@ static const UiBindingDef DEFS[] = {
 #undef SPECIES
     {"matchup", UI_T_NUM, 0, 3, "The partner against the enemy by element: 0 unknown, 1 advantage, 2 even, 3 disadvantage"},
     {"matchup_label", UI_T_STR, 0, 0, "The word for it"},
+    {"player.element_id", UI_T_NUM, 0, 10, "The partner's element: 1 fire .. 7 dark have a game icon, 8 earth, 9 light, 10 nature; 0 unknown"},
+    {"enemy.element_id", UI_T_NUM, 0, 10, "The enemy's element, the same way"},
     {"partner_info.page", UI_T_NUM, 1, 3, "The page shown: 1 stats, 2 the Digimon's techniques, 3 those the others can pass on"},
     {"partner_info.pages", UI_T_NUM, 3, 3, "How many pages there are"},
     {"partner_info.level", UI_T_NUM, -1, 99, "Techniques pages: the Digimon's level; -1 for none"},
@@ -324,6 +326,7 @@ static int get(int id, const int idx[2], UiValue *o) {
     case B_TAGS: case B_FOE_TAGS: o->num = s_b.tags[id == B_FOE_TAGS]; break;
     case B_ATTRIBUTE: case B_FOE_ATTRIBUTE: o->type = UI_T_STR, o->str = s_b.attribute[id == B_FOE_ATTRIBUTE]; break;
     case B_MATCHUP: o->num = s_b.matchup; break;
+    case B_ELEMENT_ID: case B_FOE_ELEMENT_ID: o->num = s_b.element_id[id == B_FOE_ELEMENT_ID]; break;
     case B_MATCHUP_LABEL: o->type = UI_T_STR, o->str = s_b.matchup_label; break;
     case B_ELEMENT: case B_FOE_ELEMENT: o->type = UI_T_STR, o->str = s_b.element[id == B_FOE_ELEMENT]; break;
     case B_WEAKS: case B_FOE_WEAKS: o->num = s_b.weaks[id == B_FOE_WEAKS]; break;
