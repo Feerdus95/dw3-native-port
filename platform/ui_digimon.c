@@ -1,0 +1,32 @@
+/* The battle HUD's species tags: attribute, element and weaknesses of a Digimon by the game's nameId (ui_digimon.h), in the
+   game's language (the port's strings: 222-226 attributes, 227-236 elements, 237 "Weak"). */
+#include <stdint.h>
+#include <string.h>
+#include "ui_digimon.h"
+#include "../include/native_ui.h"
+
+const void *native_packs_text(int language);
+
+static void own_text(int language, int index, char *out, int cap) {
+    const unsigned char *own = (const unsigned char *)native_packs_text(language);
+
+    native_ui_text(own + ((const uint32_t *)own)[1 + index], out, cap);
+}
+
+void native_ui_species(NativeUiBattle *b, int side, int name_id, int language) {
+    int i, e;
+
+    b->tags[side] = b->weaks[side] = 0;
+    b->attribute[side][0] = b->element[side][0] = b->weak[side][0] = 0;
+    own_text(language, 237, b->weak_label, sizeof b->weak_label);
+    if (name_id < 0 || name_id >= (int)(sizeof UI_DIGIMON / sizeof *UI_DIGIMON) || UI_DIGIMON[name_id].attribute == 0) return;
+    b->tags[side] = 2;
+    own_text(language, 221 + UI_DIGIMON[name_id].attribute, b->attribute[side], sizeof b->attribute[side]);
+    own_text(language, 226 + UI_DIGIMON[name_id].element, b->element[side], sizeof b->element[side]);
+    for (i = 0; i < 10; i++) {
+        if (!(UI_DIGIMON[name_id].weak >> i & 1)) continue;
+        e = (int)strlen(b->weak[side]);
+        if (b->weaks[side]++ && e + 4 < (int)sizeof b->weak[side]) strcpy(b->weak[side] + e, " / "), e += 3;
+        own_text(language, 227 + i, b->weak[side] + e, (int)sizeof b->weak[side] - e);
+    }
+}

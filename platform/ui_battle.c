@@ -53,7 +53,7 @@ void native_ui_partner_info(const NativeUiInfo *i) {
     s_info_at = SDL_GetTicks();
 }
 
-enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 20 };
+enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_TAGS, B_ATTRIBUTE, B_ELEMENT, B_WEAKS, B_WEAK, B_WEAK_LABEL, B_FOE_TAGS, B_FOE_ATTRIBUTE, B_FOE_ELEMENT, B_FOE_WEAKS, B_FOE_WEAK, B_FOE_WEAK_LABEL, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 20 };
 /* The report's partner fields, in the order of B_REP_P + n: name, type, min, max, what it is */
 #define REP_FIELDS(X) \
     X("fade", UI_T_NUM, 0, 1000, "How far the panel is faded in; 0 it is not there") \
@@ -177,6 +177,16 @@ static const UiBindingDef DEFS[] = {
     {"enemy.slot", UI_T_LIST, 0, 3, "The enemy's side's fighters (3 slots)"},
     {"enemy.slot[].state", UI_T_NUM, -1, 3, "-1 nobody, 0 well, 1 hurt, 2 down, 3 with a status"},
     {"enemy.slot[].active", UI_T_NUM, 0, 1, "1: the fighter in front"},
+#define SPECIES(p, who) \
+    {p ".tags", UI_T_NUM, 0, 2, "2 when " who " species is in the port's list, else 0"}, \
+    {p ".attribute", UI_T_STR, 0, 0, "Its attribute (Vaccine, Data, Virus...)"}, \
+    {p ".element", UI_T_STR, 0, 0, "Its element"}, \
+    {p ".weaks", UI_T_NUM, 0, 3, "How many elements it is weak to"}, \
+    {p ".weak", UI_T_STR, 0, 0, "The elements it is weak to"}, \
+    {p ".weak_label", UI_T_STR, 0, 0, "The word for weak"},
+    SPECIES("player", "the partner's")
+    SPECIES("enemy", "the enemy's")
+#undef SPECIES
     {"partner_info.page", UI_T_NUM, 1, 3, "The page shown: 1 stats, 2 the Digimon's techniques, 3 those the others can pass on"},
     {"partner_info.pages", UI_T_NUM, 3, 3, "How many pages there are"},
     {"partner_info.level", UI_T_NUM, -1, 99, "Techniques pages: the Digimon's level; -1 for none"},
@@ -309,6 +319,12 @@ static int get(int id, const int idx[2], UiValue *o) {
     case B_FOE: o->num = 3; break;
     case B_FOE_STATE: o->num = s_b.slots[1][i]; break;
     case B_FOE_ACTIVE: o->num = s_b.active[1] == i; break;
+    case B_TAGS: case B_FOE_TAGS: o->num = s_b.tags[id == B_FOE_TAGS]; break;
+    case B_ATTRIBUTE: case B_FOE_ATTRIBUTE: o->type = UI_T_STR, o->str = s_b.attribute[id == B_FOE_ATTRIBUTE]; break;
+    case B_ELEMENT: case B_FOE_ELEMENT: o->type = UI_T_STR, o->str = s_b.element[id == B_FOE_ELEMENT]; break;
+    case B_WEAKS: case B_FOE_WEAKS: o->num = s_b.weaks[id == B_FOE_WEAKS]; break;
+    case B_WEAK: case B_FOE_WEAK: o->type = UI_T_STR, o->str = s_b.weak[id == B_FOE_WEAK]; break;
+    case B_WEAK_LABEL: case B_FOE_WEAK_LABEL: o->type = UI_T_STR, o->str = s_b.weak_label; break;
     default: return 0;
     }
     return 1;

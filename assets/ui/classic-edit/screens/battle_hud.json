@@ -4,591 +4,263 @@
     {
       "type": "group",
       "id": "enemy",
-      "anchor": "tl",
-      "x": 0,
-      "y": 0,
-      "w": 320,
-      "h": 240,
+      "x": 4,
+      "y": 5,
+      "w": 150,
+      "h": 62,
       "children": [
         {
           "type": "group",
-          "id": "frame",
-          "x": 8,
-          "y": 15,
-          "w": 149,
-          "h": 44,
-          "children": [
-            {
-              "type": "rect",
-              "id": "top",
-              "x": 1,
-              "y": 0,
-              "w": 2,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#bdffff"
-            },
-            {
-              "type": "rect",
-              "id": "top_in",
-              "x": 1,
-              "y": 1,
-              "w": 2,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#0008ac"
-            },
-            {
-              "type": "rect",
-              "id": "corner_tl",
-              "anchor": "tr",
-              "x": -1,
-              "y": 1,
-              "w": 1,
-              "h": 1,
-              "fill": "#94eeff"
-            },
-            {
-              "type": "rect",
-              "id": "corner_tr",
-              "x": 0,
-              "y": 1,
-              "w": 1,
-              "h": 1,
-              "fill": "#94eeff"
-            },
-            {
-              "type": "rect",
-              "id": "left_light",
-              "anchor": "tr",
-              "x": 0,
-              "y": 2,
-              "w": 1,
-              "h": 7,
-              "fill": {
-                "gradient": [
-                  [
-                    0,
-                    "#94eeff"
-                  ],
-                  [
-                    1,
-                    "#00c5ff"
-                  ]
-                ],
-                "angle": 180
-              }
-            },
-            {
-              "type": "rect",
-              "id": "left",
-              "anchor": "tr",
-              "x": 0,
-              "y": 9,
-              "w": 1,
-              "h": 26,
-              "stretch": "y",
-              "fill": "#00c5ff"
-            },
-            {
-              "type": "rect",
-              "id": "left_in",
-              "anchor": "tr",
-              "x": -1,
-              "y": 2,
-              "w": 1,
-              "h": 26,
-              "stretch": "y",
-              "fill": "#0008ac"
-            },
-            {
-              "type": "shape",
-              "id": "notch",
-              "anchor": "br",
-              "x": -1,
-              "y": -22,
-              "w": 5,
-              "h": 4,
-              "points": [
-                [
-                  1,
-                  4
-                ],
-                [
-                  0,
-                  4
-                ],
-                [
-                  4,
-                  0
-                ],
-                [
-                  5,
-                  0
-                ]
-              ],
-              "fill": "#00c5ff"
-            },
-            {
-              "type": "shape",
-              "id": "notch_in",
-              "anchor": "br",
-              "x": -2,
-              "y": -22,
-              "w": 5,
-              "h": 4,
-              "points": [
-                [
-                  1,
-                  4
-                ],
-                [
-                  0,
-                  4
-                ],
-                [
-                  4,
-                  0
-                ],
-                [
-                  5,
-                  0
-                ]
-              ],
-              "fill": "#0008ac"
-            },
-            {
-              "type": "rect",
-              "id": "lower",
-              "anchor": "br",
-              "x": -5,
-              "y": -11,
-              "w": 1,
-              "h": 11,
-              "fill": "#00c5ff"
-            },
-            {
-              "type": "rect",
-              "id": "lower_in",
-              "anchor": "br",
-              "x": -6,
-              "y": -10,
-              "w": 1,
-              "h": 12,
-              "fill": "#0008ac"
-            },
-            {
-              "type": "rect",
-              "id": "corner_a",
-              "anchor": "br",
-              "x": -5,
-              "y": -10,
-              "w": 1,
-              "h": 1,
-              "fill": "#10ace6"
-            },
-            {
-              "type": "rect",
-              "id": "corner_b",
-              "anchor": "br",
-              "x": -6,
-              "y": -9,
-              "w": 1,
-              "h": 1,
-              "fill": "#10ace6"
-            },
-            {
-              "type": "rect",
-              "id": "mid_in",
-              "anchor": "bl",
-              "x": 49,
-              "y": -9,
-              "w": 7,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#0008ac"
-            },
-            {
-              "type": "rect",
-              "id": "mid",
-              "anchor": "bl",
-              "x": 49,
-              "y": -8,
-              "w": 7,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#2094cd"
-            },
-            {
-              "type": "shape",
-              "id": "step",
-              "anchor": "bl",
-              "x": 42,
-              "y": -2,
-              "w": 7,
-              "h": 6,
-              "points": [
-                [
-                  1,
-                  6
-                ],
-                [
-                  0,
-                  6
-                ],
-                [
-                  6,
-                  0
-                ],
-                [
-                  7,
-                  0
-                ]
-              ],
-              "fill": "#2094cd"
-            },
-            {
-              "type": "shape",
-              "id": "step_in",
-              "anchor": "bl",
-              "x": 41,
-              "y": -2,
-              "w": 7,
-              "h": 6,
-              "points": [
-                [
-                  1,
-                  6
-                ],
-                [
-                  0,
-                  6
-                ],
-                [
-                  6,
-                  0
-                ],
-                [
-                  7,
-                  0
-                ]
-              ],
-              "fill": "#0008ac"
-            },
-            {
-              "type": "rect",
-              "id": "bottom_in",
-              "anchor": "bl",
-              "x": 1,
-              "y": -1,
-              "w": 41,
-              "h": 1,
-              "fill": "#0008ac"
-            },
-            {
-              "type": "rect",
-              "id": "bottom",
-              "anchor": "bl",
-              "x": 1,
-              "y": 0,
-              "w": 41,
-              "h": 1,
-              "fill": "#2094cd"
-            },
-            {
-              "type": "rect",
-              "id": "right_light",
-              "x": -1,
-              "y": 2,
-              "w": 1,
-              "h": 7,
-              "fill": {
-                "gradient": [
-                  [
-                    0,
-                    "#94eeff"
-                  ],
-                  [
-                    1,
-                    "#00c5ff"
-                  ]
-                ],
-                "angle": 180
-              }
-            },
-            {
-              "type": "rect",
-              "id": "right",
-              "x": -1,
-              "y": 9,
-              "w": 1,
-              "h": 3,
-              "stretch": "y",
-              "fill": "#00c5ff"
-            },
-            {
-              "type": "rect",
-              "id": "right_in",
-              "x": 0,
-              "y": 2,
-              "w": 1,
-              "h": 2,
-              "stretch": "y",
-              "fill": "#0008ac"
-            },
-            {
-              "type": "rect",
-              "id": "corner_c",
-              "anchor": "bl",
-              "x": -1,
-              "y": -2,
-              "w": 1,
-              "h": 1,
-              "fill": "#10ace6"
-            },
-            {
-              "type": "rect",
-              "id": "corner_d",
-              "anchor": "bl",
-              "x": 0,
-              "y": -1,
-              "w": 1,
-              "h": 1,
-              "fill": "#10ace6"
-            }
-          ]
-        },
-        {
-          "type": "group",
-          "id": "name_box",
-          "x": 14,
-          "y": 20,
-          "w": 133,
-          "h": 14,
+          "id": "body",
+          "x": 32,
+          "y": 1,
+          "w": 118,
+          "h": 38,
           "children": [
             {
               "type": "shape",
-              "id": "shade",
+              "id": "outer",
+              "preset": "cut-corner",
+              "cut": 7,
+              "corners": "tl tr br bl",
               "x": 0,
               "y": 0,
               "w": 0,
               "h": 0,
-              "stretch": "xy",
-              "fill": "#393939",
-              "preset": "cut-corner",
-              "cut": 7,
-              "corners": "br"
-            },
-            {
-              "type": "shape",
-              "id": "edge",
-              "x": 0,
-              "y": 0,
-              "w": 1,
-              "h": 1,
-              "stretch": "xy",
-              "fill": "#080808",
-              "preset": "cut-corner",
-              "cut": 7,
-              "corners": "br"
-            },
-            {
-              "type": "shape",
-              "id": "body",
-              "x": 1,
-              "y": 1,
-              "w": 1,
-              "h": 1,
-              "stretch": "xy",
-              "fill": "#080841",
-              "preset": "cut-corner",
-              "cut": 6,
-              "corners": "br"
-            },
-            {
-              "type": "shape",
-              "id": "line",
-              "x": 2,
-              "y": 2,
-              "w": 2,
-              "h": 2,
-              "stretch": "xy",
-              "fill": "#000029",
-              "preset": "cut-corner",
-              "cut": 5,
-              "corners": "br"
-            },
-            {
-              "type": "shape",
-              "id": "inner",
-              "x": 3,
-              "y": 3,
-              "w": 3,
-              "h": 3,
-              "stretch": "xy",
-              "fill": "#080841",
-              "preset": "cut-corner",
-              "cut": 4,
-              "corners": "br"
-            },
-            {
-              "type": "text",
-              "id": "name",
-              "x": 3,
-              "y": 1,
-              "w": 120,
-              "h": 14,
-              "text": "{enemy.name}",
-              "font": "f1",
-              "size": 12,
-              "color": "#ffffff"
-            }
-          ]
-        },
-        {
-          "type": "group",
-          "id": "hp_slot",
-          "x": 14,
-          "y": 35,
-          "w": 133,
-          "h": 13,
-          "children": [
-            {
-              "type": "rect",
-              "id": "top",
-              "x": 0,
-              "y": 0,
-              "w": 0,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#dedede"
-            },
-            {
-              "type": "rect",
-              "id": "top_in",
-              "x": 0,
-              "y": 1,
-              "w": 4,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#ffffff"
-            },
-            {
-              "type": "rect",
-              "id": "far",
-              "x": 0,
-              "y": 0,
-              "w": 1,
-              "h": 1,
-              "stretch": "y",
-              "fill": "#ffffff"
-            },
-            {
-              "type": "rect",
-              "id": "near",
-              "anchor": "tr",
-              "x": 0,
-              "y": 1,
-              "w": 1,
-              "h": 0,
-              "stretch": "y",
-              "fill": "#202020"
-            },
-            {
-              "type": "rect",
-              "id": "near_in",
-              "anchor": "tr",
-              "x": -3,
-              "y": 1,
-              "w": 1,
-              "h": 3,
-              "stretch": "y",
-              "fill": "#080808"
-            },
-            {
-              "type": "rect",
-              "id": "floor_in",
-              "anchor": "bl",
-              "x": 1,
-              "y": -4,
-              "w": 4,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#413939"
-            },
-            {
-              "type": "rect",
-              "id": "floor_in2",
-              "anchor": "bl",
-              "x": 1,
-              "y": -3,
-              "w": 3,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#080808"
-            },
-            {
-              "type": "rect",
-              "id": "floor",
-              "anchor": "bl",
-              "x": 0,
-              "y": -1,
-              "w": 0,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#202020"
-            },
-            {
-              "type": "rect",
-              "id": "floor2",
-              "anchor": "bl",
-              "x": 1,
-              "y": 0,
-              "w": 0,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#080808"
-            },
-            {
-              "type": "bar",
-              "id": "hp_bar",
-              "x": 1,
-              "y": 2,
-              "w": 4,
-              "h": 5,
-              "bind": "enemy.hp",
-              "max": "enemy.max_hp",
-              "dir": "rtl",
               "fill": {
                 "gradient": [
                   [
                     0,
-                    "#007128"
+                    "$panel_top"
                   ],
                   [
                     1,
-                    "#00c83e"
+                    "$panel_bot"
                   ]
                 ],
                 "angle": 180
               },
+              "border": [
+                1.2,
+                "$edge_hi"
+              ],
+              "stretch": "xy",
+              "shadow": [
+                2,
+                2,
+                0,
+                "#000000a0"
+              ]
+            },
+            {
+              "type": "shape",
+              "id": "inner",
+              "preset": "cut-corner",
+              "cut": 6,
+              "corners": "tl tr br bl",
+              "x": 2,
+              "y": 2,
+              "w": 2,
+              "h": 2,
+              "fill": "#00000000",
+              "border": [
+                1,
+                "$edge_in"
+              ],
+              "stretch": "xy"
+            },
+            {
+              "type": "text",
+              "id": "name",
+              "x": 9,
+              "y": 2,
+              "w": 66,
+              "h": 12,
+              "text": "{enemy.name}",
+              "font": "f1",
+              "size": 11,
+              "color": "$ink",
+              "overflow": "marquee"
+            },
+            {
+              "type": "text",
+              "id": "level",
+              "x": 77,
+              "y": 3,
+              "w": 35,
+              "h": 11,
+              "text": "Lv. {enemy.level}",
+              "font": "f1",
+              "size": 9,
+              "color": "$lv_foe",
+              "align": "right",
+              "visible": "enemy.level > 0"
+            },
+            {
+              "type": "text",
+              "id": "tags",
+              "x": 9,
+              "y": 12.5,
+              "w": 103,
+              "h": 9,
+              "text": "{enemy.attribute} / {enemy.element}",
+              "font": "f1",
+              "size": 7.5,
+              "color": "$tag",
+              "visible": "enemy.tags > 0"
+            },
+            {
+              "type": "text",
+              "id": "hp_label",
+              "x": 9,
+              "y": 20,
+              "w": 13,
+              "h": 9,
+              "text": "HP",
+              "font": "f1",
+              "size": 8,
+              "color": "$lbl_hp"
+            },
+            {
+              "type": "bar",
+              "id": "hp_bar",
+              "x": 23,
+              "y": 22.5,
+              "w": 43,
+              "h": 4.5,
+              "bind": "enemy.hp",
+              "max": "enemy.max_hp",
+              "dir": "ltr",
+              "fill": "$hp",
+              "track": "$track",
+              "border": [
+                0.6,
+                "#000000"
+              ],
               "thresholds": [
                 {
                   "below": 0.25,
-                  "fill": {
-                    "gradient": [
-                      [
-                        0,
-                        "#b33716"
-                      ],
-                      [
-                        1,
-                        "#ff370d"
-                      ]
-                    ],
-                    "angle": 180
-                  }
+                  "fill": "$hp_low"
                 }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "hp_text",
+              "x": 67,
+              "y": 20,
+              "w": 45,
+              "h": 9,
+              "text": "{enemy.hp}/{enemy.max_hp}",
+              "font": "f1",
+              "size": 8,
+              "color": "$ink",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "id": "mp_label",
+              "x": 9,
+              "y": 29,
+              "w": 13,
+              "h": 9,
+              "text": "MP",
+              "font": "f1",
+              "size": 8,
+              "color": "$lbl_mp",
+              "visible": "enemy.max_mp >= 0"
+            },
+            {
+              "type": "bar",
+              "id": "mp_bar",
+              "x": 23,
+              "y": 31.5,
+              "w": 43,
+              "h": 4.5,
+              "bind": "enemy.mp",
+              "max": "enemy.max_mp",
+              "dir": "ltr",
+              "fill": "$mp",
+              "track": "$track",
+              "border": [
+                0.6,
+                "#000000"
+              ],
+              "visible": "enemy.max_mp >= 0"
+            },
+            {
+              "type": "text",
+              "id": "mp_text",
+              "x": 67,
+              "y": 29,
+              "w": 45,
+              "h": 9,
+              "text": "{enemy.mp}/{enemy.max_mp}",
+              "font": "f1",
+              "size": 8,
+              "color": "$ink",
+              "align": "right",
+              "visible": "enemy.max_mp >= 0"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "portrait",
+          "x": 0,
+          "y": 0,
+          "w": 38,
+          "h": 40,
+          "children": [
+            {
+              "type": "shape",
+              "id": "outer",
+              "preset": "cut-corner",
+              "cut": 10,
+              "corners": "tl tr br bl",
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "fill": {
+                "gradient": [
+                  [
+                    0,
+                    "$panel_top"
+                  ],
+                  [
+                    1,
+                    "$panel_bot"
+                  ]
+                ],
+                "angle": 180
+              },
+              "border": [
+                1.2,
+                "$edge_hi"
+              ],
+              "stretch": "xy",
+              "shadow": [
+                2,
+                2,
+                0,
+                "#000000a0"
+              ]
+            },
+            {
+              "type": "shape",
+              "id": "inner",
+              "preset": "cut-corner",
+              "cut": 9,
+              "corners": "tl tr br bl",
+              "x": 2,
+              "y": 2,
+              "w": 2,
+              "h": 2,
+              "fill": "#00000000",
+              "border": [
+                1,
+                "$edge_in"
               ],
               "stretch": "xy"
             }
@@ -598,8 +270,8 @@
           "type": "image",
           "id": "enemy_i0_on0",
           "src": "disc:battle/12",
-          "x": 37,
-          "y": 48,
+          "x": 60,
+          "y": 42,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[0].state == 0 && enemy.slot[0].active == 1"
@@ -608,8 +280,8 @@
           "type": "image",
           "id": "enemy_i0_off0",
           "src": "disc:battle/60",
-          "x": 37,
-          "y": 49,
+          "x": 60,
+          "y": 43,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[0].state == 0 && enemy.slot[0].active == 0"
@@ -618,8 +290,8 @@
           "type": "image",
           "id": "enemy_i0_on1",
           "src": "disc:battle/13",
-          "x": 37,
-          "y": 48,
+          "x": 60,
+          "y": 42,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[0].state == 1 && enemy.slot[0].active == 1"
@@ -628,8 +300,8 @@
           "type": "image",
           "id": "enemy_i0_off1",
           "src": "disc:battle/61",
-          "x": 37,
-          "y": 49,
+          "x": 60,
+          "y": 43,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[0].state == 1 && enemy.slot[0].active == 0"
@@ -638,8 +310,8 @@
           "type": "image",
           "id": "enemy_i0_on2",
           "src": "disc:battle/14",
-          "x": 37,
-          "y": 48,
+          "x": 60,
+          "y": 42,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[0].state == 2 && enemy.slot[0].active == 1"
@@ -648,8 +320,8 @@
           "type": "image",
           "id": "enemy_i0_off2",
           "src": "disc:battle/62",
-          "x": 37,
-          "y": 49,
+          "x": 60,
+          "y": 43,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[0].state == 2 && enemy.slot[0].active == 0"
@@ -658,8 +330,8 @@
           "type": "image",
           "id": "enemy_i0_on3",
           "src": "disc:battle/15",
-          "x": 37,
-          "y": 48,
+          "x": 60,
+          "y": 42,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[0].state == 3 && enemy.slot[0].active == 1"
@@ -668,8 +340,8 @@
           "type": "image",
           "id": "enemy_i0_off3",
           "src": "disc:battle/63",
-          "x": 37,
-          "y": 49,
+          "x": 60,
+          "y": 43,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[0].state == 3 && enemy.slot[0].active == 0"
@@ -678,8 +350,8 @@
           "type": "image",
           "id": "enemy_i1_on0",
           "src": "disc:battle/12",
-          "x": 26,
-          "y": 48,
+          "x": 49,
+          "y": 42,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[1].state == 0 && enemy.slot[1].active == 1"
@@ -688,8 +360,8 @@
           "type": "image",
           "id": "enemy_i1_off0",
           "src": "disc:battle/60",
-          "x": 26,
-          "y": 49,
+          "x": 49,
+          "y": 43,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[1].state == 0 && enemy.slot[1].active == 0"
@@ -698,8 +370,8 @@
           "type": "image",
           "id": "enemy_i1_on1",
           "src": "disc:battle/13",
-          "x": 26,
-          "y": 48,
+          "x": 49,
+          "y": 42,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[1].state == 1 && enemy.slot[1].active == 1"
@@ -708,8 +380,8 @@
           "type": "image",
           "id": "enemy_i1_off1",
           "src": "disc:battle/61",
-          "x": 26,
-          "y": 49,
+          "x": 49,
+          "y": 43,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[1].state == 1 && enemy.slot[1].active == 0"
@@ -718,8 +390,8 @@
           "type": "image",
           "id": "enemy_i1_on2",
           "src": "disc:battle/14",
-          "x": 26,
-          "y": 48,
+          "x": 49,
+          "y": 42,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[1].state == 2 && enemy.slot[1].active == 1"
@@ -728,8 +400,8 @@
           "type": "image",
           "id": "enemy_i1_off2",
           "src": "disc:battle/62",
-          "x": 26,
-          "y": 49,
+          "x": 49,
+          "y": 43,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[1].state == 2 && enemy.slot[1].active == 0"
@@ -738,8 +410,8 @@
           "type": "image",
           "id": "enemy_i1_on3",
           "src": "disc:battle/15",
-          "x": 26,
-          "y": 48,
+          "x": 49,
+          "y": 42,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[1].state == 3 && enemy.slot[1].active == 1"
@@ -748,8 +420,8 @@
           "type": "image",
           "id": "enemy_i1_off3",
           "src": "disc:battle/63",
-          "x": 26,
-          "y": 49,
+          "x": 49,
+          "y": 43,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[1].state == 3 && enemy.slot[1].active == 0"
@@ -758,8 +430,8 @@
           "type": "image",
           "id": "enemy_i2_on0",
           "src": "disc:battle/12",
-          "x": 15,
-          "y": 48,
+          "x": 38,
+          "y": 42,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[2].state == 0 && enemy.slot[2].active == 1"
@@ -768,8 +440,8 @@
           "type": "image",
           "id": "enemy_i2_off0",
           "src": "disc:battle/60",
-          "x": 15,
-          "y": 49,
+          "x": 38,
+          "y": 43,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[2].state == 0 && enemy.slot[2].active == 0"
@@ -778,8 +450,8 @@
           "type": "image",
           "id": "enemy_i2_on1",
           "src": "disc:battle/13",
-          "x": 15,
-          "y": 48,
+          "x": 38,
+          "y": 42,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[2].state == 1 && enemy.slot[2].active == 1"
@@ -788,8 +460,8 @@
           "type": "image",
           "id": "enemy_i2_off1",
           "src": "disc:battle/61",
-          "x": 15,
-          "y": 49,
+          "x": 38,
+          "y": 43,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[2].state == 1 && enemy.slot[2].active == 0"
@@ -798,8 +470,8 @@
           "type": "image",
           "id": "enemy_i2_on2",
           "src": "disc:battle/14",
-          "x": 15,
-          "y": 48,
+          "x": 38,
+          "y": 42,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[2].state == 2 && enemy.slot[2].active == 1"
@@ -808,8 +480,8 @@
           "type": "image",
           "id": "enemy_i2_off2",
           "src": "disc:battle/62",
-          "x": 15,
-          "y": 49,
+          "x": 38,
+          "y": 43,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[2].state == 2 && enemy.slot[2].active == 0"
@@ -818,8 +490,8 @@
           "type": "image",
           "id": "enemy_i2_on3",
           "src": "disc:battle/15",
-          "x": 15,
-          "y": 48,
+          "x": 38,
+          "y": 42,
           "w": 12,
           "h": 9,
           "visible": "enemy.slot[2].state == 3 && enemy.slot[2].active == 1"
@@ -828,11 +500,89 @@
           "type": "image",
           "id": "enemy_i2_off3",
           "src": "disc:battle/63",
-          "x": 15,
-          "y": 49,
+          "x": 38,
+          "y": 43,
           "w": 12,
           "h": 7,
           "visible": "enemy.slot[2].state == 3 && enemy.slot[2].active == 0"
+        },
+        {
+          "type": "group",
+          "id": "weak",
+          "x": 72,
+          "y": 40.5,
+          "w": 94,
+          "h": 12,
+          "visible": "enemy.weaks > 0",
+          "children": [
+            {
+              "type": "shape",
+              "id": "box",
+              "preset": "cut-corner",
+              "cut": 6,
+              "corners": "tl tr br bl",
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
+              "fill": "$panel_bot",
+              "border": [
+                1,
+                "$edge_hi"
+              ],
+              "stretch": "xy"
+            },
+            {
+              "type": "shape",
+              "id": "warn",
+              "preset": "polygon",
+              "points": [
+                [
+                  4,
+                  0
+                ],
+                [
+                  8,
+                  7
+                ],
+                [
+                  0,
+                  7
+                ]
+              ],
+              "x": 7,
+              "y": 2.5,
+              "w": 8,
+              "h": 7,
+              "fill": "$warn"
+            },
+            {
+              "type": "text",
+              "id": "warn_mark",
+              "x": 7,
+              "y": 3.5,
+              "w": 8,
+              "h": 6,
+              "text": "!",
+              "font": "f1",
+              "size": 5.5,
+              "color": "#000000",
+              "align": "center"
+            },
+            {
+              "type": "text",
+              "id": "label",
+              "x": 17,
+              "y": 1.5,
+              "w": 74,
+              "h": 10,
+              "text": "{enemy.weak_label}: {enemy.weak}",
+              "font": "f1",
+              "size": 6.5,
+              "color": "$warn",
+              "overflow": "marquee"
+            }
+          ]
         }
       ]
     },
@@ -840,745 +590,332 @@
       "type": "group",
       "id": "player",
       "anchor": "tr",
-      "x": 0,
-      "y": 0,
-      "w": 320,
-      "h": 240,
+      "x": -4,
+      "y": 5,
+      "w": 150,
+      "h": 62,
       "children": [
         {
           "type": "group",
-          "id": "frame",
-          "x": 161,
-          "y": 15,
-          "w": 150,
-          "h": 44,
-          "children": [
-            {
-              "type": "rect",
-              "id": "top",
-              "x": 2,
-              "y": 0,
-              "w": 2,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#bdffff"
-            },
-            {
-              "type": "rect",
-              "id": "top_in",
-              "x": 2,
-              "y": 1,
-              "w": 2,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#0008ac"
-            },
-            {
-              "type": "rect",
-              "id": "corner_tl",
-              "x": 1,
-              "y": 1,
-              "w": 1,
-              "h": 1,
-              "fill": "#94eeff"
-            },
-            {
-              "type": "rect",
-              "id": "corner_tr",
-              "anchor": "tr",
-              "x": -1,
-              "y": 1,
-              "w": 1,
-              "h": 1,
-              "fill": "#94eeff"
-            },
-            {
-              "type": "rect",
-              "id": "left_light",
-              "x": 0,
-              "y": 2,
-              "w": 1,
-              "h": 7,
-              "fill": {
-                "gradient": [
-                  [
-                    0,
-                    "#94eeff"
-                  ],
-                  [
-                    1,
-                    "#00c5ff"
-                  ]
-                ],
-                "angle": 180
-              }
-            },
-            {
-              "type": "rect",
-              "id": "left",
-              "x": 0,
-              "y": 9,
-              "w": 1,
-              "h": 26,
-              "stretch": "y",
-              "fill": "#00c5ff"
-            },
-            {
-              "type": "rect",
-              "id": "left_in",
-              "x": 1,
-              "y": 2,
-              "w": 1,
-              "h": 26,
-              "stretch": "y",
-              "fill": "#0008ac"
-            },
-            {
-              "type": "shape",
-              "id": "notch",
-              "anchor": "bl",
-              "x": 1,
-              "y": -22,
-              "w": 5,
-              "h": 4,
-              "points": [
-                [
-                  0,
-                  0
-                ],
-                [
-                  1,
-                  0
-                ],
-                [
-                  5,
-                  4
-                ],
-                [
-                  4,
-                  4
-                ]
-              ],
-              "fill": "#00c5ff"
-            },
-            {
-              "type": "shape",
-              "id": "notch_in",
-              "anchor": "bl",
-              "x": 2,
-              "y": -22,
-              "w": 5,
-              "h": 4,
-              "points": [
-                [
-                  0,
-                  0
-                ],
-                [
-                  1,
-                  0
-                ],
-                [
-                  5,
-                  4
-                ],
-                [
-                  4,
-                  4
-                ]
-              ],
-              "fill": "#0008ac"
-            },
-            {
-              "type": "rect",
-              "id": "lower",
-              "anchor": "bl",
-              "x": 5,
-              "y": -11,
-              "w": 1,
-              "h": 11,
-              "fill": "#00c5ff"
-            },
-            {
-              "type": "rect",
-              "id": "lower_in",
-              "anchor": "bl",
-              "x": 6,
-              "y": -10,
-              "w": 1,
-              "h": 12,
-              "fill": "#0008ac"
-            },
-            {
-              "type": "rect",
-              "id": "corner_a",
-              "anchor": "bl",
-              "x": 5,
-              "y": -10,
-              "w": 1,
-              "h": 1,
-              "fill": "#10ace6"
-            },
-            {
-              "type": "rect",
-              "id": "corner_b",
-              "anchor": "bl",
-              "x": 6,
-              "y": -9,
-              "w": 1,
-              "h": 1,
-              "fill": "#10ace6"
-            },
-            {
-              "type": "rect",
-              "id": "mid_in",
-              "anchor": "bl",
-              "x": 7,
-              "y": -9,
-              "w": 50,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#0008ac"
-            },
-            {
-              "type": "rect",
-              "id": "mid",
-              "anchor": "bl",
-              "x": 7,
-              "y": -8,
-              "w": 50,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#2094cd"
-            },
-            {
-              "type": "shape",
-              "id": "step",
-              "anchor": "br",
-              "x": -43,
-              "y": -2,
-              "w": 7,
-              "h": 6,
-              "points": [
-                [
-                  0,
-                  0
-                ],
-                [
-                  1,
-                  0
-                ],
-                [
-                  7,
-                  6
-                ],
-                [
-                  6,
-                  6
-                ]
-              ],
-              "fill": "#2094cd"
-            },
-            {
-              "type": "shape",
-              "id": "step_in",
-              "anchor": "br",
-              "x": -42,
-              "y": -2,
-              "w": 7,
-              "h": 6,
-              "points": [
-                [
-                  0,
-                  0
-                ],
-                [
-                  1,
-                  0
-                ],
-                [
-                  7,
-                  6
-                ],
-                [
-                  6,
-                  6
-                ]
-              ],
-              "fill": "#0008ac"
-            },
-            {
-              "type": "rect",
-              "id": "bottom_in",
-              "anchor": "br",
-              "x": -2,
-              "y": -1,
-              "w": 41,
-              "h": 1,
-              "fill": "#0008ac"
-            },
-            {
-              "type": "rect",
-              "id": "bottom",
-              "anchor": "br",
-              "x": -2,
-              "y": 0,
-              "w": 41,
-              "h": 1,
-              "fill": "#2094cd"
-            },
-            {
-              "type": "rect",
-              "id": "right_light",
-              "anchor": "tr",
-              "x": 0,
-              "y": 2,
-              "w": 1,
-              "h": 7,
-              "fill": {
-                "gradient": [
-                  [
-                    0,
-                    "#94eeff"
-                  ],
-                  [
-                    1,
-                    "#00c5ff"
-                  ]
-                ],
-                "angle": 180
-              }
-            },
-            {
-              "type": "rect",
-              "id": "right",
-              "anchor": "tr",
-              "x": 0,
-              "y": 9,
-              "w": 1,
-              "h": 3,
-              "stretch": "y",
-              "fill": "#00c5ff"
-            },
-            {
-              "type": "rect",
-              "id": "right_in",
-              "anchor": "tr",
-              "x": -1,
-              "y": 2,
-              "w": 1,
-              "h": 2,
-              "stretch": "y",
-              "fill": "#0008ac"
-            },
-            {
-              "type": "rect",
-              "id": "corner_c",
-              "anchor": "br",
-              "x": 0,
-              "y": -2,
-              "w": 1,
-              "h": 1,
-              "fill": "#10ace6"
-            },
-            {
-              "type": "rect",
-              "id": "corner_d",
-              "anchor": "br",
-              "x": -1,
-              "y": -1,
-              "w": 1,
-              "h": 1,
-              "fill": "#10ace6"
-            }
-          ]
-        },
-        {
-          "type": "group",
-          "id": "name_box",
-          "x": 171,
-          "y": 20,
-          "w": 65,
-          "h": 14,
+          "id": "body",
+          "x": 0,
+          "y": 1,
+          "w": 118,
+          "h": 47,
           "children": [
             {
               "type": "shape",
-              "id": "shade",
+              "id": "outer",
+              "preset": "cut-corner",
+              "cut": 7,
+              "corners": "tl tr br bl",
               "x": 0,
               "y": 0,
               "w": 0,
               "h": 0,
+              "fill": {
+                "gradient": [
+                  [
+                    0,
+                    "$panel_top"
+                  ],
+                  [
+                    1,
+                    "$panel_bot"
+                  ]
+                ],
+                "angle": 180
+              },
+              "border": [
+                1.2,
+                "$edge_hi"
+              ],
               "stretch": "xy",
-              "fill": "#393939",
-              "preset": "cut-corner",
-              "cut": 7,
-              "corners": "br"
-            },
-            {
-              "type": "shape",
-              "id": "edge",
-              "x": 0,
-              "y": 0,
-              "w": 1,
-              "h": 1,
-              "stretch": "xy",
-              "fill": "#080808",
-              "preset": "cut-corner",
-              "cut": 7,
-              "corners": "br"
-            },
-            {
-              "type": "shape",
-              "id": "body",
-              "x": 1,
-              "y": 1,
-              "w": 1,
-              "h": 1,
-              "stretch": "xy",
-              "fill": "#080841",
-              "preset": "cut-corner",
-              "cut": 6,
-              "corners": "br"
-            },
-            {
-              "type": "shape",
-              "id": "line",
-              "x": 2,
-              "y": 2,
-              "w": 2,
-              "h": 2,
-              "stretch": "xy",
-              "fill": "#000029",
-              "preset": "cut-corner",
-              "cut": 5,
-              "corners": "br"
+              "shadow": [
+                2,
+                2,
+                0,
+                "#000000a0"
+              ]
             },
             {
               "type": "shape",
               "id": "inner",
-              "x": 3,
-              "y": 3,
-              "w": 3,
-              "h": 3,
-              "stretch": "xy",
-              "fill": "#080841",
               "preset": "cut-corner",
-              "cut": 4,
-              "corners": "br"
+              "cut": 6,
+              "corners": "tl tr br bl",
+              "x": 2,
+              "y": 2,
+              "w": 2,
+              "h": 2,
+              "fill": "#00000000",
+              "border": [
+                1,
+                "$edge_in"
+              ],
+              "stretch": "xy"
             },
             {
               "type": "text",
               "id": "name",
-              "x": 3,
-              "y": 1,
-              "w": 70,
-              "h": 14,
+              "x": 6,
+              "y": 2,
+              "w": 66,
+              "h": 12,
               "text": "{player.name}",
               "font": "f1",
-              "size": 12,
-              "color": "#ffffff"
-            }
-          ]
-        },
-        {
-          "type": "group",
-          "id": "hp_strip",
-          "x": 239,
-          "y": 20,
-          "w": 65,
-          "h": 3,
-          "children": [
-            {
-              "type": "rect",
-              "id": "shade",
-              "x": 0,
-              "y": 0,
-              "w": 0,
-              "h": 0,
-              "stretch": "xy",
-              "fill": "#393939"
+              "size": 11,
+              "color": "$ink",
+              "overflow": "marquee"
             },
             {
-              "type": "rect",
-              "id": "edge",
-              "x": 0,
-              "y": 0,
-              "w": 1,
-              "h": 1,
-              "stretch": "xy",
-              "fill": "#080808"
-            },
-            {
-              "type": "rect",
-              "id": "body",
-              "x": 1,
-              "y": 1,
-              "w": 1,
-              "h": 1,
-              "stretch": "xy",
-              "fill": "#000029"
-            }
-          ]
-        },
-        {
-          "type": "group",
-          "id": "hp_box",
-          "x": 233,
-          "y": 24,
-          "w": 71,
-          "h": 11,
-          "children": [
-            {
-              "type": "shape",
-              "id": "shade",
-              "x": 0,
-              "y": 0,
-              "w": 0,
-              "h": 0,
-              "stretch": "xy",
-              "fill": "#393939",
-              "preset": "cut-corner",
-              "cut": 7,
-              "corners": "tl"
-            },
-            {
-              "type": "shape",
-              "id": "edge",
-              "x": 0,
-              "y": 0,
-              "w": 1,
-              "h": 1,
-              "stretch": "xy",
-              "fill": "#080808",
-              "preset": "cut-corner",
-              "cut": 7,
-              "corners": "tl"
-            },
-            {
-              "type": "shape",
-              "id": "body",
-              "x": 1,
-              "y": 1,
-              "w": 1,
-              "h": 1,
-              "stretch": "xy",
-              "fill": "#080841",
-              "preset": "cut-corner",
-              "cut": 6,
-              "corners": "tl"
-            },
-            {
-              "type": "shape",
-              "id": "line",
-              "x": 2,
-              "y": 2,
-              "w": 2,
-              "h": 2,
-              "stretch": "xy",
-              "fill": "#000029",
-              "preset": "cut-corner",
-              "cut": 5,
-              "corners": "tl"
-            },
-            {
-              "type": "shape",
-              "id": "inner",
-              "x": 3,
+              "type": "text",
+              "id": "level",
+              "x": 74,
               "y": 3,
-              "w": 3,
-              "h": 3,
-              "stretch": "xy",
-              "fill": "#080841",
-              "preset": "cut-corner",
-              "cut": 4,
-              "corners": "tl"
-            },
-            {
-              "type": "text",
-              "id": "hp",
-              "x": -37,
-              "y": 2,
-              "w": 48,
-              "h": 9,
-              "text": "{player.hp}",
-              "font": "f3",
-              "size": 12,
-              "color": "#ffffff",
+              "w": 35,
+              "h": 11,
+              "text": "Lv. {player.level}",
+              "font": "f1",
+              "size": 9,
+              "color": "$lv_ally",
               "align": "right",
-              "anchor": "tr"
+              "visible": "player.level > 0"
             },
             {
               "type": "text",
-              "id": "slash",
-              "x": -28,
-              "y": 2,
-              "w": 8,
+              "id": "tags",
+              "x": 6,
+              "y": 12.5,
+              "w": 103,
               "h": 9,
-              "text": "/",
-              "font": "f3",
-              "size": 12,
-              "color": "#ffffff",
-              "anchor": "tr"
+              "text": "{player.attribute} / {player.element}",
+              "font": "f1",
+              "size": 7.5,
+              "color": "$tag",
+              "visible": "player.tags > 0"
             },
             {
               "type": "text",
-              "id": "max_hp",
-              "x": -2,
-              "y": 2,
-              "w": 48,
+              "id": "hp_label",
+              "x": 6,
+              "y": 20,
+              "w": 13,
               "h": 9,
-              "text": "{player.max_hp}",
-              "font": "f3",
-              "size": 12,
-              "color": "#ffffff",
-              "align": "right",
-              "anchor": "tr"
-            }
-          ]
-        },
-        {
-          "type": "group",
-          "id": "hp_slot",
-          "x": 171,
-          "y": 35,
-          "w": 133,
-          "h": 13,
-          "children": [
-            {
-              "type": "rect",
-              "id": "top",
-              "x": 0,
-              "y": 0,
-              "w": 0,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#dedede"
-            },
-            {
-              "type": "rect",
-              "id": "top_in",
-              "x": 4,
-              "y": 1,
-              "w": 0,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#ffffff"
-            },
-            {
-              "type": "rect",
-              "id": "far",
-              "anchor": "tr",
-              "x": 0,
-              "y": 0,
-              "w": 1,
-              "h": 1,
-              "stretch": "y",
-              "fill": "#ffffff"
-            },
-            {
-              "type": "rect",
-              "id": "near",
-              "x": 0,
-              "y": 1,
-              "w": 1,
-              "h": 0,
-              "stretch": "y",
-              "fill": "#202020"
-            },
-            {
-              "type": "rect",
-              "id": "near_in",
-              "x": 3,
-              "y": 1,
-              "w": 1,
-              "h": 3,
-              "stretch": "y",
-              "fill": "#080808"
-            },
-            {
-              "type": "rect",
-              "id": "floor_in",
-              "anchor": "bl",
-              "x": 4,
-              "y": -4,
-              "w": 1,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#413939"
-            },
-            {
-              "type": "rect",
-              "id": "floor_in2",
-              "anchor": "bl",
-              "x": 3,
-              "y": -3,
-              "w": 1,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#080808"
-            },
-            {
-              "type": "rect",
-              "id": "floor",
-              "anchor": "bl",
-              "x": 0,
-              "y": -1,
-              "w": 0,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#202020"
-            },
-            {
-              "type": "rect",
-              "id": "floor2",
-              "anchor": "bl",
-              "x": 0,
-              "y": 0,
-              "w": 1,
-              "h": 1,
-              "stretch": "x",
-              "fill": "#080808"
+              "text": "HP",
+              "font": "f1",
+              "size": 8,
+              "color": "$lbl_hp"
             },
             {
               "type": "bar",
               "id": "hp_bar",
-              "x": 4,
-              "y": 2,
-              "w": 1,
-              "h": 5,
+              "x": 20,
+              "y": 22.5,
+              "w": 43,
+              "h": 4.5,
               "bind": "player.hp",
               "max": "player.max_hp",
               "dir": "ltr",
+              "fill": "$hp",
+              "track": "$track",
+              "border": [
+                0.6,
+                "#000000"
+              ],
+              "thresholds": [
+                {
+                  "below": 0.25,
+                  "fill": "$hp_low"
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "hp_text",
+              "x": 64,
+              "y": 20,
+              "w": 45,
+              "h": 9,
+              "text": "{player.hp}/{player.max_hp}",
+              "font": "f1",
+              "size": 8,
+              "color": "$ink",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "id": "mp_label",
+              "x": 6,
+              "y": 29,
+              "w": 13,
+              "h": 9,
+              "text": "MP",
+              "font": "f1",
+              "size": 8,
+              "color": "$lbl_mp",
+              "visible": "player.max_mp >= 0"
+            },
+            {
+              "type": "bar",
+              "id": "mp_bar",
+              "x": 20,
+              "y": 31.5,
+              "w": 43,
+              "h": 4.5,
+              "bind": "player.mp",
+              "max": "player.max_mp",
+              "dir": "ltr",
+              "fill": "$mp",
+              "track": "$track",
+              "border": [
+                0.6,
+                "#000000"
+              ],
+              "visible": "player.max_mp >= 0"
+            },
+            {
+              "type": "text",
+              "id": "mp_text",
+              "x": 64,
+              "y": 29,
+              "w": 45,
+              "h": 9,
+              "text": "{player.mp}/{player.max_mp}",
+              "font": "f1",
+              "size": 8,
+              "color": "$ink",
+              "align": "right",
+              "visible": "player.max_mp >= 0"
+            },
+            {
+              "type": "text",
+              "id": "blast_label",
+              "x": 6,
+              "y": 37.5,
+              "w": 26,
+              "h": 9,
+              "text": "BLAST",
+              "font": "f1",
+              "size": 7.5,
+              "color": "$lbl_blast"
+            },
+            {
+              "type": "bar",
+              "id": "blast_bar",
+              "x": 34,
+              "y": 39.5,
+              "w": 75,
+              "h": 4.5,
+              "bind": "gauge",
+              "max": 1000,
+              "dir": "ltr",
+              "fill": "$blast",
+              "track": "$track",
+              "border": [
+                0.6,
+                "#000000"
+              ],
+              "states": [
+                {
+                  "when": "gauge_full == 1",
+                  "set": {
+                    "fill": "$blast_full"
+                  }
+                }
+              ]
+            },
+            {
+              "type": "rect",
+              "id": "blast_flash",
+              "x": 34,
+              "y": 39.5,
+              "w": 75,
+              "h": 4.5,
+              "fill": "#ffffff",
+              "opacity": 0,
+              "visible": "gauge_full == 1",
+              "anim": [
+                {
+                  "on": "always",
+                  "dur": 0.9,
+                  "ease": "sine",
+                  "keys": [
+                    {
+                      "t": 0,
+                      "opacity": 0
+                    },
+                    {
+                      "t": 0.5,
+                      "opacity": 0.6
+                    },
+                    {
+                      "t": 1,
+                      "opacity": 0
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "portrait",
+          "x": 112,
+          "y": 0,
+          "w": 38,
+          "h": 40,
+          "children": [
+            {
+              "type": "shape",
+              "id": "outer",
+              "preset": "cut-corner",
+              "cut": 10,
+              "corners": "tl tr br bl",
+              "x": 0,
+              "y": 0,
+              "w": 0,
+              "h": 0,
               "fill": {
                 "gradient": [
                   [
                     0,
-                    "#007128"
+                    "$panel_top"
                   ],
                   [
                     1,
-                    "#00c83e"
+                    "$panel_bot"
                   ]
                 ],
-                "angle": 0
+                "angle": 180
               },
-              "thresholds": [
-                {
-                  "below": 0.25,
-                  "fill": {
-                    "gradient": [
-                      [
-                        0,
-                        "#b33716"
-                      ],
-                      [
-                        1,
-                        "#ff370d"
-                      ]
-                    ],
-                    "angle": 0
-                  }
-                }
+              "border": [
+                1.2,
+                "$edge_hi"
+              ],
+              "stretch": "xy",
+              "shadow": [
+                2,
+                2,
+                0,
+                "#000000a0"
+              ]
+            },
+            {
+              "type": "shape",
+              "id": "inner",
+              "preset": "cut-corner",
+              "cut": 9,
+              "corners": "tl tr br bl",
+              "x": 2,
+              "y": 2,
+              "w": 2,
+              "h": 2,
+              "fill": "#00000000",
+              "border": [
+                1,
+                "$edge_in"
               ],
               "stretch": "xy"
             }
@@ -1586,80 +923,10 @@
         },
         {
           "type": "image",
-          "id": "gauge_box",
-          "src": "disc:battle/11",
-          "x": 265,
-          "y": 62,
-          "w": 40,
-          "h": 8
-        },
-        {
-          "type": "image",
-          "id": "gauge",
-          "src": "disc:battle/51-54",
-          "x": 265,
-          "y": 62,
-          "w": 40,
-          "h": 8,
-          "frames": {
-            "grid": [
-              4,
-              1
-            ]
-          },
-          "frame_anim": [
-            4,
-            15
-          ],
-          "visible": "gauge_full == 0"
-        },
-        {
-          "type": "image",
-          "id": "gauge_max",
-          "src": "disc:battle/55-58",
-          "x": 265,
-          "y": 62,
-          "w": 40,
-          "h": 8,
-          "frames": {
-            "grid": [
-              4,
-              1
-            ]
-          },
-          "frame_anim": [
-            4,
-            15
-          ],
-          "visible": "gauge_full == 1"
-        },
-        {
-          "type": "bar",
-          "id": "gauge_cover",
-          "x": 265,
-          "y": 62,
-          "w": 40,
-          "h": 8,
-          "bind": "1000 - gauge",
-          "max": 1000,
-          "dir": "rtl",
-          "fill": "#000000"
-        },
-        {
-          "type": "image",
-          "id": "gauge_frame",
-          "src": "disc:battle/30",
-          "x": 260,
-          "y": 61,
-          "w": 52,
-          "h": 10
-        },
-        {
-          "type": "image",
           "id": "player_i0_on0",
           "src": "disc:battle/12",
-          "x": 271,
-          "y": 48,
+          "x": 80,
+          "y": 51,
           "w": 12,
           "h": 9,
           "visible": "player.slot[0].state == 0 && player.slot[0].active == 1"
@@ -1668,8 +935,8 @@
           "type": "image",
           "id": "player_i0_off0",
           "src": "disc:battle/60",
-          "x": 271,
-          "y": 49,
+          "x": 80,
+          "y": 52,
           "w": 12,
           "h": 7,
           "visible": "player.slot[0].state == 0 && player.slot[0].active == 0"
@@ -1678,8 +945,8 @@
           "type": "image",
           "id": "player_i0_on1",
           "src": "disc:battle/13",
-          "x": 271,
-          "y": 48,
+          "x": 80,
+          "y": 51,
           "w": 12,
           "h": 9,
           "visible": "player.slot[0].state == 1 && player.slot[0].active == 1"
@@ -1688,8 +955,8 @@
           "type": "image",
           "id": "player_i0_off1",
           "src": "disc:battle/61",
-          "x": 271,
-          "y": 49,
+          "x": 80,
+          "y": 52,
           "w": 12,
           "h": 7,
           "visible": "player.slot[0].state == 1 && player.slot[0].active == 0"
@@ -1698,8 +965,8 @@
           "type": "image",
           "id": "player_i0_on2",
           "src": "disc:battle/14",
-          "x": 271,
-          "y": 48,
+          "x": 80,
+          "y": 51,
           "w": 12,
           "h": 9,
           "visible": "player.slot[0].state == 2 && player.slot[0].active == 1"
@@ -1708,8 +975,8 @@
           "type": "image",
           "id": "player_i0_off2",
           "src": "disc:battle/62",
-          "x": 271,
-          "y": 49,
+          "x": 80,
+          "y": 52,
           "w": 12,
           "h": 7,
           "visible": "player.slot[0].state == 2 && player.slot[0].active == 0"
@@ -1718,8 +985,8 @@
           "type": "image",
           "id": "player_i0_on3",
           "src": "disc:battle/15",
-          "x": 271,
-          "y": 48,
+          "x": 80,
+          "y": 51,
           "w": 12,
           "h": 9,
           "visible": "player.slot[0].state == 3 && player.slot[0].active == 1"
@@ -1728,8 +995,8 @@
           "type": "image",
           "id": "player_i0_off3",
           "src": "disc:battle/63",
-          "x": 271,
-          "y": 49,
+          "x": 80,
+          "y": 52,
           "w": 12,
           "h": 7,
           "visible": "player.slot[0].state == 3 && player.slot[0].active == 0"
@@ -1738,8 +1005,8 @@
           "type": "image",
           "id": "player_i1_on0",
           "src": "disc:battle/12",
-          "x": 282,
-          "y": 48,
+          "x": 91,
+          "y": 51,
           "w": 12,
           "h": 9,
           "visible": "player.slot[1].state == 0 && player.slot[1].active == 1"
@@ -1748,8 +1015,8 @@
           "type": "image",
           "id": "player_i1_off0",
           "src": "disc:battle/60",
-          "x": 282,
-          "y": 49,
+          "x": 91,
+          "y": 52,
           "w": 12,
           "h": 7,
           "visible": "player.slot[1].state == 0 && player.slot[1].active == 0"
@@ -1758,8 +1025,8 @@
           "type": "image",
           "id": "player_i1_on1",
           "src": "disc:battle/13",
-          "x": 282,
-          "y": 48,
+          "x": 91,
+          "y": 51,
           "w": 12,
           "h": 9,
           "visible": "player.slot[1].state == 1 && player.slot[1].active == 1"
@@ -1768,8 +1035,8 @@
           "type": "image",
           "id": "player_i1_off1",
           "src": "disc:battle/61",
-          "x": 282,
-          "y": 49,
+          "x": 91,
+          "y": 52,
           "w": 12,
           "h": 7,
           "visible": "player.slot[1].state == 1 && player.slot[1].active == 0"
@@ -1778,8 +1045,8 @@
           "type": "image",
           "id": "player_i1_on2",
           "src": "disc:battle/14",
-          "x": 282,
-          "y": 48,
+          "x": 91,
+          "y": 51,
           "w": 12,
           "h": 9,
           "visible": "player.slot[1].state == 2 && player.slot[1].active == 1"
@@ -1788,8 +1055,8 @@
           "type": "image",
           "id": "player_i1_off2",
           "src": "disc:battle/62",
-          "x": 282,
-          "y": 49,
+          "x": 91,
+          "y": 52,
           "w": 12,
           "h": 7,
           "visible": "player.slot[1].state == 2 && player.slot[1].active == 0"
@@ -1798,8 +1065,8 @@
           "type": "image",
           "id": "player_i1_on3",
           "src": "disc:battle/15",
-          "x": 282,
-          "y": 48,
+          "x": 91,
+          "y": 51,
           "w": 12,
           "h": 9,
           "visible": "player.slot[1].state == 3 && player.slot[1].active == 1"
@@ -1808,8 +1075,8 @@
           "type": "image",
           "id": "player_i1_off3",
           "src": "disc:battle/63",
-          "x": 282,
-          "y": 49,
+          "x": 91,
+          "y": 52,
           "w": 12,
           "h": 7,
           "visible": "player.slot[1].state == 3 && player.slot[1].active == 0"
@@ -1818,8 +1085,8 @@
           "type": "image",
           "id": "player_i2_on0",
           "src": "disc:battle/12",
-          "x": 293,
-          "y": 48,
+          "x": 102,
+          "y": 51,
           "w": 12,
           "h": 9,
           "visible": "player.slot[2].state == 0 && player.slot[2].active == 1"
@@ -1828,8 +1095,8 @@
           "type": "image",
           "id": "player_i2_off0",
           "src": "disc:battle/60",
-          "x": 293,
-          "y": 49,
+          "x": 102,
+          "y": 52,
           "w": 12,
           "h": 7,
           "visible": "player.slot[2].state == 0 && player.slot[2].active == 0"
@@ -1838,8 +1105,8 @@
           "type": "image",
           "id": "player_i2_on1",
           "src": "disc:battle/13",
-          "x": 293,
-          "y": 48,
+          "x": 102,
+          "y": 51,
           "w": 12,
           "h": 9,
           "visible": "player.slot[2].state == 1 && player.slot[2].active == 1"
@@ -1848,8 +1115,8 @@
           "type": "image",
           "id": "player_i2_off1",
           "src": "disc:battle/61",
-          "x": 293,
-          "y": 49,
+          "x": 102,
+          "y": 52,
           "w": 12,
           "h": 7,
           "visible": "player.slot[2].state == 1 && player.slot[2].active == 0"
@@ -1858,8 +1125,8 @@
           "type": "image",
           "id": "player_i2_on2",
           "src": "disc:battle/14",
-          "x": 293,
-          "y": 48,
+          "x": 102,
+          "y": 51,
           "w": 12,
           "h": 9,
           "visible": "player.slot[2].state == 2 && player.slot[2].active == 1"
@@ -1868,8 +1135,8 @@
           "type": "image",
           "id": "player_i2_off2",
           "src": "disc:battle/62",
-          "x": 293,
-          "y": 49,
+          "x": 102,
+          "y": 52,
           "w": 12,
           "h": 7,
           "visible": "player.slot[2].state == 2 && player.slot[2].active == 0"
@@ -1878,8 +1145,8 @@
           "type": "image",
           "id": "player_i2_on3",
           "src": "disc:battle/15",
-          "x": 293,
-          "y": 48,
+          "x": 102,
+          "y": 51,
           "w": 12,
           "h": 9,
           "visible": "player.slot[2].state == 3 && player.slot[2].active == 1"
@@ -1888,8 +1155,8 @@
           "type": "image",
           "id": "player_i2_off3",
           "src": "disc:battle/63",
-          "x": 293,
-          "y": 49,
+          "x": 102,
+          "y": 52,
           "w": 12,
           "h": 7,
           "visible": "player.slot[2].state == 3 && player.slot[2].active == 0"
