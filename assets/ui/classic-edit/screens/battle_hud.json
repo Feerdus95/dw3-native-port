@@ -18,56 +18,14 @@
           "h": 44,
           "children": [
             {
-              "type": "shape",
-              "id": "outer",
-              "preset": "cut-corner",
-              "cut": 7,
-              "corners": "tl tr br bl",
+              "type": "image",
+              "id": "frame",
+              "src": "frames/enemy_body.png",
               "x": 0,
               "y": 0,
-              "w": 0,
-              "h": 0,
-              "fill": {
-                "gradient": [
-                  [
-                    0,
-                    "$panel_top"
-                  ],
-                  [
-                    1,
-                    "$panel_bot"
-                  ]
-                ],
-                "angle": 180
-              },
-              "border": [
-                1.2,
-                "$edge_hi"
-              ],
-              "stretch": "xy",
-              "shadow": [
-                2,
-                2,
-                0,
-                "#000000a0"
-              ]
-            },
-            {
-              "type": "shape",
-              "id": "inner",
-              "preset": "cut-corner",
-              "cut": 6,
-              "corners": "tl tr br bl",
-              "x": 2,
-              "y": 2,
-              "w": 2,
-              "h": 2,
-              "fill": "#00000000",
-              "border": [
-                1,
-                "$edge_in"
-              ],
-              "stretch": "xy"
+              "w": 126,
+              "h": 46,
+              "filter": "nearest"
             },
             {
               "type": "text",
@@ -333,56 +291,14 @@
           "h": 44,
           "children": [
             {
-              "type": "shape",
-              "id": "outer",
-              "preset": "cut-corner",
-              "cut": 10,
-              "corners": "tl tr br bl",
+              "type": "image",
+              "id": "frame",
+              "src": "frames/enemy_portrait.png",
               "x": 0,
               "y": 0,
-              "w": 0,
-              "h": 0,
-              "fill": {
-                "gradient": [
-                  [
-                    0,
-                    "$panel_top"
-                  ],
-                  [
-                    1,
-                    "$panel_bot"
-                  ]
-                ],
-                "angle": 180
-              },
-              "border": [
-                1.2,
-                "$edge_hi"
-              ],
-              "stretch": "xy",
-              "shadow": [
-                2,
-                2,
-                0,
-                "#000000a0"
-              ]
-            },
-            {
-              "type": "shape",
-              "id": "inner",
-              "preset": "cut-corner",
-              "cut": 9,
-              "corners": "tl tr br bl",
-              "x": 2,
-              "y": 2,
-              "w": 2,
-              "h": 2,
-              "fill": "#00000000",
-              "border": [
-                1,
-                "$edge_in"
-              ],
-              "stretch": "xy"
+              "w": 40,
+              "h": 46,
+              "filter": "nearest"
             }
           ]
         },
@@ -646,56 +562,14 @@
           "h": 52,
           "children": [
             {
-              "type": "shape",
-              "id": "outer",
-              "preset": "cut-corner",
-              "cut": 7,
-              "corners": "tl tr br bl",
+              "type": "image",
+              "id": "frame",
+              "src": "frames/player_body.png",
               "x": 0,
               "y": 0,
-              "w": 0,
-              "h": 0,
-              "fill": {
-                "gradient": [
-                  [
-                    0,
-                    "$panel_top"
-                  ],
-                  [
-                    1,
-                    "$panel_bot"
-                  ]
-                ],
-                "angle": 180
-              },
-              "border": [
-                1.2,
-                "$edge_hi"
-              ],
-              "stretch": "xy",
-              "shadow": [
-                2,
-                2,
-                0,
-                "#000000a0"
-              ]
-            },
-            {
-              "type": "shape",
-              "id": "inner",
-              "preset": "cut-corner",
-              "cut": 6,
-              "corners": "tl tr br bl",
-              "x": 2,
-              "y": 2,
-              "w": 2,
-              "h": 2,
-              "fill": "#00000000",
-              "border": [
-                1,
-                "$edge_in"
-              ],
-              "stretch": "xy"
+              "w": 126,
+              "h": 54,
+              "filter": "nearest"
             },
             {
               "type": "text",
@@ -1054,56 +928,14 @@
           "h": 44,
           "children": [
             {
-              "type": "shape",
-              "id": "outer",
-              "preset": "cut-corner",
-              "cut": 10,
-              "corners": "tl tr br bl",
+              "type": "image",
+              "id": "frame",
+              "src": "frames/player_portrait.png",
               "x": 0,
               "y": 0,
-              "w": 0,
-              "h": 0,
-              "fill": {
-                "gradient": [
-                  [
-                    0,
-                    "$panel_top"
-                  ],
-                  [
-                    1,
-                    "$panel_bot"
-                  ]
-                ],
-                "angle": 180
-              },
-              "border": [
-                1.2,
-                "$edge_hi"
-              ],
-              "stretch": "xy",
-              "shadow": [
-                2,
-                2,
-                0,
-                "#000000a0"
-              ]
-            },
-            {
-              "type": "shape",
-              "id": "inner",
-              "preset": "cut-corner",
-              "cut": 9,
-              "corners": "tl tr br bl",
-              "x": 2,
-              "y": 2,
-              "w": 2,
-              "h": 2,
-              "fill": "#00000000",
-              "border": [
-                1,
-                "$edge_in"
-              ],
-              "stretch": "xy"
+              "w": 40,
+              "h": 46,
+              "filter": "nearest"
             }
           ]
         },
@@ -1357,57 +1189,24 @@
           "visible": "matchup > 0",
           "children": [
             {
-              "type": "shape",
+              "type": "image",
               "id": "box",
-              "preset": "cut-corner",
-              "cut": 5,
-              "corners": "tl tr br bl",
+              "src": "frames/matchup.png",
               "x": 0,
               "y": 0,
-              "w": 0,
-              "h": 0,
-              "stretch": "xy",
-              "fill": "$panel_bot",
-              "border": [
-                1,
-                "$edge_hi"
-              ]
+              "w": 52,
+              "h": 11,
+              "filter": "nearest"
             },
             {
-              "type": "shape",
+              "type": "image",
               "id": "up",
-              "preset": "polygon",
-              "points": [
-                [
-                  3,
-                  0
-                ],
-                [
-                  6,
-                  6
-                ],
-                [
-                  0,
-                  6
-                ]
-              ],
-              "x": 4.5,
-              "y": 2.5,
-              "w": 6,
-              "h": 6,
-              "fill": {
-                "gradient": [
-                  [
-                    0,
-                    "#007128"
-                  ],
-                  [
-                    1,
-                    "#00c83e"
-                  ]
-                ],
-                "angle": 0
-              },
+              "src": "frames/up.png",
+              "x": 4,
+              "y": 3,
+              "w": 7,
+              "h": 4,
+              "filter": "nearest",
               "visible": "matchup == 1"
             },
             {
@@ -1431,40 +1230,14 @@
               "visible": "matchup == 2"
             },
             {
-              "type": "shape",
+              "type": "image",
               "id": "down",
-              "preset": "polygon",
-              "points": [
-                [
-                  0,
-                  0
-                ],
-                [
-                  6,
-                  0
-                ],
-                [
-                  3,
-                  6
-                ]
-              ],
-              "x": 4.5,
-              "y": 2.5,
-              "w": 6,
-              "h": 6,
-              "fill": {
-                "gradient": [
-                  [
-                    0,
-                    "#b33716"
-                  ],
-                  [
-                    1,
-                    "#ff370d"
-                  ]
-                ],
-                "angle": 0
-              },
+              "src": "frames/down.png",
+              "x": 4,
+              "y": 4,
+              "w": 7,
+              "h": 4,
+              "filter": "nearest",
               "visible": "matchup == 3"
             },
             {
