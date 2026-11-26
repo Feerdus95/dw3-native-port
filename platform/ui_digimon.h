@@ -3,7 +3,7 @@
 static const struct {
     unsigned char attribute, element;
     unsigned short weak;
-} UI_DIGIMON[56] = {
+} UI_DIGIMON[240] = {
     [1] = {2, 1, 0x00C}, /* Kotemon */
     [2] = {1, 8, 0x040}, /* Kumamon */
     [3] = {2, 6, 0x002}, /* Monmon */
@@ -59,4 +59,13 @@ static const struct {
     [53] = {5, 1, 0x000}, /* Agunimon */
     [54] = {5, 3, 0x000}, /* BladeGarurumon */
     [55] = {4, 1, 0x000}, /* AncientGreymon */
+    [226] = {3, 7, 0x002}, /* BK WarGreymon */
+    [232] = {1, 1, 0x004}, /* MetalGreymon */
+    [233] = {4, 2, 0x001}, /* Paildramon */
+    [234] = {3, 1, 0x010}, /* WarGrowlmon */
+    [235] = {1, 9, 0x010}, /* MagnaAngemon */
+    [236] = {2, 9, 0x020}, /* Taomon */
+    [237] = {2, 4, 0x00D}, /* Kyukimon */
+    [238] = {4, 6, 0x002}, /* Armormon */
+    [239] = {1, 8, 0x040}, /* GrapLeomon */
 };
