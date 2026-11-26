@@ -1,0 +1,47 @@
+{
+  "screen": "battle_switch",
+  "elements": [
+    {
+      "type": "group",
+      "id": "menu",
+      "anchor": "tl",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "children": [
+        {
+          "type": "repeat",
+          "id": "rows",
+          "list": "switch.row",
+          "component": "classic_switch_row",
+          "max": 2,
+          "x": 16,
+          "y": 77,
+          "layout": "column",
+          "gap": 0
+        },
+        {
+          "type": "image",
+          "id": "pair0",
+          "src": "disc:battle/48",
+          "x": 90,
+          "y": 69,
+          "w": 16,
+          "h": 16,
+          "visible": "switch.row[0].pair == 1 && switch.count > 0"
+        },
+        {
+          "type": "image",
+          "id": "pair1",
+          "src": "disc:battle/48",
+          "x": 90,
+          "y": 100,
+          "w": 16,
+          "h": 16,
+          "visible": "switch.row[1].pair == 1 && switch.count > 1"
+        }
+      ]
+    }
+  ]
+}

@@ -53,7 +53,7 @@ void native_ui_partner_info(const NativeUiInfo *i) {
     s_info_at = SDL_GetTicks();
 }
 
-enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 19 };
+enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 20 };
 /* The report's partner fields, in the order of B_REP_P + n: name, type, min, max, what it is */
 #define REP_FIELDS(X) \
     X("fade", UI_T_NUM, 0, 1000, "How far the panel is faded in; 0 it is not there") \
@@ -65,10 +65,11 @@ enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_M
     X("slot_sel", UI_T_NUM, -1, 2, "The Digimon the cursor is on, -1 none") \
     X("slot0_name", UI_T_STR, 0, 0, "The first Digimon's name") X("slot0_level", UI_T_STR, 0, 0, "Its level") X("slot0_on", UI_T_NUM, 0, 1, "1: it is there") X("slot0_blink", UI_T_NUM, 0, 1, "1: its level flashes") \
     X("slot1_name", UI_T_STR, 0, 0, "The second Digimon's name") X("slot1_level", UI_T_STR, 0, 0, "Its level") X("slot1_on", UI_T_NUM, 0, 1, "1: it is there") X("slot1_blink", UI_T_NUM, 0, 1, "1: its level flashes") \
-    X("slot2_name", UI_T_STR, 0, 0, "The third Digimon's name") X("slot2_level", UI_T_STR, 0, 0, "Its level") X("slot2_on", UI_T_NUM, 0, 1, "1: it is there") X("slot2_blink", UI_T_NUM, 0, 1, "1: its level flashes")
+    X("slot2_name", UI_T_STR, 0, 0, "The third Digimon's name") X("slot2_level", UI_T_STR, 0, 0, "Its level") X("slot2_on", UI_T_NUM, 0, 1, "1: it is there") X("slot2_blink", UI_T_NUM, 0, 1, "1: its level flashes") \
+    X("portrait", UI_T_NUM, 0, 28, "The partner's picture now (a frame of the report's sprites)")
 
 /* what of a NativeUiMenu a binding reads */
-enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_KIND, F_V0, F_V1, F_V2, F_V3, F_INFO0, F_INFO1, F_DESC };
+enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_KIND, F_V0, F_V1, F_V2, F_V3, F_INFO0, F_INFO1, F_DESC, F_ICON, F_TAG0, F_TAG1 };
 
 #define INFO_STATS(S) \
     S("strength", "Strength") S("defense", "Defense") S("spirit", "Spirit") S("wisdom", "Wisdom") S("speed", "Speed") S("charisma", "Charisma") \
@@ -77,6 +78,13 @@ enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_
 
 /* The menus' bindings: menu, name, type, min, max, what it is, field */
 #define MENU_BINDINGS(X) \
+    X(NUI_MENU_TECHS, "techs.row[].icon", UI_T_NUM, 55, 99, "The original's icon (a frame of the menu sprites)", F_ICON) \
+    X(NUI_MENU_TECHS, "techs.mp_label", UI_T_STR, 0, 0, "The game's word for MP", F_TAG0) \
+    X(NUI_MENU_ITEMS, "items.row[].icon", UI_T_NUM, 55, 99, "The original's icon (a frame of the menu sprites)", F_ICON) \
+    X(NUI_MENU_ITEMS, "items.count_label", UI_T_STR, 0, 0, "The game's word by the count", F_TAG0) \
+    X(NUI_MENU_SWITCH, "switch.hp_label", UI_T_STR, 0, 0, "The game's word for HP", F_TAG0) \
+    X(NUI_MENU_SWITCH, "switch.mp_label", UI_T_STR, 0, 0, "The game's word for MP", F_TAG1) \
+    X(NUI_MENU_PAIR, "pair.mp_label", UI_T_STR, 0, 0, "The game's word for MP", F_TAG0) \
     X(NUI_MENU_COMMANDS, "commands.count", UI_T_NUM, 0, 8, "The command menu's rows", F_COUNT) \
     X(NUI_MENU_COMMANDS, "commands.sel", UI_T_NUM, 0, 7, "The row the cursor is on", F_SEL) \
     X(NUI_MENU_COMMANDS, "commands.locked", UI_T_NUM, 0, 1, "1: a command was picked", F_LOCKED) \
@@ -182,6 +190,8 @@ static const UiBindingDef DEFS[] = {
     {"partner_info.tech_count", UI_T_NUM, 0, 6, "How many techniques the page has"},
     {"partner_info.tech[].label", UI_T_STR, 0, 0, "The technique's name"},
     {"partner_info.tech[].kind", UI_T_NUM, 0, 3, "2 the Digimon's own, 3 one passed on"},
+    {"partner_info.tech[].icon", UI_T_NUM, 55, 99, "The original's icon (a frame of the menu sprites); 0 none"},
+    {"partner_info.level_label", UI_T_STR, 0, 0, "The game's word for level"},
     {"report.header", UI_T_NUM, 0, 1000, "The report's header band, faded in 0..1000"},
     {"report.footer", UI_T_NUM, 0, 1000, "The report's footer band, faded in 0..1000"},
     {"report.gain", UI_T_NUM, 0, 99999, "The exp the partner on show gets"},
@@ -223,9 +233,10 @@ static int get(int id, const int idx[2], UiValue *o) {
         case B_REP_LV_LABEL: o->type = UI_T_STR, o->str = s_rep.lv_label; return 1;
         case B_REP_PARTNER: o->num = 3; return 1;
         }
-        if (n < 0 || n >= 19) return 0;
+        if (n < 0 || n >= 20) return 0;
         if (SDL_GetTicks() - s_rp_at[r > 2 ? 2 : r] > HUD_MS) p = &NONE;
         switch (n) {
+        case 19: o->num = p->portrait; break;
         case 0: o->num = p->fade; break;
         case 1: o->type = UI_T_STR, o->str = p->name; break;
         case 2: o->type = UI_T_STR, o->str = p->level; break;
@@ -248,6 +259,8 @@ static int get(int id, const int idx[2], UiValue *o) {
         case B_INFO_TECHS: case B_INFO_TECH_COUNT: o->num = s_info.tech_count; break;
         case B_INFO_TECH_LABEL: o->type = UI_T_STR, o->str = s_info.tech[r > 5 ? 5 : r]; break;
         case B_INFO_TECH_KIND: o->num = s_info.tech_kind[r > 5 ? 5 : r]; break;
+        case B_INFO_TECH_ICON: o->num = s_info.tech_icon[r > 5 ? 5 : r]; break;
+        case B_INFO_LV_LABEL: o->type = UI_T_STR, o->str = s_info.level_label; break;
         default:
             if (id >= B_INFO_CUT) o->num = s_info.cut[id - B_INFO_CUT];
             else o->num = s_info.stat[id - B_INFO_STAT];
@@ -269,6 +282,8 @@ static int get(int id, const int idx[2], UiValue *o) {
         case F_V0: case F_V1: case F_V2: case F_V3: o->num = m->val[r][MB[id - B_MENUS].field - F_V0]; break;
         case F_INFO0: case F_INFO1: o->num = m->info[MB[id - B_MENUS].field - F_INFO0]; break;
         case F_DESC: o->type = UI_T_STR, o->str = m->desc; break;
+        case F_ICON: o->num = m->icon[r]; break;
+        case F_TAG0: case F_TAG1: o->type = UI_T_STR, o->str = m->tag[MB[id - B_MENUS].field - F_TAG0]; break;
         default: return 0;
         }
         return 1;

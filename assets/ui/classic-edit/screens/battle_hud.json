@@ -428,11 +428,11 @@
         {
           "type": "image",
           "id": "gauge_box",
-          "src": "disc:battle/30",
-          "x": 260,
-          "y": 61,
-          "w": 52,
-          "h": 10
+          "src": "disc:battle/11",
+          "x": 265,
+          "y": 62,
+          "w": 40,
+          "h": 8
         },
         {
           "type": "image",
@@ -489,11 +489,11 @@
         {
           "type": "image",
           "id": "gauge_frame",
-          "src": "disc:battle/11",
-          "x": 265,
-          "y": 62,
-          "w": 40,
-          "h": 8
+          "src": "disc:battle/30",
+          "x": 260,
+          "y": 61,
+          "w": 52,
+          "h": 10
         },
         {
           "type": "image",

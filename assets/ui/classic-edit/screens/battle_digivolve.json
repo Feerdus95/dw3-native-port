@@ -1,0 +1,27 @@
+{
+  "screen": "battle_digivolve",
+  "elements": [
+    {
+      "type": "group",
+      "id": "menu",
+      "anchor": "tr",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "children": [
+        {
+          "type": "repeat",
+          "id": "rows",
+          "list": "digivolve.row",
+          "component": "classic_digivolve_row",
+          "max": 4,
+          "x": 167,
+          "y": 146,
+          "layout": "column",
+          "gap": 0
+        }
+      ]
+    }
+  ]
+}

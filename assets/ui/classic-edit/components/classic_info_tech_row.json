@@ -1,0 +1,52 @@
+{
+  "component": "classic_info_tech_row",
+  "size": [
+    150,
+    14
+  ],
+  "elements": [
+    {
+      "type": "image",
+      "id": "icon",
+      "src": "disc:menu/55-61",
+      "x": 6,
+      "y": -2,
+      "w": 12,
+      "h": 12,
+      "frames": {
+        "grid": [
+          7,
+          1
+        ]
+      },
+      "frame": "{item}.icon - 55",
+      "visible": "{item}.icon > 0"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "x": 22,
+      "y": 0,
+      "w": 115,
+      "h": 14,
+      "text": "{{item}.label}",
+      "font": "f1",
+      "size": 12,
+      "color": "#ffffff",
+      "states": [
+        {
+          "when": "{item}.kind == 2",
+          "set": {
+            "color": "#ffe040"
+          }
+        },
+        {
+          "when": "{item}.kind == 3",
+          "set": {
+            "color": "#60ff80"
+          }
+        }
+      ]
+    }
+  ]
+}

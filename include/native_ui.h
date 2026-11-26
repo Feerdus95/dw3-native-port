@@ -47,6 +47,8 @@ typedef struct {
     int val[NUI_MENU_ROWS][4];     /* techniques: MP cost; items: how many; switch: HP, max HP, MP, max MP */
     int info[2];                   /* techniques: the fighter's MP and max MP (-1 for a temporary Digimon) */
     char desc[192];                /* techniques and items: the text of the one under the cursor */
+    int icon[NUI_MENU_ROWS];       /* techniques and items: the original's icon, a frame of the menu sprites */
+    char tag[2][16];               /* the game's own short words on the menu: techniques and pair "MP"; items the count's; switch "HP", "MP" */
 } NativeUiMenu;
 void native_ui_menu(int menu, const NativeUiMenu *m);
 
@@ -59,6 +61,8 @@ typedef struct {
     int tech_count;
     char tech[6][32];         /* UTF-8 */
     int tech_kind[6];         /* 2 the Digimon's own, 3 one passed on */
+    int tech_icon[6];         /* the original's icon, a frame of the menu sprites; 0 none */
+    char level_label[16];     /* techniques pages: the game's word for level */
 } NativeUiInfo;
 void native_ui_partner_info(const NativeUiInfo *i);
 
@@ -78,6 +82,7 @@ typedef struct {
     char name[24], level[8], exp[12];    /* UTF-8; the exp is the number as it rolls */
     char slot_name[3][24], slot_level[3][8];
     int slot_on[3], slot_blink[3]; /* the Digimon is there; its level flashes */
+    int portrait;                  /* the partner's picture now, a frame of the report's sprites */
 } NativeUiReportPartner;
 void native_ui_report_partner(int index, const NativeUiReportPartner *p);
 

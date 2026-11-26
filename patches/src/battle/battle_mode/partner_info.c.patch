@@ -1,5 +1,5 @@
---- a/src/battle/battle_mode/partner_info.c	2026-11-21 19:52:56.601452900 -0300
-+++ b/src/battle/battle_mode/partner_info.c	2026-11-21 19:53:18.887660900 -0300
+--- a/src/battle/battle_mode/partner_info.c
++++ b/src/battle/battle_mode/partner_info.c
 @@ -7,6 +7,11 @@
      SpriteDrawer drawer;
      void *sheet = FILE_CACHE.getEntry(FILE_BATTLE_MENU << 16);
@@ -36,7 +36,7 @@
      initSpriteDrawer(&drawer);
      drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
      sheet = FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16);
-@@ -140,6 +155,49 @@
+@@ -140,6 +155,55 @@
      }
  }
  
@@ -72,12 +72,18 @@
 +    for (i = 0; i < 6; i++) {
 +        info.tech[i][0] = 0;
 +        info.tech_kind[i] = 0;
++        info.tech_icon[i] = task->page != 0 && (task->techs[i] & SKILL_ID) != 0 ? TECHS[(task->techs[i] & SKILL_ID) - 1].icon + 0x37 : 0;
 +        window = windows[i + 18];
 +        if (task->page != 0 && task->techs[i] != 0 && window != NULL && window->text[0].data != NULL) {
 +            native_ui_utf8(window->text[0].data + window->start, info.tech[i], sizeof info.tech[i]);
 +            info.tech_kind[i] = (task->techs[i] & 0x8000) ? 2 : (task->techs[i] & SKILL_MARKED) ? 3 : 0;
 +            info.tech_count = i + 1;
 +        }
++    }
++    info.level_label[0] = 0;
++    window = task->page != 0 ? windows[3] : NULL;
++    if (window != NULL && window->text[0].data != NULL) {
++        native_ui_utf8(window->text[0].data + window->start, info.level_label, sizeof info.level_label);
 +    }
 +    native_ui_partner_info(&info);
 +}
@@ -86,7 +92,7 @@
  /* The PartnerInfo's task: works out its page (the stats with the slot's
     Digimon's added, that Digimon's techniques, or those the partner's other
     Digimon can pass on) and makes its windows, then draws the page each frame */
-@@ -237,9 +295,15 @@
+@@ -237,9 +301,15 @@
              FIGHTSTG_showTechs(task, windows);
              break;
          }
@@ -102,7 +108,7 @@
          FIGHTSTG_drawPageArrows(task);
          switch (task->page) {
          case 0:
-@@ -252,6 +316,9 @@
+@@ -252,6 +322,9 @@
          }
          break;
      case 2:

@@ -1,5 +1,5 @@
---- a/src/battle/battle_mode/switch_menu.c	2026-11-21 19:41:44.880126000 -0300
-+++ b/src/battle/battle_mode/switch_menu.c	2026-11-21 19:42:08.752649600 -0300
+--- a/src/battle/battle_mode/switch_menu.c
++++ b/src/battle/battle_mode/switch_menu.c
 @@ -35,6 +35,11 @@
      void *sheet;
      s32 i;
@@ -12,7 +12,7 @@
      initSpriteDrawer(&drawer);
      drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
      sheet = FILE_CACHE.getEntry(FILE_BATTLE_MENU << 16);
-@@ -95,6 +100,48 @@
+@@ -95,6 +100,58 @@
      }
  }
  
@@ -53,6 +53,16 @@
 +        native_ui_hide_window(w->maxMp[i]);
 +        native_ui_hide_window(w->name[i]);
 +    }
++    if (menu.count > 0) {
++        menu.tag[0][0] = 0;
++        if (w->hpLabel[0] != NULL && w->hpLabel[0]->text[0].data != NULL) {
++            native_ui_utf8(w->hpLabel[0]->text[0].data + w->hpLabel[0]->start, menu.tag[0], sizeof menu.tag[0]);
++        }
++        menu.tag[1][0] = 0;
++        if (w->mpLabel[0] != NULL && w->mpLabel[0]->text[0].data != NULL) {
++            native_ui_utf8(w->mpLabel[0]->text[0].data + w->mpLabel[0]->start, menu.tag[1], sizeof menu.tag[1]);
++        }
++    }
 +    native_ui_hide_window(w->cursor);
 +    native_ui_menu(NUI_MENU_SWITCH, &menu);
 +}
@@ -61,7 +71,7 @@
  /* The switch menu's task: puts a cursor on the other fighters, starting on
     *line; cross picks one with HP into *result, triangle gives -2 when it
     can cancel. With none to pick it shows message 0x14 and its blinking
-@@ -138,6 +185,9 @@
+@@ -138,6 +195,9 @@
          }
          break;
      case TASK_RUN:

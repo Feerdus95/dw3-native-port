@@ -1,5 +1,6 @@
 /* The original interface's graphics read from the player's own disc (data/files, data/SLES_039.36), so a theme can use them
-   without shipping any: images "disc:battle/<frame>[-<last>][@<clut row>]", "disc:menu/<frame>", "disc:cursor", and the game's
+   without shipping any: images "disc:battle/<frame>[-<last>][@<clut row>]", "disc:menu/<frame>", "disc:report/<frame>" (with
+   "-<last>" or "@<row>-<last row>" a strip), "disc:cursor", and the game's
    bitmap fonts "disc:font/1..3". PAL file numbers (the port's disc). */
 #include <SDL3/SDL.h>
 #include <string.h>
@@ -7,14 +8,14 @@
 
 #define VW 1024
 #define VH 512
-enum { F_MENU_SPRITES = 646, F_FONT = 647, F_BATTLE_MENU = 1109, F_BATTLE_IMAGES = 1110 };
+enum { F_MENU_SPRITES = 646, F_FONT = 647, F_BATTLE_MENU = 1109, F_BATTLE_IMAGES = 1110, F_REPORT_SPRITES = 1951, F_REPORT_IMAGES = 1952 };
 #define GLYPH_ADDR 0x8004E5A4u /* FONT_GLYPHS_1 (dw3_decomp config/eu/symbols.txt); each style: 230 glyphs, 114 icons */
 
 const char *ui_disc_dir; /* the game's data folder; NULL: data/ or ../data/ next to the program */
 
 static uint16_t *s_vram;
-static uint8_t *s_menu, *s_battle, *s_exe;
-static size_t s_menu_n, s_battle_n, s_exe_n;
+static uint8_t *s_menu, *s_battle, *s_report, *s_exe;
+static size_t s_menu_n, s_battle_n, s_report_n, s_exe_n;
 static int s_state; /* 0 not tried, 1 loaded, -1 no disc data */
 
 static uint16_t u16le(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
@@ -81,8 +82,8 @@ static void tim_archive(const uint8_t *a, const uint8_t *end, int x, int y) {
 }
 
 static int load_from(const char *dir) {
-    uint8_t *img, *font;
-    size_t img_n, font_n;
+    uint8_t *img, *font, *rep;
+    size_t img_n, font_n, rep_n;
     char name[32];
 
 #define FILE_N(var, n, id) (SDL_snprintf(name, sizeof name, "files/%04d.bin", id), var = slurp(dir, name, &n))
@@ -90,6 +91,8 @@ static int load_from(const char *dir) {
     FILE_N(s_menu, s_menu_n, F_MENU_SPRITES);
     FILE_N(font, font_n, F_FONT);
     FILE_N(img, img_n, F_BATTLE_IMAGES);
+    FILE_N(s_report, s_report_n, F_REPORT_SPRITES);
+    FILE_N(rep, rep_n, F_REPORT_IMAGES);
 #undef FILE_N
     s_exe = slurp(dir, "SLES_039.36", &s_exe_n);
     s_vram = (uint16_t *)SDL_calloc(VW * VH, 2);
@@ -98,7 +101,8 @@ static int load_from(const char *dir) {
         tim_archive(img + u32le(img + 4), img + img_n, 0x200, 0);
         tim(img + u32le(img), img + img_n, 0, 0xF4);
     }
-    SDL_free(font), SDL_free(img);
+    if (s_vram && rep && rep_n > 4) tim_archive(rep + u32le(rep), rep + rep_n, 0x280, 0); /* STFGTREP_loadFiles */
+    SDL_free(font), SDL_free(img), SDL_free(rep);
     return s_vram != NULL;
 }
 
@@ -144,8 +148,8 @@ static int sheet_frame(const uint8_t *sh, const uint8_t *end, int frame, int tpx
 
     if (sh + 8 > end) return 0;
     parts = sh + u32le(sh), ids = sh + u32le(sh + 4);
-    for (i = 0; ids + i < end && ids[i] != frame; i++) {}
-    if (ids + i >= end || sh + (i + 3) * 4 > end) return 0;
+    for (i = 0; ids + i < end && ids[i] != frame && ids[i] != 0xFF; i++) {} /* 0xFF ends the list */
+    if (ids + i >= end || ids[i] != frame || sh + (i + 3) * 4 > end) return 0;
     p = sh + u32le(sh + (i + 2) * 4);
     if (p + 6 > end) return 0;
     count = s16le(p), frame_row = s16le(p + 2), abr = s16le(p + 4);
@@ -172,7 +176,8 @@ static int sheet_frame(const uint8_t *sh, const uint8_t *end, int frame, int tpx
 }
 
 uint8_t *ui_disc_image(const char *spec, int *w, int *h) {
-    int first = 0, last, row = 0, menu, f, n, cw, ch, box[4] = {32767, 32767, -32768, -32768};
+    int first = 0, last, row = 0, rows = 1, r, kind, tpx, f, n, cw, ch, found = 0, box[4] = {32767, 32767, -32768, -32768};
+    size_t file_n;
     const uint8_t *file, *sh, *end;
     const char *s;
     uint32_t *px;
@@ -188,23 +193,30 @@ uint8_t *ui_disc_image(const char *spec, int *w, int *h) {
         }
         return (uint8_t *)px;
     }
-    menu = strncmp(spec, "menu/", 5) == 0;
-    if (!menu && strncmp(spec, "battle/", 7) != 0) return NULL;
-    s = spec + (menu ? 5 : 7);
+    kind = strncmp(spec, "menu/", 5) == 0 ? 0 : strncmp(spec, "battle/", 7) == 0 ? 1 : strncmp(spec, "report/", 7) == 0 ? 2 : -1;
+    if (kind < 0) return NULL;
+    s = strchr(spec, '/') + 1;
     first = last = SDL_atoi(s);
-    if (strchr(s, '-')) last = SDL_atoi(strchr(s, '-') + 1);
-    if (strchr(s, '@')) row = SDL_atoi(strchr(s, '@') + 1);
-    file = menu ? s_menu : s_battle;
-    if (!file || last < first || last - first >= 32) return NULL;
-    end = file + (menu ? s_menu_n : s_battle_n);
-    sh = file + u32le(file);
-    for (f = first; f <= last; f++) {
-        if (!sheet_frame(sh, end, f, menu ? 0x140 : 0x200, 0, row, box, NULL, 0, 0, 0)) return NULL;
+    if (strchr(s, '-') && (!strchr(s, '@') || strchr(s, '-') < strchr(s, '@'))) last = SDL_atoi(strchr(s, '-') + 1);
+    if (strchr(s, '@')) { /* "@row" or "@first-last": a palette animation, one cell per row */
+        s = strchr(s, '@') + 1, row = SDL_atoi(s);
+        if (strchr(s, '-')) rows = SDL_atoi(strchr(s, '-') + 1) - row + 1;
     }
-    cw = box[2] - box[0], ch = box[3] - box[1], n = last - first + 1; /* a range: a strip of equal cells */
-    if (cw <= 0 || ch <= 0 || cw > 1024 || ch > 512 || cw * n > 4096) return NULL;
+    file = kind == 0 ? s_menu : kind == 1 ? s_battle : s_report;
+    file_n = kind == 0 ? s_menu_n : kind == 1 ? s_battle_n : s_report_n;
+    tpx = kind == 0 ? 0x140 : kind == 1 ? 0x200 : 0x280;
+    if (!file || last < first || last - first >= 64 || rows < 1 || rows > 16) return NULL;
+    end = file + file_n;
+    sh = file + u32le(file);
+    for (f = first; f <= last; f++) found += sheet_frame(sh, end, f, tpx, 0, row, box, NULL, 0, 0, 0); /* a gap in a range stays blank */
+    cw = box[2] - box[0], ch = box[3] - box[1], n = (last - first + 1) * rows; /* a range: a strip of equal cells */
+    if (!found || cw <= 0 || ch <= 0 || cw > 1024 || ch > 512 || cw * n > 8192) return NULL;
     px = (uint32_t *)SDL_calloc((size_t)cw * n * ch, 4);
-    for (f = 0; px && f < n; f++) sheet_frame(sh, end, first + f, menu ? 0x140 : 0x200, 0, row, box, px, cw * n, f * cw - box[0], -box[1]);
+    for (r = 0; px && r < rows; r++) {
+        for (f = first; f <= last; f++) {
+            sheet_frame(sh, end, f, tpx, 0, row + r, box, px, cw * n, (r * (last - first + 1) + f - first) * cw - box[0], -box[1]);
+        }
+    }
     *w = cw * n, *h = ch;
     return (uint8_t *)px;
 }

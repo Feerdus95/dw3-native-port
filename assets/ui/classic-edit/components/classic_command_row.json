@@ -18,12 +18,22 @@
     {
       "type": "image",
       "id": "box_sel",
-      "src": "disc:battle/34@2",
+      "src": "disc:battle/34@0-4",
       "x": 0,
       "y": -3,
       "w": 100,
       "h": 19,
-      "visible": "commands.sel == {index}"
+      "visible": "commands.sel == {index}",
+      "frames": {
+        "grid": [
+          5,
+          1
+        ]
+      },
+      "frame_anim": [
+        5,
+        12
+      ]
     },
     {
       "type": "image",

@@ -1,0 +1,179 @@
+{
+  "component": "classic_switch_row",
+  "size": [
+    180,
+    32
+  ],
+  "elements": [
+    {
+      "type": "image",
+      "id": "box",
+      "src": "disc:battle/47",
+      "x": 0,
+      "y": -3,
+      "w": 186,
+      "h": 31,
+      "visible": "switch.sel != {index}"
+    },
+    {
+      "type": "image",
+      "id": "box_sel",
+      "src": "disc:battle/47@0-4",
+      "x": 0,
+      "y": -3,
+      "w": 186,
+      "h": 31,
+      "frames": {
+        "grid": [
+          5,
+          1
+        ]
+      },
+      "frame_anim": [
+        5,
+        12
+      ],
+      "visible": "switch.sel == {index}"
+    },
+    {
+      "type": "image",
+      "id": "cursor",
+      "src": "disc:cursor",
+      "x": 1,
+      "y": 1,
+      "w": 12,
+      "h": 12,
+      "frames": {
+        "grid": [
+          12,
+          1
+        ]
+      },
+      "frame_anim": [
+        12,
+        30
+      ],
+      "visible": "switch.sel == {index}"
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "x": 20,
+      "y": -1,
+      "w": 70,
+      "h": 14,
+      "text": "{{item}.name}",
+      "font": "f1",
+      "size": 12,
+      "color": "#ffffff",
+      "states": [
+        {
+          "when": "{item}.enabled == 0",
+          "set": {
+            "color": "#707070"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "hp_label",
+      "x": 92,
+      "y": 1,
+      "w": 20,
+      "h": 9,
+      "text": "{switch.hp_label}",
+      "font": "f3",
+      "size": 12,
+      "color": "#ffffff"
+    },
+    {
+      "type": "text",
+      "id": "hp",
+      "x": 88,
+      "y": 1,
+      "w": 48,
+      "h": 9,
+      "text": "{{item}.hp}",
+      "font": "f3",
+      "size": 12,
+      "color": "#ffffff",
+      "align": "right"
+    },
+    {
+      "type": "text",
+      "id": "hp_slash",
+      "x": 137,
+      "y": 1,
+      "w": 8,
+      "h": 9,
+      "text": "/",
+      "font": "f3",
+      "size": 12,
+      "color": "#ffffff"
+    },
+    {
+      "type": "text",
+      "id": "max_hp",
+      "x": 123,
+      "y": 1,
+      "w": 48,
+      "h": 9,
+      "text": "{{item}.max_hp}",
+      "font": "f3",
+      "size": 12,
+      "color": "#ffffff",
+      "align": "right"
+    },
+    {
+      "type": "text",
+      "id": "mp_label",
+      "x": 92,
+      "y": 15,
+      "w": 20,
+      "h": 9,
+      "text": "{switch.mp_label}",
+      "font": "f3",
+      "size": 12,
+      "color": "#ffffff"
+    },
+    {
+      "type": "text",
+      "id": "mp",
+      "x": 88,
+      "y": 15,
+      "w": 48,
+      "h": 9,
+      "text": "{{item}.mp}",
+      "font": "f3",
+      "size": 12,
+      "color": "#ffffff",
+      "align": "right"
+    },
+    {
+      "type": "text",
+      "id": "mp_slash",
+      "x": 137,
+      "y": 15,
+      "w": 8,
+      "h": 9,
+      "text": "/",
+      "font": "f3",
+      "size": 12,
+      "color": "#ffffff"
+    },
+    {
+      "type": "text",
+      "id": "max_mp",
+      "x": 123,
+      "y": 15,
+      "w": 48,
+      "h": 9,
+      "text": "{{item}.max_mp}",
+      "font": "f3",
+      "size": 12,
+      "color": "#ffffff",
+      "align": "right"
+    }
+  ]
+}

@@ -1,0 +1,79 @@
+{
+  "component": "classic_digivolve_row",
+  "size": [
+    110,
+    19
+  ],
+  "elements": [
+    {
+      "type": "image",
+      "id": "box",
+      "src": "disc:battle/36",
+      "x": 0,
+      "y": -3,
+      "w": 144,
+      "h": 19,
+      "visible": "digivolve.sel != {index}"
+    },
+    {
+      "type": "image",
+      "id": "box_sel",
+      "src": "disc:battle/36@0-4",
+      "x": 0,
+      "y": -3,
+      "w": 144,
+      "h": 19,
+      "frames": {
+        "grid": [
+          5,
+          1
+        ]
+      },
+      "frame_anim": [
+        5,
+        12
+      ],
+      "visible": "digivolve.sel == {index}"
+    },
+    {
+      "type": "image",
+      "id": "cursor",
+      "src": "disc:cursor",
+      "x": 1,
+      "y": 1,
+      "w": 12,
+      "h": 12,
+      "frames": {
+        "grid": [
+          12,
+          1
+        ]
+      },
+      "frame_anim": [
+        12,
+        30
+      ],
+      "visible": "digivolve.sel == {index}"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "x": 20,
+      "y": 0,
+      "w": 110,
+      "h": 14,
+      "text": "{{item}.label}",
+      "font": "f1",
+      "size": 12,
+      "color": "#ffffff",
+      "states": [
+        {
+          "when": "{item}.enabled == 0",
+          "set": {
+            "color": "#707070"
+          }
+        }
+      ]
+    }
+  ]
+}

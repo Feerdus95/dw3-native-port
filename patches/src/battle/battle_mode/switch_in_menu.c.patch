@@ -1,5 +1,5 @@
---- a/src/battle/battle_mode/switch_in_menu.c	2026-11-21 19:53:05.614868500 -0300
-+++ b/src/battle/battle_mode/switch_in_menu.c	2026-11-21 19:53:30.602161100 -0300
+--- a/src/battle/battle_mode/switch_in_menu.c
++++ b/src/battle/battle_mode/switch_in_menu.c
 @@ -8,6 +8,11 @@
      SpriteDrawer drawer;
      void *sheet;
@@ -12,7 +12,7 @@
      sheet = FILE_CACHE.getEntry(FILE_BATTLE_MENU << 16);
      initSpriteDrawer(&drawer);
      drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
-@@ -224,6 +229,71 @@
+@@ -224,6 +229,75 @@
      }
  }
  
@@ -75,6 +75,10 @@
 +        if (w->choices[4]->text[0].data != NULL) {
 +            native_ui_utf8(w->choices[4]->text[0].data + w->choices[4]->start, pair.desc, sizeof pair.desc);
 +        }
++        pair.tag[0][0] = 0;
++        if (w->mp[0] != NULL && w->mp[0]->text[0].data != NULL) {
++            native_ui_utf8(w->mp[0]->text[0].data + w->mp[0]->start, pair.tag[0], sizeof pair.tag[0]);
++        }
 +        native_ui_hide_window(w->techCursor);
 +        native_ui_menu(NUI_MENU_PAIR, &pair);
 +    }
@@ -84,7 +88,7 @@
  /* The switch-in menu's task: L1 and R1 turn the PartnerInfo's page, cross
     picks the Digimon, then switching (not with flag 0x10 on either fighter)
     or the pair technique (with the MP, HP and none of flag 0x20 or sleep),
-@@ -338,6 +408,9 @@
+@@ -338,6 +412,9 @@
              break;
          }
          updatePartnerInfoPage(task, w);

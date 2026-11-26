@@ -41,6 +41,8 @@ partner_info.tech	list	0	6	The techniques of the page
 partner_info.tech_count	number	0	6	How many techniques the page has
 partner_info.tech[].label	text	0	0	The technique's name
 partner_info.tech[].kind	number	0	3	2 the Digimon's own, 3 one passed on
+partner_info.tech[].icon	number	55	99	The original's icon (a frame of the menu sprites); 0 none
+partner_info.level_label	text	0	0	The game's word for level
 report.header	number	0	1000	The report's header band, faded in 0..1000
 report.footer	number	0	1000	The report's footer band, faded in 0..1000
 report.gain	number	0	99999	The exp the partner on show gets
@@ -67,6 +69,14 @@ report.partner[].slot2_name	text	0	0	The third Digimon's name
 report.partner[].slot2_level	text	0	0	Its level
 report.partner[].slot2_on	number	0	1	1: it is there
 report.partner[].slot2_blink	number	0	1	1: its level flashes
+report.partner[].portrait	number	0	28	The partner's picture now (a frame of the report's sprites)
+techs.row[].icon	number	55	99	The original's icon (a frame of the menu sprites)
+techs.mp_label	text	0	0	The game's word for MP
+items.row[].icon	number	55	99	The original's icon (a frame of the menu sprites)
+items.count_label	text	0	0	The game's word by the count
+switch.hp_label	text	0	0	The game's word for HP
+switch.mp_label	text	0	0	The game's word for MP
+pair.mp_label	text	0	0	The game's word for MP
 commands.count	number	0	8	The command menu's rows
 commands.sel	number	0	7	The row the cursor is on
 commands.locked	number	0	1	1: a command was picked

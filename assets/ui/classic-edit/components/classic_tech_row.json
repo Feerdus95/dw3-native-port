@@ -7,6 +7,22 @@
   "elements": [
     {
       "type": "image",
+      "id": "icon",
+      "src": "disc:menu/55-61",
+      "x": 13,
+      "y": -2,
+      "w": 12,
+      "h": 12,
+      "frames": {
+        "grid": [
+          7,
+          1
+        ]
+      },
+      "frame": "{item}.icon - 55"
+    },
+    {
+      "type": "image",
       "id": "cursor",
       "src": "disc:cursor",
       "x": 0,

@@ -1,6 +1,48 @@
---- a/src/battle/battle_mode/confused_menu.c	2026-11-21 19:41:49.034749400 -0300
-+++ b/src/battle/battle_mode/confused_menu.c	2026-11-21 19:42:12.906188600 -0300
-@@ -129,6 +129,33 @@
+--- a/src/battle/battle_mode/confused_menu.c
++++ b/src/battle/battle_mode/confused_menu.c
+@@ -23,6 +23,41 @@
+     SpriteDrawer drawer;
+     void *sheet;
+ 
++#ifdef NATIVE
++    if (native_ui_hides("battle_message")) { /* its two lines, as the other battle messages */
++        static NativeUiMenu menu;
++        static NativeUiMenu one;
++        ConfusedMenuWindows *w = task->children;
++        const unsigned char *sub[6];
++        int sublen[6];
++        s32 i;
++        s32 j;
++
++        menu.count = 0;
++        for (i = 0; i < 2; i++) {
++            if (w->lines[i] == NULL) {
++                continue;
++            }
++            native_ui_hide_window(w->lines[i]);
++            if (w->lines[i]->visible == 0 || w->lines[i]->text[0].data == NULL) {
++                continue;
++            }
++            for (j = 0; j < 6; j++) {
++                sub[j] = w->lines[i]->text[j].data;
++                sublen[j] = w->lines[i]->text[j].len;
++            }
++            native_ui_message_page(w->lines[i]->text[0].data, w->lines[i]->start, w->lines[i]->visibleEnd, sub, sublen, &one);
++            if (one.count > 0) {
++                __builtin_memcpy(menu.label[menu.count++], one.label[0], sizeof one.label[0]);
++            }
++        }
++        menu.locked = task->showArrow != 0;
++        if (menu.count > 0) {
++            native_ui_menu(NUI_MENU_MESSAGE, &menu);
++        }
++        return;
++    }
++#endif
+     initSpriteDrawer(&drawer);
+     drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
+     if (task->showArrow != 0) {
+@@ -129,6 +164,33 @@
      6, 17, 110, 19, 34, 16, 109, 19,
  };
  
@@ -34,7 +76,7 @@
  /* The confused menu's task: shuffles the lines, then on cross attacks
     (*result 0) when FIGHTSTG_battleFuncs.testConfusion fails; else closes the
     lines, the partner view and the camera and shows one of the picked line's
-@@ -155,6 +182,9 @@
+@@ -155,6 +217,9 @@
      case TASK_RUN:
          switch (task->substate) {
          case 0:

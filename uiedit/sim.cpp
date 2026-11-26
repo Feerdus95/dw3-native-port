@@ -68,7 +68,13 @@ static std::string key_of(const char *name, const int idx[2]) {
 double Sim::getNum(const std::string &key, const UiBindingDef &d) const {
     auto it = num.find(key);
     if (it != num.end()) return it->second;
-    return d.type == UI_T_LIST ? d.hi : (d.lo + d.hi) / 2;
+    if (d.type == UI_T_LIST) return d.hi;
+    std::string n = d.name;
+    for (const char *on : {"enabled", "_on", "fade", "header", "footer"}) {
+        size_t l = strlen(on);
+        if (n.size() >= l && n.compare(n.size() - l, l, on) == 0) return d.hi;
+    }
+    return (double)(long)((d.lo + d.hi) / 2);
 }
 int Sim::count(const std::string &name) const {
     int i = find(name);
@@ -92,6 +98,10 @@ static int sim_get(void *ctx, int id, const int idx[2], UiValue *out) {
             h = std::string(d.name).substr(dot == std::string::npos ? 0 : dot + 1);
             if (!h.empty()) h[0] = (char)toupper((unsigned char)h[0]);
             if (idx[0] && strstr(d.name, "[]")) h += " " + std::to_string(idx[0] + 1);
+            for (auto &w : {std::make_pair("hp_label", "HP"), std::make_pair("mp_label", "MP"), std::make_pair("count_label", "Qty"), std::make_pair("level_label", "Lv"),
+                            std::make_pair("lv_label", "Lv"), std::make_pair("exp_label", "EXP")}) {
+                if (h.size() && std::string(d.name).find(w.first) != std::string::npos) h = w.second;
+            }
         }
         out->str = h.c_str();
         return 1;
