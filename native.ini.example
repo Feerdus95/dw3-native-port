@@ -237,7 +237,8 @@ debug = 0
 log =
 
 # HD interface: draws the game's menus and HUD from the theme in data/ui/<name> (1 = the shipped "hd" theme, 0 = the original).
-# ui_theme names another folder of data/ui (a mod's theme); "classic" is the original.
+# ui_theme names another folder of data/ui (a mod's theme); "classic" is the original. With hd_ui = 1 it picks which one.
+# The in-game menu's "Interface" row writes both.
 hd_ui = 0
 #ui_theme = hd
 # ui_live = 1 connects to the UI Studio (dw3uiedit.exe, Live tab): the game shows the theme the editor pushes to data/ui/.live and

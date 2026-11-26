@@ -12,6 +12,7 @@
 #define MAX_DEFS 512
 
 char g_ui_theme[32] = "classic";
+char g_ui_theme_choice[32] = "hd";
 
 extern const UiAdapter *const UI_ADAPTERS[]; /* ui_adapters.c, NULL-terminated */
 
@@ -83,6 +84,12 @@ static int find_theme(const char *name, char *dir, size_t n) {
         if (SDL_GetPathInfo(file, NULL)) return 1;
     }
     return 0;
+}
+
+int ui_game_has_theme(const char *name) {
+    char dir[512];
+
+    return find_theme(name, dir, sizeof dir);
 }
 
 static int try_load(const char *name) {

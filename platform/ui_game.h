@@ -15,6 +15,8 @@ typedef struct {
 } UiAdapter;
 
 extern char g_ui_theme[32]; /* native.ini ui_theme; "classic": none */
+extern char g_ui_theme_choice[32]; /* the theme hd_ui = 1 brings up: the last one that wasn't "classic" */
+int ui_game_has_theme(const char *name); /* 1: its folder is there */
 extern int g_ui_live;       /* native.ini ui_live: the UI Studio's live link (ui_live.c) */
 int ui_live_theme_dir(char *dir, size_t n);  /* the theme the editor pushed to data/ui/.live/theme, when there is one */
 int ui_live_changed(void);                   /* the editor wrote a new version */
