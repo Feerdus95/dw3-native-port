@@ -11,13 +11,19 @@
       "h": 240,
       "children": [
         {
-          "type": "image",
+          "type": "nine",
           "id": "panel",
           "src": "disc:battle/42",
           "x": 8,
           "y": 62,
           "w": 154,
-          "h": 113
+          "h": 113,
+          "slice": [
+            24,
+            10,
+            14,
+            10
+          ]
         },
         {
           "type": "repeat",
@@ -136,13 +142,19 @@
       "h": 240,
       "children": [
         {
-          "type": "image",
+          "type": "nine",
           "id": "panel",
           "src": "disc:battle/41",
           "x": 163,
           "y": 33,
           "w": 96,
-          "h": 39
+          "h": 39,
+          "slice": [
+            10,
+            10,
+            12,
+            10
+          ]
         },
         {
           "type": "text",
@@ -206,13 +218,19 @@
       "h": 240,
       "children": [
         {
-          "type": "image",
+          "type": "nine",
           "id": "frame",
           "src": "disc:battle/49",
           "x": 11,
           "y": 188,
           "w": 296,
-          "h": 38
+          "h": 38,
+          "slice": [
+            10,
+            8,
+            10,
+            8
+          ]
         },
         {
           "type": "text",

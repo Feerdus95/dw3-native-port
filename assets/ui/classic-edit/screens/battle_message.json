@@ -11,13 +11,19 @@
       "h": 240,
       "children": [
         {
-          "type": "image",
+          "type": "nine",
           "id": "frame",
           "src": "disc:battle/49",
           "x": 11,
           "y": 188,
           "w": 296,
-          "h": 38
+          "h": 38,
+          "slice": [
+            10,
+            8,
+            10,
+            8
+          ]
         },
         {
           "type": "repeat",

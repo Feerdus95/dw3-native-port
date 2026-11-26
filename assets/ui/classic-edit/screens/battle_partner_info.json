@@ -11,13 +11,19 @@
       "h": 240,
       "children": [
         {
-          "type": "image",
+          "type": "nine",
           "id": "frame",
           "src": "disc:battle/37",
           "x": 16,
           "y": 74,
           "w": 144,
-          "h": 113
+          "h": 113,
+          "slice": [
+            12,
+            10,
+            70,
+            30
+          ]
         },
         {
           "type": "image",
@@ -234,13 +240,19 @@
       "h": 240,
       "children": [
         {
-          "type": "image",
+          "type": "nine",
           "id": "frame",
           "src": "disc:battle/38",
           "x": 16,
           "y": 74,
           "w": 144,
-          "h": 113
+          "h": 113,
+          "slice": [
+            12,
+            10,
+            70,
+            30
+          ]
         },
         {
           "type": "repeat",
