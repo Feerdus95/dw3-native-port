@@ -152,6 +152,13 @@ void menu_bar() {
         if (ImGui::MenuItem("Quick guide", "F1")) g_help = true;
         ImGui::EndMenu();
     }
+    if (g.open && g.proj.docs.count("portraits.json")) {
+        ImGui::Separator();
+        if (ImGui::MenuItem("Battle portraits", nullptr, g_portraits)) {
+            g_portraits = !g_portraits;
+            if (g_portraits && g.proj.docs.count("screens/battle_hud.json")) g.screen = "screens/battle_hud.json", g.sel.clear(), sel_paths.clear(), g.component.clear();
+        }
+    }
     if (g.open && siblings.size() > 1) {
         ImGui::Separator();
         ImGui::TextDisabled("Theme:");
@@ -195,7 +202,7 @@ static void external_changes() {
     if (!g.open || now - last < 1 || conflict_open) return;
     last = now;
     for (auto &d : g.proj.docs) {
-        if (d.first.compare(0, 8, "screens/") && d.first.compare(0, 11, "components/") && d.first != "tokens.json" && d.first != "theme.json") continue;
+        if (d.first.compare(0, 8, "screens/") && d.first.compare(0, 11, "components/") && d.first != "tokens.json" && d.first != "theme.json" && d.first != "portraits.json") continue;
         size_t n = 0;
         void *m = SDL_LoadFile((g.proj.dir + "/" + d.first).c_str(), &n);
         if (!m) continue;

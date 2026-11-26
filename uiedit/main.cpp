@@ -136,6 +136,8 @@ int main(int argc, char **argv) {
         shortcuts();
         dialogs();
         help_window();
+        portraits_panel();
+        portraits_tick();
         live_poll();
         live_push();
         autosave_tick();

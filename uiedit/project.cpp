@@ -65,7 +65,7 @@ bool Project::open(const std::string &folder, std::string &err) {
     dir = folder;
     while (dir.size() > 1 && (dir.back() == '/' || dir.back() == '\\')) dir.pop_back();
     std::replace(dir.begin(), dir.end(), '\\', '/');
-    std::vector<std::string> files = {"theme.json", "tokens.json"};
+    std::vector<std::string> files = {"theme.json", "tokens.json", "portraits.json"};
     for (const char *sub : {"screens", "components"}) {
         int n = 0;
         char **l = SDL_GlobDirectory((dir + "/" + sub).c_str(), "*.json", 0, &n);

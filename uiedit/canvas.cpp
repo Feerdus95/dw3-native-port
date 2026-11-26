@@ -80,6 +80,15 @@ bool bg_load(const std::string &path) {
     return true;
 }
 
+unsigned tex_update(unsigned tex, const unsigned char *rgba, int w, int h) {
+    if (!tex) p_glGenTextures(1, &tex);
+    p_glBindTexture(GL_TEXTURE_2D, tex);
+    p_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+    p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    p_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    return tex;
+}
+
 static std::map<std::string, std::array<unsigned, 3>> s_thumbs;
 unsigned thumb(const std::string &path, int *w, int *h) {
     auto it = s_thumbs.find(path);

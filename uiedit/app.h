@@ -111,6 +111,13 @@ void tip(const char *text);       /* tooltip of the last item, after a short hov
 std::string context_hint();       /* what the mouse can do now, for the status line */
 void help_window();
 
+/* portraits.cpp: the battle portraits window */
+extern bool g_portraits;
+void portraits_panel();
+void portraits_tick(); /* the pages, from portraits.json when it changed */
+int portraits_bake_dir(const std::string &theme_dir);
+unsigned tex_update(unsigned tex, const unsigned char *rgba, int w, int h); /* canvas.cpp: a GL texture of straight RGBA */
+
 /* helpers */
 bool token_color_edit(const char *label, JV &v); /* a colour field with a token picker */
 void live_poll();

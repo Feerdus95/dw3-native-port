@@ -1,17 +1,23 @@
-"""The battle HUD's portraits for classic-edit, cut from Digimon World DS sprite sheets (the main sprite's upper part,
-its background removed), one cell per nameId of the game, all facing left. The pictures are not the port's to ship: they go into
-assets/ui/classic-edit/local/ (ignored by git, left out of packages). Needs Pillow.
+"""The battle HUD's portraits for classic-edit: cuts the main sprite out of Digimon World DS sprite sheets (its background
+removed) into assets/ui/classic-edit/local/sprites/, lists every battle Digimon with a first framing (its upper part) in
+portraits.json, and has the UI Studio compose local/portraits0-3.png from it. portraits.json is then edited by hand in the
+UI Studio (Battle portraits): entries already there are kept (--reset starts over). The pictures are not the port's to
+ship: local/ is ignored by git and left out of packages. Needs Pillow and the built UI Studio.
 
-    python native/tools/ui_portraits.py "path/to/NDS Sprites"
+    python native/tools/ui_portraits.py "path/to/NDS Sprites" [--reset]
 """
+import json
+import subprocess
 import sys
 from collections import deque
 from pathlib import Path
 
 from PIL import Image
 
-OUT = Path(__file__).resolve().parents[1] / "assets/ui/classic-edit/local"
-UNIT, W, H, CUT = 4, 32, 38, 8  # texels an interface unit; the portrait's inside in units, its cut corners
+NATIVE = Path(__file__).resolve().parents[1]
+THEME = NATIVE / "assets/ui/classic-edit"
+OUT = THEME / "local/sprites"
+CW, CH = 128, 152  # the portrait's cell in texels, as the UI Studio composes it
 # the portrait's view of a sprite: this share of its height from the top, at least this share of its width, centred on its
 # top HEAD share; MARGIN texels over the head
 TOP, WIDE, HEAD, MARGIN = 0.62, 0.65, 0.4, 4
@@ -20,6 +26,39 @@ FACE = {"039_PicoDevimon": (0.42, 0.6, 0.7), "077_Kunemon": (0.3, 0.55, 0.7), "0
         "209_Tylomon": (0.28, 0.72, 0.58), "263_Jureimon": (0.5, 0.64, 0.7)}
 RIGHT = {"077_Kunemon", "086_Greymon", "195_MetalGreymon"}  # drawn facing right: mirrored to match the rest
 # the game's nameId: the sheet (the game's names apart for partners, 1-55, and enemies; 251 the Flamedramon mod)
+# the names the game shows, by nameId
+NAMED = """
+1:Kotemon 2:Kumamon 4:Agumon 5:Veemon 6:Guilmon 7:Renamon 8:Patamon 9:Dinohumon 10:Hookmon 11:Grizzmon 12:Greymon
+13:ExVeemon 14:Growlmon 15:Kyubimon 16:Angemon 17:Devimon 18:Stingmon 19:Angewomon 20:Kyukimon 22:GrapLeomon
+23:MetalGreymon 24:SkullGreymon 25:Paildramon 26:WarGrowlmon 27:Taomon 28:MagnaAngemon 29:Myotismon 30:MetalMamemon
+32:Digitamamon 33:GuardiAngemon 34:Cannondramon 36:WarGreymon 37:Imperialdramon 38:Gallantmon 39:Sakuyamon
+41:MetalGarurumon 43:BK_WarGreymon 44:Imperialdramon-F 45:MaloMyotismon 46:MegaGargomon 47:GranKuwagamon 48:Phoenixmon
+49:Omnimon 50:Imperialdramon-P 51:Beelzemon 52:Diaboromon 53:Agunimon 55:AncientGreymon 58:Kunemon 59:Tapirmon
+60:Crabmon 61:Gizamon 62:DemiDevimon 63:Betamon 64:Vegiemon 65:Kuwagamon 66:Yanmamon 67:Kiwimon 68:Dokugumon
+69:Goburimon 71:Minotarumon 72:Flymon 73:Woodmon 74:Tyrannomon 75:Triceramon 76:Airdramon 77:Gekomon 78:Coelamon
+79:Bakemon 80:Phantomon 81:Kokatorimon 82:Apemon 83:Shellmon 84:Tortomon 85:Dolphmon 87:Octomon 88:Divermon
+89:ShogunGekomon 90:Seadramon 92:Etemon 93:Ogremon 95:Rockmon 97:Vademon 99:Mamemon 100:Guardromon 101:Thundermon
+102:Hagurumon 103:Clockmon 104:Andromon 105:Numemon 106:Sukamon 107:Garbagemon 108:Roachmon 109:Raremon 111:Megadramon
+112:Monzaemon 113:Tankmon 114:Nanimon 115:Musyamon 116:Kurisarimon 117:Snimon 118:Blossomon 119:Cherrymon 121:Mummymon
+122:Arukenimon 123:Okuwamon 124:MetalTyrannomon 127:MarineDevimon 128:Dragomon 129:MegaSeadramon 130:Ebidramon
+131:Vilemon 133:Brachiomon 134:Drimogemon 135:Flarerizamon 137:Mojyamon 138:Frigimon 139:Icemon 140:Giromon
+141:Vikemon 142:Lynxmon 144:Devidramon 145:Kimeramon 146:Pukumon 147:MetalSeadramon 148:Tylomon 149:Scorpiomon
+150:Antylamon 151:H-Kabuterimon 152:Puppetmon 153:SkullMammothmon 154:Valkyrimon 155:LadyDevimon 156:MetalEtemon
+158:Gryphonmon 159:Infermon 160:Shadramon 161:Boltmon 162:Piedmon 163:Machinedramon 164:VenomMyotismon 165:Apokarimon
+166:Ghoulmon 167:Creepymon 168:Armageddemon 169:RedVegiemon 170:Kuwagamon 171:Yanmamon 172:Dokugumon 173:Goburimon
+174:Minotarumon 175:Flymon 176:Woodmon 177:Triceramon 178:Airdramon 179:Phantomon 180:Kokatorimon 181:Tortomon
+182:ShogunGekomon 183:Seadramon 185:Fugamon 186:Vademon 188:Guardromon 189:Numemon 190:Numemon 191:Numemon 192:Numemon
+193:Numemon 194:Raremon 196:Tankmon 197:Musyamon 198:Kurisarimon 199:Snimon 200:Blossomon 201:Cherrymon
+203:MegaSeadramon 204:Ebidramon 205:Vilemon 206:Drimogemon 207:BlueMeramon 208:Vikemon 209:MetalSeadramon
+210:Scorpiomon 211:Antylamon 212:Pharaohmon 214:Zanbamon 215:HiAndromon 217:Datamon 218:Knightmon 220:Persiamon
+226:BK_WarGreymon 228:BK_MegaGargomon 229:BK_Imperialdramon 230:BK_WarGrowlmon 232:MetalGreymon 233:Paildramon
+234:WarGrowlmon 235:MagnaAngemon 236:Taomon 237:Kyukimon 239:GrapLeomon 251:Fladramon
+"""
+NAMES = {n: s.replace("_", " ") for n, s in (e.split(":") for e in NAMED.split())}
+# the battle Digimon without a sheet there: a picture is chosen for them in the UI Studio
+MISSING = """
+3:Monmon 21:Armormon 31:Kabuterimon 35:Marsmon 40:Seraphimon 42:Rosemon 54:BladeGarurumon 238:Armormon 70:Baronmon 231:BK_KingNumemon 227:BK_Seraphimon 219:Bulbmon 240:Cardmon 241:Cardmon 242:Cardmon 243:Cardmon 244:Cardmon 245:Cardmon 246:Cardmon 247:Cardmon 110:Cyclonemon 195:Cyclonemon 125:Deltamon 222:Fujinmon 225:Galacticmon 249:Galacticmon 250:Galacticmon 120:Gargoylemon 86:Gesomon 157:KingEtemon 98:Maildramon 187:Maildramon 91:Mammothmon 184:Mammothmon 213:MasterTyrannomon 136:Meramon 96:Quetzalmon 221:Raidenmon 224:Raijinmon 143:SkullMeramon 132:SkullSatamon 223:Suijinmon 94:Tuskmon 248:Vemmon 216:WaruMonzaemon 126:Whamon 202:Whamon
+"""
 SHEETS = """
 1:055_Kotemon 2:054_Bearmon 4:025_Agumon 5:026_V-mon 6:027_Guilmon 7:048_Renamon 8:031_Patamon 9:120_Dinohumon
 10:121_Hookmon 11:122_Grizmon 12:086_Greymon 13:108_XV-mon 14:113_Growlmon 15:114_Kyubimon 16:094_Angemon
@@ -104,52 +143,56 @@ def main_sprite(path):
     return out.crop(out.getbbox())
 
 
-def cell(sprite, face=None):
-    """The sprite's upper part, filling the portrait: from the top down, centred on what is up there (the head, as a
-    rule); cut to the frame's stair-stepped corners"""
-    cw, ch = W * UNIT, H * UNIT
+def framing(sprite, face=None, mirrored=False):
+    """x, y, zoom: the sprite's upper part filling the portrait, centred on what is up there (the head, as a rule)"""
+    if mirrored:
+        sprite = sprite.transpose(Image.FLIP_LEFT_RIGHT)
     w, h = sprite.size
-    k = ch / (h * face[2]) if face else cw / max(h * TOP * cw / ch, w * WIDE)
+    k = CH / (h * face[2]) if face else CW / max(h * TOP * CW / CH, w * WIDE)
     alpha = sprite.getchannel("A").crop((0, 0, w, max(1, round(h * HEAD))))
     columns = [x for y in range(alpha.height) for x in range(w) if alpha.getpixel((x, y)) >= 128]
     middle = sum(columns) / len(columns) * k
-    sw, sh = round(w * k), round(h * k)
-    # enlarged in whole texels first, then brought to size: even pixels without blur
-    n = int(k) + 1
-    sprite = sprite.resize((w * n, h * n), Image.NEAREST).resize((sw, sh), Image.BOX)
-    x = (cw - sw) // 2 if sw <= cw else -round(min(max(middle - cw / 2, 0), sw - cw))
-    y = (ch - sh) // 2 if sh <= ch - MARGIN else MARGIN
+    sw, sh = w * k, h * k
+    x = (CW - sw) / 2 if sw <= CW else -min(max(middle - CW / 2, 0), sw - CW)
+    y = (CH - sh) / 2 if sh <= CH - MARGIN else MARGIN
     if face:
-        x, y = round(cw / 2 - face[0] * sw), round(ch / 2 - face[1] * sh)
-    out = Image.new("RGBA", (cw, ch))
-    out.paste(sprite, (x, y))
-    for uy in range(H):
-        for ux in range(W):
-            if min(ux, W - 1 - ux) + min(uy, H - 1 - uy) < CUT:
-                out.paste((0, 0, 0, 0), (ux * UNIT, uy * UNIT, (ux + 1) * UNIT, (uy + 1) * UNIT))
-    return out
+        x, y = CW / 2 - face[0] * sw, CH / 2 - face[1] * sh
+    return {"x": round(x), "y": round(y), "zoom": round(k, 4), "flip": mirrored}
 
 
 def main():
     source = Path(sys.argv[1])
-    pages = [Image.new("RGBA", (8 * W * UNIT, 8 * H * UNIT)) for _ in range(4)]
-    cut, missing = {}, []
-    entries = [e.split(":") for e in SHEETS.split()]
-    for number, name in entries:
-        if not (source / f"{name}.png").exists():
-            missing.append(name)
-            continue
+    listing = THEME / "portraits.json"
+    old = {}
+    if listing.exists() and "--reset" not in sys.argv:
+        old = json.loads(listing.read_text(encoding="utf-8"))["portraits"]
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT.parent / "source.txt").write_text(str(source.resolve()), encoding="utf-8")
+    cut, absent, entries = {}, [], {}
+    for number, name in (e.split(":") for e in SHEETS.split()):
         if name not in cut:
-            sprite = main_sprite(source / f"{name}.png")
-            cut[name] = cell(sprite.transpose(Image.FLIP_LEFT_RIGHT) if name in RIGHT else sprite, FACE.get(name))
-        n = int(number)
-        pages[n // 64].paste(cut[name], (n % 8 * W * UNIT, n % 64 // 8 * H * UNIT))
-    OUT.mkdir(exist_ok=True)
-    for i, page in enumerate(pages):
-        page.save(OUT / f"portraits{i}.png")
-    print(f"{OUT}: {len(entries) - len(missing)} portraits from {len(cut)} sheets")
-    if missing:
-        sys.exit(f"missing sheets: {', '.join(sorted(set(missing)))}")
+            if not (source / f"{name}.png").exists():
+                absent.append(name)
+                continue
+            cut[name] = main_sprite(source / f"{name}.png")
+            cut[name].save(OUT / f"{name}.png")
+        shown = name.split("_", 1)[-1].replace("-1", "")
+        entries[number] = {"name": NAMES.get(number, shown), "src": f"{name}.png", **framing(cut[name], FACE.get(name), name in RIGHT)}
+    for number, name in (e.split(":") for e in MISSING.split()):
+        entries.setdefault(number, {"name": name.replace("_", " "), "src": ""})
+    entries.update(old)
+    entries = dict(sorted(entries.items(), key=lambda e: int(e[0])))
+    tmp = listing.with_suffix(".tmp")
+    tmp.write_text(json.dumps({"portraits": entries}, indent=2) + "\n", encoding="utf-8", newline="\n")
+    tmp.replace(listing)
+    print(f"{listing}: {len(entries)} Digimon, {len(cut)} sheets cut into {OUT}")
+    editor = NATIVE / "build-uiedit/dw3uiedit.exe"
+    if editor.exists():
+        subprocess.run([str(editor), "--bake-portraits", str(THEME)], check=True)
+    else:
+        print("build the UI Studio (tools/build_uiedit.py) and open classic-edit there to make the portraits")
+    if absent:
+        sys.exit(f"missing sheets: {', '.join(sorted(set(absent)))}")
 
 
 if __name__ == "__main__":

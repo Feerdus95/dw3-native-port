@@ -139,6 +139,10 @@ CliResult cli_run(int argc, char **argv) {
             SDL_Init(0);
             std::string dir = find_theme_dir(argv[++i]);
             return {true, dir.empty() ? 1 : selftest(dir), ""};
+        } else if (!strcmp(argv[i], "--bake-portraits") && i + 1 < argc) {
+            SDL_Init(0);
+            std::string dir = find_theme_dir(argv[++i]);
+            return {true, dir.empty() ? (printf("error: no theme '%s'\n", argv[i]), 1) : portraits_bake_dir(dir), ""};
         } else if (!strcmp(argv[i], "--check") && i + 1 < argc) {
             SDL_Init(0);
             Sim sim;
