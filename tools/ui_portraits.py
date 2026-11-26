@@ -1,5 +1,5 @@
-"""The battle HUD's portraits for classic-edit, cut from Digimon World DS sprite sheets (the main sprite, its background
-removed), one cell per nameId of the game, all facing left. The pictures are not the port's to ship: they go into
+"""The battle HUD's portraits for classic-edit, cut from Digimon World DS sprite sheets (the main sprite's upper part,
+its background removed), one cell per nameId of the game, all facing left. The pictures are not the port's to ship: they go into
 assets/ui/classic-edit/local/ (ignored by git, left out of packages). Needs Pillow.
 
     python native/tools/ui_portraits.py "path/to/NDS Sprites"
@@ -12,6 +12,12 @@ from PIL import Image
 
 OUT = Path(__file__).resolve().parents[1] / "assets/ui/classic-edit/local"
 UNIT, W, H, CUT = 4, 32, 38, 8  # texels an interface unit; the portrait's inside in units, its cut corners
+# the portrait's view of a sprite: this share of its height from the top, at least this share of its width, centred on its
+# top HEAD share; MARGIN texels over the head
+TOP, WIDE, HEAD, MARGIN = 0.62, 0.65, 0.4, 4
+# where the head isn't up there: the view's centre and its share of the height, as fractions of the sprite
+FACE = {"039_PicoDevimon": (0.42, 0.6, 0.7), "077_Kunemon": (0.3, 0.55, 0.7), "089_Airdramon": (0.28, 0.64, 0.62),
+        "209_Tylomon": (0.28, 0.72, 0.58), "263_Jureimon": (0.5, 0.64, 0.7)}
 RIGHT = {"077_Kunemon", "086_Greymon", "195_MetalGreymon"}  # drawn facing right: mirrored to match the rest
 # the game's nameId: the sheet (the game's names apart for partners, 1-55, and enemies; 251 the Flamedramon mod)
 SHEETS = """
@@ -98,16 +104,25 @@ def main_sprite(path):
     return out.crop(out.getbbox())
 
 
-def cell(sprite):
-    """Whole inside the portrait: enlarged by whole numbers, shrunk smoothly; cut to the frame's stair-stepped corners"""
+def cell(sprite, face=None):
+    """The sprite's upper part, filling the portrait: from the top down, centred on what is up there (the head, as a
+    rule); cut to the frame's stair-stepped corners"""
     cw, ch = W * UNIT, H * UNIT
-    k = min(cw / sprite.width, ch / sprite.height)
-    if k >= 1:
-        sprite = sprite.resize((sprite.width * int(k), sprite.height * int(k)), Image.NEAREST)
-    else:
-        sprite = sprite.resize((max(1, round(sprite.width * k)), max(1, round(sprite.height * k))), Image.LANCZOS)
+    w, h = sprite.size
+    k = ch / (h * face[2]) if face else cw / max(h * TOP * cw / ch, w * WIDE)
+    alpha = sprite.getchannel("A").crop((0, 0, w, max(1, round(h * HEAD))))
+    columns = [x for y in range(alpha.height) for x in range(w) if alpha.getpixel((x, y)) >= 128]
+    middle = sum(columns) / len(columns) * k
+    sw, sh = round(w * k), round(h * k)
+    # enlarged in whole texels first, then brought to size: even pixels without blur
+    n = int(k) + 1
+    sprite = sprite.resize((w * n, h * n), Image.NEAREST).resize((sw, sh), Image.BOX)
+    x = (cw - sw) // 2 if sw <= cw else -round(min(max(middle - cw / 2, 0), sw - cw))
+    y = (ch - sh) // 2 if sh <= ch - MARGIN else MARGIN
+    if face:
+        x, y = round(cw / 2 - face[0] * sw), round(ch / 2 - face[1] * sh)
     out = Image.new("RGBA", (cw, ch))
-    out.paste(sprite, ((cw - sprite.width) // 2, (ch - sprite.height) // 2))
+    out.paste(sprite, (x, y))
     for uy in range(H):
         for ux in range(W):
             if min(ux, W - 1 - ux) + min(uy, H - 1 - uy) < CUT:
@@ -126,7 +141,7 @@ def main():
             continue
         if name not in cut:
             sprite = main_sprite(source / f"{name}.png")
-            cut[name] = cell(sprite.transpose(Image.FLIP_LEFT_RIGHT) if name in RIGHT else sprite)
+            cut[name] = cell(sprite.transpose(Image.FLIP_LEFT_RIGHT) if name in RIGHT else sprite, FACE.get(name))
         n = int(number)
         pages[n // 64].paste(cut[name], (n % 8 * W * UNIT, n % 64 // 8 * H * UNIT))
     OUT.mkdir(exist_ok=True)
