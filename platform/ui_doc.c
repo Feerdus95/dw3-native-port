@@ -381,6 +381,8 @@ static UiTex *image(Ctx *c, const char *rel, const char *k) {
     }
     SDL_snprintf(path, sizeof path, "%s/%s", c->t->dir, rel);
     s = SDL_LoadPNG(path);
+    /* local/: pictures a theme's user makes and the port doesn't ship; missing, they are blank */
+    if (s == NULL && strncmp(rel, "local/", 6) == 0) s = SDL_CreateSurface(1, 1, SDL_PIXELFORMAT_RGBA32);
     if (s == NULL) {
         ERR(c, "%s: %s: %s: can't read '%s' (%s)", c->file, c->path, k, rel, SDL_GetError());
         return NULL;

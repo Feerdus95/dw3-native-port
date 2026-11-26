@@ -299,6 +299,82 @@
               "w": 40,
               "h": 46,
               "filter": "nearest"
+            },
+            {
+              "type": "image",
+              "id": "sprite0",
+              "src": "local/portraits0.png",
+              "x": 3,
+              "y": 3,
+              "w": 32,
+              "h": 38,
+              "frames": {
+                "grid": [
+                  8,
+                  8
+                ]
+              },
+              "frame": "enemy.species",
+              "filter": "nearest",
+              "flip": "x",
+              "visible": "enemy.species >= 0 && enemy.species < 64"
+            },
+            {
+              "type": "image",
+              "id": "sprite1",
+              "src": "local/portraits1.png",
+              "x": 3,
+              "y": 3,
+              "w": 32,
+              "h": 38,
+              "frames": {
+                "grid": [
+                  8,
+                  8
+                ]
+              },
+              "frame": "enemy.species - 64",
+              "filter": "nearest",
+              "flip": "x",
+              "visible": "enemy.species >= 64 && enemy.species < 128"
+            },
+            {
+              "type": "image",
+              "id": "sprite2",
+              "src": "local/portraits2.png",
+              "x": 3,
+              "y": 3,
+              "w": 32,
+              "h": 38,
+              "frames": {
+                "grid": [
+                  8,
+                  8
+                ]
+              },
+              "frame": "enemy.species - 128",
+              "filter": "nearest",
+              "flip": "x",
+              "visible": "enemy.species >= 128 && enemy.species < 192"
+            },
+            {
+              "type": "image",
+              "id": "sprite3",
+              "src": "local/portraits3.png",
+              "x": 3,
+              "y": 3,
+              "w": 32,
+              "h": 38,
+              "frames": {
+                "grid": [
+                  8,
+                  8
+                ]
+              },
+              "frame": "enemy.species - 192",
+              "filter": "nearest",
+              "flip": "x",
+              "visible": "enemy.species >= 192 && enemy.species < 256"
             }
           ]
         },
@@ -936,6 +1012,78 @@
               "w": 40,
               "h": 46,
               "filter": "nearest"
+            },
+            {
+              "type": "image",
+              "id": "sprite0",
+              "src": "local/portraits0.png",
+              "x": 3,
+              "y": 3,
+              "w": 32,
+              "h": 38,
+              "frames": {
+                "grid": [
+                  8,
+                  8
+                ]
+              },
+              "frame": "player.species",
+              "filter": "nearest",
+              "visible": "player.species >= 0 && player.species < 64"
+            },
+            {
+              "type": "image",
+              "id": "sprite1",
+              "src": "local/portraits1.png",
+              "x": 3,
+              "y": 3,
+              "w": 32,
+              "h": 38,
+              "frames": {
+                "grid": [
+                  8,
+                  8
+                ]
+              },
+              "frame": "player.species - 64",
+              "filter": "nearest",
+              "visible": "player.species >= 64 && player.species < 128"
+            },
+            {
+              "type": "image",
+              "id": "sprite2",
+              "src": "local/portraits2.png",
+              "x": 3,
+              "y": 3,
+              "w": 32,
+              "h": 38,
+              "frames": {
+                "grid": [
+                  8,
+                  8
+                ]
+              },
+              "frame": "player.species - 128",
+              "filter": "nearest",
+              "visible": "player.species >= 128 && player.species < 192"
+            },
+            {
+              "type": "image",
+              "id": "sprite3",
+              "src": "local/portraits3.png",
+              "x": 3,
+              "y": 3,
+              "w": 32,
+              "h": 38,
+              "frames": {
+                "grid": [
+                  8,
+                  8
+                ]
+              },
+              "frame": "player.species - 192",
+              "filter": "nearest",
+              "visible": "player.species >= 192 && player.species < 256"
             }
           ]
         },
