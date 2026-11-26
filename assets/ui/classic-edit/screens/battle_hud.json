@@ -155,9 +155,9 @@
               "type": "bar",
               "id": "hp_bar",
               "x": 22,
-              "y": 24,
-              "w": 34,
-              "h": 7,
+              "y": 25,
+              "w": 48,
+              "h": 5.5,
               "bind": "enemy.hp",
               "max": "enemy.max_hp",
               "dir": "ltr",
@@ -165,18 +165,14 @@
                 "gradient": [
                   [
                     0,
-                    "$hp_light"
-                  ],
-                  [
-                    0.45,
-                    "$hp"
+                    "#007128"
                   ],
                   [
                     1,
-                    "$hp_dark"
+                    "#00c83e"
                   ]
                 ],
-                "angle": 90
+                "angle": 0
               },
               "track": "$track",
               "border": [
@@ -190,18 +186,14 @@
                     "gradient": [
                       [
                         0,
-                        "$hp_low_light"
-                      ],
-                      [
-                        0.45,
-                        "$hp_low"
+                        "#b33716"
                       ],
                       [
                         1,
-                        "$hp_low_dark"
+                        "#ff370d"
                       ]
                     ],
-                    "angle": 90
+                    "angle": 0
                   }
                 }
               ]
@@ -209,39 +201,39 @@
             {
               "type": "text",
               "id": "hp_text",
-              "x": 56,
-              "y": 24,
-              "w": 28,
-              "h": 8,
+              "x": 71,
+              "y": 25,
+              "w": 21,
+              "h": 6,
               "text": "{enemy.hp}",
               "font": "f3",
-              "size": 12,
+              "size": 9,
               "color": "#ffffff",
               "align": "right"
             },
             {
               "type": "text",
               "id": "hp_slash",
-              "x": 84.5,
-              "y": 24,
-              "w": 6,
-              "h": 8,
+              "x": 92.5,
+              "y": 25,
+              "w": 5,
+              "h": 6,
               "text": "/",
               "font": "f3",
-              "size": 12,
+              "size": 9,
               "color": "#ffffff",
               "align": "center"
             },
             {
               "type": "text",
               "id": "hp_max",
-              "x": 91,
-              "y": 24,
-              "w": 28,
-              "h": 8,
+              "x": 98,
+              "y": 25,
+              "w": 21,
+              "h": 6,
               "text": "{enemy.max_hp}",
               "font": "f3",
-              "size": 12,
+              "size": 9,
               "color": "#ffffff",
               "align": "right"
             },
@@ -249,7 +241,7 @@
               "type": "text",
               "id": "mp_label",
               "x": 9,
-              "y": 33,
+              "y": 31.5,
               "w": 12,
               "h": 8,
               "text": "MP",
@@ -262,9 +254,9 @@
               "type": "bar",
               "id": "mp_bar",
               "x": 22,
-              "y": 33.5,
-              "w": 34,
-              "h": 7,
+              "y": 33,
+              "w": 48,
+              "h": 5.5,
               "bind": "enemy.mp",
               "max": "enemy.max_mp",
               "dir": "ltr",
@@ -272,18 +264,14 @@
                 "gradient": [
                   [
                     0,
-                    "$mp_light"
-                  ],
-                  [
-                    0.45,
-                    "$mp"
+                    "$mp_dark"
                   ],
                   [
                     1,
-                    "$mp_dark"
+                    "$mp"
                   ]
                 ],
-                "angle": 90
+                "angle": 0
               },
               "track": "$track",
               "border": [
@@ -295,13 +283,13 @@
             {
               "type": "text",
               "id": "mp_text",
-              "x": 56,
-              "y": 33.5,
-              "w": 28,
-              "h": 8,
+              "x": 71,
+              "y": 33,
+              "w": 21,
+              "h": 6,
               "text": "{enemy.mp}",
               "font": "f3",
-              "size": 12,
+              "size": 9,
               "color": "#ffffff",
               "align": "right",
               "visible": "enemy.max_mp >= 0"
@@ -309,13 +297,13 @@
             {
               "type": "text",
               "id": "mp_slash",
-              "x": 84.5,
-              "y": 33.5,
-              "w": 6,
-              "h": 8,
+              "x": 92.5,
+              "y": 33,
+              "w": 5,
+              "h": 6,
               "text": "/",
               "font": "f3",
-              "size": 12,
+              "size": 9,
               "color": "#ffffff",
               "align": "center",
               "visible": "enemy.max_mp >= 0"
@@ -323,13 +311,13 @@
             {
               "type": "text",
               "id": "mp_max",
-              "x": 91,
-              "y": 33.5,
-              "w": 28,
-              "h": 8,
+              "x": 98,
+              "y": 33,
+              "w": 21,
+              "h": 6,
               "text": "{enemy.max_mp}",
               "font": "f3",
-              "size": 12,
+              "size": 9,
               "color": "#ffffff",
               "align": "right",
               "visible": "enemy.max_mp >= 0"
@@ -795,9 +783,9 @@
               "type": "bar",
               "id": "hp_bar",
               "x": 19,
-              "y": 24,
-              "w": 34,
-              "h": 7,
+              "y": 25,
+              "w": 48,
+              "h": 5.5,
               "bind": "player.hp",
               "max": "player.max_hp",
               "dir": "ltr",
@@ -805,18 +793,14 @@
                 "gradient": [
                   [
                     0,
-                    "$hp_light"
-                  ],
-                  [
-                    0.45,
-                    "$hp"
+                    "#007128"
                   ],
                   [
                     1,
-                    "$hp_dark"
+                    "#00c83e"
                   ]
                 ],
-                "angle": 90
+                "angle": 0
               },
               "track": "$track",
               "border": [
@@ -830,18 +814,14 @@
                     "gradient": [
                       [
                         0,
-                        "$hp_low_light"
-                      ],
-                      [
-                        0.45,
-                        "$hp_low"
+                        "#b33716"
                       ],
                       [
                         1,
-                        "$hp_low_dark"
+                        "#ff370d"
                       ]
                     ],
-                    "angle": 90
+                    "angle": 0
                   }
                 }
               ]
@@ -849,39 +829,39 @@
             {
               "type": "text",
               "id": "hp_text",
-              "x": 53,
-              "y": 24,
-              "w": 28,
-              "h": 8,
+              "x": 68,
+              "y": 25,
+              "w": 21,
+              "h": 6,
               "text": "{player.hp}",
               "font": "f3",
-              "size": 12,
+              "size": 9,
               "color": "#ffffff",
               "align": "right"
             },
             {
               "type": "text",
               "id": "hp_slash",
-              "x": 81.5,
-              "y": 24,
-              "w": 6,
-              "h": 8,
+              "x": 89.5,
+              "y": 25,
+              "w": 5,
+              "h": 6,
               "text": "/",
               "font": "f3",
-              "size": 12,
+              "size": 9,
               "color": "#ffffff",
               "align": "center"
             },
             {
               "type": "text",
               "id": "hp_max",
-              "x": 88,
-              "y": 24,
-              "w": 28,
-              "h": 8,
+              "x": 95,
+              "y": 25,
+              "w": 21,
+              "h": 6,
               "text": "{player.max_hp}",
               "font": "f3",
-              "size": 12,
+              "size": 9,
               "color": "#ffffff",
               "align": "right"
             },
@@ -889,7 +869,7 @@
               "type": "text",
               "id": "mp_label",
               "x": 6,
-              "y": 33,
+              "y": 31.5,
               "w": 12,
               "h": 8,
               "text": "MP",
@@ -902,9 +882,9 @@
               "type": "bar",
               "id": "mp_bar",
               "x": 19,
-              "y": 33.5,
-              "w": 34,
-              "h": 7,
+              "y": 33,
+              "w": 48,
+              "h": 5.5,
               "bind": "player.mp",
               "max": "player.max_mp",
               "dir": "ltr",
@@ -912,18 +892,14 @@
                 "gradient": [
                   [
                     0,
-                    "$mp_light"
-                  ],
-                  [
-                    0.45,
-                    "$mp"
+                    "$mp_dark"
                   ],
                   [
                     1,
-                    "$mp_dark"
+                    "$mp"
                   ]
                 ],
-                "angle": 90
+                "angle": 0
               },
               "track": "$track",
               "border": [
@@ -935,13 +911,13 @@
             {
               "type": "text",
               "id": "mp_text",
-              "x": 53,
-              "y": 33.5,
-              "w": 28,
-              "h": 8,
+              "x": 68,
+              "y": 33,
+              "w": 21,
+              "h": 6,
               "text": "{player.mp}",
               "font": "f3",
-              "size": 12,
+              "size": 9,
               "color": "#ffffff",
               "align": "right",
               "visible": "player.max_mp >= 0"
@@ -949,13 +925,13 @@
             {
               "type": "text",
               "id": "mp_slash",
-              "x": 81.5,
-              "y": 33.5,
-              "w": 6,
-              "h": 8,
+              "x": 89.5,
+              "y": 33,
+              "w": 5,
+              "h": 6,
               "text": "/",
               "font": "f3",
-              "size": 12,
+              "size": 9,
               "color": "#ffffff",
               "align": "center",
               "visible": "player.max_mp >= 0"
@@ -963,13 +939,13 @@
             {
               "type": "text",
               "id": "mp_max",
-              "x": 88,
-              "y": 33.5,
-              "w": 28,
-              "h": 8,
+              "x": 95,
+              "y": 33,
+              "w": 21,
+              "h": 6,
               "text": "{player.max_mp}",
               "font": "f3",
-              "size": 12,
+              "size": 9,
               "color": "#ffffff",
               "align": "right",
               "visible": "player.max_mp >= 0"
@@ -978,7 +954,7 @@
               "type": "text",
               "id": "blast_label",
               "x": 6,
-              "y": 43,
+              "y": 39.5,
               "w": 26,
               "h": 9,
               "text": "BLAST",
@@ -990,9 +966,9 @@
               "type": "bar",
               "id": "blast_bar",
               "x": 34,
-              "y": 43.5,
-              "w": 70,
-              "h": 6,
+              "y": 41,
+              "w": 50,
+              "h": 5.5,
               "bind": "gauge",
               "max": 1000,
               "dir": "ltr",
@@ -1000,18 +976,14 @@
                 "gradient": [
                   [
                     0,
-                    "$blast_light"
-                  ],
-                  [
-                    0.45,
-                    "$blast"
+                    "$blast_dark"
                   ],
                   [
                     1,
-                    "$blast_dark"
+                    "$blast"
                   ]
                 ],
-                "angle": 90
+                "angle": 0
               },
               "track": "$track",
               "border": [
@@ -1026,18 +998,14 @@
                       "gradient": [
                         [
                           0,
-                          "$blast_full_light"
-                        ],
-                        [
-                          0.45,
-                          "$blast_full"
+                          "$blast_full_dark"
                         ],
                         [
                           1,
-                          "$blast_full_dark"
+                          "$blast_full"
                         ]
                       ],
-                      "angle": 90
+                      "angle": 0
                     }
                   }
                 }
@@ -1047,9 +1015,9 @@
               "type": "rect",
               "id": "blast_flash",
               "x": 34,
-              "y": 43.5,
-              "w": 70,
-              "h": 6,
+              "y": 41,
+              "w": 50,
+              "h": 5.5,
               "fill": "#ffffff",
               "opacity": 0,
               "visible": "gauge_full == 1",
