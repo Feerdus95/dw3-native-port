@@ -1,344 +1,77 @@
 {
   "component": "classic_command_row",
   "size": [
-    103.4,
-    15.84
+    110,
+    19
   ],
   "elements": [
     {
-      "type": "shape",
-      "id": "u_f_outer",
-      "preset": "cut-corner",
-      "cut": 4.5,
-      "corners": "tr bl",
-      "x": 7.52,
-      "y": 0,
-      "fill": "$frame_dark",
-      "border": [
-        2,
-        "$edge_hi"
-      ],
-      "glow": [
-        0,
-        0,
+      "type": "image",
+      "id": "box",
+      "src": "disc:battle/34",
+      "x": 0,
+      "y": -3,
+      "w": 100,
+      "h": 19,
+      "visible": "commands.sel != {index}"
+    },
+    {
+      "type": "image",
+      "id": "box_sel",
+      "src": "disc:battle/34@0-4",
+      "x": 0,
+      "y": -3,
+      "w": 100,
+      "h": 19,
+      "visible": "commands.sel == {index}",
+      "frames": {
+        "grid": [
+          5,
+          1
+        ]
+      },
+      "frame_anim": [
         5,
-        "$edge_glow"
-      ],
-      "w": 94,
-      "h": 14.96
+        12
+      ]
     },
     {
-      "type": "shape",
-      "id": "u_f_body",
-      "preset": "cut-corner",
-      "cut": 3.15,
-      "corners": "tr bl",
-      "x": 9.4,
-      "y": 1.76,
-      "fill": {
-        "gradient": [
-          [
-            0,
-            "$panel_top"
-          ],
-          [
-            1,
-            "$panel_bot"
-          ]
-        ],
-        "angle": 90
+      "type": "image",
+      "id": "cursor",
+      "src": "disc:cursor",
+      "x": 1,
+      "y": 1,
+      "w": 12,
+      "h": 12,
+      "frames": {
+        "grid": [
+          12,
+          1
+        ]
       },
-      "border": [
-        1,
-        "#000029"
+      "frame_anim": [
+        12,
+        30
       ],
-      "w": 90.24,
-      "h": 11.44
-    },
-    {
-      "type": "shape",
-      "id": "u_f_lit",
-      "preset": "cut-corner",
-      "cut": 2.25,
-      "corners": "tr bl",
-      "x": 10.81,
-      "y": 3.08,
-      "fill": "#00000000",
-      "border": [
-        1,
-        "$edge_in"
-      ],
-      "w": 87.42,
-      "h": 8.8
-    },
-    {
-      "type": "shape",
-      "id": "s_f_outer",
-      "preset": "cut-corner",
-      "cut": 4.5,
-      "corners": "tr bl",
-      "x": 7.52,
-      "y": 0,
-      "fill": "$frame_dark",
-      "border": [
-        2,
-        "#bdffff"
-      ],
-      "glow": [
-        0,
-        0,
-        8,
-        "#00c5ff80"
-      ],
-      "w": 94,
-      "h": 14.96,
       "visible": "commands.sel == {index}"
-    },
-    {
-      "type": "shape",
-      "id": "s_f_body",
-      "preset": "cut-corner",
-      "cut": 3.15,
-      "corners": "tr bl",
-      "x": 9.4,
-      "y": 1.76,
-      "fill": {
-        "gradient": [
-          [
-            0,
-            "$sel_top"
-          ],
-          [
-            1,
-            "$sel_bot"
-          ]
-        ],
-        "angle": 90
-      },
-      "border": [
-        1,
-        "#000029"
-      ],
-      "w": 90.24,
-      "h": 11.44,
-      "visible": "commands.sel == {index}"
-    },
-    {
-      "type": "shape",
-      "id": "s_f_lit",
-      "preset": "cut-corner",
-      "cut": 2.25,
-      "corners": "tr bl",
-      "x": 10.81,
-      "y": 3.08,
-      "fill": "#00000000",
-      "border": [
-        1,
-        "#ffffff"
-      ],
-      "w": 87.42,
-      "h": 8.8,
-      "visible": "commands.sel == {index}"
-    },
-    {
-      "type": "image",
-      "id": "ic_sword",
-      "src": "icons/sword.png",
-      "x": 13.16,
-      "y": 3.08,
-      "w": 9,
-      "h": 9,
-      "fit": "contain",
-      "tint": "#ffffff",
-      "visible": "{index} == 0",
-      "states": [
-        {
-          "when": "{item}.enabled == 0",
-          "set": {
-            "opacity": 0.4
-          }
-        }
-      ]
-    },
-    {
-      "type": "image",
-      "id": "ic_chip",
-      "src": "icons/chip.png",
-      "x": 13.16,
-      "y": 3.08,
-      "w": 9,
-      "h": 9,
-      "fit": "contain",
-      "tint": "#ffffff",
-      "visible": "{index} == 1",
-      "states": [
-        {
-          "when": "{item}.enabled == 0",
-          "set": {
-            "opacity": 0.4
-          }
-        }
-      ]
-    },
-    {
-      "type": "image",
-      "id": "ic_shield",
-      "src": "icons/shield.png",
-      "x": 13.16,
-      "y": 3.08,
-      "w": 9,
-      "h": 9,
-      "fit": "contain",
-      "tint": "#ffffff",
-      "visible": "{index} == 2",
-      "states": [
-        {
-          "when": "{item}.enabled == 0",
-          "set": {
-            "opacity": 0.4
-          }
-        }
-      ]
-    },
-    {
-      "type": "image",
-      "id": "ic_tag",
-      "src": "icons/tag.png",
-      "x": 13.16,
-      "y": 3.08,
-      "w": 9,
-      "h": 9,
-      "fit": "contain",
-      "tint": "#ffffff",
-      "visible": "{index} == 3",
-      "states": [
-        {
-          "when": "{item}.enabled == 0",
-          "set": {
-            "opacity": 0.4
-          }
-        }
-      ]
-    },
-    {
-      "type": "image",
-      "id": "ic_item",
-      "src": "icons/item.png",
-      "x": 13.16,
-      "y": 2.2,
-      "w": 9,
-      "h": 9,
-      "fit": "contain",
-      "tint": "#ffffff",
-      "visible": "{index} == 4",
-      "states": [
-        {
-          "when": "{item}.enabled == 0",
-          "set": {
-            "opacity": 0.4
-          }
-        }
-      ]
-    },
-    {
-      "type": "image",
-      "id": "ic_run",
-      "src": "icons/run.png",
-      "x": 13.16,
-      "y": 3.08,
-      "w": 9,
-      "h": 9,
-      "fit": "contain",
-      "tint": "#ffffff",
-      "visible": "{index} == 5",
-      "states": [
-        {
-          "when": "{item}.enabled == 0",
-          "set": {
-            "opacity": 0.4
-          }
-        }
-      ]
     },
     {
       "type": "text",
       "id": "label",
-      "x": 30.08,
-      "y": 2.2,
-      "w": 67.68,
-      "h": 11.44,
+      "x": 20,
+      "y": 0,
+      "w": 90,
+      "h": 14,
       "text": "{{item}.label}",
       "font": "f1",
-      "size": 10.5,
-      "color": "$ink",
+      "size": 12,
+      "color": "#ffffff",
       "states": [
-        {
-          "when": "commands.sel == {index}",
-          "set": {
-            "color": "#ffffff"
-          }
-        },
         {
           "when": "{item}.enabled == 0",
           "set": {
-            "color": "$dim"
+            "color": "#707070"
           }
-        }
-      ]
-    },
-    {
-      "type": "shape",
-      "id": "pick",
-      "preset": "polygon",
-      "points": [
-        [
-          0,
-          0
-        ],
-        [
-          0,
-          13
-        ],
-        [
-          9,
-          6.5
-        ]
-      ],
-      "x": -0.94,
-      "y": 1.76,
-      "w": 8.46,
-      "h": 11.44,
-      "fill": "#00c5ff",
-      "border": [
-        1,
-        "#ffffff"
-      ],
-      "glow": [
-        0,
-        0,
-        5,
-        "#00c5ff80"
-      ],
-      "visible": "commands.sel == {index}",
-      "anim": [
-        {
-          "on": "always",
-          "dur": 0.8,
-          "ease": "sine",
-          "keys": [
-            {
-              "t": 0,
-              "dx": 0
-            },
-            {
-              "t": 0.5,
-              "dx": 2.5
-            },
-            {
-              "t": 1,
-              "dx": 0
-            }
-          ]
         }
       ]
     }

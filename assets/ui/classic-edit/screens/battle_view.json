@@ -1,186 +1,23 @@
 {
   "screen": "battle_view",
-  "show": {
-    "opacity": [
-      0,
-      1,
-      0.12
-    ]
-  },
-  "hide": {
-    "opacity": [
-      1,
-      0,
-      0.1
-    ]
-  },
   "elements": [
     {
       "type": "group",
       "id": "frame",
       "anchor": "tr",
-      "x": -8,
-      "y": 72,
-      "w": 108,
-      "h": 68,
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
       "children": [
         {
-          "type": "shape",
-          "id": "f_outer",
-          "preset": "cut-corner",
-          "cut": 9,
-          "corners": "tl br",
-          "x": 0,
-          "y": 0,
-          "fill": "#00000000",
-          "border": [
-            2,
-            "$edge_hi"
-          ],
-          "w": 108,
-          "h": 68
-        },
-        {
-          "type": "shape",
-          "id": "f_body",
-          "preset": "cut-corner",
-          "cut": 7.5,
-          "corners": "tl br",
-          "x": 2,
-          "y": 2,
-          "fill": "#00000000",
-          "border": [
-            1.5,
-            "#01081f"
-          ],
+          "type": "image",
+          "id": "frame",
+          "src": "disc:battle/10",
+          "x": 206,
+          "y": 74,
           "w": 104,
           "h": 64
-        },
-        {
-          "type": "shape",
-          "id": "f_lit",
-          "preset": "cut-corner",
-          "cut": 6.5,
-          "corners": "tl br",
-          "x": 3.5,
-          "y": 3.5,
-          "fill": "#00000000",
-          "border": [
-            1,
-            "$edge_in"
-          ],
-          "w": 101,
-          "h": 61
-        },
-        {
-          "type": "shape",
-          "id": "tint",
-          "preset": "cut-corner",
-          "cut": 6,
-          "corners": "tl br",
-          "x": 4.6,
-          "y": 4.6,
-          "w": 98.8,
-          "h": 58.8,
-          "fill": {
-            "gradient": [
-              [
-                0,
-                "#0a2a8a52"
-              ],
-              [
-                0.5,
-                "#061c6444"
-              ],
-              [
-                1,
-                "#020c3c5c"
-              ]
-            ],
-            "angle": 90
-          }
-        },
-        {
-          "type": "shape",
-          "id": "shade",
-          "preset": "cut-corner",
-          "cut": 5,
-          "corners": "tl br",
-          "x": 4.8,
-          "y": 4.8,
-          "w": 98.4,
-          "h": 58.4,
-          "fill": {
-            "gradient": [
-              [
-                0,
-                "#00000000"
-              ],
-              [
-                1,
-                "#00000000"
-              ]
-            ],
-            "angle": 90
-          },
-          "border": [
-            2,
-            "#00041a55"
-          ]
-        },
-        {
-          "type": "shape",
-          "id": "glass",
-          "preset": "cut-corner",
-          "cut": 5.5,
-          "corners": "tl br",
-          "x": 4.6,
-          "y": 4.6,
-          "w": 98.8,
-          "h": 58.8,
-          "fill": {
-            "gradient": [
-              [
-                0,
-                "#bfe4ff30"
-              ],
-              [
-                0.4,
-                "#7fb8ff12"
-              ],
-              [
-                0.41,
-                "#ffffff00"
-              ],
-              [
-                1,
-                "#ffffff00"
-              ]
-            ],
-            "angle": 60
-          }
-        },
-        {
-          "type": "rect",
-          "id": "inner_line",
-          "x": 7,
-          "y": 7,
-          "w": 94,
-          "h": 54,
-          "fill": "#00000000",
-          "border": [
-            1,
-            "#5fa8ff2e"
-          ]
-        },
-        {
-          "type": "rect",
-          "id": "scan0",
-          "x": 7,
-          "y": 12,
-          "w": 94,
-          "h": 1,
-          "fill": "#a8c4ff12"
         }
       ]
     }
