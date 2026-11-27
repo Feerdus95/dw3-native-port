@@ -60,7 +60,7 @@
       "id": "label",
       "x": 20,
       "y": 0,
-      "w": 100,
+      "w": 76,
       "h": 14,
       "text": "{{item}.label}",
       "font": "f1",
@@ -73,7 +73,8 @@
             "color": "#707070"
           }
         }
-      ]
+      ],
+      "overflow": "marquee"
     }
   ]
 }

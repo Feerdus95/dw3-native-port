@@ -65,7 +65,8 @@
       "text": "{{item}.label}",
       "font": "f1",
       "size": 12,
-      "color": "#ffffff"
+      "color": "#ffffff",
+      "overflow": "marquee"
     }
   ]
 }

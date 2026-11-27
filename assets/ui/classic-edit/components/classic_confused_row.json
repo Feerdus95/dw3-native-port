@@ -60,12 +60,13 @@
       "id": "label",
       "x": 20,
       "y": 0,
-      "w": 90,
+      "w": 76,
       "h": 14,
       "text": "{{item}.label}",
       "font": "f1",
       "size": 12,
-      "color": "#ffffff"
+      "color": "#ffffff",
+      "overflow": "marquee"
     }
   ]
 }

@@ -46,7 +46,8 @@
             "color": "#60ff80"
           }
         }
-      ]
+      ],
+      "overflow": "marquee"
     }
   ]
 }

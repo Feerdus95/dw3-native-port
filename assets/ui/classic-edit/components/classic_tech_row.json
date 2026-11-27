@@ -71,7 +71,8 @@
             "color": "#707070"
           }
         }
-      ]
+      ],
+      "overflow": "marquee"
     }
   ]
 }

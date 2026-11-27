@@ -22,14 +22,14 @@
       "x": 0,
       "y": -8,
       "w": 140,
-      "h": 130,
+      "h": 150,
       "children": [
         {
           "type": "repeat",
           "id": "rows",
           "list": "confused.row",
           "component": "confused_row",
-          "max": 6,
+          "max": 7,
           "gap": 4,
           "layout": "column"
         }

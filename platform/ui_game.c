@@ -167,6 +167,45 @@ static void log_screens(void) {
     s_hid_calls = 0;
 }
 
+/* The prompts of the options' "Button icons" in the theme's texts, as in the game's own (controls.c) */
+static const struct {
+    uint8_t nn, bit; /* the icon's text code 01 nn and its PlayStation button */
+} BUTTONS[8] = {{0x1B, 14}, {0x2F, 13}, {0x32, 15}, {0x34, 12}, {0x37, 5}, {0x38, 7}, {0x39, 4}, {0x3A, 6}};
+
+static SDL_Surface *prompt(int bit) {
+    SDL_Surface *img;
+    unsigned *tex;
+
+    return controls_game_icon(bit, &img, &tex) ? img : NULL;
+}
+
+static const uint8_t *button_image(int nn, int *w, int *h, int *pitch) {
+    SDL_Surface *s;
+    int i;
+
+    for (i = 0; i < 8; i++) {
+        if (BUTTONS[i].nn == nn && (s = prompt(BUTTONS[i].bit)) != NULL) {
+            *w = s->w, *h = s->h, *pitch = s->pitch;
+            return (const uint8_t *)s->pixels;
+        }
+    }
+    return NULL;
+}
+
+/* the glyphs made with other prompts go (the option, a key set, keyboard or pad used last) */
+static void sync_prompts(void) {
+    static SDL_Surface *last[8];
+    int i, changed = 0;
+
+    ui_button_image = button_image;
+    for (i = 0; i < 8; i++) {
+        SDL_Surface *s = prompt(BUTTONS[i].bit);
+
+        changed |= s != last[i], last[i] = s;
+    }
+    if (changed) ui_text_flush();
+}
+
 const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
     UiView v;
     Uint64 now = SDL_GetTicksNS();
@@ -181,6 +220,7 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
         return NULL;
     }
     if (s_sample) log_screens();
+    sync_prompts();
     for (a = 0; a < s_nad; a++) {
         if (UI_ADAPTERS[a]->update) UI_ADAPTERS[a]->update();
     }
@@ -256,6 +296,10 @@ static void utf8(const unsigned char *raw, char *out, int cap, int lines) {
                 continue;
             }
             c = n >= 0x01 && n < sizeof UI_DISC_P1 && UI_DISC_P1[n] ? (unsigned)UI_DISC_P1[n] : 0;
+            if (c == 0 && n >= 0x1B && n <= 0x3A) { /* an icon (a button, an arrow, a stat): U+E000 + nn */
+                if (o < cap - 3) out[o++] = (char)0xEE, out[o++] = (char)0x80, out[o++] = (char)(0x80 + n);
+                continue;
+            }
         } else if (b >= 0x04 && b <= 0x0d) c = '0' + b - 0x04;
         else if (b >= 0x0e && b <= 0x27) c = 'A' + b - 0x0e;
         else if (b >= 0x28 && b <= 0x41) c = 'a' + b - 0x28;

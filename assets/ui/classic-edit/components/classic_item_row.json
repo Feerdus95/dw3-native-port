@@ -52,7 +52,8 @@
       "font": "f1",
       "size": 12,
       "color": "#ffffff",
-      "states": []
+      "states": [],
+      "overflow": "marquee"
     }
   ]
 }

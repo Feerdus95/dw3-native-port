@@ -19,7 +19,20 @@
           "x": 16,
           "y": 109,
           "layout": "column",
-          "gap": 0
+          "gap": 0,
+          "visible": "confused.count < 7"
+        },
+        {
+          "type": "repeat",
+          "id": "rows_item",
+          "list": "confused.row",
+          "component": "classic_confused_row",
+          "max": 7,
+          "x": 16,
+          "y": 90,
+          "layout": "column",
+          "gap": 0,
+          "visible": "confused.count > 6"
         }
       ]
     }

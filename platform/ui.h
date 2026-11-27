@@ -129,7 +129,12 @@ void ui_gl_shutdown(void);
 
 /* ui_disc.c: where the game's data is (files/, SLES_039.36), for "disc:" images and fonts; and the game's text codes */
 extern const char *ui_disc_dir;
-extern const char UI_DISC_P1[30];       /* 01 nn: punctuation */
+extern const char UI_DISC_P1[0x2C];     /* 01 nn: punctuation */
+#define UI_ICON 0xE000                  /* U+E000 + nn: the icon 01 nn of the game's texts (buttons, arrows, stats) */
+/* Set by the game: the picture shown instead of the game's icon 01 nn (the button prompt chosen in the options), straight
+   RGBA; NULL keeps the game's own. ui_text_flush after it changes */
+extern const uint8_t *(*ui_button_image)(int nn, int *w, int *h, int *pitch);
+void ui_text_flush(void);
 extern const char *const UI_DISC_P2[56]; /* 01 3b..72: accented letters, UTF-8 */
 
 /* The schema's property list, for the editor and the JSON Schema file: per type, the keys it takes, NULL-terminated */

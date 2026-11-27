@@ -222,8 +222,10 @@ uint8_t *ui_disc_image(const char *spec, int *w, int *h) {
 }
 
 /* --- the game's text bytes and its fonts --- */
-const char UI_DISC_P1[30] = {0, ' ', 0, 0, ',', '.', 0, ':', ';', 0, 0, '^', '_', 0, 0, '/', '\\', 0, 0, 0, '\'', '"', '(', ')', 0, 0, '+', '-', 0, '='};
-const char *const UI_DISC_P2[56] = {"¡", NULL, "§", "µ", "¿", "Ã", "Ä", NULL, "Æ", "Ç", "Ñ", "Õ", "Ö", "Ø", "Ü", NULL, "à", "â", "ã", "ä", "ç", "è", "é", "ê", "ë", "ì", "î", "ï", "ñ", "ò", "ô", "õ", "ö", "ù", "û", "ü", "á", "í", "ó", "ú", "Â", "Ê", "Ô", "Ë", "Ï", "Á", "É", "Í", "Ó", "Ú", "À", "È", "Ì", "Ò", "Ù", "º"}; /* 01 3b..72 */
+const char UI_DISC_P1[0x2C] = {[0x01] = ' ', [0x04] = ',', [0x05] = '.', [0x07] = ':', [0x08] = ';', [0x0B] = '^', [0x0C] = '_', [0x0F] = '/', [0x10] = '\\',
+                                [0x13] = '\'', [0x14] = '"', [0x15] = '(', [0x16] = ')', [0x19] = '+', [0x1A] = '-', [0x1C] = '=', [0x1D] = '<', [0x1E] = '>',
+                                [0x2A] = '%', [0x2B] = '&'};
+const char *const UI_DISC_P2[56] = {"¡", NULL, "§", "µ", "¿", "Ã", "Ä", NULL, "Æ", "Ç", "Ñ", "Õ", "Ö", "Ø", "Ü", "ß", "à", "â", "ã", "ä", "ç", "è", "é", "ê", "ë", "ì", "î", "ï", "ñ", "ò", "ô", "õ", "ö", "ù", "û", "ü", "á", "í", "ó", "ú", "Â", "Ê", "Ô", "Ë", "Ï", "Á", "É", "Í", "Ó", "Ú", "À", "È", "Ì", "Ò", "Ù", "º"}; /* 01 3b..72 */
 
 /* The glyph of a codepoint: its index in the style's table (glyphs, or from 230 on the icons), -1 none */
 static int glyph_index(unsigned cp) {
@@ -234,7 +236,8 @@ static int glyph_index(unsigned cp) {
     if (cp >= 'a' && cp <= 'z') return 0x28 - 4 + (int)cp - 'a';
     if (cp == '?') return 0xE6 - 4;
     if (cp == '!') return 0xE7 - 4;
-    for (i = 1; i < 30; i++) {
+    if (cp > UI_ICON && cp <= UI_ICON + 0x3A) return 230 + (int)(cp - UI_ICON) - 1; /* the font's own icons */
+    for (i = 1; i < (int)sizeof UI_DISC_P1; i++) {
         if (UI_DISC_P1[i] && (unsigned)(unsigned char)UI_DISC_P1[i] == cp) return 230 + i - 1;
     }
     for (i = 0; i < 56; i++) {

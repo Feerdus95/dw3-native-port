@@ -32,6 +32,7 @@ typedef struct {
 static Atlas *s_atlas[MAX_ATLAS];
 static int s_frame;
 void (*ui_tex_freed)(UiTex *t);
+const uint8_t *(*ui_button_image)(int nn, int *w, int *h, int *pitch);
 
 static void atlas_free(Atlas *a) {
     int i;
@@ -151,6 +152,35 @@ static UiTex *shelf(Atlas *a, Glyph *g, int w, int h) {
     return a->page[g->page];
 }
 
+/* A button prompt's picture in an icon's place: square, as tall as the icon and centred on it (as gpu_draw.c), shrunk by
+   averaging, premultiplied */
+static const Glyph *button_glyph(Atlas *a, Glyph *g, const UiDiscGlyph *d, const uint8_t *img, int iw, int ih, int pitch) {
+    const int side = (int)(d->h * a->scale + 0.5f);
+    UiTex *pg;
+    int x, y, i, j, k;
+
+    g->xoff = (short)SDL_roundf((d->dx + (d->w - d->h) / 2.0f) * a->scale), g->yoff = (short)SDL_roundf(d->dy * a->scale - a->ascent);
+    if (side <= 0 || side >= ATLAS || (pg = shelf(a, g, side, side)) == NULL) return g;
+    for (y = 0; y < side; y++) {
+        for (x = 0; x < side; x++) {
+            const int x0 = x * iw / side, y0 = y * ih / side, x1 = SDL_max((x + 1) * iw / side, x0 + 1), y1 = SDL_max((y + 1) * ih / side, y0 + 1);
+            unsigned sum[4] = {0, 0, 0, 0}, n = (unsigned)((x1 - x0) * (y1 - y0));
+            uint8_t *out = pg->px + ((size_t)(g->y + y) * ATLAS + g->x + x) * 4;
+
+            for (j = y0; j < y1; j++) {
+                for (i = x0; i < x1; i++) {
+                    const uint8_t *p = img + (size_t)j * pitch + i * 4;
+
+                    for (k = 0; k < 3; k++) sum[k] += p[k] * p[3] / 255;
+                    sum[3] += p[3];
+                }
+            }
+            for (k = 0; k < 4; k++) out[k] = (uint8_t)(sum[k] / n);
+        }
+    }
+    return g;
+}
+
 /* A glyph of one of the game's fonts, scaled up without filtering, in its own colours */
 static const Glyph *disc_glyph(Atlas *a, Glyph *g, unsigned cp) {
     UiDiscGlyph d;
@@ -163,6 +193,12 @@ static const Glyph *disc_glyph(Atlas *a, Glyph *g, unsigned cp) {
     }
     g->cp = cp, g->page = -1, a->ng++;
     g->adv = d.advance * a->scale;
+    if (cp > UI_ICON && cp <= UI_ICON + 0x3A && ui_button_image != NULL) {
+        int iw, ih, pitch;
+        const uint8_t *img = ui_button_image((int)(cp - UI_ICON), &iw, &ih, &pitch);
+
+        if (img != NULL) return button_glyph(a, g, &d, img, iw, ih, pitch);
+    }
     w = (int)(d.w * a->scale + 0.5f), h = (int)(d.h * a->scale + 0.5f);
     g->xoff = (short)SDL_roundf(d.dx * a->scale), g->yoff = (short)SDL_roundf(d.dy * a->scale - a->ascent);
     if (cp == ' ' || w <= 0 || h <= 0 || w >= ATLAS || h >= ATLAS || (pg = shelf(a, g, w, h)) == NULL) return g;
@@ -306,6 +342,15 @@ void ui_text_draw(UiDrawList *d, UiTheme *t, int font, float px, const char *s, 
         }
         x += SDL_roundf(g->adv) + tracking;
         prev = cp, pa = a;
+    }
+}
+
+void ui_text_flush(void) {
+    int i;
+
+    for (i = 0; i < MAX_ATLAS; i++) {
+        if (s_atlas[i] != NULL) atlas_free(s_atlas[i]);
+        s_atlas[i] = NULL;
     }
 }
 
