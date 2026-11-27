@@ -50,7 +50,7 @@
             {
               "when": "partner_info.strength_cut == 1",
               "set": {
-                "color": "#c080ff"
+                "font": "f1_purple"
               }
             }
           ]
@@ -71,7 +71,7 @@
             {
               "when": "partner_info.defense_cut == 1",
               "set": {
-                "color": "#c080ff"
+                "font": "f1_purple"
               }
             }
           ]
@@ -118,7 +118,7 @@
             {
               "when": "partner_info.speed_cut == 1",
               "set": {
-                "color": "#c080ff"
+                "font": "f1_purple"
               }
             }
           ]
@@ -298,7 +298,7 @@
           "y": 169,
           "w": 24,
           "h": 14,
-          "text": "-",
+          "text": "--",
           "font": "f1",
           "size": 12,
           "color": "#ffffff",
@@ -393,9 +393,9 @@
           "w": 16,
           "h": 9,
           "text": "L1",
-          "font": "f3",
+          "font": "f3_button",
           "size": 12,
-          "color": "#5878d0"
+          "color": "#ffffff"
         },
         {
           "type": "text",
@@ -405,9 +405,9 @@
           "w": 16,
           "h": 9,
           "text": "R1",
-          "font": "f3",
+          "font": "f3_button",
           "size": 12,
-          "color": "#5878d0"
+          "color": "#ffffff"
         }
       ]
     }

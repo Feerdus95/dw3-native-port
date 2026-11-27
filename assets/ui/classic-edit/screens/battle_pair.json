@@ -69,15 +69,7 @@
           "font": "f3",
           "size": 12,
           "color": "#ffffff",
-          "visible": "pair.count == 2",
-          "states": [
-            {
-              "when": "pair.row[1].enabled == 0",
-              "set": {
-                "color": "#707070"
-              }
-            }
-          ]
+          "visible": "pair.count == 2"
         },
         {
           "type": "text",
@@ -91,15 +83,7 @@
           "size": 12,
           "color": "#ffffff",
           "align": "right",
-          "visible": "pair.count == 2",
-          "states": [
-            {
-              "when": "pair.row[1].enabled == 0",
-              "set": {
-                "color": "#707070"
-              }
-            }
-          ]
+          "visible": "pair.count == 2"
         }
       ]
     },

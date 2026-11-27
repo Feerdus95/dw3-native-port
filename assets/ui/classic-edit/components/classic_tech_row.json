@@ -9,8 +9,8 @@
       "type": "image",
       "id": "icon",
       "src": "disc:menu/55-61",
-      "x": 13,
-      "y": -2,
+      "x": 15,
+      "y": 0,
       "w": 12,
       "h": 12,
       "frames": {
@@ -56,19 +56,19 @@
         {
           "when": "{item}.kind == 2",
           "set": {
-            "color": "#ffe040"
+            "font": "f1_yellow"
           }
         },
         {
           "when": "{item}.kind == 3",
           "set": {
-            "color": "#60ff80"
+            "font": "f1_green"
           }
         },
         {
           "when": "{item}.enabled == 0",
           "set": {
-            "color": "#707070"
+            "font": "f1_grey"
           }
         }
       ],

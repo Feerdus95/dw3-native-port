@@ -114,9 +114,9 @@
           "w": 16,
           "h": 9,
           "text": "L1",
-          "font": "f3",
+          "font": "f3_button",
           "size": 12,
-          "color": "#5878d0"
+          "color": "#ffffff"
         },
         {
           "type": "text",
@@ -126,9 +126,9 @@
           "w": 16,
           "h": 9,
           "text": "R1",
-          "font": "f3",
+          "font": "f3_button",
           "size": 12,
-          "color": "#5878d0"
+          "color": "#ffffff"
         }
       ]
     },
@@ -175,7 +175,7 @@
           "y": 208,
           "w": 20,
           "h": 14,
-          "text": "MP",
+          "text": "{techs.mp_label}",
           "font": "f1",
           "size": 12,
           "color": "#ffffff",
@@ -183,73 +183,73 @@
             {
               "when": "techs.sel == 0 && techs.row[0].kind == 3",
               "set": {
-                "color": "#60ff80"
+                "font": "f1_green"
               }
             },
             {
               "when": "techs.sel == 0 && techs.row[0].enabled == 0",
               "set": {
-                "color": "#707070"
+                "font": "f1_grey"
               }
             },
             {
               "when": "techs.sel == 1 && techs.row[1].kind == 3",
               "set": {
-                "color": "#60ff80"
+                "font": "f1_green"
               }
             },
             {
               "when": "techs.sel == 1 && techs.row[1].enabled == 0",
               "set": {
-                "color": "#707070"
+                "font": "f1_grey"
               }
             },
             {
               "when": "techs.sel == 2 && techs.row[2].kind == 3",
               "set": {
-                "color": "#60ff80"
+                "font": "f1_green"
               }
             },
             {
               "when": "techs.sel == 2 && techs.row[2].enabled == 0",
               "set": {
-                "color": "#707070"
+                "font": "f1_grey"
               }
             },
             {
               "when": "techs.sel == 3 && techs.row[3].kind == 3",
               "set": {
-                "color": "#60ff80"
+                "font": "f1_green"
               }
             },
             {
               "when": "techs.sel == 3 && techs.row[3].enabled == 0",
               "set": {
-                "color": "#707070"
+                "font": "f1_grey"
               }
             },
             {
               "when": "techs.sel == 4 && techs.row[4].kind == 3",
               "set": {
-                "color": "#60ff80"
+                "font": "f1_green"
               }
             },
             {
               "when": "techs.sel == 4 && techs.row[4].enabled == 0",
               "set": {
-                "color": "#707070"
+                "font": "f1_grey"
               }
             },
             {
               "when": "techs.sel == 5 && techs.row[5].kind == 3",
               "set": {
-                "color": "#60ff80"
+                "font": "f1_green"
               }
             },
             {
               "when": "techs.sel == 5 && techs.row[5].enabled == 0",
               "set": {
-                "color": "#707070"
+                "font": "f1_grey"
               }
             }
           ]
@@ -271,13 +271,13 @@
             {
               "when": "techs.row[0].kind == 3",
               "set": {
-                "color": "#60ff80"
+                "font": "f1_green"
               }
             },
             {
               "when": "techs.row[0].enabled == 0",
               "set": {
-                "color": "#707070"
+                "font": "f1_grey"
               }
             }
           ]
@@ -299,13 +299,13 @@
             {
               "when": "techs.row[1].kind == 3",
               "set": {
-                "color": "#60ff80"
+                "font": "f1_green"
               }
             },
             {
               "when": "techs.row[1].enabled == 0",
               "set": {
-                "color": "#707070"
+                "font": "f1_grey"
               }
             }
           ]
@@ -327,13 +327,13 @@
             {
               "when": "techs.row[2].kind == 3",
               "set": {
-                "color": "#60ff80"
+                "font": "f1_green"
               }
             },
             {
               "when": "techs.row[2].enabled == 0",
               "set": {
-                "color": "#707070"
+                "font": "f1_grey"
               }
             }
           ]
@@ -355,13 +355,13 @@
             {
               "when": "techs.row[3].kind == 3",
               "set": {
-                "color": "#60ff80"
+                "font": "f1_green"
               }
             },
             {
               "when": "techs.row[3].enabled == 0",
               "set": {
-                "color": "#707070"
+                "font": "f1_grey"
               }
             }
           ]
@@ -383,13 +383,13 @@
             {
               "when": "techs.row[4].kind == 3",
               "set": {
-                "color": "#60ff80"
+                "font": "f1_green"
               }
             },
             {
               "when": "techs.row[4].enabled == 0",
               "set": {
-                "color": "#707070"
+                "font": "f1_grey"
               }
             }
           ]
@@ -411,13 +411,13 @@
             {
               "when": "techs.row[5].kind == 3",
               "set": {
-                "color": "#60ff80"
+                "font": "f1_green"
               }
             },
             {
               "when": "techs.row[5].enabled == 0",
               "set": {
-                "color": "#707070"
+                "font": "f1_grey"
               }
             }
           ]

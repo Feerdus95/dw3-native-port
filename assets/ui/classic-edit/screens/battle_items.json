@@ -114,9 +114,9 @@
           "w": 16,
           "h": 9,
           "text": "L1",
-          "font": "f3",
+          "font": "f3_button",
           "size": 12,
-          "color": "#5878d0"
+          "color": "#ffffff"
         },
         {
           "type": "text",
@@ -126,9 +126,9 @@
           "w": 16,
           "h": 9,
           "text": "R1",
-          "font": "f3",
+          "font": "f3_button",
           "size": 12,
-          "color": "#5878d0"
+          "color": "#ffffff"
         }
       ]
     },
@@ -265,6 +265,20 @@
           "font": "f1",
           "size": 12,
           "color": "#ffffff"
+        },
+        {
+          "type": "text",
+          "id": "qty_none",
+          "x": 150,
+          "y": 165,
+          "w": 48,
+          "h": 14,
+          "text": "--",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "items.count == 0"
         }
       ]
     },

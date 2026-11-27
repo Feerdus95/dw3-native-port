@@ -253,7 +253,7 @@ int ui_disc_font_ok(void) {
 }
 
 /* style 1..3. px: UI_DISC_CELL x UI_DISC_CELL premultiplied RGBA */
-int ui_disc_glyph(int style, unsigned cp, UiDiscGlyph *g) {
+int ui_disc_glyph(int style, int pal, unsigned cp, UiDiscGlyph *g) {
     int i = glyph_index(cp), x, y;
     size_t at;
     const uint8_t *e;
@@ -268,7 +268,7 @@ int ui_disc_glyph(int style, unsigned cp, UiDiscGlyph *g) {
     memset(g, 0, sizeof *g);
     g->w = e[5], g->h = e[6], g->dx = (int8_t)e[7], g->dy = (int8_t)e[8], g->advance = e[9] + (int8_t)e[7];
     for (y = 0; y < g->h; y++) {
-        for (x = 0; x < g->w; x++) g->px[y * UI_DISC_CELL + x] = texel(0x140 + (e[0] << 6), 0, e[1] + x, e[2] + y, 0, 0x140 + e[3], e[4], -1);
+        for (x = 0; x < g->w; x++) g->px[y * UI_DISC_CELL + x] = texel(0x140 + (e[0] << 6), 0, e[1] + x, e[2] + y, 0, 0x140 + e[3], e[4] + pal, -1);
     }
     return 1;
 }

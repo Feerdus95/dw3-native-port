@@ -55,7 +55,8 @@ int ui_font_load(UiTheme *t, const char *id, const char *path, char *err, int ne
     SDL_strlcpy(f->id, id, sizeof f->id);
     if (strncmp(path, "disc:font/", 10) == 0) {
         f->disc = SDL_atoi(path + 10);
-        if (f->disc < 1 || f->disc > 3) return SDL_snprintf(err, nerr, "the game's fonts are disc:font/1 to 3"), 0;
+        f->pal = SDL_strchr(path, '@') ? SDL_atoi(SDL_strchr(path, '@') + 1) : 0;
+        if (f->disc < 1 || f->disc > 3 || f->pal < 0 || f->pal > 7) return SDL_snprintf(err, nerr, "the game's fonts are disc:font/1 to 3, palettes @0 to @7"), 0;
         if (!ui_disc_font_ok()) return SDL_snprintf(err, nerr, "no game data (data/files and data/SLES_039.36 next to the program)"), 0;
         t->nfont++;
         return 1;
@@ -187,7 +188,7 @@ static const Glyph *disc_glyph(Atlas *a, Glyph *g, unsigned cp) {
     UiTex *pg;
     int w, h, x, y;
 
-    if (!ui_disc_glyph(a->font->disc, cp, &d)) {
+    if (!ui_disc_glyph(a->font->disc, a->font->pal, cp, &d)) {
         if (cp != ' ') return NULL;
         memset(&d, 0, sizeof d), d.advance = 4;
     }

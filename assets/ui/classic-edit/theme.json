@@ -14,6 +14,11 @@
   "fonts": {
     "f1": "disc:font/1",
     "f2": "disc:font/2",
-    "f3": "disc:font/3"
+    "f3": "disc:font/3",
+    "f1_yellow": "disc:font/1@3",
+    "f1_green": "disc:font/1@4",
+    "f1_purple": "disc:font/1@6",
+    "f1_grey": "disc:font/1@7",
+    "f3_button": "disc:font/3@2"
   }
 }

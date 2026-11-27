@@ -183,6 +183,7 @@ typedef struct {
     unsigned char *data; /* the TTF, kept for the rasteriser */
     void *info;          /* stbtt_fontinfo */
     int disc;            /* 1..3: one of the game's own bitmap fonts ("disc:font/n"), data and info NULL; 0 a TTF */
+    int pal;             /* the game font's palette, "disc:font/n@pal": 0 white, 2 buttons, 3 yellow, 4 green, 6 purple, 7 grey */
 } UiFont;
 
 struct UiTheme {
@@ -259,7 +260,7 @@ typedef struct {
 } UiDiscGlyph;
 uint8_t *ui_disc_image(const char *spec, int *w, int *h); /* "battle/12": SDL_free it; NULL: no such picture, or no disc data */
 int ui_disc_font_ok(void);
-int ui_disc_glyph(int style, unsigned cp, UiDiscGlyph *g);
+int ui_disc_glyph(int style, int pal, unsigned cp, UiDiscGlyph *g);
 
 /* ui_doc.c */
 void ui_err(UiErrors *e, int warning, const char *fmt, ...);
