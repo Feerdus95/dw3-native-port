@@ -12,7 +12,7 @@
      initSpriteDrawer(&drawer);
      drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
      drawer.setTexture(0x140, 0);
-@@ -250,6 +255,66 @@
+@@ -250,6 +255,70 @@
      SOUND.playSound(SOUND_MENU_MOVE);
  }
  
@@ -42,7 +42,11 @@
 +    menu.page = task->page;
 +    menu.pages = task->pageCount;
 +    menu.info[0] = fighter->temporary ? -1 : fighter->mp;
-+    menu.info[1] = fighter->temporary ? -1 : fighter->maxMp;
++    menu.info[1] = fighter->maxMp;
++    menu.tag[1][0] = 0;
++    if (fighter->temporary && children[6].window != NULL && children[6].window->text[0].data != NULL) {
++        native_ui_utf8(children[6].window->text[0].data + children[6].window->start, menu.tag[1], sizeof menu.tag[1]);
++    }
 +    for (i = 0; i < menu.count; i++) {
 +        index = task->page * TECH_MENU_LINES + i;
 +        tech = task->techs[index];
@@ -79,7 +83,7 @@
  /* The battle's technique menu: the active fighter's techniques (a Digimon of
     a partner's slots has its entry's, its signature one and the ones the other
     entries can pass on), six a page. L1 and R1 turn the pages, cross picks
-@@ -280,9 +345,15 @@
+@@ -280,9 +349,15 @@
          children[0].cursor = FIGHTSTG_createCursor(&FIGHTSTG_techCursor);
          FIGHTSTG_createTechWindows(task, children);
          FIGHTSTG_showTechPage(task, children);

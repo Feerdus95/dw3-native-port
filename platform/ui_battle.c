@@ -80,6 +80,7 @@ enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_
 #define MENU_BINDINGS(X) \
     X(NUI_MENU_TECHS, "techs.row[].icon", UI_T_NUM, 55, 99, "The original's icon (a frame of the menu sprites)", F_ICON) \
     X(NUI_MENU_TECHS, "techs.mp_label", UI_T_STR, 0, 0, "The game's word for MP", F_TAG0) \
+    X(NUI_MENU_TECHS, "techs.mp_text", UI_T_STR, 0, 0, "A temporary Digimon's text in place of its MP (++)", F_TAG1) \
     X(NUI_MENU_ITEMS, "items.row[].icon", UI_T_NUM, 55, 99, "The original's icon (a frame of the menu sprites)", F_ICON) \
     X(NUI_MENU_ITEMS, "items.count_label", UI_T_STR, 0, 0, "The game's word by the count", F_TAG0) \
     X(NUI_MENU_SWITCH, "switch.hp_label", UI_T_STR, 0, 0, "The game's word for HP", F_TAG0) \
@@ -98,7 +99,7 @@ enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_
     X(NUI_MENU_TECHS, "techs.page", UI_T_NUM, 0, 9, "The page shown, from 1", F_PAGE) \
     X(NUI_MENU_TECHS, "techs.pages", UI_T_NUM, 0, 10, "How many pages there are", F_PAGES) \
     X(NUI_MENU_TECHS, "techs.mp", UI_T_NUM, -1, 9999, "The fighter's MP; -1 for a temporary Digimon, which spends none", F_INFO0) \
-    X(NUI_MENU_TECHS, "techs.max_mp", UI_T_NUM, -1, 9999, "The fighter's maximum MP; -1 for a temporary Digimon", F_INFO1) \
+    X(NUI_MENU_TECHS, "techs.max_mp", UI_T_NUM, -1, 9999, "The fighter's maximum MP", F_INFO1) \
     X(NUI_MENU_TECHS, "techs.desc", UI_T_STR, 0, 0, "The description of the technique under the cursor", F_DESC) \
     X(NUI_MENU_TECHS, "techs.row", UI_T_LIST, 0, 6, "The techniques on the page", F_ROWS) \
     X(NUI_MENU_TECHS, "techs.row[].label", UI_T_STR, 0, 0, "The technique's name", F_LABEL) \

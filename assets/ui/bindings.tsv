@@ -90,6 +90,7 @@ report.partner[].slot2_blink	number	0	1	1: its level flashes
 report.partner[].portrait	number	0	28	The partner's picture now (a frame of the report's sprites)
 techs.row[].icon	number	55	99	The original's icon (a frame of the menu sprites)
 techs.mp_label	text	0	0	The game's word for MP
+techs.mp_text	text	0	0	A temporary Digimon's text in place of its MP (++)
 items.row[].icon	number	55	99	The original's icon (a frame of the menu sprites)
 items.count_label	text	0	0	The game's word by the count
 switch.hp_label	text	0	0	The game's word for HP
@@ -108,7 +109,7 @@ techs.locked	number	0	1	1: a technique was picked
 techs.page	number	0	9	The page shown, from 1
 techs.pages	number	0	10	How many pages there are
 techs.mp	number	-1	9999	The fighter's MP; -1 for a temporary Digimon, which spends none
-techs.max_mp	number	-1	9999	The fighter's maximum MP; -1 for a temporary Digimon
+techs.max_mp	number	-1	9999	The fighter's maximum MP
 techs.desc	text	0	0	The description of the technique under the cursor
 techs.row	list	0	6	The techniques on the page
 techs.row[].label	text	0	0	The technique's name
