@@ -90,10 +90,10 @@ typedef struct {
 void native_ui_report(const NativeUiReport *r);
 typedef struct {
     int fade;                      /* the panel, 0..1000: 0 not there yet */
-    int level_blink, selected, slot_sel; /* the level flashes; the cursor is on this panel; the slot under it, -1 none */
+    int level_blink, selected, slot_sel; /* the level's flash step, 1..11, 0 none; the cursor is on this panel; the slot under it, -1 none */
     char name[24], level[8], exp[12];    /* UTF-8; the exp is the number as it rolls */
     char slot_name[3][24], slot_level[3][8];
-    int slot_on[3], slot_blink[3]; /* the Digimon is there; its level flashes */
+    int slot_on[3], slot_blink[3]; /* the Digimon is there; its level's flash step, 1..11, 0 none */
     int portrait;                  /* the partner's picture now, a frame of the report's sprites */
 } NativeUiReportPartner;
 void native_ui_report_partner(int index, const NativeUiReportPartner *p);

@@ -60,12 +60,12 @@ enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_M
     X("name", UI_T_STR, 0, 0, "The partner's name") \
     X("level", UI_T_STR, 0, 0, "The partner's level") \
     X("exp", UI_T_STR, 0, 0, "Its exp, the number as it rolls") \
-    X("level_blink", UI_T_NUM, 0, 1, "1: the level flashes (it went up)") \
+    X("level_blink", UI_T_NUM, 0, 11, "The level went up: the flash's step, 1..11 (holds the last), 0 none") \
     X("selected", UI_T_NUM, 0, 1, "1: the cursor is on this panel") \
     X("slot_sel", UI_T_NUM, -1, 2, "The Digimon the cursor is on, -1 none") \
-    X("slot0_name", UI_T_STR, 0, 0, "The first Digimon's name") X("slot0_level", UI_T_STR, 0, 0, "Its level") X("slot0_on", UI_T_NUM, 0, 1, "1: it is there") X("slot0_blink", UI_T_NUM, 0, 1, "1: its level flashes") \
-    X("slot1_name", UI_T_STR, 0, 0, "The second Digimon's name") X("slot1_level", UI_T_STR, 0, 0, "Its level") X("slot1_on", UI_T_NUM, 0, 1, "1: it is there") X("slot1_blink", UI_T_NUM, 0, 1, "1: its level flashes") \
-    X("slot2_name", UI_T_STR, 0, 0, "The third Digimon's name") X("slot2_level", UI_T_STR, 0, 0, "Its level") X("slot2_on", UI_T_NUM, 0, 1, "1: it is there") X("slot2_blink", UI_T_NUM, 0, 1, "1: its level flashes") \
+    X("slot0_name", UI_T_STR, 0, 0, "The first Digimon's name") X("slot0_level", UI_T_STR, 0, 0, "Its level") X("slot0_on", UI_T_NUM, 0, 1, "1: it is there") X("slot0_blink", UI_T_NUM, 0, 11, "Its level went up: the flash's step, 1..11, 0 none") \
+    X("slot1_name", UI_T_STR, 0, 0, "The second Digimon's name") X("slot1_level", UI_T_STR, 0, 0, "Its level") X("slot1_on", UI_T_NUM, 0, 1, "1: it is there") X("slot1_blink", UI_T_NUM, 0, 11, "Its level went up: the flash's step, 1..11, 0 none") \
+    X("slot2_name", UI_T_STR, 0, 0, "The third Digimon's name") X("slot2_level", UI_T_STR, 0, 0, "Its level") X("slot2_on", UI_T_NUM, 0, 1, "1: it is there") X("slot2_blink", UI_T_NUM, 0, 11, "Its level went up: the flash's step, 1..11, 0 none") \
     X("portrait", UI_T_NUM, 0, 28, "The partner's picture now (a frame of the report's sprites)")
 
 /* what of a NativeUiMenu a binding reads */

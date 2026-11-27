@@ -17,38 +17,66 @@
         {
           "type": "image",
           "id": "slot0",
-          "src": "disc:report/32",
+          "src": "disc:report/32@0-10",
           "x": 135,
           "y": 38,
           "w": 172,
-          "h": 18
+          "h": 18,
+          "frames": {
+            "grid": [
+              11,
+              1
+            ]
+          },
+          "frame": "{item}.slot0_blink - ({item}.slot0_blink > 0)"
         },
         {
           "type": "image",
           "id": "slot1",
-          "src": "disc:report/32",
+          "src": "disc:report/32@0-10",
           "x": 135,
           "y": 53,
           "w": 172,
-          "h": 18
+          "h": 18,
+          "frames": {
+            "grid": [
+              11,
+              1
+            ]
+          },
+          "frame": "{item}.slot1_blink - ({item}.slot1_blink > 0)"
         },
         {
           "type": "image",
           "id": "slot2",
-          "src": "disc:report/32",
+          "src": "disc:report/32@0-10",
           "x": 135,
           "y": 68,
           "w": 172,
-          "h": 18
+          "h": 18,
+          "frames": {
+            "grid": [
+              11,
+              1
+            ]
+          },
+          "frame": "{item}.slot2_blink - ({item}.slot2_blink > 0)"
         },
         {
           "type": "image",
           "id": "frame",
-          "src": "disc:report/31",
+          "src": "disc:report/31@0-10",
           "x": 17,
           "y": 38,
           "w": 116,
-          "h": 45
+          "h": 45,
+          "frames": {
+            "grid": [
+              11,
+              1
+            ]
+          },
+          "frame": "{item}.level_blink - ({item}.level_blink > 0)"
         },
         {
           "type": "image",
@@ -130,11 +158,8 @@
               1
             ]
           },
-          "frame_anim": [
-            11,
-            16
-          ],
-          "visible": "{item}.level_blink == 1"
+          "visible": "{item}.level_blink > 0",
+          "frame": "{item}.level_blink - ({item}.level_blink > 0)"
         },
         {
           "type": "image",
@@ -150,11 +175,8 @@
               1
             ]
           },
-          "frame_anim": [
-            11,
-            16
-          ],
-          "visible": "{item}.slot0_blink == 1"
+          "visible": "{item}.slot0_blink > 0",
+          "frame": "{item}.slot0_blink - ({item}.slot0_blink > 0)"
         },
         {
           "type": "image",
@@ -170,11 +192,8 @@
               1
             ]
           },
-          "frame_anim": [
-            11,
-            16
-          ],
-          "visible": "{item}.slot1_blink == 1"
+          "visible": "{item}.slot1_blink > 0",
+          "frame": "{item}.slot1_blink - ({item}.slot1_blink > 0)"
         },
         {
           "type": "image",
@@ -190,11 +209,8 @@
               1
             ]
           },
-          "frame_anim": [
-            11,
-            16
-          ],
-          "visible": "{item}.slot2_blink == 1"
+          "visible": "{item}.slot2_blink > 0",
+          "frame": "{item}.slot2_blink - ({item}.slot2_blink > 0)"
         },
         {
           "type": "text",

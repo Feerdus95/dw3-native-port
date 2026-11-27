@@ -72,21 +72,21 @@ report.partner[].fade	number	0	1000	How far the panel is faded in; 0 it is not t
 report.partner[].name	text	0	0	The partner's name
 report.partner[].level	text	0	0	The partner's level
 report.partner[].exp	text	0	0	Its exp, the number as it rolls
-report.partner[].level_blink	number	0	1	1: the level flashes (it went up)
+report.partner[].level_blink	number	0	11	The level went up: the flash's step, 1..11 (holds the last), 0 none
 report.partner[].selected	number	0	1	1: the cursor is on this panel
 report.partner[].slot_sel	number	-1	2	The Digimon the cursor is on, -1 none
 report.partner[].slot0_name	text	0	0	The first Digimon's name
 report.partner[].slot0_level	text	0	0	Its level
 report.partner[].slot0_on	number	0	1	1: it is there
-report.partner[].slot0_blink	number	0	1	1: its level flashes
+report.partner[].slot0_blink	number	0	11	Its level went up: the flash's step, 1..11, 0 none
 report.partner[].slot1_name	text	0	0	The second Digimon's name
 report.partner[].slot1_level	text	0	0	Its level
 report.partner[].slot1_on	number	0	1	1: it is there
-report.partner[].slot1_blink	number	0	1	1: its level flashes
+report.partner[].slot1_blink	number	0	11	Its level went up: the flash's step, 1..11, 0 none
 report.partner[].slot2_name	text	0	0	The third Digimon's name
 report.partner[].slot2_level	text	0	0	Its level
 report.partner[].slot2_on	number	0	1	1: it is there
-report.partner[].slot2_blink	number	0	1	1: its level flashes
+report.partner[].slot2_blink	number	0	11	Its level went up: the flash's step, 1..11, 0 none
 report.partner[].portrait	number	0	28	The partner's picture now (a frame of the report's sprites)
 techs.row[].icon	number	55	99	The original's icon (a frame of the menu sprites)
 techs.mp_label	text	0	0	The game's word for MP

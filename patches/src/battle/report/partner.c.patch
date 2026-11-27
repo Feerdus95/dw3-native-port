@@ -54,7 +54,7 @@
 +    native_ui_hide_window(windows->expLabel);
 +    native_ui_hide_window(windows->exp);
 +    p.fade = partner->fade.level * 1000 / 0x1000;
-+    p.level_blink = partner->levelBlink.on != 0;
++    p.level_blink = partner->levelBlink.on != 0 ? partner->levelBlink.frame + 1 : 0; /* the animation step: it plays once and holds the last */
 +    p.selected = partner->selected != 0;
 +    p.slot_sel = partner->selected != 0 && partner->substate >= 20 && partner->slot >= 0 && partner->slot < 3 && partner->slots[partner->slot] >= 4 ? partner->slot : -1;
 +    windowText(windows->levelLabel, STFGTREP_lvLabel, sizeof STFGTREP_lvLabel);
@@ -65,7 +65,7 @@
 +        native_ui_hide_window(windows->slots[i].name);
 +        native_ui_hide_window(windows->slots[i].level);
 +        p.slot_on[i] = partner->slots[i] >= 4 && partner->fade.level != 0 && windows->slots[i].name->visible != 0;
-+        p.slot_blink[i] = partner->slotBlinks[i].blink.on != 0;
++        p.slot_blink[i] = partner->slotBlinks[i].blink.on != 0 ? partner->slotBlinks[i].blink.frame + 1 : 0;
 +        windowText(windows->slots[i].name, p.slot_name[i], sizeof p.slot_name[i]);
 +        windowText(windows->slots[i].level, p.slot_level[i], sizeof p.slot_level[i]);
 +    }
