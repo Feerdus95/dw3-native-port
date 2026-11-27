@@ -1,11 +1,12 @@
---- a/src/battle/report/report.c	2026-11-21 21:57:13.560233900 -0300
-+++ b/src/battle/report/report.c	2026-11-21 22:03:34.998849900 -0300
-@@ -15,9 +15,40 @@
+--- a/src/battle/report/report.c
++++ b/src/battle/report/report.c
+@@ -15,9 +15,42 @@
      window->setLines(window, 2);
  }
  
 +#ifdef NATIVE
 +void STFGTREP_pushMessage(TextWindow *window, s32 arrow);
++extern char STFGTREP_lvLabel[16];
 +
 +/* Tells the HD interface (native_ui.h) the report's header, footer and exp; with a theme drawing them, the original's windows are hidden */
 +static void pushReport(FightReport *report, FightReportChildren *children) {
@@ -26,6 +27,7 @@
 +        if (label->text[0].data != NULL) {
 +            native_ui_utf8(label->text[0].data + label->start, rep.exp_label, sizeof rep.exp_label);
 +        }
++        memcpy(rep.lv_label, STFGTREP_lvLabel, sizeof rep.lv_label);
 +        native_ui_report(&rep);
 +    }
 +    STFGTREP_pushMessage(children->message, report->arrowOn);
@@ -41,7 +43,7 @@
  
      if (report->arrowOn != 0) {
          if (GFX.funcs.getTime() - report->arrowTime >= 5) {
-@@ -30,6 +61,9 @@
+@@ -30,6 +63,9 @@
          sprite.setTexture(0x140, 0);
          sprite.setLayerId(report->layer, report->depth - 2);
          sprite.setClutRow(report->arrowFrame);
@@ -51,7 +53,7 @@
          sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 10, 0x123, 0xD0);
      }
      initSpriteDrawer(&sprite);
-@@ -42,6 +76,25 @@
+@@ -42,6 +78,25 @@
      } else {
          report->bgSkip = 1;
      }
@@ -77,7 +79,7 @@
      sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x1E, report->bgScroll, report->bgScroll);
      sprite.setLayerId(report->layer, report->depth - 1);
      if (report->header.level != 0) {
-@@ -297,6 +350,9 @@
+@@ -297,6 +352,9 @@
          switch (report->substate) {
          case 0:
          default:
@@ -87,7 +89,7 @@
              STFGTREP_funcs.loadFiles();
              report->substate++;
              break;
-@@ -335,6 +391,17 @@
+@@ -335,6 +393,17 @@
                  break;
              }
              for (i = 0; i < report->count; i++) {
@@ -105,7 +107,7 @@
                  if (BATTLE_RESULT.partners[i].fought != 0) {
                      children->partners[i] = STFGTREP_createPartner(report, i, exp);
                      report->exp[i] = children->partners[i]->boostExp(children->partners[i]);
-@@ -344,10 +411,16 @@
+@@ -344,10 +413,16 @@
              }
              report->header.duration = 10;
              report->footer.duration = 10;

@@ -42,8 +42,8 @@
           "src": "disc:menu/10@0-4",
           "x": 291,
           "y": 208,
-          "w": 16,
-          "h": 16,
+          "w": 12,
+          "h": 12,
           "visible": "message.arrow == 1",
           "frames": {
             "grid": [
