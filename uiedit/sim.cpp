@@ -74,6 +74,7 @@ double Sim::getNum(const std::string &key, const UiBindingDef &d) const {
         size_t l = strlen(on);
         if (n.size() >= l && n.compare(n.size() - l, l, on) == 0) return d.hi;
     }
+    if (n.size() >= 5 && n.compare(n.size() - 5, 5, "blink") == 0) return d.lo; /* a flash is an event: off until asked for */
     return (double)(long)((d.lo + d.hi) / 2);
 }
 int Sim::count(const std::string &name) const {
@@ -102,6 +103,11 @@ static int sim_get(void *ctx, int id, const int idx[2], UiValue *out) {
                             std::make_pair("lv_label", "Lv"), std::make_pair("exp_label", "EXP")}) {
                 if (h.size() && std::string(d.name).find(w.first) != std::string::npos) h = w.second;
             }
+        }
+        for (auto &w : {std::make_pair("level", "25"), std::make_pair(".exp", "15117")}) { /* real-sized numbers, not the binding's word */
+            std::string n = d.name;
+            size_t l = strlen(w.first);
+            if (it == s->str.end() && n.size() >= l && n.compare(n.size() - l, l, w.first) == 0) h = w.second;
         }
         out->str = h.c_str();
         return 1;
