@@ -336,14 +336,15 @@ void native_ui_text_sub(const unsigned char *raw, const unsigned char *const sub
 
 void native_ui_message_page(const unsigned char *text, int start, int end, const unsigned char *const sub[6], const int sublen[6], NativeUiMenu *m) {
     unsigned char buf[2][192];
-    int len[2] = {0, 0}, line = 0, i;
+    int len[2] = {0, 0}, line = 0, i, shown = 0;
 
     m->count = 0;
-    for (i = start; text != NULL && i < end && text[i] != 0; i++) {
+    /* as textWindowDraw: end - start counts the characters typed, not bytes (accents and spaces take two) */
+    for (i = start; text != NULL && shown < end - start && text[i] != 0; i++) {
         unsigned char b = text[i];
 
+        shown += b != 2; /* a control code is no character */
         if (b == 2 || b == 1) { /* a code of two bytes */
-            if (i + 1 >= end) break;
             if (b == 2 && text[i + 1] == 3) break; /* the page's end */
             if (b == 2 && text[i + 1] == 1) {
                 if (++line > 1) break;
