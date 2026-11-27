@@ -47,8 +47,8 @@
     "7": {
       "name": "Renamon",
       "src": "048_Renamon.png",
-      "x": -7,
-      "y": 4,
+      "x": 5.1,
+      "y": 2.1,
       "zoom": 3.1033,
       "flip": false
     },
@@ -79,65 +79,65 @@
     "11": {
       "name": "Grizzmon",
       "src": "122_Grizmon.png",
-      "x": -44,
-      "y": 4,
+      "x": -30.1,
+      "y": 1.9,
       "zoom": 1.8578,
       "flip": false
     },
     "12": {
       "name": "Greymon",
       "src": "086_Greymon.png",
-      "x": -25,
-      "y": 4,
-      "zoom": 1.9692,
+      "x": -12.8,
+      "y": -13.9,
+      "zoom": 1.86,
       "flip": true
     },
     "13": {
       "name": "ExVeemon",
       "src": "108_XV-mon.png",
-      "x": -40,
-      "y": 4,
+      "x": -18,
+      "y": 3,
       "zoom": 2.0513,
       "flip": false
     },
     "14": {
       "name": "Growlmon",
       "src": "113_Growlmon.png",
-      "x": -37,
-      "y": 4,
-      "zoom": 2.4015,
+      "x": -14.6,
+      "y": 5.1,
+      "zoom": 2.2,
       "flip": false
     },
     "15": {
       "name": "Kyubimon",
       "src": "114_Kyubimon.png",
-      "x": -45,
-      "y": 4,
+      "x": 5.2,
+      "y": -12.5,
       "zoom": 1.6275,
       "flip": false
     },
     "16": {
       "name": "Angemon",
       "src": "094_Angemon.png",
-      "x": -19,
-      "y": 4,
+      "x": -16.5,
+      "y": -24.6,
       "zoom": 1.8573,
       "flip": false
     },
     "17": {
       "name": "Devimon",
       "src": "088_Devimon.png",
-      "x": 3,
-      "y": 4,
+      "x": 12.6,
+      "y": -6.5,
       "zoom": 1.8715,
       "flip": false
     },
     "18": {
       "name": "Stingmon",
       "src": "109_Stingmon.png",
-      "x": -17,
-      "y": 4,
-      "zoom": 2.1175,
+      "x": -22.4,
+      "y": -10.8,
+      "zoom": 1.94,
       "flip": false
     },
     "19": {
@@ -151,8 +151,8 @@
     "20": {
       "name": "Kyukimon",
       "src": "238_Kyukimon.png",
-      "x": -33,
-      "y": 4,
+      "x": -1.6,
+      "y": -25.2,
       "zoom": 1.9891,
       "flip": false
     },
@@ -163,73 +163,73 @@
     "22": {
       "name": "GrapLeomon",
       "src": "277_GrappLeomon.png",
-      "x": -43,
-      "y": 4,
-      "zoom": 1.9304,
+      "x": -22.3,
+      "y": 0.7,
+      "zoom": 1.87,
       "flip": false
     },
     "23": {
       "name": "MetalGreymon",
       "src": "195_MetalGreymon.png",
-      "x": -49,
-      "y": 4,
-      "zoom": 1.641,
+      "x": -12.9,
+      "y": -24.3,
+      "zoom": 1.58,
       "flip": true
     },
     "24": {
       "name": "SkullGreymon",
       "src": "197_SkullGreymon.png",
-      "x": -23,
-      "y": 4,
+      "x": -39.6,
+      "y": 1.5,
       "zoom": 1.3675,
-      "flip": false
+      "flip": true
     },
     "25": {
       "name": "Paildramon",
       "src": "224_Paildramon.png",
-      "x": -29,
-      "y": 4,
-      "zoom": 1.641,
+      "x": -3.2,
+      "y": 1.7,
+      "zoom": 1.54,
       "flip": false
     },
     "26": {
       "name": "WarGrowlmon",
       "src": "229_MegaloGrowlmon.png",
-      "x": -47,
-      "y": 4,
-      "zoom": 1.9306,
+      "x": -11.7,
+      "y": -11.2,
+      "zoom": 1.83,
       "flip": false
     },
     "27": {
       "name": "Taomon",
       "src": "231_Taomon.png",
-      "x": -30,
-      "y": 4,
-      "zoom": 2.4311,
+      "x": -8.9,
+      "y": 2.7,
+      "zoom": 1.84,
       "flip": false
     },
     "28": {
       "name": "MagnaAngemon",
       "src": "223_HolyAngemon.png",
-      "x": -34,
-      "y": 4,
-      "zoom": 1.9692,
+      "x": -19.2,
+      "y": -4,
+      "zoom": 1.69,
       "flip": false
     },
     "29": {
       "name": "Myotismon",
       "src": "215_Vamdemon.png",
-      "x": -17,
-      "y": 4,
+      "x": -18,
+      "y": -5.6,
       "zoom": 1.8859,
       "flip": false
     },
     "30": {
       "name": "MetalMamemon",
       "src": "198_MetalMamemon.png",
-      "x": -16,
-      "y": 18,
-      "zoom": 2.6256,
+      "x": 0,
+      "y": 33.3,
+      "zoom": 1.93,
       "flip": false
     },
     "31": {
@@ -239,24 +239,24 @@
     "32": {
       "name": "Digitamamon",
       "src": "203_Digitamamon.png",
-      "x": -38,
-      "y": 4,
-      "zoom": 3.453,
+      "x": 10.4,
+      "y": 16.4,
+      "zoom": 1.87,
       "flip": false
     },
     "33": {
       "name": "GuardiAngemon",
       "src": "345_SlashAngemon.png",
-      "x": -34,
-      "y": 4,
-      "zoom": 1.8234,
+      "x": -12.2,
+      "y": 1.1,
+      "zoom": 1.38,
       "flip": false
     },
     "34": {
       "name": "Cannondramon",
       "src": "344_Cannondramon-1.png",
-      "x": 0,
-      "y": 4,
+      "x": 2.2,
+      "y": 3.9,
       "zoom": 1.1383,
       "flip": false
     },
@@ -267,33 +267,33 @@
     "36": {
       "name": "WarGreymon",
       "src": "309_WarGreymon.png",
-      "x": -62,
-      "y": 4,
-      "zoom": 2.0094,
+      "x": -28.8,
+      "y": 5.4,
+      "zoom": 1.67,
       "flip": false
     },
     "37": {
       "name": "Imperialdramon",
       "src": "314_ImperialdramonDragon.png",
-      "x": -38,
-      "y": 4,
-      "zoom": 1.6688,
-      "flip": false
+      "x": -9.2,
+      "y": -1,
+      "zoom": 1.23,
+      "flip": true
     },
     "38": {
       "name": "Gallantmon",
       "src": "323_Dukemon.png",
-      "x": -54,
-      "y": 4,
+      "x": -36.5,
+      "y": 3.1,
       "zoom": 1.4167,
-      "flip": false
+      "flip": true
     },
     "39": {
       "name": "Sakuyamon",
       "src": "326_Sakuyamon.png",
-      "x": -37,
-      "y": 4,
-      "zoom": 1.8027,
+      "x": 2.4,
+      "y": -13.1,
+      "zoom": 1.61,
       "flip": false
     },
     "40": {
@@ -303,10 +303,10 @@
     "41": {
       "name": "MetalGarurumon",
       "src": "310_MetalGarurumon.png",
-      "x": -33,
-      "y": 4,
-      "zoom": 1.9613,
-      "flip": false
+      "x": -5.6,
+      "y": -30.7,
+      "zoom": 1.58,
+      "flip": true
     },
     "42": {
       "name": "Rosemon",
@@ -315,89 +315,89 @@
     "43": {
       "name": "BK WarGreymon",
       "src": "363_BlackWarGreymon.png",
-      "x": -65,
-      "y": 4,
-      "zoom": 1.9497,
+      "x": -31.5,
+      "y": 2.4,
+      "zoom": 1.6,
       "flip": false
     },
     "44": {
       "name": "Imperialdramon-F",
       "src": "315_ImperialdramonFighter.png",
-      "x": -34,
-      "y": 4,
-      "zoom": 1.6678,
+      "x": -1.3,
+      "y": -1.7,
+      "zoom": 1.45,
       "flip": false
     },
     "45": {
       "name": "MaloMyotismon",
       "src": "333_BelialVamdemon.png",
-      "x": -22,
-      "y": 4,
+      "x": 5.1,
+      "y": -6.7,
       "zoom": 1.3966,
       "flip": false
     },
     "46": {
       "name": "MegaGargomon",
       "src": "325_SaintGalgomon.png",
-      "x": -14,
-      "y": 4,
-      "zoom": 1.3397,
+      "x": -10.4,
+      "y": 11.3,
+      "zoom": 1.28,
       "flip": false
     },
     "47": {
       "name": "GranKuwagamon",
       "src": "365_GranKuwagamon.png",
-      "x": -42,
-      "y": 4,
+      "x": -13.3,
+      "y": -4.6,
       "zoom": 1.601,
       "flip": false
     },
     "48": {
       "name": "Phoenixmon",
       "src": "306_Hououmon.png",
-      "x": -25,
-      "y": 2,
-      "zoom": 1.5385,
+      "x": -2.4,
+      "y": 16.3,
+      "zoom": 1.36,
       "flip": false
     },
     "49": {
       "name": "Omnimon",
       "src": "313_Omegamon.png",
-      "x": -29,
-      "y": 4,
-      "zoom": 1.592,
+      "x": -15.7,
+      "y": 0,
+      "zoom": 1.43,
       "flip": false
     },
     "50": {
       "name": "Imperialdramon-P",
       "src": "316_ImperaildramonPaladin.png",
-      "x": -28,
-      "y": 4,
-      "zoom": 1.5817,
+      "x": -3.3,
+      "y": -4.2,
+      "zoom": 1.4,
       "flip": false
     },
     "51": {
       "name": "Beelzemon",
       "src": "Beelzebumon.png",
-      "x": -30,
-      "y": 4,
-      "zoom": 1.3181,
+      "x": -5.7,
+      "y": -28.3,
+      "zoom": 1.19,
       "flip": false
     },
     "52": {
       "name": "Diaboromon",
       "src": "327_Diablomon.png",
-      "x": -46,
-      "y": 6,
+      "x": -43.4,
+      "y": 16.8,
       "zoom": 1.2955,
       "flip": false
     },
     "53": {
       "name": "Agunimon",
       "src": "Agnimon.png",
-      "x": -39,
-      "y": 4,
-      "zoom": 2.2635,
+      "x": -15.2,
+      "y": 6.5,
+      "zoom": 1.7,
       "flip": false
     },
     "54": {
@@ -407,105 +407,105 @@
     "55": {
       "name": "AncientGreymon",
       "src": "AncientGreymon.png",
-      "x": -14,
-      "y": 4,
-      "zoom": 1.3581,
+      "x": -0.3,
+      "y": 18.1,
+      "zoom": 1.23,
       "flip": false
     },
     "58": {
       "name": "Kunemon",
       "src": "077_Kunemon.png",
-      "x": 9,
-      "y": -43,
-      "zoom": 3.3929,
+      "x": 11.4,
+      "y": 1.1,
+      "zoom": 2.14,
       "flip": true
     },
     "59": {
       "name": "Tapirmon",
       "src": "038_Bakumon.png",
-      "x": -28,
-      "y": 4,
-      "zoom": 4.3779,
+      "x": 12.7,
+      "y": 8.9,
+      "zoom": 2.5,
       "flip": false
     },
     "60": {
       "name": "Crabmon",
       "src": "062_Ganimon.png",
-      "x": -31,
-      "y": 22,
-      "zoom": 2.9837,
+      "x": -9.8,
+      "y": 39.2,
+      "zoom": 2.36,
       "flip": false
     },
     "61": {
       "name": "Gizamon",
       "src": "064_Gizamon.png",
-      "x": -31,
-      "y": 4,
-      "zoom": 3.1762,
+      "x": -16.3,
+      "y": -14.2,
+      "zoom": 2.34,
       "flip": false
     },
     "62": {
       "name": "DemiDevimon",
       "src": "039_PicoDevimon.png",
-      "x": -14,
-      "y": -54,
-      "zoom": 3.5597,
+      "x": 10,
+      "y": -11.9,
+      "zoom": 2.53,
       "flip": false
     },
     "63": {
       "name": "Betamon",
       "src": "029_Betamon.png",
-      "x": -28,
-      "y": 4,
-      "zoom": 3.5165,
+      "x": -4,
+      "y": 5.8,
+      "zoom": 2.4,
       "flip": false
     },
     "64": {
       "name": "Vegiemon",
       "src": "095_Veggiemon.png",
-      "x": -25,
-      "y": 4,
-      "zoom": 2.3443,
+      "x": -12.8,
+      "y": 0.8,
+      "zoom": 2.08,
       "flip": false
     },
     "65": {
       "name": "Kuwagamon",
       "src": "101_Kuwagamon.png",
-      "x": -34,
-      "y": 4,
+      "x": -13.5,
+      "y": 11.3,
       "zoom": 1.4066,
       "flip": false
     },
     "66": {
       "name": "Yanmamon",
       "src": "169_Yanmamon.png",
-      "x": -44,
-      "y": 4,
+      "x": -15.7,
+      "y": -11.5,
       "zoom": 1.8404,
       "flip": false
     },
     "67": {
       "name": "Kiwimon",
       "src": "128_Kiwimon.png",
-      "x": -41,
-      "y": 4,
-      "zoom": 2.9837,
+      "x": -4.7,
+      "y": 14.1,
+      "zoom": 2.31,
       "flip": false
     },
     "68": {
       "name": "Dokugumon",
       "src": "187_Dokugamon.png",
-      "x": -36,
-      "y": 9,
-      "zoom": 2.0094,
+      "x": 0,
+      "y": 26.1,
+      "zoom": 1.66,
       "flip": false
     },
     "69": {
       "name": "Goburimon",
       "src": "053_Goblimon.png",
-      "x": -26,
-      "y": 4,
-      "zoom": 2.854,
+      "x": 5.1,
+      "y": 0.3,
+      "zoom": 1.94,
       "flip": false
     },
     "70": {
@@ -515,89 +515,89 @@
     "71": {
       "name": "Minotarumon",
       "src": "135_Minotarumon.png",
-      "x": -22,
-      "y": 4,
-      "zoom": 1.8066,
+      "x": -4.5,
+      "y": 3.8,
+      "zoom": 1.45,
       "flip": false
     },
     "72": {
       "name": "Flymon",
       "src": "168_Flymon.png",
-      "x": -16,
-      "y": 4,
-      "zoom": 2.3802,
+      "x": 3.6,
+      "y": 6,
+      "zoom": 1.65,
       "flip": false
     },
     "73": {
       "name": "Woodmon",
       "src": "166_Woodmon.png",
-      "x": -34,
-      "y": 4,
-      "zoom": 2.0729,
+      "x": -18.3,
+      "y": 7.3,
+      "zoom": 1.7,
       "flip": false
     },
     "74": {
       "name": "Tyrannomon",
       "src": "087_Tyrannomon.png",
-      "x": -47,
-      "y": 4,
-      "zoom": 2.3443,
+      "x": -15.9,
+      "y": 3.5,
+      "zoom": 1.78,
       "flip": false
     },
     "75": {
       "name": "Triceramon",
       "src": "244_Triceramon.png",
-      "x": -33,
-      "y": 4,
-      "zoom": 2.164,
+      "x": -10.5,
+      "y": 4.7,
+      "zoom": 1.65,
       "flip": false
     },
     "76": {
       "name": "Airdramon",
       "src": "089_Airdramon.png",
-      "x": 5,
-      "y": -81,
+      "x": 4.5,
+      "y": -86.6,
       "zoom": 2.0261,
       "flip": false
     },
     "77": {
       "name": "Gekomon",
       "src": "103_Gekomon.png",
-      "x": 0,
-      "y": 4,
+      "x": -3.3,
+      "y": 3.8,
       "zoom": 2.9186,
       "flip": false
     },
     "78": {
       "name": "Coelamon",
       "src": "157_Coelamon.png",
-      "x": -30,
-      "y": 4,
-      "zoom": 2.2126,
+      "x": -11.2,
+      "y": -0.5,
+      "zoom": 1.89,
       "flip": false
     },
     "79": {
       "name": "Bakemon",
       "src": "097_Bakemon.png",
-      "x": -33,
-      "y": 4,
-      "zoom": 4.1899,
+      "x": -12.8,
+      "y": 8.6,
+      "zoom": 3.17,
       "flip": false
     },
     "80": {
       "name": "Phantomon",
       "src": "274_Phantomon.png",
-      "x": -63,
-      "y": 4,
-      "zoom": 3.3584,
+      "x": -29,
+      "y": -16,
+      "zoom": 2.81,
       "flip": false
     },
     "81": {
       "name": "Kokatorimon",
       "src": "099_Kokatorimon.png",
-      "x": -26,
-      "y": 4,
-      "zoom": 2.6361,
+      "x": 0.6,
+      "y": -3.7,
+      "zoom": 2.1,
       "flip": false
     },
     "82": {
@@ -611,24 +611,24 @@
     "83": {
       "name": "Shellmon",
       "src": "158_Shellmon.png",
-      "x": -35,
-      "y": 4,
-      "zoom": 1.7427,
+      "x": -11.9,
+      "y": 1.1,
+      "zoom": 1.56,
       "flip": false
     },
     "84": {
       "name": "Tortomon",
       "src": "153_Tortomon.png",
-      "x": -25,
-      "y": 13,
-      "zoom": 1.7124,
+      "x": -10.3,
+      "y": 28,
+      "zoom": 1.45,
       "flip": false
     },
     "85": {
       "name": "Dolphmon",
       "src": "164_Rukamon.png",
-      "x": -30,
-      "y": 4,
+      "x": 6.4,
+      "y": -45,
       "zoom": 3.1839,
       "flip": false
     },
@@ -639,33 +639,33 @@
     "87": {
       "name": "Octomon",
       "src": "155_Octomon.png",
-      "x": -33,
-      "y": 4,
-      "zoom": 2.0301,
+      "x": -11.4,
+      "y": 4.5,
+      "zoom": 1.64,
       "flip": false
     },
     "88": {
       "name": "Divermon",
       "src": "242_Hangyomon.png",
-      "x": -47,
-      "y": 4,
-      "zoom": 3.0645,
+      "x": 3.7,
+      "y": 0.7,
+      "zoom": 2.07,
       "flip": false
     },
     "89": {
       "name": "ShogunGekomon",
       "src": "207_TonosamaGekomon.png",
-      "x": -36,
-      "y": 4,
-      "zoom": 1.5506,
+      "x": 2.1,
+      "y": 9.7,
+      "zoom": 1.05,
       "flip": false
     },
     "90": {
       "name": "Seadramon",
       "src": "090_Seadramon.png",
-      "x": -54,
-      "y": 4,
-      "zoom": 2.5911,
+      "x": -30.8,
+      "y": 8.6,
+      "zoom": 2.2,
       "flip": false
     },
     "91": {
@@ -675,17 +675,17 @@
     "92": {
       "name": "Etemon",
       "src": "200_Etemon.png",
-      "x": -15,
-      "y": 4,
-      "zoom": 2.5274,
+      "x": 5.6,
+      "y": 2.3,
+      "zoom": 1.84,
       "flip": false
     },
     "93": {
       "name": "Ogremon",
       "src": "096_Ogremon.png",
-      "x": -63,
-      "y": 4,
-      "zoom": 1.9891,
+      "x": -44.9,
+      "y": -4.5,
+      "zoom": 1.68,
       "flip": false
     },
     "94": {
@@ -695,9 +695,9 @@
     "95": {
       "name": "Rockmon",
       "src": "180_Golemon.png",
-      "x": -22,
-      "y": 4,
-      "zoom": 2.0301,
+      "x": 0.4,
+      "y": -4.9,
+      "zoom": 1.49,
       "flip": false
     },
     "96": {
@@ -707,9 +707,9 @@
     "97": {
       "name": "Vademon",
       "src": "268_Vademon.png",
-      "x": -35,
-      "y": 4,
-      "zoom": 3.0267,
+      "x": -9,
+      "y": -3.3,
+      "zoom": 2.24,
       "flip": false
     },
     "98": {
@@ -719,89 +719,89 @@
     "99": {
       "name": "Mamemon",
       "src": "251_Mamemon.png",
-      "x": -30,
-      "y": 4,
-      "zoom": 3.787,
+      "x": -8.3,
+      "y": 13.8,
+      "zoom": 2.81,
       "flip": false
     },
     "100": {
       "name": "Guardromon",
       "src": "107_Guardromon.png",
-      "x": -49,
-      "y": 4,
-      "zoom": 1.8935,
+      "x": -14.1,
+      "y": 12.8,
+      "zoom": 1.42,
       "flip": false
     },
     "101": {
       "name": "Thundermon",
       "src": "177_Thundermon.png",
-      "x": -33,
-      "y": 4,
-      "zoom": 3.787,
+      "x": -14.7,
+      "y": -1.1,
+      "zoom": 2.93,
       "flip": false
     },
     "102": {
       "name": "Hagurumon",
       "src": "041_Hagurumon.png",
-      "x": -29,
-      "y": 11,
-      "zoom": 2.8959,
+      "x": -16,
+      "y": 21.6,
+      "zoom": 2.35,
       "flip": false
     },
     "103": {
       "name": "Clockmon",
       "src": "176_Clockmon.png",
-      "x": -39,
-      "y": 4,
-      "zoom": 1.6831,
+      "x": -18.6,
+      "y": 9.4,
+      "zoom": 1.38,
       "flip": false
     },
     "104": {
       "name": "Andromon",
       "src": "199_Andromon.png",
-      "x": -5,
-      "y": 4,
-      "zoom": 2.0776,
+      "x": 2.6,
+      "y": -0.9,
+      "zoom": 1.66,
       "flip": false
     },
     "105": {
       "name": "Numemon",
       "src": "091_Numemon.png",
-      "x": -52,
-      "y": 4,
-      "zoom": 3.5165,
-      "flip": false
+      "x": 9.6,
+      "y": 2.7,
+      "zoom": 2.17,
+      "flip": true
     },
     "106": {
       "name": "Sukamon",
       "src": "098_Sukamon.png",
-      "x": -12,
-      "y": 4,
-      "zoom": 1.9692,
+      "x": -5.4,
+      "y": 20.9,
+      "zoom": 1.53,
       "flip": false
     },
     "107": {
       "name": "Garbagemon",
       "src": "264_Garbamon.png",
-      "x": -51,
-      "y": 4,
-      "zoom": 2.8843,
+      "x": -23.9,
+      "y": -2.5,
+      "zoom": 2.38,
       "flip": false
     },
     "108": {
       "name": "Roachmon",
       "src": "119_Gokimon.png",
-      "x": -43,
-      "y": 4,
-      "zoom": 2.6941,
+      "x": -16.4,
+      "y": -16.5,
+      "zoom": 2.18,
       "flip": false
     },
     "109": {
       "name": "Raremon",
       "src": "102_Raremon.png",
-      "x": -16,
-      "y": 4,
-      "zoom": 1.641,
+      "x": -15.7,
+      "y": 4.7,
+      "zoom": 1.58,
       "flip": false
     },
     "110": {
@@ -811,57 +811,57 @@
     "111": {
       "name": "Megadramon",
       "src": "201_Megadramon.png",
-      "x": -47,
-      "y": 4,
-      "zoom": 1.5385,
+      "x": 3.7,
+      "y": -42.9,
+      "zoom": 1.58,
       "flip": false
     },
     "112": {
       "name": "Monzaemon",
       "src": "196_Monzaemon.png",
-      "x": -3,
-      "y": 4,
-      "zoom": 1.6129,
+      "x": 10.5,
+      "y": -4,
+      "zoom": 1.16,
       "flip": false
     },
     "113": {
       "name": "Tankmon",
       "src": "178_Tankmon.png",
-      "x": -34,
-      "y": 4,
-      "zoom": 1.8935,
+      "x": -4.4,
+      "y": 11.3,
+      "zoom": 1.49,
       "flip": false
     },
     "114": {
       "name": "Nanimon",
       "src": "179_Nanimon.png",
-      "x": -33,
-      "y": 4,
-      "zoom": 3.787,
+      "x": -10.8,
+      "y": -2.7,
+      "zoom": 2.88,
       "flip": false
     },
     "115": {
       "name": "Musyamon",
       "src": "189_Musyamon.png",
-      "x": -45,
-      "y": 4,
-      "zoom": 1.9692,
+      "x": -13.5,
+      "y": 4.1,
+      "zoom": 1.5,
       "flip": false
     },
     "116": {
       "name": "Kurisarimon",
       "src": "115_Chrysalimon.png",
-      "x": -42,
-      "y": 4,
-      "zoom": 2.5247,
+      "x": -14.8,
+      "y": 4.3,
+      "zoom": 1.92,
       "flip": false
     },
     "117": {
       "name": "Snimon",
       "src": "167_Snimon.png",
-      "x": -22,
-      "y": 4,
-      "zoom": 1.6275,
+      "x": -5.6,
+      "y": 13.8,
+      "zoom": 1.37,
       "flip": false
     },
     "118": {
@@ -875,9 +875,9 @@
     "119": {
       "name": "Cherrymon",
       "src": "263_Jureimon.png",
-      "x": -21,
-      "y": -63,
-      "zoom": 1.7512,
+      "x": -15.6,
+      "y": -55.3,
+      "zoom": 1.69,
       "flip": false
     },
     "120": {
@@ -887,33 +887,33 @@
     "121": {
       "name": "Mummymon",
       "src": "228_Mummymon.png",
-      "x": -10,
-      "y": 4,
-      "zoom": 2.2492,
+      "x": 2.9,
+      "y": 0.9,
+      "zoom": 1.85,
       "flip": false
     },
     "122": {
       "name": "Arukenimon",
       "src": "227_Archnemon.png",
-      "x": -41,
-      "y": 4,
-      "zoom": 1.7427,
+      "x": -15.6,
+      "y": -2.4,
+      "zoom": 1.55,
       "flip": false
     },
     "123": {
       "name": "Okuwamon",
       "src": "206_Ookuwamon.png",
-      "x": -33,
-      "y": 4,
-      "zoom": 1.6548,
+      "x": -2.4,
+      "y": 6.2,
+      "zoom": 1.37,
       "flip": false
     },
     "124": {
       "name": "MetalTyrannomon",
       "src": "269_MetalTyranomon.png",
-      "x": -20,
-      "y": 4,
-      "zoom": 1.6831,
+      "x": 8.9,
+      "y": -3.4,
+      "zoom": 1.29,
       "flip": false
     },
     "125": {
@@ -927,41 +927,41 @@
     "127": {
       "name": "MarineDevimon",
       "src": "236_MarineDevimon.png",
-      "x": -12,
-      "y": 4,
-      "zoom": 1.9457,
+      "x": 4.1,
+      "y": 13.2,
+      "zoom": 1.64,
       "flip": false
     },
     "128": {
       "name": "Dragomon",
       "src": "212_Dagomon.png",
-      "x": -30,
-      "y": 4,
-      "zoom": 2.1505,
+      "x": -21.1,
+      "y": -8.4,
+      "zoom": 1.93,
       "flip": false
     },
     "129": {
       "name": "MegaSeadramon",
       "src": "211_MegaSeadramon.png",
-      "x": -24,
-      "y": 4,
-      "zoom": 1.7124,
+      "x": -0.5,
+      "y": 27.4,
+      "zoom": 1.48,
       "flip": false
     },
     "130": {
       "name": "Ebidramon",
       "src": "154_Ebidramon.png",
-      "x": -37,
-      "y": 4,
+      "x": -35.4,
+      "y": -19.9,
       "zoom": 1.5629,
-      "flip": false
+      "flip": true
     },
     "131": {
       "name": "Vilemon",
       "src": "117_Evilmon.png",
-      "x": -39,
-      "y": 4,
-      "zoom": 2.6256,
+      "x": -6.9,
+      "y": 1.9,
+      "zoom": 1.92,
       "flip": false
     },
     "132": {
@@ -971,25 +971,25 @@
     "133": {
       "name": "Brachiomon",
       "src": "279_Brachimon.png",
-      "x": 2,
-      "y": 4,
+      "x": 13.6,
+      "y": 0.5,
       "zoom": 1.173,
       "flip": false
     },
     "134": {
       "name": "Drimogemon",
       "src": "147_Drimogemon.png",
-      "x": -30,
-      "y": 12,
+      "x": -20.9,
+      "y": 25.5,
       "zoom": 1.601,
       "flip": false
     },
     "135": {
       "name": "Flarerizamon",
       "src": "138_FlareLizamon.png",
-      "x": -20,
-      "y": 4,
-      "zoom": 2.3443,
+      "x": 6.2,
+      "y": -2.6,
+      "zoom": 1.92,
       "flip": false
     },
     "136": {
@@ -999,48 +999,48 @@
     "137": {
       "name": "Mojyamon",
       "src": "182_Mojyamon.png",
-      "x": -46,
-      "y": 4,
-      "zoom": 2.4615,
+      "x": -15.6,
+      "y": 4.2,
+      "zoom": 1.8,
       "flip": false
     },
     "138": {
       "name": "Frigimon",
       "src": "159_Yukidarumon.png",
-      "x": -20,
-      "y": 4,
-      "zoom": 3.1839,
+      "x": 1.1,
+      "y": 3.6,
+      "zoom": 2.27,
       "flip": false
     },
     "139": {
       "name": "Icemon",
       "src": "136_Icemon.png",
-      "x": 0,
-      "y": 4,
-      "zoom": 4.019,
+      "x": 20.7,
+      "y": 1.9,
+      "zoom": 2.88,
       "flip": false
     },
     "140": {
       "name": "Giromon",
       "src": "267_Giromon.png",
-      "x": -46,
-      "y": 4,
-      "zoom": 3.5804,
+      "x": -20.1,
+      "y": 8.3,
+      "zoom": 2.58,
       "flip": false
     },
     "141": {
       "name": "Vikemon",
       "src": "362_Vikemon.png",
-      "x": -7,
-      "y": 4,
-      "zoom": 1.082,
+      "x": 0,
+      "y": -0.6,
+      "zoom": 0.97,
       "flip": false
     },
     "142": {
       "name": "Lynxmon",
       "src": "281_Lynxmon.png",
-      "x": -34,
-      "y": 4,
+      "x": -8.3,
+      "y": -13.8,
       "zoom": 2.1175,
       "flip": false
     },
@@ -1051,105 +1051,105 @@
     "144": {
       "name": "Devidramon",
       "src": "186_Devidramon.png",
-      "x": -28,
-      "y": 4,
-      "zoom": 2.1175,
+      "x": -5.8,
+      "y": -17.7,
+      "zoom": 1.78,
       "flip": false
     },
     "145": {
       "name": "Kimeramon",
       "src": "243_Chimeramon.png",
-      "x": -47,
-      "y": 7,
-      "zoom": 1.0047,
+      "x": -26.2,
+      "y": 15,
+      "zoom": 0.92,
       "flip": false
     },
     "146": {
       "name": "Pukumon",
       "src": "329_Pukumon.png",
-      "x": -32,
-      "y": 4,
-      "zoom": 1.8404,
+      "x": -4.4,
+      "y": -3.4,
+      "zoom": 1.5,
       "flip": false
     },
     "147": {
       "name": "MetalSeadramon",
       "src": "359_MetalSeadramon.png",
-      "x": -14,
-      "y": 4,
-      "zoom": 1.5323,
+      "x": 6,
+      "y": -4.6,
+      "zoom": 1.33,
       "flip": false
     },
     "148": {
       "name": "Tylomon",
       "src": "209_Tylomon.png",
-      "x": -20,
-      "y": -113,
-      "zoom": 2.4959,
+      "x": 5,
+      "y": -0.9,
+      "zoom": 1.28,
       "flip": false
     },
     "149": {
       "name": "Scorpiomon",
       "src": "210_Anomalocarimon.png",
-      "x": -69,
-      "y": 4,
-      "zoom": 1.6976,
+      "x": -16.3,
+      "y": -0.7,
+      "zoom": 1.37,
       "flip": false
     },
     "150": {
       "name": "Antylamon",
       "src": "226_Antiramon.png",
-      "x": -5,
-      "y": 4,
-      "zoom": 1.6792,
+      "x": 2.4,
+      "y": 0.4,
+      "zoom": 1.5,
       "flip": false
     },
     "151": {
       "name": "H-Kabuterimon",
       "src": "299_HerculesKabuterimon.png",
-      "x": -25,
-      "y": 4,
-      "zoom": 1.2623,
+      "x": -5.4,
+      "y": 18.1,
+      "zoom": 1.03,
       "flip": false
     },
     "152": {
       "name": "Puppetmon",
       "src": "307_Pinnochimon.png",
-      "x": -6,
-      "y": 4,
-      "zoom": 1.7582,
+      "x": -16.2,
+      "y": 15,
+      "zoom": 1.26,
       "flip": false
     },
     "153": {
       "name": "SkullMammothmon",
       "src": "364_SkullMammon.png",
-      "x": -32,
-      "y": 4,
-      "zoom": 1.6548,
+      "x": 4.6,
+      "y": 0.2,
+      "zoom": 1.07,
       "flip": false
     },
     "154": {
       "name": "Valkyrimon",
       "src": "360_Valkyrimon.png",
-      "x": -8,
-      "y": 4,
-      "zoom": 2.1135,
+      "x": 12.7,
+      "y": 2.8,
+      "zoom": 1.51,
       "flip": false
     },
     "155": {
       "name": "LadyDevimon",
       "src": "216_LadyDevimon.png",
-      "x": -16,
-      "y": 4,
-      "zoom": 2.0261,
+      "x": 2.2,
+      "y": -12.4,
+      "zoom": 1.78,
       "flip": false
     },
     "156": {
       "name": "MetalEtemon",
       "src": "301_MetalEtemon.png",
-      "x": -32,
-      "y": 4,
-      "zoom": 2.27,
+      "x": -3.2,
+      "y": -0.5,
+      "zoom": 1.64,
       "flip": false
     },
     "157": {
@@ -1159,49 +1159,49 @@
     "158": {
       "name": "Gryphonmon",
       "src": "330_Gryphomon.png",
-      "x": -31,
-      "y": 4,
-      "zoom": 1.8935,
+      "x": 10.4,
+      "y": 1.1,
+      "zoom": 1.33,
       "flip": false
     },
     "159": {
       "name": "Infermon",
       "src": "233_Infermon.png",
-      "x": -33,
-      "y": 4,
-      "zoom": 1.7582,
+      "x": -11.9,
+      "y": 21.9,
+      "zoom": 1.52,
       "flip": false
     },
     "160": {
       "name": "Shadramon",
       "src": "260_Shadramon.png",
-      "x": -37,
-      "y": 4,
-      "zoom": 2.2087,
+      "x": -1.8,
+      "y": -12.2,
+      "zoom": 1.87,
       "flip": false
     },
     "161": {
       "name": "Boltmon",
       "src": "335_Boltmon.png",
-      "x": -43,
-      "y": 4,
-      "zoom": 1.9613,
+      "x": -17.9,
+      "y": -3.8,
+      "zoom": 1.64,
       "flip": false
     },
     "162": {
       "name": "Piedmon",
       "src": "304_Piemon.png",
-      "x": -5,
-      "y": 4,
-      "zoom": 1.8859,
+      "x": 0.8,
+      "y": 14,
+      "zoom": 1.62,
       "flip": false
     },
     "163": {
       "name": "Machinedramon",
       "src": "311_Mugendramon.png",
-      "x": -28,
-      "y": 4,
-      "zoom": 1.6548,
+      "x": 2.4,
+      "y": 6.6,
+      "zoom": 1.09,
       "flip": false
     },
     "164": {
@@ -1215,153 +1215,153 @@
     "165": {
       "name": "Apokarimon",
       "src": "351_Apocalymon.png",
-      "x": -32,
-      "y": 4,
-      "zoom": 1.448,
+      "x": -20.4,
+      "y": -5.4,
+      "zoom": 1.28,
       "flip": false
     },
     "166": {
       "name": "Ghoulmon",
       "src": "317_Deathmon.png",
-      "x": -44,
-      "y": 4,
-      "zoom": 1.3675,
+      "x": -16.3,
+      "y": 9.6,
+      "zoom": 1.1,
       "flip": false
     },
     "167": {
       "name": "Creepymon",
       "src": "305_Demon.png",
-      "x": -15,
-      "y": 4,
-      "zoom": 2.0954,
+      "x": -0.6,
+      "y": -2.9,
+      "zoom": 1.8,
       "flip": false
     },
     "168": {
       "name": "Armageddemon",
       "src": "332_Armagemon.png",
-      "x": -37,
-      "y": 4,
-      "zoom": 1.0761,
+      "x": -4.7,
+      "y": 14.6,
+      "zoom": 0.83,
       "flip": false
     },
     "169": {
       "name": "RedVegiemon",
       "src": "171_RedVegiemon.png",
-      "x": -34,
-      "y": 4,
-      "zoom": 2.5911,
+      "x": -12,
+      "y": 4.2,
+      "zoom": 2.13,
       "flip": false
     },
     "170": {
       "name": "Kuwagamon",
       "src": "101_Kuwagamon.png",
-      "x": -34,
-      "y": 4,
+      "x": -13.5,
+      "y": 11.3,
       "zoom": 1.4066,
       "flip": false
     },
     "171": {
       "name": "Yanmamon",
       "src": "169_Yanmamon.png",
-      "x": -44,
-      "y": 4,
+      "x": -15.7,
+      "y": -11.5,
       "zoom": 1.8404,
       "flip": false
     },
     "172": {
       "name": "Dokugumon",
       "src": "187_Dokugamon.png",
-      "x": -36,
-      "y": 9,
-      "zoom": 2.0094,
+      "x": 0,
+      "y": 26.1,
+      "zoom": 1.66,
       "flip": false
     },
     "173": {
       "name": "Goburimon",
       "src": "053_Goblimon.png",
-      "x": -26,
-      "y": 4,
-      "zoom": 2.854,
+      "x": 5.1,
+      "y": 0.3,
+      "zoom": 1.94,
       "flip": false
     },
     "174": {
       "name": "Minotarumon",
       "src": "135_Minotarumon.png",
-      "x": -22,
-      "y": 4,
-      "zoom": 1.8066,
+      "x": -4.5,
+      "y": 3.8,
+      "zoom": 1.45,
       "flip": false
     },
     "175": {
       "name": "Flymon",
       "src": "168_Flymon.png",
-      "x": -16,
-      "y": 4,
-      "zoom": 2.3802,
+      "x": 3.6,
+      "y": 6,
+      "zoom": 1.65,
       "flip": false
     },
     "176": {
       "name": "Woodmon",
       "src": "166_Woodmon.png",
-      "x": -34,
-      "y": 4,
-      "zoom": 2.0729,
+      "x": -18.3,
+      "y": 7.3,
+      "zoom": 1.7,
       "flip": false
     },
     "177": {
       "name": "Triceramon",
       "src": "244_Triceramon.png",
-      "x": -33,
-      "y": 4,
-      "zoom": 2.164,
+      "x": -10.5,
+      "y": 4.7,
+      "zoom": 1.65,
       "flip": false
     },
     "178": {
       "name": "Airdramon",
       "src": "089_Airdramon.png",
-      "x": 5,
-      "y": -81,
+      "x": 4.5,
+      "y": -86.6,
       "zoom": 2.0261,
       "flip": false
     },
     "179": {
       "name": "Phantomon",
       "src": "274_Phantomon.png",
-      "x": -63,
-      "y": 4,
-      "zoom": 3.3584,
+      "x": -29,
+      "y": -16,
+      "zoom": 2.81,
       "flip": false
     },
     "180": {
       "name": "Kokatorimon",
       "src": "099_Kokatorimon.png",
-      "x": -26,
-      "y": 4,
-      "zoom": 2.6361,
+      "x": 0.6,
+      "y": -3.7,
+      "zoom": 2.1,
       "flip": false
     },
     "181": {
       "name": "Tortomon",
       "src": "153_Tortomon.png",
-      "x": -25,
-      "y": 13,
-      "zoom": 1.7124,
+      "x": -10.3,
+      "y": 28,
+      "zoom": 1.45,
       "flip": false
     },
     "182": {
       "name": "ShogunGekomon",
       "src": "207_TonosamaGekomon.png",
-      "x": -36,
-      "y": 4,
-      "zoom": 1.5506,
+      "x": 2.1,
+      "y": 9.7,
+      "zoom": 1.05,
       "flip": false
     },
     "183": {
       "name": "Seadramon",
       "src": "090_Seadramon.png",
-      "x": -54,
-      "y": 4,
-      "zoom": 2.5911,
+      "x": -30.8,
+      "y": 8.6,
+      "zoom": 2.2,
       "flip": false
     },
     "184": {
@@ -1379,9 +1379,9 @@
     "186": {
       "name": "Vademon",
       "src": "268_Vademon.png",
-      "x": -35,
-      "y": 4,
-      "zoom": 3.0267,
+      "x": -9,
+      "y": -3.3,
+      "zoom": 2.24,
       "flip": false
     },
     "187": {
@@ -1391,57 +1391,57 @@
     "188": {
       "name": "Guardromon",
       "src": "107_Guardromon.png",
-      "x": -49,
-      "y": 4,
-      "zoom": 1.8935,
+      "x": -14.1,
+      "y": 12.8,
+      "zoom": 1.42,
       "flip": false
     },
     "189": {
       "name": "Numemon",
       "src": "091_Numemon.png",
-      "x": -52,
-      "y": 4,
-      "zoom": 3.5165,
-      "flip": false
+      "x": 9.6,
+      "y": 2.7,
+      "zoom": 2.17,
+      "flip": true
     },
     "190": {
       "name": "Numemon",
       "src": "091_Numemon.png",
-      "x": -52,
-      "y": 4,
-      "zoom": 3.5165,
-      "flip": false
+      "x": 9.6,
+      "y": 2.7,
+      "zoom": 2.17,
+      "flip": true
     },
     "191": {
       "name": "Numemon",
       "src": "091_Numemon.png",
-      "x": -52,
-      "y": 4,
-      "zoom": 3.5165,
-      "flip": false
+      "x": 9.6,
+      "y": 2.7,
+      "zoom": 2.17,
+      "flip": true
     },
     "192": {
       "name": "Numemon",
       "src": "091_Numemon.png",
-      "x": -52,
-      "y": 4,
-      "zoom": 3.5165,
-      "flip": false
+      "x": 9.6,
+      "y": 2.7,
+      "zoom": 2.17,
+      "flip": true
     },
     "193": {
       "name": "Numemon",
       "src": "091_Numemon.png",
-      "x": -52,
-      "y": 4,
-      "zoom": 3.5165,
-      "flip": false
+      "x": 9.6,
+      "y": 2.7,
+      "zoom": 2.17,
+      "flip": true
     },
     "194": {
       "name": "Raremon",
       "src": "102_Raremon.png",
-      "x": -16,
-      "y": 4,
-      "zoom": 1.641,
+      "x": -15.7,
+      "y": 4.7,
+      "zoom": 1.58,
       "flip": false
     },
     "195": {
@@ -1451,33 +1451,33 @@
     "196": {
       "name": "Tankmon",
       "src": "178_Tankmon.png",
-      "x": -34,
-      "y": 4,
-      "zoom": 1.8935,
+      "x": -4.4,
+      "y": 11.3,
+      "zoom": 1.49,
       "flip": false
     },
     "197": {
       "name": "Musyamon",
       "src": "189_Musyamon.png",
-      "x": -45,
-      "y": 4,
-      "zoom": 1.9692,
+      "x": -13.5,
+      "y": 4.1,
+      "zoom": 1.5,
       "flip": false
     },
     "198": {
       "name": "Kurisarimon",
       "src": "115_Chrysalimon.png",
-      "x": -42,
-      "y": 4,
-      "zoom": 2.5247,
+      "x": -14.8,
+      "y": 4.3,
+      "zoom": 1.92,
       "flip": false
     },
     "199": {
       "name": "Snimon",
       "src": "167_Snimon.png",
-      "x": -22,
-      "y": 4,
-      "zoom": 1.6275,
+      "x": -5.6,
+      "y": 13.8,
+      "zoom": 1.37,
       "flip": false
     },
     "200": {
@@ -1491,9 +1491,9 @@
     "201": {
       "name": "Cherrymon",
       "src": "263_Jureimon.png",
-      "x": -21,
-      "y": -63,
-      "zoom": 1.7512,
+      "x": -15.6,
+      "y": -55.3,
+      "zoom": 1.69,
       "flip": false
     },
     "202": {
@@ -1503,32 +1503,32 @@
     "203": {
       "name": "MegaSeadramon",
       "src": "211_MegaSeadramon.png",
-      "x": -24,
-      "y": 4,
-      "zoom": 1.7124,
+      "x": -0.5,
+      "y": 27.4,
+      "zoom": 1.48,
       "flip": false
     },
     "204": {
       "name": "Ebidramon",
       "src": "154_Ebidramon.png",
-      "x": -37,
-      "y": 4,
+      "x": -35.4,
+      "y": -19.9,
       "zoom": 1.5629,
-      "flip": false
+      "flip": true
     },
     "205": {
       "name": "Vilemon",
       "src": "117_Evilmon.png",
-      "x": -39,
-      "y": 4,
-      "zoom": 2.6256,
+      "x": -6.9,
+      "y": 1.9,
+      "zoom": 1.92,
       "flip": false
     },
     "206": {
       "name": "Drimogemon",
       "src": "147_Drimogemon.png",
-      "x": -30,
-      "y": 12,
+      "x": -20.9,
+      "y": 25.5,
       "zoom": 1.601,
       "flip": false
     },
@@ -1543,41 +1543,41 @@
     "208": {
       "name": "Vikemon",
       "src": "362_Vikemon.png",
-      "x": -7,
-      "y": 4,
-      "zoom": 1.082,
+      "x": 0,
+      "y": -0.6,
+      "zoom": 0.97,
       "flip": false
     },
     "209": {
       "name": "MetalSeadramon",
       "src": "359_MetalSeadramon.png",
-      "x": -14,
-      "y": 4,
-      "zoom": 1.5323,
+      "x": 6,
+      "y": -4.6,
+      "zoom": 1.33,
       "flip": false
     },
     "210": {
       "name": "Scorpiomon",
       "src": "210_Anomalocarimon.png",
-      "x": -69,
-      "y": 4,
-      "zoom": 1.6976,
+      "x": -16.3,
+      "y": -0.7,
+      "zoom": 1.37,
       "flip": false
     },
     "211": {
       "name": "Antylamon",
       "src": "226_Antiramon.png",
-      "x": -5,
-      "y": 4,
-      "zoom": 1.6792,
+      "x": 2.4,
+      "y": 0.4,
+      "zoom": 1.5,
       "flip": false
     },
     "212": {
       "name": "Pharaohmon",
       "src": "366_Pharaohmon.png",
-      "x": -3,
-      "y": 4,
-      "zoom": 1.7895,
+      "x": 2.5,
+      "y": -23.6,
+      "zoom": 1.47,
       "flip": false
     },
     "213": {
@@ -1587,17 +1587,17 @@
     "214": {
       "name": "Zanbamon",
       "src": "338_Zanbamon.png",
-      "x": -53,
-      "y": 4,
-      "zoom": 1.8066,
+      "x": -13,
+      "y": 11.3,
+      "zoom": 1.24,
       "flip": false
     },
     "215": {
       "name": "HiAndromon",
       "src": "319_HiAndromon.png",
-      "x": -6,
-      "y": 4,
-      "zoom": 1.9771,
+      "x": 6.5,
+      "y": -1.1,
+      "zoom": 1.76,
       "flip": false
     },
     "216": {
@@ -1607,17 +1607,17 @@
     "217": {
       "name": "Datamon",
       "src": "221_Nanomon.png",
-      "x": 0,
-      "y": 29,
-      "zoom": 2.0949,
+      "x": -23.8,
+      "y": 46.8,
+      "zoom": 1.8,
       "flip": false
     },
     "218": {
       "name": "Knightmon",
       "src": "278_Knightmon.png",
-      "x": -15,
-      "y": 4,
-      "zoom": 1.9304,
+      "x": 8.4,
+      "y": 0.5,
+      "zoom": 1.41,
       "flip": false
     },
     "219": {
@@ -1627,9 +1627,9 @@
     "220": {
       "name": "Persiamon",
       "src": "Bastemon.png",
-      "x": -8,
-      "y": 4,
-      "zoom": 2.2492,
+      "x": 0.2,
+      "y": 1.7,
+      "zoom": 1.98,
       "flip": false
     },
     "221": {
@@ -1655,9 +1655,9 @@
     "226": {
       "name": "BK WarGreymon",
       "src": "363_BlackWarGreymon.png",
-      "x": -65,
-      "y": 4,
-      "zoom": 1.9497,
+      "x": -31.5,
+      "y": 2.4,
+      "zoom": 1.6,
       "flip": false
     },
     "227": {
@@ -1675,17 +1675,17 @@
     "229": {
       "name": "BK Imperialdramon",
       "src": "334_ImperialdramonDragonBlack.png",
-      "x": -38,
-      "y": 4,
-      "zoom": 1.6688,
+      "x": -29.1,
+      "y": -14,
+      "zoom": 1.49,
       "flip": false
     },
     "230": {
       "name": "BK WarGrowlmon",
       "src": "248_BlackMegaloGrowlmon.png",
-      "x": -47,
-      "y": 4,
-      "zoom": 1.9306,
+      "x": -20.4,
+      "y": -8.7,
+      "zoom": 1.77,
       "flip": false
     },
     "231": {
@@ -1695,48 +1695,48 @@
     "232": {
       "name": "MetalGreymon",
       "src": "195_MetalGreymon.png",
-      "x": -49,
-      "y": 4,
-      "zoom": 1.641,
+      "x": -12.9,
+      "y": -24.3,
+      "zoom": 1.58,
       "flip": true
     },
     "233": {
       "name": "Paildramon",
       "src": "224_Paildramon.png",
-      "x": -29,
-      "y": 4,
-      "zoom": 1.641,
+      "x": -3.2,
+      "y": 1.7,
+      "zoom": 1.54,
       "flip": false
     },
     "234": {
       "name": "WarGrowlmon",
       "src": "229_MegaloGrowlmon.png",
-      "x": -47,
-      "y": 4,
-      "zoom": 1.9306,
+      "x": -11.7,
+      "y": -11.2,
+      "zoom": 1.83,
       "flip": false
     },
     "235": {
       "name": "MagnaAngemon",
       "src": "223_HolyAngemon.png",
-      "x": -34,
-      "y": 4,
-      "zoom": 1.9692,
+      "x": -19.2,
+      "y": -4,
+      "zoom": 1.69,
       "flip": false
     },
     "236": {
       "name": "Taomon",
       "src": "231_Taomon.png",
-      "x": -30,
-      "y": 4,
-      "zoom": 2.4311,
+      "x": -8.9,
+      "y": 2.7,
+      "zoom": 1.84,
       "flip": false
     },
     "237": {
       "name": "Kyukimon",
       "src": "238_Kyukimon.png",
-      "x": -33,
-      "y": 4,
+      "x": -1.6,
+      "y": -25.2,
       "zoom": 1.9891,
       "flip": false
     },
@@ -1747,9 +1747,9 @@
     "239": {
       "name": "GrapLeomon",
       "src": "277_GrappLeomon.png",
-      "x": -43,
-      "y": 4,
-      "zoom": 1.9304,
+      "x": -22.3,
+      "y": 0.7,
+      "zoom": 1.87,
       "flip": false
     },
     "240": {
@@ -1799,9 +1799,9 @@
     "251": {
       "name": "Fladramon",
       "src": "288_Fladramon.png",
-      "x": -1,
-      "y": 4,
-      "zoom": 2.7546,
+      "x": 3.8,
+      "y": -11.4,
+      "zoom": 2.15,
       "flip": false
     }
   }
