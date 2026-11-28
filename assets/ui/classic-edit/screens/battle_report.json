@@ -20,48 +20,59 @@
           "y": 0,
           "layout": "column",
           "gap": 0
+        },
+        {
+          "type": "group",
+          "id": "header_box",
+          "x": 11,
+          "y": 15,
+          "w": 125,
+          "h": 21,
+          "clip": true,
+          "visible": "report.header > 0",
+          "children": [
+            {
+              "type": "image",
+              "id": "header_cap",
+              "src": "disc:report/33",
+              "x": -3,
+              "y": 0,
+              "w": 108,
+              "h": 21,
+              "flip": "x"
+            },
+            {
+              "type": "nine",
+              "id": "header",
+              "slice": [
+                4,
+                7,
+                16,
+                7
+              ],
+              "src": "disc:report/33",
+              "x": 13,
+              "y": 0,
+              "w": 100,
+              "h": 21
+            },
+            {
+              "type": "text",
+              "id": "gain",
+              "x": 4.5,
+              "y": 8,
+              "w": 100,
+              "h": 9,
+              "text": "{report.gain} {report.exp_label}",
+              "font": "f3",
+              "size": 12,
+              "color": "#ffffff",
+              "align": "center",
+              "visible": "report.gain_on == 1"
+            }
+          ]
         }
       ]
-    },
-    {
-      "type": "image",
-      "id": "header",
-      "src": "disc:report/33",
-      "x": 0,
-      "y": 15,
-      "w": 108,
-      "h": 21,
-      "visible": "report.header > 0",
-      "anchor": "tl"
-    },
-    {
-      "type": "text",
-      "id": "gain",
-      "x": 18,
-      "y": 23,
-      "w": 48,
-      "h": 9,
-      "text": "{report.gain}",
-      "font": "f3",
-      "size": 12,
-      "color": "#ffffff",
-      "align": "right",
-      "visible": "report.gain_on == 1",
-      "anchor": "tl"
-    },
-    {
-      "type": "text",
-      "id": "gain_label",
-      "x": 69,
-      "y": 23,
-      "w": 28,
-      "h": 9,
-      "text": "{report.exp_label}",
-      "font": "f3",
-      "size": 12,
-      "color": "#ffffff",
-      "visible": "report.gain_on == 1",
-      "anchor": "tl"
     }
   ]
 }
