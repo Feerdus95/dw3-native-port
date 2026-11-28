@@ -79,17 +79,6 @@
           "visible": "report.footer > 0"
         }
       ]
-    },
-    {
-      "type": "image",
-      "id": "header",
-      "src": "disc:report/33",
-      "x": 0,
-      "y": 15,
-      "w": 108,
-      "h": 21,
-      "visible": "report.header > 0",
-      "anchor": "tl"
     }
   ]
 }
