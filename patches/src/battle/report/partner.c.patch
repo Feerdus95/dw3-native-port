@@ -1,6 +1,6 @@
 --- a/src/battle/report/partner.c
 +++ b/src/battle/report/partner.c
-@@ -66,6 +66,76 @@
+@@ -66,6 +66,77 @@
      }
  }
  
@@ -54,7 +54,8 @@
 +    native_ui_hide_window(windows->expLabel);
 +    native_ui_hide_window(windows->exp);
 +    p.fade = partner->fade.level * 1000 / 0x1000;
-+    p.level_blink = partner->levelBlink.on != 0 ? partner->levelBlink.frame + 1 : 0; /* the animation step: it plays once and holds the last */
++    /* the animation step: it plays once and holds the last; as the original, only while the panel gives its exp (substate 20 on) */
++    p.level_blink = partner->substate >= 20 && partner->levelBlink.on != 0 ? partner->levelBlink.frame + 1 : 0;
 +    p.selected = partner->selected != 0;
 +    p.slot_sel = partner->selected != 0 && partner->substate >= 20 && partner->slot >= 0 && partner->slot < 3 && partner->slots[partner->slot] >= 4 ? partner->slot : -1;
 +    windowText(windows->levelLabel, STFGTREP_lvLabel, sizeof STFGTREP_lvLabel);
@@ -65,7 +66,7 @@
 +        native_ui_hide_window(windows->slots[i].name);
 +        native_ui_hide_window(windows->slots[i].level);
 +        p.slot_on[i] = partner->slots[i] >= 4 && partner->fade.level != 0 && windows->slots[i].name->visible != 0;
-+        p.slot_blink[i] = partner->slotBlinks[i].blink.on != 0 ? partner->slotBlinks[i].blink.frame + 1 : 0;
++        p.slot_blink[i] = partner->substate >= 20 && partner->slotBlinks[i].blink.on != 0 ? partner->slotBlinks[i].blink.frame + 1 : 0;
 +        windowText(windows->slots[i].name, p.slot_name[i], sizeof p.slot_name[i]);
 +        windowText(windows->slots[i].level, p.slot_level[i], sizeof p.slot_level[i]);
 +    }
@@ -77,7 +78,7 @@
  /* Draws a partner's panel: the level and slot blinks, the cursor, the
     partner's animation and its frames */
  void STFGTREP_drawPartner(ReportPartner *partner) {
-@@ -73,6 +143,9 @@
+@@ -73,6 +144,9 @@
      s32 digimon;
      s32 y;
      s32 i;
@@ -87,7 +88,7 @@
  
      initSpriteDrawer(&sprite);
      sprite.setLayerId(partner->layer, partner->depth);
-@@ -87,6 +160,9 @@
+@@ -87,6 +161,9 @@
              }
              sprite.setClutRow(partner->levelBlink.frame);
              y = partner->index * 50;
@@ -97,7 +98,7 @@
              sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x22, 0x63, y + 0x2B);
              sprite.setClutRow(0);
          }
-@@ -100,6 +176,9 @@
+@@ -100,6 +177,9 @@
                  }
                  sprite.setClutRow(partner->slotBlinks[i].blink.frame);
                  y = partner->index * 50 + i * 15;
@@ -107,7 +108,7 @@
                  sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x23, 0xEF, y + 0x23);
              }
          }
-@@ -114,10 +193,16 @@
+@@ -114,10 +194,16 @@
          }
          sprite.setClutRow(partner->cursorFrame);
          y = partner->index * 50;
@@ -124,7 +125,7 @@
                  sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x25, 0x87, y + 0x26);
              }
          }
-@@ -138,11 +223,24 @@
+@@ -138,11 +224,24 @@
                  partner->frame = 0;
              }
          }
@@ -149,7 +150,7 @@
          if (partner->levelBlink.on != 0) {
              sprite.setClutRow(0);
          }
-@@ -156,6 +254,9 @@
+@@ -156,6 +255,9 @@
              } else {
                  sprite.setClutRow(0);
              }
@@ -159,7 +160,7 @@
              sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x20, 0x87, y + 0x26);
          }
      }
-@@ -196,14 +297,26 @@
+@@ -196,14 +298,26 @@
     in the battle, and blinks the slot when its level goes up */
  static inline void giveDigimonExp(ReportPartner *partner) {
      s32 member;
@@ -187,7 +188,7 @@
      }
      partner->substate++;
  }
-@@ -461,9 +574,15 @@
+@@ -461,9 +575,15 @@
          if (partner->targetExp > 999999) {
              partner->targetExp = 999999;
          }
