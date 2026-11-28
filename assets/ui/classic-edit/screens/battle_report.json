@@ -23,13 +23,64 @@
         },
         {
           "type": "group",
+          "id": "header_solo_box",
+          "x": 11,
+          "y": 15,
+          "w": 125,
+          "h": 21,
+          "clip": true,
+          "visible": "report.header > 0 and not report.dv_gain",
+          "children": [
+            {
+              "type": "image",
+              "id": "header_solo_cap",
+              "src": "disc:report/33",
+              "x": -3,
+              "y": 0,
+              "w": 108,
+              "h": 21,
+              "flip": "x"
+            },
+            {
+              "type": "nine",
+              "id": "header_solo",
+              "slice": [
+                4,
+                7,
+                16,
+                7
+              ],
+              "src": "disc:report/33",
+              "x": 13,
+              "y": 0,
+              "w": 100,
+              "h": 21
+            },
+            {
+              "type": "text",
+              "y": 8,
+              "h": 9,
+              "font": "f3",
+              "size": 12,
+              "color": "#ffffff",
+              "align": "center",
+              "id": "gain_solo",
+              "x": 4.5,
+              "w": 100,
+              "text": "{report.gain} {report.exp_label}",
+              "visible": "report.gain_on == 1"
+            }
+          ]
+        },
+        {
+          "type": "group",
           "id": "header_box",
           "x": 11,
           "y": 15,
           "w": 190,
           "h": 21,
           "clip": true,
-          "visible": "report.header > 0",
+          "visible": "report.header > 0 and report.dv_gain",
           "children": [
             {
               "type": "image",
@@ -64,25 +115,11 @@
               "size": 12,
               "color": "#ffffff",
               "align": "center",
-              "id": "gain_solo",
-              "x": 37.5,
-              "w": 100,
-              "text": "{report.gain} {report.exp_label}",
-              "visible": "report.gain_on == 1 and not report.dv_gain"
-            },
-            {
-              "type": "text",
-              "y": 8,
-              "h": 9,
-              "font": "f3",
-              "size": 12,
-              "color": "#ffffff",
-              "align": "center",
               "id": "gain",
               "x": 6,
               "w": 72,
               "text": "{report.gain} {report.exp_label}",
-              "visible": "report.dv_gain"
+              "visible": "report.gain_on == 1"
             },
             {
               "type": "rect",
@@ -92,7 +129,7 @@
               "w": 1,
               "h": 10,
               "fill": "#00c8ff",
-              "visible": "report.dv_gain"
+              "visible": "report.gain_on == 1"
             },
             {
               "type": "text",
@@ -106,7 +143,7 @@
               "x": 83,
               "w": 88,
               "text": "{report.dv_gain} DV {report.exp_label}",
-              "visible": "report.dv_gain"
+              "visible": "report.gain_on == 1"
             }
           ]
         }

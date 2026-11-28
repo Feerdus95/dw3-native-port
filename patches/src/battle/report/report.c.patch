@@ -1,6 +1,6 @@
 --- a/src/battle/report/report.c
 +++ b/src/battle/report/report.c
-@@ -15,9 +15,44 @@
+@@ -15,9 +15,45 @@
      window->setLines(window, 2);
  }
  
@@ -23,7 +23,8 @@
 +        rep.footer = report->footer.level * 1000 / 0x1000;
 +        rep.gain_on = on;
 +        rep.gain = on ? report->exp[report->step] : 0;
-+        STFGTREP_dvText(on ? report->step : -1, rep.dv_gain);
++        /* from the header's first frame, ahead of the texts: a theme sizes the header by it */
++        STFGTREP_dvText(report->header.level != 0 && report->step < report->count ? report->step : -1, rep.dv_gain);
 +        rep.exp_label[0] = 0;
 +        label = children->expLabel;
 +        if (label->text[0].data != NULL) {
@@ -45,7 +46,7 @@
  
      if (report->arrowOn != 0) {
          if (GFX.funcs.getTime() - report->arrowTime >= 5) {
-@@ -30,6 +65,9 @@
+@@ -30,6 +66,9 @@
          sprite.setTexture(0x140, 0);
          sprite.setLayerId(report->layer, report->depth - 2);
          sprite.setClutRow(report->arrowFrame);
@@ -55,7 +56,7 @@
          sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 10, 0x123, 0xD0);
      }
      initSpriteDrawer(&sprite);
-@@ -42,6 +80,25 @@
+@@ -42,6 +81,25 @@
      } else {
          report->bgSkip = 1;
      }
@@ -81,7 +82,7 @@
      sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x1E, report->bgScroll, report->bgScroll);
      sprite.setLayerId(report->layer, report->depth - 1);
      if (report->header.level != 0) {
-@@ -297,6 +354,9 @@
+@@ -297,6 +355,9 @@
          switch (report->substate) {
          case 0:
          default:
@@ -91,7 +92,7 @@
              STFGTREP_funcs.loadFiles();
              report->substate++;
              break;
-@@ -335,6 +395,17 @@
+@@ -335,6 +396,17 @@
                  break;
              }
              for (i = 0; i < report->count; i++) {
@@ -109,7 +110,7 @@
                  if (BATTLE_RESULT.partners[i].fought != 0) {
                      children->partners[i] = STFGTREP_createPartner(report, i, exp);
                      report->exp[i] = children->partners[i]->boostExp(children->partners[i]);
-@@ -344,10 +415,16 @@
+@@ -344,10 +416,16 @@
              }
              report->header.duration = 10;
              report->footer.duration = 10;
