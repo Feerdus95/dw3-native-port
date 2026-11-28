@@ -98,6 +98,7 @@ typedef struct {
     int portrait;                  /* the partner's picture now, a frame of the report's sprites */
     char slot_dv_left[3][8];       /* the DV exp left to the Digimon's next level; empty none (level 99) */
     int slot_dv_fill[3];           /* that level's progress, 0..1000 */
+    int slot_dv_gain[3];           /* 1: this report gives the slot's Digimon DV exp */
 } NativeUiReportPartner;
 void native_ui_report_partner(int index, const NativeUiReportPartner *p);
 

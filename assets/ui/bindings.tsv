@@ -95,6 +95,9 @@ report.partner[].slot1_dv_left	text	0	0	DV exp left to the second Digimon's next
 report.partner[].slot1_dv_fill	number	0	1000	That level's progress, 0..1000
 report.partner[].slot2_dv_left	text	0	0	DV exp left to the third Digimon's next level; empty at 99
 report.partner[].slot2_dv_fill	number	0	1000	That level's progress, 0..1000
+report.partner[].slot0_dv_gain	number	0	1	1: this report gives that Digimon DV exp
+report.partner[].slot1_dv_gain	number	0	1	1: this report gives that Digimon DV exp
+report.partner[].slot2_dv_gain	number	0	1	1: this report gives that Digimon DV exp
 techs.row[].icon	number	55	99	The original's icon (a frame of the menu sprites)
 techs.mp_label	text	0	0	The game's word for MP
 techs.mp_text	text	0	0	A temporary Digimon's text in place of its MP (++)
