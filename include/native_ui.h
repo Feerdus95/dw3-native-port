@@ -86,7 +86,7 @@ typedef struct {
     int header, footer;            /* how far the header and footer bands are faded in, 0..1000 */
     int gain, gain_on;             /* the exp the partner on show gets, while it is shown */
     char exp_label[16], lv_label[16]; /* the game's own words for them */
-    char dv_gain[12];              /* the DV exp that partner's Digimon get, while the header is up: "10", "10/50" when they differ; empty none */
+    char dv_gain[16];              /* the DV exp that partner's Digimon get, while the header is up: "10", "10 / 50" when they differ; empty none */
 } NativeUiReport;
 void native_ui_report(const NativeUiReport *r);
 typedef struct {

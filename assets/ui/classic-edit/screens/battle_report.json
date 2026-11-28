@@ -77,7 +77,7 @@
           "id": "header_box",
           "x": 11,
           "y": 15,
-          "w": 152,
+          "w": 158,
           "h": 21,
           "clip": true,
           "visible": "report.header > 0 and report.dv_gain",
@@ -104,7 +104,7 @@
               "src": "disc:report/33",
               "x": 13,
               "y": 0,
-              "w": 127,
+              "w": 133,
               "h": 21
             },
             {
@@ -141,7 +141,7 @@
               "align": "center",
               "id": "dv_gain",
               "x": 70,
-              "w": 60,
+              "w": 66,
               "text": "{report.dv_gain} DV",
               "visible": "report.gain_on == 1"
             }

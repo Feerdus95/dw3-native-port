@@ -67,7 +67,7 @@ report.gain	number	0	99999	The exp the partner on show gets
 report.gain_on	number	0	1	1: that exp is on show
 report.exp_label	text	0	0	The game's word for exp
 report.lv_label	text	0	0	The game's word for level
-report.dv_gain	text	0	0	The DV exp the partner on show's Digimon get ("10", "10/50"), as long as the header is up; empty none
+report.dv_gain	text	0	0	The DV exp the partner on show's Digimon get ("10", "10 / 50"), as long as the header is up; empty none
 report.partner	list	0	3	The party's panels
 report.partner[].fade	number	0	1000	How far the panel is faded in; 0 it is not there
 report.partner[].name	text	0	0	The partner's name

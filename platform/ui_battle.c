@@ -219,7 +219,7 @@ static const UiBindingDef DEFS[] = {
     {"report.gain_on", UI_T_NUM, 0, 1, "1: that exp is on show"},
     {"report.exp_label", UI_T_STR, 0, 0, "The game's word for exp"},
     {"report.lv_label", UI_T_STR, 0, 0, "The game's word for level"},
-    {"report.dv_gain", UI_T_STR, 0, 0, "The DV exp the partner on show's Digimon get (\"10\", \"10/50\"), as long as the header is up; empty none"},
+    {"report.dv_gain", UI_T_STR, 0, 0, "The DV exp the partner on show's Digimon get (\"10\", \"10 / 50\"), as long as the header is up; empty none"},
     {"report.partner", UI_T_LIST, 0, 3, "The party's panels"},
 #define X(n, type, lo, hi, doc) {"report.partner[]." n, type, lo, hi, doc},
     REP_FIELDS(X)
