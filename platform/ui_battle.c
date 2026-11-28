@@ -1,6 +1,7 @@
 /* HD UI adapter: the battle HUD (screen "battle_hud"). FIGHTSTG_drawHud (patches/src/battle/battle_mode/hud.c) pushes the values every frame
    it draws; the screen shows while they keep coming. */
 #include <SDL3/SDL.h>
+#include <string.h>
 #include "ui_game.h"
 #include "../include/native_ui.h"
 
@@ -53,7 +54,7 @@ void native_ui_partner_info(const NativeUiInfo *i) {
     s_info_at = SDL_GetTicks();
 }
 
-enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_TAGS, B_ATTRIBUTE, B_ELEMENT, B_WEAKS, B_WEAK, B_WEAK_LABEL, B_FOE_TAGS, B_FOE_ATTRIBUTE, B_FOE_ELEMENT, B_FOE_WEAKS, B_FOE_WEAK, B_FOE_WEAK_LABEL, B_MATCHUP, B_MATCHUP_LABEL, B_ELEMENT_ID, B_FOE_ELEMENT_ID, B_SPECIES, B_FOE_SPECIES, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_DV_GAIN, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 29 };
+enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_TAGS, B_ATTRIBUTE, B_ELEMENT, B_WEAKS, B_WEAK, B_WEAK_LABEL, B_FOE_TAGS, B_FOE_ATTRIBUTE, B_FOE_ELEMENT, B_FOE_WEAKS, B_FOE_WEAK, B_FOE_WEAK_LABEL, B_MATCHUP, B_MATCHUP_LABEL, B_ELEMENT_ID, B_FOE_ELEMENT_ID, B_SPECIES, B_FOE_SPECIES, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_DV_GAIN, B_REP_DV_MIXED, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 29 };
 /* The report's partner fields, in the order of B_REP_P + n: name, type, min, max, what it is */
 #define REP_FIELDS(X) \
     X("fade", UI_T_NUM, 0, 1000, "How far the panel is faded in; 0 it is not there") \
@@ -220,6 +221,7 @@ static const UiBindingDef DEFS[] = {
     {"report.exp_label", UI_T_STR, 0, 0, "The game's word for exp"},
     {"report.lv_label", UI_T_STR, 0, 0, "The game's word for level"},
     {"report.dv_gain", UI_T_STR, 0, 0, "The DV exp the partner on show's Digimon get (\"10\", \"10 / 50\"), as long as the header is up; empty none"},
+    {"report.dv_mixed", UI_T_NUM, 0, 1, "1: report.dv_gain has two amounts, for a theme to give them room"},
     {"report.partner", UI_T_LIST, 0, 3, "The party's panels"},
 #define X(n, type, lo, hi, doc) {"report.partner[]." n, type, lo, hi, doc},
     REP_FIELDS(X)
@@ -254,6 +256,7 @@ static int get(int id, const int idx[2], UiValue *o) {
         case B_REP_EXP_LABEL: o->type = UI_T_STR, o->str = s_rep.exp_label; return 1;
         case B_REP_LV_LABEL: o->type = UI_T_STR, o->str = s_rep.lv_label; return 1;
         case B_REP_DV_GAIN: o->type = UI_T_STR, o->str = s_rep.dv_gain; return 1;
+        case B_REP_DV_MIXED: o->num = strchr(s_rep.dv_gain, '/') != NULL; return 1;
         case B_REP_PARTNER: o->num = 3; return 1;
         }
         if (n < 0 || n >= 29) return 0;

@@ -74,13 +74,88 @@
         },
         {
           "type": "group",
+          "id": "header_one_box",
+          "x": 11,
+          "y": 15,
+          "w": 125,
+          "h": 21,
+          "clip": true,
+          "visible": "report.header > 0 and report.dv_gain and not report.dv_mixed",
+          "children": [
+            {
+              "type": "image",
+              "id": "header_one_cap",
+              "src": "disc:report/33",
+              "x": -3,
+              "y": 0,
+              "w": 108,
+              "h": 21,
+              "flip": "x"
+            },
+            {
+              "type": "nine",
+              "id": "header_one",
+              "slice": [
+                4,
+                7,
+                16,
+                7
+              ],
+              "src": "disc:report/33",
+              "x": 13,
+              "y": 0,
+              "w": 100,
+              "h": 21
+            },
+            {
+              "type": "text",
+              "y": 8,
+              "h": 9,
+              "font": "f3",
+              "size": 12,
+              "color": "#ffffff",
+              "align": "center",
+              "id": "one_gain",
+              "x": 5,
+              "w": 56,
+              "text": "{report.gain} {report.exp_label}",
+              "visible": "report.gain_on == 1"
+            },
+            {
+              "type": "rect",
+              "id": "one_sep",
+              "x": 63,
+              "y": 6,
+              "w": 1,
+              "h": 10,
+              "fill": "#00c8ff",
+              "visible": "report.gain_on == 1"
+            },
+            {
+              "type": "text",
+              "y": 8,
+              "h": 9,
+              "font": "f3",
+              "size": 12,
+              "color": "#ffffff",
+              "align": "center",
+              "id": "one_dv",
+              "x": 66,
+              "w": 40,
+              "text": "{report.dv_gain} DV",
+              "visible": "report.gain_on == 1"
+            }
+          ]
+        },
+        {
+          "type": "group",
           "id": "header_box",
           "x": 11,
           "y": 15,
           "w": 158,
           "h": 21,
           "clip": true,
-          "visible": "report.header > 0 and report.dv_gain",
+          "visible": "report.header > 0 and report.dv_mixed",
           "children": [
             {
               "type": "image",
