@@ -474,7 +474,27 @@
           "h": 2,
           "bind": "{item}.slot0_dv_fill",
           "max": "1000",
-          "fill": "#20c0e8",
+          "fill": {
+            "angle": 90,
+            "gradient": [
+              [
+                0,
+                "#0060b4"
+              ],
+              [
+                0.35,
+                "#50e0ff"
+              ],
+              [
+                0.6,
+                "#10b8e6"
+              ],
+              [
+                1,
+                "#005c9c"
+              ]
+            ]
+          },
           "visible": "{item}.slot0_on == 1 and {item}.slot0_dv_gain == 0",
           "segments": 8,
           "seg_gap": 0.5
@@ -488,7 +508,27 @@
           "h": 2,
           "bind": "{item}.slot0_dv_fill",
           "max": "1000",
-          "fill": "#f0a820",
+          "fill": {
+            "angle": 90,
+            "gradient": [
+              [
+                0,
+                "#b43100"
+              ],
+              [
+                0.35,
+                "#ff8b10"
+              ],
+              [
+                0.6,
+                "#e6a408"
+              ],
+              [
+                1,
+                "#9c5a00"
+              ]
+            ]
+          },
           "visible": "{item}.slot0_on == 1 and {item}.slot0_dv_gain == 1",
           "segments": 8,
           "seg_gap": 0.5
@@ -546,7 +586,27 @@
           "h": 2,
           "bind": "{item}.slot1_dv_fill",
           "max": "1000",
-          "fill": "#20c0e8",
+          "fill": {
+            "angle": 90,
+            "gradient": [
+              [
+                0,
+                "#0060b4"
+              ],
+              [
+                0.35,
+                "#50e0ff"
+              ],
+              [
+                0.6,
+                "#10b8e6"
+              ],
+              [
+                1,
+                "#005c9c"
+              ]
+            ]
+          },
           "visible": "{item}.slot1_on == 1 and {item}.slot1_dv_gain == 0",
           "segments": 8,
           "seg_gap": 0.5
@@ -560,7 +620,27 @@
           "h": 2,
           "bind": "{item}.slot1_dv_fill",
           "max": "1000",
-          "fill": "#f0a820",
+          "fill": {
+            "angle": 90,
+            "gradient": [
+              [
+                0,
+                "#b43100"
+              ],
+              [
+                0.35,
+                "#ff8b10"
+              ],
+              [
+                0.6,
+                "#e6a408"
+              ],
+              [
+                1,
+                "#9c5a00"
+              ]
+            ]
+          },
           "visible": "{item}.slot1_on == 1 and {item}.slot1_dv_gain == 1",
           "segments": 8,
           "seg_gap": 0.5
@@ -618,7 +698,27 @@
           "h": 2,
           "bind": "{item}.slot2_dv_fill",
           "max": "1000",
-          "fill": "#20c0e8",
+          "fill": {
+            "angle": 90,
+            "gradient": [
+              [
+                0,
+                "#0060b4"
+              ],
+              [
+                0.35,
+                "#50e0ff"
+              ],
+              [
+                0.6,
+                "#10b8e6"
+              ],
+              [
+                1,
+                "#005c9c"
+              ]
+            ]
+          },
           "visible": "{item}.slot2_on == 1 and {item}.slot2_dv_gain == 0",
           "segments": 8,
           "seg_gap": 0.5
@@ -632,7 +732,27 @@
           "h": 2,
           "bind": "{item}.slot2_dv_fill",
           "max": "1000",
-          "fill": "#f0a820",
+          "fill": {
+            "angle": 90,
+            "gradient": [
+              [
+                0,
+                "#b43100"
+              ],
+              [
+                0.35,
+                "#ff8b10"
+              ],
+              [
+                0.6,
+                "#e6a408"
+              ],
+              [
+                1,
+                "#9c5a00"
+              ]
+            ]
+          },
           "visible": "{item}.slot2_on == 1 and {item}.slot2_dv_gain == 1",
           "segments": 8,
           "seg_gap": 0.5
