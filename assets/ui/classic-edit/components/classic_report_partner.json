@@ -390,6 +390,99 @@
           "color": "#ffffff",
           "align": "right",
           "visible": "{item}.slot2_on == 1"
+        },
+        {
+          "type": "text",
+          "id": "slot0_dv_left",
+          "x": 233,
+          "y": 41,
+          "w": 24,
+          "h": 7,
+          "text": "{{item}.slot0_dv_left}",
+          "font": "f1",
+          "size": 7,
+          "color": "#a0c8ff",
+          "align": "right",
+          "visible": "{item}.slot0_on == 1"
+        },
+        {
+          "type": "bar",
+          "id": "slot0_dv_bar",
+          "x": 233,
+          "y": 49,
+          "w": 24,
+          "h": 2.5,
+          "bind": "{item}.slot0_dv_fill",
+          "max": "1000",
+          "fill": "#00d8ff",
+          "track": "#000018",
+          "border": [
+            0.5,
+            "#00d8ff"
+          ],
+          "visible": "{item}.slot0_on == 1"
+        },
+        {
+          "type": "text",
+          "id": "slot1_dv_left",
+          "x": 233,
+          "y": 56,
+          "w": 24,
+          "h": 7,
+          "text": "{{item}.slot1_dv_left}",
+          "font": "f1",
+          "size": 7,
+          "color": "#a0c8ff",
+          "align": "right",
+          "visible": "{item}.slot1_on == 1"
+        },
+        {
+          "type": "bar",
+          "id": "slot1_dv_bar",
+          "x": 233,
+          "y": 64,
+          "w": 24,
+          "h": 2.5,
+          "bind": "{item}.slot1_dv_fill",
+          "max": "1000",
+          "fill": "#00d8ff",
+          "track": "#000018",
+          "border": [
+            0.5,
+            "#00d8ff"
+          ],
+          "visible": "{item}.slot1_on == 1"
+        },
+        {
+          "type": "text",
+          "id": "slot2_dv_left",
+          "x": 233,
+          "y": 71,
+          "w": 24,
+          "h": 7,
+          "text": "{{item}.slot2_dv_left}",
+          "font": "f1",
+          "size": 7,
+          "color": "#a0c8ff",
+          "align": "right",
+          "visible": "{item}.slot2_on == 1"
+        },
+        {
+          "type": "bar",
+          "id": "slot2_dv_bar",
+          "x": 233,
+          "y": 79,
+          "w": 24,
+          "h": 2.5,
+          "bind": "{item}.slot2_dv_fill",
+          "max": "1000",
+          "fill": "#00d8ff",
+          "track": "#000018",
+          "border": [
+            0.5,
+            "#00d8ff"
+          ],
+          "visible": "{item}.slot2_on == 1"
         }
       ]
     }

@@ -1,6 +1,6 @@
 --- a/src/battle/report/partner.c
 +++ b/src/battle/report/partner.c
-@@ -66,6 +66,77 @@
+@@ -66,6 +66,179 @@
      }
  }
  
@@ -39,6 +39,103 @@
 +
 +char STFGTREP_lvLabel[16]; /* the game's word for level, for the report's push */
 +
++/* The DV exp the slot's Digimon gets, 0 none: the original's rule, or Full EXP Share's */
++static s32 slotShare(ReportPartner *partner, s32 member, s32 slot) {
++    s32 id = partner->slots[slot];
++    s32 eligible = BATTLE_RESULT.partners[partner->index].used[slot] != 0;
++    s32 used = partner->report->used;
++
++    if (g_full_exp_report) {
++        eligible = g_full_exp_eligible[partner->index] && (eligible || id == GAME.partners[member].battleDigivolve);
++        used = 1;
++    }
++    if (!eligible || id < 4) {
++        return 0;
++    }
++    return STFGTREP_funcs.getDigimonExp(member, id, STFGTREP_rewards[BATTLE_RESULT.battle].digimonExp, used);
++}
++
++/* What each panel's slots will get, taken before any of it is given: the report's header shows it first, and a level
++   gained changes what the formula says */
++static s32 dvGain[3][3];
++
++static void previewDv(ReportPartner *partner) {
++    s32 member = GAME.funcs.getPartyMember(partner->index);
++    PartnerEntry entry;
++    s32 i;
++
++    GAME.funcs.getPartnerSlots(member, partner->slots);
++    for (i = 0; i < 3; i++) {
++        dvGain[partner->index][i] = partner->exp != 0 ? slotShare(partner, member, i) : 0; /* no exp, no turn */
++        if (dvGain[partner->index][i] != 0 && GAME.funcs.getPartnerEntry(member, partner->slots[i], &entry) >= 0 && entry.level >= 99) {
++            dvGain[partner->index][i] = 0; /* at 99 it keeps none */
++        }
++    }
++}
++
++static char *putNum(char *out, s32 n) {
++    if (n >= 10) {
++        out = putNum(out, n / 10);
++    }
++    *out++ = '0' + n % 10;
++    *out = 0;
++    return out;
++}
++
++/* A panel's DV exp for the header: the amounts its Digimon get, each once ("10", "10/50"); empty if none */
++void STFGTREP_dvText(s32 index, char *out) {
++    char *p = out;
++    s32 i;
++    s32 j;
++
++    *p = 0;
++    if (index < 0 || index > 2) {
++        return;
++    }
++    for (i = 0; i < 3; i++) {
++        for (j = 0; j < i && dvGain[index][j] != dvGain[index][i]; j++) {
++        }
++        if (dvGain[index][i] != 0 && j == i) {
++            if (p != out) {
++                *p++ = '/';
++            }
++            p = putNum(p, dvGain[index][i]);
++        }
++    }
++}
++
++/* How far a slot's Digimon is from its next level (STFGTREP_addDigimonExp's thresholds: 10 a level up to
++   expLevel, 50 after): what is left, and how full the level's step is, 0..1000; nothing left to show at 99 */
++static void dvProgress(s32 member, s32 id, char *left, int *fill) {
++    PartnerEntry entry;
++    s32 expLevel;
++    s32 step;
++    s32 need;
++    s32 n;
++
++    left[0] = 0;
++    *fill = 0;
++    if (GAME.funcs.getPartnerEntry(member, id, &entry) < 0) {
++        return;
++    }
++    if (entry.level >= 99) {
++        *fill = 1000;
++        return;
++    }
++    expLevel = GET_DIGIMON(id)->expLevel;
++    if (expLevel >= entry.level + 1) {
++        step = 10;
++        need = entry.level * 10;
++    } else {
++        step = 50;
++        need = (expLevel - 1) * 10 + (entry.level - (expLevel - 1)) * 50;
++    }
++    n = need - entry.exp;
++    n = n < 0 ? 0 : n;
++    putNum(left, n > 9999999 ? 9999999 : n);
++    *fill = n >= step ? 0 : (step - n) * 1000 / step;
++}
++
 +/* Tells the HD interface (native_ui.h) a partner's panel; with a theme drawing it, the original's windows are hidden */
 +static void pushPartner(ReportPartner *partner, ReportPartnerWindows *windows) {
 +    static NativeUiReportPartner p;
@@ -69,6 +166,11 @@
 +        p.slot_blink[i] = partner->substate >= 20 && partner->slotBlinks[i].blink.on != 0 ? partner->slotBlinks[i].blink.frame + 1 : 0;
 +        windowText(windows->slots[i].name, p.slot_name[i], sizeof p.slot_name[i]);
 +        windowText(windows->slots[i].level, p.slot_level[i], sizeof p.slot_level[i]);
++        p.slot_dv_left[i][0] = 0;
++        p.slot_dv_fill[i] = 0;
++        if (p.slot_on[i]) {
++            dvProgress(GAME.funcs.getPartyMember(partner->index), partner->slots[i], p.slot_dv_left[i], &p.slot_dv_fill[i]);
++        }
 +    }
 +    p.portrait = STFGTREP_animations[GAME.funcs.getPartyMember(partner->index)][partner->frame];
 +    native_ui_report_partner(partner->index, &p);
@@ -78,7 +180,7 @@
  /* Draws a partner's panel: the level and slot blinks, the cursor, the
     partner's animation and its frames */
  void STFGTREP_drawPartner(ReportPartner *partner) {
-@@ -73,6 +144,9 @@
+@@ -73,6 +246,9 @@
      s32 digimon;
      s32 y;
      s32 i;
@@ -88,7 +190,7 @@
  
      initSpriteDrawer(&sprite);
      sprite.setLayerId(partner->layer, partner->depth);
-@@ -87,6 +161,9 @@
+@@ -87,6 +263,9 @@
              }
              sprite.setClutRow(partner->levelBlink.frame);
              y = partner->index * 50;
@@ -98,7 +200,7 @@
              sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x22, 0x63, y + 0x2B);
              sprite.setClutRow(0);
          }
-@@ -100,6 +177,9 @@
+@@ -100,6 +279,9 @@
                  }
                  sprite.setClutRow(partner->slotBlinks[i].blink.frame);
                  y = partner->index * 50 + i * 15;
@@ -108,7 +210,7 @@
                  sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x23, 0xEF, y + 0x23);
              }
          }
-@@ -114,10 +194,16 @@
+@@ -114,10 +296,16 @@
          }
          sprite.setClutRow(partner->cursorFrame);
          y = partner->index * 50;
@@ -125,7 +227,7 @@
                  sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x25, 0x87, y + 0x26);
              }
          }
-@@ -138,11 +224,24 @@
+@@ -138,11 +326,24 @@
                  partner->frame = 0;
              }
          }
@@ -150,7 +252,7 @@
          if (partner->levelBlink.on != 0) {
              sprite.setClutRow(0);
          }
-@@ -156,6 +255,9 @@
+@@ -156,6 +357,9 @@
              } else {
                  sprite.setClutRow(0);
              }
@@ -160,39 +262,38 @@
              sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x20, 0x87, y + 0x26);
          }
      }
-@@ -196,14 +298,26 @@
+@@ -196,15 +400,25 @@
     in the battle, and blinks the slot when its level goes up */
  static inline void giveDigimonExp(ReportPartner *partner) {
      s32 member;
-+    s32 eligible;
++#ifdef NATIVE
++    s32 share;
++#endif
  
      member = GAME.funcs.getPartyMember(partner->index);
      GAME.funcs.getPartnerSlots(member, partner->slots);
--    if (BATTLE_RESULT.partners[partner->index].used[partner->slot] != 0 && partner->slots[partner->slot] >= 4) {
-+    eligible = BATTLE_RESULT.partners[partner->index].used[partner->slot] != 0;
 +#ifdef NATIVE
-+    if (g_full_exp_report) {
-+        eligible = g_full_exp_eligible[partner->index] &&
-+                   (eligible || partner->slots[partner->slot] == GAME.partners[member].battleDigivolve);
++    share = slotShare(partner, member, partner->slot);
++    if (share != 0) {
++        partner->slotBlinks[partner->slot].blink.on = STFGTREP_funcs.addDigimonExp(member, partner->slots[partner->slot], share);
 +    }
-+#endif
-+    if (eligible && partner->slots[partner->slot] >= 4) {
++#else
+     if (BATTLE_RESULT.partners[partner->index].used[partner->slot] != 0 && partner->slots[partner->slot] >= 4) {
          partner->slotBlinks[partner->slot].blink.on = STFGTREP_funcs.addDigimonExp(
              member, partner->slots[partner->slot],
              STFGTREP_funcs.getDigimonExp(member, partner->slots[partner->slot],
-+#ifdef NATIVE
-+                                         STFGTREP_rewards[BATTLE_RESULT.battle].digimonExp, g_full_exp_report ? 1 : partner->report->used));
-+#else
                                           STFGTREP_rewards[BATTLE_RESULT.battle].digimonExp, partner->report->used));
-+#endif
      }
++#endif
      partner->substate++;
  }
-@@ -461,9 +575,15 @@
+ 
+@@ -461,9 +675,16 @@
          if (partner->targetExp > 999999) {
              partner->targetExp = 999999;
          }
 +#ifdef NATIVE
++        previewDv(partner);
 +        pushPartner(partner, windows); /* the windows may draw before the first RUN */
 +#endif
          break;

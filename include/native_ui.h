@@ -86,6 +86,7 @@ typedef struct {
     int header, footer;            /* how far the header and footer bands are faded in, 0..1000 */
     int gain, gain_on;             /* the exp the partner on show gets, while it is shown */
     char exp_label[16], lv_label[16]; /* the game's own words for them */
+    char dv_gain[12];              /* the DV exp that partner's Digimon get: "10", "10/50" when they differ; empty none */
 } NativeUiReport;
 void native_ui_report(const NativeUiReport *r);
 typedef struct {
@@ -95,6 +96,8 @@ typedef struct {
     char slot_name[3][24], slot_level[3][8];
     int slot_on[3], slot_blink[3]; /* the Digimon is there; its level's flash step, 1..11, 0 none */
     int portrait;                  /* the partner's picture now, a frame of the report's sprites */
+    char slot_dv_left[3][8];       /* the DV exp left to the Digimon's next level; empty none (level 99) */
+    int slot_dv_fill[3];           /* that level's progress, 0..1000 */
 } NativeUiReportPartner;
 void native_ui_report_partner(int index, const NativeUiReportPartner *p);
 

@@ -109,7 +109,7 @@ static int sim_get(void *ctx, int id, const int idx[2], UiValue *out) {
                 if (h.size() && std::string(d.name).find(w.first) != std::string::npos) h = w.second;
             }
         }
-        for (auto &w : {std::make_pair("level", "25"), std::make_pair(".exp", "15117")}) { /* real-sized numbers, not the binding's word */
+        for (auto &w : {std::make_pair("level", "25"), std::make_pair(".exp", "15117"), std::make_pair("dv_left", "40"), std::make_pair("dv_gain", "10/50")}) { /* real-sized numbers, not the binding's word */
             std::string n = d.name;
             size_t l = strlen(w.first);
             if (it == s->str.end() && n.size() >= l && n.compare(n.size() - l, l, w.first) == 0) h = w.second;
