@@ -60,7 +60,7 @@ static void list_rows(JV *list, Sel parent) {
         JV &el = list->a[i];
         Sel s = parent;
         s.ids.push_back(el.str("id"));
-        node_row(el, s, (int)i);
+        node_row(el, s, parent.ids.empty() ? 0 : (int)parent.ids.size());
     }
 }
 
@@ -83,11 +83,14 @@ static void drop_on(const Sel &target, bool into) {
     ImGui::EndDragDropTarget();
 }
 
-static void node_row(JV &el, const Sel &s, int) {
+static void node_row(JV &el, const Sel &s, int depth) {
     std::string type = el.str("type"), id = el.str("id");
     bool kids = takes_children(type) && el.get("children") && !el.get("children")->a.empty();
+    /* an instance or a list opens into its component's elements (edited in the component's file) */
+    std::string cfile;
+    JV *comp = (type == "use" || type == "repeat") && depth < 8 ? component_doc(g.proj, el.str("component"), &cfile) : nullptr;
     ImGuiTreeNodeFlags fl = ImGuiTreeNodeFlags_OpenOnArrow | ImGuiTreeNodeFlags_SpanAvailWidth | ImGuiTreeNodeFlags_DefaultOpen;
-    if (!kids) fl |= ImGuiTreeNodeFlags_Leaf;
+    if (!kids && !comp) fl |= ImGuiTreeNodeFlags_Leaf;
     if (g.selected(s)) fl |= ImGuiTreeNodeFlags_Selected;
     std::string label = id + "  [" + type + (type == "use" || type == "repeat" ? ": " + el.str("component") : "") + "]";
     if (g.isHidden(s)) label = "(hidden) " + label;
@@ -138,6 +141,11 @@ static void node_row(JV &el, const Sel &s, int) {
     }
     if (open) {
         if (kids) list_rows(el.get("children"), s);
+        if (comp) {
+            Sel top;
+            top.file = cfile;
+            list_rows(elements_of(*comp), top);
+        }
         ImGui::TreePop();
     }
     ImGui::PopID();
@@ -173,6 +181,23 @@ void hierarchy_panel() {
         } else {
             list_rows(l, top);
         }
+    }
+    /* the screens drawn along with this one: picking an element there opens its screen */
+    if (g.component.empty() && !filter[0]) {
+        std::string name = d->second.str("screen"), go;
+        for (auto &f : g.proj.list("screens")) {
+            std::string rel = "screens/" + f;
+            JV &doc = g.proj.docs[rel];
+            if (!shown_with(name.c_str(), doc.str("screen").c_str())) continue;
+            ImGui::SeparatorText((doc.str("screen") + " (drawn with this screen)").c_str());
+            Sel other;
+            other.file = rel;
+            ImGui::PushID(rel.c_str());
+            list_rows(elements_of(doc), other);
+            ImGui::PopID();
+            if (!g.sel.empty() && g.sel[0].file == rel) go = rel;
+        }
+        if (!go.empty()) g.screen = go, g.syncPaths();
     }
     ImVec2 rest = ImGui::GetContentRegionAvail();
     if (rest.y > 4 && rest.x > 0) { ImGui::InvisibleButton("##end", {rest.x, rest.y}); drop_on(top, true); }

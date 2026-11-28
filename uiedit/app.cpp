@@ -1,5 +1,6 @@
 #include "app.h"
 #include <algorithm>
+#include "canvas.h"
 
 App g;
 
@@ -15,10 +16,20 @@ void App::select(const Sel &s, bool add) {
     if (!selected(s)) sel.push_back(s);
     syncPaths();
 }
-/* the canvas paths of the selection: only the elements of the shown screen have one */
+/* the canvas paths of the selection: a screen element's ids, a component element's first instance on the shown screen */
 void App::syncPaths() {
     sel_paths.clear();
-    for (auto &x : sel) if (x.file == screen) sel_paths.push_back(join_ids(x.ids));
+    for (auto &x : sel) {
+        if (x.file == screen) sel_paths.push_back(join_ids(x.ids));
+        else if (proj.theme && cv.scr >= 0 && x.file.compare(0, 11, "components/") == 0) {
+            for (int n = 0; n < 4096; n++) {
+                char b[512];
+                std::string p = ui_node_path(proj.theme, n, b, sizeof b);
+                Sel s;
+                if (!p.empty() && ui_node_find(proj.theme, cv.scr, b) == n && node_sel(p, s) && s == x) { sel_paths.push_back(p); break; }
+            }
+        }
+    }
 }
 
 /* the elements of the selection, deepest and last first so that removing one leaves the others' places */
