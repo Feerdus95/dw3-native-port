@@ -418,18 +418,19 @@ static void draw_nine(Fr *f, UiNode *n, const UiXf *xf, float w, float h) {
     const UiProps *p = &n->cur;
     UiTex *tx = p->img;
     float l = p->slice[0], t = p->slice[1], r = p->slice[2], b = p->slice[3];
-    float xs[4], ys[4], su[4], sv[4], k;
+    float xs[4], ys[4], su[4], sv[4], k, fr[4];
 
     if (tx == NULL || w <= 0 || h <= 0) return;
     tx->nearest = p->nearest;
+    frame_rect(f, n, tx, fr); /* the slice is of the frame on show */
     k = l + r > w ? w / (l + r) : 1;
     l *= k, r *= k;
     k = t + b > h ? h / (t + b) : 1;
     t *= k, b *= k;
     xs[0] = 0, xs[1] = l, xs[2] = w - r, xs[3] = w;
     ys[0] = 0, ys[1] = t, ys[2] = h - b, ys[3] = h;
-    su[0] = 0, su[1] = p->slice[0], su[2] = tx->w - p->slice[2], su[3] = (float)tx->w;
-    sv[0] = 0, sv[1] = p->slice[1], sv[2] = tx->h - p->slice[3], sv[3] = (float)tx->h;
+    su[0] = fr[0], su[1] = fr[0] + p->slice[0], su[2] = fr[0] + fr[2] - p->slice[2], su[3] = fr[0] + fr[2];
+    sv[0] = fr[1], sv[1] = fr[1] + p->slice[1], sv[2] = fr[1] + fr[3] - p->slice[3], sv[3] = fr[1] + fr[3];
     {
         int i, j;
 

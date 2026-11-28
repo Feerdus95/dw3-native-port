@@ -338,6 +338,32 @@ int main(void) {
     i = find(t, "corner");
     assert(i >= 0 && ui_node_box(t, i, box) && fabsf(box[0] + box[2] - (v.x + v.w - 4 * 1080 / 240.0f)) < 0.5f);
 
+    /* a nine-slice of a frame: the slices are cut from the frame on show (the second, green) */
+    {
+        SDL_Surface *s = SDL_CreateSurface(8, 4, SDL_PIXELFORMAT_RGBA32);
+        SDL_Rect left = {0, 0, 4, 4}, right = {4, 0, 4, 4};
+        UiTheme *n;
+
+        assert(s);
+        SDL_FillSurfaceRect(s, &left, SDL_MapSurfaceRGBA(s, 255, 0, 0, 255));
+        SDL_FillSurfaceRect(s, &right, SDL_MapSurfaceRGBA(s, 0, 255, 0, 255));
+        SDL_CreateDirectory("ui/n");
+        assert(SDL_SavePNG(s, "ui/n/two.png"));
+        SDL_DestroySurface(s);
+        put("ui/n/theme.json", "{\"schema\":1,\"id\":\"n\",\"canvas\":[320,240]}");
+        put("ui/n/screens/s.json", "{\"screen\":\"s\",\"elements\":[{\"type\":\"nine\",\"id\":\"b\",\"src\":\"two.png\",\"w\":40,\"h\":20,\"slice\":[1,1,1,1],"
+                                   "\"frames\":{\"grid\":[2,1]},\"frame\":\"1\",\"filter\":\"nearest\"}]}");
+        n = load("ui/n", &e);
+        assert(n != NULL && e.errors == 0);
+        ui_screen_show(n, 0, 1);
+        ui_view_from_window(640, 480, 0, 0, &v);
+        ui_frame(n, &v, 1.0f, &dl);
+        for (i = 0; i < 640 * 480; i++) px[i * 4 + 3] = 255, px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 40;
+        ui_rasterize(&dl, px, 640, 480);
+        assert((pix(px, 640, 1, 1) & 0xFFFFFF) == 0x00FF00 && (pix(px, 640, 40, 20) & 0xFFFFFF) == 0x00FF00 && (pix(px, 640, 78, 38) & 0xFFFFFF) == 0x00FF00);
+        ui_theme_free(n);
+    }
+
     /* the mistakes: named, with where */
     put("ui/bad/theme.json", "{\"schema\":1,\"id\":\"bad\"}");
     put("ui/bad/screens/s.json", "{\"screen\":\"s\",\"elements\":[{\"type\":\"bar\",\"id\":\"b\",\"w\":10,\"h\":4,\"bind\":\"player.mana\",\"colour\":\"red\"},"

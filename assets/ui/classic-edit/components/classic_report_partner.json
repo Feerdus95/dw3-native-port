@@ -15,8 +15,9 @@
       "visible": "{item}.fade > 0",
       "children": [
         {
-          "type": "image",
+          "type": "nine",
           "id": "slot0",
+          "slice": [10, 0, 60, 0],
           "src": "disc:report/32@0-10",
           "x": 135,
           "y": 38,
@@ -31,8 +32,9 @@
           "frame": "{item}.slot0_blink - ({item}.slot0_blink > 0)"
         },
         {
-          "type": "image",
+          "type": "nine",
           "id": "slot1",
+          "slice": [10, 0, 60, 0],
           "src": "disc:report/32@0-10",
           "x": 135,
           "y": 53,
@@ -47,8 +49,9 @@
           "frame": "{item}.slot1_blink - ({item}.slot1_blink > 0)"
         },
         {
-          "type": "image",
+          "type": "nine",
           "id": "slot2",
+          "slice": [10, 0, 60, 0],
           "src": "disc:report/32@0-10",
           "x": 135,
           "y": 68,
@@ -183,8 +186,9 @@
           "visible": "{item}.selected == 1"
         },
         {
-          "type": "image",
+          "type": "nine",
           "id": "slot0_cursor",
+          "slice": [8, 0, 8, 0],
           "src": "disc:report/37@0-3",
           "frames": {
             "grid": [
@@ -203,8 +207,9 @@
           "visible": "{item}.slot_sel == 0"
         },
         {
-          "type": "image",
+          "type": "nine",
           "id": "slot1_cursor",
+          "slice": [8, 0, 8, 0],
           "src": "disc:report/37@0-3",
           "frames": {
             "grid": [
@@ -223,8 +228,9 @@
           "visible": "{item}.slot_sel == 1"
         },
         {
-          "type": "image",
+          "type": "nine",
           "id": "slot2_cursor",
+          "slice": [8, 0, 8, 0],
           "src": "disc:report/37@0-3",
           "frames": {
             "grid": [
