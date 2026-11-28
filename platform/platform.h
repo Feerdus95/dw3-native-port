@@ -244,6 +244,7 @@ extern int g_skip_scenes;      /* skip_scenes = 1: square held skips the cutscen
 int native_skip_cue(float *ring); /* 0 none, 1 offered, 2 skipping; the ring filled 0-1 (mods.c) */
 int native_skip_blank(void);      /* the black over the picture while skipping, 0-255 (mods.c) */
 extern int g_heal_on_levelup; /* heal_on_levelup = 1: a partner that levels up is healed in full (mods.c) */
+extern int g_dv_indicator;   /* dv_indicator: the battle report's DV EXP display (mods.c) */
 extern int g_full_exp_share; /* full_exp_share = 1: full rewards for non-KO party members (mods.c) */
 extern int g_field_model3d, g_f3d_scale, g_f3d_pitch, g_f3d_yaw, g_f3d_ground; /* field_model3d and its view (mods.c) */
 extern int g_field_npc3d;

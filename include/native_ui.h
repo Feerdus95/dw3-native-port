@@ -99,7 +99,9 @@ typedef struct {
     char slot_dv_left[3][8];       /* the DV exp left to the Digimon's next level; empty none (level 99) */
     int slot_dv_fill[3];           /* that level's progress, 0..1000 */
     int slot_dv_gain[3];           /* 1: this report gives the slot's Digimon DV exp */
+    int slot_dv_next[3];           /* how far that gain, still to come, takes the progress, 0..1000; 0 none */
 } NativeUiReportPartner;
 void native_ui_report_partner(int index, const NativeUiReportPartner *p);
+extern int g_dv_indicator; /* dv_indicator: the DV exp display a theme is asked for, 0 number and bar, 1 bar, 2 number (mods.c) */
 
 #endif

@@ -69,6 +69,7 @@ report.exp_label	text	0	0	The game's word for exp
 report.lv_label	text	0	0	The game's word for level
 report.dv_gain	text	0	0	The DV exp the partner on show's Digimon get ("10", "10 / 50"), as long as the header is up; empty none
 report.dv_mixed	number	0	1	1: report.dv_gain has two amounts, for a theme to give them room
+report.dv_style	number	0	2	The player's DV EXP display: 0 number and bar, 1 bar, 2 number
 report.partner	list	0	3	The party's panels
 report.partner[].fade	number	0	1000	How far the panel is faded in; 0 it is not there
 report.partner[].name	text	0	0	The partner's name
@@ -99,6 +100,9 @@ report.partner[].slot2_dv_fill	number	0	1000	That level's progress, 0..1000
 report.partner[].slot0_dv_gain	number	0	1	1: this report gives that Digimon DV exp
 report.partner[].slot1_dv_gain	number	0	1	1: this report gives that Digimon DV exp
 report.partner[].slot2_dv_gain	number	0	1	1: this report gives that Digimon DV exp
+report.partner[].slot0_dv_next	number	0	1000	Where this report's DV exp, still to come, takes the progress; 0 none
+report.partner[].slot1_dv_next	number	0	1000	The same, second Digimon
+report.partner[].slot2_dv_next	number	0	1000	The same, third Digimon
 techs.row[].icon	number	55	99	The original's icon (a frame of the menu sprites)
 techs.mp_label	text	0	0	The game's word for MP
 techs.mp_text	text	0	0	A temporary Digimon's text in place of its MP (++)

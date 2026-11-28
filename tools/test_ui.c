@@ -9,6 +9,8 @@
 #include "../platform/ui_game.h"
 #include "../include/native_ui.h"
 
+int g_dv_indicator; /* mods.c's, which ui_battle.c reads */
+
 /* --- the data: what the game's adapters would give --- */
 static double s_hp = 80, s_max = 100;
 static int s_ntech = 3;

@@ -241,6 +241,9 @@ log =
 # The in-game menu's "Interface" row writes both.
 hd_ui = 0
 #ui_theme = hd
+# The battle report's DV EXP display in the "classic-edit" interface: 0 number and bar, 1 bar (with what the battle adds),
+# 2 number. The in-game menu's "DV EXP display" row writes it.
+#dv_indicator = 0
 # ui_live = 1 connects to the UI Studio (dw3uiedit.exe, Live tab): the game shows the theme the editor pushes to data/ui/.live and
 # writes the values of its bindings there ten times a second. For people who edit themes; needs hd_ui = 1.
 #ui_live = 0

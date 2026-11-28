@@ -1,7 +1,7 @@
 /* Every option native.ini saves, read from it and written back when changed. Only what changed is written. */
 #include "launcher.h"
 
-enum { K_BOOL, K_FPS, K_TIMES, K_ICONS, K_PERCENT, K_FOCUS, K_NUMBER, K_FSR, K_UPMODE, K_RENDERER };
+enum { K_BOOL, K_FPS, K_TIMES, K_ICONS, K_PERCENT, K_FOCUS, K_NUMBER, K_FSR, K_UPMODE, K_RENDERER, K_DVSTYLE };
 
 static const struct { const char *key; Uint8 kind; short def, min, max, step; } DEF[O_COUNT] = {
     [O_FPS] = {"fps", K_FPS, 50, 50, 60, 10},
@@ -40,6 +40,7 @@ static const struct { const char *key; Uint8 kind; short def, min, max, step; } 
     [O_CUSTOM_VEEMON] = {"custom_veemon", K_BOOL, 1},
     [O_FIELD_NPC3D] = {"field_npc3d", K_BOOL, 0},
     [O_HD_UI] = {"hd_ui", K_BOOL, 0},
+    [O_DV_INDICATOR] = {"dv_indicator", K_DVSTYLE, 0, 0, 2, 1},
     [O_ICONS] = {"icons", K_ICONS, 4, 0, 9, 1},
     [O_RUMBLE] = {"rumble", K_BOOL, 1},
     [O_DEADZONE] = {"deadzone", K_PERCENT, 10, 0, 50, 5},
@@ -80,7 +81,7 @@ void options_load(void)
         case K_BOOL: s_value[o] = SDL_atoi(v) != 0; break;
         case K_FPS: s_value[o] = SDL_atoi(v) == 60 ? 60 : 50; break;
         case K_TIMES: s_value[o] = (short)SDL_clamp(SDL_atoi(v), 0, 8); break;
-        case K_FOCUS: s_value[o] = (short)SDL_clamp(SDL_atoi(v), 0, 2); break;
+        case K_FOCUS: case K_DVSTYLE: s_value[o] = (short)SDL_clamp(SDL_atoi(v), 0, 2); break;
         case K_UPMODE: case K_FSR: s_value[o] = (short)SDL_clamp(SDL_atoi(v), 0, 3); break;
         case K_RENDERER: s_value[o] = !SDL_strcasecmp(v, "d3d12") ? 1 : !SDL_strcasecmp(v, "gl") ? 2 : 0; break;
         case K_NUMBER: s_value[o] = (short)SDL_clamp(SDL_atoi(v), DEF[o].min, DEF[o].max); break;
@@ -174,6 +175,7 @@ void option_value(int o, const Lang *l, char *out, int size)
         break;
     case K_FOCUS: SDL_snprintf(out, size, "%s", l->s[v == 2 ? S_PAUSE : v == 1 ? S_MUTE : S_OFF]); break;
     case K_PERCENT: SDL_snprintf(out, size, "%d%%", v); break;
+    case K_DVSTYLE: SDL_snprintf(out, size, "%s", l->s[v == 2 ? S_DV_NUMBER : v == 1 ? S_DV_BAR : S_DV_BOTH]); break;
     case K_UPMODE: SDL_snprintf(out, size, "%s", v == 0 ? "DLAA" : v == 1 ? "Quality" : v == 2 ? "Balanced" : "Performance"); break;
     case K_RENDERER: SDL_snprintf(out, size, "%s", v == 1 ? "Direct3D 12" : v == 2 ? "OpenGL" : l->s[S_AUTO]); break;
     case K_FSR: SDL_snprintf(out, size, "%s", v == 3 ? "DLSS" : v == 2 ? "FSR 3.1" : v == 1 ? "FSR 1" : l->s[S_OFF]); break;

@@ -215,6 +215,8 @@ static void read_ini(int data_only) {
             g_f3d_ground = atoi(value);
         } else if (SDL_strcasecmp(key, "ui_theme") == 0) { /* the HD interface's theme folder in data/ui; "classic": the game's own */
             SDL_strlcpy(theme, value, sizeof theme);
+        } else if (SDL_strcasecmp(key, "dv_indicator") == 0) {
+            g_dv_indicator = SDL_clamp(atoi(value), 0, 2);
         } else if (SDL_strcasecmp(key, "ui_live") == 0) { /* the UI Studio's live link: shows its theme, gives it the bindings' values */
             g_ui_live = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "hd_ui") == 0) {

@@ -1,6 +1,6 @@
 --- a/src/battle/report/partner.c
 +++ b/src/battle/report/partner.c
-@@ -66,6 +66,182 @@
+@@ -66,6 +66,192 @@
      }
  }
  
@@ -58,6 +58,7 @@
 +/* What each panel's slots will get, taken before any of it is given: the report's header shows it first, and a level
 +   gained changes what the formula says */
 +static s32 dvGain[3][3];
++static char dvGiven[3][3]; /* the slot has had it: nothing left to preview */
 +
 +static void previewDv(ReportPartner *partner) {
 +    s32 member = GAME.funcs.getPartyMember(partner->index);
@@ -66,6 +67,7 @@
 +
 +    GAME.funcs.getPartnerSlots(member, partner->slots);
 +    for (i = 0; i < 3; i++) {
++        dvGiven[partner->index][i] = 0;
 +        dvGain[partner->index][i] = partner->exp != 0 ? slotShare(partner, member, i) : 0; /* no exp, no turn */
 +        if (dvGain[partner->index][i] != 0 && GAME.funcs.getPartnerEntry(member, partner->slots[i], &entry) >= 0 && entry.level >= 99) {
 +            dvGain[partner->index][i] = 0; /* at 99 it keeps none */
@@ -107,8 +109,9 @@
 +}
 +
 +/* How far a slot's Digimon is from its next level (STFGTREP_addDigimonExp's thresholds: 10 a level up to
-+   expLevel, 50 after): what is left, and how full the level's step is, 0..1000; nothing left to show at 99 */
-+static void dvProgress(s32 member, s32 id, char *left, int *fill) {
++   expLevel, 50 after): what is left, how full the level's step is, 0..1000, and how full the gain still to come
++   makes it (0 none); nothing left to show at 99 */
++static void dvProgress(s32 member, s32 id, s32 gain, char *left, int *fill, int *next) {
 +    PartnerEntry entry;
 +    s32 expLevel;
 +    s32 step;
@@ -117,6 +120,7 @@
 +
 +    left[0] = 0;
 +    *fill = 0;
++    *next = 0;
 +    if (GAME.funcs.getPartnerEntry(member, id, &entry) < 0) {
 +        return;
 +    }
@@ -136,6 +140,10 @@
 +    n = n < 0 ? 0 : n;
 +    putNum(left, n > 9999999 ? 9999999 : n);
 +    *fill = n >= step ? 0 : (step - n) * 1000 / step;
++    if (gain > 0) {
++        n = step - n + gain;
++        *next = n >= step ? 1000 : n < 0 ? 0 : n * 1000 / step;
++    }
 +}
 +
 +/* Tells the HD interface (native_ui.h) a partner's panel; with a theme drawing it, the original's windows are hidden */
@@ -170,9 +178,11 @@
 +        windowText(windows->slots[i].level, p.slot_level[i], sizeof p.slot_level[i]);
 +        p.slot_dv_left[i][0] = 0;
 +        p.slot_dv_fill[i] = 0;
++        p.slot_dv_next[i] = 0;
 +        p.slot_dv_gain[i] = dvGain[partner->index][i] != 0;
 +        if (p.slot_on[i]) {
-+            dvProgress(GAME.funcs.getPartyMember(partner->index), partner->slots[i], p.slot_dv_left[i], &p.slot_dv_fill[i]);
++            dvProgress(GAME.funcs.getPartyMember(partner->index), partner->slots[i], dvGiven[partner->index][i] ? 0 : dvGain[partner->index][i],
++                       p.slot_dv_left[i], &p.slot_dv_fill[i], &p.slot_dv_next[i]);
 +        }
 +    }
 +    p.portrait = STFGTREP_animations[GAME.funcs.getPartyMember(partner->index)][partner->frame];
@@ -183,7 +193,7 @@
  /* Draws a partner's panel: the level and slot blinks, the cursor, the
     partner's animation and its frames */
  void STFGTREP_drawPartner(ReportPartner *partner) {
-@@ -73,6 +249,9 @@
+@@ -73,6 +259,9 @@
      s32 digimon;
      s32 y;
      s32 i;
@@ -193,7 +203,7 @@
  
      initSpriteDrawer(&sprite);
      sprite.setLayerId(partner->layer, partner->depth);
-@@ -87,6 +266,9 @@
+@@ -87,6 +276,9 @@
              }
              sprite.setClutRow(partner->levelBlink.frame);
              y = partner->index * 50;
@@ -203,7 +213,7 @@
              sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x22, 0x63, y + 0x2B);
              sprite.setClutRow(0);
          }
-@@ -100,6 +282,9 @@
+@@ -100,6 +292,9 @@
                  }
                  sprite.setClutRow(partner->slotBlinks[i].blink.frame);
                  y = partner->index * 50 + i * 15;
@@ -213,7 +223,7 @@
                  sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x23, 0xEF, y + 0x23);
              }
          }
-@@ -114,10 +299,16 @@
+@@ -114,10 +309,16 @@
          }
          sprite.setClutRow(partner->cursorFrame);
          y = partner->index * 50;
@@ -230,7 +240,7 @@
                  sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x25, 0x87, y + 0x26);
              }
          }
-@@ -138,11 +329,24 @@
+@@ -138,11 +339,24 @@
                  partner->frame = 0;
              }
          }
@@ -255,7 +265,7 @@
          if (partner->levelBlink.on != 0) {
              sprite.setClutRow(0);
          }
-@@ -156,6 +360,9 @@
+@@ -156,6 +370,9 @@
              } else {
                  sprite.setClutRow(0);
              }
@@ -265,7 +275,7 @@
              sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x20, 0x87, y + 0x26);
          }
      }
-@@ -196,15 +403,25 @@
+@@ -196,15 +413,26 @@
     in the battle, and blinks the slot when its level goes up */
  static inline void giveDigimonExp(ReportPartner *partner) {
      s32 member;
@@ -277,6 +287,7 @@
      GAME.funcs.getPartnerSlots(member, partner->slots);
 +#ifdef NATIVE
 +    share = slotShare(partner, member, partner->slot);
++    dvGiven[partner->index][partner->slot] = 1;
 +    if (share != 0) {
 +        partner->slotBlinks[partner->slot].blink.on = STFGTREP_funcs.addDigimonExp(member, partner->slots[partner->slot], share);
 +    }
@@ -291,7 +302,7 @@
      partner->substate++;
  }
  
-@@ -461,9 +678,16 @@
+@@ -461,9 +689,16 @@
          if (partner->targetExp > 999999) {
              partner->targetExp = 999999;
          }
