@@ -8,6 +8,9 @@ extern "C" {
 #include "../platform/ui.h"
 }
 
+/* the screens the game draws along with this one: the editor shows them too (not pickable) */
+bool shown_with(const char *screen, const char *other);
+
 struct Sim {
     std::vector<UiBindingDef> defs; /* names and descriptions point into store_ */
     std::vector<std::string> store_;

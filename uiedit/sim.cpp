@@ -70,6 +70,11 @@ double Sim::getNum(const std::string &key, const UiBindingDef &d) const {
     if (it != num.end()) return it->second;
     if (d.type == UI_T_LIST) return d.hi;
     std::string n = d.name;
+    /* the report shows one moment of the game, so everything in it can be seen: the cursors on the first partner, its level and third Digimon gone up */
+    if (key == "report.partner[0].selected" || key == "message.arrow") return 1;
+    if (n == "report.partner[].selected") return 0;
+    if (n == "report.partner[].slot_sel") return key == "report.partner[0].slot_sel" ? 2 : -1;
+    if (key == "report.partner[0].level_blink" || key == "report.partner[0].slot2_blink") return d.hi;
     for (const char *on : {"enabled", "_on", "fade", "header", "footer"}) {
         size_t l = strlen(on);
         if (n.size() >= l && n.compare(n.size() - l, l, on) == 0) return d.hi;
@@ -136,4 +141,9 @@ void Sim::fromJson(const JV &j) {
         if (p.second.isNum()) num[p.first] = p.second.n;
         else if (p.second.isStr()) str[p.first] = p.second.s;
     }
+}
+
+bool shown_with(const char *screen, const char *other) {
+    /* platform/ui_battle.c: the report's background and header, and its messages, are screens of their own */
+    return !strcmp(screen, "battle_report") && (!strcmp(other, "battle_back") || !strcmp(other, "battle_message"));
 }

@@ -182,7 +182,7 @@ CliResult cli_run(int argc, char **argv) {
             if (!t) { for (int k = 0; k < er.n; k++) printf("error: %s\n", er.item[k].text); return {true, 1, ""}; }
             int s = ui_screen_find(t, screen);
             if (s < 0) { printf("error: no screen '%s'\n", screen); return {true, 1, ""}; }
-            ui_screen_show(t, s, 1);
+            for (int k = 0; k < ui_screen_count(t); k++) if (k == s || shown_with(screen, ui_screen_name(t, k))) ui_screen_show(t, k, 1);
             UiDrawList dl;
             ui_drawlist_init(&dl, 1 << 18, 1024);
             UiView v;

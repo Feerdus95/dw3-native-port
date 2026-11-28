@@ -253,8 +253,10 @@ void canvas_panel() {
 
     /* the runtime draws the screen into the framebuffer */
     if (g.proj.theme && scr >= 0) {
-        for (int i = 0; i < ui_screen_count(g.proj.theme); i++) if (i != scr && ui_screen_shown(g.proj.theme, i)) ui_screen_show(g.proj.theme, i, 0);
-        if (!ui_screen_shown(g.proj.theme, scr)) ui_screen_show(g.proj.theme, scr, 1);
+        for (int i = 0; i < ui_screen_count(g.proj.theme); i++) {
+            int on = i == scr || shown_with(ui_screen_name(g.proj.theme, scr), ui_screen_name(g.proj.theme, i));
+            if (ui_screen_shown(g.proj.theme, i) != on) ui_screen_show(g.proj.theme, i, on);
+        }
         float dt = warm > 0 ? 0.25f : g.playing ? ImGui::GetIO().DeltaTime : 0;
         if (warm > 0) warm--;
         ui_frame(g.proj.theme, &cv.v, dt, &dl);
