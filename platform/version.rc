@@ -1,0 +1,39 @@
+// The exe's version resource (Explorer's Details tab), included by utf8.rc and launcher/launcher.rc after they define
+// VER_DESC and VER_FILE. build.py and tools/build_launcher.py pass the tag's numbers as VER_MAJOR, VER_MINOR,
+// VER_PATCH and VER_TEXT; without a tag it reads 0.0.0 "dev"
+#ifndef VER_MAJOR
+#define VER_MAJOR 0
+#define VER_MINOR 0
+#define VER_PATCH 0
+#define VER_TEXT "dev"
+#endif
+
+1 VERSIONINFO
+FILEVERSION VER_MAJOR, VER_MINOR, VER_PATCH, 0
+PRODUCTVERSION VER_MAJOR, VER_MINOR, VER_PATCH, 0
+FILEFLAGSMASK 0x3F
+FILEFLAGS 0
+FILEOS 0x40004
+FILETYPE 1
+FILESUBTYPE 0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Feerdus"
+            VALUE "FileDescription", VER_DESC
+            VALUE "FileVersion", VER_TEXT
+            VALUE "InternalName", VER_FILE
+            VALUE "LegalCopyright", "Copyright (c) 2026 Feerdus, MIT License"
+            VALUE "OriginalFilename", VER_FILE
+            VALUE "ProductName", "Digimon World 2003 Native Port"
+            VALUE "ProductVersion", VER_TEXT
+            VALUE "Comments", "https://github.com/Feerdus95/dw3-native-port"
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x409, 1200
+    END
+END

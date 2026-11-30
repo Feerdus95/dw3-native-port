@@ -1,2 +1,9 @@
 // The icon (platform/dw3.ico, made by tools/make_icon.py)
 1 ICON "../platform/dw3.ico"
+
+// See launcher.manifest
+1 24 "launcher.manifest"
+
+#define VER_DESC "Digimon World 2003 Native Port Launcher"
+#define VER_FILE "dw3launcher.exe"
+#include "../platform/version.rc"

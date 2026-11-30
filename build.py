@@ -411,9 +411,12 @@ def main():
     if r.returncode != 0:
         sys.exit(r.stderr)
 
-    # platform/utf8.manifest: paths in UTF-8 whatever the system's code page
+    # platform/utf8.manifest: paths in UTF-8 whatever the system's code page; platform/version.rc: the tag's version
+    sys.path.insert(0, str(NATIVE / "tools"))
+    import pe_release
     manifest_obj = OUT / "utf8_res.o"
-    r = run([TC / f"{ARCH}-w64-mingw32-windres.exe","-O", "coff", "-i", NATIVE / "platform/utf8.rc", "-o", manifest_obj])
+    r = run([TC / f"{ARCH}-w64-mingw32-windres.exe", *pe_release.version_defines(NATIVE), "-O", "coff", "-i",
+             NATIVE / "platform/utf8.rc", "-o", manifest_obj])
     if r.returncode != 0:
         sys.exit(r.stderr)
 
@@ -424,7 +427,6 @@ def main():
     if r.returncode != 0:
         sys.exit(f"link failed:\n{r.stderr[:4000]}")
     # the game's own tables out of the exe, read back from the player's disc (platform/fill.c)
-    sys.path.insert(0, str(NATIVE / "tools"))
     import asset_scan
     stripped = asset_scan.strip(exe)
     # --2gb: not large-address-aware, so no pointer at all needs more than 31 bits (to tell a truncated host

@@ -28,7 +28,9 @@ def main():
     sources = [*sorted((NATIVE / "launcher").glob("*.c")), NATIVE / "platform/extract.c"]
     tag = subprocess.run(["git", "describe", "--tags", "--abbrev=0"], cwd=NATIVE, capture_output=True, text=True).stdout.strip()
     res = OUT / "launcher_res.o"
-    subprocess.run([Path(compiler()).with_name(f"{ARCH}-w64-mingw32-windres.exe"), "-O", "coff", "-i", str(NATIVE / "launcher/launcher.rc"), "-o", str(res)], check=True)
+    sys.path.insert(0, str(NATIVE / "tools"))
+    import pe_release  # platform/version.rc's numbers
+    subprocess.run([Path(compiler()).with_name(f"{ARCH}-w64-mingw32-windres.exe"), *pe_release.version_defines(NATIVE), "-O", "coff", "-i", str(NATIVE / "launcher/launcher.rc"), "-o", str(res)], check=True)
     # -static: the C runtime inside the exe, so that only SDL3.dll sits next to it
     subprocess.run([compiler(), "-std=c11", "-O2", "-Wall", "-Wextra", "-Wno-missing-field-initializers",
                     f"-I{SDL / 'include'}", f"-I{NATIVE / 'platform'}", f'-DLAUNCHER_VERSION="{tag or "dev"}"',
