@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Fewer false antivirus alarms** (#28). Five of VirusTotal's 74 engines flagged the 32-bit v0.21.0 zip with machine-learning and heuristic labels (no named malware), the kind an unsigned, hand-built exe without the usual marks of a released program gets. The released exes now carry them: a version resource (product, file description, version, company and licence in Explorer's Details tab), a manifest that runs them as the user who starts them, without administrator rights (the launcher had none), no debug info or symbol table (the 32-bit game's exe drops from 12.7 to 4.5 MB), and the PE checksum Windows computes, where it was zero. The game and the launcher behave as before. Reported by RecompLauncher.
+
 ## v0.21.1 (beta)
 
 - **x64: no crash in the opening scene of a new game** (#25). An event kept the tasks of its script commands in 32-bit slots, so in 64 bits two of them shared one 8-byte child slot, and running the event's children read them together as one address; it crashed as soon as a scene ran two commands at once, right after Junior's first line. Reported by j0an2.

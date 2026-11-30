@@ -1,6 +1,7 @@
 """Packs the port for players into native/dist/dw2003-native/ and a zip next to
 it: the exe and its .fill, SDL3.dll, the README, credits and license, an
-example native.ini, the technique visuals map, the menu's button icons. Nothing from the game: it refuses to finish if anything of
+example native.ini, the technique visuals map, the menu's button icons. The exes are made a release's
+(tools/pe_release.py: no debug info, a true checksum). Nothing from the game: it refuses to finish if anything of
 the disc or a save got in, or if the exe has any of the game's bytes
 (asset_scan.py). Run from anywhere: python native/tools/package.py
 (--x64: build-x64/'s exe, launcher and SDL3.dll into dist/dw2003-native-x64 and its zip;
@@ -9,6 +10,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import pe_release
 
 NATIVE = Path(__file__).resolve().parents[1]
 DIST = NATIVE / "dist"
@@ -59,6 +62,8 @@ def main():
         dst = OUT / name
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
+    for exe in "dw2003.exe", "dw3launcher.exe":
+        pe_release.finish(OUT / exe)  # no debug info, a true checksum (#28)
     shutil.copytree(NATIVE / "assets/prompts", OUT / "prompts")  # the menu's button icons (CC0)
     shutil.copyfile(NATIVE / "assets/stages.ini", OUT / "stages.ini")  # the battle sky and fog's stage profiles
     bad = check(OUT)
