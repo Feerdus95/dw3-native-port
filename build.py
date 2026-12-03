@@ -12,6 +12,11 @@ gets a stub that logs once and returns 0; native/build/report.md lists them.
     python native/build.py --O2            the game optimised, into native/build-o2
                                            (to become the default once played through)
     python native/build.py --x64           a 64-bit exe, into native/build-x64 (an experiment)
+    python native/build.py --msvc          the 32-bit exe on the MSVC ABI (VC
+                                           includes/libs, link.exe, Rich header),
+                                           into native/build-msvc; needs Visual
+                                           Studio's C++ x86 tools and the SDL3 VC
+                                           zip in native/third_party/sdl3-vc
 """
 import collections
 import concurrent.futures as cf
@@ -46,7 +51,13 @@ GAME_OPT = ["-O2", *LENIENT] if O2 else GAME_OPT
 # --x64: the same game as a 64-bit exe, into native/build-x64 (an experiment: what a 64-bit port needs)
 X64 = "--x64" in sys.argv  # with both renderers, platform/gl/ and platform/d3d12/ (gfx.c picks one at start)
 ARCH = "x86_64" if X64 else "i686"
-OUT = NATIVE / ("build-x64" if X64 else "build-san" if SANITIZE else "build-o2" if O2 else "build")
+# --msvc: the same clang and the same IR rewrites, but the MSVC ABI and its link.exe:
+# a PE shaped like what MSVC ships (Rich header, UCRT), for the ML antivirus false
+# positives that keep reading the MinGW-shaped x86 exe as anomalous (#28)
+MSVC = "--msvc" in sys.argv
+if MSVC and (X64 or SANITIZE):
+    sys.exit("--msvc is for the plain 32-bit build only (no --x64, no --sanitize)")
+OUT = NATIVE / ("build-msvc" if MSVC else "build-x64" if X64 else "build-san" if SANITIZE else "build-o2" if O2 else "build")
 PATCHED = OUT / "patched"
 
 
@@ -64,14 +75,53 @@ def toolchain():
 
 
 TC = toolchain()
-CC = TC / f"{ARCH}-w64-mingw32-clang.exe"
+CC = [TC / f"{ARCH}-w64-mingw32-clang.exe"]
 NM = TC / "llvm-nm.exe"
 OBJCOPY = TC / "llvm-objcopy.exe"
-SDL = NATIVE / f"third_party/SDL3-3.4.16/{ARCH}-w64-mingw32"
+
+
+def msvc_tools():
+    """The MSVC ABI's x86 pieces (link.exe, rc.exe, VC and SDK include/lib dirs),
+    found through vswhere, as clang's own MSVC detection does"""
+    pf86 = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)"))
+    vswhere = pf86 / "Microsoft Visual Studio/Installer/vswhere.exe"
+    if not vswhere.exists():
+        sys.exit("--msvc: no Visual Studio (vswhere missing); the free Build Tools with the C++ x86 workload do")
+    found = subprocess.run([str(vswhere), "-products", "*", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
+                            "-property", "installationPath"], capture_output=True, text=True).stdout
+    vc = next((v for root in filter(None, found.splitlines())
+               for v in sorted((Path(root) / "VC/Tools/MSVC").glob("*"), reverse=True)
+               if (v / "lib/x86/msvcrt.lib").exists()), None)
+    if not vc:
+        sys.exit("--msvc: no MSVC x86 toolset found (VC/Tools/MSVC/*/lib/x86/msvcrt.lib)")
+    sdk = next((v for v in sorted((pf86 / "Windows Kits/10/Lib").glob("*"), reverse=True)
+                if (v / "ucrt/x86/libucrt.lib").exists()), None)
+    if not sdk:
+        sys.exit("--msvc: no Windows SDK with ucrt x86 libraries found")
+    inc, bin_ = sdk.parent.parent / "include" / sdk.name, sdk.parent.parent / "bin" / sdk.name
+    link = next((p for p in (vc / "bin/Hostx64/x86/link.exe", vc / "bin/Hostx86/x86/link.exe") if p.exists()), None)
+    rc = next((p for p in (bin_ / "x64/rc.exe", bin_ / "x86/rc.exe") if p.exists()), None)
+    if not link or not rc:
+        sys.exit("--msvc: link.exe or rc.exe not found next to the toolsets vswhere listed")
+    return {"sysinc": [x for d in (vc / "include", inc / "ucrt", inc / "um", inc / "shared") for x in ("-isystem", str(d))],
+            "libs": [vc / "lib/x86", sdk / "ucrt/x86", sdk / "um/x86"], "link": link, "rc": rc}
+
+
+MSVC_SYSINC, MSVC_LIBS, LINK, RC = [], [], None, None
+if MSVC:
+    _T = msvc_tools()
+    CC = [TC / "clang.exe", "--target=i386-pc-windows-msvc"]  # this clang's MSVC detection misses the VC includes
+    MSVC_SYSINC, MSVC_LIBS, LINK, RC = _T["sysinc"], _T["libs"], _T["link"], _T["rc"]
+SDL = NATIVE / ("third_party/sdl3-vc/SDL3-3.4.16" if MSVC else f"third_party/SDL3-3.4.16/{ARCH}-w64-mingw32")
+SDL_LIB = SDL / ("lib/x86" if MSVC else "lib")
+SDL_DLL = SDL_LIB / "SDL3.dll" if MSVC else SDL / "bin/SDL3.dll"
 STAGE = re.compile(r"(wstag\d+)(_head)?\.c$")
 
 GAME_CFLAGS = [
     "-std=gnu89", *EMIT_OPT, "-g", "-fcommon", "-Wno-everything", "-fsigned-char", "-fno-builtin", "-nostdinc",
+    # the MSVC target defaults to -fms-extensions, which reads sound.c's flexible-array
+    # initializers as excess; GNU parsing is the mingw build's, and the one the decomp expects
+    *(["-fno-ms-extensions"] if MSVC else []),
     "-ferror-limit=0", "-DNATIVE", "-Werror=excess-initializers", "-Dmain=psx_main", "-include", "native.h",
     # K&R-style calls through `()` pointers and loose casts the PSX GCC took
     "-Wno-error=incompatible-function-pointer-types", "-Wno-error=incompatible-pointer-types",
@@ -79,12 +129,16 @@ GAME_CFLAGS = [
     f"-I{DECOMP / 'external/psyq_headers/psyq_lib47/include'}", f"-I{DECOMP / 'src/field/stages'}", f"-I{DECOMP / 'src'}",
     "-DVERSION_EU", "-D_LANGUAGE_C", "-DLANGUAGE_C", "-DSKIP_ASM", '-DASM_DIR="asm/eu"', *SAN_FLAGS,
 ]
-PLATFORM_CFLAGS = ["-std=c11", "-c", "-O2", "-g", "-Wall", "-Wno-unused-parameter", f"-I{SDL / 'include'}", f"-I{OUT}", *SAN_FLAGS]
+# the UCRT marks the C's fopen/strcpy/... deprecated; the platform is written against the C library.
+# stb_image skips its SIMD by itself under mingw but not under _MSC_VER, where its SSE2 path calls
+# MSVC's <emmintrin.h> functions as externs; STBI_NO_SIMD keeps postcards.c (screenshots) off it
+PLATFORM_CFLAGS = ["-std=c11", "-c", "-O2", "-g", "-Wall", "-Wno-unused-parameter", f"-I{SDL / 'include'}", f"-I{OUT}", *SAN_FLAGS,
+                   *MSVC_SYSINC, *(["-D_CRT_SECURE_NO_WARNINGS", "-DSTBI_NO_SIMD"] if MSVC else [])]
 # fixed image base (no ASLR): the GPU tags keep 24-bit addresses, so the
 # game's memory has to stay below 16 MB (main.c checks it at startup)
 # -mwindows: a window's program, not a console's (started from the launcher or Explorer, no console window opens)
 LDFLAGS = ["-g", "-mwindows", "-Wl,--no-dynamicbase",
-           f"-L{SDL / 'lib'}", "-lSDL3", "-lbcrypt", *SAN_FLAGS]
+           f"-L{SDL_LIB}", "-lSDL3", "-lbcrypt", *SAN_FLAGS]
 if X64:
     LDFLAGS += ["-ldxguid"]  # the interfaces' ids; Direct3D 12's DLLs are loaded at run time (platform/d3d12/device.c)
     # a low image base, and an address space cut to 2 GB (no large-address-aware): the stack and the heap stay below
@@ -224,7 +278,7 @@ def compile_game(src, force):
         return rel, obj, None, False
     obj.parent.mkdir(parents=True, exist_ok=True)
     ll = obj.with_suffix(".ll")
-    r = run([CC, *GAME_CFLAGS, "-S", "-emit-llvm", "-MD", "-MF", d, f"-I{src.parent}", real, "-o", ll])
+    r = run([*CC, *GAME_CFLAGS, "-S", "-emit-llvm", "-MD", "-MF", d, f"-I{src.parent}", real, "-o", ll])
     if r.returncode != 0:
         return rel, None, r.stderr, True
     ll_text = mips_divisions(widen_returns(ll.read_text()))
@@ -232,7 +286,7 @@ def compile_game(src, force):
     # game's whole state is one range (platform/state.c's savestates)
     ll_text = overlay_sections(ll_text, "g" if rel.parts[0] == "engine" else "s" if rel.as_posix().startswith(SUB_OVERLAYS) else "m")
     ll.write_text(ll_text)
-    r = run([CC, "-c", *GAME_OPT, "-g", "-Wno-override-module", *SAN_FLAGS, ll, "-o", obj])
+    r = run([*CC, "-c", *GAME_OPT, "-g", "-Wno-override-module", *SAN_FLAGS, ll, "-o", obj])
     return rel, obj if r.returncode == 0 else None, r.stderr, True
 
 
@@ -297,7 +351,7 @@ def provenance(head):
     return [f"- dw3-native-port: {git('rev-parse', 'HEAD')[:12] or 'not a git checkout'}{dirty}",
             f"- dw3_decomp: {head[:12] or 'not a git checkout'}" + ("" if head == DECOMP_COMMIT else f" (the port expects {DECOMP_COMMIT[:12]})") +
             (" (with changes not committed)" if decomp_changes() else ""),
-            f"- compiler: {(run([CC, '--version']).stdout.splitlines() or ['unknown'])[0]}",
+            f"- compiler: {(run([*CC, '--version']).stdout.splitlines() or ['unknown'])[0]}" + (" (MSVC ABI, link.exe)" if MSVC else ""),
             f"- SDL: {SDL.parent.name}",
             f"- game code: {flags}"]
 
@@ -365,7 +419,7 @@ def main():
         if src.name == "launch_slots.c":
             deps.append(manifest)
         if clean or not obj.exists() or obj.stat().st_mtime < max(h.stat().st_mtime for h in deps):
-            r = run([CC, *PLATFORM_CFLAGS, src, "-o", obj])
+            r = run([*CC, *PLATFORM_CFLAGS, src, "-o", obj])
             if r.returncode != 0:
                 sys.exit(f"FAILED {rel}\n{r.stderr}")
             if r.stderr:
@@ -381,7 +435,7 @@ def main():
         f.writelines(f'    {{"{n}", {n.upper()}_setupStage, (void *){n.upper()}_startStage}},\n' for n in names)
         f.write("    {0, 0, 0},\n};\n")
     stage_list_obj = OUT / "stage_list.o"
-    r = run([CC, *PLATFORM_CFLAGS, stage_list, "-o", stage_list_obj])
+    r = run([*CC, *PLATFORM_CFLAGS, stage_list, "-o", stage_list_obj])
     if r.returncode != 0:
         sys.exit(r.stderr)
     platform.append(stage_list_obj)
@@ -394,38 +448,90 @@ def main():
         defined |= d
         for s in u:
             undefined[s] += 1
-    host_libs = [TC.parent / f"{ARCH}-w64-mingw32/lib" / f"lib{name}.a"
-                 for name in ("msvcrt", "bcrypt", *(("dxguid",) if X64 else ()))]
-    host = set(run([NM, "--format=just-symbols", "--defined-only", "--extern-only", *host_libs]).stdout.split())
-    host = {cname(s) for s in host}
-    missing = sorted(s for s in undefined if s not in defined and s not in host
-                     and not s.startswith(("SDL_", "_")))  # _x: the C runtime's and compiler's
-
-    stubs = OUT / "stubs.c"
-    with open(stubs, "w") as f:
-        f.write('#include <stdio.h>\nvoid log_once(const char *what);\n')
-        for n in missing:
-            f.write(f'int {n}(void) {{ log_once("stub: {n}"); return 0; }}\n')
-    stub_obj = OUT / "stubs.o"
-    r = run([CC, *PLATFORM_CFLAGS, stubs, "-o", stub_obj])
-    if r.returncode != 0:
-        sys.exit(r.stderr)
-
     # platform/utf8.manifest: paths in UTF-8 whatever the system's code page; platform/version.rc: the tag's version
     sys.path.insert(0, str(NATIVE / "tools"))
     import pe_release
     manifest_obj = OUT / "utf8_res.o"
-    r = run([TC / f"{ARCH}-w64-mingw32-windres.exe", *pe_release.version_defines(NATIVE), "-O", "coff", "-i",
+    r = run([RC, "/nologo", *pe_release.version_defines(NATIVE, rc=True), "/fo", manifest_obj, NATIVE / "platform/utf8.rc"]) if MSVC else \
+        run([TC / f"{ARCH}-w64-mingw32-windres.exe", *pe_release.version_defines(NATIVE), "-O", "coff", "-i",
              NATIVE / "platform/utf8.rc", "-o", manifest_obj])
     if r.returncode != 0:
-        sys.exit(r.stderr)
+        sys.exit(f"{r.stdout}{r.stderr}")  # rc.exe reports on stdout
 
-    rsp = OUT / "objs.rsp"
-    rsp.write_text("\n".join('"%s"' % str(o).replace("\\", "/") for o in game_objs + platform + [stub_obj, manifest_obj]))
+    if MSVC:
+        # the clang builtins the mingw driver links on its own (64-bit divisions, stb_image's SSE2
+        # fallbacks): the toolchain's i386 archive, repacked once as a .lib link.exe reads
+        builtins = OUT / "clang_rt.builtins-i386.lib"
+        if not builtins.exists():
+            src = next((TC / "lib/clang").glob("*/lib/windows/libclang_rt.builtins-i386.a"), None)
+            if not src:
+                sys.exit("--msvc: no libclang_rt.builtins-i386.a in the llvm-mingw toolchain")
+            r = run([TC / "llvm-lib.exe", "/MACHINE:X86", f"/OUT:{builtins}", src])
+            if r.returncode != 0:
+                sys.exit(f"builtins repack failed:\n{r.stdout}{r.stderr}")
+
+    def link(out):
+        """Links the objects listed in objs.rsp into out. /DYNAMICBASE:NO is --no-dynamicbase (the
+        fixed image base the 24-bit GPU tags need); /ENTRY: the platform's entry is a plain main(),
+        not the WinMain the WINDOWS subsystem asks for by default. libucrt.lib is not named: the CRT
+        objects' /DEFAULTLIB directives pull it already, and naming it duplicates twenty symbols;
+        oldnames.lib is what has the bare POSIX open/read/write/close."""
+        if MSVC:  # VSLANG: the unresolved names are read back off this output, in English
+            return run([LINK, "/NOLOGO", f"@{OUT / 'objs.rsp'}", f"/OUT:{out}", "/SUBSYSTEM:WINDOWS",
+                        "/ENTRY:mainCRTStartup", "/DYNAMICBASE:NO",
+                        *[f"/LIBPATH:{p}" for p in (SDL_LIB, *MSVC_LIBS)],
+                        "SDL3.lib", "bcrypt.lib", "msvcrt.lib", "oldnames.lib", "kernel32.lib", builtins],
+                       env={**os.environ, "VSLANG": "1033"})
+        return run([*CC, f"@{OUT / 'objs.rsp'}", "-o", out, *LDFLAGS])
+
+    def write_objs(objs):
+        (OUT / "objs.rsp").write_text("\n".join('"%s"' % str(o).replace("\\", "/") for o in objs))
+
+    def stubs_for(names):
+        """stubs.c: one function per name that says once what it was and returns 0."""
+        stubs = OUT / "stubs.c"
+        with open(stubs, "w") as f:
+            f.write('#include <stdio.h>\nvoid log_once(const char *what);\n')
+            for n in sorted(names):
+                f.write(f'int {n}(void) {{ log_once("stub: {n}"); return 0; }}\n')
+        obj = OUT / "stubs.o"
+        r = run([*CC, *PLATFORM_CFLAGS, stubs, "-o", obj])
+        if r.returncode != 0:
+            sys.exit(r.stderr)
+        return obj
+
     exe = OUT / (sys.argv[sys.argv.index("--exe") + 1] if "--exe" in sys.argv else "dw2003.exe")
-    r = run([CC, f"@{rsp}", "-o", exe, *LDFLAGS])
-    if r.returncode != 0:
-        sys.exit(f"link failed:\n{r.stderr[:4000]}")
+    if MSVC:
+        # What the host libraries don't have is the linker's own answer: llvm-nm lists none of what a
+        # COFF import lib resolves (msvcrt.lib does not even show memcpy), so reading them would stub
+        # working symbols. Link, stub what comes back unresolved, link again - each pass reaches
+        # deeper, and it ends when a pass adds nothing new.
+        missing, objs = [], game_objs + platform + [manifest_obj]
+        while True:
+            write_objs(objs + ([stubs_for(missing)] if missing else []))
+            r = link(exe)
+            if r.returncode == 0:
+                break
+            # VSLANG=1033 above, but link.exe answers in the system's language anyway, so both wordings
+            # go into the pattern. The name must start with cdecl's underscore (or a C++/stdcall mark):
+            # LNK1120's summary, "1 externos sin resolver", is not a symbol.
+            new = {cname(a or b) for a, b in re.findall(r"([?@_]\S*) sin resolver|unresolved external symbol ([?@_]\S*)",
+                                                        r.stdout + r.stderr)} - {""}
+            new = {n for n in new if not n.startswith(("SDL_", "_"))}  # as in the mingw pass
+            if not new - set(missing):
+                sys.exit(f"link failed:\n{(r.stderr + r.stdout)[:4000]}")  # link.exe reports on stdout
+            missing = sorted(set(missing) | new)
+    else:
+        host_libs = [TC.parent / f"{ARCH}-w64-mingw32/lib" / f"lib{name}.a"
+                     for name in ("msvcrt", "bcrypt", *(("dxguid",) if X64 else ()))]
+        host = set(run([NM, "--format=just-symbols", "--defined-only", "--extern-only", *host_libs]).stdout.split())
+        host = {cname(s) for s in host}
+        missing = sorted(s for s in undefined if s not in defined and s not in host
+                         and not s.startswith(("SDL_", "_")))  # _x: the C runtime's and compiler's
+        write_objs(game_objs + platform + [stubs_for(missing), manifest_obj])
+        r = link(exe)
+        if r.returncode != 0:
+            sys.exit(f"link failed:\n{(r.stderr + r.stdout)[:4000]}")
     # the game's own tables out of the exe, read back from the player's disc (platform/fill.c)
     import asset_scan
     stripped = asset_scan.strip(exe)
@@ -441,8 +547,8 @@ def main():
             f.seek(pe + 22)
             f.write(struct.pack("<H", chars & ~0x20))
     dll = OUT / "SDL3.dll"
-    if not dll.exists() or dll.read_bytes() != (SDL / "bin/SDL3.dll").read_bytes():  # a running game locks it
-        shutil.copy2(SDL / "bin/SDL3.dll", dll)
+    if not dll.exists() or dll.read_bytes() != SDL_DLL.read_bytes():  # a running game locks it
+        shutil.copy2(SDL_DLL, dll)
     shutil.copy2(NATIVE / "config/technique_visuals.ini", OUT / "technique_visuals.ini")
 
     with open(OUT / "report.md", "w", encoding="utf-8") as f:

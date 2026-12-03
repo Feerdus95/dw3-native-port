@@ -22,12 +22,14 @@ def llvm_strip():
     return found
 
 
-def version_defines(native):
-    """windres's -D for version.rc, from the last tag (vX.Y.Z); none without one, so it reads dev"""
+def version_defines(native, rc=False):
+    """windres's -D (or rc.exe's /D) for version.rc, from the last tag (vX.Y.Z); none without one, so it reads dev"""
     tag = subprocess.run(["git", "describe", "--tags", "--abbrev=0"], cwd=native, capture_output=True, text=True).stdout.strip()
     m = re.fullmatch(r"v(\d+)\.(\d+)\.(\d+)", tag)
     if not m:
         return []
+    if rc:
+        return [f"/DVER_MAJOR={m[1]}", f"/DVER_MINOR={m[2]}", f"/DVER_PATCH={m[3]}", f'/DVER_TEXT="{tag[1:]}"']  # subprocess quotes it for rc.exe
     return [f"-DVER_MAJOR={m[1]}", f"-DVER_MINOR={m[2]}", f"-DVER_PATCH={m[3]}", f'-DVER_TEXT=\\"{tag[1:]}\\"']  # windres reads -D as a shell would
 
 
