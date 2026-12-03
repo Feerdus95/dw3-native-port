@@ -211,6 +211,14 @@ static void read_ini(int data_only) {
             g_skip_press_start = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "skip_scenes") == 0) {
             g_skip_scenes = atoi(value) != 0;
+        } else if (SDL_strcasecmp(key, "game_language") == 0) {
+            g_game_language = 0;
+            for (int i = 0; i < 6; i++) {
+                if (SDL_strcasecmp(value, GAME_LANG_KEYS[i]) == 0) {
+                    g_game_language = i;
+                    break;
+                }
+            }
         } else if (SDL_strcasecmp(key, "heal_on_levelup") == 0) {
             g_heal_on_levelup = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "save_anywhere") == 0) {
