@@ -181,6 +181,9 @@ skip_press_start = 0
 # opens the name entry screen.
 skip_scenes = 0
 
+# Game language at startup: unset (show the game's language screen), or en, fr, de, it, es to skip it.
+game_language = unset
+
 # 1: a partner that levels up in a battle gets its HP and MP back in full
 # (not its Digimon's levels).
 heal_on_levelup = 0

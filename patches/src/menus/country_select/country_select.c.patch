@@ -27,6 +27,32 @@
  
  /* The mode's root task: once the sound bank is loaded, sets up the display and the layer,
     uploads the images, creates the screen's controller and starts the music; stops the
+@@ -71,10 +83,25 @@
++/* No-op tick when skipping the language select screen */
++static void CNTY_SEL_skipTick(Task *task) {
++    (void)task;
++}
++
+ /* The mode's entry point (MODE_ENTRY_POINTS): clears VRAM, starts the root task and
+    loads the screen's sound bank */
+ Task *CNTY_SEL_start(void) {
+     Task *task;
+ 
++#ifdef NATIVE
++    {
++        int lang = native_game_language();
++        if (lang > 0) {
++            LANGUAGE = lang;
++            GAME.funcs.requestMode(MODE_OPENING_2, 0);
++            return createTask(CNTY_SEL_skipTick, sizeof(Task), 0);
++        }
++    }
++#endif
+     ClearImage2(&CNTY_SEL_vramRect, 0, 0, 0);
+     task = createTask(CNTY_SEL_tickScreen, sizeof(Task), sizeof(CountryMenuTask *));
+     SOUND.loadBank(CNTY_SEL_SOUND_BANK);
+     return task;
+ }
 @@ -89,7 +101,7 @@
      sprite.setTexture(0x280, 0);
      /* The background repeats every 96 pixels */

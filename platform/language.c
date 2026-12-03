@@ -146,3 +146,12 @@ const void *native_cnty_bank(const void *bank) {
     }
     return out;
 }
+
+int g_game_language = 0; /* 0 = unset, 1 = en, 2 = fr, 3 = de, 4 = it, 5 = es */
+const char *const GAME_LANG_KEYS[6] = {"unset", "en", "fr", "de", "it", "es"};
+
+/* Maps g_game_language (0..5) to the game's LANGUAGE constant, or 0 when unset. */
+int native_game_language(void) {
+    static const int MAP[] = {0, 2, 3, 5, 4, 6};
+    return (g_game_language >= 0 && g_game_language <= 5) ? MAP[g_game_language] : 0;
+}
