@@ -18,3 +18,4 @@ assets/ui/*/local/
 # the maintainer's own notes
 TODO.md
 tools/todo_summary.py
+build-msvc/

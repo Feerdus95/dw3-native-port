@@ -3,3 +3,7 @@
 
 // The icon: the lowest id is the one Explorer shows
 1 ICON "dw3.ico"
+
+#define VER_DESC "Digimon World 2003 Native Port"
+#define VER_FILE "dw2003.exe"
+#include "version.rc"

@@ -120,7 +120,7 @@ def main():
                        f'#include "{rel}"\n'
                        + "".join(f'_Static_assert(__builtin_offsetof({t}, {f}) == {o:#x}, "{t}.{f} @ {o:#x}");\n'
                                  for t, f, o in checks))
-        r = subprocess.run([build.CC, *build.GAME_CFLAGS, "-fsyntax-only", "-ferror-limit=0",
+        r = subprocess.run([*build.CC, *build.GAME_CFLAGS, "-fsyntax-only", "-ferror-limit=0",
                             f"-I{include}", src], capture_output=True, text=True)
         total += len(checks)
         failed = re.findall(r'static assertion failed[^"]*"([^"]+)"', r.stderr)
