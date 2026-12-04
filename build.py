@@ -133,12 +133,7 @@ GAME_CFLAGS = [
 # stb_image skips its SIMD by itself under mingw but not under _MSC_VER, where its SSE2 path calls
 # MSVC's <emmintrin.h> functions as externs; STBI_NO_SIMD keeps postcards.c (screenshots) off it
 PLATFORM_CFLAGS = ["-std=c11", "-c", "-O2", "-g", "-Wall", "-Wno-unused-parameter", f"-I{SDL / 'include'}", f"-I{OUT}", *SAN_FLAGS,
-                   *MSVC_SYSINC, *(["-D_CRT_SECURE_NO_WARNINGS", "-DSTBI_NO_SIMD",
-                                    # stb guards its flip flag and error state with thread-locals, and
-                                    # MSVC's model needs the static CRT's TLS support. Both of the port's
-                                    # uses are in postcards.c (stbi_load on the draw path, stbi_write_jpg
-                                    # in save()) and run on the main thread, so plain statics say the same.
-                                    "-DSTBI_NO_THREAD_LOCALS"] if MSVC else [])]
+                   *MSVC_SYSINC, *(["-D_NO_CRT_STDIO_INLINE", "-D_CRT_SECURE_NO_WARNINGS", "-DSTBI_NO_SIMD"] if MSVC else [])]
 # fixed image base (no ASLR): the GPU tags keep 24-bit addresses, so the
 # game's memory has to stay below 16 MB (main.c checks it at startup)
 # -mwindows: a window's program, not a console's (started from the launcher or Explorer, no console window opens)
@@ -472,19 +467,6 @@ def main():
                                      OUT / "clang_rt.builtins-i386.lib") if p.exists()), None)
         if builtins is None:
             sys.exit("--msvc: no clang_rt.builtins-i386.lib in the VC toolset")
-        # link.exe has no _chkstk to give clang: cl.exe probes inline, so MSVC only carries the
-        # symbol in its static CRT (libcmt.lib), which is the second CRT we are not linking. The
-        # llvm-mingw builtins have ___chkstk_ms, the same contract (size in EAX, probes down in
-        # pages), so it is repacked as a .lib and __chkstk is pointed at it.
-        probes = OUT / "builtins-probe-i386.lib"
-        if not probes.exists():
-            src = next((p / "lib/windows/libclang_rt.builtins-i386.a" for d in (TC / "lib/clang", TC.parent / "lib/clang")
-                        if d.exists() for p in d.glob("*") if (p / "lib/windows/libclang_rt.builtins-i386.a").exists()), None)
-            if not src:
-                sys.exit("--msvc: no libclang_rt.builtins-i386.a in the llvm-mingw toolchain (for ___chkstk_ms)")
-            r = run([TC / "llvm-lib.exe", "/MACHINE:X86", f"/OUT:{probes}", src])
-            if r.returncode != 0:
-                sys.exit(f"builtins repack failed:\n{r.stdout}{r.stderr}")
 
     CRT_ENTRY = "mainCRTStartup"  # the platform's entry is a plain main(); only msvcrt.lib (the /MD
     # startup lib) and libcmt.lib (the static CRT) define it - a stub here would build green and run as nothing
@@ -492,28 +474,27 @@ def main():
     def link(out):
         """Links the objects listed in objs.rsp into out. /DYNAMICBASE:NO is --no-dynamicbase (the
         fixed image base the 24-bit GPU tags need); /ENTRY: the platform's entry is a plain main(),
-        not the WinMain the WINDOWS subsystem asks for by default. clang, unlike cl.exe, emits no
-        /DEFAULTLIB directives, so the CRT has to be named here: ucrt.lib and vcruntime.lib are the
-        dynamic ones, the same the SDL3.dll in third_party/sdl3-vc uses (libucrt.lib would link a
-        second, static CRT into the process, and then a FILE or a va_list handed between the two
-        means nothing to the other: every %s of the game's own logs printed (null)); oldnames.lib
-        is what has the bare POSIX open/read/write/close."""
-        if MSVC:  # VSLANG: the unresolved names are read back off this output, in English
+        not the WinMain the WINDOWS subsystem asks for by default.
+
+        libcmt.lib (the static CRT, what cl.exe /MT uses) rather than the import libs: the game is
+        compiled -nostdinc against the PsyQ headers, so its printf/snprintf/sscanf/vfprintf are
+        plain external calls, and UCRT only offers those as __inline wrappers in its headers (its
+        import libs do not carry them). With the dynamic libs the link passed only because main.o
+        happened to materialise an inline copy for the whole program - which is how every %s of the
+        game's own output came out as (null). The static CRT has them, and _chkstk, _fltused, the
+        64-bit helpers and the TLS support the MSVC model wants; legacy_stdio_definitions.lib adds
+        the printf family the headers stopped inlining, with the legacy (non-ANSI %f) behaviour the
+        port already asks mingw for through __USE_MINGW_ANSI_STDIO=0. As under mingw the exe owns
+        its CRT and SDL3.dll keeps the dynamic one; nothing crosses the boundary but strings.
+        /BASE:0x10000 because the static CRT's .data is ~14 MB and at the default 0x400000 the
+        6 MB heap ended above 16 MB, where the GPU's 24-bit tags can't reach it (main.c checks)."""
+        if MSVC:
             return run([LINK, "/NOLOGO", f"@{OUT / 'objs.rsp'}", f"/OUT:{out}", "/SUBSYSTEM:WINDOWS",
-                        "/ENTRY:" + CRT_ENTRY, "/DYNAMICBASE:NO",
+                        "/ENTRY:" + CRT_ENTRY, "/DYNAMICBASE:NO", "/BASE:0x00010000",
                         *[f"/LIBPATH:{p}" for p in (SDL_LIB, *MSVC_LIBS)],
-                        "SDL3.lib", "bcrypt.lib", "msvcrt.lib", "ucrt.lib", "vcruntime.lib",
-                        "oldnames.lib", "kernel32.lib", builtins, probes,
-                        # clang names the 64-bit helpers as MSVC does and compiler-rt under its own,
-                        # with the same cdecl and the same two words on the stack; link.exe can be told
-                        # they are one symbol. libcmt.lib has the MS names, but that is the static CRT:
-                        # beside the dynamic ucrt.lib it is the second CRT that broke stdio before.
-                        "/ALTERNATENAME:__chkstk=___chkstk_ms",
-                        "/ALTERNATENAME:__alldiv=___divdi3", "/ALTERNATENAME:__aulldiv=___udivdi3",
-                        "/ALTERNATENAME:__allmul=___muldi3", "/ALTERNATENAME:__allrem=___moddi3",
-                        "/ALTERNATENAME:__aullrem=___umoddi3", "/ALTERNATENAME:__allshl=___ashldi3",
-                        "/ALTERNATENAME:__allshr=___ashrdi3", "/ALTERNATENAME:__aullshr=___lshrdi3"],
-                       env={**os.environ, "VSLANG": "1033"})
+                        "SDL3.lib", "bcrypt.lib", "libcmt.lib", "oldnames.lib",
+                        "legacy_stdio_definitions.lib", "kernel32.lib", builtins],
+                       env={**os.environ, "VSLANG": "1033"})  # the unresolved names are read back below
         return run([*CC, f"@{OUT / 'objs.rsp'}", "-o", out, *LDFLAGS])
 
     def write_objs(objs):
@@ -524,8 +505,6 @@ def main():
         stubs = OUT / "stubs.c"
         with open(stubs, "w") as f:
             f.write('#include <stdio.h>\nvoid log_once(const char *what);\n')
-            if MSVC:  # clang's mark that this image uses floats: only the static CRT defines it, and
-                f.write('int _fltused = 0;\n')  # the dynamic one (what SDL3 links) has it always
             for n in sorted(names):
                 f.write(f'int {n}(void) {{ log_once("stub: {n}"); return 0; }}\n')
         obj = OUT / "stubs.o"
