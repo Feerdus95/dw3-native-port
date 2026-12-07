@@ -17,11 +17,6 @@ static uint16_t *s_sh; /* the copy of VRAM the models' images went to */
 #define TRIS 8192
 static PropVtx *s_v; /* malloc'd: a static one would push the game's memory past the GPU's 24-bit tags */
 static int s_n, s_clip[4], s_cur = -1; /* s_cur: the atlas the waiting polygons are textured from */
-static int s_zclamp, s_ztot, s_dbg; /* the skin batch's measurement: vertices that came with no depth */
-static int s_out_all, s_out_any, s_tri, s_batch, s_big; /* and: how many of its triangles fall outside the
-                                                           clip rect they are given, and how small the
-                                                           batches get - a skin's polygons should arrive as
-                                                           one run, not as fragments of a few triangles */
 static unsigned s_gen[16]; /* per page: bumped by each load into it, its atlas is made again */
 
 /* a model's image went to (r->x, r->y): each model has a page of its own (the texPos the field gives it), so its atlas is its own */
@@ -66,40 +61,33 @@ static void decode(int a, int slot, int tp, int clut) {
 void f3d_flush(void);
 
 /* Hi-res skins (DWSK v2): a full-res atlas of the port's own, outside VRAM, addressed with 16-bit texels.
-   The PSX 256-page path above is untouched; a v2 skin draws through f3d_add16 instead of GP0 packets. */
-#define HIRES 4
+   The 256-page atlases above are untouched; a skin's polygons come through f3d_add16 */
 static struct {
-    int w, h;
     SDL_Surface *img;
     unsigned tex;
-    int used;
-} s_hi[HIRES];
+    int dirty; /* the card's copy is stale: uploaded again, into the same texture */
+} s_hi[HIRES_SLOTS];
 
 void f3d_load_hires(int id, int w, int h, const uint32_t *rgba) {
-    if (id < 0 || id >= HIRES || w <= 0 || h <= 0) {
+    if (id < 0 || id >= HIRES_SLOTS || w <= 0 || h <= 0) {
         return;
     }
     f3d_flush();
-    if (s_hi[id].img != NULL) {
-        SDL_DestroySurface(s_hi[id].img);
-        s_hi[id].img = NULL;
-        s_hi[id].tex = 0;
-    }
+    SDL_DestroySurface(s_hi[id].img);
     s_hi[id].img = SDL_CreateSurface(w, h, SDL_PIXELFORMAT_RGBA32);
     if (s_hi[id].img == NULL) {
         return;
     }
     memcpy(s_hi[id].img->pixels, rgba, (size_t)w * h * 4);
-    s_hi[id].w = w;
-    s_hi[id].h = h;
-    s_hi[id].used = 1;
+    s_hi[id].dirty = 1;
 }
 
+/* The colours stay the game's (128 as the texture is, up to twice as bright): the backend's pixel draw scales them */
 void f3d_add16(int id, int nv, const float *x, const float *y, const float *z, const uint16_t (*uv)[2], const uint8_t (*c)[3], const int *clip) {
     static const int T[2][3] = {{0, 1, 2}, {1, 2, 3}};
     int t, k;
 
-    if (id < 0 || id >= HIRES || !s_hi[id].used || s_hi[id].img == NULL) {
+    if (id < 0 || id >= HIRES_SLOTS || s_hi[id].img == NULL) {
         return;
     }
     if (s_n > 0 && (memcmp(clip, s_clip, sizeof s_clip) != 0 || s_cur != -(id + 1))) {
@@ -119,32 +107,10 @@ void f3d_add16(int id, int nv, const float *x, const float *y, const float *z, c
             int a = T[t][k];
 
             v->x = x[a], v->y = y[a], v->z = z[a] > 0 ? z[a] : 1.0f;
-            s_ztot++;
-            s_zclamp += z[a] <= 0;
-            v->u = uv[a][0] / (float)s_hi[id].w;
-            v->v = uv[a][1] / (float)s_hi[id].h;
-            v->r = (uint8_t)SDL_min(255, c[a][0] * 2);
-            v->g = (uint8_t)SDL_min(255, c[a][1] * 2);
-            v->b = (uint8_t)SDL_min(255, c[a][2] * 2);
+            v->u = uv[a][0] / (float)s_hi[id].img->w;
+            v->v = uv[a][1] / (float)s_hi[id].img->h;
+            v->r = c[a][0], v->g = c[a][1], v->b = c[a][2];
             v->a = 255;
-        }
-        { /* is this triangle inside the clip rect it is handed? if the model's own polygons get another
-             layer's rect, they are drawn and then thrown away by the scissor */
-            int j;
-            float mnx = x[0], mxx = x[0], mny = y[0], mxy = y[0];
-
-            for (j = 1; j < nv; j++) {
-                if (x[j] < mnx) mnx = x[j];
-                if (x[j] > mxx) mxx = x[j];
-                if (y[j] < mny) mny = y[j];
-                if (y[j] > mxy) mxy = y[j];
-            }
-            s_tri++;
-            if (mxx < clip[0] || mnx > clip[2] || mxy < clip[1] || mny > clip[3]) {
-                s_out_all++; /* wholly outside the rect: the scissor discards it */
-            } else if (mnx < clip[0] || mxx > clip[2] || mny < clip[1] || mxy > clip[3]) {
-                s_out_any++; /* it crosses the rect: part of it is lost */
-            }
         }
         s_n++;
     }
@@ -152,29 +118,20 @@ void f3d_add16(int id, int nv, const float *x, const float *y, const float *z, c
 
 /* the blink: copy a rect of the hi-res atlas onto another (src frame -> dest), as the game does in VRAM */
 void f3d_hires_stamp(int id, int sx, int sy, int dx, int dy, int w, int h) {
-    int x, y;
-    uint32_t *px;
+    SDL_Surface *img = id >= 0 && id < HIRES_SLOTS ? s_hi[id].img : NULL;
+    int y;
 
-    if (id < 0 || id >= HIRES || !s_hi[id].used || s_hi[id].img == NULL) {
+    if (img == NULL || sx < 0 || sy < 0 || dx < 0 || dy < 0 || w <= 0 || h <= 0 || sx + w > img->w || dx + w > img->w ||
+        sy + h > img->h || dy + h > img->h) {
         return;
     }
-    px = (uint32_t *)s_hi[id].img->pixels;
+    f3d_flush();
     for (y = 0; y < h; y++) {
-        int syy = sy + y, dyy = dy + y;
+        uint32_t *px = (uint32_t *)img->pixels;
 
-        if (syy < 0 || syy >= s_hi[id].h || dyy < 0 || dyy >= s_hi[id].h) {
-            continue;
-        }
-        for (x = 0; x < w; x++) {
-            int sxx = sx + x, dxx = dx + x;
-
-            if (sxx < 0 || sxx >= s_hi[id].w || dxx < 0 || dxx >= s_hi[id].w) {
-                continue;
-            }
-            px[dyy * s_hi[id].w + dxx] = px[syy * s_hi[id].w + sxx];
-        }
+        memmove(&px[(dy + y) * img->w + dx], &px[(sy + y) * img->w + sx], (size_t)w * 4);
     }
-    s_hi[id].tex = 0; /* the card's copy is stale: gfx_props remakes it next flush */
+    s_hi[id].dirty = 1;
 }
 
 static int slot_for(int tp, int clut) {
@@ -260,22 +217,15 @@ void f3d_flush(void) {
     static PropVtx *tmp;
     int i;
 
-    SDL_Surface *img = s_cur >= 0 ? (s_at[s_cur].img) : (s_cur < 0 ? s_hi[-s_cur - 1].img : NULL);
-    unsigned *tex = s_cur >= 0 ? &s_at[s_cur].tex : (s_cur < 0 ? &s_hi[-s_cur - 1].tex : NULL);
+    if (s_n > 0 && s_cur < 0) { /* a hi-res skin's run keeps the order it came in, the ordering table's: sorting it by
+                                   mean depth swaps armour plates with the body they belong behind */
+        int id = -s_cur - 1;
 
-    if (s_n > 0 && img != NULL) {
-        if (s_cur < 0) { /* a hi-res skin's atlas is a pixel texture: point sampling, no mip chain
-                            (gl/images.c's gl_tex_pixel). Made here rather than in props, which builds
-                            every port image with linear filtering and mipmaps. */
-            static int logged;
-
-            if (!logged) {
-                logged = 1;
-                nativeBattleLog("F3D hires pixel path: atlas %dx%d sampled nearest, no mip chain\n",
-                                img->w, img->h);
-            }
-            gfx_tex_pixel(img, tex);
+        f3d_dump();
+        if (gfx_props_pixel(s_hi[id].img, &s_hi[id].tex, s_hi[id].dirty, s_v, s_n * 3, s_clip[0], s_clip[1], s_clip[2], s_clip[3])) {
+            s_hi[id].dirty = 0;
         }
+    } else if (s_n > 0 && s_at[s_cur].img != NULL) {
         if (key == NULL) {
             key = malloc(TRIS * sizeof *key), tmp = malloc(TRIS * 3 * sizeof *tmp);
         }
@@ -283,33 +233,14 @@ void f3d_flush(void) {
             for (i = 0; i < s_n; i++) {
                 key[i].z = s_v[i * 3].z + s_v[i * 3 + 1].z + s_v[i * 3 + 2].z, key[i].i = i;
             }
-            if (s_cur >= 0) { /* a field card's run: the game queued these without a per-polygon depth to
-                                 trust, so the painter's order has to be made here, by mean vertex depth */
-                qsort(key, (size_t)s_n, sizeof *key, by_far);
-                for (i = 0; i < s_n; i++) {
-                    memcpy(&tmp[i * 3], &s_v[key[i].i * 3], sizeof(PropVtx) * 3);
-                }
-                memcpy(s_v, tmp, (size_t)s_n * sizeof(PropVtx) * 3);
+            qsort(key, (size_t)s_n, sizeof *key, by_far);
+            for (i = 0; i < s_n; i++) {
+                memcpy(&tmp[i * 3], &s_v[key[i].i * 3], sizeof(PropVtx) * 3);
             }
-            /* a hi-res skin's run keeps the order it arrived in. The ordering table already placed every
-               polygon where the game's own path would rasterize it; re-sorting by the mean depth of the
-               three vertices swaps armour plates with the body they belong behind, and that is what made
-               the model read as broken geometry and wrong surfaces while every position stayed put. */
-        }
-        if (s_cur < 0) {
-            s_batch++;
-            if (s_n > s_big) {
-                s_big = s_n;
-            }
-            if ((s_dbg++ % 60) == 0) {
-                nativeBattleLog("F3D batch tris=%d big=%d runs=%d outside=%d/%d cross=%d zclamp=%d/%d "
-                                "clip=%d,%d,%d,%d\n", s_tri, s_big, s_batch, s_out_all, s_tri, s_out_any,
-                                s_zclamp, s_ztot, s_clip[0], s_clip[1], s_clip[2], s_clip[3]);
-                s_zclamp = s_ztot = s_tri = s_out_all = s_out_any = s_batch = s_big = 0;
-            }
+            memcpy(s_v, tmp, (size_t)s_n * sizeof(PropVtx) * 3);
         }
         f3d_dump();
-        gfx_props(img, tex, s_v, s_n * 3, s_clip[0], s_clip[1], s_clip[2], s_clip[3], NULL);
+        gfx_props(s_at[s_cur].img, &s_at[s_cur].tex, s_v, s_n * 3, s_clip[0], s_clip[1], s_clip[2], s_clip[3], NULL);
     }
     s_n = 0;
 }

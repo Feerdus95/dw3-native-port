@@ -146,8 +146,8 @@ int gfx_image_prepare(const SDL_Surface *img, unsigned *tex) {
     return s_gfx->image_prepare(img, tex);
 }
 
-int gfx_tex_pixel(const SDL_Surface *img, unsigned *tex) {
-    return s_gfx->tex_pixel(img, tex);
+int gfx_props_pixel(const SDL_Surface *img, unsigned *tex, int dirty, const PropVtx *v, int n, int x1, int y1, int x2, int y2) {
+    return s_gfx->props_pixel(img, tex, dirty, v, n, x1, y1, x2, y2);
 }
 
 void gfx_present(const SDL_Surface *menu, SDL_Surface **shot) {

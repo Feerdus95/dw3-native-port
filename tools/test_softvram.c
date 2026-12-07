@@ -36,16 +36,20 @@ void gfx_battle_fog(int r, int g, int b) {}
 void native_effect_draw(unsigned key, float x, float y, float xs, int cx1, int cy1, int cx2, int cy2) {}
 int g_f3d_capture;
 void f3d_load(const RECT *r, const uint16_t *src) {}
-int f3d_pending(void) { return 0; }
-void f3d_flush(void) {}
+static int s_pending, s_flushed, s_hi_n, s_hi_slot, s_hi_u, s_hi_v, s_widescreen; /* what test_hires sees */
+static float s_hi_x;
+extern int g_draw_layer;
+int f3d_pending(void) { return s_pending; }
+void f3d_flush(void) { s_flushed++; }
 void f3d_add(int tp, int clut, int nv, const float *x, const float *y, const float *z, const uint8_t (*uv)[2], const uint8_t (*c)[3], const int *clip) {}
-void f3d_add16(int id, int nv, const float *x, const float *y, const float *z, const uint16_t (*uv)[2], const uint8_t (*c)[3], const int *clip) {}
-void nativeBattleLog(const char *fmt, ...) {}
+void f3d_add16(int id, int nv, const float *x, const float *y, const float *z, const uint16_t (*uv)[2], const uint8_t (*c)[3], const int *clip) {
+    s_hi_n++, s_hi_slot = id, s_hi_u = uv[0][0], s_hi_v = uv[2][1], s_hi_x = x[0];
+}
 void postcard_draw(int mode, float x, float y, float w, float h, int cx1, int cy1, int cx2, int cy2) {}
 int gte_precise(const uint32_t *word, float *x, float *y, float *z) { return 0; }
 int gte_precise_motion(const uint32_t *word, float *mx, float *my) { return 0; }
 int gte_motion_on(void) { return 0; }
-int gte_widescreen(void) { return 0; }
+int gte_widescreen(void) { return s_widescreen; }
 int gte_in_battle(void) { return 0; }
 void perf_begin(int s) {}
 void perf_end(int s) {}
@@ -213,12 +217,81 @@ static void run(uint16_t *out) {
 int native_ui_sample(void) { return 0; }
 void native_ui_log(const char *fmt, ...) { (void)fmt; }
 
+/* Hi-res skins' texels (gpu_hires_*), found by packet address: 40 chunks drawn on two layers (80 runs), the caller's
+   arrays reused by every draw, and the packets walked backwards, as an ordering table by depth does. A packet
+   of the skin's buffer with no texels ends the pending batch */
+static void test_hires(void) {
+    enum { CHUNKS = 40, POLYS = 3, WORDS = 7 }; /* an FT3: 7 words */
+    static uint32_t pk[2 * CHUNKS * POLYS * WORDS];
+    static uint16_t tab[CHUNKS][POLYS * 3 * 2];
+    uint16_t of[POLYS], base[POLYS];
+    int slot = gpu_hires_open(), d, c, i, k;
+
+    assert(slot >= 0);
+    gpu_hires_begin(slot, 0);
+    for (c = 0; c < CHUNKS; c++) {
+        for (k = 0; k < POLYS * 3; k++) {
+            tab[c][2 * k] = (uint16_t)(c * 100 + k), tab[c][2 * k + 1] = (uint16_t)(c * 100 + k + 50);
+        }
+    }
+    for (d = 0; d < 2; d++) { /* the second layer culls its first polygon: other entries than the first's */
+        for (c = 0; c < CHUNKS; c++) {
+            uint32_t *lo = &pk[(d * CHUNKS + c) * POLYS * WORDS];
+            int n = POLYS - d;
+
+            for (i = 0; i < n; i++) {
+                uint32_t *p = &lo[i * WORDS];
+
+                p[0] = 0x24808080u, p[1] = 0, p[2] = 0, p[3] = 8, p[4] = 0, p[5] = 8u << 16, p[6] = 0;
+                of[i] = (uint16_t)(i * WORDS * 4), base[i] = (uint16_t)((i + d) * 3);
+            }
+            gpu_hires_run(slot, 0, lo, lo + n * WORDS, tab[c], of, base, n);
+        }
+    }
+    s_pending = 1;
+    for (d = 1; d >= 0; d--) {
+        for (c = CHUNKS - 1; c >= 0; c--) {
+            for (i = POLYS - d - 1; i >= 0; i--) {
+                int seen = s_hi_n, flushed = s_flushed, corner = (i + d) * 3;
+
+                gpu_gp0(&pk[((d * CHUNKS + c) * POLYS + i) * WORDS], WORDS);
+                assert(s_hi_n == seen + 1 && s_flushed == flushed && s_hi_slot == slot);
+                assert(s_hi_u == c * 100 + corner && s_hi_v == c * 100 + corner + 2 + 50);
+            }
+        }
+    }
+    { /* inside the runs' span but no run's packet (the room the second layer's first chunk left): not hi-res, and
+         the pending batch is drawn first */
+        uint32_t *other = &pk[(CHUNKS * POLYS + POLYS - 1) * WORDS];
+        int seen = s_hi_n, flushed = s_flushed;
+
+        other[0] = 0x24808080u, other[3] = 8, other[5] = 8u << 16;
+        gpu_gp0(other, WORDS);
+        assert(s_hi_n == seen && s_flushed == flushed + 1);
+    }
+    { /* widescreen's partner picture (layer 0x1009): the skin moves right with the rest of it */
+        static uint32_t one[1 + WORDS];
+        uint16_t at = 4, first = 0;
+
+        one[0] = (uint32_t)WORDS << 24 | 0xFFFFFF, one[1] = 0x24808080u, one[4] = 8, one[6] = 8u << 16;
+        gpu_hires_begin(slot, 1);
+        gpu_hires_run(slot, 1, one, one + 1 + WORDS, tab[0], &at, &first, 1);
+        s_widescreen = 1, g_draw_layer = 0x1009;
+        DrawOTag(one);
+        assert(s_hi_x == (320 - 0x102) * 0.25f);
+        s_widescreen = 0, g_draw_layer = 0;
+    }
+    s_pending = 0;
+    gpu_hires_close(slot);
+}
+
 int main(int argc, char **argv) {
     static uint16_t eager[VRAM_W * VRAM_H], queued[VRAM_W * VRAM_H];
     int i, diff = 0;
     double all;
 
     setvbuf(stdout, NULL, _IONBF, 0);
+    test_hires();
     ResetGraph(0);
     s_eager = 1, run(eager);
     printf("drawn at once: %.0f primitives\n", s_drawn);

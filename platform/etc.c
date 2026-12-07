@@ -3,21 +3,7 @@
    time, runs the callback the interrupt would have run and shows the frame. */
 #include <SDL3/SDL.h>
 #include <stdlib.h>
-#include <stdio.h>
-#include <stdarg.h>
 #include "platform.h"
-
-/* battle debug trail (the decomp TUs have no stdio): skin attach, face stamps, root motion */
-void nativeBattleLog(const char *fmt, ...) {
-    static FILE *f;
-    va_list ap;
-    if (f == NULL) f = fopen("battle_debug.log", "a");
-    if (f == NULL) return;
-    va_start(ap, fmt);
-    vfprintf(f, fmt, ap);
-    va_end(ap);
-    fflush(f);
-}
 
 extern int NTSC_MODE; /* the game's, src/main/data/eu_settings.c */
 void pad_update(void);

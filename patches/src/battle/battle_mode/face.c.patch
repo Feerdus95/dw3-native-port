@@ -1,18 +1,17 @@
 --- a/src/battle/battle_mode/face.c
 +++ b/src/battle/battle_mode/face.c
-@@ -1,6 +1,11 @@
- /* FIGHTSTG's faces: a model's blinking eyes and its other face parts. */
+@@ -2,6 +2,10 @@
  
  #include "battle/battle_mode.h"
-+
-+#ifdef NATIVE
-+extern void nativeBattleLog(const char *fmt, ...);
-+extern void native_face_hires_stamp(Model *model, s32 sx, s32 sy, s32 dx, s32 dy, s32 w, s32 h);
-+#endif
  
++#ifdef NATIVE
++extern void native_face_hires_stamp(Model *model, s32 sx, s32 sy, s32 dx, s32 dy);
++#endif
++
  /* The eyes' frame for the model's motion: 2 (closed) for motions 4 to 11, 1
     for 2, else 0 (open) */
-@@ -45,6 +50,9 @@
+ s32 FIGHTSTG_getEyesFrame(Face *task) {
+@@ -45,6 +49,9 @@
      u_long *ot;
      DR_MOVE *prim;
      s32 eyes;
@@ -22,7 +21,7 @@
      s32 frame;
      s32 i;
  
-@@ -59,6 +67,14 @@
+@@ -59,6 +66,14 @@
          break;
      case TASK_RUN:
          eyes = FIGHTSTG_getEyesFrame(task);
@@ -37,7 +36,7 @@
          if (eyes == 0) {
              switch (task->blinkTimer >> 1) {
              case 0:
-@@ -85,6 +101,11 @@
+@@ -85,6 +100,11 @@
          } else {
              task->blinkTimer = 0;
          }
@@ -49,29 +48,27 @@
          task->time += FIGHTSTG_battle.frames;
          frame = task->time % 18 / 6;
          layer = GFX.funcs.getLayer(SCREEN_LAYER);
-@@ -94,6 +115,10 @@
+@@ -94,6 +114,9 @@
              if (task->parts[i].used && task->parts[i].frame != eyes) {
                  task->parts[i].frame = eyes;
                  FIGHTSTG_moveFacePart(task, prim, i, eyes);
 +#ifdef NATIVE
-+                native_face_hires_stamp(task->model, task->parts[i].rect.frames[eyes][0], task->parts[i].rect.frames[eyes][1], task->parts[i].rect.x, task->parts[i].rect.y, task->parts[i].rect.w, task->parts[i].rect.h);
-+                nativeBattleLog("FACE stamp part=%d frame=%d src=%d,%d dst=%d,%d\n", i, eyes, task->parts[i].rect.frames[eyes][0] + task->texPos.x, task->parts[i].rect.frames[eyes][1] + task->texPos.y, task->parts[i].rect.x + task->texPos.x, task->parts[i].rect.y + task->texPos.y);
++                native_face_hires_stamp(task->model, task->parts[i].rect.frames[eyes][0], task->parts[i].rect.frames[eyes][1], task->parts[i].rect.x, task->parts[i].rect.y);
 +#endif
                  addPrim(ot, prim);
                  prim++;
              }
-@@ -102,6 +127,10 @@
+@@ -102,6 +125,9 @@
              if (task->parts[i].used && task->parts[i].frame != frame) {
                  task->parts[i].frame = frame;
                  FIGHTSTG_moveFacePart(task, prim, i, frame);
 +#ifdef NATIVE
-+                native_face_hires_stamp(task->model, task->parts[i].rect.frames[frame][0], task->parts[i].rect.frames[frame][1], task->parts[i].rect.x, task->parts[i].rect.y, task->parts[i].rect.w, task->parts[i].rect.h);
-+                nativeBattleLog("FACE stamp part=%d frame=%d src=%d,%d dst=%d,%d\n", i, frame, task->parts[i].rect.frames[frame][0] + task->texPos.x, task->parts[i].rect.frames[frame][1] + task->texPos.y, task->parts[i].rect.x + task->texPos.x, task->parts[i].rect.y + task->texPos.y);
++                native_face_hires_stamp(task->model, task->parts[i].rect.frames[frame][0], task->parts[i].rect.frames[frame][1], task->parts[i].rect.x, task->parts[i].rect.y);
 +#endif
                  addPrim(ot, prim);
                  prim++;
              }
-@@ -127,7 +156,14 @@
+@@ -127,6 +153,9 @@
      task = createTask(FIGHTSTG_updateFace, sizeof(Face), 0);
      task->model = model;
      task->texPos = model->texPos;
@@ -79,10 +76,5 @@
 +    task->nativeTired = native_mod_by_id(fighter) != NULL && native_mod_by_id(fighter)->tired;
 +#endif
      rects = FIGHTSTG_fighterCache.getFace(fighter);
-+#ifdef NATIVE
-+    nativeBattleLog("FACE fighter=%d texPos=%d,%d\n", fighter, model->texPos.x, model->texPos.y);
-+    for (i = 0; i < 16 && rects[i].x != 0xFF; i++) { nativeBattleLog("FACE part%d used=%d x=%d y=%d w=%d h=%d f0=%d,%d f1=%d,%d f2=%d,%d\n", i, rects[i].w != 0, rects[i].x, rects[i].y, rects[i].w, rects[i].h, rects[i].frames[0][0], rects[i].frames[0][1], rects[i].frames[1][0], rects[i].frames[1][1], rects[i].frames[2][0], rects[i].frames[2][1]); }
-+#endif
      for (i = 0; i < 16; i++) {
          task->parts[i].used = 0;
-     }

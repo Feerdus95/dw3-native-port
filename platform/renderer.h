@@ -86,7 +86,9 @@ void gfx_depth_models(void); /* the fighters' depth, kept for the props: the gra
 void gfx_props(const struct SDL_Surface *img, unsigned *tex, const PropVtx *v, int n, int x1, int y1, int x2, int y2, const float *fogo);
 void gfx_image(const struct SDL_Surface *img, unsigned *tex, float x0, float y0, float x1, float y1, int add, int cx1, int cy1, int cx2, int cy2);
 int gfx_image_prepare(const struct SDL_Surface *img, unsigned *tex);
-int gfx_tex_pixel(const struct SDL_Surface *img, unsigned *tex); /* a pixel atlas: one texel per sample, no mip chain */
+/* A hi-res skin's triangles (f3d.c): its atlas point sampled with no mip chain, uploaded again into the same texture
+   when DIRTY; colours as the game's (128: the texel as it is). 0 when nothing could be drawn */
+int gfx_props_pixel(const struct SDL_Surface *img, unsigned *tex, int dirty, const PropVtx *v, int n, int x1, int y1, int x2, int y2);
 void gfx_present(const struct SDL_Surface *menu, struct SDL_Surface **shot);
 void gfx_battle_fog(int r, int g, int b); /* a battle's sky drawn, its horizon's colour (gl.c) */
 

@@ -29,25 +29,6 @@ int gl_image_prepare(const SDL_Surface *img, unsigned *tex) {
     return GLS.scale != 0 && img != NULL && image_tex(img, tex); /* 0: the card isn't up yet */
 }
 
-/* A pixel atlas' texture: one texel per sample, and no mip chain at all.
-   image_tex() above filters linearly and generates mipmaps, which is right for icons, effects and field
-   cards. The hi-res skin atlas is none of those: it is a 16-colour PSX-style page whose islands meet at hard
-   borders, minified about 5:1 for a fighter on screen, so the card picks LOD 2-3 and averages a 4x4 to 8x8
-   box across those borders. Measured over the texels the model's own corners point at: that mixing moves the
-   colour 22 to 41 RGB on average, against a UV mapping error of 1.4. No premultiplication either: the atlas
-   is opaque, and multiplying would only touch the edges of the page. */
-int gl_tex_pixel(const SDL_Surface *img, unsigned *tex) {
-    if (GLS.scale == 0 || img == NULL) {
-        return 0;
-    }
-    if (*tex != 0) {
-        return 1;
-    }
-    *tex = gl_texture(GL_RGBA8, img->w, img->h, GL_RGBA, GL_UNSIGNED_BYTE, GL_NEAREST);
-    GL(glTexSubImage2D)(GL_TEXTURE_2D, 0, 0, 0, img->w, img->h, GL_RGBA, GL_UNSIGNED_BYTE, img->pixels);
-    return 1;
-}
-
 /* An image of the port's own over the copy (platform.h) */
 void gl_image(const SDL_Surface *img, unsigned *tex, float x0, float y0, float x1, float y1, int add, int cx1, int cy1, int cx2, int cy2) {
     int s = GLS.scale;
@@ -187,7 +168,40 @@ void gl_props(const SDL_Surface *img, unsigned *tex, const PropVtx *v, int n, in
     props_end();
 }
 
-/* A table of billboards, uploaded once (the card keeps it); 0 when it can't */
+/* A hi-res skin's triangles (renderer.h). Its atlas is a pixel texture, islands meeting at hard borders: point
+   sampled, no mip chain, not premultiplied (a texel is opaque or cut out). As the game's own fighters, no cut by
+   the stage's saved depth */
+int gl_props_pixel(const SDL_Surface *img, unsigned *tex, int dirty, const PropVtx *v, int n, int x1, int y1, int x2, int y2) {
+    GLint over;
+
+    if (GLS.scale == 0 || img == NULL || n <= 0) {
+        return 0;
+    }
+    gl_flush();
+    GL(glActiveTexture)(GL_TEXTURE0);
+    if (*tex == 0) {
+        *tex = gl_texture(GL_RGBA8, img->w, img->h, GL_RGBA, GL_UNSIGNED_BYTE, GL_NEAREST);
+        dirty = 1;
+    }
+    if (dirty) {
+        GL(glBindTexture)(GL_TEXTURE_2D, *tex);
+        GL(glTexImage2D)(GL_TEXTURE_2D, 0, GL_RGBA8, img->w, img->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, img->pixels);
+    }
+    if (!props_begin(GLS.prop, img, tex, x1, y1, x2, y2, NULL)) {
+        return 0;
+    }
+    over = GL(glGetUniformLocation)(GLS.prop, "over");
+    GL(glUniform1f)(over, 255.0f / 128.0f);
+    GL(glUniform1i)(GL(glGetUniformLocation)(GLS.prop, "usedepth"), 0);
+    GL(glBindVertexArray)(GLS.prop_vao);
+    GL(glBindBuffer)(GL_ARRAY_BUFFER, GLS.prop_vbo);
+    GL(glBufferData)(GL_ARRAY_BUFFER, (GLsizeiptr)(n * sizeof *v), v, GL_STREAM_DRAW);
+    GL(glDrawArrays)(GL_TRIANGLES, 0, n);
+    GL(glUniform1f)(over, 0.0f);
+    props_end();
+    return 1;
+}
+
 unsigned gl_inst_make(const PInst *v, int n) {
     GLuint b = 0;
 

@@ -351,31 +351,27 @@ static void gl_rect(int x, int y, int w, int h, int r, int gg, int b, int flags,
    (gte_precise_far) */
 static int s_far;
 
-/* Hi-res skins (DWSK v2). The game's own drawMesh emits and projects the polygons, so lighting, the
-   draw offset, the fractions and CLIP stay exactly the game's; only the texels are swapped for the
-   skin's 16-bit table. The game does NOT emit one packet per polygon: drawMeshPolygons (model_mesh.c)
-   breaks out without adding a poly whose screen points coincide or whose nclip comes back <= 0, so a
-   cursor counting polygons falls behind by every culled poly and the whole model's texels shift. The
-   table is therefore indexed by packet address: a run lists its packets' offsets, ascending, with the
-   corner each one starts at. */
-#define HIRE_SLOTS 8
-#define HIRE_RUNS 32
+/* Hi-res skins (DWSK v2). The game's own drawMesh emits and projects the polygons, so lighting, the draw offset,
+   the fractions and CLIP stay the game's; only the texels are swapped for the skin's 16-bit table. A packet is
+   known by its address: the game emits none for a polygon it culls, and the ordering table walks them by depth,
+   in no order of the buffer's. One run per draw of a chunk (a chunk is drawn once per layer), as many as come;
+   a run's entries are copied here, so the caller's arrays are free for its next draw */
 struct HireRun {
     const uint32_t *lo, *hi;
     const uint16_t *tab;
-    const uint16_t *of;   /* each packet's byte offset from lo, ascending */
-    const uint16_t *base; /* the index in tab of that packet's first corner */
-    int n;
+    int first, n; /* its entries in Hire.ent */
 };
 static struct Hire {
-    struct HireRun run[HIRE_RUNS];
-    int n, cur, id, used;
-} s_hire[HIRE_SLOTS][2];
+    struct HireRun *run;
+    uint16_t (*ent)[2]; /* a packet's byte offset from lo (ascending in a run), its first corner in tab */
+    const uint32_t *lo, *hi; /* around all the runs */
+    int n, cap, nent, entcap, used;
+} s_hire[HIRES_SLOTS][2];
 
 int gpu_hires_open(void) {
     int i;
 
-    for (i = 0; i < HIRE_SLOTS; i++) {
+    for (i = 0; i < HIRES_SLOTS; i++) {
         if (!s_hire[i][0].used) {
             s_hire[i][0].used = s_hire[i][1].used = 1;
             return i;
@@ -385,103 +381,103 @@ int gpu_hires_open(void) {
 }
 
 void gpu_hires_close(int slot) {
-    if (slot >= 0 && slot < HIRE_SLOTS) {
-        memset(&s_hire[slot], 0, sizeof s_hire[slot]);
+    int b;
+
+    if (slot >= 0 && slot < HIRES_SLOTS) {
+        for (b = 0; b < 2; b++) {
+            SDL_free(s_hire[slot][b].run);
+            SDL_free(s_hire[slot][b].ent);
+        }
+        SDL_memset(s_hire[slot], 0, sizeof s_hire[slot]);
     }
 }
 
 /* this display buffer starts a frame's packets: the runs are filled from the beginning again */
-void gpu_hires_begin(int slot, int buf, int id) {
-    struct Hire *h;
-
-    if (slot < 0 || slot >= HIRE_SLOTS || buf < 0 || buf > 1) {
-        return;
+void gpu_hires_begin(int slot, int buf) {
+    if (slot >= 0 && slot < HIRES_SLOTS && buf >= 0 && buf <= 1) {
+        s_hire[slot][buf].n = s_hire[slot][buf].nent = 0;
     }
-    h = &s_hire[slot][buf];
-    h->n = h->cur = 0;
-    h->id = id;
 }
 
 void gpu_hires_run(int slot, int buf, const void *lo, const void *hi, const uint16_t *tab,
                    const uint16_t *of, const uint16_t *base, int n) {
     struct Hire *h;
+    struct HireRun *r;
+    int i;
 
-    if (slot < 0 || slot >= HIRE_SLOTS || buf < 0 || buf > 1 || tab == NULL || of == NULL ||
+    if (slot < 0 || slot >= HIRES_SLOTS || buf < 0 || buf > 1 || tab == NULL || of == NULL ||
         base == NULL || lo >= hi || n <= 0) {
         return;
     }
     h = &s_hire[slot][buf];
-    if (h->n >= HIRE_RUNS) {
-        return;
+    if (h->n == h->cap) { /* no memory: the run's polygons keep the page's texels */
+        void *p = SDL_realloc(h->run, (size_t)(h->cap * 2 + 64) * sizeof *h->run);
+
+        if (p == NULL) {
+            return;
+        }
+        h->run = p, h->cap = h->cap * 2 + 64;
     }
-    h->run[h->n].lo = lo;
-    h->run[h->n].hi = hi;
-    h->run[h->n].tab = tab;
-    h->run[h->n].of = of;
-    h->run[h->n].base = base;
-    h->run[h->n].n = n;
+    if (h->nent + n > h->entcap) {
+        void *p = SDL_realloc(h->ent, (size_t)(h->nent + n) * 2 * sizeof *h->ent);
+
+        if (p == NULL) {
+            return;
+        }
+        h->ent = p, h->entcap = (h->nent + n) * 2;
+    }
+    r = &h->run[h->n];
+    r->lo = lo, r->hi = hi, r->tab = tab, r->first = h->nent, r->n = n;
+    for (i = 0; i < n; i++) {
+        h->ent[h->nent][0] = of[i];
+        h->ent[h->nent++][1] = base[i];
+    }
+    if (h->n == 0 || r->lo < h->lo) {
+        h->lo = r->lo;
+    }
+    if (h->n == 0 || r->hi > h->hi) {
+        h->hi = r->hi;
+    }
     h->n++;
 }
 
-/* a packet's address inside a registered run, without consuming anything (the batching check below) */
-static int hire_covers(const uint32_t *p) {
-    int s, b;
+/* a packet's texels, a pair per corner, and its skin's slot; -1 for any other packet */
+static int hire_find(const uint32_t *p, const uint16_t **uv) {
+    int s, b, i;
 
-    for (s = 0; s < HIRE_SLOTS; s++) {
+    for (s = 0; s < HIRES_SLOTS; s++) {
         for (b = 0; b < 2; b++) {
-            struct Hire *h = &s_hire[s][b];
+            const struct Hire *h = &s_hire[s][b];
 
-            if (h->n > 0 && p >= h->run[0].lo && p < h->run[h->n - 1].hi) {
-                return 1;
-            }
-        }
-    }
-    return 0;
-}
-
-/* the run a packet belongs to, advancing with the ordering table's walk; NULL for the game's own meshes */
-static struct Hire *hire_find(const uint32_t *p, int *runc) {
-    int s, b;
-
-    for (s = 0; s < HIRE_SLOTS; s++) {
-        for (b = 0; b < 2; b++) {
-            struct Hire *h = &s_hire[s][b];
-
-            if (h->n == 0 || p < h->run[0].lo || p >= h->run[h->n - 1].hi) {
+            if (h->n == 0 || p < h->lo || p >= h->hi) {
                 continue;
             }
-            while (h->cur < h->n && p >= h->run[h->cur].hi) {
-                h->cur++;
-            }
-            if (h->cur < h->n && p >= h->run[h->cur].lo) {
-                *runc = h->cur;
-                return h;
+            for (i = 0; i < h->n; i++) {
+                const struct HireRun *r = &h->run[i];
+                size_t off;
+                int a, z;
+
+                if (p < r->lo || p >= r->hi) {
+                    continue;
+                }
+                off = (size_t)((const uint8_t *)p - (const uint8_t *)r->lo);
+                for (a = r->first, z = r->first + r->n - 1; a <= z;) {
+                    int m = (a + z) / 2;
+
+                    if (h->ent[m][0] < off) {
+                        a = m + 1;
+                    } else if (h->ent[m][0] > off) {
+                        z = m - 1;
+                    } else {
+                        *uv = r->tab + 2 * h->ent[m][1];
+                        return s;
+                    }
+                }
+                return -1;
             }
         }
     }
-    return NULL;
-}
-
-/* the table index of a packet's first corner: a binary search over the run's packet offsets, so neither the
-   ordering table's order nor how many polygons the game culled can shift the texels */
-static int hire_base(const struct Hire *h, int r, const uint32_t *p, uint32_t *base) {
-    const struct HireRun *rn = &h->run[r];
-    size_t off = (const uint8_t *)p - (const uint8_t *)rn->lo;
-    int a = 0, b = rn->n - 1;
-
-    while (a <= b) {
-        int m = (a + b) / 2;
-
-        if (rn->of[m] < off) {
-            a = m + 1;
-        } else if (rn->of[m] > off) {
-            b = m - 1;
-        } else {
-            *base = rn->base[m];
-            return 1;
-        }
-    }
-    return 0;
+    return -1;
 }
 
 static int precise(const uint32_t *w, float *x, float *y, float *z) {
@@ -1009,10 +1005,12 @@ static void line(int x0, int y0, int c0, int x1, int y1, int c1, int gouraud, in
 void gpu_gp0(const uint32_t *p, int n) {
     uint32_t cmd = p[0] >> 24;
     int tagged = cmd >= 0x34 && cmd < 0x40 && (cmd & 0x34) == 0x34 && n >= 6 && (p[5] >> 16 & 0x8000);
+    const uint16_t *hi_uv = NULL;
+    int hi_slot = !tagged && cmd >= 0x20 && cmd < 0x40 && (cmd & 4) ? hire_find(p, &hi_uv) : -1;
 
-    /* field_model3d's polygons wait to go together (f3d.c): anything else ends the run. A hi-res skin's
-       polygons are the same kind of run: the game emitted them, the port draws them together. */
-    if (f3d_pending() && !(tagged || (cmd >= 0x20 && cmd < 0x40 && (cmd & 4) && hire_covers(p)))) {
+    /* field_model3d's polygons wait to go together (f3d.c), and so do a hi-res skin's: anything else, the
+       skin's own packets that have no hi-res texels included, ends the run */
+    if (f3d_pending() && !tagged && hi_slot < 0) {
         f3d_flush();
     }
 
@@ -1062,38 +1060,20 @@ void gpu_gp0(const uint32_t *p, int n) {
             f3d_add(tpg & 0x7FFF, clut, nv, fx, fy, fz, uv, col, clip);
             return;
         }
-        if (tex) { /* a hi-res skin's poly (DWSK v2): the game's projection above, the port's 16-bit texels.
-                      The packet's own 8-bit uv is what the 256-page atlas would give; here it is superseded,
-                      so the poly is drawn once, by f3d, and never through the 1x VRAM path. */
+        if (hi_slot >= 0) { /* a hi-res skin's poly (DWSK v2): the game's projection above, the port's 16-bit
+                               texels in place of the packet's; drawn once, by f3d, never into the 1x VRAM */
             uint16_t uv16[4][2];
             uint8_t col[4][3];
             int clip[4] = { CLIP };
-            int rc;
-            uint32_t base;
-            struct Hire *h = hire_find(p, &rc);
 
-            if (h != NULL && hire_base(h, rc, p, &base)) {
-                const uint16_t *tab = h->run[rc].tab;
-
-                for (i = 0; i < nv; i++) {
-                    uv16[i][0] = tab[2 * (base + i)];
-                    uv16[i][1] = tab[2 * (base + i) + 1];
-                    col[i][0] = v[i].r, col[i][1] = v[i].g, col[i][2] = v[i].b;
-                }
-                {
-                    static int dbg_tri;
-
-                    if ((dbg_tri++ % 3000) == 0) {
-                        nativeBattleLog("F3D tri base=%u uv=%d,%d %d,%d %d,%d xy=%.0f,%.0f col=%d,%d,%d "
-                                        "clip=%d,%d,%d,%d ox=%.0f oy=%.0f layer=%d\n", base, uv16[0][0],
-                                        uv16[0][1], uv16[1][0], uv16[1][1], uv16[2][0], uv16[2][1],
-                                        fx[0], fy[0], col[0][0], col[0][1], col[0][2], clip[0], clip[1],
-                                        clip[2], clip[3], (float)g.ox, (float)g.oy, g_draw_layer);
-                    }
-                }
-                f3d_add16(h->id, nv, fx, fy, fz, uv16, col, clip);
-                return;
+            for (i = 0; i < nv; i++) {
+                uv16[i][0] = hi_uv[2 * i];
+                uv16[i][1] = hi_uv[2 * i + 1];
+                col[i][0] = v[i].r, col[i][1] = v[i].g, col[i][2] = v[i].b;
+                fx[i] = s_map_a + (fx[i] - s_map_a) * s_map_s + s_map_d; /* widescreen, as gvtx: the partner's picture */
             }
+            f3d_add16(hi_slot, nv, fx, fy, fz, uv16, col, clip);
+            return;
         }
         i = (gouraud ? 1 : 0) | (tex ? 2 : 0) | (raw ? 4 : 0) | (semi ? 8 : 0);
         if (!tex && semi) {

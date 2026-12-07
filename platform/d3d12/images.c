@@ -1,4 +1,4 @@
-/* The Direct3D 12 renderer's images of the port's own (icons, effects); props are not drawn here yet */
+/* The Direct3D 12 renderer's images of the port's own (icons, effects); of the props, only the hi-res skins' are drawn here */
 #include "dx.h"
 
 /* what the card does not draw yet: props, images */
@@ -87,12 +87,6 @@ int dx_image_prepare(const SDL_Surface *img, unsigned *tex) {
     return DXS.scale != 0 && img != NULL && image_tex(img, tex); /* 0: the card isn't up yet */
 }
 
-/* A pixel atlas' texture. The point-sampling experiment is being judged on OpenGL first, so D3D12 keeps
-   exactly what it does today: this delegates, and changes nothing on this backend. */
-int dx_tex_pixel(const SDL_Surface *img, unsigned *tex) {
-    return dx_image_prepare(img, tex);
-}
-
 /* An image of the port's own over the copy (platform.h): premultiplied over, or added; cut to the drawing area */
 static void image_draw(const SDL_Surface *img, unsigned *tex, float x0, float y0, float x1, float y1, int add, int cx1, int cy1, int cx2, int cy2);
 
@@ -135,6 +129,164 @@ static void image_draw(const SDL_Surface *img, unsigned *tex, float x0, float y0
 
 void dx_props(const SDL_Surface *img, unsigned *tex, const PropVtx *v, int n, int x1, int y1, int x2, int y2, const float *fogo) {
     (void)img, (void)tex, (void)v, (void)n, (void)x1, (void)y1, (void)x2, (void)y2, (void)fogo;
+}
+
+/* --- a hi-res skin's triangles (renderer.h), the one kind of props drawn here: the OpenGL renderer's gl_props_pixel --- */
+
+static const char *PIXEL_HLSL =
+    "Texture2D tx : register(t0);\n"
+    "cbuffer K : register(b0) { float2 size; float2 jit; float4 fog; float2 fogz; };\n"
+    "struct VI { float3 p : POSITION; float2 uv : TEXCOORD0; float4 col : COLOR; };\n"
+    "struct VO { float4 p : SV_Position; float2 uv : TEXCOORD0; float4 col : TEXCOORD1; float vz : TEXCOORD2; };\n"
+    "VO vs(VI i) {\n"
+    "    VO o;\n"
+    "    float cz = clamp(1.0 - 64.0 / i.p.z, 0.0, 1.0);\n" /* as MAIN_HLSL, so the depths compare */
+    "    o.p = float4(i.p.x / size.x * 2.0 - 1.0, 1.0 - i.p.y / size.y * 2.0, cz, 1.0) * i.p.z;\n"
+    "    o.p.xy += jit * o.p.w;\n"
+    "    o.uv = i.uv; o.col = i.col; o.vz = i.p.z;\n"
+    "    return o;\n"
+    "}\n"
+    "float4 ps(VO i) : SV_Target {\n"
+    "    int2 sz; tx.GetDimensions(sz.x, sz.y);\n"
+    "    float4 t = tx.Load(int3(clamp((int2)(i.uv * sz), int2(0, 0), sz - 1), 0));\n" /* point sampled: no sampler */
+    "    if (t.a < 0.5) discard;\n"
+    "    float3 c = min(t.rgb * i.col.rgb * (255.0 / 128.0), 1.0);\n"
+    "    if (fog.a > 0.0) c = lerp(c, fog.rgb / 31.0, fog.a * i.col.a * smoothstep(fogz.x, fogz.y, i.vz));\n"
+    "    return float4(c, 1.0);\n"
+    "}\n";
+
+static struct {
+    Tex t;
+    int w, h;
+} s_pix[HIRES_SLOTS];
+static ID3D12PipelineState *s_pix_pso[2]; /* without and with the depth */
+
+static int pixel_psos(void) {
+    static const D3D12_INPUT_ELEMENT_DESC L[3] = {
+        {"POSITION", 0, DXGI_FORMAT_R32G32B32_FLOAT, 0, offsetof(PropVtx, x), D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
+        {"TEXCOORD", 0, DXGI_FORMAT_R32G32_FLOAT, 0, offsetof(PropVtx, u), D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0},
+        {"COLOR", 0, DXGI_FORMAT_R8G8B8A8_UNORM, 0, offsetof(PropVtx, r), D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, 0}};
+    ID3DBlob *vs = NULL, *ps = NULL;
+    int depth;
+
+    if (s_pix_pso[1] != NULL) {
+        return 1;
+    }
+    if (dx_compile(PIXEL_HLSL, "vs", "vs_5_0", &vs) && dx_compile(PIXEL_HLSL, "ps", "ps_5_0", &ps)) {
+        for (depth = 0; depth < 2; depth++) {
+            D3D12_GRAPHICS_PIPELINE_STATE_DESC d = {0};
+
+            d.pRootSignature = DXS.main_root; /* a view and 16 constants: all this needs */
+            d.VS.pShaderBytecode = ID3D10Blob_GetBufferPointer(vs), d.VS.BytecodeLength = ID3D10Blob_GetBufferSize(vs);
+            d.PS.pShaderBytecode = ID3D10Blob_GetBufferPointer(ps), d.PS.BytecodeLength = ID3D10Blob_GetBufferSize(ps);
+            d.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID, d.RasterizerState.CullMode = D3D12_CULL_MODE_NONE, d.RasterizerState.DepthClipEnable = TRUE;
+            d.BlendState.RenderTarget[0].RenderTargetWriteMask = D3D12_COLOR_WRITE_ENABLE_ALL;
+            d.DepthStencilState.DepthEnable = depth, d.DepthStencilState.DepthWriteMask = D3D12_DEPTH_WRITE_MASK_ALL;
+            d.DepthStencilState.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL;
+            d.InputLayout.pInputElementDescs = L, d.InputLayout.NumElements = 3;
+            d.SampleMask = 0xFFFFFFFFu, d.PrimitiveTopologyType = D3D12_PRIMITIVE_TOPOLOGY_TYPE_TRIANGLE;
+            d.NumRenderTargets = 1, d.RTVFormats[0] = DXGI_FORMAT_R8G8B8A8_UNORM, d.DSVFormat = DXGI_FORMAT_D32_FLOAT, d.SampleDesc.Count = 1;
+            ID3D12Device_CreateGraphicsPipelineState(DXS.dev, &d, &IID_ID3D12PipelineState, (void **)&s_pix_pso[depth]);
+        }
+    }
+    dx_unblob(&vs), dx_unblob(&ps);
+    return s_pix_pso[0] != NULL && s_pix_pso[1] != NULL;
+}
+
+/* The slot's texture holding IMG's pixels: *tex is the slot + 1, the same one while the size holds */
+static int pixel_tex(const SDL_Surface *img, unsigned *tex, int dirty) {
+    D3D12_TEXTURE_COPY_LOCATION dst = {0}, src = {0};
+    UINT pitch = (UINT)((img->w * 4 + 255) & ~255), off;
+    UINT8 *p;
+    int i, y;
+
+    if (*tex == 0) {
+        for (i = 0; i < HIRES_SLOTS && s_pix[i].t.r != NULL; i++) {
+        }
+        if (i == HIRES_SLOTS) {
+            return 0;
+        }
+        dirty = 1;
+    } else {
+        i = (int)*tex - 1;
+    }
+    if (s_pix[i].t.r == NULL || s_pix[i].w != img->w || s_pix[i].h != img->h) {
+        if (s_pix[i].t.r != NULL) {
+            dx_submit(); /* nothing in flight reads it any more */
+            ID3D12Resource_Release(s_pix[i].t.r);
+        }
+        s_pix[i].t = dx_texture(img->w, img->h, DXGI_FORMAT_R8G8B8A8_UNORM, 0, D3D12_RESOURCE_STATE_COPY_DEST, NULL);
+        if (s_pix[i].t.r == NULL) {
+            *tex = 0;
+            return 0;
+        }
+        s_pix[i].w = img->w, s_pix[i].h = img->h;
+        dx_srv(&s_pix[i].t, S_COUNT + MAX_IMG + UI_DX_TEX + i, DXGI_FORMAT_R8G8B8A8_UNORM);
+        dirty = 1;
+    }
+    *tex = (unsigned)i + 1;
+    if (dirty) {
+        dx_list();
+        p = dx_ring_alloc(pitch * (UINT)img->h, &off);
+        for (y = 0; y < img->h; y++) {
+            SDL_memcpy(p + (size_t)y * pitch, (const UINT8 *)img->pixels + (size_t)y * img->pitch, (size_t)img->w * 4);
+        }
+        dx_trans(&s_pix[i].t, D3D12_RESOURCE_STATE_COPY_DEST);
+        dst.pResource = s_pix[i].t.r, dst.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+        src.pResource = DXS.ring_res, src.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT, src.PlacedFootprint.Offset = off;
+        src.PlacedFootprint.Footprint.Format = DXGI_FORMAT_R8G8B8A8_UNORM, src.PlacedFootprint.Footprint.Width = (UINT)img->w;
+        src.PlacedFootprint.Footprint.Height = (UINT)img->h, src.PlacedFootprint.Footprint.Depth = 1, src.PlacedFootprint.Footprint.RowPitch = pitch;
+        ID3D12GraphicsCommandList_CopyTextureRegion(DXS.list, &dst, 0, 0, 0, &src, NULL);
+        dx_trans(&s_pix[i].t, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    }
+    return 1;
+}
+
+int dx_props_pixel(const SDL_Surface *img, unsigned *tex, int dirty, const PropVtx *v, int n, int x1, int y1, int x2, int y2) {
+    int s = DXS.scale, prev;
+    UINT off, bytes = (UINT)(n * sizeof *v);
+    UINT8 *p;
+    D3D12_VERTEX_BUFFER_VIEW vb;
+    D3D12_VIEWPORT vp = {0, 0, (float)(VRAM_W * s), (float)(VRAM_H * s), 0, 1};
+    D3D12_RECT sc = {x1 * s, y1 * s, (x2 + 1) * s, (y2 + 1) * s};
+    D3D12_CPU_DESCRIPTOR_HANDLE rtv, dsv;
+    D3D12_GPU_DESCRIPTOR_HANDLE g;
+    float k[10];
+
+    if (s == 0 || img == NULL || n <= 0 || !pixel_psos()) {
+        return 0;
+    }
+    dx_flush(); /* what the game drew before goes under */
+    if (!pixel_tex(img, tex, dirty)) {
+        return 0;
+    }
+    dx_list();
+    prev = dx_mark(C_3D);
+    p = dx_ring_alloc(bytes, &off);
+    SDL_memcpy(p, v, bytes);
+    vb.BufferLocation = ID3D12Resource_GetGPUVirtualAddress(DXS.ring_res) + off, vb.SizeInBytes = bytes, vb.StrideInBytes = sizeof *v;
+    k[0] = VRAM_W, k[1] = VRAM_H;
+    k[2] = DXS.jit_px[0] * 2.0f / (VRAM_W * s), k[3] = -DXS.jit_px[1] * 2.0f / (VRAM_H * s);
+    k[4] = DXS.fog[0], k[5] = DXS.fog[1], k[6] = DXS.fog[2], k[7] = DXS.fog_shown && DXS.zfar > 0 ? DXS.fog_amount : 0.0f;
+    k[8] = DXS.zfar * DXS.fog_from, k[9] = DXS.zfar;
+    rtv = dx_rtv_at(R_RT);
+    dsv = ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(DXS.dsv_heap);
+    g = ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapStart(DXS.srv_heap);
+    g.ptr += (UINT64)(S_COUNT + MAX_IMG + UI_DX_TEX + (int)*tex - 1) * DXS.srv_inc;
+    dx_trans(&DXS.rt, D3D12_RESOURCE_STATE_RENDER_TARGET);
+    ID3D12GraphicsCommandList_OMSetRenderTargets(DXS.list, 1, &rtv, FALSE, &dsv);
+    ID3D12GraphicsCommandList_RSSetViewports(DXS.list, 1, &vp);
+    ID3D12GraphicsCommandList_RSSetScissorRects(DXS.list, 1, &sc);
+    ID3D12GraphicsCommandList_SetGraphicsRootSignature(DXS.list, DXS.main_root);
+    ID3D12GraphicsCommandList_SetPipelineState(DXS.list, s_pix_pso[g_depth ? 1 : 0]);
+    ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable(DXS.list, 0, g);
+    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(DXS.list, 1, 10, k, 0);
+    ID3D12GraphicsCommandList_IASetPrimitiveTopology(DXS.list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
+    ID3D12GraphicsCommandList_IASetVertexBuffers(DXS.list, 0, 1, &vb);
+    ID3D12GraphicsCommandList_DrawInstanced(DXS.list, (UINT)n, 1, 0, 0);
+    DXS.depth_used |= g_depth != 0;
+    dx_mark(prev);
+    return 1;
 }
 
 unsigned dx_inst_make(const PInst *v, int n) { (void)v, (void)n; return 0; }

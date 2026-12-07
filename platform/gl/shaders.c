@@ -166,6 +166,7 @@ const char *PROP_FS =
     "uniform int usedepth;\n"
     "uniform vec4 fog;\n" /* the battle's fog, as MAIN_FS has it */
     "uniform vec2 fogz;\n"
+    "uniform float over;\n" /* 0 but for a hi-res skin (gl_props_pixel): its colour's scale, brighter than the texel past 128 */
     "in vec2 uv;\n"
     "in vec4 col;\n"
     "in float vz;\n"
@@ -175,6 +176,7 @@ const char *PROP_FS =
     "    if (t.a < 0.5) discard;\n"
     "    if (usedepth != 0 && gl_FragCoord.z > texelFetch(sdepth, ivec2(gl_FragCoord.xy), 0).r + 0.0001) discard;\n"
     "    vec3 c = t.rgb / t.a * col.rgb;\n"
+    "    if (over > 0.0) c = min(c * over, 1.0);\n"
     "    if (fog.a > 0.0) c = mix(c, fog.rgb / 31.0, fog.a * col.a * smoothstep(fogz.x, fogz.y, vz));\n"
     "    frag = vec4(c, 1.0);\n"
     "}\n";
