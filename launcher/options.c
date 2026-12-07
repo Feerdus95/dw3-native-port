@@ -34,7 +34,7 @@ static const struct { const char *key; Uint8 kind; short def, min, max, step; } 
     [O_MENU_WRAP] = {"menu_wrap", K_BOOL, 0},
     [O_SKIP_START] = {"skip_press_start", K_BOOL, 0},
     [O_SKIP_SCENES] = {"skip_scenes", K_BOOL, 0},
-    [O_GAME_LANG] = {"game_language", K_GAME_LANG, 0, 0, 5, 1},
+    [O_GAME_LANG] = {"game_language", K_GAME_LANG, 0, 0, 6, 1},
     [O_ICONS] = {"icons", K_ICONS, 4, 0, 9, 1},
     [O_RUMBLE] = {"rumble", K_BOOL, 1},
     [O_DEADZONE] = {"deadzone", K_PERCENT, 10, 0, 50, 5},
@@ -56,8 +56,8 @@ static const struct { const char *key; Uint8 kind; short def, min, max, step; } 
 };
 static const char *const ICON_KEYS[] = {"auto", "ps1", "ps3", "ps4", "ps5", "xbox360", "xboxone", "xboxseries", "switch", "keyboard"};
 static const char *const RENDERER_KEYS[] = {"auto", "d3d12", "gl"};
-static const char *const GAME_LANG_KEYS[] = {"unset", "en", "fr", "de", "it", "es"};
-static const char *const GAME_LANG_NAMES[] = {NULL, "English", "Français", "Deutsch", "Italiano", "Español"};
+static const char *const GAME_LANG_KEYS[] = {"unset", "en", "fr", "de", "it", "es", "ja"};
+static const char *const GAME_LANG_NAMES[] = {NULL, "English", "Français", "Deutsch", "Italiano", "Español", "Japanese"};
 static const char *const ICON_NAMES[] = {NULL, "PS1", "PS3", "PS4", "PS5", "Xbox 360", "Xbox One", "Xbox Series", "Switch", NULL};
 
 static short s_value[O_COUNT];

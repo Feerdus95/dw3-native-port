@@ -41,7 +41,7 @@
 +#ifdef NATIVE
 +    {
 +        int lang = native_game_language();
-+        if (lang > 0) {
++        if (lang >= 0) {
 +            LANGUAGE = lang;
 +            GAME.funcs.requestMode(MODE_OPENING_2, 0);
 +            return createTask(CNTY_SEL_skipTick, sizeof(Task), 0);

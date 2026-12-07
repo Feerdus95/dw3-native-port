@@ -198,8 +198,8 @@ static void value(int item, char *out, size_t size) {
     case SKIP_START: on = g_skip_press_start; break;
     case SKIP_SCENES: on = g_skip_scenes; break;
     case GAME_LANGUAGE: {
-        static const char *NAMES[] = {"Unset", "English", "French", "German", "Italian", "Spanish"};
-        SDL_snprintf(out, size, "%s", NAMES[g_game_language >= 0 && g_game_language <= 5 ? g_game_language : 0]);
+        static const char *NAMES[] = {"Unset", "English", "French", "German", "Italian", "Spanish", "Japanese"};
+        SDL_snprintf(out, size, "%s", NAMES[g_game_language >= 0 && g_game_language <= 6 ? g_game_language : 0]);
         return;
     }
     case FF_MENUS: on = g_ff_menu_speed; break;
@@ -296,7 +296,7 @@ static void change(int item, int dir) {
     case SATURATION: g_saturation = SDL_clamp(g_saturation + (dir < 0 ? -1 : 1), -10, 10); break;
     case FAST_FORWARD: ff_cycle(); return; /* not saved */
     case ICONS: g_icons = (g_icons + (dir < 0 ? ICONS_COUNT - 1 : 1)) % ICONS_COUNT; break;
-    case GAME_LANGUAGE: g_game_language = (g_game_language + (dir < 0 ? 5 : 1)) % 6; break;
+    case GAME_LANGUAGE: g_game_language = (g_game_language + (dir < 0 ? 6 : 1)) % 7; break;
     case CONTROLS:
         if (dir >= 0) {
             controls_open();
@@ -381,7 +381,7 @@ static void save(void) {
     SDL_snprintf(vals[45], 16, "%s", g_renderer == 1 ? "d3d12" : g_renderer == 2 ? "gl" : "auto");
     SDL_snprintf(vals[46], 16, "%d", g_sober_disk_shops);
     SDL_snprintf(vals[47], 16, "%d", g_skip_scenes);
-    SDL_snprintf(vals[48], 16, "%s", GAME_LANG_KEYS[g_game_language >= 0 && g_game_language <= 5 ? g_game_language : 0]);
+    SDL_snprintf(vals[48], 16, "%s", GAME_LANG_KEYS[g_game_language >= 0 && g_game_language <= 6 ? g_game_language : 0]);
     for (i = 0; i < ALL; i++) {
         if (i < FIXED) {
             SDL_strlcpy(names[i], KEYS[i], sizeof names[i]);
