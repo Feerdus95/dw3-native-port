@@ -39,6 +39,8 @@ void f3d_load(const RECT *r, const uint16_t *src) {}
 int f3d_pending(void) { return 0; }
 void f3d_flush(void) {}
 void f3d_add(int tp, int clut, int nv, const float *x, const float *y, const float *z, const uint8_t (*uv)[2], const uint8_t (*c)[3], const int *clip) {}
+void f3d_add16(int id, int nv, const float *x, const float *y, const float *z, const uint16_t (*uv)[2], const uint8_t (*c)[3], const int *clip) {}
+void nativeBattleLog(const char *fmt, ...) {}
 void postcard_draw(int mode, float x, float y, float w, float h, int cx1, int cy1, int cx2, int cy2) {}
 int gte_precise(const uint32_t *word, float *x, float *y, float *z) { return 0; }
 int gte_precise_motion(const uint32_t *word, float *mx, float *my) { return 0; }

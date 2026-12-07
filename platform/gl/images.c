@@ -29,6 +29,25 @@ int gl_image_prepare(const SDL_Surface *img, unsigned *tex) {
     return GLS.scale != 0 && img != NULL && image_tex(img, tex); /* 0: the card isn't up yet */
 }
 
+/* A pixel atlas' texture: one texel per sample, and no mip chain at all.
+   image_tex() above filters linearly and generates mipmaps, which is right for icons, effects and field
+   cards. The hi-res skin atlas is none of those: it is a 16-colour PSX-style page whose islands meet at hard
+   borders, minified about 5:1 for a fighter on screen, so the card picks LOD 2-3 and averages a 4x4 to 8x8
+   box across those borders. Measured over the texels the model's own corners point at: that mixing moves the
+   colour 22 to 41 RGB on average, against a UV mapping error of 1.4. No premultiplication either: the atlas
+   is opaque, and multiplying would only touch the edges of the page. */
+int gl_tex_pixel(const SDL_Surface *img, unsigned *tex) {
+    if (GLS.scale == 0 || img == NULL) {
+        return 0;
+    }
+    if (*tex != 0) {
+        return 1;
+    }
+    *tex = gl_texture(GL_RGBA8, img->w, img->h, GL_RGBA, GL_UNSIGNED_BYTE, GL_NEAREST);
+    GL(glTexSubImage2D)(GL_TEXTURE_2D, 0, 0, 0, img->w, img->h, GL_RGBA, GL_UNSIGNED_BYTE, img->pixels);
+    return 1;
+}
+
 /* An image of the port's own over the copy (platform.h) */
 void gl_image(const SDL_Surface *img, unsigned *tex, float x0, float y0, float x1, float y1, int add, int cx1, int cy1, int cx2, int cy2) {
     int s = GLS.scale;

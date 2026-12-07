@@ -87,6 +87,12 @@ int dx_image_prepare(const SDL_Surface *img, unsigned *tex) {
     return DXS.scale != 0 && img != NULL && image_tex(img, tex); /* 0: the card isn't up yet */
 }
 
+/* A pixel atlas' texture. The point-sampling experiment is being judged on OpenGL first, so D3D12 keeps
+   exactly what it does today: this delegates, and changes nothing on this backend. */
+int dx_tex_pixel(const SDL_Surface *img, unsigned *tex) {
+    return dx_image_prepare(img, tex);
+}
+
 /* An image of the port's own over the copy (platform.h): premultiplied over, or added; cut to the drawing area */
 static void image_draw(const SDL_Surface *img, unsigned *tex, float x0, float y0, float x1, float y1, int add, int cx1, int cy1, int cx2, int cy2);
 

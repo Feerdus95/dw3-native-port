@@ -84,6 +84,17 @@ void f3d_load(const RECT *r, const uint16_t *src);
 int f3d_pending(void);
 void f3d_flush(void);
 void f3d_add(int tp, int clut, int nv, const float *x, const float *y, const float *z, const uint8_t (*uv)[2], const uint8_t (*c)[3], const int *clip);
+void f3d_load_hires(int id, int w, int h, const uint32_t *rgba);
+void f3d_add16(int id, int nv, const float *x, const float *y, const float *z, const uint16_t (*uv)[2], const uint8_t (*c)[3], const int *clip);
+void f3d_hires_stamp(int id, int sx, int sy, int dx, int dy, int w, int h);
+void gpu_hires_begin(int slot, int buf, int id);
+void gpu_hires_run(int slot, int buf, const void *lo, const void *hi, const uint16_t *tab,
+                   const uint16_t *of, const uint16_t *base, int n);
+int gpu_hires_open(void);
+void gpu_hires_close(int slot);
+
+/* battle diagnostics: appends to battle_debug.log in the game's folder (platform/etc.c) */
+void nativeBattleLog(const char *fmt, ...);
 int gte_precise(const uint32_t *word, float *x, float *y, float *z);
 int gte_precise_motion(const uint32_t *word, float *mx, float *my); /* DW3_UPSCALE_DATA=motion: the vertex's motion since last frame */
 int gte_motion_on(void);
