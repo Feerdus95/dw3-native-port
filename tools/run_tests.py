@@ -39,7 +39,7 @@ def run_one(name, work):
         r = build.run([sys.executable, NATIVE / "tools/generate_launch_manifest.py", work / "launch_manifest.h"])
         if r.returncode != 0:
             return False, "no manifest:\n" +r.stderr[-1500:]
-    cmd = [build.CC, "-std=gnu11", "-Wno-everything", "-I", NATIVE / "platform", "-I", NATIVE / "include", "-I", build.SDL / "include",
+    cmd = [*build.CC, "-std=gnu11", "-Wno-everything", "-I", NATIVE / "platform", "-I", NATIVE / "include", "-I", build.SDL / "include",
            "-include", "stdint.h", "-I", work, NATIVE / f"tools/test_{name}.c", *(NATIVE / s for s in TESTS[name]),
            f"-L{build.SDL / 'lib'}", "-lSDL3", "-lbcrypt", "-o", exe]
     r = build.run(cmd)
