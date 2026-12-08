@@ -1,0 +1,91 @@
+{
+  "component": "classic_scan_resist",
+  "size": [
+    22,
+    26
+  ],
+  "elements": [
+    {
+      "type": "rect",
+      "id": "tint",
+      "x": 1,
+      "y": -1,
+      "w": 20,
+      "h": 26,
+      "radius": [
+        2,
+        2,
+        2,
+        2
+      ],
+      "fill": "#e0602e",
+      "opacity": 0.3,
+      "visible": "{item}.grade != 0",
+      "states": [
+        {
+          "when": "{item}.grade > 0",
+          "set": {
+            "fill": "#3a6ad8"
+          }
+        },
+        {
+          "when": "{item}.grade == 2 || {item}.grade == -2",
+          "set": {
+            "opacity": 0.5
+          }
+        },
+        {
+          "when": "{item}.grade >= 3 || {item}.grade <= -3",
+          "set": {
+            "opacity": 0.75
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "icon",
+      "src": "disc:menu/43-49",
+      "x": 5,
+      "y": 0,
+      "w": 12,
+      "h": 12,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          7,
+          1
+        ]
+      },
+      "frame": "{item}.icon - 43",
+      "visible": "{item}.icon >= 43 && {item}.icon <= 49"
+    },
+    {
+      "type": "text",
+      "id": "value",
+      "x": 0,
+      "y": 13,
+      "w": 22,
+      "h": 10,
+      "text": "{{item}.value}",
+      "font": "f1",
+      "size": 9.5,
+      "color": "#ffffff",
+      "align": "center",
+      "states": [
+        {
+          "when": "{item}.grade < 0",
+          "set": {
+            "color": "#ffb08a"
+          }
+        },
+        {
+          "when": "{item}.grade > 0",
+          "set": {
+            "color": "#a8c8ff"
+          }
+        }
+      ]
+    }
+  ]
+}

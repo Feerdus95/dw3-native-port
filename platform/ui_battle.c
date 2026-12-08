@@ -1,4 +1,4 @@
-/* HD UI adapter: the battle HUD (screen "battle_hud"). FIGHTSTG_drawHud (patches/src/battle/battle_mode/hud.c) pushes the values every frame
+/* HD UI adapter: the battle HUD (screen "battle_hud"), its menus and panels (battle_scan: the Scan command's). FIGHTSTG_drawHud (patches/src/battle/battle_mode/hud.c) pushes the values every frame
    it draws; the screen shows while they keep coming. */
 #include <SDL3/SDL.h>
 #include <string.h>
@@ -39,6 +39,32 @@ void native_ui_report_partner(int index, const NativeUiReportPartner *p) {
     if (index < 0 || index > 2) return;
     s_rp[index] = *p;
     s_rp_at[index] = SDL_GetTicks();
+}
+
+/* The Scan panel (screen "battle_scan"): the enemy as the game code pushes it, with each resistance's grade and the drop's chance worked out */
+static NativeUiScan s_scan;
+static Uint64 s_scan_at;
+static int s_scan_grade[NUI_SCAN_RESISTS];
+static char s_scan_pct[16];
+
+/* A resistance's grade by the share of a magic hit it lets through (dw3_decomp damage.c, FIGHTSTG_computeMagicDamage):
+   -3..-1 weak (x2, x1.5, over x1), 0 neutral, 1..3 resists (under x1, x0.75, x0.5) */
+static int scan_grade(int r) {
+    int pct = r < 100 ? 400 - r * 3 : r >= 300 ? 65 - r / 20 : 125 - r / 4;
+
+    return pct >= 200 ? -3 : pct >= 150 ? -2 : pct > 100 ? -1 : pct == 100 ? 0 : pct <= 50 ? 3 : pct <= 75 ? 2 : 1;
+}
+
+void native_ui_scan(const NativeUiScan *s) {
+    int i, tenths;
+
+    s_scan = *s;
+    s_scan.resists = SDL_clamp(s_scan.resists, 0, NUI_SCAN_RESISTS);
+    for (i = 0; i < s_scan.resists; i++) s_scan_grade[i] = scan_grade(s_scan.resist[i]);
+    tenths = ((s_scan.drop_chance + 1) * 1000 + 512) / 1024; /* in 1024ths less one: (chance + 1) / 1024 */
+    s_scan_pct[0] = 0;
+    if (s_scan.has_drop) SDL_snprintf(s_scan_pct, sizeof s_scan_pct, "%d.%d%%", tenths / 10, tenths % 10);
+    s_scan_at = SDL_GetTicks();
 }
 
 static NativeUiInfo s_info;
@@ -163,6 +189,42 @@ enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_
     X(NUI_MENU_CONFUSED, "confused.row", UI_T_LIST, 0, 8, "The lines, shuffled", F_ROWS) \
     X(NUI_MENU_CONFUSED, "confused.row[].label", UI_T_STR, 0, 0, "The line's text", F_LABEL)
 
+/* The Scan panel's bindings: id, name, type, min, max, what it is */
+#define SCAN_BINDINGS(X) \
+    X(SC_NAME, "scan.name", UI_T_STR, 0, 0, "Scan: the enemy's name") \
+    X(SC_LEVEL, "scan.level", UI_T_NUM, 0, 99, "Its level") \
+    X(SC_FAMILY, "scan.family", UI_T_STR, 0, 0, "Its family; empty when unknown") \
+    X(SC_ATTRIBUTE_ID, "scan.attribute_id", UI_T_NUM, 0, 5, "Its attribute: 1 vaccine, 2 data, 3 virus, 4 free, 5 variable; 0 unknown") \
+    X(SC_ATTRIBUTE, "scan.attribute", UI_T_STR, 0, 0, "Its attribute's name; empty when unknown") \
+    X(SC_ELEMENT_ID, "scan.element_id", UI_T_NUM, 0, 10, "Its element, as enemy.element_id; 0 unknown") \
+    X(SC_ELEMENT, "scan.element", UI_T_STR, 0, 0, "Its element's name; empty when unknown") \
+    X(SC_STAT, "scan.stat", UI_T_LIST, 0, NUI_SCAN_STATS, "Its stats: attack, defense, spirit, wisdom, speed") \
+    X(SC_STAT_ICON, "scan.stat[].icon", UI_T_NUM, 37, 41, "The stat's icon (a frame of the menu sprites)") \
+    X(SC_STAT_VALUE, "scan.stat[].value", UI_T_NUM, 0, 9999, "The stat, as the battle works it out (strength and boosts in)") \
+    X(SC_RESIST, "scan.resist", UI_T_LIST, 0, NUI_SCAN_RESISTS, "Its resistances to the elements") \
+    X(SC_RESIST_ICON, "scan.resist[].icon", UI_T_NUM, 0, 49, "The element's icon (a frame of the menu sprites, 43..49); 0 none") \
+    X(SC_RESIST_ELEMENT, "scan.resist[].element_id", UI_T_NUM, 0, 10, "The element, as enemy.element_id") \
+    X(SC_RESIST_VALUE, "scan.resist[].value", UI_T_NUM, 0, 9999, "The resistance, the battle table's number") \
+    X(SC_RESIST_GRADE, "scan.resist[].grade", UI_T_NUM, -3, 3, "Magic of that element: -3..-1 weak (x2, x1.5, over x1), 0 neutral, 1..3 resisted (under x1, x0.75, x0.5)") \
+    X(SC_HAS_DROP, "scan.has_drop", UI_T_NUM, 0, 1, "1: it may leave an item") \
+    X(SC_DROP, "scan.drop", UI_T_STR, 0, 0, "The item's name") \
+    X(SC_DROP_PCT, "scan.drop_pct", UI_T_STR, 0, 0, "The chance it leaves it (\"1.6%\")") \
+    X(SC_STATS_LABEL, "scan.stats_label", UI_T_STR, 0, 0, "The word for stats") \
+    X(SC_ELEMENTS_LABEL, "scan.elements_label", UI_T_STR, 0, 0, "The word for elements") \
+    X(SC_WEAK_LABEL, "scan.weak_label", UI_T_STR, 0, 0, "The word for weak") \
+    X(SC_RESIST_LABEL, "scan.resist_label", UI_T_STR, 0, 0, "The word for resists") \
+    X(SC_DROP_LABEL, "scan.drop_label", UI_T_STR, 0, 0, "The word for the item drop") \
+    X(SC_BACK_LABEL, "scan.back_label", UI_T_STR, 0, 0, "The word for going back (for the Triangle prompt)")
+
+enum {
+#define X(id, name, type, lo, hi, doc) id,
+    SCAN_BINDINGS(X)
+#undef X
+};
+#define ONE(...) +1
+enum { B_SCAN = B_MENUS + (0 MENU_BINDINGS(ONE)) }; /* the Scan panel's ids follow the menus' */
+#undef ONE
+
 static const UiBindingDef DEFS[] = {
     {"player.hp", UI_T_NUM, 0, 9999, "The partner's HP on screen (it eases to the real value)"},
     {"player.max_hp", UI_T_NUM, 0, 9999, "The partner's maximum HP"},
@@ -232,6 +294,9 @@ static const UiBindingDef DEFS[] = {
 #undef X
 #define X(m, name, type, lo, hi, doc, f) {name, type, lo, hi, doc},
     MENU_BINDINGS(X)
+#undef X
+#define X(id, name, type, lo, hi, doc) {name, type, lo, hi, doc},
+    SCAN_BINDINGS(X)
 #undef X
 };
 
@@ -311,6 +376,43 @@ static int get(int id, const int idx[2], UiValue *o) {
         }
         return 1;
     }
+    if (id >= B_SCAN) {
+        int k = SDL_clamp(idx[0], 0, NUI_SCAN_RESISTS - 1), s = SDL_clamp(idx[0], 0, NUI_SCAN_STATS - 1);
+
+        o->type = UI_T_STR;
+        switch (id - B_SCAN) {
+        case SC_NAME: o->str = s_scan.name; break;
+        case SC_FAMILY: o->str = s_scan.family; break;
+        case SC_ATTRIBUTE: o->str = s_scan.attribute; break;
+        case SC_ELEMENT: o->str = s_scan.element; break;
+        case SC_DROP: o->str = s_scan.has_drop ? s_scan.drop : ""; break;
+        case SC_DROP_PCT: o->str = s_scan_pct; break;
+        case SC_STATS_LABEL: o->str = s_scan.stats_label; break;
+        case SC_ELEMENTS_LABEL: o->str = s_scan.elements_label; break;
+        case SC_WEAK_LABEL: o->str = s_scan.weak_label; break;
+        case SC_RESIST_LABEL: o->str = s_scan.resist_label; break;
+        case SC_DROP_LABEL: o->str = s_scan.drop_label; break;
+        case SC_BACK_LABEL: o->str = s_scan.back_label; break;
+        default:
+            o->type = UI_T_NUM;
+            switch (id - B_SCAN) {
+            case SC_LEVEL: o->num = s_scan.level; break;
+            case SC_ATTRIBUTE_ID: o->num = s_scan.attribute_id; break;
+            case SC_ELEMENT_ID: o->num = s_scan.element_id; break;
+            case SC_STAT: o->num = NUI_SCAN_STATS; break;
+            case SC_STAT_ICON: o->num = s_scan.stat_icon[s]; break;
+            case SC_STAT_VALUE: o->num = s_scan.stat[s]; break;
+            case SC_RESIST: o->num = s_scan.resists; break;
+            case SC_RESIST_ICON: o->num = s_scan.resist_icon[k]; break;
+            case SC_RESIST_ELEMENT: o->num = s_scan.resist_element[k]; break;
+            case SC_RESIST_VALUE: o->num = s_scan.resist[k]; break;
+            case SC_RESIST_GRADE: o->num = s_scan_grade[k]; break;
+            case SC_HAS_DROP: o->num = s_scan.has_drop; break;
+            default: return 0;
+            }
+        }
+        return 1;
+    }
     if (id >= B_MENUS) {
         const NativeUiMenu *m = &s_menu[MB[id - B_MENUS].menu];
 
@@ -377,6 +479,7 @@ static void update(void) {
     ui_game_show("battle_report", SDL_GetTicks() - s_rep_at < REP_MS);
     ui_game_show("battle_view", SDL_GetTicks() - s_view_at < HUD_MS);
     ui_game_show("battle_partner_info", SDL_GetTicks() - s_info_at < HUD_MS);
+    ui_game_show("battle_scan", SDL_GetTicks() - s_scan_at < HUD_MS);
     for (m = 0; m < NUI_MENU_COUNT; m++) ui_game_show(MENU_SCREEN[m], SDL_GetTicks() - s_menu_at[m] < HUD_MS);
 }
 

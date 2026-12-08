@@ -163,6 +163,7 @@ void native_bladegarurumon_setup(void);
 /* Full EXP Share: battle-end eligibility and the option frozen for this report
    (platform/mods.c; WFIGHTMN and STFGTREP patches). */
 extern int g_full_exp_share;
+extern int g_scan_enemy; /* scan_enemy = 1: a Scan row in the battle command menu, when the HD theme draws battle_scan (mods.c) */
 extern int g_f3d_tag, g_f3d_capture; /* field_model3d: its texture is the port's own (f3d.c) */
 extern int g_field_model3d, g_f3d_scale, g_f3d_pitch, g_f3d_yaw, g_f3d_ground; /* field_model3d and its view (mods.c) */
 #define NATIVE_F3D_BATTLE_FID 499 /* the Agumon fighter file */

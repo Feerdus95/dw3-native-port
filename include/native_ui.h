@@ -103,6 +103,28 @@ typedef struct {
     int slot_dv_next[3];           /* how far that gain, still to come, takes the progress, 0..1000; 0 none */
 } NativeUiReportPartner;
 void native_ui_report_partner(int index, const NativeUiReportPartner *p);
+/* The battle's Scan panel (screen "battle_scan", scan_enemy): the enemy in front, read live from the battle, every frame the panel is up */
+#define NUI_SCAN_STATS 5
+#define NUI_SCAN_RESISTS 12 /* room for more elements than the game's seven */
+typedef struct {
+    char name[32];                 /* UTF-8 */
+    int level;
+    char family[24];               /* empty: the game has no name for its families */
+    int attribute_id, element_id;  /* as NativeUiBattle's; 0 unknown (native_ui_scan_tags) */
+    char attribute[24], element[24];
+    int stat_icon[NUI_SCAN_STATS]; /* a frame of the menu sprites */
+    int stat[NUI_SCAN_STATS];      /* attack, defense, spirit, wisdom, speed as the battle works them out */
+    int resists;                   /* the rows of resist */
+    int resist_icon[NUI_SCAN_RESISTS], resist_element[NUI_SCAN_RESISTS], resist[NUI_SCAN_RESISTS]; /* icon 0: none */
+    int has_drop;
+    int drop_chance;               /* the battle table's itemChance: in 1024ths, less one */
+    char drop[48];                 /* the item's name */
+    char stats_label[24], elements_label[24], weak_label[24], resist_label[24], drop_label[24], back_label[24];
+} NativeUiScan;
+void native_ui_scan(const NativeUiScan *s);
+/* Fills the attribute, the element and the labels in the game's language from the game's nameId (platform/ui_digimon.c) */
+void native_ui_scan_tags(NativeUiScan *s, int name_id, int language);
+
 extern int g_dv_indicator; /* dv_indicator: the DV exp display a theme is asked for, 0 number and bar, 1 bar, 2 number (mods.c) */
 
 #endif

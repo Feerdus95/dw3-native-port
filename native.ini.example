@@ -146,6 +146,11 @@ inactive_window = 0
 # partners get neither. The report uses the setting it had when it began.
 full_exp_share = 0
 
+# 1: the battle command menu gets Scan, between Item and Run, when the HD
+# interface's theme has a scan panel. It shows the enemy's level, stats,
+# resistances and item drop, and does not use the turn (Triangle goes back).
+scan_enemy = 0
+
 # Experimental: 1 draws the partner Agumon on the field as its 3D battle model
 # (idle pose only). f3d_scale is the size in percent, f3d_pitch the view's tilt
 # and f3d_yaw the model's turn, both in degrees, f3d_ground moves the feet in pixels.

@@ -1,0 +1,40 @@
+{
+  "component": "classic_scan_stat",
+  "size": [
+    31,
+    26
+  ],
+  "elements": [
+    {
+      "type": "image",
+      "id": "icon",
+      "src": "disc:menu/37-41",
+      "x": 9.5,
+      "y": 0,
+      "w": 12,
+      "h": 12,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          5,
+          1
+        ]
+      },
+      "frame": "{item}.icon - 37",
+      "visible": "{item}.icon >= 37 && {item}.icon <= 41"
+    },
+    {
+      "type": "text",
+      "id": "value",
+      "x": 0,
+      "y": 13,
+      "w": 31,
+      "h": 10,
+      "text": "{{item}.value}",
+      "font": "f1",
+      "size": 9.5,
+      "color": "#ffffff",
+      "align": "center"
+    }
+  ]
+}

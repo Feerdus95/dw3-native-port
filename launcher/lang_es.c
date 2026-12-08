@@ -203,6 +203,7 @@ const Lang LANG_ES = {
         [O_PACKS] = {"Packs iniciales extra", "Tres packs más para elegir en partida nueva: Dragon (Agumon, Guilmon, Veemon), Tactical (Kotemon, Monmon, Patamon) y Mystic (Kumamon, Renamon, Veemon)."},
         [O_BLADEGARURUMON] = {"BladeGarurumon", "Un Digimon nº 45 que todo compañero puede aprender, desde Growlmon y Grizzmon a nivel 40, con modelo propio (creado desde tu disco), técnicas y firma, Solar Laser. Las partidas siguen siendo tarjetas estándar."},
         [O_FULL_EXP_SHARE] = {"EXP completa para todos", "Cada compañero que siga en pie al acabar un combate recibe la EXP completa, aunque no haya peleado, y sus digievoluciones elegidas o usadas, la EXP de Digimon completa. Los derrotados no reciben nada."},
+        [O_SCAN_ENEMY] = {"Comando Analizar", "Añade Analizar a los comandos de batalla: estadísticas, resistencias a elementos y objeto que suelta el enemigo, sin gastar el turno. Requiere una interfaz HD."},
         [O_TECH_VISUALS] = {"Mejora visual de técnicas", "Las técnicas mágicas de tus compañeros usan nuevos proyectiles, lanzamientos e impactos en lugar de la bola de luz genérica. Desactivado usa los del juego."},
         [O_SOBER_DISK] = {"Objetos con confusión", "Wizardmon vende Sober Disk en todas las tiendas de ciudad, y un compañero confundido puede elegir Objeto bajo los seis comandos para curarse."},
         [O_HEAL_LEVELUP] = {"Curar al subir de nivel", "Un compañero que sube de nivel en combate recupera todo su HP y MP."},

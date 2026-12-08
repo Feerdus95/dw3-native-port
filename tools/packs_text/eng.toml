@@ -240,4 +240,11 @@ strings = [
 	"Advantage",
 	"Even",
 	"Disadvantage",
+	"Scan",
+	"Check your opponent's data.",
+	"Stats",
+	"Elements",
+	"Resists",
+	"Drop",
+	"Back",
 ]
