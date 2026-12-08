@@ -80,7 +80,7 @@ void native_ui_partner_info(const NativeUiInfo *i) {
     s_info_at = SDL_GetTicks();
 }
 
-enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_TAGS, B_ATTRIBUTE, B_ELEMENT, B_WEAKS, B_WEAK, B_WEAK_LABEL, B_FOE_TAGS, B_FOE_ATTRIBUTE, B_FOE_ELEMENT, B_FOE_WEAKS, B_FOE_WEAK, B_FOE_WEAK_LABEL, B_MATCHUP, B_MATCHUP_LABEL, B_ELEMENT_ID, B_FOE_ELEMENT_ID, B_ATTRIBUTE_ID, B_FOE_ATTRIBUTE_ID, B_SPECIES, B_FOE_SPECIES, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_DV_GAIN, B_REP_DV_MIXED, B_REP_DV_STYLE, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 32 };
+enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_TAGS, B_ATTRIBUTE, B_ELEMENT, B_WEAKS, B_WEAK, B_WEAK_LABEL, B_FOE_TAGS, B_FOE_ATTRIBUTE, B_FOE_ELEMENT, B_FOE_WEAKS, B_FOE_WEAK, B_FOE_WEAK_LABEL, B_MATCHUP, B_MATCHUP_LABEL, B_ELEMENT_ID, B_FOE_ELEMENT_ID, B_ATTRIBUTE_ID, B_FOE_ATTRIBUTE_ID, B_SPECIES, B_FOE_SPECIES, B_FOE_WEAK_ELEM, B_FOE_WEAK_ELEM_ICON, B_FOE_WEAK_ELEM_ID, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_DV_GAIN, B_REP_DV_MIXED, B_REP_DV_STYLE, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 32 };
 /* The report's partner fields, in the order of B_REP_P + n: name, type, min, max, what it is */
 #define REP_FIELDS(X) \
     X("fade", UI_T_NUM, 0, 1000, "How far the panel is faded in; 0 it is not there") \
@@ -138,6 +138,8 @@ enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_
     X(NUI_MENU_TECHS, "techs.row[].cost", UI_T_NUM, 0, 9999, "The MP it costs", F_V0) \
     X(NUI_MENU_TECHS, "techs.row[].enabled", UI_T_NUM, 0, 1, "0: the fighter lacks the MP", F_ENABLED) \
     X(NUI_MENU_TECHS, "techs.row[].kind", UI_T_NUM, 0, 3, "0 plain, 2 the Digimon's signature one, 3 one passed on", F_KIND) \
+    X(NUI_MENU_TECHS, "techs.row[].edge", UI_T_NUM, -1, 1, "Against the enemy in front, by the game's damage (element resistance, family): 1 over x1, -1 under, 0 even or no damage", F_V1) \
+    X(NUI_MENU_TECHS, "techs.row[].mult", UI_T_NUM, 0, 500, "That multiplier in hundredths (150 = x1.5); 0 the technique deals no damage", F_V2) \
     X(NUI_MENU_ITEMS, "items.count", UI_T_NUM, 0, 7, "The items on the page", F_COUNT) \
     X(NUI_MENU_ITEMS, "items.sel", UI_T_NUM, 0, 6, "The row the cursor is on", F_SEL) \
     X(NUI_MENU_ITEMS, "items.locked", UI_T_NUM, 0, 1, "1: an item was picked", F_LOCKED) \
@@ -264,6 +266,9 @@ static const UiBindingDef DEFS[] = {
     {"enemy.attribute_id", UI_T_NUM, 0, 5, "The enemy's attribute, the same way"},
     {"player.species", UI_T_NUM, 0, 255, "The partner's species, the game's number for its name (a cell of the portraits); 0 unknown"},
     {"enemy.species", UI_T_NUM, 0, 255, "The enemy's species, the same way"},
+    {"enemy.weak_elem", UI_T_LIST, 0, 7, "The elements a magic hit does over x1 to the enemy in front (its battle table's resistance under 100)"},
+    {"enemy.weak_elem[].icon", UI_T_NUM, 43, 49, "The element's icon (a frame of the menu sprites, 43..49, as scan.resist[].icon)"},
+    {"enemy.weak_elem[].element_id", UI_T_NUM, 1, 7, "The element, 1..7 as the resistances (enemy.element_id's 1..7)"},
     {"partner_info.page", UI_T_NUM, 1, 3, "The page shown: 1 stats, 2 the Digimon's techniques, 3 those the others can pass on"},
     {"partner_info.pages", UI_T_NUM, 3, 3, "How many pages there are"},
     {"partner_info.level", UI_T_NUM, -1, 99, "Techniques pages: the Digimon's level; -1 for none"},
@@ -461,6 +466,9 @@ static int get(int id, const int idx[2], UiValue *o) {
     case B_ELEMENT_ID: case B_FOE_ELEMENT_ID: o->num = s_b.element_id[id == B_FOE_ELEMENT_ID]; break;
     case B_ATTRIBUTE_ID: case B_FOE_ATTRIBUTE_ID: o->num = s_b.attribute_id[id == B_FOE_ATTRIBUTE_ID]; break;
     case B_SPECIES: case B_FOE_SPECIES: o->num = s_b.species[id == B_FOE_SPECIES]; break;
+    case B_FOE_WEAK_ELEM: o->num = SDL_clamp(s_b.weak_elems, 0, 7); break;
+    case B_FOE_WEAK_ELEM_ICON: o->num = 42 + s_b.weak_elem[r > 6 ? 6 : r]; break;
+    case B_FOE_WEAK_ELEM_ID: o->num = s_b.weak_elem[r > 6 ? 6 : r]; break;
     case B_MATCHUP_LABEL: o->type = UI_T_STR, o->str = s_b.matchup_label; break;
     case B_ELEMENT: case B_FOE_ELEMENT: o->type = UI_T_STR, o->str = s_b.element[id == B_FOE_ELEMENT]; break;
     case B_WEAKS: case B_FOE_WEAKS: o->num = s_b.weaks[id == B_FOE_WEAKS]; break;

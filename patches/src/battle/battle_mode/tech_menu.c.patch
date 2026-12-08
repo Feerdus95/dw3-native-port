@@ -12,24 +12,111 @@
      initSpriteDrawer(&drawer);
      drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
      drawer.setTexture(0x140, 0);
-@@ -250,6 +255,70 @@
+@@ -250,6 +255,163 @@
      SOUND.playSound(SOUND_MENU_MOVE);
  }
  
 +#ifdef NATIVE
++/* What of a hit of a player's technique the enemy in front takes for its element and family, in 10000ths (10000 = x1), as the
++   game works them out for side 0 (damage.c): a physical one (FIGHTSTG_adjustDamage) half again for the technique's family, or
++   without one a weapon's, matching the target's, then its element's power, or the accessory's for one without an element, twice
++   over the target's resistance added; a magic one (FIGHTSTG_computeMagicDamage) its element against the resistance (x(400 - 3r)
++   under 100, x(65 - r / 20) from 300, x(125 - r / 4) between) and half again for a family match. The field's element boost, the
++   charge, the triple hit and criticals don't depend on the target and are left out; at most 5 times, as the game caps the hit */
++static s32 hitShare(TechData *tech, s32 magic, BattleStats *user, BattleStats *target) {
++    s32 share = 10000;
++    s32 element = 0;
++    s32 power = 0;
++    s32 resist;
++    s32 i;
++
++    if (magic) {
++        if (tech->element >= ELEMENT_FIRST) {
++            resist = target->resist[tech->element - ELEMENT_FIRST];
++            if (resist < 100) {
++                share = share * (400 - resist * 3) / 100;
++            } else if (resist >= 300) {
++                share = share * (65 - resist / 20) / 100;
++            } else {
++                share = share * (125 - resist / 4) / 100;
++            }
++        }
++        if (tech->family >= FAMILY_FIRST && tech->family == target->family) {
++            share += share / 2;
++        }
++    } else {
++        if (tech->family >= FAMILY_FIRST) {
++            if (tech->family == target->family) {
++                share += share / 2;
++            }
++        } else {
++            for (i = 0; i < 3; i++) {
++                if (user->weaponFamilies[i] >= FAMILY_FIRST && user->weaponFamilies[i] == target->family) {
++                    share += share / 2;
++                    break;
++                }
++            }
++        }
++        if (tech->element >= ELEMENT_FIRST) {
++            element = tech->element, power = tech->elementPower;
++        } else if ((tech->script < 11 || tech->script > 12) && user->element != 0) {
++            element = user->element, power = user->elementPower;
++        }
++        if (element != 0 && target->resist[element - ELEMENT_FIRST] > 0) {
++            share += share * power * 2 / target->resist[element - ELEMENT_FIRST];
++        }
++    }
++    return share < 0 ? 0 : share > 50000 ? 50000 : share;
++}
++
++/* A technique's share of a hit against the enemy in front (hitShare), by how FIGHTSTG_startAction (tech_effects.c) deals its
++   damage: none unless it is physical or magic (announceTech, tech_action.c) and has power; TECH_EFFECT_DOUBLE_MAGIC as its two
++   magic hits, techniques 0x1B9 and 0x1BA; TECH_EFFECT_END_BATTLE a physical hit but in BATTLE_KIND_UNK2; TECH_EFFECT_ENEMY_ONLY
++   nothing on the player's side. 0: no damage */
++static s32 techShare(s32 id, BattleStats *user, BattleStats *target) {
++    TechData *tech;
++
++    if (id <= 0) {
++        return 0;
++    }
++    tech = &TECHS[id - 1];
++    if (tech->icon != TECH_PHYSICAL && tech->icon != TECH_MAGIC) {
++        return 0;
++    }
++    if (tech->effect == TECH_EFFECT_DOUBLE_MAGIC) {
++        if (TECHS[0x1B9 - 1].power == 0 && TECHS[0x1BA - 1].power == 0) {
++            return 0;
++        }
++        return (hitShare(&TECHS[0x1B9 - 1], 1, user, target) + hitShare(&TECHS[0x1BA - 1], 1, user, target)) / 2;
++    }
++    if (tech->power == 0 || tech->effect == TECH_EFFECT_ENEMY_ONLY) {
++        return 0;
++    }
++    if (tech->effect == TECH_EFFECT_END_BATTLE) {
++        return FIGHTSTG_battle.state.kind == BATTLE_KIND_UNK2 ? 0 : hitShare(tech, 0, user, target);
++    }
++    return hitShare(tech, tech->icon == TECH_MAGIC, user, target);
++}
++
 +/* Tells the HD interface (native_ui.h) the page's techniques; with a theme drawing them, the original's windows and cursor are hidden */
 +static void pushTechs(TechMenu *task, TechMenuChild *children) {
 +    static NativeUiMenu menu;
 +    BattleFighter *fighter = &FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]];
 +    TextWindow *window;
++    BattleStats saved[2];
 +    s32 index;
 +    s32 tech;
 +    s32 mp;
++    s32 share;
 +    s32 i;
 +
 +    if (!native_ui_hides("battle_techs") || children[0].cursor == NULL) {
 +        return;
 +    }
++    /* both sides' stats as the damage of a player's technique has them (FIGHTSTG_computeDamage), put back after */
++    __builtin_memcpy(saved, FIGHTSTG_battleFuncs.stats, sizeof saved);
++    FIGHTSTG_computeStats(SIDE_PLAYER, 1, FIGHTSTG_battle.state.active[0]);
++    FIGHTSTG_computeStats(SIDE_ENEMY, 0, FIGHTSTG_battle.state.active[1]);
 +    menu.count = task->count - task->page * TECH_MENU_LINES;
 +    if (menu.count > TECH_MENU_LINES) {
 +        menu.count = TECH_MENU_LINES;
@@ -60,7 +147,13 @@
 +        menu.icon[i] = (tech & SKILL_ID) != 0 ? TECHS[(tech & SKILL_ID) - 1].icon + 0x37 : 0;
 +        menu.enabled[i] = fighter->temporary || fighter->mp >= mp;
 +        menu.kind[i] = (tech & 0x8000) ? 2 : (tech & SKILL_MARKED) ? 3 : 0;
++        share = FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]].id != 0
++                    ? techShare(tech & SKILL_ID, &FIGHTSTG_battleFuncs.stats[0], &FIGHTSTG_battleFuncs.stats[1])
++                    : 0;
++        menu.val[i][1] = share == 0 ? 0 : share > 10000 ? 1 : share < 10000 ? -1 : 0;
++        menu.val[i][2] = (share + 50) / 100;
 +    }
++    __builtin_memcpy(FIGHTSTG_battleFuncs.stats, saved, sizeof saved);
 +    menu.tag[0][0] = 0;
 +    if (children[3].window != NULL && children[3].window->text[0].data != NULL) {
 +        native_ui_utf8(children[3].window->text[0].data + children[3].window->start, menu.tag[0], sizeof menu.tag[0]);
@@ -83,7 +176,7 @@
  /* The battle's technique menu: the active fighter's techniques (a Digimon of
     a partner's slots has its entry's, its signature one and the ones the other
     entries can pass on), six a page. L1 and R1 turn the pages, cross picks
-@@ -280,9 +349,15 @@
+@@ -280,9 +442,15 @@
          children[0].cursor = FIGHTSTG_createCursor(&FIGHTSTG_techCursor);
          FIGHTSTG_createTechWindows(task, children);
          FIGHTSTG_showTechPage(task, children);

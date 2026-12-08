@@ -1,5 +1,5 @@
---- pa/src/battle/battle_mode/hud.c
-+++ pb/src/battle/battle_mode/hud.c
+--- a/src/battle/battle_mode/hud.c
++++ b/src/battle/battle_mode/hud.c
 @@ -61,15 +61,67 @@
      }
  }
@@ -68,7 +68,7 @@
          windows[0]->setString(windows[0], GAME.partners[GAME.funcs.getPartyMember(FIGHTSTG_battle.state.active[0])].info.name, -1);
      }
      if (FIGHTSTG_battle.state.active[1] != task->shown[1]) {
-@@ -119,6 +171,63 @@
+@@ -119,6 +171,76 @@
      { 0x0025, 0x001A, 0x000F },
  };
  
@@ -122,6 +122,19 @@
 +        native_ui_species(&nb, 1, theirs, LANGUAGE);
 +        native_ui_matchup(&nb, mine, theirs, LANGUAGE);
 +    }
++    {
++        /* the enemy in front's weak elements: those its battle table entry's resistance lets a magic hit through over x1
++           (under 100: x(400 - 3r) / 100, FIGHTSTG_computeMagicDamage), the entry computeEnemyStats reads */
++        BattleFighter *foe = &FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]];
++        BattleTableEntry *entry = foe->id != 0 ? FIGHTSTG_battleTableFunc(foe->id) : NULL;
++
++        nb.weak_elems = 0;
++        for (i = 0; entry != NULL && i < ELEMENT_COUNT; i++) {
++            if (entry->resist[i] < 100) {
++                nb.weak_elem[nb.weak_elems++] = i + 1;
++            }
++        }
++    }
 +    nb.gauge = BATTLE_SETUP.gauges[GAME.funcs.getPartyMember(FIGHTSTG_battle.state.active[0])];
 +    native_ui_battle(&nb);
 +}
@@ -132,7 +145,7 @@
  /* Draws the battle HUD: both HP bars, the technique gauge (full at 1000) and
     the fighters' icons */
  void FIGHTSTG_drawHud(HpDisplay *task, TextWindow **windows) {
-@@ -134,12 +243,15 @@
+@@ -134,12 +256,15 @@
      s32 side;
      s32 slot;
  
@@ -150,7 +163,7 @@
      FIGHTSTG_showFighterNames(task, windows);
      fighter = &FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]];
      if (windows[4] == NULL) {
-@@ -178,23 +290,28 @@
+@@ -178,23 +303,28 @@
              colors[0] = colors[2] = FIGHTSTG_hpBarColors[2];
              colors[1] = colors[3] = FIGHTSTG_hpBarColors[3];
          }
@@ -185,7 +198,7 @@
      for (side = 0; side < 2; side++) {
          for (slot = 0; slot < 3; slot++) {
              if (FIGHTSTG_battle.state.kind >= BATTLE_KIND_FINAL && slot > 0 && side > 0) {
-@@ -214,7 +331,7 @@
+@@ -214,7 +344,7 @@
                  } else {
                      frame += 0x3C;
                  }

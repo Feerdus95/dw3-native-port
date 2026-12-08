@@ -38,6 +38,9 @@ player.attribute_id	number	0	5	The partner's attribute: 1 vaccine, 2 data, 3 vir
 enemy.attribute_id	number	0	5	The enemy's attribute, the same way
 player.species	number	0	255	The partner's species, the game's number for its name (a cell of the portraits); 0 unknown
 enemy.species	number	0	255	The enemy's species, the same way
+enemy.weak_elem	list	0	7	The elements a magic hit does over x1 to the enemy in front (its battle table's resistance under 100)
+enemy.weak_elem[].icon	number	43	49	The element's icon (a frame of the menu sprites, 43..49, as scan.resist[].icon)
+enemy.weak_elem[].element_id	number	1	7	The element, 1..7 as the resistances (enemy.element_id's 1..7)
 partner_info.page	number	1	3	The page shown: 1 stats, 2 the Digimon's techniques, 3 those the others can pass on
 partner_info.pages	number	3	3	How many pages there are
 partner_info.level	number	-1	99	Techniques pages: the Digimon's level; -1 for none
@@ -133,6 +136,8 @@ techs.row[].label	text	0	0	The technique's name
 techs.row[].cost	number	0	9999	The MP it costs
 techs.row[].enabled	number	0	1	0: the fighter lacks the MP
 techs.row[].kind	number	0	3	0 plain, 2 the Digimon's signature one, 3 one passed on
+techs.row[].edge	number	-1	1	Against the enemy in front, by the game's damage (element resistance, family): 1 over x1, -1 under, 0 even or no damage
+techs.row[].mult	number	0	500	That multiplier in hundredths (150 = x1.5); 0 the technique deals no damage
 items.count	number	0	7	The items on the page
 items.sel	number	0	6	The row the cursor is on
 items.locked	number	0	1	1: an item was picked

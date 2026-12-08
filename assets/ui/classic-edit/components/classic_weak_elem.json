@@ -1,0 +1,27 @@
+{
+  "component": "classic_weak_elem",
+  "size": [
+    9,
+    9
+  ],
+  "elements": [
+    {
+      "type": "image",
+      "id": "icon",
+      "src": "disc:menu/43-49",
+      "x": 0,
+      "y": 0,
+      "w": 9,
+      "h": 9,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          7,
+          1
+        ]
+      },
+      "frame": "{item}.icon - 43",
+      "visible": "{item}.icon >= 43 && {item}.icon <= 49"
+    }
+  ]
+}

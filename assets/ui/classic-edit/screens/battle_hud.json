@@ -1401,92 +1401,121 @@
         },
         {
           "type": "group",
-          "id": "matchup",
-          "x": 104,
+          "id": "weak",
+          "x": 141,
           "y": 46,
-          "w": 52,
+          "w": 15,
           "h": 11,
-          "visible": "matchup > 0",
+          "visible": "enemy.weak_elem > 0",
+          "states": [
+            {
+              "when": "enemy.weak_elem == 2",
+              "set": {
+                "x": 131,
+                "w": 25
+              }
+            },
+            {
+              "when": "enemy.weak_elem == 3",
+              "set": {
+                "x": 121,
+                "w": 35
+              }
+            },
+            {
+              "when": "enemy.weak_elem == 4",
+              "set": {
+                "x": 111,
+                "w": 45
+              }
+            },
+            {
+              "when": "enemy.weak_elem == 5",
+              "set": {
+                "x": 101,
+                "w": 55
+              }
+            },
+            {
+              "when": "enemy.weak_elem == 6",
+              "set": {
+                "x": 91,
+                "w": 65
+              }
+            },
+            {
+              "when": "enemy.weak_elem >= 7",
+              "set": {
+                "x": 81,
+                "w": 75
+              }
+            }
+          ],
           "children": [
             {
-              "type": "image",
+              "type": "nine",
               "id": "box",
               "src": "frames/matchup.png",
               "x": 0,
               "y": 0,
-              "w": 52,
+              "w": 15,
               "h": 11,
-              "filter": "nearest"
-            },
-            {
-              "type": "image",
-              "id": "up",
-              "src": "frames/up.png",
-              "x": 4,
-              "y": 3,
-              "w": 7,
-              "h": 4,
+              "slice": [
+                3,
+                3,
+                3,
+                3
+              ],
               "filter": "nearest",
-              "visible": "matchup == 1"
-            },
-            {
-              "type": "rect",
-              "id": "eq_top",
-              "x": 4.5,
-              "y": 3.5,
-              "w": 6,
-              "h": 1.2,
-              "fill": "$tag",
-              "visible": "matchup == 2"
-            },
-            {
-              "type": "rect",
-              "id": "eq_bottom",
-              "x": 4.5,
-              "y": 6.3,
-              "w": 6,
-              "h": 1.2,
-              "fill": "$tag",
-              "visible": "matchup == 2"
-            },
-            {
-              "type": "image",
-              "id": "down",
-              "src": "frames/down.png",
-              "x": 4,
-              "y": 4,
-              "w": 7,
-              "h": 4,
-              "filter": "nearest",
-              "visible": "matchup == 3"
-            },
-            {
-              "type": "text",
-              "id": "label",
-              "x": 11,
-              "y": 1.5,
-              "w": 40,
-              "h": 9,
-              "text": "{matchup_label}",
-              "font": "f1",
-              "size": 7.5,
-              "color": "$ink",
-              "align": "center",
               "states": [
                 {
-                  "when": "matchup == 1",
+                  "when": "enemy.weak_elem == 2",
                   "set": {
-                    "color": "$hp"
+                    "w": 25
                   }
                 },
                 {
-                  "when": "matchup == 3",
+                  "when": "enemy.weak_elem == 3",
                   "set": {
-                    "color": "$hp_low"
+                    "w": 35
+                  }
+                },
+                {
+                  "when": "enemy.weak_elem == 4",
+                  "set": {
+                    "w": 45
+                  }
+                },
+                {
+                  "when": "enemy.weak_elem == 5",
+                  "set": {
+                    "w": 55
+                  }
+                },
+                {
+                  "when": "enemy.weak_elem == 6",
+                  "set": {
+                    "w": 65
+                  }
+                },
+                {
+                  "when": "enemy.weak_elem >= 7",
+                  "set": {
+                    "w": 75
                   }
                 }
-              ],
-              "overflow": "marquee"
+              ]
+            },
+            {
+              "type": "repeat",
+              "id": "icons",
+              "list": "enemy.weak_elem",
+              "component": "classic_weak_elem",
+              "max": 7,
+              "x": 3,
+              "y": 1,
+              "layout": "row",
+              "gap": 1
             }
           ]
         }

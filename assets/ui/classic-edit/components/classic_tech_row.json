@@ -70,9 +70,71 @@
           "set": {
             "font": "f1_grey"
           }
+        },
+        {
+          "when": "{item}.edge != 0",
+          "set": {
+            "w": 105
+          }
         }
       ],
       "overflow": "marquee"
+    },
+    {
+      "type": "shape",
+      "id": "up",
+      "x": 135,
+      "y": 3.5,
+      "w": 8,
+      "h": 7,
+      "points": [
+        [
+          0,
+          7
+        ],
+        [
+          4,
+          0
+        ],
+        [
+          8,
+          7
+        ]
+      ],
+      "fill": "$hp",
+      "border": [
+        0.6,
+        "#000000"
+      ],
+      "visible": "{item}.edge > 0"
+    },
+    {
+      "type": "shape",
+      "id": "down",
+      "x": 135,
+      "y": 3.5,
+      "w": 8,
+      "h": 7,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          8,
+          0
+        ],
+        [
+          4,
+          7
+        ]
+      ],
+      "fill": "$hp_low",
+      "border": [
+        0.6,
+        "#000000"
+      ],
+      "visible": "{item}.edge < 0"
     }
   ]
 }
