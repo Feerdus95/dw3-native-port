@@ -18,26 +18,38 @@
         2,
         2
       ],
-      "fill": "#2fb050",
-      "opacity": 0.3,
+      "fill": "#1a4a2c",
+      "opacity": 1,
       "visible": "{item}.grade != 0",
       "states": [
         {
-          "when": "{item}.grade > 0",
+          "when": "{item}.grade == -2",
           "set": {
-            "fill": "#d83a2e"
+            "fill": "#1f6e38"
           }
         },
         {
-          "when": "{item}.grade == 2 || {item}.grade == -2",
+          "when": "{item}.grade <= -3",
           "set": {
-            "opacity": 0.5
+            "fill": "#2a9a4c"
           }
         },
         {
-          "when": "{item}.grade >= 3 || {item}.grade <= -3",
+          "when": "{item}.grade == 1",
           "set": {
-            "opacity": 0.75
+            "fill": "#522020"
+          }
+        },
+        {
+          "when": "{item}.grade == 2",
+          "set": {
+            "fill": "#7a2828"
+          }
+        },
+        {
+          "when": "{item}.grade >= 3",
+          "set": {
+            "fill": "#a33232"
           }
         }
       ]
@@ -63,26 +75,20 @@
     {
       "type": "text",
       "id": "value",
-      "x": 0,
+      "x": -0.4,
       "y": 13,
       "w": 22,
       "h": 10,
       "text": "{{item}.value}",
       "font": "f1",
       "size": 9.5,
-      "color": "#ffffff",
+      "color": "#f4f4f4",
       "align": "center",
       "states": [
         {
-          "when": "{item}.grade < 0",
+          "when": "{item}.value >= 1000",
           "set": {
-            "color": "#9cf0b0"
-          }
-        },
-        {
-          "when": "{item}.grade > 0",
-          "set": {
-            "color": "#ffa89a"
+            "size": 8
           }
         }
       ]
