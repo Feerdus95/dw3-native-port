@@ -65,7 +65,7 @@
               "font": "f1",
               "size": 7.5,
               "color": "$tag",
-              "visible": "enemy.tags > 0 && enemy.element_id <= 7"
+              "visible": "enemy.tags > 0 && enemy.element_id <= 10"
             },
             {
               "type": "image",
@@ -85,6 +85,23 @@
               "visible": "enemy.tags > 0 && enemy.element_id >= 1 && enemy.element_id <= 7"
             },
             {
+              "type": "image",
+              "id": "element_icon_x",
+              "src": "icons/elements_8-10.png",
+              "x": 9,
+              "y": 14.5,
+              "w": 9,
+              "h": 9,
+              "frames": {
+                "grid": [
+                  3,
+                  1
+                ]
+              },
+              "frame": "enemy.element_id - 8",
+              "visible": "enemy.tags > 0 && enemy.element_id >= 8 && enemy.element_id <= 10"
+            },
+            {
               "type": "text",
               "id": "tags",
               "x": 9,
@@ -95,7 +112,7 @@
               "font": "f1",
               "size": 7.5,
               "color": "$tag",
-              "visible": "enemy.tags > 0 && enemy.element_id > 7"
+              "visible": "enemy.tags > 0 && enemy.element_id > 10"
             },
             {
               "type": "text",
@@ -685,7 +702,7 @@
               "font": "f1",
               "size": 7.5,
               "color": "$tag",
-              "visible": "player.tags > 0 && player.element_id <= 7"
+              "visible": "player.tags > 0 && player.element_id <= 10"
             },
             {
               "type": "image",
@@ -705,6 +722,23 @@
               "visible": "player.tags > 0 && player.element_id >= 1 && player.element_id <= 7"
             },
             {
+              "type": "image",
+              "id": "element_icon_x",
+              "src": "icons/elements_8-10.png",
+              "x": 6,
+              "y": 14.5,
+              "w": 9,
+              "h": 9,
+              "frames": {
+                "grid": [
+                  3,
+                  1
+                ]
+              },
+              "frame": "player.element_id - 8",
+              "visible": "player.tags > 0 && player.element_id >= 8 && player.element_id <= 10"
+            },
+            {
               "type": "text",
               "id": "tags",
               "x": 6,
@@ -715,7 +749,7 @@
               "font": "f1",
               "size": 7.5,
               "color": "$tag",
-              "visible": "player.tags > 0 && player.element_id > 7"
+              "visible": "player.tags > 0 && player.element_id > 10"
             },
             {
               "type": "text",
