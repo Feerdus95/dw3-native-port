@@ -57,9 +57,9 @@
             {
               "type": "text",
               "id": "attribute",
-              "x": 20,
+              "x": 30,
               "y": 15,
-              "w": 73,
+              "w": 63,
               "h": 9,
               "text": "{enemy.attribute}",
               "font": "f1",
@@ -83,6 +83,23 @@
               },
               "frame": "enemy.element_id - 1",
               "visible": "enemy.tags > 0 && enemy.element_id >= 1 && enemy.element_id <= 7"
+            },
+            {
+              "type": "image",
+              "id": "attribute_icon",
+              "src": "icons/attributes_1-5.png",
+              "x": 19,
+              "y": 14.5,
+              "w": 9,
+              "h": 9,
+              "frames": {
+                "grid": [
+                  5,
+                  1
+                ]
+              },
+              "frame": "enemy.attribute_id - 1",
+              "visible": "enemy.tags > 0 && enemy.attribute_id >= 1 && enemy.attribute_id <= 5"
             },
             {
               "type": "image",
@@ -694,9 +711,9 @@
             {
               "type": "text",
               "id": "attribute",
-              "x": 17,
+              "x": 27,
               "y": 15,
-              "w": 73,
+              "w": 63,
               "h": 9,
               "text": "{player.attribute}",
               "font": "f1",
@@ -720,6 +737,23 @@
               },
               "frame": "player.element_id - 1",
               "visible": "player.tags > 0 && player.element_id >= 1 && player.element_id <= 7"
+            },
+            {
+              "type": "image",
+              "id": "attribute_icon",
+              "src": "icons/attributes_1-5.png",
+              "x": 16,
+              "y": 14.5,
+              "w": 9,
+              "h": 9,
+              "frames": {
+                "grid": [
+                  5,
+                  1
+                ]
+              },
+              "frame": "player.attribute_id - 1",
+              "visible": "player.tags > 0 && player.attribute_id >= 1 && player.attribute_id <= 5"
             },
             {
               "type": "image",

@@ -32,6 +32,7 @@ typedef struct {
     int tags[2];                /* 2: its species is known (native_ui_species), 0 not */
     char attribute[2][24], element[2][24];
     int element_id[2];          /* 1..10 as the strings; 1..7 have an icon among the menu sprites; 0 unknown */
+    int attribute_id[2];        /* 1 vaccine, 2 data, 3 virus, 4 free, 5 variable; 0 unknown */
     int species[2];             /* the game's nameId (native_ui_species), 0 unknown */
     int weaks[2];               /* how many elements it is weak to */
     char weak[2][64];           /* their names */

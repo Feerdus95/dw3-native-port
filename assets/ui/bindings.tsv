@@ -34,6 +34,8 @@ matchup	number	0	3	The partner against the enemy by element: 0 unknown, 1 advant
 matchup_label	text	0	0	The word for it
 player.element_id	number	0	10	The partner's element: 1 fire .. 7 dark have a game icon, 8 earth, 9 light, 10 nature; 0 unknown
 enemy.element_id	number	0	10	The enemy's element, the same way
+player.attribute_id	number	0	5	The partner's attribute: 1 vaccine, 2 data, 3 virus, 4 free, 5 variable; 0 unknown
+enemy.attribute_id	number	0	5	The enemy's attribute, the same way
 player.species	number	0	255	The partner's species, the game's number for its name (a cell of the portraits); 0 unknown
 enemy.species	number	0	255	The enemy's species, the same way
 partner_info.page	number	1	3	The page shown: 1 stats, 2 the Digimon's techniques, 3 those the others can pass on
