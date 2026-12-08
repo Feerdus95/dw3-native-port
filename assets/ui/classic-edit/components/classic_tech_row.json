@@ -46,7 +46,7 @@
       "id": "label",
       "x": 28,
       "y": 0,
-      "w": 105,
+      "w": 101,
       "h": 14,
       "text": "{{item}.label}",
       "font": "f1",
@@ -77,40 +77,69 @@
     {
       "type": "image",
       "id": "up",
-      "src": "disc:menu/13",
-      "x": 135,
-      "y": 4,
-      "w": 8,
-      "h": 5,
-      "frames": {
-        "grid": [
-          3,
-          11
-        ]
-      },
-      "frame": "1",
-      "flip": "y",
+      "src": "frames/chevron.png",
+      "x": 131.8,
+      "y": 4.3,
+      "w": 8.8,
+      "h": 4.8,
+      "tint": "#ff8a3c",
       "filter": "nearest",
-      "visible": "{item}.edge > 0"
+      "visible": "{item}.edge > 0",
+      "anim": [
+        {
+          "on": "always",
+          "loop": true,
+          "dur": 0.8,
+          "keys": [
+            {
+              "t": 0,
+              "dy": 0
+            },
+            {
+              "t": 0.5,
+              "dy": -1
+            },
+            {
+              "t": 1,
+              "dy": 0
+            }
+          ]
+        }
+      ]
     },
     {
       "type": "image",
       "id": "down",
-      "src": "disc:menu/13",
-      "x": 135,
-      "y": 4,
-      "w": 8,
-      "h": 5,
-      "frames": {
-        "grid": [
-          3,
-          11
-        ]
-      },
-      "frame": "1",
+      "src": "frames/chevron.png",
+      "x": 131.8,
+      "y": 4.3,
+      "w": 8.8,
+      "h": 4.8,
+      "flip": "y",
+      "tint": "#5d8dff",
       "filter": "nearest",
       "visible": "{item}.edge < 0",
-      "tint": "#8a8a9a"
+      "anim": [
+        {
+          "on": "always",
+          "loop": true,
+          "dur": 0.8,
+          "keys": [
+            {
+              "t": 0,
+              "dy": 0
+            },
+            {
+              "t": 0.5,
+              "dy": 1
+            },
+            {
+              "t": 1,
+              "dy": 0
+            }
+          ]
+        }
+      ]
     }
   ]
 }
