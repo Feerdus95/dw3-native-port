@@ -88,7 +88,8 @@
         {
           "when": "{item}.value >= 1000",
           "set": {
-            "size": 8
+            "size": 8,
+            "y": 15
           }
         }
       ]
