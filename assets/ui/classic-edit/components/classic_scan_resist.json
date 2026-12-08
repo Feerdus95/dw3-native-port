@@ -18,14 +18,14 @@
         2,
         2
       ],
-      "fill": "#e0602e",
+      "fill": "#2fb050",
       "opacity": 0.3,
       "visible": "{item}.grade != 0",
       "states": [
         {
           "when": "{item}.grade > 0",
           "set": {
-            "fill": "#3a6ad8"
+            "fill": "#d83a2e"
           }
         },
         {
@@ -76,13 +76,13 @@
         {
           "when": "{item}.grade < 0",
           "set": {
-            "color": "#ffb08a"
+            "color": "#9cf0b0"
           }
         },
         {
           "when": "{item}.grade > 0",
           "set": {
-            "color": "#a8c8ff"
+            "color": "#ffa89a"
           }
         }
       ]

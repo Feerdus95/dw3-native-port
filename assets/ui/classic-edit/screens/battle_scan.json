@@ -204,7 +204,7 @@
           "y": 157.5,
           "w": 5,
           "h": 5,
-          "fill": "#e0602e"
+          "fill": "#2fb050"
         },
         {
           "type": "text",
@@ -216,7 +216,7 @@
           "text": "{scan.weak_label}",
           "font": "f1",
           "size": 9,
-          "color": "#ff9a6a"
+          "color": "#9cf0b0"
         },
         {
           "type": "rect",
@@ -225,7 +225,7 @@
           "y": 157.5,
           "w": 5,
           "h": 5,
-          "fill": "#3a6ad8"
+          "fill": "#d83a2e"
         },
         {
           "type": "text",
@@ -237,7 +237,7 @@
           "text": "{scan.resist_label}",
           "font": "f1",
           "size": 9,
-          "color": "#8fbaff"
+          "color": "#ffa89a"
         },
         {
           "type": "repeat",

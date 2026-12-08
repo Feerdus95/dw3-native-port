@@ -82,7 +82,7 @@
       "y": 4.3,
       "w": 8.8,
       "h": 4.8,
-      "tint": "#ff8a3c",
+      "tint": "#3ee06a",
       "filter": "nearest",
       "visible": "{item}.edge > 0",
       "anim": [
@@ -116,7 +116,7 @@
       "w": 8.8,
       "h": 4.8,
       "flip": "y",
-      "tint": "#5d8dff",
+      "tint": "#ff4a3a",
       "filter": "nearest",
       "visible": "{item}.edge < 0",
       "anim": [
