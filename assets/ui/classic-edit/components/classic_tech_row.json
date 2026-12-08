@@ -46,7 +46,7 @@
       "id": "label",
       "x": 28,
       "y": 0,
-      "w": 115,
+      "w": 105,
       "h": 14,
       "text": "{{item}.label}",
       "font": "f1",
@@ -70,71 +70,47 @@
           "set": {
             "font": "f1_grey"
           }
-        },
-        {
-          "when": "{item}.edge != 0",
-          "set": {
-            "w": 105
-          }
         }
       ],
       "overflow": "marquee"
     },
     {
-      "type": "shape",
+      "type": "image",
       "id": "up",
+      "src": "disc:menu/13",
       "x": 135,
-      "y": 3.5,
+      "y": 4,
       "w": 8,
-      "h": 7,
-      "points": [
-        [
-          0,
-          7
-        ],
-        [
-          4,
-          0
-        ],
-        [
-          8,
-          7
+      "h": 5,
+      "frames": {
+        "grid": [
+          3,
+          11
         ]
-      ],
-      "fill": "$hp",
-      "border": [
-        0.6,
-        "#000000"
-      ],
+      },
+      "frame": "1",
+      "flip": "y",
+      "filter": "nearest",
       "visible": "{item}.edge > 0"
     },
     {
-      "type": "shape",
+      "type": "image",
       "id": "down",
+      "src": "disc:menu/13",
       "x": 135,
-      "y": 3.5,
+      "y": 4,
       "w": 8,
-      "h": 7,
-      "points": [
-        [
-          0,
-          0
-        ],
-        [
-          8,
-          0
-        ],
-        [
-          4,
-          7
+      "h": 5,
+      "frames": {
+        "grid": [
+          3,
+          11
         ]
-      ],
-      "fill": "$hp_low",
-      "border": [
-        0.6,
-        "#000000"
-      ],
-      "visible": "{item}.edge < 0"
+      },
+      "frame": "1",
+      "filter": "nearest",
+      "visible": "{item}.edge < 0",
+      "tint": "#8a8a9a"
     }
   ]
 }
