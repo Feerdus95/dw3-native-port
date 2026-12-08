@@ -307,8 +307,8 @@ static void ui_print_line(const char *s) {
     puts(s);
 }
 
-/* --check-mods: what the loader makes of each folder of data/mods/digimon, as the game and the launcher get it from native_mods_report.
-   The exit code is how many were rejected */
+/* --check-mods: what the loader makes of each folder of data/mods/digimon, as the game and the launcher get it from native_mods_report,
+   then the script mods and the species mods (data/mods/species). The exit code is how many were rejected */
 static int check_mods_cli(void) {
     static const char *const STATUS[] = {"loaded", "disabled", "REJECTED", "skipped"};
     int n, dropped, bad = 0;
@@ -333,6 +333,7 @@ static int check_mods_cli(void) {
     }
     printf("%d folders, %d rejected\n", n + dropped, bad);
     bad += native_scripts_check();
+    bad += native_species_check();
     fflush(stdout);
     return bad;
 }

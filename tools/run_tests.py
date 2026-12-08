@@ -24,6 +24,7 @@ TESTS = {
     "mods": ["platform/digimon_mods.c", "platform/json.c"],
     "effect_stages": ["platform/effects.c", "platform/clips.c", "platform/soundlib.c", "platform/scriptmod.c", "platform/json.c"],
     "scriptmod": ["platform/scriptmod.c", "platform/json.c"],
+    "species": ["platform/ui_digimon.c", "platform/json.c"],
     "forms": ["platform/forms.c"],
     "layout": ["platform/layout.c"],
     "ui": ["platform/ui_disc.c", "platform/ui_doc.c", "platform/ui_expr.c", "platform/ui_geom.c", "platform/ui_text.c", "platform/ui_frame.c", "platform/ui_battle.c", "platform/json.c"],

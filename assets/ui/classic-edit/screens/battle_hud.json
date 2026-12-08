@@ -65,7 +65,7 @@
               "font": "f1",
               "size": 7.5,
               "color": "$tag",
-              "visible": "enemy.tags > 0 && enemy.element_id <= 10"
+              "visible": "enemy.tags > 0 && enemy.attribute_id >= 1 && enemy.attribute_id <= 5"
             },
             {
               "type": "image",
@@ -721,7 +721,7 @@
               "font": "f1",
               "size": 7.5,
               "color": "$tag",
-              "visible": "player.tags > 0 && player.element_id <= 10"
+              "visible": "player.tags > 0 && player.attribute_id >= 1 && player.attribute_id <= 5"
             },
             {
               "type": "image",

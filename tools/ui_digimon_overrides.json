@@ -1,0 +1,154 @@
+{
+ "Apokarimon": {
+  "nameIds": [
+   165
+  ],
+  "attribute": "Virus",
+  "element": "Oscuridad"
+ },
+ "Armageddemon": {
+  "nameIds": [
+   168
+  ],
+  "attribute": "Virus",
+  "element": "Máquina"
+ },
+ "Arukenimon": {
+  "nameIds": [
+   122
+  ],
+  "attribute": "Virus",
+  "element": "Oscuridad"
+ },
+ "Cardmon": {
+  "nameIds": [
+   240,
+   241,
+   242,
+   243,
+   244,
+   245,
+   246,
+   247
+  ],
+  "attribute": null,
+  "element": null
+ },
+ "Dokugumon": {
+  "nameIds": [
+   68,
+   172
+  ],
+  "attribute": "Virus",
+  "element": "Naturaleza"
+ },
+ "Flymon": {
+  "nameIds": [
+   72,
+   175
+  ],
+  "attribute": "Virus",
+  "element": "Naturaleza"
+ },
+ "Galacticmon": {
+  "nameIds": [
+   225,
+   249,
+   250
+  ],
+  "attribute": "Virus",
+  "element": "Máquina"
+ },
+ "Garbagemon": {
+  "nameIds": [
+   107
+  ],
+  "attribute": "Virus",
+  "element": "Oscuridad"
+ },
+ "Infermon": {
+  "nameIds": [
+   159
+  ],
+  "attribute": "Virus",
+  "element": "Oscuridad"
+ },
+ "Kimeramon": {
+  "nameIds": [
+   145
+  ],
+  "attribute": "Data",
+  "element": "Fuego"
+ },
+ "Kunemon": {
+  "nameIds": [
+   58
+  ],
+  "attribute": "Virus",
+  "element": "Trueno"
+ },
+ "Kurisarimon": {
+  "nameIds": [
+   116,
+   198
+  ],
+  "attribute": "Virus",
+  "element": "Oscuridad"
+ },
+ "Numemon": {
+  "nameIds": [
+   105,
+   189,
+   190,
+   191,
+   192,
+   193
+  ],
+  "attribute": "Virus",
+  "element": "Naturaleza"
+ },
+ "Raremon": {
+  "nameIds": [
+   109,
+   194
+  ],
+  "attribute": "Virus",
+  "element": "Oscuridad"
+ },
+ "Roachmon": {
+  "nameIds": [
+   108
+  ],
+  "attribute": "Virus",
+  "element": "Naturaleza"
+ },
+ "Scorpiomon": {
+  "nameIds": [
+   149,
+   210
+  ],
+  "attribute": "Data",
+  "element": "Tierra"
+ },
+ "Sukamon": {
+  "nameIds": [
+   106
+  ],
+  "attribute": "Virus",
+  "element": "Oscuridad"
+ },
+ "Vemmon": {
+  "nameIds": [
+   248
+  ],
+  "attribute": "Free",
+  "element": "Máquina"
+ },
+ "VenomMyotismon": {
+  "nameIds": [
+   164
+  ],
+  "attribute": "Virus",
+  "element": "Oscuridad"
+ }
+}

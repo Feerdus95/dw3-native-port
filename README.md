@@ -241,6 +241,13 @@ button can be changed in the options menu's Input tab, **Controls**.
 
 ### Effects' own images (mods)
 
+**Species mod.** The HD interface's battle HUD and Scan panel show a Digimon's attribute, element and weaknesses from
+`data/mods/species/<folder>/species.json`; the zip ships `00-base` (240 species, made by `tools/ui_digimon.py`). Each entry is
+`{"nameId": 76, "name": "Airdramon", "attribute": "Vaccine", "element": "Viento", "weak": ["Oscuridad"]}` (attribute or element `null`
+hides it); folders are read in name order and a later one's entry replaces an earlier one's. `"enabled": false` in the file (or deleting
+the folder) turns it off, and the HUD and Scan panel then show no attribute or element. An entry with an unknown name is left out and
+`--check-mods` says why.
+
 **Digimon mods.** Any folder `data/mods/digimon/<name>/` with a `digimon.json` adds one more Digimon partners can digivolve into, with no
 change to the port (up to 4 at once). The mod is on while its model, the file `data/mods/<fid>.bin`, is there and `"enabled"` isn't `false` or 0;
 the launcher and `native.ini` have no switch for it. The model and the manifest come from a converter (the model viewer's DW2 tab, or
@@ -328,7 +335,7 @@ ticks each (30 a second).
 
 For scripts: `dw2003.exe --extract "path/to/image.cue"` reads the disc without the window, and the `DW3_DATA`
 environment variable points the port at a `data/` elsewhere. `dw2003.exe --check-mods` lists what the loader makes of each
-folder of `data/mods/digimon` (loaded, disabled, rejected and why, warnings) without opening the game; the exit code is
+folder of `data/mods/digimon` (loaded, disabled, rejected and why, warnings), then the script and species mods, without opening the game; the exit code is
 how many of the listed ones were rejected (the folders past the report's room are counted apart, not judged).
 `dw2003.exe --render-sounds DIR [28,0x2A]` renders the game's own battle hit sounds (indexes of its battle sound table, a technique's
 `scriptSound`; all of them without a list) to `DIR/<index>.wav` with the window hidden, in about three seconds. The launcher does it

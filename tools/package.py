@@ -37,6 +37,8 @@ FILES = {
 # what the disc or a player brings, never ours to ship
 FORBIDDEN_SUFFIXES = {".bin", ".str", ".cue", ".iso", ".mcd", ".36", ".state"}
 FORBIDDEN_DIRS = {"data", "saves"}
+# the one thing of data/ that is ours: the species mod (tools/ui_digimon.py), shipped from assets/mods/species
+SHIPPED_MODS = "data/mods/species/"
 # NVIDIA's, AMD's and Microsoft's DLLs: the launcher downloads them, their licences are not ours to ship under
 VENDOR_DLLS = ("sl.", "nvngx", "amd_fidelityfx", "dstorage")
 
@@ -46,6 +48,8 @@ def check(root):
     bad = []
     for p in root.rglob("*"):
         rel = p.relative_to(root)
+        if p.is_dir() or (rel.as_posix().startswith(SHIPPED_MODS) and p.name == "species.json"):
+            continue  # a folder is judged by what is in it
         if (rel.parts[0] in FORBIDDEN_DIRS or p.suffix.lower() in FORBIDDEN_SUFFIXES or
                 (p.suffix.lower() == ".dll" and p.name.lower().startswith(VENDOR_DLLS))):
             bad.append(rel.as_posix())
@@ -70,6 +74,10 @@ def main():
     shutil.copytree(NATIVE / "assets/prompts", OUT / "prompts")  # the menu's button icons (CC0)
     shutil.copytree(NATIVE / "assets/ui", OUT / "ui", ignore=shutil.ignore_patterns("local"))  # the HD interface's shipped theme (own art, Chakra Petch under the OFL)
     shutil.copyfile(NATIVE / "assets/stages.ini", OUT / "stages.ini")  # the battle sky and fog's stage profiles
+    for src in sorted((NATIVE / "assets/mods/species").glob("*/species.json")):  # the species mod, never a player's data/mods
+        dst = OUT / SHIPPED_MODS / src.parent.name / "species.json"
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, dst)
     bad = check(OUT)
     if bad:
         shutil.rmtree(OUT)
@@ -87,7 +95,12 @@ if __name__ == "__main__":
         (t / "dw2003.exe").write_bytes(b"x")
         (t / "SDL3.dll").write_bytes(b"x")
         (t / "sl.interposer.dll").write_bytes(b"x")
-        assert sorted(check(t)) == ["data", "data/SLES_039.36", "sl.interposer.dll"], check(t)
+        (t / "data/mods/species/00-base").mkdir(parents=True)
+        (t / "data/mods/species/00-base/species.json").write_text("{}")
+        (t / "data/mods/species/00-base/7120.bin").write_bytes(b"x")
+        (t / "data/mods/digimon/x").mkdir(parents=True)
+        (t / "data/mods/digimon/x/digimon.json").write_text("{}")
+        assert sorted(check(t)) == ["data/SLES_039.36", "data/mods/digimon/x/digimon.json", "data/mods/species/00-base/7120.bin", "sl.interposer.dll"], check(t)
         print("selftest OK")
     else:
         main()
