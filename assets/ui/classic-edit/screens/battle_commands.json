@@ -15,11 +15,19 @@
           "id": "rows",
           "list": "commands.row",
           "component": "classic_command_row",
-          "max": 6,
+          "max": 7,
           "x": 16,
           "y": 109,
           "layout": "column",
-          "gap": 0
+          "gap": 0,
+          "states": [
+            {
+              "when": "commands.count > 6",
+              "set": {
+                "y": 90
+              }
+            }
+          ]
         }
       ]
     }
