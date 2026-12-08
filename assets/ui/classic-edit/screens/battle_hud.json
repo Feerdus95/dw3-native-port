@@ -99,7 +99,8 @@
                 ]
               },
               "frame": "enemy.attribute_id - 1",
-              "visible": "enemy.tags > 0 && enemy.attribute_id >= 1 && enemy.attribute_id <= 5"
+              "visible": "enemy.tags > 0 && enemy.attribute_id >= 1 && enemy.attribute_id <= 5",
+              "filter": "nearest"
             },
             {
               "type": "image",
@@ -116,7 +117,8 @@
                 ]
               },
               "frame": "enemy.element_id - 8",
-              "visible": "enemy.tags > 0 && enemy.element_id >= 8 && enemy.element_id <= 10"
+              "visible": "enemy.tags > 0 && enemy.element_id >= 8 && enemy.element_id <= 10",
+              "filter": "nearest"
             },
             {
               "type": "text",
@@ -753,7 +755,8 @@
                 ]
               },
               "frame": "player.attribute_id - 1",
-              "visible": "player.tags > 0 && player.attribute_id >= 1 && player.attribute_id <= 5"
+              "visible": "player.tags > 0 && player.attribute_id >= 1 && player.attribute_id <= 5",
+              "filter": "nearest"
             },
             {
               "type": "image",
@@ -770,7 +773,8 @@
                 ]
               },
               "frame": "player.element_id - 8",
-              "visible": "player.tags > 0 && player.element_id >= 8 && player.element_id <= 10"
+              "visible": "player.tags > 0 && player.element_id >= 8 && player.element_id <= 10",
+              "filter": "nearest"
             },
             {
               "type": "text",
