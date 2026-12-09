@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The game's arrows stay arrows.** "Button icons" swapped the four arrows of the game's texts for D-pad prompts, so "Strength up!" and the name entry's keys showed a controller button; only the face buttons are swapped now.
 - **Fast forward in battle, lighter at x5.** The ticks of a fight that no vsync will show (four of every five at x5) no longer draw their frame; only the one that is shown does, which keeps the frame inside its time and the music from stuttering. With `perf = 1` (or F10) a fight at x2 or more prints to stderr, every 120 shown frames, their mean and worst time.
 
 - **Fast-forward marker moved and redrawn.** The x2, x3 and x5 marker no longer sits at the top right over the battle HUD and the menus' panels: it is a 23x10 pill at the bottom right, under every screen's panels, in the classic-edit frame colours, with a chevron that goes from cyan (x2) to yellow (x3) to orange (x5) and the speed in a small pixel font, the same under every theme.

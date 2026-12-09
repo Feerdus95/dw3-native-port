@@ -167,10 +167,11 @@ static void log_screens(void) {
     s_hid_calls = 0;
 }
 
-/* The prompts of the options' "Button icons" in the theme's texts, as in the game's own (controls.c) */
+/* The prompts of the options' "Button icons" in the theme's texts, as in the game's own (controls.c): the face buttons only,
+   the text's arrows (stat changes, the name entry) stay the game's */
 static const struct {
     uint8_t nn, bit; /* the icon's text code 01 nn and its PlayStation button */
-} BUTTONS[8] = {{0x1B, 14}, {0x2F, 13}, {0x32, 15}, {0x34, 12}, {0x37, 5}, {0x38, 7}, {0x39, 4}, {0x3A, 6}};
+} BUTTONS[4] = {{0x1B, 14}, {0x2F, 13}, {0x32, 15}, {0x34, 12}};
 
 static SDL_Surface *prompt(int bit) {
     SDL_Surface *img;
@@ -183,7 +184,7 @@ static const uint8_t *button_image(int nn, int *w, int *h, int *pitch) {
     SDL_Surface *s;
     int i;
 
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < 4; i++) {
         if (BUTTONS[i].nn == nn && (s = prompt(BUTTONS[i].bit)) != NULL) {
             *w = s->w, *h = s->h, *pitch = s->pitch;
             return (const uint8_t *)s->pixels;
@@ -194,11 +195,11 @@ static const uint8_t *button_image(int nn, int *w, int *h, int *pitch) {
 
 /* the glyphs made with other prompts go (the option, a key set, keyboard or pad used last) */
 static void sync_prompts(void) {
-    static SDL_Surface *last[8];
+    static SDL_Surface *last[4];
     int i, changed = 0;
 
     ui_button_image = button_image;
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < 4; i++) {
         SDL_Surface *s = prompt(BUTTONS[i].bit);
 
         changed |= s != last[i], last[i] = s;
