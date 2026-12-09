@@ -27,6 +27,7 @@ int g_full_exp_share = 0; /* full_exp_share = 1: full rewards for every non-KO p
 int g_technique_visuals = 1; /* technique_visuals = 1: use mapped player technique effects (scripts 9/13) */
 int g_sober_disk_shops = 0; /* sober_disk_shops = 1: Sober Disk stock and item use while confused */
 int g_full_exp_eligible[3]; /* battle-end HP > 0, including partners who stayed on the bench */
+int g_blast_per_turn = 0; /* blast_per_turn = 1: each of a partner's turns charges its blast gauge (stgmenu normal_battle/menu.c) */
 int g_dv_exp_share = 0; /* dv_exp_share = 1: a partner still standing that didn't fight gets its selected digivolution's Digimon EXP */
 int g_dv_share[3]; /* by party slot, for the report that is running (stfgtrep report.c, partner.c) */
 int g_full_exp_report; /* the option captured once when a reward report starts */

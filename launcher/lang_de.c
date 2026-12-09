@@ -192,6 +192,7 @@ const Lang LANG_DE = {
         [O_BLADEGARURUMON] = {"BladeGarurumon", "Ein 45. Digimon, das jeder Partner lernen kann, ab Growlmon und Grizzmon auf Level 40, mit eigenem Modell (aus deiner Disc), Techniken und Signatur, Solar Laser. Spielstände bleiben normale Memory Cards."},
         [O_FULL_EXP_SHARE] = {"Volle EXP für alle", "Jeder Partner, der nach einem Kampf noch steht, erhält die volle EXP, auch ohne gekämpft zu haben, und seine gewählten oder benutzten Digitationen die volle Digimon-EXP. Besiegte Partner erhalten nichts."},
         [O_DV_EXP_SHARE] = {"DV-EXP für die Bank", "Ein Partner, der noch steht und nicht gekämpft hat, erhält die Digimon-EXP seiner gewählten Digitation, aber keine eigene EXP. Volle EXP für alle enthält das schon."},
+        [O_BLAST_PER_TURN] = {"Blast-Anzeige pro Zug", "Jeder Zug eines Partners lädt seine Blast-Anzeige etwas auf. Erst ein Treffer füllt sie ganz und löst den Blast aus, wie bei den Blast-Items."},
         [O_TECH_VISUALS] = {"Bessere Technik-Effekte", "Die Magie-Techniken deiner Partner nutzen neue Geschosse, Starts und Einschläge statt der gewöhnlichen Lichtkugel. Aus: die Effekte des Spiels."},
         [O_SOBER_DISK] = {"Items bei Verwirrung", "Wizardmon verkauft Sober Disk in jedem Stadtladen, und ein verwirrter Partner kann unter den sechs Befehlen Item wählen, um sich zu heilen."},
         [O_HEAL_LEVELUP] = {"Heilen bei Levelaufstieg", "Ein Partner, der im Kampf aufsteigt, erhält seine KP und MP zurück."},

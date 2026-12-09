@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Blast gauge per turn** (Options, Mods tab, and the launcher; `blast_per_turn`, off by default; issue #30). Each turn of a partner adds 50 to its blast gauge (of 1000); like the Blast items it stops at 999, so only a hit starts the blast. The gauge still carries from battle to battle and is cleared by loading a game: it is not part of the save. Asked by justinrowe25-sudo.
+
 - **Fixed: the second copy before a stale save was never made.** When something else (the original game, an emulator, another card) saved a slot with extra Digimon, the port kept `saves/card1.pre-stale.mcd` once and never again, so doing it a second time lost the forms without a copy. It now keeps the last three different cards (`card1.pre-stale.mcd`, `.1.mcd`, `.2.mcd`); the same card read again makes no new copy.
 
 - **DV EXP for the bench** (Options, Mods tab, and the launcher; `dv_exp_share`, off by default; issue #30). A partner still above 0 HP that did not fight gets the Digimon EXP of its selected digivolution after the battle, with its level-ups and skills, but no EXP of its own; the report lists it with 0 EXP. Full EXP Share already gives it, so with that on the option adds nothing. Asked by justinrowe25-sudo.

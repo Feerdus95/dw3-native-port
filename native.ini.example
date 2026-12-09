@@ -151,6 +151,11 @@ full_exp_share = 0
 # nothing more: that already gives it. The report uses the setting it had when it began.
 dv_exp_share = 0
 
+# 1: each turn of a partner charges its blast gauge a little (50 of 1000); only
+# a hit takes it to 1000 and starts the blast, as with the Blast items. The
+# gauge itself still carries from battle to battle but not through a save.
+blast_per_turn = 0
+
 # 1: player techniques with prepared scripts 9/13 use the projectile, launch,
 # impact and stage choices in technique_visuals.ini. Off uses the original
 # values. Switches in game from the Mods tab; the next technique uses the new

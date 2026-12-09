@@ -192,6 +192,7 @@ const Lang LANG_IT = {
         [O_BLADEGARURUMON] = {"BladeGarurumon", "Un 45° Digimon che ogni partner può imparare, da Growlmon e Grizzmon al livello 40, con modello proprio (creato dal tuo disco), tecniche e firma, Solar Laser. I salvataggi restano memory card standard."},
         [O_FULL_EXP_SHARE] = {"EXP completa per tutti", "Ogni partner ancora in piedi a fine battaglia riceve tutta l'EXP, anche senza aver combattuto, e le sue digievoluzioni scelte o usate tutta l'EXP Digimon. I partner K.O. non ricevono nulla."},
         [O_DV_EXP_SHARE] = {"EXP DV per la panchina", "Un partner ancora in piedi che non ha combattuto riceve l'EXP Digimon della digievoluzione scelta, ma nessuna EXP propria. EXP completa per tutti la include già."},
+        [O_BLAST_PER_TURN] = {"Misuratore Blast a turno", "Ogni turno di un partner carica un po' il suo misuratore Blast. Solo un colpo lo riempie del tutto e avvia il Blast, come con gli oggetti Blast."},
         [O_TECH_VISUALS] = {"Effetti tecniche migliorati", "Le tecniche magiche dei tuoi partner usano nuovi proiettili, lanci e impatti al posto della sfera di luce generica. Disattivato: quelli del gioco."},
         [O_SOBER_DISK] = {"Oggetti in confusione", "Wizardmon vende il Sober Disk in ogni negozio di città, e un partner confuso può scegliere Oggetto sotto i sei comandi per curarsi."},
         [O_HEAL_LEVELUP] = {"Cura al livello su", "Un partner che sale di livello in battaglia recupera tutti i PS e PM."},
