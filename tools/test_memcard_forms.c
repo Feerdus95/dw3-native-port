@@ -87,6 +87,10 @@ int main(void) {
         SDL_RemovePath(p);
         snprintf(p, sizeof p, "%s/../saves/card1.pre-dw3x.mcd", s_dir);
         SDL_RemovePath(p);
+        snprintf(p, sizeof p, "%s/../saves/card1.pre-stale.1.mcd", s_dir);
+        SDL_RemovePath(p);
+        snprintf(p, sizeof p, "%s/../saves/card1.pre-stale.mcd", s_dir);
+        SDL_RemovePath(p);
     }
     for (k = 0; k < 3; k++) for (i = 0; i < 0x2700; i++) data[k][i] = (uint8_t)(i * 7 + k * 31 + 1);
 
@@ -155,6 +159,23 @@ int main(void) {
         assert(!exists("card1.pre-stale.mcd"));
         io(0, 1, got);
         assert(exists("card1.pre-stale.mcd"));
+        /* saved again by something else: the first copy is kept beside the new one; the same card again makes no more */
+        changed[file_ofs(changed, SLOT(1) + 11)] ^= 0x33;
+        snprintf(p, sizeof p, "%s/../saves/card1.mcd", s_dir);
+        fp = fopen(p, "wb");
+        assert(fp && fwrite(changed, sizeof changed, 1, fp) == 1);
+        fclose(fp);
+        MemCardInit(0);
+        native_forms_reset();
+        assert(!exists("card1.pre-stale.1.mcd"));
+        io(0, 1, got);
+        assert(exists("card1.pre-stale.1.mcd") && !exists("card1.pre-stale.2.mcd"));
+        MemCardInit(0);
+        native_forms_reset();
+        io(0, 1, got);
+        assert(!exists("card1.pre-stale.2.mcd"));
+        snprintf(p, sizeof p, "%s/../saves/card1.pre-stale.1.mcd", s_dir);
+        SDL_RemovePath(p);
         native_forms_commit();
         assert(native_form_list(2, ids, 8) == 0 && native_form_list(5, ids, 8) == 0);
         snprintf(p, sizeof p, "%s/../saves/card1.pre-stale.mcd", s_dir);

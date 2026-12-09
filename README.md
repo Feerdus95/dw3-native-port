@@ -108,7 +108,7 @@ restore first keeps the card you had in `saves/backups/`.
 in the original game or an emulator. The Digimon the port adds beyond the game's 44 (BladeGarurumon and the Digimon mods) are
 kept in a separate area of the card file, tied to the save they were made with, so the original game doesn't see them.
 If a slot is saved again by the original game, an emulator or another card, those Digimon are left out of it (the
-launcher marks it) and the port keeps a copy as `saves/card1.pre-stale.mcd` before its next save. Older versions of the port
+launcher marks it) and the port keeps a copy as `saves/card1.pre-stale.mcd` before its next save (the last three different ones, as `.1` and `.2` after it). Older versions of the port
 don't see them either: copy your `saves/` folder before updating.
 
 ## Controls

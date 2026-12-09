@@ -134,14 +134,41 @@ static int tail_io(const char *file, uint8_t *tail, int write) {
     return file_copy(file, tail, TAIL_OFS, TAIL_SIZE, write) == ERR_NONE;
 }
 
-/* a copy of the card as it was before the first thing this port's areas did to it, kept once: card1.pre-<what>.mcd */
-static void backup_once(const char *what) {
-    char bk[1110];
+/* a copy of the card as it was before the first thing this port's areas did to it: card1.pre-<what>.mcd. With KEEP 1 it is made
+   once; with more, a card that differs from the newest copy makes a new one and the older ones step aside (card1.pre-<what>.1.mcd,
+   .2.mcd, ... up to KEEP files), so a second save by something else doesn't cost the forms the first copy held */
+static void backup_once(const char *what, int keep) {
+    char bk[1110], old[1110], newer[1110];
     FILE *f;
 
     snprintf(bk, sizeof bk, "%s/../saves/card1.pre-%s.mcd", data_dir(), what);
     if (SDL_GetPathInfo(bk, NULL)) {
-        return;
+        static uint8_t last[CARD_SIZE];
+        size_t n = 0;
+
+        if (keep <= 1) {
+            return;
+        }
+        f = fopen(bk, "rb");
+        if (f != NULL) {
+            n = fread(last, 1, CARD_SIZE, f);
+            fclose(f);
+        }
+        if (n == CARD_SIZE && memcmp(last, s_card, CARD_SIZE) == 0) {
+            return; /* the same card: its copy is already there */
+        }
+        for (int i = keep - 1; i >= 1; i--) { /* .<i-1> becomes .<i>; the oldest is dropped */
+            snprintf(newer, sizeof newer, "%s/../saves/card1.pre-%s.%d.mcd", data_dir(), what, i);
+            if (i == 1) {
+                SDL_strlcpy(old, bk, sizeof old);
+            } else {
+                snprintf(old, sizeof old, "%s/../saves/card1.pre-%s.%d.mcd", data_dir(), what, i - 1);
+            }
+            if (SDL_GetPathInfo(old, NULL)) {
+                SDL_RemovePath(newer);
+                SDL_RenamePath(old, newer);
+            }
+        }
     }
     f = fopen(bk, "wb");
     if (f != NULL) {
@@ -166,7 +193,11 @@ static uint32_t slot_crc(const char *file, int slot) {
 
 /* a backup before an area is first made, or replaced because its save is no longer the slot's */
 static void backup_for(int state) {
-    backup_once(state == NATIVE_AREA_STALE ? "stale" : "dw3x");
+    if (state == NATIVE_AREA_STALE) {
+        backup_once("stale", 3);
+    } else {
+        backup_once("dw3x", 1);
+    }
 }
 
 /* a read of a slot's data section begins: its area is staged for the load (the game's once the slot is in GAME) */

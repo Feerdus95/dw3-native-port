@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fixed: the second copy before a stale save was never made.** When something else (the original game, an emulator, another card) saved a slot with extra Digimon, the port kept `saves/card1.pre-stale.mcd` once and never again, so doing it a second time lost the forms without a copy. It now keeps the last three different cards (`card1.pre-stale.mcd`, `.1.mcd`, `.2.mcd`); the same card read again makes no new copy.
+
 - **DV EXP for the bench** (Options, Mods tab, and the launcher; `dv_exp_share`, off by default; issue #30). A partner still above 0 HP that did not fight gets the Digimon EXP of its selected digivolution after the battle, with its level-ups and skills, but no EXP of its own; the report lists it with 0 EXP. Full EXP Share already gives it, so with that on the option adds nothing. Asked by justinrowe25-sudo.
 
 - **Game language** (Options, Input tab, and the launcher; `game_language` in `native.ini`: `unset`, `en`, `fr`, `de`, `it`, `es` or `ja`; #29). A language here skips the game's language screen at start and opens the game in it; `unset` (the default) shows the screen as before. Takes effect on restart. By Andrew McOlash (amcolash).
