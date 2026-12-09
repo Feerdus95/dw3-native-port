@@ -74,17 +74,17 @@
           "id": "header_one",
           "x": 11,
           "y": 12,
-          "w": 110,
+          "w": 96,
           "h": 23,
           "visible": "report.header > 0 and report.dv_gain and not report.dv_mixed",
           "children": [
             {
               "type": "image",
               "id": "header_one_frame",
-              "src": "frames/g4_rp_header.png",
+              "src": "frames/g4_rp_header_one.png",
               "x": 0,
               "y": 0,
-              "w": 110,
+              "w": 96,
               "h": 23,
               "filter": "nearest"
             },
@@ -118,7 +118,7 @@
             {
               "type": "rect",
               "id": "header_one_sep",
-              "x": 55,
+              "x": 56,
               "y": 5,
               "w": 1,
               "h": 11,
@@ -126,31 +126,39 @@
               "visible": "report.gain_on == 1"
             },
             {
-              "type": "text",
-              "id": "header_one_dv",
-              "x": 59,
-              "y": 7.5,
-              "w": 31,
-              "h": 7,
-              "text": "{report.dv_gain}",
-              "font": "f3",
-              "size": 9,
-              "color": "#ffffff",
-              "align": "right",
-              "visible": "report.gain_on == 1"
-            },
-            {
-              "type": "text",
-              "id": "header_one_dvl",
-              "x": 93,
-              "y": 6.5,
-              "w": 12,
-              "h": 9,
-              "text": "DV",
-              "font": "f1",
-              "size": 8,
-              "color": "$tag",
-              "visible": "report.gain_on == 1"
+              "type": "group",
+              "id": "header_one_dvrow",
+              "x": 60,
+              "y": 0,
+              "w": 33,
+              "h": 23,
+              "layout": "row",
+              "gap": 2,
+              "visible": "report.gain_on == 1",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "header_one_dv",
+                  "x": 0,
+                  "y": 7.5,
+                  "h": 7,
+                  "text": "{report.dv_gain}",
+                  "font": "f3",
+                  "size": 9,
+                  "color": "#ffffff"
+                },
+                {
+                  "type": "text",
+                  "id": "header_one_dvl",
+                  "x": 0,
+                  "y": 6.5,
+                  "h": 9,
+                  "text": "DV",
+                  "font": "f1",
+                  "size": 8,
+                  "color": "$tag"
+                }
+              ]
             }
           ]
         },
@@ -159,7 +167,7 @@
           "id": "header_mixed",
           "x": 11,
           "y": 12,
-          "w": 110,
+          "w": 128,
           "h": 23,
           "visible": "report.header > 0 and report.dv_mixed",
           "children": [
@@ -169,7 +177,7 @@
               "src": "frames/g4_rp_header.png",
               "x": 0,
               "y": 0,
-              "w": 110,
+              "w": 128,
               "h": 23,
               "filter": "nearest"
             },
@@ -203,7 +211,7 @@
             {
               "type": "rect",
               "id": "header_mixed_sep",
-              "x": 55,
+              "x": 56,
               "y": 5,
               "w": 1,
               "h": 11,
@@ -211,31 +219,39 @@
               "visible": "report.gain_on == 1"
             },
             {
-              "type": "text",
-              "id": "header_mixed_dv",
-              "x": 59,
-              "y": 7.5,
-              "w": 31,
-              "h": 7,
-              "text": "{report.dv_gain}",
-              "font": "f3",
-              "size": 9,
-              "color": "#ffffff",
-              "align": "right",
-              "visible": "report.gain_on == 1"
-            },
-            {
-              "type": "text",
-              "id": "header_mixed_dvl",
-              "x": 93,
-              "y": 6.5,
-              "w": 12,
-              "h": 9,
-              "text": "DV",
-              "font": "f1",
-              "size": 8,
-              "color": "$tag",
-              "visible": "report.gain_on == 1"
+              "type": "group",
+              "id": "header_mixed_dvrow",
+              "x": 60,
+              "y": 0,
+              "w": 64,
+              "h": 23,
+              "layout": "row",
+              "gap": 2,
+              "visible": "report.gain_on == 1",
+              "children": [
+                {
+                  "type": "text",
+                  "id": "header_mixed_dv",
+                  "x": 0,
+                  "y": 7.5,
+                  "h": 7,
+                  "text": "{report.dv_gain}",
+                  "font": "f3",
+                  "size": 9,
+                  "color": "#ffffff"
+                },
+                {
+                  "type": "text",
+                  "id": "header_mixed_dvl",
+                  "x": 0,
+                  "y": 6.5,
+                  "h": 9,
+                  "text": "DV",
+                  "font": "f1",
+                  "size": 8,
+                  "color": "$tag"
+                }
+              ]
             }
           ]
         }

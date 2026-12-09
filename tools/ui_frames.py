@@ -271,12 +271,15 @@ def partners():
 # --- the report and the Scan panel ---
 FLASH_TO = 0x5A8CFF  # the level-up flash: toward a light blue
 FLASH = [0, .35, .7, 1, .7, .35, .7, 1, .7, .5, .35]  # per blink step 1..11
-WELL, WELL_RIM = 0x05052A, 0x0008AC
+# the portrait's well takes the fill of the original's frame (disc:report/31), whose isometric base is drawn in it
+WELL, WELL_RIM = 0x080841, 0x0008AC
+FOCUS, GLOW = 0x83F6BD, (0x5A, 0x8C, 0xFF, 0x48)  # the selected portrait: the original's target brackets (disc:report/36), a light
 
 
 def report_scan():
-    def flash_panel(name, w, h, cut, well=None):
-        """panel() in 12 frames: 0 plain, 1..11 the level-up flash; well = (x, y, w, h, cut), a dark inset (the portrait)"""
+    def flash_panel(name, w, h, cut, well=None, lip=True):
+        """panel() in 12 frames: 0 plain, 1..11 the level-up flash; well = (x, y, w, h, cut), a dark inset (the portrait);
+        lip=False leaves out the EDGE_IN line, for a row whose text needs the height"""
         def at(x, y, k):
             f = 0 if k == 0 else FLASH[k - 1]
             if edge(x, y, w, h, cut):
@@ -288,7 +291,7 @@ def report_scan():
                         return rgba(WELL_RIM)
                     if inside(x - wx, y - wy, ww, wh, wc):
                         return rgba(WELL)
-                if edge(x - 2, y - 2, w - 4, h - 4, cut - 1):
+                if lip and edge(x - 2, y - 2, w - 4, h - 4, cut - 1):
                     return lerp(rgba(EDGE_IN), rgba(FLASH_TO), f)
                 return lerp(fill(x, w), rgba(FLASH_TO), f * 0.6)
             return SHADOW if inside(x - 2, y - 2, w, h, cut) else CLEAR
@@ -300,12 +303,26 @@ def report_scan():
         return [[rgba(c) if edge(x, y, w, w, cut) else (*rgba(c)[:3], 144) if edge(x - 1, y - 1, w - 2, w - 2, cut - 1) else CLEAR
                  for x in range(w)] for y in range(w)]
 
-    flash_panel("g4_rp_card.png", 123, 46, 7, well=(3, 3, 38, 40, 3))
-    flash_panel("g4_rp_slot.png", 171, 14, 4)
+    def well_in(x, y, ww, wh, wc):
+        """in the well's inside (its rim left out), the well being ww x wh with cut wc and x, y from its inside's corner"""
+        return inside(x + 1, y + 1, ww, wh, wc) and not edge(x + 1, y + 1, ww, wh, wc)
+
+    def brackets(w, h, d):
+        """the original's double corner brackets, d pixels in from a w x h box: an L 7 long and one 4 long 3 inside it"""
+        def on(x, y):
+            x, y = min(x, w - 1 - x) - d, min(y, h - 1 - y) - d
+            return (x == 0 and 0 <= y < 7) or (y == 0 and 0 <= x < 7) or (x == 3 and 3 <= y < 7) or (y == 3 and 3 <= x < 7)
+        return [[rgba(FOCUS) if on(x, y) else CLEAR for x in range(w)] for y in range(h)]
+
+    flash_panel("g4_rp_card.png", 123, 47, 7, well=(3, 3, 38, 41, 3))
+    flash_panel("g4_rp_slot.png", 171, 15, 4, lip=False)
+    png("g4_rp_glow.png", [[GLOW if well_in(x, y, 38, 41, 3) else CLEAR for x in range(36)] for y in range(39)])
+    strip("g4_rp_focus.png", [brackets(36, 39, d) for d in (1, 2, 3, 2)])
     strip("g4_rp_cursor.png", [cursor_ring(c) for c in (0xFFFFFF, 0xBDF4FF, 0x00E6FF, 0xBDF4FF)])
     panel("g4_scan_body.png", 166, 137, 7)
     panel("g4_scan_body_c.png", 166, 110, 7)
-    panel("g4_rp_header.png", 108, 21, 5)
+    panel("g4_rp_header.png", 126, 21, 5)
+    panel("g4_rp_header_one.png", 94, 21, 5)
     panel("g4_rp_header_solo.png", 58, 21, 5)
 
 
