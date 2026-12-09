@@ -1,48 +1,53 @@
 {
   "component": "classic_command_row",
   "size": [
-    110,
-    19
+    66,
+    15
   ],
   "elements": [
     {
-      "type": "image",
-      "id": "box",
-      "src": "disc:battle/34",
+      "type": "nine",
+      "id": "sel",
+      "src": "frames/sel_bar.png",
       "x": 0,
-      "y": -3,
-      "w": 100,
-      "h": 19,
-      "visible": "commands.sel != {index}"
+      "y": 0,
+      "w": 66,
+      "h": 14,
+      "slice": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "filter": "nearest",
+      "visible": "commands.sel == {index} && {item}.enabled == 1"
     },
     {
-      "type": "image",
-      "id": "box_sel",
-      "src": "disc:battle/34@0-4",
+      "type": "nine",
+      "id": "sel_off",
+      "src": "frames/sel_bar_off.png",
       "x": 0,
-      "y": -3,
-      "w": 100,
-      "h": 19,
-      "visible": "commands.sel == {index}",
-      "frames": {
-        "grid": [
-          5,
-          1
-        ]
-      },
-      "frame_anim": [
-        5,
-        12
-      ]
+      "y": 0,
+      "w": 66,
+      "h": 14,
+      "slice": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "filter": "nearest",
+      "visible": "commands.sel == {index} && {item}.enabled == 0"
     },
     {
       "type": "image",
       "id": "cursor",
-      "src": "disc:cursor",
+      "src": "disc:cursor/ball",
       "x": 1,
       "y": 1,
       "w": 12,
       "h": 12,
+      "filter": "nearest",
       "frames": {
         "grid": [
           12,
@@ -58,23 +63,29 @@
     {
       "type": "text",
       "id": "label",
-      "x": 20,
-      "y": 0,
-      "w": 76,
-      "h": 14,
+      "x": 15,
+      "y": 2,
+      "w": 48,
+      "h": 12,
       "text": "{{item}.label}",
       "font": "f1",
-      "size": 12,
-      "color": "#ffffff",
+      "size": 10.5,
+      "color": "$ink",
+      "overflow": "marquee",
       "states": [
         {
-          "when": "{item}.enabled == 0",
+          "when": "{item}.enabled == 0 && commands.sel != {index}",
           "set": {
             "font": "f1_grey"
           }
+        },
+        {
+          "when": "{item}.enabled == 0 && commands.sel == {index}",
+          "set": {
+            "color": "$dim_sel"
+          }
         }
-      ],
-      "overflow": "marquee"
+      ]
     }
   ]
 }

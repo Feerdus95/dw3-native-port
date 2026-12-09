@@ -4,31 +4,88 @@
     {
       "type": "group",
       "id": "menu",
-      "visible": "commands.locked == 0",
       "anchor": "tl",
       "x": 0,
       "y": 0,
       "w": 320,
       "h": 240,
+      "visible": "commands.locked == 0",
       "children": [
+        {
+          "type": "image",
+          "id": "panel6",
+          "src": "frames/g1_cmd6.png",
+          "x": 3,
+          "y": 101,
+          "w": 82,
+          "h": 105,
+          "filter": "nearest",
+          "visible": "commands.count < 7"
+        },
+        {
+          "type": "image",
+          "id": "panel7",
+          "src": "frames/g1_cmd7.png",
+          "x": 3,
+          "y": 86,
+          "w": 82,
+          "h": 120,
+          "filter": "nearest",
+          "visible": "commands.count > 6"
+        },
         {
           "type": "repeat",
           "id": "rows",
           "list": "commands.row",
           "component": "classic_command_row",
           "max": 7,
-          "x": 16,
-          "y": 109,
+          "x": 10,
+          "y": 108,
           "layout": "column",
           "gap": 0,
           "states": [
             {
               "when": "commands.count > 6",
               "set": {
-                "y": 90
+                "y": 93
               }
             }
           ]
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "hint",
+      "anchor": "tc",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "visible": "commands.locked == 0 && commands.desc != ''",
+      "children": [
+        {
+          "type": "image",
+          "id": "frame",
+          "src": "frames/band_help.png",
+          "x": 11,
+          "y": 208,
+          "w": 300,
+          "h": 22,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "desc",
+          "x": 22,
+          "y": 212,
+          "w": 278,
+          "h": 12,
+          "text": "{commands.desc}",
+          "font": "f1",
+          "size": 10.5,
+          "color": "$tag",
+          "overflow": "marquee"
         }
       ]
     }
