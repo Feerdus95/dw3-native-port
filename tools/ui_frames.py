@@ -107,10 +107,9 @@ def panel_hole(name, w, h, cut, hole):
     return png(name, [[at(x, y) for x in range(w + 2)] for y in range(h + 2)])
 
 
-def ring(name, hw, hh, t=4, hcut=3, cover=0):
+def ring(name, hw, hh, t=4, hcut=3):
     """the window sits at (t, t); outline, fill and the window's EDGE_IN lip. The outer cut is t + hcut so the stairs run
-    parallel. The image is hw + 2t + 2 by hh + 2t + 2 (the shadow). cover: a square border that far round the window,
-    drawn under the ring by the game, gets its corners covered by the outline"""
+    parallel. The image is hw + 2t + 2 by hh + 2t + 2 (the shadow)"""
     w, h, cut = hw + 2 * t, hh + 2 * t, hcut + t
 
     def layer(x, y):  # 0 the outline, t-1 the lip, t the window
@@ -121,8 +120,6 @@ def ring(name, hw, hh, t=4, hcut=3, cover=0):
 
     def at(x, y):
         if not inside(x, y, w, h, cut):
-            if cover and t - cover <= x < t + hw + cover and t - cover <= y < t + hh + cover:
-                return band(y, h)
             return SHADOW if inside(x - 2, y - 2, w, h, cut) and not inside(x - 2 - t, y - 2 - t, hw, hh, hcut) else CLEAR
         k = layer(x, y)
         if k >= t:
@@ -175,7 +172,7 @@ def hud():
 # --- shared by every menu: the camera, the bottom band, the selection, the divider ---
 def kit():
     ring("view.png", 100, 60, t=4, hcut=3)  # 110 x 70 at x204 y72 (tr): window x208 y76 100x60
-    ring("view_glass.png", 100, 60, t=4, hcut=3, cover=2)  # the same over the game's own view sprite (104 x 64 at x206 y74)
+    ring("view_glass.png", 100, 60, t=6, hcut=2)  # 114 x 74 at x202 y70 over the game's own view sprite (104 x 64 at x206 y74): its cut corners still cover the sprite's square ones
     panel("band.png", 298, 38, 7)  # 300 x 40 at x11 y190 (tc): message, description
     panel("band_help.png", 298, 20, 5)  # 300 x 22 at x11 y208 (tc): the commands' help
     bar("sel_bar.png", 32, 14, 3)

@@ -14,10 +14,10 @@
           "type": "image",
           "id": "frame",
           "src": "frames/view_glass.png",
-          "x": 204,
-          "y": 72,
-          "w": 110,
-          "h": 70,
+          "x": 202,
+          "y": 70,
+          "w": 114,
+          "h": 74,
           "filter": "nearest"
         }
       ]
