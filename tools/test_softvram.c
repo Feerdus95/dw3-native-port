@@ -51,6 +51,8 @@ int gte_precise_motion(const uint32_t *word, float *mx, float *my) { return 0; }
 int gte_motion_on(void) { return 0; }
 int gte_widescreen(void) { return s_widescreen; }
 int gte_in_battle(void) { return 0; }
+int g_ff_speed = 1;
+int native_next_real(void) { return 1; }
 void perf_begin(int s) {}
 void perf_end(int s) {}
 int perf_on(void) { return 0; }

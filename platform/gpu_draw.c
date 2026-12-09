@@ -1444,6 +1444,9 @@ static void wide_plan(uint32_t *p) {
 void DrawOTag(uint32_t *p) {
     int guard = 0, wide = gte_widescreen() && g_draw_layer == WIDE_MENUS_LAYER, k = 0, drawn = 0;
 
+    if (g_ff_speed > 1 && gte_in_battle() && !native_next_real()) {
+        return; /* fast forward in a fight: a frame no vsync will show isn't drawn (every layer is redrawn each frame there) */
+    }
     perf_begin(PF_DRAW);
     gfx_sync(0);
     gfx_depth_clear();

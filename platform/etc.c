@@ -2,6 +2,7 @@
    when the game waits for it (VSync, native_wait_vblank), which keeps real
    time, runs the callback the interrupt would have run and shows the frame. */
 #include <SDL3/SDL.h>
+#include <stdio.h>
 #include <stdlib.h>
 #include "platform.h"
 
@@ -33,8 +34,41 @@ int native_real_vsync(void) {
     return s_real;
 }
 
+/* Whether the vsync after the one the game just waited for is shown: what the game draws now is what that one shows,
+   the frames in between are never seen (x2 to x5 draw one in g_ff_speed) */
+int native_next_real(void) {
+    int speed = native_skip_blank() == 255 ? 8 : g_ff_speed;
+
+    return speed <= 1 || movie_playing() || s_ff_tick + 1 >= speed;
+}
+
 unsigned native_frame(void) {
     return (unsigned)s_vsyncs;
+}
+
+/* perf = 1 in a battle at x2 or more: every 120 shown frames, how long the frames took from one shown frame to the next (the
+   wait included) and the worst of them, in ms; the vsync's own period is the line a frame must keep under */
+static void ff_stats(int speed) {
+    static uint64_t last;
+    static double sum, worst;
+    static int n;
+    uint64_t t = SDL_GetTicksNS();
+
+    if (!g_perf || speed <= 1 || !gte_in_battle()) {
+        last = 0, n = 0;
+        return;
+    }
+    if (last != 0) {
+        double ms = (double)(t - last) / 1e6;
+
+        sum += ms, n++;
+        worst = ms > worst || n == 1 ? ms : worst;
+        if (n == 120) {
+            fprintf(stderr, "ff x%d: %d shown frames, mean %.2f ms, worst %.2f ms (the vsync is %.2f ms)\n", speed, n, sum / n, worst, period_ns() / 1e6);
+            sum = worst = 0, n = 0;
+        }
+    }
+    last = t;
 }
 
 /* One vsync: wait for its time, run the callback, show the frame */
@@ -47,6 +81,7 @@ static void vblank(void) {
 
     s_real = speed <= 1 || movie_playing() || ++s_ff_tick >= speed;
     if (s_real) {
+        ff_stats(speed);
         s_real_time += NTSC_MODE ? 0x100 : 0x133;
         s_ff_tick = 0;
         if (s_next_ns == 0 || now > s_next_ns + 100000000ull) {
