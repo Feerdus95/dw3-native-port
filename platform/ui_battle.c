@@ -508,6 +508,8 @@ static void update(void) {
     ui_game_show("battle_back", SDL_GetTicks() - s_rep_at < REP_MS);
     ui_game_show("battle_report", SDL_GetTicks() - s_rep_at < REP_MS);
     ui_game_show("battle_view", SDL_GetTicks() - s_view_at < HUD_MS);
+    /* a frame over the game's own view, whose tinted glass stays under the partner's model (a theme without battle_view) */
+    ui_game_show("battle_view_frame", SDL_GetTicks() - s_view_at < HUD_MS);
     ui_game_show("battle_partner_info", SDL_GetTicks() - s_info_at < HUD_MS);
     ui_game_show("battle_scan", SDL_GetTicks() - s_scan_at < HUD_MS);
     for (m = 0; m < NUI_MENU_COUNT; m++) ui_game_show(MENU_SCREEN[m], SDL_GetTicks() - s_menu_at[m] < HUD_MS);

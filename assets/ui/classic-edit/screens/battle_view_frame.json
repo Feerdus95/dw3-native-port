@@ -1,5 +1,5 @@
 {
-  "screen": "battle_view",
+  "screen": "battle_view_frame",
   "elements": [
     {
       "type": "group",
@@ -13,7 +13,7 @@
         {
           "type": "image",
           "id": "frame",
-          "src": "frames/view.png",
+          "src": "frames/view_glass.png",
           "x": 204,
           "y": 72,
           "w": 110,
