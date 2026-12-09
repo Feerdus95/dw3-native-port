@@ -143,18 +143,20 @@ static void backup_once(const char *what, int keep) {
 
     snprintf(bk, sizeof bk, "%s/../saves/card1.pre-%s.mcd", data_dir(), what);
     if (SDL_GetPathInfo(bk, NULL)) {
-        static uint8_t last[CARD_SIZE];
-        size_t n = 0;
+        uint8_t chunk[4096]; /* the copy is read in pieces: the card's size more in the exe would push the game's memory past 16 MB */
+        size_t at = 0;
 
         if (keep <= 1) {
             return;
         }
         f = fopen(bk, "rb");
         if (f != NULL) {
-            n = fread(last, 1, CARD_SIZE, f);
+            while (at < CARD_SIZE && fread(chunk, 1, sizeof chunk, f) == sizeof chunk && memcmp(chunk, s_card + at, sizeof chunk) == 0) {
+                at += sizeof chunk;
+            }
             fclose(f);
         }
-        if (n == CARD_SIZE && memcmp(last, s_card, CARD_SIZE) == 0) {
+        if (at == CARD_SIZE) {
             return; /* the same card: its copy is already there */
         }
         for (int i = keep - 1; i >= 1; i--) { /* .<i-1> becomes .<i>; the oldest is dropped */
