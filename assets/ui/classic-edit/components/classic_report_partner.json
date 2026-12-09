@@ -209,12 +209,12 @@
           "type": "nine",
           "id": "slot0_cursor",
           "slice": [
-            7,
-            7,
-            7,
-            7
+            5,
+            5,
+            5,
+            5
           ],
-          "src": "frames/g4_rp_cursor.png",
+          "src": "frames/g4_rp_rowcur.png",
           "frames": {
             "grid": [
               4,
@@ -548,12 +548,12 @@
           "type": "nine",
           "id": "slot1_cursor",
           "slice": [
-            7,
-            7,
-            7,
-            7
+            5,
+            5,
+            5,
+            5
           ],
-          "src": "frames/g4_rp_cursor.png",
+          "src": "frames/g4_rp_rowcur.png",
           "frames": {
             "grid": [
               4,
@@ -887,12 +887,12 @@
           "type": "nine",
           "id": "slot2_cursor",
           "slice": [
-            7,
-            7,
-            7,
-            7
+            5,
+            5,
+            5,
+            5
           ],
-          "src": "frames/g4_rp_cursor.png",
+          "src": "frames/g4_rp_rowcur.png",
           "frames": {
             "grid": [
               4,

@@ -319,6 +319,8 @@ def report_scan():
     png("g4_rp_glow.png", [[GLOW if well_in(x, y, 38, 41, 3) else CLEAR for x in range(36)] for y in range(39)])
     strip("g4_rp_focus.png", [brackets(36, 39, d) for d in (1, 2, 3, 2)])
     strip("g4_rp_cursor.png", [cursor_ring(c) for c in (0xFFFFFF, 0xBDF4FF, 0x00E6FF, 0xBDF4FF)])
+    # the slot's: a pixel round the row (cut 4), so its stairs run parallel to the row's
+    strip("g4_rp_rowcur.png", [cursor_ring(c, 16, 5) for c in (0xFFFFFF, 0xBDF4FF, 0x00E6FF, 0xBDF4FF)])
     panel("g4_scan_body.png", 166, 137, 7)
     panel("g4_scan_body_c.png", 166, 110, 7)
     panel("g4_rp_header.png", 126, 21, 5)
