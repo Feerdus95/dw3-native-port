@@ -120,7 +120,7 @@ void perf_enter(double budget) {
     double t = now_ms();
 
     s_budget = budget;
-    if (!perf_on() || g_ff_speed > 1) {
+    if (!perf_on()) {
         stop();
         perf_reset();
         return;
