@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Game language** (Options, Input tab, and the launcher; `game_language` in `native.ini`: `unset`, `en`, `fr`, `de`, `it`, `es` or `ja`; #29). A language here skips the game's language screen at start and opens the game in it; `unset` (the default) shows the screen as before. Takes effect on restart. By Andrew McOlash (amcolash).
+
 ## v0.21.3 (beta)
 
 - **Items while confused** (Options, Mods, and the launcher; `sober_disk_shops`, off by default; #24). Wizardmon sells Sober Disk in all ten city item shops, and a confused partner gets a fixed Item row below the six confused commands, which opens the battle's item menu (a healing item, Sober Disk or Energy Disk cures the confusion); cancelling it goes back to the confused menu. Reopen a shop after switching the option. By Zaw Htet Naing.

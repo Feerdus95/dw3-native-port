@@ -43,7 +43,7 @@
 +        int lang = native_game_language();
 +        if (lang >= 0) {
 +            LANGUAGE = lang;
-+            GAME.funcs.requestMode(MODE_OPENING_2, 0);
++            GAME.funcs.requestMode(lang == 0 ? MODE_OPENING : MODE_OPENING_2, 0); /* Japanese opens as the game does (MENU_EXIT) */
 +            return createTask(CNTY_SEL_skipTick, sizeof(Task), 0);
 +        }
 +    }

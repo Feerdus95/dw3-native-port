@@ -169,6 +169,7 @@ button can be changed in the options menu's Input tab, **Controls**.
 | Menus in fast forward | with fast forward on, a menu's cursor keeps its normal pace while a direction is held, instead of racing at x2, x3 or x5 |
 | Menu cursor wraps | up from the first row goes to the last and down from the last to the first, in the field menu, the item lists, the shops and the techniques list; the other menus keep stopping at their ends |
 | Skip PRESS START | the title screen shows New game / Continue at once, without waiting for Start (and without its ten seconds' timeout) |
+| Game language | `game_language` (Input tab, launcher): `en`, `fr`, `de`, `it`, `es` or `ja` skips the language screen at start and opens the game in that language; `unset` shows the screen. Takes effect on restart. Unset by default |
 | Skip scenes | square held about two thirds of a second in a cutscene that takes the controls skips the rest of its dialogues and moves; what the scene does (story flags, poses, a map change) still happens. One hold goes on through the scenes and movies that follow, until you have the controls back, the name entry screen opens or a battle starts, so a new game goes straight to the name entry. A cue at the bottom left fills while it is held. Battle summons and a few scenes the game runs in code are not skipped yet. Off by default |
 | Vibration, Stick deadzone | the gamepad |
 | Fast text | holding X advances the texts, outside battles and card games. After [Dmw2003FastText](https://github.com/markisha64/Dmw2003FastText), by markisha64 |
