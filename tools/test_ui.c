@@ -366,6 +366,40 @@ int main(void) {
         ui_theme_free(n);
     }
 
+    /* filled(): a cell of an image with anything drawn in it; a missing local/ picture has none, an image no element shows is named */
+    {
+        SDL_Surface *s = SDL_CreateSurface(4, 2, SDL_PIXELFORMAT_RGBA32);
+        UiTheme *f;
+
+        assert(s);
+        SDL_FillSurfaceRect(s, NULL, SDL_MapSurfaceRGBA(s, 0, 0, 0, 0));
+        SDL_WriteSurfacePixel(s, 1, 0, 255, 255, 255, 255);
+        SDL_WriteSurfacePixel(s, 2, 1, 255, 255, 255, 40);
+        SDL_CreateDirectory("ui/f");
+        assert(SDL_SavePNG(s, "ui/f/cells.png"));
+        SDL_DestroySurface(s);
+        put("ui/f/theme.json", "{\"schema\":1,\"id\":\"f\",\"canvas\":[320,240]}");
+        put("ui/f/screens/s.json", "{\"screen\":\"s\",\"elements\":["
+                                   "{\"type\":\"image\",\"id\":\"sheet\",\"src\":\"cells.png\",\"w\":4,\"h\":2},"
+                                   "{\"type\":\"image\",\"id\":\"none\",\"src\":\"local/none.png\",\"w\":4,\"h\":2},"
+                                   "{\"type\":\"rect\",\"id\":\"c1\",\"y\":10,\"w\":4,\"h\":4,\"fill\":\"#ffffff\",\"visible\":\"filled('cells.png', 4, 2, 1)\"},"
+                                   "{\"type\":\"rect\",\"id\":\"c6\",\"y\":20,\"w\":4,\"h\":4,\"fill\":\"#ffffff\",\"visible\":\"filled('cells.png', 4, 2, 3 + 3)\"},"
+                                   "{\"type\":\"rect\",\"id\":\"c0\",\"y\":30,\"w\":4,\"h\":4,\"fill\":\"#ffffff\",\"visible\":\"filled('cells.png', 4, 2, 0) || filled('cells.png', 4, 2, 8)\"},"
+                                   "{\"type\":\"rect\",\"id\":\"gone\",\"y\":40,\"w\":4,\"h\":4,\"fill\":\"#ffffff\",\"visible\":\"not filled('local/none.png', 8, 8, 0) && !filled('nope.png', 1, 1, 0)\"}"
+                                   "]}");
+        f = load("ui/f", &e);
+        assert(f != NULL && e.errors == 0 && e.warnings == 1 && has_err(&e, "nope.png"));
+        ui_screen_show(f, 0, 1);
+        ui_view_from_window(640, 480, 0, 0, &v);
+        ui_frame(f, &v, 1.0f, &dl);
+        assert(ui_node_box(f, find(f, "c1"), box) && ui_node_box(f, find(f, "c6"), box));
+        assert(!ui_node_box(f, find(f, "c0"), box) && ui_node_box(f, find(f, "gone"), box));
+        ui_theme_free(f);
+        put("ui/fb/theme.json", "{\"schema\":1,\"id\":\"fb\",\"canvas\":[320,240]}");
+        put("ui/fb/screens/s.json", "{\"screen\":\"s\",\"elements\":[{\"type\":\"rect\",\"id\":\"r\",\"w\":4,\"h\":4,\"visible\":\"filled('x.png', 9, 9, 0)\"}]}");
+        assert(load("ui/fb", &e) == NULL && has_err(&e, "64 cells"));
+    }
+
     /* the mistakes: named, with where */
     put("ui/bad/theme.json", "{\"schema\":1,\"id\":\"bad\"}");
     put("ui/bad/screens/s.json", "{\"screen\":\"s\",\"elements\":[{\"type\":\"bar\",\"id\":\"b\",\"w\":10,\"h\":4,\"bind\":\"player.mana\",\"colour\":\"red\"},"

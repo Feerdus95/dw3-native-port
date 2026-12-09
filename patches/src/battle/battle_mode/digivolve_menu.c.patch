@@ -1,6 +1,6 @@
---- a/src/battle/battle_mode/digivolve_menu.c	2026-11-21 20:14:26.615202300 -0300
-+++ b/src/battle/battle_mode/digivolve_menu.c	2026-11-21 20:14:30.961106300 -0300
-@@ -52,6 +52,39 @@
+--- a/src/battle/battle_mode/digivolve_menu.c
++++ b/src/battle/battle_mode/digivolve_menu.c
+@@ -52,6 +52,47 @@
      0, 168, 147, 19, 36, 167, 146, 19,
  };
  
@@ -10,7 +10,9 @@
 +    static NativeUiMenu menu;
 +    BattleFighter *fighter;
 +    TextWindow *window;
++    PartnerEntry entry;
 +    s32 current;
++    s32 level;
 +    s32 i;
 +
 +    if (!native_ui_hides("battle_digivolve") || w->cursor == NULL) {
@@ -31,6 +33,12 @@
 +            native_ui_hide_window(window);
 +        }
 +        menu.enabled[i] = current != task->ids[i];
++        /* the partner's own first form (row 0) has no level of its own, as the PartnerInfo's techniques page */
++        level = -1;
++        if (i > 0 && GAME.funcs.getPartnerEntry(task->partner, task->ids[i], &entry) != -1) {
++            level = entry.level;
++        }
++        native_ui_who(menu.who[i], GET_DIGIMON(task->ids[i]) != NULL ? GET_DIGIMON(task->ids[i])->nameId : 0, level, 0);
 +    }
 +    native_ui_hide_window(w->cursor);
 +    native_ui_menu(NUI_MENU_DIGIVOLVE, &menu);
@@ -40,7 +48,7 @@
  /* The digivolve menu's task: L1 and R1 turn the PartnerInfo's page, cross
     picks one other than the fighter's current Digimon into *result,
     triangle gives -2. The match depends on taking the children as the
-@@ -88,9 +121,15 @@
+@@ -88,9 +129,15 @@
          w->info[0] = FIGHTSTG_createPartnerInfo(task->partner, task->page, w->cursor->sel);
          FIGHTSTG_showDigivolveNames(task);
          task->sel = -1;

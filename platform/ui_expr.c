@@ -2,8 +2,9 @@
      or  := and ('or' | '||') and ...      and := not ('and' | '&&') not ...     not := ('not' | '!') not | cmp
      cmp := sum [('==' | '!=' | '<' | '<=' | '>' | '>=') sum]      sum := term ('+' | '-') term ...
      term := unary ('*' | '/') unary ...      unary := '-' unary | atom
-     atom := number | 'string' | true | false | binding | '(' or ')'
-   A binding is a name of the provider's (ui_binding_parse), "tech.list[3].mp_cost". Nothing in it runs code or loops. */
+     atom := number | 'string' | true | false | binding | '(' or ')' | filled('image', cols, rows, sum)
+   filled() is 1 when the cell of an image of the theme's (cut in a cols x rows grid, as an image's "frames") has anything
+   drawn in it: a theme's local/ picture that isn't there, or a blank cell, is 0. A binding is a name of the provider's (ui_binding_parse), "tech.list[3].mp_cost". Nothing in it runs code or loops. */
 #include <SDL3/SDL.h>
 #include <stdio.h>
 #include <string.h>
@@ -58,6 +59,32 @@ static int sym(P *p, const char *w) {
 }
 
 static int p_or(P *p);
+static int p_sum(P *p);
+
+/* filled('image', cols, rows, cell): the image's cells are worked out once the theme is read (ui_expr_cells) */
+static int p_filled(P *p) {
+    const char *q;
+    char *end;
+    double cols, rows;
+    int e, a;
+
+    sym(p, "(");
+    ws(p);
+    if (*p->s != '\'' || (q = strchr(p->s + 1, '\'')) == NULL) return fail(p, "filled('image', cols, rows, cell): the image's path expected");
+    if ((e = node(p, E_FILLED, 0, 0)) < 0) return -1;
+    p->t->expr[e].str = SDL_strndup(p->s + 1, (size_t)(q - p->s - 1));
+    p->s = q + 1;
+    if (!sym(p, ",")) return fail(p, "',' expected");
+    ws(p), cols = SDL_strtod(p->s, &end), p->s = end;
+    if (!sym(p, ",")) return fail(p, "',' expected");
+    ws(p), rows = SDL_strtod(p->s, &end), p->s = end;
+    if (cols < 1 || rows < 1 || cols != (int)cols || rows != (int)rows || cols * rows > 64) return fail(p, "filled(): a grid of whole cols x rows, at most 64 cells");
+    if (!sym(p, ",")) return fail(p, "',' expected");
+    if ((a = p_sum(p)) < 0) return -1;
+    if (!sym(p, ")")) return fail(p, "')' expected");
+    p->t->expr[e].a = a, p->t->expr[e].idx[0] = (int)cols, p->t->expr[e].idx[1] = (int)rows;
+    return e;
+}
 
 static int p_atom(P *p) {
     int e;
@@ -100,6 +127,7 @@ static int p_atom(P *p) {
         }
         name[n] = 0;
         if (SDL_strcmp(name, "view.wide") == 0) return node(p, E_WIDE, 0, 0); /* 1 in a 16:9 view, 0 in 4:3 */
+        if (SDL_strcmp(name, "filled") == 0 && (ws(p), *p->s == '(')) return p_filled(p);
         if ((e = node(p, E_BIND, 0, 0)) < 0) return -1;
         p->t->expr[e].bind = ui_binding_parse(&p->t->prov, name, idx);
         if (p->t->expr[e].bind < 0) {
@@ -205,6 +233,12 @@ int ui_expr_val(UiTheme *t, int i, UiValue *v) {
     switch (e->op) {
     case E_NUM: v->num = e->num; return 1;
     case E_WIDE: v->num = t->wide; return 1;
+    case E_FILLED: {
+        int cell = (int)ui_expr_num(t, e->a);
+
+        v->num = cell >= 0 && cell < e->idx[0] * e->idx[1] && (e->cells >> cell & 1);
+        return 1;
+    }
     case E_STR: v->type = UI_T_STR, v->str = e->str; return 1;
     case E_BIND:
         if (t->prov.get == NULL || !t->prov.get(t->prov.ctx, e->bind, e->idx, v) || v->type == 0) {
@@ -242,6 +276,37 @@ int ui_expr_val(UiTheme *t, int i, UiValue *v) {
     default: break;
     }
     return 1;
+}
+
+void ui_expr_cells(UiTheme *t, UiErrors *err) {
+    int i, k, x, y;
+
+    for (i = 0; i < t->nexpr; i++) {
+        UiExpr *e = &t->expr[i];
+        const UiTex *tx = NULL;
+
+        if (e->op != E_FILLED) continue;
+        for (k = 0; k < t->ntex && tx == NULL; k++) {
+            if (SDL_strcmp(t->tex_path[k], e->str) == 0) tx = t->tex[k];
+        }
+        if (tx == NULL) {
+            if (err) ui_err(err, 1, "filled('%s'): no image of the theme's has that path (an element must show it)", e->str);
+            continue;
+        }
+        for (k = 0; k < e->idx[0] * e->idx[1]; k++) {
+            int c = k % e->idx[0], r = k / e->idx[0];
+            int x0 = c * tx->w / e->idx[0], x1 = (c + 1) * tx->w / e->idx[0], y0 = r * tx->h / e->idx[1], y1 = (r + 1) * tx->h / e->idx[1];
+
+            for (y = y0; y < y1 && !(e->cells >> k & 1); y++) {
+                for (x = x0; x < x1; x++) {
+                    if (tx->px[((size_t)y * tx->w + x) * 4 + 3] != 0) {
+                        e->cells |= (uint64_t)1 << k;
+                        break;
+                    }
+                }
+            }
+        }
+    }
 }
 
 double ui_expr_num(UiTheme *t, int e) {

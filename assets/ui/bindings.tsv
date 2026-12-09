@@ -41,6 +41,8 @@ enemy.species	number	0	255	The enemy's species, the same way
 enemy.weak_elem	list	0	7	The elements a magic hit does over x1 to the enemy in front (its battle table's resistance under 100)
 enemy.weak_elem[].icon	number	43	49	The element's icon (a frame of the menu sprites, 43..49, as scan.resist[].icon)
 enemy.weak_elem[].element_id	number	1	7	The element, 1..7 as the resistances (enemy.element_id's 1..7)
+hud.hp_label	text	0	0	The game's word for HP, as its menus have it
+hud.mp_label	text	0	0	The game's word for MP, as its menus have it
 partner_info.page	number	1	3	The page shown: 1 stats, 2 the Digimon's techniques, 3 those the others can pass on
 partner_info.pages	number	3	3	How many pages there are
 partner_info.level	number	-1	99	Techniques pages: the Digimon's level; -1 for none
@@ -138,6 +140,7 @@ techs.row[].enabled	number	0	1	0: the fighter lacks the MP
 techs.row[].kind	number	0	3	0 plain, 2 the Digimon's signature one, 3 one passed on
 techs.row[].edge	number	-1	1	Against the enemy in front, by the game's damage (element resistance, family): 1 over x1, -1 under, 0 even or no damage
 techs.row[].mult	number	0	500	That multiplier in hundredths (150 = x1.5); 0 the technique deals no damage
+techs.row[].element	number	0	7	The technique's own element, 1 fire .. 7 dark as the resistances (disc:menu/43-49, 50-56); 0 none
 items.count	number	0	7	The items on the page
 items.sel	number	0	6	The row the cursor is on
 items.locked	number	0	1	1: an item was picked
@@ -158,23 +161,39 @@ switch.row[].mp	number	0	9999	Its MP
 switch.row[].max_mp	number	0	9999	Its maximum MP
 switch.row[].enabled	number	0	1	0: knocked out, it can't come in
 switch.row[].pair	number	0	1	1: it has a pair technique with the fighter in front
+switch.row[].species	number	0	255	Its species, as player.species (a cell of the portraits); 0 unknown
+switch.row[].level	number	0	99	The partner's level, as player.level
+switch.row[].element_id	number	0	10	Its element, as player.element_id; 0 unknown
+switch.row[].attribute_id	number	0	5	Its attribute, as player.attribute_id; 0 unknown
+switch.row[].state	number	0	3	As player.slot[].state: 0 well, 1 hurt, 2 down, 3 with a status
 digivolve.count	number	0	4	The Digimon the partner can digivolve into, with its own
 digivolve.sel	number	0	3	The row the cursor is on
 digivolve.locked	number	0	1	1: one was picked
 digivolve.row	list	0	4	The Digimon
 digivolve.row[].label	text	0	0	The Digimon's name
 digivolve.row[].enabled	number	0	1	0: the form it already has
+digivolve.row[].species	number	0	255	The Digimon's species, as player.species; 0 unknown
+digivolve.row[].level	number	-1	99	Its level; -1 none (the partner's own first form)
+digivolve.row[].element_id	number	0	10	Its element, as player.element_id; 0 unknown
+digivolve.row[].attribute_id	number	0	5	Its attribute, as player.attribute_id; 0 unknown
 switch_in.count	number	0	4	The incoming partner's Digimon
 switch_in.sel	number	0	3	The row the cursor is on
 switch_in.locked	number	0	1	1: one was picked
 switch_in.row	list	0	4	The Digimon
 switch_in.row[].label	text	0	0	The Digimon's name
+switch_in.row[].species	number	0	255	The Digimon's species, as player.species; 0 unknown
+switch_in.row[].level	number	-1	99	Its level; -1 none (the partner's own first form)
+switch_in.row[].element_id	number	0	10	Its element, as player.element_id; 0 unknown
+switch_in.row[].attribute_id	number	0	5	Its attribute, as player.attribute_id; 0 unknown
 pair.count	number	0	2	The choices: switch, and the pair technique when there is one
 pair.sel	number	0	1	The choice the cursor is on
 pair.locked	number	0	1	1: one was picked
 pair.digimon	text	0	0	The Digimon coming in
 pair.mp	number	0	9999	The fighter in front's MP
 pair.max_mp	number	0	9999	The fighter in front's maximum MP
+pair.species	number	0	255	The species of the Digimon coming in, as player.species; 0 unknown
+pair.element_id	number	0	10	Its element, as player.element_id; 0 unknown
+pair.attribute_id	number	0	5	Its attribute, as player.attribute_id; 0 unknown
 pair.row	list	0	2	The choices
 pair.row[].label	text	0	0	The choice's text
 pair.row[].cost	number	0	9999	The MP the pair technique costs both fighters

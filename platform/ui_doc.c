@@ -1356,5 +1356,6 @@ UiTheme *ui_theme_load(const char *dir, const UiProvider *p, UiErrors *err) {
         return NULL;
     }
     for (i = 0; i < t->nnode; i++) t->node[i].cur = t->node[i].base;
+    ui_expr_cells(t, err);
     return t;
 }

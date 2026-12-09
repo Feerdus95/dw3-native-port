@@ -41,6 +41,7 @@ typedef struct {
     char matchup_label[24];
     int weak_elems;             /* the enemy in front's elements a magic hit does over x1 to (resistance under 100), from its battle table entry */
     int weak_elem[7];           /* the element, 1..7 as the resistances (the menu sprites' icon 42 + it) */
+    char hp_label[16], mp_label[16]; /* the game's own words for HP and MP (its battle menu's texts 14 and 13) */
 } NativeUiBattle;
 void native_ui_battle(const NativeUiBattle *b);
 /* Fills a side's species tags from the game's nameId, in the game's language (platform/ui_digimon.c) */
@@ -59,14 +60,20 @@ typedef struct {
     char label[NUI_MENU_ROWS][48]; /* UTF-8 */
     int enabled[NUI_MENU_ROWS];    /* 0: greyed out */
     int kind[NUI_MENU_ROWS];       /* techniques: 0 plain, 2 the signature one, 3 passed on; switch: 1 has a pair technique */
-    int val[NUI_MENU_ROWS][4];     /* techniques: MP cost, the edge against the enemy in front (1 over x1, -1 under, 0 even or no damage) and
-                                      its multiplier in hundredths (0 no damage); items: how many; switch: HP, max HP, MP, max MP */
+    int val[NUI_MENU_ROWS][4];     /* techniques: MP cost, the edge against the enemy in front (1 over x1, -1 under, 0 even or no damage),
+                                      its multiplier in hundredths (0 no damage) and its element (1..7 as the resistances, 0 none);
+                                      items: how many; switch: HP, max HP, MP, max MP */
+    int who[NUI_MENU_ROWS][5];     /* switch, switch-in, digivolve: the row's Digimon, its species (the game's nameId, 0 unknown), level
+                                      (-1 none), element and attribute ids (as NativeUiBattle's) and, switch, its state (as slots);
+                                      pair: [0] the Digimon coming in */
     int info[2];                   /* techniques: the fighter's MP and max MP (-1 for a temporary Digimon) */
     char desc[192];                /* techniques and items: the text of the one under the cursor */
     int icon[NUI_MENU_ROWS];       /* techniques and items: the original's icon, a frame of the menu sprites */
     char tag[2][16];               /* the game's own short words on the menu: techniques and pair "MP"; items the count's; switch "HP", "MP" */
 } NativeUiMenu;
 void native_ui_menu(int menu, const NativeUiMenu *m);
+/* Fills a row's who[] (NativeUiMenu) from the game's nameId: species, level, element and attribute ids, state (platform/ui_digimon.c) */
+void native_ui_who(int who[5], int name_id, int level, int state);
 
 /* The partner info beside the digivolve and switch-in menus: one of its three pages, every frame it is up */
 typedef struct {

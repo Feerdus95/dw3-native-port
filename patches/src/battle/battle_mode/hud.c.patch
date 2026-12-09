@@ -68,7 +68,7 @@
          windows[0]->setString(windows[0], GAME.partners[GAME.funcs.getPartyMember(FIGHTSTG_battle.state.active[0])].info.name, -1);
      }
      if (FIGHTSTG_battle.state.active[1] != task->shown[1]) {
-@@ -119,6 +171,76 @@
+@@ -119,6 +171,101 @@
      { 0x0025, 0x001A, 0x000F },
  };
  
@@ -135,6 +135,31 @@
 +            }
 +        }
 +    }
++    {
++        /* the game's words for HP and MP, as its switch menu shows them (its battle menu's texts 14 and 13), read again when
++           the language changes */
++        static char hpLabel[16];
++        static char mpLabel[16];
++        static s32 labelLanguage = -1;
++        TextTools tools;
++        char *text;
++        char *str;
++
++        if (labelLanguage != LANGUAGE) {
++            labelLanguage = LANGUAGE;
++            initTextTools(&tools);
++            text = FILE_CACHE.load(TEXT_FILE(TEXT_BATTLE_MENU));
++            hpLabel[0] = mpLabel[0] = 0;
++            if (text != NULL && (str = tools.getString(text, 14)) != NULL) {
++                native_ui_utf8((const u8 *)str, hpLabel, sizeof hpLabel);
++            }
++            if (text != NULL && (str = tools.getString(text, 13)) != NULL) {
++                native_ui_utf8((const u8 *)str, mpLabel, sizeof mpLabel);
++            }
++        }
++        __builtin_memcpy(nb.hp_label, hpLabel, sizeof hpLabel);
++        __builtin_memcpy(nb.mp_label, mpLabel, sizeof mpLabel);
++    }
 +    nb.gauge = BATTLE_SETUP.gauges[GAME.funcs.getPartyMember(FIGHTSTG_battle.state.active[0])];
 +    native_ui_battle(&nb);
 +}
@@ -145,7 +170,7 @@
  /* Draws the battle HUD: both HP bars, the technique gauge (full at 1000) and
     the fighters' icons */
  void FIGHTSTG_drawHud(HpDisplay *task, TextWindow **windows) {
-@@ -134,12 +256,15 @@
+@@ -134,12 +281,15 @@
      s32 side;
      s32 slot;
  
@@ -163,17 +188,17 @@
      FIGHTSTG_showFighterNames(task, windows);
      fighter = &FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]];
      if (windows[4] == NULL) {
-@@ -178,23 +303,28 @@
+@@ -178,23 +328,28 @@
              colors[0] = colors[2] = FIGHTSTG_hpBarColors[2];
              colors[1] = colors[3] = FIGHTSTG_hpBarColors[3];
          }
 -        FIGHTSTG_battle.drawQuad(BATTLE_LAYER_MENUS, 1, FIGHTSTG_hpBars[i], colors);
 +        HUD_GUARD FIGHTSTG_battle.drawQuad(BATTLE_LAYER_MENUS, 1, FIGHTSTG_hpBars[i], colors);
-     }
++    }
 +#ifdef NATIVE
 +    if (hudHide) {
 +        pushHud(task, windows);
-+    }
+     }
 +#endif
      blink = (GFX.funcs.getTime() >> 2) & 3;
      member = GAME.funcs.getPartyMember(FIGHTSTG_battle.state.active[0]);
@@ -198,7 +223,7 @@
      for (side = 0; side < 2; side++) {
          for (slot = 0; slot < 3; slot++) {
              if (FIGHTSTG_battle.state.kind >= BATTLE_KIND_FINAL && slot > 0 && side > 0) {
-@@ -214,7 +344,7 @@
+@@ -214,7 +369,7 @@
                  } else {
                      frame += 0x3C;
                  }

@@ -101,13 +101,14 @@ typedef struct UiProps {
 } UiProps;
 
 /* Conditions and number expressions, a tree in UiTheme.expr */
-enum { E_NUM, E_STR, E_BIND, E_NOT, E_NEG, E_AND, E_OR, E_EQ, E_NE, E_LT, E_LE, E_GT, E_GE, E_ADD, E_SUB, E_MUL, E_DIV, E_WIDE };
+enum { E_NUM, E_STR, E_BIND, E_NOT, E_NEG, E_AND, E_OR, E_EQ, E_NE, E_LT, E_LE, E_GT, E_GE, E_ADD, E_SUB, E_MUL, E_DIV, E_WIDE, E_FILLED };
 typedef struct {
     uint8_t op;
     int a, b;       /* operands */
     double num;
     char *str;
     int bind, idx[2];
+    uint64_t cells; /* E_FILLED: a bit per cell of the image (str) with anything drawn in it, idx = its grid; set at load */
 } UiExpr;
 
 /* A text's pieces: literal, a value (expr) with its format, or an inline image */
@@ -226,6 +227,7 @@ double ui_expr_num(UiTheme *t, int e);
 int ui_expr_val(UiTheme *t, int e, UiValue *v);
 int ui_format_parse(UiTheme *t, const char *src, int *seg0, int *nseg, char *err, int nerr);
 int ui_format_text(UiTheme *t, int seg0, int nseg, char *out, int n, UiTex **imgs, int *img_at, int maximg, int *nimg);
+void ui_expr_cells(UiTheme *t, UiErrors *err); /* after the load: the cells filled() asks about */
 
 /* ui_geom.c: triangles into the list, through the node's transform */
 typedef struct {

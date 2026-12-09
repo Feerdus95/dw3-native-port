@@ -1,6 +1,6 @@
 /* The original interface's graphics read from the player's own disc (data/files, data/SLES_039.36), so a theme can use them
    without shipping any: images "disc:battle/<frame>[-<last>][@<clut row>]", "disc:menu/<frame>", "disc:report/<frame>" (with
-   "-<last>" or "@<row>-<last row>" a strip), "disc:cursor", and the game's
+   "-<last>" or "@<row>-<last row>" a strip), "disc:cursor" ("disc:cursor/ball": its ball alone), and the game's
    bitmap fonts "disc:font/1..3". PAL file numbers (the port's disc). */
 #include <SDL3/SDL.h>
 #include <string.h>
@@ -183,13 +183,22 @@ uint8_t *ui_disc_image(const char *spec, int *w, int *h) {
     uint32_t *px;
 
     if (!ready()) return NULL;
-    if (strcmp(spec, "cursor") == 0) { /* the moving square beside the picked row: 12 frames of 12x12, 16-bit */
+    if (strcmp(spec, "cursor") == 0 || strcmp(spec, "cursor/ball") == 0) { /* the moving square beside the picked row: 12 frames of 12x12, 16-bit */
+        int ball = spec[6] == '/';
+
         *w = 144, *h = 12;
         px = (uint32_t *)SDL_calloc(144 * 12, 4);
         for (n = 0; px && n < 144 * 12; n++) {
             uint16_t c = s_vram[(0xF4 + n / 144) * VW + n % 144];
+            uint32_t r = (c & 31) * 255 / 31, g = (c >> 5 & 31) * 255 / 31, b = (c >> 10 & 31) * 255 / 31;
+            int x = n % 12, y = n / 144, lum10 = (int)(3 * r + 5.9 * g + 1.1 * b); /* luminance, times ten */
 
-            if (c) px[n] = (c & 31) * 255 / 31 | ((c >> 5 & 31) * 255 / 31) << 8 | ((c >> 10 & 31) * 255 / 31) << 16 | 0xFF000000u;
+            if (!c) continue;
+            px[n] = r | g << 8 | b << 16 | 0xFF000000u;
+            /* the ball: the square's border (0,8,172) and its dark navy inside go (under 60 on its inner rim, which glows in the
+               first frame, under 28 elsewhere); the glow's dim ring (under 90) stays at half, premultiplied; no soft edge */
+            if (ball && lum10 < ((x == 1 || x == 10 || y == 1 || y == 10) ? 600 : 280)) px[n] = 0;
+            else if (ball && lum10 < 900) px[n] = r * 128 / 255 | (g * 128 / 255) << 8 | (b * 128 / 255) << 16 | 0x80000000u;
         }
         return (uint8_t *)px;
     }

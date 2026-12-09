@@ -12,7 +12,7 @@
      sheet = FILE_CACHE.getEntry(FILE_BATTLE_MENU << 16);
      initSpriteDrawer(&drawer);
      drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
-@@ -224,6 +229,75 @@
+@@ -224,6 +229,84 @@
      }
  }
  
@@ -24,6 +24,8 @@
 +    BattleFighter *active;
 +    BattleFighter *other;
 +    TextWindow *window;
++    PartnerEntry entry;
++    s32 level;
 +    s32 i;
 +
 +    if (!native_ui_hides("battle_switch_in")) {
@@ -47,6 +49,12 @@
 +                native_ui_utf8(window->text[0].data + window->start, names.label[i], sizeof names.label[i]);
 +            }
 +            names.enabled[i] = 1;
++            /* the partner's own first form (row 0) has no level of its own, as the PartnerInfo's techniques page */
++            level = -1;
++            if (i > 0 && GAME.funcs.getPartnerEntry(task->partner, task->ids[i], &entry) != -1) {
++                level = entry.level;
++            }
++            native_ui_who(names.who[i], GET_DIGIMON(task->ids[i]) != NULL ? GET_DIGIMON(task->ids[i])->nameId : 0, level, 0);
 +        }
 +        native_ui_hide_window(w->cursor);
 +        native_ui_menu(NUI_MENU_SWITCHIN, &names);
@@ -69,6 +77,7 @@
 +                              !((active->flags & FIGHTER_NO_DIGIVOLVE) || (other->flags & FIGHTER_NO_DIGIVOLVE) || (active->flags & FIGHTER_ASLEEP)) &&
 +                              active->hp > 0 && other->hp > 0;
 +        }
++        native_ui_who(pair.who[0], GET_DIGIMON(task->ids[task->digimon]) != NULL ? GET_DIGIMON(task->ids[task->digimon])->nameId : 0, -1, 0);
 +        pair.info[0] = active->mp;
 +        pair.info[1] = active->maxMp;
 +        pair.desc[0] = 0;
@@ -88,7 +97,7 @@
  /* The switch-in menu's task: L1 and R1 turn the PartnerInfo's page, cross
     picks the Digimon, then switching (not with flag 0x10 on either fighter)
     or the pair technique (with the MP, HP and none of flag 0x20 or sleep),
-@@ -338,6 +412,9 @@
+@@ -338,6 +421,9 @@
              break;
          }
          updatePartnerInfoPage(task, w);

@@ -208,6 +208,15 @@ void native_ui_species(NativeUiBattle *b, int side, int name_id, int language) {
     }
 }
 
+void native_ui_who(int who[5], int name_id, int level, int state) {
+    int weak;
+
+    who[0] = name_id > 0 && name_id < 256 ? name_id : 0; /* a byte in the game */
+    who[1] = level;
+    native_species(who[0], &who[3], &who[2], &weak);
+    who[4] = state;
+}
+
 /* The Scan panel's tags and labels (243-247 the port's scan labels, 237 "Weak") */
 void native_ui_scan_tags(NativeUiScan *s, int name_id, int language) {
     int weak;

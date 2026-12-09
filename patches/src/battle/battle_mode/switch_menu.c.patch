@@ -12,7 +12,7 @@
      initSpriteDrawer(&drawer);
      drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
      sheet = FILE_CACHE.getEntry(FILE_BATTLE_MENU << 16);
-@@ -95,6 +100,58 @@
+@@ -95,6 +100,61 @@
      }
  }
  
@@ -43,6 +43,9 @@
 +        menu.val[i][3] = fighter->maxMp;
 +        menu.enabled[i] = fighter->hp != 0;
 +        menu.kind[i] = task->pairs[i] != 0;
++        native_ui_who(menu.who[i], GET_DIGIMON(fighter->id) != NULL ? GET_DIGIMON(fighter->id)->nameId : 0,
++                      GAME.partners[GAME.funcs.getPartyMember(task->others[i])].info.stats[0],
++                      fighter->flags != 0 ? 3 : fighter->hp == 0 ? 2 : fighter->hp != fighter->maxHp);
 +        native_ui_hide_window(w->hpLabel[i]);
 +        native_ui_hide_window(w->hpSlash[i]);
 +        native_ui_hide_window(w->mpLabel[i]);
@@ -71,7 +74,7 @@
  /* The switch menu's task: puts a cursor on the other fighters, starting on
     *line; cross picks one with HP into *result, triangle gives -2 when it
     can cancel. With none to pick it shows message 0x14 and its blinking
-@@ -138,6 +195,9 @@
+@@ -138,6 +198,9 @@
          }
          break;
      case TASK_RUN:
