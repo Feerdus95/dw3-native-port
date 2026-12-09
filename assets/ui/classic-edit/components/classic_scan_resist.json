@@ -1,15 +1,15 @@
 {
   "component": "classic_scan_resist",
   "size": [
-    22,
+    21,
     26
   ],
   "elements": [
     {
       "type": "rect",
       "id": "tint",
-      "x": 1,
-      "y": -1,
+      "x": 0,
+      "y": 0,
       "w": 20,
       "h": 26,
       "radius": [
@@ -58,8 +58,8 @@
       "type": "image",
       "id": "icon",
       "src": "disc:menu/43-49",
-      "x": 5,
-      "y": 0,
+      "x": 4,
+      "y": 1,
       "w": 12,
       "h": 12,
       "filter": "nearest",
@@ -75,8 +75,8 @@
     {
       "type": "text",
       "id": "value",
-      "x": -0.4,
-      "y": 13,
+      "x": -1.4,
+      "y": 14,
       "w": 22,
       "h": 10,
       "text": "{{item}.value}",
@@ -89,7 +89,7 @@
           "when": "{item}.value >= 1000",
           "set": {
             "size": 8,
-            "y": 15
+            "y": 16
           }
         }
       ]

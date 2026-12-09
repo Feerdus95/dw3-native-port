@@ -67,16 +67,6 @@
               ]
             }
           ]
-        },
-        {
-          "type": "image",
-          "id": "footer",
-          "src": "disc:report/29",
-          "x": 11,
-          "y": 188,
-          "w": 296,
-          "h": 38,
-          "visible": "report.footer > 0"
         }
       ]
     }

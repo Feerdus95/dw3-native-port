@@ -15,93 +15,28 @@
       "visible": "{item}.fade > 0",
       "children": [
         {
-          "type": "nine",
-          "id": "slot0",
-          "slice": [
-            10,
-            0,
-            60,
-            0
-          ],
-          "src": "disc:report/32@0-10",
-          "x": 135,
-          "y": 38,
-          "w": 191,
-          "h": 18,
-          "frames": {
-            "grid": [
-              11,
-              1
-            ]
-          },
-          "frame": "{item}.slot0_blink - ({item}.slot0_blink > 0)"
-        },
-        {
-          "type": "nine",
-          "id": "slot1",
-          "slice": [
-            10,
-            0,
-            60,
-            0
-          ],
-          "src": "disc:report/32@0-10",
-          "x": 135,
-          "y": 53,
-          "w": 191,
-          "h": 18,
-          "frames": {
-            "grid": [
-              11,
-              1
-            ]
-          },
-          "frame": "{item}.slot1_blink - ({item}.slot1_blink > 0)"
-        },
-        {
-          "type": "nine",
-          "id": "slot2",
-          "slice": [
-            10,
-            0,
-            60,
-            0
-          ],
-          "src": "disc:report/32@0-10",
-          "x": 135,
-          "y": 68,
-          "w": 191,
-          "h": 18,
-          "frames": {
-            "grid": [
-              11,
-              1
-            ]
-          },
-          "frame": "{item}.slot2_blink - ({item}.slot2_blink > 0)"
-        },
-        {
           "type": "image",
-          "id": "frame",
-          "src": "disc:report/31@0-10",
-          "x": 17,
+          "id": "card",
+          "src": "frames/g4_rp_card.png",
+          "x": 11,
           "y": 38,
-          "w": 116,
-          "h": 45,
+          "w": 125,
+          "h": 48,
+          "filter": "nearest",
           "frames": {
             "grid": [
-              11,
+              12,
               1
             ]
           },
-          "frame": "{item}.level_blink - ({item}.level_blink > 0)"
+          "frame": "{item}.level_blink"
         },
         {
           "type": "image",
           "id": "portrait",
           "src": "disc:report/0-28",
-          "x": 19,
-          "y": 39,
+          "x": 15,
+          "y": 42,
           "w": 35,
           "h": 38,
           "frames": {
@@ -113,11 +48,60 @@
           "frame": "{item}.portrait"
         },
         {
+          "type": "text",
+          "id": "name",
+          "x": 57,
+          "y": 41,
+          "w": 73,
+          "h": 12,
+          "text": "{{item}.name}",
+          "font": "f1",
+          "size": 10.5,
+          "color": "$ink"
+        },
+        {
+          "type": "text",
+          "id": "level",
+          "x": 57,
+          "y": 55,
+          "w": 40,
+          "h": 10,
+          "text": "{report.lv_label}. {{item}.level}",
+          "font": "f1",
+          "size": 8.5,
+          "color": "$lv_ally"
+        },
+        {
+          "type": "text",
+          "id": "exp",
+          "x": 57,
+          "y": 70,
+          "w": 46,
+          "h": 7,
+          "text": "{{item}.exp}",
+          "font": "f3",
+          "size": 9,
+          "color": "#ffffff",
+          "align": "right"
+        },
+        {
+          "type": "text",
+          "id": "exp_label",
+          "x": 106,
+          "y": 69,
+          "w": 22,
+          "h": 9,
+          "text": "{report.exp_label}",
+          "font": "f1",
+          "size": 8,
+          "color": "$tag"
+        },
+        {
           "type": "image",
           "id": "level_blink",
           "src": "disc:report/34@0-10",
           "x": 99,
-          "y": 43,
+          "y": 45,
           "w": 32,
           "h": 21,
           "frames": {
@@ -131,85 +115,31 @@
         },
         {
           "type": "image",
-          "id": "slot0_blink",
-          "src": "disc:report/35@0-10",
-          "x": 268,
-          "y": 35,
-          "w": 20,
-          "h": 15,
-          "frames": {
-            "grid": [
-              11,
-              1
-            ]
-          },
-          "visible": "{item}.slot0_blink > 0",
-          "frame": "{item}.slot0_blink - ({item}.slot0_blink > 0)"
-        },
-        {
-          "type": "image",
-          "id": "slot1_blink",
-          "src": "disc:report/35@0-10",
-          "x": 268,
-          "y": 50,
-          "w": 20,
-          "h": 15,
-          "frames": {
-            "grid": [
-              11,
-              1
-            ]
-          },
-          "visible": "{item}.slot1_blink > 0",
-          "frame": "{item}.slot1_blink - ({item}.slot1_blink > 0)"
-        },
-        {
-          "type": "image",
-          "id": "slot2_blink",
-          "src": "disc:report/35@0-10",
-          "x": 268,
-          "y": 65,
-          "w": 20,
-          "h": 15,
-          "frames": {
-            "grid": [
-              11,
-              1
-            ]
-          },
-          "visible": "{item}.slot2_blink > 0",
-          "frame": "{item}.slot2_blink - ({item}.slot2_blink > 0)"
-        },
-        {
-          "type": "image",
-          "id": "cursor",
-          "src": "disc:report/36@0-3",
-          "x": 17,
+          "id": "slot0",
+          "src": "frames/g4_rp_slot.png",
+          "x": 138,
           "y": 38,
-          "w": 104,
-          "h": 43,
+          "w": 173,
+          "h": 16,
+          "filter": "nearest",
           "frames": {
             "grid": [
-              4,
+              12,
               1
             ]
           },
-          "frame_anim": [
-            4,
-            12
-          ],
-          "visible": "{item}.selected == 1"
+          "frame": "{item}.slot0_blink"
         },
         {
           "type": "nine",
           "id": "slot0_cursor",
           "slice": [
-            8,
-            0,
-            8,
-            0
+            7,
+            7,
+            7,
+            7
           ],
-          "src": "disc:report/37@0-3",
+          "src": "frames/g4_rp_cursor.png",
           "frames": {
             "grid": [
               4,
@@ -220,217 +150,36 @@
             4,
             12
           ],
-          "x": 135,
-          "y": 38,
-          "w": 140,
+          "x": 137,
+          "y": 37,
+          "w": 173,
           "h": 16,
-          "visible": "{item}.slot_sel == 0"
-        },
-        {
-          "type": "nine",
-          "id": "slot1_cursor",
-          "slice": [
-            8,
-            0,
-            8,
-            0
-          ],
-          "src": "disc:report/37@0-3",
-          "frames": {
-            "grid": [
-              4,
-              1
-            ]
-          },
-          "frame_anim": [
-            4,
-            12
-          ],
-          "x": 135,
-          "y": 53,
-          "w": 140,
-          "h": 16,
-          "visible": "{item}.slot_sel == 1"
-        },
-        {
-          "type": "nine",
-          "id": "slot2_cursor",
-          "slice": [
-            8,
-            0,
-            8,
-            0
-          ],
-          "src": "disc:report/37@0-3",
-          "frames": {
-            "grid": [
-              4,
-              1
-            ]
-          },
-          "frame_anim": [
-            4,
-            12
-          ],
-          "x": 135,
-          "y": 68,
-          "w": 140,
-          "h": 16,
-          "visible": "{item}.slot_sel == 2"
-        },
-        {
-          "type": "text",
-          "id": "name",
-          "x": 61,
-          "y": 40,
-          "w": 70,
-          "h": 14,
-          "text": "{{item}.name}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff"
-        },
-        {
-          "type": "text",
-          "id": "lv_label",
-          "x": 62,
-          "y": 56,
-          "w": 20,
-          "h": 9,
-          "text": "{report.lv_label}",
-          "font": "f3",
-          "size": 12,
-          "color": "#ffffff"
-        },
-        {
-          "type": "text",
-          "id": "level",
-          "x": 63,
-          "y": 56,
-          "w": 28,
-          "h": 9,
-          "text": "{{item}.level}",
-          "font": "f3",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right"
-        },
-        {
-          "type": "text",
-          "id": "exp_label",
-          "x": 106,
-          "y": 69,
-          "w": 28,
-          "h": 9,
-          "text": "{report.exp_label}",
-          "font": "f3",
-          "size": 12,
-          "color": "#ffffff"
-        },
-        {
-          "type": "text",
-          "id": "exp",
-          "x": 59,
-          "y": 69,
-          "w": 44,
-          "h": 9,
-          "text": "{{item}.exp}",
-          "font": "f3",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right"
+          "visible": "{item}.slot_sel == 0",
+          "filter": "nearest"
         },
         {
           "type": "text",
           "id": "slot0_name",
-          "x": 141,
-          "y": 40,
-          "w": 100,
-          "h": 14,
+          "x": 145,
+          "y": 39.5,
+          "w": 90,
+          "h": 12,
           "text": "{{item}.slot0_name}",
           "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
+          "size": 10.5,
+          "color": "$ink",
           "visible": "{item}.slot0_on == 1"
-        },
-        {
-          "type": "text",
-          "id": "slot0_level",
-          "x": 267,
-          "y": 44,
-          "w": 28,
-          "h": 9,
-          "text": "{{item}.slot0_level}",
-          "font": "f3",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right",
-          "visible": "{item}.slot0_on == 1"
-        },
-        {
-          "type": "text",
-          "id": "slot1_name",
-          "x": 141,
-          "y": 55,
-          "w": 100,
-          "h": 14,
-          "text": "{{item}.slot1_name}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "visible": "{item}.slot1_on == 1"
-        },
-        {
-          "type": "text",
-          "id": "slot1_level",
-          "x": 267,
-          "y": 59,
-          "w": 28,
-          "h": 9,
-          "text": "{{item}.slot1_level}",
-          "font": "f3",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right",
-          "visible": "{item}.slot1_on == 1"
-        },
-        {
-          "type": "text",
-          "id": "slot2_name",
-          "x": 141,
-          "y": 70,
-          "w": 100,
-          "h": 14,
-          "text": "{{item}.slot2_name}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "visible": "{item}.slot2_on == 1"
-        },
-        {
-          "type": "text",
-          "id": "slot2_level",
-          "x": 267,
-          "y": 74,
-          "w": 28,
-          "h": 9,
-          "text": "{{item}.slot2_level}",
-          "font": "f3",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right",
-          "visible": "{item}.slot2_on == 1"
         },
         {
           "type": "text",
           "id": "slot0_dv_left",
-          "x": 246,
-          "y": 40.5,
-          "w": 22,
-          "h": 8,
+          "x": 233,
+          "y": 42.5,
+          "w": 24,
+          "h": 7,
           "text": "{{item}.slot0_dv_left}",
           "font": "f3",
-          "size": 10,
+          "size": 9,
           "color": "#ffffff",
           "align": "right",
           "visible": "{item}.slot0_on == 1 and report.dv_style == 0"
@@ -438,19 +187,19 @@
         {
           "type": "rect",
           "id": "slot0_dv_well",
-          "x": 246,
-          "y": 47.5,
-          "w": 22,
-          "h": 3,
+          "x": 259,
+          "y": 43,
+          "w": 18,
+          "h": 4,
           "fill": "#000018",
           "visible": "{item}.slot0_on == 1 and report.dv_style == 0"
         },
         {
           "type": "rect",
           "id": "slot0_dv_lit_b",
-          "x": 246,
-          "y": 50.5,
-          "w": 22.5,
+          "x": 259,
+          "y": 47,
+          "w": 18.5,
           "h": 0.5,
           "fill": "#7898c8",
           "visible": "{item}.slot0_on == 1 and report.dv_style == 0"
@@ -458,20 +207,20 @@
         {
           "type": "rect",
           "id": "slot0_dv_lit_r",
-          "x": 268,
-          "y": 47.5,
+          "x": 277,
+          "y": 43,
           "w": 0.5,
-          "h": 3,
+          "h": 4,
           "fill": "#7898c8",
           "visible": "{item}.slot0_on == 1 and report.dv_style == 0"
         },
         {
           "type": "bar",
           "id": "slot0_dv_bar",
-          "x": 246.5,
-          "y": 48,
-          "w": 21,
-          "h": 2,
+          "x": 259.5,
+          "y": 43.5,
+          "w": 17,
+          "h": 3,
           "bind": "{item}.slot0_dv_fill",
           "max": "1000",
           "fill": {
@@ -495,17 +244,17 @@
               ]
             ]
           },
-          "visible": "{item}.slot0_on == 1 and {item}.slot0_dv_gain == 0 and report.dv_style == 0",
           "segments": 8,
-          "seg_gap": 0.5
+          "seg_gap": 0.5,
+          "visible": "{item}.slot0_on == 1 and {item}.slot0_dv_gain == 0 and report.dv_style == 0"
         },
         {
           "type": "bar",
           "id": "slot0_dv_bar_gain",
-          "x": 246.5,
-          "y": 48,
-          "w": 21,
-          "h": 2,
+          "x": 259.5,
+          "y": 43.5,
+          "w": 17,
+          "h": 3,
           "bind": "{item}.slot0_dv_fill",
           "max": "1000",
           "fill": {
@@ -529,26 +278,26 @@
               ]
             ]
           },
-          "visible": "{item}.slot0_on == 1 and {item}.slot0_dv_gain == 1 and report.dv_style == 0",
           "segments": 8,
-          "seg_gap": 0.5
+          "seg_gap": 0.5,
+          "visible": "{item}.slot0_on == 1 and {item}.slot0_dv_gain == 1 and report.dv_style == 0"
         },
         {
           "type": "rect",
           "id": "slot0_dvb_well",
-          "x": 246,
-          "y": 42.5,
-          "w": 22,
-          "h": 6.5,
+          "x": 235,
+          "y": 42,
+          "w": 42,
+          "h": 6,
           "fill": "#000018",
           "visible": "{item}.slot0_on == 1 and report.dv_style == 1"
         },
         {
           "type": "rect",
           "id": "slot0_dvb_lit_b",
-          "x": 246,
-          "y": 49,
-          "w": 22.5,
+          "x": 235,
+          "y": 48,
+          "w": 42.5,
           "h": 0.5,
           "fill": "#7898c8",
           "visible": "{item}.slot0_on == 1 and report.dv_style == 1"
@@ -556,20 +305,20 @@
         {
           "type": "rect",
           "id": "slot0_dvb_lit_r",
-          "x": 268,
-          "y": 42.5,
+          "x": 277,
+          "y": 42,
           "w": 0.5,
-          "h": 6.5,
+          "h": 6,
           "fill": "#7898c8",
           "visible": "{item}.slot0_on == 1 and report.dv_style == 1"
         },
         {
           "type": "bar",
           "id": "slot0_dvb_next",
-          "x": 246.5,
-          "y": 43,
-          "w": 21,
-          "h": 5.5,
+          "x": 235.5,
+          "y": 42.5,
+          "w": 41,
+          "h": 5,
           "bind": "{item}.slot0_dv_next",
           "max": "1000",
           "fill": {
@@ -593,17 +342,17 @@
               ]
             ]
           },
-          "visible": "{item}.slot0_on == 1 and report.dv_style == 1",
           "segments": 8,
-          "seg_gap": 0.5
+          "seg_gap": 0.5,
+          "visible": "{item}.slot0_on == 1 and report.dv_style == 1"
         },
         {
           "type": "bar",
           "id": "slot0_dvb_bar",
-          "x": 246.5,
-          "y": 43,
-          "w": 21,
-          "h": 5.5,
+          "x": 235.5,
+          "y": 42.5,
+          "w": 41,
+          "h": 5,
           "bind": "{item}.slot0_dv_fill",
           "max": "1000",
           "fill": {
@@ -627,20 +376,20 @@
               ]
             ]
           },
-          "visible": "{item}.slot0_on == 1 and report.dv_style == 1",
           "segments": 8,
-          "seg_gap": 0.5
+          "seg_gap": 0.5,
+          "visible": "{item}.slot0_on == 1 and report.dv_style == 1"
         },
         {
           "type": "text",
           "id": "slot0_dvn_left",
-          "x": 246,
-          "y": 43,
-          "w": 22,
-          "h": 8,
+          "x": 253,
+          "y": 42.5,
+          "w": 24,
+          "h": 7,
           "text": "{{item}.slot0_dv_left}",
           "font": "f3",
-          "size": 10,
+          "size": 9,
           "color": "#ffffff",
           "align": "right",
           "visible": "{item}.slot0_on == 1 and report.dv_style == 2 and {item}.slot0_dv_gain == 1"
@@ -648,28 +397,128 @@
         {
           "type": "text",
           "id": "slot0_dvn_idle",
-          "x": 246,
-          "y": 43,
-          "w": 22,
+          "x": 253,
+          "y": 42,
+          "w": 24,
           "h": 8,
           "text": "{{item}.slot0_dv_left}",
-          "font": "f3",
-          "size": 10,
+          "font": "f1_grey",
+          "size": 9,
           "color": "#ffffff",
           "align": "right",
-          "visible": "{item}.slot0_on == 1 and report.dv_style == 2 and {item}.slot0_dv_gain == 0",
-          "opacity": 0.5
+          "visible": "{item}.slot0_on == 1 and report.dv_style == 2 and {item}.slot0_dv_gain == 0"
+        },
+        {
+          "type": "text",
+          "id": "slot0_lv",
+          "x": 281,
+          "y": 41.5,
+          "w": 10,
+          "h": 9,
+          "text": "{report.lv_label}",
+          "font": "f1",
+          "size": 7.5,
+          "color": "$lv_ally",
+          "visible": "{item}.slot0_on == 1"
+        },
+        {
+          "type": "text",
+          "id": "slot0_level",
+          "x": 292,
+          "y": 42.5,
+          "w": 11,
+          "h": 7,
+          "text": "{{item}.slot0_level}",
+          "font": "f3",
+          "size": 9,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "{item}.slot0_on == 1"
+        },
+        {
+          "type": "image",
+          "id": "slot0_blink",
+          "src": "disc:report/35@0-10",
+          "x": 279,
+          "y": 35,
+          "w": 20,
+          "h": 15,
+          "frames": {
+            "grid": [
+              11,
+              1
+            ]
+          },
+          "visible": "{item}.slot0_blink > 0",
+          "frame": "{item}.slot0_blink - ({item}.slot0_blink > 0)"
+        },
+        {
+          "type": "image",
+          "id": "slot1",
+          "src": "frames/g4_rp_slot.png",
+          "x": 138,
+          "y": 53,
+          "w": 173,
+          "h": 16,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame": "{item}.slot1_blink"
+        },
+        {
+          "type": "nine",
+          "id": "slot1_cursor",
+          "slice": [
+            7,
+            7,
+            7,
+            7
+          ],
+          "src": "frames/g4_rp_cursor.png",
+          "frames": {
+            "grid": [
+              4,
+              1
+            ]
+          },
+          "frame_anim": [
+            4,
+            12
+          ],
+          "x": 137,
+          "y": 52,
+          "w": 173,
+          "h": 16,
+          "visible": "{item}.slot_sel == 1",
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "slot1_name",
+          "x": 145,
+          "y": 54.5,
+          "w": 90,
+          "h": 12,
+          "text": "{{item}.slot1_name}",
+          "font": "f1",
+          "size": 10.5,
+          "color": "$ink",
+          "visible": "{item}.slot1_on == 1"
         },
         {
           "type": "text",
           "id": "slot1_dv_left",
-          "x": 246,
-          "y": 55.5,
-          "w": 22,
-          "h": 8,
+          "x": 233,
+          "y": 57.5,
+          "w": 24,
+          "h": 7,
           "text": "{{item}.slot1_dv_left}",
           "font": "f3",
-          "size": 10,
+          "size": 9,
           "color": "#ffffff",
           "align": "right",
           "visible": "{item}.slot1_on == 1 and report.dv_style == 0"
@@ -677,19 +526,19 @@
         {
           "type": "rect",
           "id": "slot1_dv_well",
-          "x": 246,
-          "y": 62.5,
-          "w": 22,
-          "h": 3,
+          "x": 259,
+          "y": 58,
+          "w": 18,
+          "h": 4,
           "fill": "#000018",
           "visible": "{item}.slot1_on == 1 and report.dv_style == 0"
         },
         {
           "type": "rect",
           "id": "slot1_dv_lit_b",
-          "x": 246,
-          "y": 65.5,
-          "w": 22.5,
+          "x": 259,
+          "y": 62,
+          "w": 18.5,
           "h": 0.5,
           "fill": "#7898c8",
           "visible": "{item}.slot1_on == 1 and report.dv_style == 0"
@@ -697,20 +546,20 @@
         {
           "type": "rect",
           "id": "slot1_dv_lit_r",
-          "x": 268,
-          "y": 62.5,
+          "x": 277,
+          "y": 58,
           "w": 0.5,
-          "h": 3,
+          "h": 4,
           "fill": "#7898c8",
           "visible": "{item}.slot1_on == 1 and report.dv_style == 0"
         },
         {
           "type": "bar",
           "id": "slot1_dv_bar",
-          "x": 246.5,
-          "y": 63,
-          "w": 21,
-          "h": 2,
+          "x": 259.5,
+          "y": 58.5,
+          "w": 17,
+          "h": 3,
           "bind": "{item}.slot1_dv_fill",
           "max": "1000",
           "fill": {
@@ -734,17 +583,17 @@
               ]
             ]
           },
-          "visible": "{item}.slot1_on == 1 and {item}.slot1_dv_gain == 0 and report.dv_style == 0",
           "segments": 8,
-          "seg_gap": 0.5
+          "seg_gap": 0.5,
+          "visible": "{item}.slot1_on == 1 and {item}.slot1_dv_gain == 0 and report.dv_style == 0"
         },
         {
           "type": "bar",
           "id": "slot1_dv_bar_gain",
-          "x": 246.5,
-          "y": 63,
-          "w": 21,
-          "h": 2,
+          "x": 259.5,
+          "y": 58.5,
+          "w": 17,
+          "h": 3,
           "bind": "{item}.slot1_dv_fill",
           "max": "1000",
           "fill": {
@@ -768,26 +617,26 @@
               ]
             ]
           },
-          "visible": "{item}.slot1_on == 1 and {item}.slot1_dv_gain == 1 and report.dv_style == 0",
           "segments": 8,
-          "seg_gap": 0.5
+          "seg_gap": 0.5,
+          "visible": "{item}.slot1_on == 1 and {item}.slot1_dv_gain == 1 and report.dv_style == 0"
         },
         {
           "type": "rect",
           "id": "slot1_dvb_well",
-          "x": 246,
-          "y": 57.5,
-          "w": 22,
-          "h": 6.5,
+          "x": 235,
+          "y": 57,
+          "w": 42,
+          "h": 6,
           "fill": "#000018",
           "visible": "{item}.slot1_on == 1 and report.dv_style == 1"
         },
         {
           "type": "rect",
           "id": "slot1_dvb_lit_b",
-          "x": 246,
-          "y": 64,
-          "w": 22.5,
+          "x": 235,
+          "y": 63,
+          "w": 42.5,
           "h": 0.5,
           "fill": "#7898c8",
           "visible": "{item}.slot1_on == 1 and report.dv_style == 1"
@@ -795,20 +644,20 @@
         {
           "type": "rect",
           "id": "slot1_dvb_lit_r",
-          "x": 268,
-          "y": 57.5,
+          "x": 277,
+          "y": 57,
           "w": 0.5,
-          "h": 6.5,
+          "h": 6,
           "fill": "#7898c8",
           "visible": "{item}.slot1_on == 1 and report.dv_style == 1"
         },
         {
           "type": "bar",
           "id": "slot1_dvb_next",
-          "x": 246.5,
-          "y": 58,
-          "w": 21,
-          "h": 5.5,
+          "x": 235.5,
+          "y": 57.5,
+          "w": 41,
+          "h": 5,
           "bind": "{item}.slot1_dv_next",
           "max": "1000",
           "fill": {
@@ -832,17 +681,17 @@
               ]
             ]
           },
-          "visible": "{item}.slot1_on == 1 and report.dv_style == 1",
           "segments": 8,
-          "seg_gap": 0.5
+          "seg_gap": 0.5,
+          "visible": "{item}.slot1_on == 1 and report.dv_style == 1"
         },
         {
           "type": "bar",
           "id": "slot1_dvb_bar",
-          "x": 246.5,
-          "y": 58,
-          "w": 21,
-          "h": 5.5,
+          "x": 235.5,
+          "y": 57.5,
+          "w": 41,
+          "h": 5,
           "bind": "{item}.slot1_dv_fill",
           "max": "1000",
           "fill": {
@@ -866,20 +715,20 @@
               ]
             ]
           },
-          "visible": "{item}.slot1_on == 1 and report.dv_style == 1",
           "segments": 8,
-          "seg_gap": 0.5
+          "seg_gap": 0.5,
+          "visible": "{item}.slot1_on == 1 and report.dv_style == 1"
         },
         {
           "type": "text",
           "id": "slot1_dvn_left",
-          "x": 246,
-          "y": 58,
-          "w": 22,
-          "h": 8,
+          "x": 253,
+          "y": 57.5,
+          "w": 24,
+          "h": 7,
           "text": "{{item}.slot1_dv_left}",
           "font": "f3",
-          "size": 10,
+          "size": 9,
           "color": "#ffffff",
           "align": "right",
           "visible": "{item}.slot1_on == 1 and report.dv_style == 2 and {item}.slot1_dv_gain == 1"
@@ -887,28 +736,128 @@
         {
           "type": "text",
           "id": "slot1_dvn_idle",
-          "x": 246,
-          "y": 58,
-          "w": 22,
+          "x": 253,
+          "y": 57,
+          "w": 24,
           "h": 8,
           "text": "{{item}.slot1_dv_left}",
-          "font": "f3",
-          "size": 10,
+          "font": "f1_grey",
+          "size": 9,
           "color": "#ffffff",
           "align": "right",
-          "visible": "{item}.slot1_on == 1 and report.dv_style == 2 and {item}.slot1_dv_gain == 0",
-          "opacity": 0.5
+          "visible": "{item}.slot1_on == 1 and report.dv_style == 2 and {item}.slot1_dv_gain == 0"
+        },
+        {
+          "type": "text",
+          "id": "slot1_lv",
+          "x": 281,
+          "y": 56.5,
+          "w": 10,
+          "h": 9,
+          "text": "{report.lv_label}",
+          "font": "f1",
+          "size": 7.5,
+          "color": "$lv_ally",
+          "visible": "{item}.slot1_on == 1"
+        },
+        {
+          "type": "text",
+          "id": "slot1_level",
+          "x": 292,
+          "y": 57.5,
+          "w": 11,
+          "h": 7,
+          "text": "{{item}.slot1_level}",
+          "font": "f3",
+          "size": 9,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "{item}.slot1_on == 1"
+        },
+        {
+          "type": "image",
+          "id": "slot1_blink",
+          "src": "disc:report/35@0-10",
+          "x": 279,
+          "y": 50,
+          "w": 20,
+          "h": 15,
+          "frames": {
+            "grid": [
+              11,
+              1
+            ]
+          },
+          "visible": "{item}.slot1_blink > 0",
+          "frame": "{item}.slot1_blink - ({item}.slot1_blink > 0)"
+        },
+        {
+          "type": "image",
+          "id": "slot2",
+          "src": "frames/g4_rp_slot.png",
+          "x": 138,
+          "y": 68,
+          "w": 173,
+          "h": 16,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame": "{item}.slot2_blink"
+        },
+        {
+          "type": "nine",
+          "id": "slot2_cursor",
+          "slice": [
+            7,
+            7,
+            7,
+            7
+          ],
+          "src": "frames/g4_rp_cursor.png",
+          "frames": {
+            "grid": [
+              4,
+              1
+            ]
+          },
+          "frame_anim": [
+            4,
+            12
+          ],
+          "x": 137,
+          "y": 67,
+          "w": 173,
+          "h": 16,
+          "visible": "{item}.slot_sel == 2",
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "slot2_name",
+          "x": 145,
+          "y": 69.5,
+          "w": 90,
+          "h": 12,
+          "text": "{{item}.slot2_name}",
+          "font": "f1",
+          "size": 10.5,
+          "color": "$ink",
+          "visible": "{item}.slot2_on == 1"
         },
         {
           "type": "text",
           "id": "slot2_dv_left",
-          "x": 246,
-          "y": 70.5,
-          "w": 22,
-          "h": 8,
+          "x": 233,
+          "y": 72.5,
+          "w": 24,
+          "h": 7,
           "text": "{{item}.slot2_dv_left}",
           "font": "f3",
-          "size": 10,
+          "size": 9,
           "color": "#ffffff",
           "align": "right",
           "visible": "{item}.slot2_on == 1 and report.dv_style == 0"
@@ -916,19 +865,19 @@
         {
           "type": "rect",
           "id": "slot2_dv_well",
-          "x": 246,
-          "y": 77.5,
-          "w": 22,
-          "h": 3,
+          "x": 259,
+          "y": 73,
+          "w": 18,
+          "h": 4,
           "fill": "#000018",
           "visible": "{item}.slot2_on == 1 and report.dv_style == 0"
         },
         {
           "type": "rect",
           "id": "slot2_dv_lit_b",
-          "x": 246,
-          "y": 80.5,
-          "w": 22.5,
+          "x": 259,
+          "y": 77,
+          "w": 18.5,
           "h": 0.5,
           "fill": "#7898c8",
           "visible": "{item}.slot2_on == 1 and report.dv_style == 0"
@@ -936,20 +885,20 @@
         {
           "type": "rect",
           "id": "slot2_dv_lit_r",
-          "x": 268,
-          "y": 77.5,
+          "x": 277,
+          "y": 73,
           "w": 0.5,
-          "h": 3,
+          "h": 4,
           "fill": "#7898c8",
           "visible": "{item}.slot2_on == 1 and report.dv_style == 0"
         },
         {
           "type": "bar",
           "id": "slot2_dv_bar",
-          "x": 246.5,
-          "y": 78,
-          "w": 21,
-          "h": 2,
+          "x": 259.5,
+          "y": 73.5,
+          "w": 17,
+          "h": 3,
           "bind": "{item}.slot2_dv_fill",
           "max": "1000",
           "fill": {
@@ -973,17 +922,17 @@
               ]
             ]
           },
-          "visible": "{item}.slot2_on == 1 and {item}.slot2_dv_gain == 0 and report.dv_style == 0",
           "segments": 8,
-          "seg_gap": 0.5
+          "seg_gap": 0.5,
+          "visible": "{item}.slot2_on == 1 and {item}.slot2_dv_gain == 0 and report.dv_style == 0"
         },
         {
           "type": "bar",
           "id": "slot2_dv_bar_gain",
-          "x": 246.5,
-          "y": 78,
-          "w": 21,
-          "h": 2,
+          "x": 259.5,
+          "y": 73.5,
+          "w": 17,
+          "h": 3,
           "bind": "{item}.slot2_dv_fill",
           "max": "1000",
           "fill": {
@@ -1007,26 +956,26 @@
               ]
             ]
           },
-          "visible": "{item}.slot2_on == 1 and {item}.slot2_dv_gain == 1 and report.dv_style == 0",
           "segments": 8,
-          "seg_gap": 0.5
+          "seg_gap": 0.5,
+          "visible": "{item}.slot2_on == 1 and {item}.slot2_dv_gain == 1 and report.dv_style == 0"
         },
         {
           "type": "rect",
           "id": "slot2_dvb_well",
-          "x": 246,
-          "y": 72.5,
-          "w": 22,
-          "h": 6.5,
+          "x": 235,
+          "y": 72,
+          "w": 42,
+          "h": 6,
           "fill": "#000018",
           "visible": "{item}.slot2_on == 1 and report.dv_style == 1"
         },
         {
           "type": "rect",
           "id": "slot2_dvb_lit_b",
-          "x": 246,
-          "y": 79,
-          "w": 22.5,
+          "x": 235,
+          "y": 78,
+          "w": 42.5,
           "h": 0.5,
           "fill": "#7898c8",
           "visible": "{item}.slot2_on == 1 and report.dv_style == 1"
@@ -1034,20 +983,20 @@
         {
           "type": "rect",
           "id": "slot2_dvb_lit_r",
-          "x": 268,
-          "y": 72.5,
+          "x": 277,
+          "y": 72,
           "w": 0.5,
-          "h": 6.5,
+          "h": 6,
           "fill": "#7898c8",
           "visible": "{item}.slot2_on == 1 and report.dv_style == 1"
         },
         {
           "type": "bar",
           "id": "slot2_dvb_next",
-          "x": 246.5,
-          "y": 73,
-          "w": 21,
-          "h": 5.5,
+          "x": 235.5,
+          "y": 72.5,
+          "w": 41,
+          "h": 5,
           "bind": "{item}.slot2_dv_next",
           "max": "1000",
           "fill": {
@@ -1071,17 +1020,17 @@
               ]
             ]
           },
-          "visible": "{item}.slot2_on == 1 and report.dv_style == 1",
           "segments": 8,
-          "seg_gap": 0.5
+          "seg_gap": 0.5,
+          "visible": "{item}.slot2_on == 1 and report.dv_style == 1"
         },
         {
           "type": "bar",
           "id": "slot2_dvb_bar",
-          "x": 246.5,
-          "y": 73,
-          "w": 21,
-          "h": 5.5,
+          "x": 235.5,
+          "y": 72.5,
+          "w": 41,
+          "h": 5,
           "bind": "{item}.slot2_dv_fill",
           "max": "1000",
           "fill": {
@@ -1105,20 +1054,20 @@
               ]
             ]
           },
-          "visible": "{item}.slot2_on == 1 and report.dv_style == 1",
           "segments": 8,
-          "seg_gap": 0.5
+          "seg_gap": 0.5,
+          "visible": "{item}.slot2_on == 1 and report.dv_style == 1"
         },
         {
           "type": "text",
           "id": "slot2_dvn_left",
-          "x": 246,
-          "y": 73,
-          "w": 22,
-          "h": 8,
+          "x": 253,
+          "y": 72.5,
+          "w": 24,
+          "h": 7,
           "text": "{{item}.slot2_dv_left}",
           "font": "f3",
-          "size": 10,
+          "size": 9,
           "color": "#ffffff",
           "align": "right",
           "visible": "{item}.slot2_on == 1 and report.dv_style == 2 and {item}.slot2_dv_gain == 1"
@@ -1126,17 +1075,87 @@
         {
           "type": "text",
           "id": "slot2_dvn_idle",
-          "x": 246,
-          "y": 73,
-          "w": 22,
+          "x": 253,
+          "y": 72,
+          "w": 24,
           "h": 8,
           "text": "{{item}.slot2_dv_left}",
-          "font": "f3",
-          "size": 10,
+          "font": "f1_grey",
+          "size": 9,
           "color": "#ffffff",
           "align": "right",
-          "visible": "{item}.slot2_on == 1 and report.dv_style == 2 and {item}.slot2_dv_gain == 0",
-          "opacity": 0.5
+          "visible": "{item}.slot2_on == 1 and report.dv_style == 2 and {item}.slot2_dv_gain == 0"
+        },
+        {
+          "type": "text",
+          "id": "slot2_lv",
+          "x": 281,
+          "y": 71.5,
+          "w": 10,
+          "h": 9,
+          "text": "{report.lv_label}",
+          "font": "f1",
+          "size": 7.5,
+          "color": "$lv_ally",
+          "visible": "{item}.slot2_on == 1"
+        },
+        {
+          "type": "text",
+          "id": "slot2_level",
+          "x": 292,
+          "y": 72.5,
+          "w": 11,
+          "h": 7,
+          "text": "{{item}.slot2_level}",
+          "font": "f3",
+          "size": 9,
+          "color": "#ffffff",
+          "align": "right",
+          "visible": "{item}.slot2_on == 1"
+        },
+        {
+          "type": "image",
+          "id": "slot2_blink",
+          "src": "disc:report/35@0-10",
+          "x": 279,
+          "y": 65,
+          "w": 20,
+          "h": 15,
+          "frames": {
+            "grid": [
+              11,
+              1
+            ]
+          },
+          "visible": "{item}.slot2_blink > 0",
+          "frame": "{item}.slot2_blink - ({item}.slot2_blink > 0)"
+        },
+        {
+          "type": "nine",
+          "id": "cursor",
+          "src": "frames/g4_rp_cursor.png",
+          "slice": [
+            7,
+            7,
+            7,
+            7
+          ],
+          "frames": {
+            "grid": [
+              4,
+              1
+            ]
+          },
+          "frame_anim": [
+            4,
+            12
+          ],
+          "x": 10,
+          "y": 37,
+          "w": 125,
+          "h": 48,
+          "filter": "nearest",
+          "visible": "{item}.selected == 1"
         }
       ]
     }
