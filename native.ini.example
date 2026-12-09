@@ -146,6 +146,11 @@ inactive_window = 0
 # partners get neither. The report uses the setting it had when it began.
 full_exp_share = 0
 
+# 1: a partner still above 0 HP that did not fight gets the Digimon EXP of its
+# selected digivolution (no EXP of its own). With full_exp_share on it does
+# nothing more: that already gives it. The report uses the setting it had when it began.
+dv_exp_share = 0
+
 # 1: player techniques with prepared scripts 9/13 use the projectile, launch,
 # impact and stage choices in technique_visuals.ini. Off uses the original
 # values. Switches in game from the Mods tab; the next technique uses the new

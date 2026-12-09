@@ -1,10 +1,11 @@
---- a/src/battle/report/partner.c
-+++ b/src/battle/report/partner.c
-@@ -196,14 +196,26 @@
+--- a/src/battle/report/partner.c	2026-12-09 12:57:54.765371800 -0300
++++ b/src/battle/report/partner.c	2026-12-09 12:58:02.834514000 -0300
+@@ -196,14 +196,29 @@
     in the battle, and blinks the slot when its level goes up */
  static inline void giveDigimonExp(ReportPartner *partner) {
      s32 member;
 +    s32 eligible;
++    s32 shared = 0;
  
      member = GAME.funcs.getPartyMember(partner->index);
      GAME.funcs.getPartnerSlots(member, partner->slots);
@@ -14,6 +15,8 @@
 +    if (g_full_exp_report) {
 +        eligible = g_full_exp_eligible[partner->index] &&
 +                   (eligible || partner->slots[partner->slot] == GAME.partners[member].battleDigivolve);
++    } else if (!eligible && g_dv_share[partner->index] && partner->slots[partner->slot] == GAME.partners[member].battleDigivolve) {
++        eligible = shared = 1;
 +    }
 +#endif
 +    if (eligible && partner->slots[partner->slot] >= 4) {
@@ -21,7 +24,7 @@
              member, partner->slots[partner->slot],
              STFGTREP_funcs.getDigimonExp(member, partner->slots[partner->slot],
 +#ifdef NATIVE
-+                                         STFGTREP_rewards[BATTLE_RESULT.battle].digimonExp, g_full_exp_report ? 1 : partner->report->used));
++                                         STFGTREP_rewards[BATTLE_RESULT.battle].digimonExp, g_full_exp_report || shared ? 1 : partner->report->used));
 +#else
                                           STFGTREP_rewards[BATTLE_RESULT.battle].digimonExp, partner->report->used));
 +#endif

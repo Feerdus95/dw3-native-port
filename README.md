@@ -223,6 +223,7 @@ button can be changed in the options menu's Input tab, **Controls**.
     extra_packs = 1      ; 0: only the game's three starter packs
     bladegarurumon = 1   ; 0: partners don't learn BladeGarurumon
     full_exp_share = 0   ; 1: full EXP and Digimon EXP for non-KO party members
+    dv_exp_share = 0     ; 1: Digimon EXP for the selected digivolution of non-KO partners that did not fight
     technique_visuals = 1 ; 0: original player technique visuals
     sober_disk_shops = 0 ; 1: Sober Disk in every city shop and Item while confused
     save_anywhere = 0    ; 1: a SAVE row in the field menu, to save anywhere

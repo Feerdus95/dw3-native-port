@@ -1,6 +1,18 @@
---- a/src/battle/report/report.c
-+++ b/src/battle/report/report.c
-@@ -296,6 +296,9 @@
+--- a/src/battle/report/report.c	2026-12-09 12:57:51.732976000 -0300
++++ b/src/battle/report/report.c	2026-12-09 12:57:58.904087100 -0300
+@@ -64,7 +64,11 @@
+    last one goes on to the money */
+ static inline void selectNextPartner(FightReport *report, FightReportChildren *children) {
+     if (report->step < report->count) {
++#ifdef NATIVE
++        if (report->exp[report->step] == 0 && !g_dv_share[report->step]) {
++#else
+         if (report->exp[report->step] == 0) {
++#endif
+             report->step++;
+         } else {
+             STFGTREP_funcs.startFade(&report->header, 1);
+@@ -297,6 +301,9 @@
          switch (report->substate) {
          case 0:
          default:
@@ -10,9 +22,28 @@
              STFGTREP_funcs.loadFiles();
              report->substate++;
              break;
-@@ -334,6 +337,17 @@
+@@ -334,7 +341,36 @@
+                 exp = STFGTREP_rewards[BATTLE_RESULT.battle].exp / 3;
                  break;
              }
++#ifdef NATIVE
++            /* dv_exp_share: a partner still standing that didn't fight gets its selected digivolution's Digimon EXP (no EXP of its own) */
++            for (i = 0; i < 3; i++) {
++                s16 shareSlots[3];
++                s32 member = GAME.funcs.getPartyMember(i);
++                s32 k;
++
++                g_dv_share[i] = 0;
++                if (g_dv_exp_share && !g_full_exp_report && member >= 0 && BATTLE_RESULT.partners[i].fought == 0 && g_full_exp_eligible[i]) {
++                    GAME.funcs.getPartnerSlots(member, shareSlots);
++                    for (k = 0; k < 3; k++) {
++                        if (shareSlots[k] >= 4 && shareSlots[k] == GAME.partners[member].battleDigivolve) {
++                            g_dv_share[i] = 1;
++                        }
++                    }
++                }
++            }
++#endif
              for (i = 0; i < report->count; i++) {
 +#ifdef NATIVE
 +                if (g_full_exp_report) {

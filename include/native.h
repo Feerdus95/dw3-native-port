@@ -143,6 +143,8 @@ extern int g_heal_on_levelup; /* heal_on_levelup = 1: a partner that levels up i
 extern int g_save_anywhere;
 extern int g_save_from_menu;
 extern int g_full_exp_eligible[3];
+extern int g_dv_exp_share;
+extern int g_dv_share[3];
 extern int g_full_exp_report;
 /* Digimon mods (platform/digimon_mods.c): a folder data/mods/digimon/<name>/digimon.json makes one more Digimon a partner can digivolve into
    (Flamedramon is the first). Its model is the file FID of data/mods; the mod is on only while that file is there and "enabled" isn't 0.
