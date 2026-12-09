@@ -307,11 +307,12 @@ static void ff_rect(SDL_Renderer *r, float x, float y, float w, float h, int red
     SDL_RenderFillRect(r, &f);
 }
 
-static void ff_draw(SDL_Renderer *r) {
+/* The pill at scale K (1 persistent, 2 just after the speed changes), its bottom right corner at the screen's */
+static void ff_pill(SDL_Renderer *r, int k) {
     static const char *const DIGITS[10] = {"111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001",
                                            "111100111001111", "111100111101111", "111001001001001", "111101111101111", "111101111001111"};
     static const char CHEVRON[5] = {0, 1, 2, 1, 0}, X[] = "101101010101101";
-    const float x = 320 - 6 - 23, y = 240 - 9;
+    const float x = 320 - 6 - 23 * k, y = 240 - 9 * k;
     int red = 0, green = 197, blue = 255, i, row, col;
     const char *d = DIGITS[g_ff_speed % 10];
 
@@ -321,25 +322,37 @@ static void ff_draw(SDL_Renderer *r) {
         red = 255, green = 216, blue = 74;
     }
     SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_NONE);
-    ff_rect(r, x, y, 23, 9, 0, 0, 41);
-    ff_rect(r, x + 1, y + 1, 21, 7, 0, 8, 172);
+    ff_rect(r, x, y, 23 * k, 9 * k, 0, 0, 41);
+    ff_rect(r, x + k, y + k, 21 * k, 7 * k, 0, 8, 172);
     for (i = 0; i < 5; i++) {
-        ff_rect(r, x + 2, y + 2 + i, 19, 1, 16 - 8 * i / 4, 16 - 8 * i / 4, 106 - 41 * i / 4);
+        ff_rect(r, x + 2 * k, y + (2 + i) * k, 19 * k, k, 16 - 8 * i / 4, 16 - 8 * i / 4, 106 - 41 * i / 4);
     }
-    ff_rect(r, x + 2, y + 1, 19, 1, 0, 197, 255);
+    ff_rect(r, x + 2 * k, y + k, 19 * k, k, 0, 197, 255);
     for (i = 0; i < 5; i++) {
-        ff_rect(r, x + 3 + CHEVRON[i], y + 2 + i, 2, 1, red, green, blue);
+        ff_rect(r, x + (3 + CHEVRON[i]) * k, y + (2 + i) * k, 2 * k, k, red, green, blue);
     }
     for (row = 0; row < 5; row++) {
         for (col = 0; col < 3; col++) {
             if (X[row * 3 + col] == '1') {
-                ff_rect(r, x + 10 + col, y + 2 + row, 1, 1, 255, 255, 255);
+                ff_rect(r, x + (10 + col) * k, y + (2 + row) * k, k, k, 255, 255, 255);
             }
             if (d[row * 3 + col] == '1') {
-                ff_rect(r, x + 14 + col, y + 2 + row, 1, 1, 255, 255, 255);
+                ff_rect(r, x + (14 + col) * k, y + (2 + row) * k, k, k, 255, 255, 255);
             }
         }
     }
+}
+
+/* Twice the size for a second and a half after the speed changes, so the change is seen; then the small one stays */
+static void ff_draw(SDL_Renderer *r) {
+    static int last;
+    static Uint64 since;
+
+    if (g_ff_speed != last) {
+        last = g_ff_speed;
+        since = SDL_GetTicks();
+    }
+    ff_pill(r, SDL_GetTicks() - since < 1500 ? 2 : 1);
 }
 
 void present_frame(void) {
