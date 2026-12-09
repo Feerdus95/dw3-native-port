@@ -6,7 +6,7 @@
 
 - **Extra Digimon saved by identity, without a cap** (`saves/card1.dw3x`). The forms of every mod, their partners' chosen forms and the blast gauges are now saved in a side file beside the card, each slot's part tied to the save it was written with (the one before is kept too, so a cut while saving loses at most the last save); the card keeps its DW3X area for BladeGarurumon and the mods with an old `id`, so older ports read those as before, and existing cards load unchanged. A form whose mod is not installed is kept. The launcher's Export, Import and Restore carry the side file with the card.
 
-- **Blast gauge per turn** (Options, Mods tab, and the launcher; `blast_per_turn`, off by default; issue #30). Each turn of a partner adds 50 to its blast gauge (of 1000); like the Blast items it stops at 999, so only a hit starts the blast. The gauge still carries from battle to battle and is cleared by loading a game: it is not part of the save. Asked by justinrowe25-sudo.
+- **Blast gauge per turn** (Options, Mods tab, and the launcher; `blast_per_turn`, off by default; issue #30). Each turn of a partner adds 50 to its blast gauge (of 1000); like the Blast items it stops at 999, so only a hit starts the blast. The gauge carries from battle to battle and is saved with the game (in `saves/card1.dw3x`). Asked by justinrowe25-sudo.
 
 - **Fixed: the second copy before a stale save was never made.** When something else (the original game, an emulator, another card) saved a slot with extra Digimon, the port kept `saves/card1.pre-stale.mcd` once and never again, so doing it a second time lost the forms without a copy. It now keeps the last three different cards (`card1.pre-stale.mcd`, `.1.mcd`, `.2.mcd`); the same card read again makes no new copy.
 
