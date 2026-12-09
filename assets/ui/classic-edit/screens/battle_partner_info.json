@@ -3,7 +3,7 @@
   "elements": [
     {
       "type": "group",
-      "id": "stats",
+      "id": "info",
       "anchor": "tl",
       "x": 0,
       "y": 0,
@@ -11,403 +11,554 @@
       "h": 240,
       "children": [
         {
-          "type": "nine",
-          "id": "frame",
-          "src": "disc:battle/37",
-          "x": 16,
-          "y": 74,
+          "type": "image",
+          "id": "panel",
+          "src": "frames/g3_info.png",
+          "x": 3,
+          "y": 64,
           "w": 144,
-          "h": 113,
+          "h": 157,
+          "filter": "nearest"
+        },
+        {
+          "type": "nine",
+          "id": "tab1",
+          "src": "frames/sel_bar.png",
+          "x": 43,
+          "y": 71,
+          "w": 18,
+          "h": 14,
           "slice": [
-            12,
-            10,
-            70,
-            30
-          ]
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "partner_info.page == 1"
         },
         {
           "type": "image",
-          "id": "labels",
-          "src": "disc:menu/35",
-          "x": 24,
-          "y": 81,
-          "w": 78,
-          "h": 96
-        },
-        {
-          "type": "text",
-          "id": "strength",
-          "x": 28,
-          "y": 82,
-          "w": 32,
-          "h": 14,
-          "text": "{partner_info.strength}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right",
+          "id": "tab_icon1",
+          "src": "disc:menu/37",
+          "x": 46,
+          "y": 72,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
           "states": [
             {
-              "when": "partner_info.strength_cut == 1",
+              "when": "partner_info.page != 1",
               "set": {
-                "font": "f1_purple"
+                "opacity": 0.4
               }
             }
           ]
         },
-        {
-          "type": "text",
-          "id": "defense",
-          "x": 28,
-          "y": 96,
-          "w": 32,
-          "h": 14,
-          "text": "{partner_info.defense}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right",
-          "states": [
-            {
-              "when": "partner_info.defense_cut == 1",
-              "set": {
-                "font": "f1_purple"
-              }
-            }
-          ]
-        },
-        {
-          "type": "text",
-          "id": "spirit",
-          "x": 28,
-          "y": 110,
-          "w": 32,
-          "h": 14,
-          "text": "{partner_info.spirit}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right"
-        },
-        {
-          "type": "text",
-          "id": "wisdom",
-          "x": 28,
-          "y": 124,
-          "w": 32,
-          "h": 14,
-          "text": "{partner_info.wisdom}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right"
-        },
-        {
-          "type": "text",
-          "id": "speed",
-          "x": 28,
-          "y": 138,
-          "w": 32,
-          "h": 14,
-          "text": "{partner_info.speed}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right",
-          "states": [
-            {
-              "when": "partner_info.speed_cut == 1",
-              "set": {
-                "font": "f1_purple"
-              }
-            }
-          ]
-        },
-        {
-          "type": "text",
-          "id": "charisma",
-          "x": 28,
-          "y": 152,
-          "w": 32,
-          "h": 14,
-          "text": "{partner_info.charisma}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right"
-        },
-        {
-          "type": "text",
-          "id": "resist1",
-          "x": 94,
-          "y": 82,
-          "w": 32,
-          "h": 14,
-          "text": "{partner_info.resist1}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right"
-        },
-        {
-          "type": "text",
-          "id": "resist2",
-          "x": 94,
-          "y": 96,
-          "w": 32,
-          "h": 14,
-          "text": "{partner_info.resist2}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right"
-        },
-        {
-          "type": "text",
-          "id": "resist3",
-          "x": 94,
-          "y": 110,
-          "w": 32,
-          "h": 14,
-          "text": "{partner_info.resist3}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right"
-        },
-        {
-          "type": "text",
-          "id": "resist4",
-          "x": 94,
-          "y": 124,
-          "w": 32,
-          "h": 14,
-          "text": "{partner_info.resist4}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right"
-        },
-        {
-          "type": "text",
-          "id": "resist5",
-          "x": 94,
-          "y": 138,
-          "w": 32,
-          "h": 14,
-          "text": "{partner_info.resist5}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right"
-        },
-        {
-          "type": "text",
-          "id": "resist6",
-          "x": 94,
-          "y": 152,
-          "w": 32,
-          "h": 14,
-          "text": "{partner_info.resist6}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right"
-        },
-        {
-          "type": "text",
-          "id": "resist7",
-          "x": 94,
-          "y": 166,
-          "w": 32,
-          "h": 14,
-          "text": "{partner_info.resist7}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right"
-        }
-      ],
-      "visible": "partner_info.page == 1"
-    },
-    {
-      "type": "group",
-      "id": "techs",
-      "anchor": "tl",
-      "x": 0,
-      "y": 0,
-      "w": 320,
-      "h": 240,
-      "children": [
         {
           "type": "nine",
-          "id": "frame",
-          "src": "disc:battle/38",
-          "x": 16,
-          "y": 74,
-          "w": 144,
-          "h": 113,
+          "id": "tab2",
+          "src": "frames/sel_bar.png",
+          "x": 65,
+          "y": 71,
+          "w": 18,
+          "h": 14,
           "slice": [
-            12,
-            10,
-            70,
-            30
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "partner_info.page == 2"
+        },
+        {
+          "type": "image",
+          "id": "tab_icon2",
+          "src": "disc:menu/60",
+          "x": 68,
+          "y": 72,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "states": [
+            {
+              "when": "partner_info.page != 2",
+              "set": {
+                "opacity": 0.4
+              }
+            }
           ]
         },
         {
-          "type": "repeat",
-          "id": "rows",
-          "list": "partner_info.tech",
-          "component": "classic_info_tech_row",
-          "max": 6,
-          "x": 16,
-          "y": 81,
-          "layout": "column",
-          "gap": 0
+          "type": "nine",
+          "id": "tab3",
+          "src": "frames/sel_bar.png",
+          "x": 87,
+          "y": 71,
+          "w": 18,
+          "h": 14,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "partner_info.page == 3"
         },
         {
-          "type": "text",
-          "id": "level_label",
+          "type": "image",
+          "id": "tab_icon3",
+          "src": "disc:menu/59",
           "x": 90,
-          "y": 169,
-          "w": 40,
-          "h": 14,
-          "text": "{partner_info.level_label}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff"
-        },
-        {
-          "type": "text",
-          "id": "level",
-          "x": 123,
-          "y": 169,
-          "w": 24,
-          "h": 14,
-          "text": "{partner_info.level}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right",
-          "visible": "partner_info.level >= 0"
-        },
-        {
-          "type": "text",
-          "id": "no_level",
-          "x": 123,
-          "y": 169,
-          "w": 24,
-          "h": 14,
-          "text": "--",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right",
-          "visible": "partner_info.level < 0"
-        }
-      ],
-      "visible": "partner_info.page > 1"
-    },
-    {
-      "type": "group",
-      "id": "pages",
-      "anchor": "tl",
-      "x": 0,
-      "y": 0,
-      "w": 320,
-      "h": 240,
-      "children": [
-        {
-          "type": "image",
-          "id": "prev",
-          "src": "disc:battle/31",
-          "x": 24,
-          "y": 171,
-          "w": 8,
-          "h": 8,
-          "anim": [
+          "y": 72,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "states": [
             {
-              "on": "always",
-              "loop": true,
-              "dur": 0.64,
-              "keys": [
-                {
-                  "t": 0,
-                  "opacity": 1
-                },
-                {
-                  "t": 0.49,
-                  "opacity": 1
-                },
-                {
-                  "t": 0.5,
-                  "opacity": 0
-                },
-                {
-                  "t": 1,
-                  "opacity": 0
-                }
-              ]
+              "when": "partner_info.page != 3",
+              "set": {
+                "opacity": 0.4
+              }
             }
           ]
         },
         {
           "type": "image",
-          "id": "next",
-          "src": "disc:battle/32",
-          "x": 72,
-          "y": 171,
-          "w": 8,
-          "h": 8,
-          "anim": [
+          "id": "rule_top",
+          "src": "frames/rule.png",
+          "x": 10,
+          "y": 88,
+          "w": 128,
+          "h": 2,
+          "filter": "nearest"
+        },
+        {
+          "type": "group",
+          "id": "stats",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "visible": "partner_info.page == 1",
+          "children": [
             {
-              "on": "always",
-              "loop": true,
-              "dur": 0.64,
-              "keys": [
-                {
-                  "t": 0,
-                  "opacity": 1
-                },
-                {
-                  "t": 0.49,
-                  "opacity": 1
-                },
-                {
-                  "t": 0.5,
-                  "opacity": 0
-                },
-                {
-                  "t": 1,
-                  "opacity": 0
-                }
-              ]
+              "type": "image",
+              "id": "icon_strength",
+              "src": "disc:menu/37",
+              "x": 12,
+              "y": 95,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "strength",
+              "x": 26,
+              "y": 98,
+              "w": 30,
+              "h": 8,
+              "text": "{partner_info.strength}",
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
+            },
+            {
+              "type": "image",
+              "id": "cut_strength",
+              "src": "frames/down.png",
+              "x": 59,
+              "y": 100,
+              "w": 7,
+              "h": 4,
+              "filter": "nearest",
+              "visible": "partner_info.strength_cut == 1"
+            },
+            {
+              "type": "image",
+              "id": "icon_defense",
+              "src": "disc:menu/38",
+              "x": 78,
+              "y": 95,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "defense",
+              "x": 92,
+              "y": 98,
+              "w": 30,
+              "h": 8,
+              "text": "{partner_info.defense}",
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
+            },
+            {
+              "type": "image",
+              "id": "cut_defense",
+              "src": "frames/down.png",
+              "x": 125,
+              "y": 100,
+              "w": 7,
+              "h": 4,
+              "filter": "nearest",
+              "visible": "partner_info.defense_cut == 1"
+            },
+            {
+              "type": "image",
+              "id": "icon_spirit",
+              "src": "disc:menu/39",
+              "x": 12,
+              "y": 113,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "spirit",
+              "x": 26,
+              "y": 116,
+              "w": 30,
+              "h": 8,
+              "text": "{partner_info.spirit}",
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
+            },
+            {
+              "type": "image",
+              "id": "icon_wisdom",
+              "src": "disc:menu/40",
+              "x": 78,
+              "y": 113,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "wisdom",
+              "x": 92,
+              "y": 116,
+              "w": 30,
+              "h": 8,
+              "text": "{partner_info.wisdom}",
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
+            },
+            {
+              "type": "image",
+              "id": "icon_speed",
+              "src": "disc:menu/41",
+              "x": 12,
+              "y": 131,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "speed",
+              "x": 26,
+              "y": 134,
+              "w": 30,
+              "h": 8,
+              "text": "{partner_info.speed}",
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
+            },
+            {
+              "type": "image",
+              "id": "cut_speed",
+              "src": "frames/down.png",
+              "x": 59,
+              "y": 136,
+              "w": 7,
+              "h": 4,
+              "filter": "nearest",
+              "visible": "partner_info.speed_cut == 1"
+            },
+            {
+              "type": "image",
+              "id": "icon_charisma",
+              "src": "disc:menu/42",
+              "x": 78,
+              "y": 131,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "charisma",
+              "x": 92,
+              "y": 134,
+              "w": 30,
+              "h": 8,
+              "text": "{partner_info.charisma}",
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
+            },
+            {
+              "type": "image",
+              "id": "rule_mid",
+              "src": "frames/rule.png",
+              "x": 10,
+              "y": 152,
+              "w": 128,
+              "h": 2,
+              "filter": "nearest"
+            },
+            {
+              "type": "image",
+              "id": "icon_r1",
+              "src": "disc:menu/43",
+              "x": 14,
+              "y": 159,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "resist1",
+              "x": 11,
+              "y": 174.5,
+              "w": 18,
+              "h": 8,
+              "text": "{partner_info.resist1}",
+              "font": "f3",
+              "size": 8,
+              "color": "#ffffff",
+              "align": "center"
+            },
+            {
+              "type": "image",
+              "id": "icon_r2",
+              "src": "disc:menu/44",
+              "x": 32,
+              "y": 159,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "resist2",
+              "x": 29,
+              "y": 174.5,
+              "w": 18,
+              "h": 8,
+              "text": "{partner_info.resist2}",
+              "font": "f3",
+              "size": 8,
+              "color": "#ffffff",
+              "align": "center"
+            },
+            {
+              "type": "image",
+              "id": "icon_r3",
+              "src": "disc:menu/45",
+              "x": 50,
+              "y": 159,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "resist3",
+              "x": 47,
+              "y": 174.5,
+              "w": 18,
+              "h": 8,
+              "text": "{partner_info.resist3}",
+              "font": "f3",
+              "size": 8,
+              "color": "#ffffff",
+              "align": "center"
+            },
+            {
+              "type": "image",
+              "id": "icon_r4",
+              "src": "disc:menu/46",
+              "x": 68,
+              "y": 159,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "resist4",
+              "x": 65,
+              "y": 174.5,
+              "w": 18,
+              "h": 8,
+              "text": "{partner_info.resist4}",
+              "font": "f3",
+              "size": 8,
+              "color": "#ffffff",
+              "align": "center"
+            },
+            {
+              "type": "image",
+              "id": "icon_r5",
+              "src": "disc:menu/47",
+              "x": 86,
+              "y": 159,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "resist5",
+              "x": 83,
+              "y": 174.5,
+              "w": 18,
+              "h": 8,
+              "text": "{partner_info.resist5}",
+              "font": "f3",
+              "size": 8,
+              "color": "#ffffff",
+              "align": "center"
+            },
+            {
+              "type": "image",
+              "id": "icon_r6",
+              "src": "disc:menu/48",
+              "x": 104,
+              "y": 159,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "resist6",
+              "x": 101,
+              "y": 174.5,
+              "w": 18,
+              "h": 8,
+              "text": "{partner_info.resist6}",
+              "font": "f3",
+              "size": 8,
+              "color": "#ffffff",
+              "align": "center"
+            },
+            {
+              "type": "image",
+              "id": "icon_r7",
+              "src": "disc:menu/49",
+              "x": 122,
+              "y": 159,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "resist7",
+              "x": 119,
+              "y": 174.5,
+              "w": 18,
+              "h": 8,
+              "text": "{partner_info.resist7}",
+              "font": "f3",
+              "size": 8,
+              "color": "#ffffff",
+              "align": "center"
             }
           ]
         },
         {
-          "type": "text",
-          "id": "l1",
-          "x": 34,
-          "y": 171,
-          "w": 16,
-          "h": 9,
-          "text": "L1",
-          "font": "f3_button",
-          "size": 12,
-          "color": "#ffffff"
+          "type": "group",
+          "id": "techs",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "visible": "partner_info.page > 1",
+          "children": [
+            {
+              "type": "repeat",
+              "id": "rows",
+              "list": "partner_info.tech",
+              "component": "classic_info_tech_row",
+              "max": 6,
+              "x": 10,
+              "y": 92,
+              "layout": "column",
+              "gap": 0
+            },
+            {
+              "type": "text",
+              "id": "level",
+              "x": 70,
+              "y": 187,
+              "w": 66,
+              "h": 10,
+              "text": "{partner_info.level_label} {partner_info.level}",
+              "font": "f1",
+              "size": 8.5,
+              "color": "$lv_ally",
+              "align": "right",
+              "visible": "partner_info.level >= 0"
+            },
+            {
+              "type": "text",
+              "id": "no_level",
+              "x": 70,
+              "y": 187,
+              "w": 66,
+              "h": 10,
+              "text": "{partner_info.level_label} --",
+              "font": "f1_grey",
+              "size": 8.5,
+              "color": "#ffffff",
+              "align": "right",
+              "visible": "partner_info.level < 0"
+            }
+          ]
         },
         {
-          "type": "text",
-          "id": "r1",
-          "x": 56,
-          "y": 171,
-          "w": 16,
+          "type": "image",
+          "id": "rule_bot",
+          "src": "frames/rule.png",
+          "x": 10,
+          "y": 200,
+          "w": 128,
+          "h": 2,
+          "filter": "nearest"
+        },
+        {
+          "type": "use",
+          "id": "pager",
+          "component": "classic_pager",
+          "x": 10,
+          "y": 205,
+          "w": 128,
           "h": 9,
-          "text": "R1",
-          "font": "f3_button",
-          "size": 12,
-          "color": "#ffffff"
+          "params": {
+            "menu": "partner_info"
+          }
         }
       ]
     }

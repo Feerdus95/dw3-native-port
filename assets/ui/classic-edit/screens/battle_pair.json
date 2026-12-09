@@ -11,79 +11,312 @@
       "h": 240,
       "children": [
         {
-          "type": "image",
-          "id": "tech_frame",
-          "src": "disc:battle/2",
-          "x": 260,
-          "y": 181,
-          "w": 56,
-          "h": 19,
-          "visible": "pair.count == 2"
-        },
-        {
-          "type": "nine",
-          "id": "frame",
-          "src": "disc:battle/43",
-          "x": 167,
-          "y": 143,
-          "w": 129,
-          "h": 19,
-          "slice": [
-            10,
-            6,
-            48,
-            6
+          "type": "group",
+          "id": "p1",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "visible": "pair.count < 2",
+          "children": [
+            {
+              "type": "image",
+              "id": "panel",
+              "src": "frames/g3_pair_1.png",
+              "x": 151,
+              "y": 176,
+              "w": 168,
+              "h": 45,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "digimon",
+              "x": 185,
+              "y": 181,
+              "w": 96,
+              "h": 12,
+              "text": "{pair.digimon}",
+              "font": "f1",
+              "size": 10.5,
+              "color": "$ink",
+              "overflow": "marquee"
+            },
+            {
+              "type": "image",
+              "id": "hd_elem",
+              "src": "disc:menu/50-56",
+              "x": 286,
+              "y": 182.5,
+              "w": 9,
+              "h": 9,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "pair.element_id - 1",
+              "visible": "pair.element_id >= 1 && pair.element_id <= 7"
+            },
+            {
+              "type": "image",
+              "id": "hd_elem_x",
+              "src": "icons/elements_8-10.png",
+              "x": 286,
+              "y": 182.5,
+              "w": 9,
+              "h": 9,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  3,
+                  1
+                ]
+              },
+              "frame": "pair.element_id - 8",
+              "visible": "pair.element_id >= 8 && pair.element_id <= 10"
+            },
+            {
+              "type": "image",
+              "id": "hd_attr",
+              "src": "icons/attributes_1-5.png",
+              "x": 297,
+              "y": 182.5,
+              "w": 9,
+              "h": 9,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  5,
+                  1
+                ]
+              },
+              "frame": "pair.attribute_id - 1",
+              "visible": "pair.attribute_id >= 1 && pair.attribute_id <= 5"
+            },
+            {
+              "type": "image",
+              "id": "rule",
+              "src": "frames/rule.png",
+              "x": 158,
+              "y": 194,
+              "w": 152,
+              "h": 2,
+              "filter": "nearest"
+            },
+            {
+              "type": "repeat",
+              "id": "rows",
+              "list": "pair.row",
+              "component": "classic_pair_row",
+              "max": 2,
+              "x": 158,
+              "y": 198,
+              "layout": "column",
+              "gap": 0
+            }
           ]
         },
         {
-          "type": "text",
-          "id": "digimon",
-          "x": 171,
-          "y": 146,
-          "w": 110,
-          "h": 14,
-          "text": "{pair.digimon}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff"
-        },
-        {
-          "type": "repeat",
-          "id": "rows",
-          "list": "pair.row",
-          "component": "classic_pair_row",
-          "max": 2,
-          "x": 167,
-          "y": 165,
-          "layout": "column",
-          "gap": 0
-        },
-        {
-          "type": "text",
-          "id": "cost_label",
-          "x": 270,
-          "y": 186,
-          "w": 20,
-          "h": 9,
-          "text": "{pair.mp_label}",
-          "font": "f3",
-          "size": 12,
-          "color": "#ffffff",
-          "visible": "pair.count == 2"
-        },
-        {
-          "type": "text",
-          "id": "cost",
-          "x": 259,
-          "y": 186,
-          "w": 48,
-          "h": 9,
-          "text": "{pair.row[1].cost}",
-          "font": "f3",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "right",
-          "visible": "pair.count == 2"
+          "type": "group",
+          "id": "p2",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "visible": "pair.count == 2",
+          "children": [
+            {
+              "type": "image",
+              "id": "panel",
+              "src": "frames/g3_pair_2.png",
+              "x": 151,
+              "y": 147,
+              "w": 168,
+              "h": 74,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "digimon",
+              "x": 185,
+              "y": 152,
+              "w": 96,
+              "h": 12,
+              "text": "{pair.digimon}",
+              "font": "f1",
+              "size": 10.5,
+              "color": "$ink",
+              "overflow": "marquee"
+            },
+            {
+              "type": "image",
+              "id": "hd_elem",
+              "src": "disc:menu/50-56",
+              "x": 286,
+              "y": 153.5,
+              "w": 9,
+              "h": 9,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "pair.element_id - 1",
+              "visible": "pair.element_id >= 1 && pair.element_id <= 7"
+            },
+            {
+              "type": "image",
+              "id": "hd_elem_x",
+              "src": "icons/elements_8-10.png",
+              "x": 286,
+              "y": 153.5,
+              "w": 9,
+              "h": 9,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  3,
+                  1
+                ]
+              },
+              "frame": "pair.element_id - 8",
+              "visible": "pair.element_id >= 8 && pair.element_id <= 10"
+            },
+            {
+              "type": "image",
+              "id": "hd_attr",
+              "src": "icons/attributes_1-5.png",
+              "x": 297,
+              "y": 153.5,
+              "w": 9,
+              "h": 9,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  5,
+                  1
+                ]
+              },
+              "frame": "pair.attribute_id - 1",
+              "visible": "pair.attribute_id >= 1 && pair.attribute_id <= 5"
+            },
+            {
+              "type": "image",
+              "id": "rule",
+              "src": "frames/rule.png",
+              "x": 158,
+              "y": 165,
+              "w": 152,
+              "h": 2,
+              "filter": "nearest"
+            },
+            {
+              "type": "repeat",
+              "id": "rows",
+              "list": "pair.row",
+              "component": "classic_pair_row",
+              "max": 2,
+              "x": 158,
+              "y": 169,
+              "layout": "column",
+              "gap": 0
+            },
+            {
+              "type": "image",
+              "id": "rule2",
+              "src": "frames/rule.png",
+              "x": 158,
+              "y": 199,
+              "w": 152,
+              "h": 2,
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "mp_label",
+              "x": 173,
+              "y": 203.5,
+              "w": 13,
+              "h": 8,
+              "text": "{pair.mp_label}",
+              "font": "f1",
+              "size": 8,
+              "color": "$lbl_mp"
+            },
+            {
+              "type": "bar",
+              "id": "mp_bar",
+              "x": 187,
+              "y": 205,
+              "w": 64,
+              "h": 5.5,
+              "bind": "pair.mp",
+              "max": "pair.max_mp",
+              "dir": "ltr",
+              "fill": {
+                "gradient": [
+                  [
+                    0,
+                    "$mp_dark"
+                  ],
+                  [
+                    1,
+                    "$mp"
+                  ]
+                ],
+                "angle": 0
+              },
+              "track": "$track",
+              "border": [
+                0.6,
+                "#000000"
+              ]
+            },
+            {
+              "type": "text",
+              "id": "mp_text",
+              "x": 255,
+              "y": 204.5,
+              "w": 23,
+              "h": 7,
+              "text": "{pair.mp}",
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
+            },
+            {
+              "type": "text",
+              "id": "mp_slash",
+              "x": 278.5,
+              "y": 204.5,
+              "w": 5,
+              "h": 7,
+              "text": "/",
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "center"
+            },
+            {
+              "type": "text",
+              "id": "mp_max",
+              "x": 283,
+              "y": 204.5,
+              "w": 23,
+              "h": 7,
+              "text": "{pair.max_mp}",
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
+            }
+          ]
         }
       ]
     }

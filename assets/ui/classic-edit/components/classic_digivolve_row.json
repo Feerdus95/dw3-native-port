@@ -1,48 +1,53 @@
 {
   "component": "classic_digivolve_row",
   "size": [
-    110,
-    19
+    152,
+    15
   ],
   "elements": [
     {
-      "type": "image",
-      "id": "box",
-      "src": "disc:battle/36",
+      "type": "nine",
+      "id": "sel",
+      "src": "frames/sel_bar.png",
       "x": 0,
-      "y": -3,
-      "w": 144,
-      "h": 19,
-      "visible": "digivolve.sel != {index}"
+      "y": 0,
+      "w": 152,
+      "h": 14,
+      "slice": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "filter": "nearest",
+      "visible": "digivolve.sel == {index} && {item}.enabled == 1"
     },
     {
-      "type": "image",
-      "id": "box_sel",
-      "src": "disc:battle/36@0-4",
+      "type": "nine",
+      "id": "sel_off",
+      "src": "frames/sel_bar_off.png",
       "x": 0,
-      "y": -3,
-      "w": 144,
-      "h": 19,
-      "frames": {
-        "grid": [
-          5,
-          1
-        ]
-      },
-      "frame_anim": [
-        5,
-        12
+      "y": 0,
+      "w": 152,
+      "h": 14,
+      "slice": [
+        4,
+        4,
+        4,
+        4
       ],
-      "visible": "digivolve.sel == {index}"
+      "filter": "nearest",
+      "visible": "digivolve.sel == {index} && {item}.enabled == 0"
     },
     {
       "type": "image",
       "id": "cursor",
-      "src": "disc:cursor",
+      "src": "disc:cursor/ball",
       "x": 1,
       "y": 1,
       "w": 12,
       "h": 12,
+      "filter": "nearest",
       "frames": {
         "grid": [
           12,
@@ -53,28 +58,132 @@
         12,
         30
       ],
-      "visible": "digivolve.sel == {index}"
+      "visible": "digivolve.sel == {index} && digivolve.locked == 0"
     },
     {
-      "type": "text",
-      "id": "label",
-      "x": 20,
-      "y": 0,
-      "w": 110,
-      "h": 14,
-      "text": "{{item}.label}",
-      "font": "f1",
-      "size": 12,
-      "color": "#ffffff",
+      "type": "image",
+      "id": "cursor_lock",
+      "src": "disc:cursor/ball",
+      "x": 1,
+      "y": 1,
+      "w": 12,
+      "h": 12,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          12,
+          1
+        ]
+      },
+      "frame": "0",
+      "visible": "digivolve.sel == {index} && digivolve.locked == 1"
+    },
+    {
+      "type": "image",
+      "id": "row_elem",
+      "src": "disc:menu/50-56",
+      "x": 15,
+      "y": 2.5,
+      "w": 9,
+      "h": 9,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          7,
+          1
+        ]
+      },
+      "frame": "{item}.element_id - 1",
+      "visible": "{item}.element_id >= 1 && {item}.element_id <= 7",
       "states": [
         {
           "when": "{item}.enabled == 0",
           "set": {
-            "font": "f1_grey"
+            "opacity": 0.4
           }
         }
-      ],
-      "overflow": "marquee"
+      ]
+    },
+    {
+      "type": "image",
+      "id": "row_elem_x",
+      "src": "icons/elements_8-10.png",
+      "x": 15,
+      "y": 2.5,
+      "w": 9,
+      "h": 9,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          3,
+          1
+        ]
+      },
+      "frame": "{item}.element_id - 8",
+      "visible": "{item}.element_id >= 8 && {item}.element_id <= 10",
+      "states": [
+        {
+          "when": "{item}.enabled == 0",
+          "set": {
+            "opacity": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "x": 27,
+      "y": 2,
+      "w": 92,
+      "h": 12,
+      "text": "{{item}.label}",
+      "font": "f1",
+      "size": 10.5,
+      "color": "$ink",
+      "overflow": "marquee",
+      "states": [
+        {
+          "when": "{item}.enabled == 0 && digivolve.sel != {index}",
+          "set": {
+            "font": "f1_grey"
+          }
+        },
+        {
+          "when": "{item}.enabled == 0 && digivolve.sel == {index}",
+          "set": {
+            "color": "$dim_sel"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "level",
+      "x": 120,
+      "y": 3.5,
+      "w": 28,
+      "h": 10,
+      "text": "Lv. {{item}.level}",
+      "font": "f1",
+      "size": 8.5,
+      "color": "$lv_ally",
+      "align": "right",
+      "visible": "{item}.level >= 0",
+      "states": [
+        {
+          "when": "{item}.enabled == 0 && digivolve.sel != {index}",
+          "set": {
+            "font": "f1_grey"
+          }
+        },
+        {
+          "when": "{item}.enabled == 0 && digivolve.sel == {index}",
+          "set": {
+            "color": "$dim_sel"
+          }
+        }
+      ]
     }
   ]
 }

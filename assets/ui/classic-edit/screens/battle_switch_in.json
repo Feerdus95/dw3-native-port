@@ -11,15 +11,96 @@
       "h": 240,
       "children": [
         {
+          "type": "image",
+          "id": "panel1",
+          "src": "frames/g3_list_1.png",
+          "x": 151,
+          "y": 191,
+          "w": 168,
+          "h": 30,
+          "filter": "nearest",
+          "visible": "switch_in.count == 1"
+        },
+        {
+          "type": "image",
+          "id": "panel2",
+          "src": "frames/g3_list_2.png",
+          "x": 151,
+          "y": 176,
+          "w": 168,
+          "h": 45,
+          "filter": "nearest",
+          "visible": "switch_in.count == 2"
+        },
+        {
+          "type": "image",
+          "id": "panel3",
+          "src": "frames/g3_list_3.png",
+          "x": 151,
+          "y": 161,
+          "w": 168,
+          "h": 60,
+          "filter": "nearest",
+          "visible": "switch_in.count == 3"
+        },
+        {
+          "type": "image",
+          "id": "panel4",
+          "src": "frames/g3_list_4.png",
+          "x": 151,
+          "y": 146,
+          "w": 168,
+          "h": 75,
+          "filter": "nearest",
+          "visible": "switch_in.count == 4"
+        },
+        {
           "type": "repeat",
-          "id": "rows",
+          "id": "rows1",
           "list": "switch_in.row",
           "component": "classic_switch_in_row",
           "max": 4,
-          "x": 167,
-          "y": 146,
+          "x": 158,
+          "y": 198,
           "layout": "column",
-          "gap": 0
+          "gap": 0,
+          "visible": "switch_in.count == 1"
+        },
+        {
+          "type": "repeat",
+          "id": "rows2",
+          "list": "switch_in.row",
+          "component": "classic_switch_in_row",
+          "max": 4,
+          "x": 158,
+          "y": 183,
+          "layout": "column",
+          "gap": 0,
+          "visible": "switch_in.count == 2"
+        },
+        {
+          "type": "repeat",
+          "id": "rows3",
+          "list": "switch_in.row",
+          "component": "classic_switch_in_row",
+          "max": 4,
+          "x": 158,
+          "y": 168,
+          "layout": "column",
+          "gap": 0,
+          "visible": "switch_in.count == 3"
+        },
+        {
+          "type": "repeat",
+          "id": "rows4",
+          "list": "switch_in.row",
+          "component": "classic_switch_in_row",
+          "max": 4,
+          "x": 158,
+          "y": 153,
+          "layout": "column",
+          "gap": 0,
+          "visible": "switch_in.count == 4"
         }
       ]
     }

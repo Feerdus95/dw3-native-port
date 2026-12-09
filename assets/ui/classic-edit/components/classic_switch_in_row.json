@@ -1,48 +1,36 @@
 {
   "component": "classic_switch_in_row",
   "size": [
-    110,
-    19
+    152,
+    15
   ],
   "elements": [
     {
-      "type": "image",
-      "id": "box",
-      "src": "disc:battle/36",
+      "type": "nine",
+      "id": "sel",
+      "src": "frames/sel_bar.png",
       "x": 0,
-      "y": -3,
-      "w": 144,
-      "h": 19,
-      "visible": "switch_in.sel != {index}"
-    },
-    {
-      "type": "image",
-      "id": "box_sel",
-      "src": "disc:battle/36@0-4",
-      "x": 0,
-      "y": -3,
-      "w": 144,
-      "h": 19,
-      "frames": {
-        "grid": [
-          5,
-          1
-        ]
-      },
-      "frame_anim": [
-        5,
-        12
+      "y": 0,
+      "w": 152,
+      "h": 14,
+      "slice": [
+        4,
+        4,
+        4,
+        4
       ],
+      "filter": "nearest",
       "visible": "switch_in.sel == {index}"
     },
     {
       "type": "image",
       "id": "cursor",
-      "src": "disc:cursor",
+      "src": "disc:cursor/ball",
       "x": 1,
       "y": 1,
       "w": 12,
       "h": 12,
+      "filter": "nearest",
       "frames": {
         "grid": [
           12,
@@ -53,20 +41,88 @@
         12,
         30
       ],
-      "visible": "switch_in.sel == {index}"
+      "visible": "switch_in.sel == {index} && switch_in.locked == 0"
+    },
+    {
+      "type": "image",
+      "id": "cursor_lock",
+      "src": "disc:cursor/ball",
+      "x": 1,
+      "y": 1,
+      "w": 12,
+      "h": 12,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          12,
+          1
+        ]
+      },
+      "frame": "0",
+      "visible": "switch_in.sel == {index} && switch_in.locked == 1"
+    },
+    {
+      "type": "image",
+      "id": "row_elem",
+      "src": "disc:menu/50-56",
+      "x": 15,
+      "y": 2.5,
+      "w": 9,
+      "h": 9,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          7,
+          1
+        ]
+      },
+      "frame": "{item}.element_id - 1",
+      "visible": "{item}.element_id >= 1 && {item}.element_id <= 7"
+    },
+    {
+      "type": "image",
+      "id": "row_elem_x",
+      "src": "icons/elements_8-10.png",
+      "x": 15,
+      "y": 2.5,
+      "w": 9,
+      "h": 9,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          3,
+          1
+        ]
+      },
+      "frame": "{item}.element_id - 8",
+      "visible": "{item}.element_id >= 8 && {item}.element_id <= 10"
     },
     {
       "type": "text",
       "id": "label",
-      "x": 20,
-      "y": 0,
-      "w": 110,
-      "h": 14,
+      "x": 27,
+      "y": 2,
+      "w": 92,
+      "h": 12,
       "text": "{{item}.label}",
       "font": "f1",
-      "size": 12,
-      "color": "#ffffff",
+      "size": 10.5,
+      "color": "$ink",
       "overflow": "marquee"
+    },
+    {
+      "type": "text",
+      "id": "level",
+      "x": 120,
+      "y": 3.5,
+      "w": 28,
+      "h": 10,
+      "text": "Lv. {{item}.level}",
+      "font": "f1",
+      "size": 8.5,
+      "color": "$lv_ally",
+      "align": "right",
+      "visible": "{item}.level >= 0"
     }
   ]
 }
