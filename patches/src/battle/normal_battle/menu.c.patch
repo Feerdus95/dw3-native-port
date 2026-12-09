@@ -1,6 +1,23 @@
---- a/src/battle/normal_battle/menu.c
-+++ b/src/battle/normal_battle/menu.c
-@@ -432,11 +432,18 @@
+--- a/src/battle/normal_battle/menu.c	2026-12-09 13:04:27.958021800 -0300
++++ b/src/battle/normal_battle/menu.c	2026-12-09 13:04:31.164011100 -0300
+@@ -237,6 +237,16 @@
+     switch (task->step) {
+     case 0:
+     default:
++#ifdef NATIVE
++        if (g_blast_per_turn) { /* each of the partner's turns charges its blast gauge a little; only a hit takes it to 1000 and starts the blast */
++            s32 who = GAME.funcs.getPartyMember(FIGHTSTG_battle.state.active[0]);
++
++            unit = &FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]];
++            if (who >= 0 && unit->hp != 0 && unit->temporary == 0 && BATTLE_SETUP.gauges[who] < 999) {
++                BATTLE_SETUP.gauges[who] = BATTLE_SETUP.gauges[who] + 50 > 999 ? 999 : BATTLE_SETUP.gauges[who] + 50;
++            }
++        }
++#endif
+         index = FIGHTSTG_events.funcs.find(EVENT_PARTNER_TECH, 0, FIGHTSTG_battle.state.active[0]);
+         if (index >= 0) {
+             FIGHTSTG_events.events[index].type = 0;
+@@ -432,11 +442,18 @@
      switch (task->step) {
      case 0:
      default:
@@ -19,7 +36,7 @@
              for (i = 0, unit = FIGHTSTG_battle.state.fighters[1]; i < 3; i++, unit++) {
                  if (unit->id != 0 && unit->hp != 0) {
                      task->setSubstate(task, 5);
-@@ -511,6 +518,9 @@
+@@ -511,6 +528,9 @@
          }
          for (member = 0; member < 3; member++) {
              partner = GAME.funcs.getPartyMember(member);
@@ -29,11 +46,16 @@
              if (partner >= 0) {
                  if ((FIGHTSTG_battle.state.fighters[0] + member)->hp <= 0) {
                      GAME.partners[partner].info.stats[STAT_HP] = 1;
-@@ -814,2 +824,2 @@
+@@ -812,7 +832,7 @@
+ }
+ 
  /* A confused partner's turn (FIGHTER_CONFUSED): the player's turn at step 3,
 -   where only an attack does anything */
 +   where an attack or item can run */
-@@ -825,6 +835,11 @@
+ void WFIGHTMN_runConfusedCommand(BattleMenu *task, BattleMenuChildren *children) {
+     switch (task->step) {
+     case 0:
+@@ -825,6 +845,11 @@
              if (children->commands->action == 0) {
                  children->task.attack = FIGHTSTG_startFirstTech(0);
                  task->setSubstate(task, 2);

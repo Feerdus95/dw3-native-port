@@ -1,6 +1,7 @@
 /* The Saves page: the memory card (saves/card1.mcd) as a page. It shows what each slot holds and whether its extra Digimon still
-   belong to the save (card.c), and it exports the card, imports one and goes back to the last copy. Every change that replaces
-   the card keeps the one it replaces in saves/backups first. The card is only read here, except for those replacements, and
+   belong to the save (card.c), and it exports the card, imports one and goes back to the last copy, each with the card's side
+   file (card1.dw3x, the extra Digimon) when there is one. Every change that replaces the card keeps the one it replaces in
+   saves/backups first. The card is only read here, except for those replacements, and
    never while the game runs. */
 #include "launcher.h"
 
@@ -26,6 +27,40 @@ static void card_path(char *out, int size)
     SDL_snprintf(out, size, "%s/card1.mcd", dir);
 }
 
+/* PATH's side file: the same name with .dw3x for its extension */
+static void side_of(char *out, int size, const char *path)
+{
+    const char *dot = SDL_strrchr(path, '.'), *slash = SDL_strrchr(path, '/'), *back = SDL_strrchr(path, '\\');
+    int stem = (int)SDL_strlen(path);
+    if (dot && (!slash || dot > slash) && (!back || dot > back)) {
+        stem = (int)(dot - path);
+    }
+    SDL_snprintf(out, size, "%.*s.dw3x", stem, path);
+}
+
+/* FROM's side file copied to TO's, when it has one; false only when it has one and the copy failed */
+static bool copy_side(const char *from, const char *to)
+{
+    char a[1300], b[1300];
+    side_of(a, sizeof a, from);
+    side_of(b, sizeof b, to);
+    return !SDL_GetPathInfo(a, NULL) || SDL_CopyFile(a, b);
+}
+
+/* PATH and its side file, parsed */
+static bool parse_with_side(const char *path, Card *c)
+{
+    char side[1300];
+    size_t size = 0, side_size = 0;
+    Uint8 *data = SDL_LoadFile(path, &size), *sdata;
+    side_of(side, sizeof side, path);
+    sdata = SDL_LoadFile(side, &side_size);
+    const bool ok = data && card_parse(data, size, sdata, side_size, c);
+    SDL_free(data);
+    SDL_free(sdata);
+    return ok;
+}
+
 static Card s_card;
 static bool s_has; /* the card is there and is this game's */
 static SDL_Time s_mtime;
@@ -44,11 +79,8 @@ static void refresh(bool force)
         s_has = false;
         s_mtime = 0;
     } else if (force || info.modify_time != s_mtime) {
-        size_t size = 0;
-        Uint8 *data = SDL_LoadFile(path, &size);
         s_mtime = info.modify_time;
-        s_has = data && card_parse(data, size, &s_card);
-        SDL_free(data);
+        s_has = parse_with_side(path, &s_card);
     }
 }
 
@@ -82,26 +114,37 @@ static bool keep_current(void)
         }
         SDL_snprintf(name, sizeof name, "%s/backups/card1-%s%s.mcd", dir, stamp, suffix);
         if (!SDL_GetPathInfo(name, NULL)) {
-            return SDL_CopyFile(card, name);
+            return SDL_CopyFile(card, name) && copy_side(card, name);
         }
     }
     return false;
 }
 
-/* the card becomes the file's: copied beside it, then renamed over, so a failure leaves the card as it was */
+/* FROM becomes TO: copied beside it, then renamed over, so a failure leaves TO as it was */
+static bool replace(const char *from, const char *to)
+{
+    char tmp[1310];
+    SDL_snprintf(tmp, sizeof tmp, "%s.tmp", to);
+    return SDL_CopyFile(from, tmp) && SDL_RenamePath(tmp, to);
+}
+
+/* the card becomes the file's, and its side file the file's when it has one (first, as the game writes them); a card with
+   none keeps the side file there is, whose sections for other saves are just not used */
 static bool install(const char *from)
 {
-    char card[1200], tmp[1210];
+    char card[1200], side[1300], from_side[1300];
     card_path(card, sizeof card);
-    SDL_snprintf(tmp, sizeof tmp, "%s.tmp", card);
-    return SDL_CopyFile(from, tmp) && SDL_RenamePath(tmp, card);
+    side_of(side, sizeof side, card);
+    side_of(from_side, sizeof from_side, from);
+    return (!SDL_GetPathInfo(from_side, NULL) || replace(from_side, side)) && replace(from, card);
 }
 
 static SDL_EnumerationResult newest(void *ctx, const char *dir, const char *name)
 {
     char *best = ctx; /* names are dates: the greatest is the newest */
     (void)dir;
-    if (!SDL_strncmp(name, "card1-", 6) && SDL_strcmp(name, best) > 0) {
+    const size_t n = SDL_strlen(name); /* the cards, not their side files */
+    if (!SDL_strncmp(name, "card1-", 6) && n > 4 && !SDL_strcmp(name + n - 4, ".mcd") && SDL_strcmp(name, best) > 0) {
         SDL_strlcpy(best, name, 128);
     }
     return SDL_ENUM_CONTINUE;
@@ -111,11 +154,8 @@ static const char *s_message(int id) { return L->s[id]; }
 
 static void import_card(const char *file)
 {
-    size_t size = 0;
-    Uint8 *data = SDL_LoadFile(file, &size);
     Card c;
-    const bool ok = data && card_parse(data, size, &c);
-    SDL_free(data);
+    const bool ok = parse_with_side(file, &c);
     if (!ok) {
         g_app.note = s_message(S_SV_REJECT);
     } else if (!keep_current() || !install(file)) {
@@ -123,7 +163,7 @@ static void import_card(const char *file)
     } else {
         bool warn = false;
         for (int k = 0; k < SAVE_SLOTS; k++) {
-            warn = warn || c.slot[k].forms == F_STALE || c.slot[k].forms == F_BAD;
+            warn = warn || c.slot[k].forms == F_STALE || c.slot[k].forms == F_BAD || c.slot[k].side == F_STALE;
         }
         g_app.note = s_message(warn ? S_SV_WARN : S_SV_IMPORTED);
     }
@@ -202,7 +242,7 @@ void saves_poll(void)
     }
     card_path(card, sizeof card);
     if (s_kind == S_EXPORT) {
-        g_app.note = s_message(SDL_CopyFile(card, s_answer) ? S_SV_EXPORTED : S_SV_FAILED);
+        g_app.note = s_message(SDL_CopyFile(card, s_answer) && copy_side(card, s_answer) ? S_SV_EXPORTED : S_SV_FAILED);
     } else if (game_running()) {
         g_app.note = s_message(S_GAME_RUNNING);
     } else {
@@ -278,10 +318,21 @@ static bool same_file(const char *a, const char *b)
     return same;
 }
 
+static SDL_EnumerationResult remove_one(void *unused, const char *dir, const char *name)
+{
+    char path[1400];
+    (void)unused;
+    SDL_snprintf(path, sizeof path, "%s%s", dir, name);
+    SDL_RemovePath(path);
+    return SDL_ENUM_CONTINUE;
+}
+
 int saves_selftest(void)
 {
     static Uint8 one[CARD_SIZE], two[CARD_SIZE];
-    char root[1100], dir[1200], card[1200], first[1200], second[1200], copy[1300], name[128];
+    Uint8 side_one[256], side_two[256];
+    size_t size_one, size_two;
+    char root[1100], dir[1200], card[1200], first[1200], second[1200], copy[1300], name[128], side[1300], other[1300], kept[1300];
     int bad = card_selftest();
     SDL_snprintf(root, sizeof root, "%scheck-saves", SDL_GetBasePath());
     s_root = root;
@@ -289,33 +340,41 @@ int saves_selftest(void)
     card_make(one);
     SDL_memcpy(two, one, sizeof two);
     two[CARD_SIZE - 1] ^= 1; /* another card with the same save, told apart by its last byte */
+    card_side_make(one, side_one, &size_one, 1);
+    card_side_make(two, side_two, &size_two, 2); /* and side files of one form and of two */
     card_path(card, sizeof card);
+    side_of(side, sizeof side, card);
     SDL_snprintf(first, sizeof first, "%s/first.mcd", root);
     SDL_snprintf(second, sizeof second, "%s/second.mcd", root);
     SDL_snprintf(dir, sizeof dir, "%s/backups", root);
     bad += !SDL_SaveFile(card, one, sizeof one) || !SDL_SaveFile(first, one, sizeof one) || !SDL_SaveFile(second, two, sizeof two);
-    import_card(second); /* the card is the second's, the one it had kept */
+    SDL_snprintf(other, sizeof other, "%s/first.dw3x", root);
+    bad += !SDL_SaveFile(side, side_one, size_one) || !SDL_SaveFile(other, side_one, size_one);
+    SDL_snprintf(other, sizeof other, "%s/second.dw3x", root);
+    bad += !SDL_SaveFile(other, side_two, size_two);
+    import_card(second); /* the card is the second's, its side file too; the ones it had are kept */
     name[0] = 0;
-    SDL_EnumerateDirectory(dir, newest, name);
+    SDL_EnumerateDirectory(dir, newest, name); /* a card, never a side file */
     SDL_snprintf(copy, sizeof copy, "%s/%s", dir, name);
-    bad += !same_file(card, second) || !name[0] || !same_file(copy, first);
-    restore_last(); /* back to the first, the second kept */
-    bad += !same_file(card, first);
+    bad += !same_file(card, second) || !name[0] || !same_file(copy, first) || !same_file(side, other);
+    bad += SDL_strlen(name) < 4 || SDL_strcmp(name + SDL_strlen(name) - 4, ".mcd") != 0;
+    side_of(kept, sizeof kept, copy);
+    SDL_snprintf(other, sizeof other, "%s/first.dw3x", root);
+    bad += !same_file(kept, other);
+    bad += !s_has || s_card.slot[1].side != F_READY || s_card.slot[1].count != 3;
+    restore_last(); /* back to the first, with its side file, the second kept */
+    bad += !same_file(card, first) || !same_file(side, other);
     SDL_SaveFile(second, one, 100); /* a file that isn't a card changes nothing */
     import_card(second);
     bad += !same_file(card, first);
-    for (int i = 0; i < 8; i++) { /* clean up: the copies, then the folders */
-        name[0] = 0;
-        SDL_EnumerateDirectory(dir, newest, name);
-        SDL_snprintf(copy, sizeof copy, "%s/%s", dir, name);
-        if (name[0]) {
-            SDL_RemovePath(copy);
-        }
-    }
+    /* exported: the side file goes beside it */
+    SDL_snprintf(other, sizeof other, "%s/export.mcd", root);
+    bad += !SDL_CopyFile(card, other) || !copy_side(card, other);
+    SDL_snprintf(other, sizeof other, "%s/export.dw3x", root);
+    bad += !same_file(other, side);
+    SDL_EnumerateDirectory(dir, remove_one, NULL); /* clean up: the copies, then the folders */
     SDL_RemovePath(dir);
-    SDL_RemovePath(card);
-    SDL_RemovePath(first);
-    SDL_RemovePath(second);
+    SDL_EnumerateDirectory(root, remove_one, NULL);
     SDL_RemovePath(root);
     s_root = NULL;
     return bad;

@@ -1,5 +1,5 @@
---- a/src/menus/digimon_lab/entry_panel.c	2026-11-16 13:01:10.680338600 -0300
-+++ b/src/menus/digimon_lab/entry_panel.c	2026-11-16 13:01:12.459872500 -0300
+--- a/src/menus/digimon_lab/entry_panel.c	2026-12-09 16:14:07.417324600 -0300
++++ b/src/menus/digimon_lab/entry_panel.c	2026-12-09 16:14:07.478833300 -0300
 @@ -3,25 +3,91 @@
  
  #include "menus/digimon_lab.h"
@@ -166,7 +166,21 @@
      }
  }
  
-@@ -480,6 +545,7 @@
+@@ -397,7 +462,13 @@
+         panel->fades[0].duration = 10;
+         STGDGLAB_data.funcs.startFade(panel->fades, 1);
+         GAME.funcs.getPartnerSlots(panel->partner, panel->slots);
++#ifdef NATIVE
++        /* a partner's 44 and every extra form it has (native.h), in the port's room: the page drawn reads past the last */
++        panel->entries = native_room(NATIVE_ROOM_ENTRIES, (PARTNER_ENTRY_COUNT + native_extra_forms() + 16) * sizeof(s16));
++        panel->entryCount = native_list_partner_entries(panel->partner, (u16 *)panel->entries, PARTNER_ENTRY_COUNT + native_extra_forms());
++#else
+         panel->entryCount = GAME.funcs.listPartnerEntries(panel->partner, panel->entries);
++#endif
+         STGDGLAB_createEntryPanelWindows(panel, windows);
+         panel->fades[1].duration = 10;
+         break;
+@@ -480,6 +551,7 @@
              }
              break;
          }
@@ -174,3 +188,14 @@
          drawEntryPanel(panel);
          break;
      case TASK_DONE:
+@@ -493,6 +565,10 @@
+ LabEntryPanel *STGDGLAB_createEntryPanel(s32 partner, s32 slot) {
+     LabEntryPanel *panel = createTask(STGDGLAB_updateEntryPanel, sizeof(LabEntryPanel), 0xA0);
+ 
++#ifdef NATIVE
++    panel->entries = native_room(NATIVE_ROOM_ENTRIES, (PARTNER_ENTRY_COUNT + native_extra_forms() + 16) * sizeof(s16)); /* empty until listed */
++#endif
++
+     panel->layer = SCREEN_LAYER;
+     panel->depth = 6;
+     panel->partner = partner;

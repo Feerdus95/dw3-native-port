@@ -137,6 +137,8 @@ extern int g_log;
 
 /* native.ini switches (main.c) */
 extern int g_debug;         /* debug = 1: the debug keys (state.c) */
+extern int g_game_language; /* game_language = unset 0, en 1, fr 2, de 3, it 4, es 5, ja 6, retrad 7 (language.c) */
+extern const char *const GAME_LANG_KEYS[8];
 extern int g_renderer;      /* renderer = auto 0, d3d12 1, gl 2: the 64-bit build's choice (gfx.c) */
 extern int g_depth; /* the options menu's Depth buffer: the 3D models' polygons by their depth, not the PSX's order (gl.c) */
 extern int g_subpixel; /* the options menu's Sub-pixel 3D: 0 snaps vertices to the 1x pixel (gte.c), for comparing */
@@ -268,6 +270,9 @@ void native_files_changed(void); /* files.c: a file option changed, sizes are as
 extern int g_technique_visuals; /* technique_visuals = 1: mapped player technique effects (mods.c) */
 extern int g_sober_disk_shops; /* sober_disk_shops = 1: Sober Disk shops and Item while confused (mods.c) */
 extern int g_full_exp_eligible[3]; /* battle-end reward eligibility by party slot (mods.c) */
+extern int g_blast_per_turn; /* blast_per_turn = 1: the blast gauge charges every turn (mods.c) */
+extern int g_dv_exp_share; /* dv_exp_share = 1: Digimon EXP for the bench (mods.c) */
+extern int g_dv_share[3];
 extern int g_full_exp_report; /* the option captured for the current report (mods.c) */
 /* a file an option makes anew, whole, or NULL for the game's (mods.c; packs.c, bladegaru.c) */
 const uint8_t *made_file(int fid, long *size);

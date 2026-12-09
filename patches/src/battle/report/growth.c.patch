@@ -29,7 +29,7 @@
 +       Grizzmon's DNA partner, learnt with both at level 40; then the Digimon mods
 +       (platform/digimon_mods.c), each learnt with the two Digimon its manifest names */
 +    {
-+        static Evolution all[45 + NATIVE_MAX_MODS];
++        Evolution *all = native_room(NATIVE_ROOM_GROWTH, (PARTNER_ENTRY_COUNT + native_extra_forms()) * sizeof(Evolution));
 +
 +        total = 44;
 +        memcpy(all, list, 44 * sizeof(Evolution));
@@ -40,10 +40,10 @@
 +            all[total].stat = 0, all[total].value = 1;
 +            total++;
 +        }
-+        for (n = 0; n < NATIVE_MAX_MODS; n++) { /* the Digimon mods': each learnt with the two Digimon its manifest names */
++        for (n = 0; n < native_mods_count(); n++) { /* the Digimon mods': each learnt with the two Digimon its manifest names */
 +            const NativeMod *m = native_mod_at(n);
 +
-+            if (m != NULL && m->needs[0] > 0 && m->needs[2] > 0) {
++            if (m->needs[0] > 0 && m->needs[2] > 0) {
 +                all[total].digimon = m->slot + 1;
 +                all[total].needs[0].digimon = m->needs[0], all[total].needs[0].level = m->needs[1];
 +                all[total].needs[1].digimon = m->needs[2], all[total].needs[1].level = m->needs[3];

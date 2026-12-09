@@ -1,5 +1,5 @@
---- a/src/battle/report/report.c
-+++ b/src/battle/report/report.c
+--- a/src/battle/report/report.c	2026-12-09 16:13:56.318380300 -0300
++++ b/src/battle/report/report.c	2026-12-09 16:13:56.374406300 -0300
 @@ -15,9 +15,45 @@
      window->setLines(window, 2);
  }
@@ -82,7 +82,19 @@
      sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x1E, report->bgScroll, report->bgScroll);
      sprite.setLayerId(report->layer, report->depth - 1);
      if (report->header.level != 0) {
-@@ -297,6 +355,9 @@
+@@ -64,7 +122,11 @@
+    last one goes on to the money */
+ static inline void selectNextPartner(FightReport *report, FightReportChildren *children) {
+     if (report->step < report->count) {
++#ifdef NATIVE
++        if (report->exp[report->step] == 0 && !g_dv_share[report->step]) {
++#else
+         if (report->exp[report->step] == 0) {
++#endif
+             report->step++;
+         } else {
+             STFGTREP_funcs.startFade(&report->header, 1);
+@@ -297,6 +359,9 @@
          switch (report->substate) {
          case 0:
          default:
@@ -92,9 +104,28 @@
              STFGTREP_funcs.loadFiles();
              report->substate++;
              break;
-@@ -335,6 +396,17 @@
+@@ -334,7 +399,36 @@
+                 exp = STFGTREP_rewards[BATTLE_RESULT.battle].exp / 3;
                  break;
              }
++#ifdef NATIVE
++            /* dv_exp_share: a partner still standing that didn't fight gets its selected digivolution's Digimon EXP (no EXP of its own) */
++            for (i = 0; i < 3; i++) {
++                s16 shareSlots[3];
++                s32 member = GAME.funcs.getPartyMember(i);
++                s32 k;
++
++                g_dv_share[i] = 0;
++                if (g_dv_exp_share && !g_full_exp_report && member >= 0 && BATTLE_RESULT.partners[i].fought == 0 && g_full_exp_eligible[i]) {
++                    GAME.funcs.getPartnerSlots(member, shareSlots);
++                    for (k = 0; k < 3; k++) {
++                        if (shareSlots[k] >= 4 && shareSlots[k] == GAME.partners[member].battleDigivolve) {
++                            g_dv_share[i] = 1;
++                        }
++                    }
++                }
++            }
++#endif
              for (i = 0; i < report->count; i++) {
 +#ifdef NATIVE
 +                if (g_full_exp_report) {
@@ -110,7 +141,7 @@
                  if (BATTLE_RESULT.partners[i].fought != 0) {
                      children->partners[i] = STFGTREP_createPartner(report, i, exp);
                      report->exp[i] = children->partners[i]->boostExp(children->partners[i]);
-@@ -344,10 +416,16 @@
+@@ -344,10 +438,16 @@
              }
              report->header.duration = 10;
              report->footer.duration = 10;

@@ -30,6 +30,7 @@ TESTS = {
     "ui": ["platform/ui_disc.c", "platform/ui_doc.c", "platform/ui_expr.c", "platform/ui_geom.c", "platform/ui_text.c", "platform/ui_frame.c", "platform/ui_battle.c", "platform/json.c"],
     "menuedit": [],  # the test includes platform/menuedit.c, to reach its static snap
     "memcard_forms": ["platform/memcard.c", "platform/forms.c"],
+    "dw3x": ["platform/forms.c"],
     "gte": [],
     "softvram": ["platform/gpu_draw.c", "platform/gpu.c"],
     "technique_visuals": ["platform/technique_visuals.c"],

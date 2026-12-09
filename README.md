@@ -106,9 +106,11 @@ restore first keeps the card you had in `saves/backups/`.
 
 **Extra Digimon and your saves.** The game's slots stay as the original game writes them, so a card from the port loads
 in the original game or an emulator. The Digimon the port adds beyond the game's 44 (BladeGarurumon and the Digimon mods) are
-kept in a separate area of the card file, tied to the save they were made with, so the original game doesn't see them.
+kept beside the card in `saves/card1.dw3x`, tied to the save they were made with, so the original game doesn't see them
+(BladeGarurumon and the mods of ids 472 to 475 also in a separate area of the card file, where older versions of the port
+look). A Digimon mod that isn't installed keeps its Digimon in the saves until it is back.
 If a slot is saved again by the original game, an emulator or another card, those Digimon are left out of it (the
-launcher marks it) and the port keeps a copy as `saves/card1.pre-stale.mcd` before its next save. Older versions of the port
+launcher marks it) and the port keeps a copy as `saves/card1.pre-stale.mcd` before its next save (the last three different ones, as `.1` and `.2` after it). Older versions of the port
 don't see them either: copy your `saves/` folder before updating.
 
 ## Controls
@@ -169,6 +171,7 @@ button can be changed in the options menu's Input tab, **Controls**.
 | Menus in fast forward | with fast forward on, a menu's cursor keeps its normal pace while a direction is held, instead of racing at x2, x3 or x5 |
 | Menu cursor wraps | up from the first row goes to the last and down from the last to the first, in the field menu, the item lists, the shops and the techniques list; the other menus keep stopping at their ends |
 | Skip PRESS START | the title screen shows New game / Continue at once, without waiting for Start (and without its ten seconds' timeout) |
+| Game language | `game_language` (Input tab, launcher): `en`, `fr`, `de`, `it`, `es`, `ja` or `retrad` (the Spanish retranslation) skips the language screen at start and opens the game in that language; `unset` shows the screen. Takes effect on restart. Unset by default |
 | Skip scenes | square held about two thirds of a second in a cutscene that takes the controls skips the rest of its dialogues and moves; what the scene does (story flags, poses, a map change) still happens. One hold goes on through the scenes and movies that follow, until you have the controls back, the name entry screen opens or a battle starts, so a new game goes straight to the name entry. A cue at the bottom left fills while it is held. Battle summons and a few scenes the game runs in code are not skipped yet. Off by default |
 | Vibration, Stick deadzone | the gamepad |
 | Fast text | holding X advances the texts, outside battles and card games. After [Dmw2003FastText](https://github.com/markisha64/Dmw2003FastText), by markisha64 |
@@ -226,6 +229,8 @@ button can be changed in the options menu's Input tab, **Controls**.
     bladegarurumon = 1   ; 0: partners don't learn BladeGarurumon
     full_exp_share = 0   ; 1: full EXP and Digimon EXP for non-KO party members
     scan_enemy = 0       ; 1: the Scan battle command (needs an HD interface theme)
+    dv_exp_share = 0     ; 1: Digimon EXP for the selected digivolution of non-KO partners that did not fight
+    blast_per_turn = 0   ; 1: the blast gauge charges a little each partner turn
     technique_visuals = 1 ; 0: original player technique visuals
     sober_disk_shops = 0 ; 1: Sober Disk in every city shop and Item while confused
     save_anywhere = 0    ; 1: a SAVE row in the field menu, to save anywhere
@@ -249,16 +254,19 @@ the folder) turns it off, and the HUD and Scan panel then show no attribute or e
 `--check-mods` says why.
 
 **Digimon mods.** Any folder `data/mods/digimon/<name>/` with a `digimon.json` adds one more Digimon partners can digivolve into, with no
-change to the port (up to 4 at once). The mod is on while its model, the file `data/mods/<fid>.bin`, is there and `"enabled"` isn't `false` or 0;
+change to the port (up to 1000 at once). The mod is on while its model, the file `data/mods/<fid>.bin`, is there and `"enabled"` isn't `false` or 0;
 the launcher and `native.ini` have no switch for it. The model and the manifest come from a converter (the model viewer's DW2 tab, or
 `dw2-extractor/flame_dcb.py`, which makes Flamedramon's from your own Digimon World 2 and Digital Card Battle discs), or you write them.
 The manifest is JSON (numbers, strings, `true`/`false` and lists). Every manifest is checked when the game starts: one that would make
 the game read what isn't there, or holds a number its field can't take, is left out and the reason is written to the log
-(`digimon mod <folder>: rejected, ...`); what is only unusual loads with a `warning`. Two mods that want the same id, the same fusion pair
+(`digimon mod <folder>: rejected, ...`); what is only unusual loads with a `warning`. Two mods with the same identity (`uid` or `id`), the same fusion pair
 or the same effect id are all left out (none wins by the order of the folders). Add `"schema_version": 1` (what a manifest without one is) and, for
 whoever shares it, `"author"` and `"version"`:
 
-- `id` (472, 473, ...: one a mod, it is how a save knows the form), `name` (ASCII), `fid`, `subs` [skeleton, motions, effects], `like` (a
+- `uid` (3 to 63 letters, digits, `.`, `_`, `/` or `-`; case doesn't matter): what a save knows the Digimon by, so it stays the same
+  once the mod is shared. Without it one is made from `author` and `name` (with a warning): renaming either loses the Digimon in the saves.
+  `id` is only for the first mods (472 to 475), whose saves knew them by it: kept as their identity, never to be changed once played;
+  any other `id` is ignored. `name` (ASCII), `fid`, `subs` [skeleton, motions, effects], `like` (a
   model whose record gives it cameras and face: 259, ExVeemon), `template` (a Digimon of the game it starts from, 40: MetalGarurumon).
 - `hp_permille`, `mp_permille`, `stats` [strength, defense, spirit, wisdom, speed], `resists` [fire, water, ice, wind, thunder, machine, dark],
   `status`, `learn` (the six levels it learns techniques), `known`, `needs` [Digimon, level, Digimon, level]: what a partner needs to learn it.

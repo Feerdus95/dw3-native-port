@@ -39,9 +39,9 @@ void art_flag(int x, int y, int lang); /* 16x10: en, es, fr, de, it */
 enum {
     O_FPS, O_FULLSCREEN, O_WINDOW, O_WIDESCREEN, O_VSYNC, O_MOVIES, O_INACTIVE, O_RENDERER,
     O_RESOLUTION, O_PERSPECTIVE, O_SMOOTH_3D, O_TRUE_COLOR, O_DITHER, O_SOFT_SHADOWS, O_BATTLE_SHADOWS, O_BATTLE_SKY, O_BATTLE_FORM_NAME, O_SHARPEN, O_BRIGHTNESS, O_GAMMA, O_SATURATION, O_SCANLINES, O_INTEGER, O_SMAA, O_FSR, O_UP_MODE,
-    O_ICONS, O_RUMBLE, O_DEADZONE, O_FF_MENUS, O_SKIP_START, O_SKIP_SCENES, O_MENU_WRAP,
+    O_ICONS, O_RUMBLE, O_DEADZONE, O_FF_MENUS, O_SKIP_START, O_SKIP_SCENES, O_GAME_LANG, O_MENU_WRAP,
     O_FAST_TEXT, O_FAST_TRAVEL, O_OBJECTIVE, O_JOURNAL, O_PACKS,
-    O_BLADEGARURUMON, O_FULL_EXP_SHARE, O_SCAN_ENEMY, O_TECH_VISUALS, O_SOBER_DISK, O_HEAL_LEVELUP, O_SAVE_ANYWHERE, O_FIX_EQUIP, O_CUSTOM_EFFECTS, O_CUSTOM_SOUNDS, O_CUSTOM_SCRIPTS, O_FIELD_MODEL3D, O_CUSTOM_DIGIMONS, O_CUSTOM_AGUMON, O_CUSTOM_VEEMON, O_FIELD_NPC3D, O_HD_UI, O_DV_INDICATOR,
+    O_BLADEGARURUMON, O_FULL_EXP_SHARE, O_DV_EXP_SHARE, O_BLAST_PER_TURN, O_SCAN_ENEMY, O_TECH_VISUALS, O_SOBER_DISK, O_HEAL_LEVELUP, O_SAVE_ANYWHERE, O_FIX_EQUIP, O_CUSTOM_EFFECTS, O_CUSTOM_SOUNDS, O_CUSTOM_SCRIPTS, O_FIELD_MODEL3D, O_CUSTOM_DIGIMONS, O_CUSTOM_AGUMON, O_CUSTOM_VEEMON, O_FIELD_NPC3D, O_HD_UI, O_DV_INDICATOR,
     O_COUNT
 };
 enum {
@@ -50,7 +50,7 @@ enum {
     S_RELEASE, S_RELEASE_D, S_U_CLOSE_GAME, S_READY, S_DISC_OK, S_VERSION,
     S_BROWSE, S_NEED, S_ONCE, S_DROP, S_OR, S_ISO, S_KEYS, S_READING, S_CANCEL,
     S_E_OPEN, S_E_GAME, S_E_BAD, S_E_WRITE, S_E_READ, S_E_TRUNCATED, S_E_CUE, S_E_SPACE, S_SEE_LOG,
-    S_DISPLAY, S_GRAPHICS, S_INPUT, S_MODS, S_PLAYABLE, S_RESET, S_RESET_D, S_SWAP, S_SWAP_D, S_ON, S_OFF, S_AUTO, S_KEYBOARD, S_MUTE, S_PAUSE, S_DV_BOTH, S_DV_BAR, S_DV_NUMBER,
+    S_DISPLAY, S_GRAPHICS, S_INPUT, S_MODS, S_PLAYABLE, S_RESET, S_RESET_D, S_SWAP, S_SWAP_D, S_ON, S_OFF, S_AUTO, S_UNSET, S_KEYBOARD, S_MUTE, S_PAUSE, S_DV_BOTH, S_DV_BAR, S_DV_NUMBER,
     S_BACK, S_BACK_D, S_FOLDER, S_FOLDER_D, S_LOG, S_LOG_D, S_VIEWER, S_VIEWER_D, S_EDITOR, S_EDITOR_D, S_STUDIO, S_STUDIO_D, S_STUDIO_MISSING, S_CHECK, S_CHECK_D,
     S_CHECKING, S_UP_TO_DATE, S_CHECK_FAILED, S_GAME_RUNNING, S_GAME_FAILED, S_NO_EXE, S_SAVE_FAILED, S_NO_LOG,
     S_HINT_MENU, S_HINT_SETTINGS,
@@ -252,10 +252,12 @@ Uint32 team_colour(int partner);
 enum { SAVE_SLOTS = 3, CARD_SIZE = 131072 };
 enum { SL_EMPTY, SL_OK, SL_DAMAGED };
 enum { F_NONE, F_READY, F_STALE, F_NEWER, F_BAD };
-typedef struct { int state, forms, count, hours, minutes; } SlotInfo;
+typedef struct { int state, forms, count, hours, minutes, side; } SlotInfo; /* side: the side file's state for the slot (F_*) */
 typedef struct { SlotInfo slot[SAVE_SLOTS]; } Card;
-bool card_parse(const Uint8 *d, size_t size, Card *c); /* false when it isn't a card with this game's save in it */
+/* false when it isn't a card with this game's save in it; SIDE is its side file (card1.dw3x), NULL when there's none */
+bool card_parse(const Uint8 *d, size_t size, const Uint8 *side, size_t side_size, Card *c);
 void card_make(Uint8 *d);                              /* for the checks: a card with a save in its second slot */
+void card_side_make(const Uint8 *d, Uint8 *out, size_t *size, int n); /* ...and a side file with N forms for it */
 int card_selftest(void);
 
 /* saves.c: the memory card as a page: what its slots hold, export, import and the copies kept */

@@ -1,11 +1,26 @@
 --- a/include/menus/digimon_lab.h
 +++ b/include/menus/digimon_lab.h
-@@ -106,7 +106,7 @@
+@@ -110,7 +110,11 @@
      /* 0x0C0 */ u8 pad[0xC8 - 0xC0]; /* never read or written */
      /* 0x0C8 */ s32 picked; /* the list's cursor when an entry was picked */
      /* 0x0CC */ s16 slots[3]; /* getPartnerSlots */
--    /* 0x0D2 */ s16 entries[45]; /* listPartnerEntries */
-+    /* 0x0D2 */ s16 entries[46]; /* listPartnerEntries (and the port's two extra forms) */
++#ifdef NATIVE
++    s16 *entries; /* listPartnerEntries and the port's extra forms: native_room's (native.h) */
++#else
+     /* 0x0D2 */ s16 entries[45]; /* listPartnerEntries */
++#endif
      /* 0x12C */ s32 entryCount;
  } LabSlotScreen;
  
+@@ -177,7 +181,11 @@
+     /* 0x6C */ s32 blinkTime;
+     /* 0x70 */ s32 blink;
+     /* 0x74 */ s16 slots[3]; /* getPartnerSlots */
++#ifdef NATIVE
++    s16 *entries; /* the same */
++#else
+     /* 0x7A */ s16 entries[47]; /* listPartnerEntries */
++#endif
+     /* 0xD8 */ s32 entryCount;
+     /* 0xDC */ PanelAnim fades[2];
+     /* 0xFC */ s32 option; /* the slot to digivolve to in battle, 3 for none */

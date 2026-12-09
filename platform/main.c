@@ -78,7 +78,7 @@ static int load_boot_image(void) {
    scale = <window size in 320x240 steps>, dither = 0/1, smooth_movies = 0/1,
    debug = 0/1, perf = 0/1 (the battle's performance meter; F10), log = <subsystems>, deadzone = <0..32767>, rumble = 0/1, fps = 50/60,
    render_scale = 1-8, fast_text = 0/1, fast_travel = 0/1, map_objective = 0/1, journal = 0/1, extra_packs = 0/1,
-   bladegarurumon = 0/1, full_exp_share = 0/1, scan_enemy = 0/1, technique_visuals = 0/1, sober_disk_shops = 0/1 (Items while confused), heal_on_levelup = 0/1, skip_press_start = 0/1, skip_scenes = 0/1, ff_menu_speed = 0/1, menu_wrap = 0/1, battle_form_name = 0/1, fix_equip_stacking = 0/1, save_anywhere = 0/1, soft_shadows = 0/1, true_color = 0/1, perspective = 0/1,
+   bladegarurumon = 0/1, full_exp_share = 0/1, dv_exp_share = 0/1, blast_per_turn = 0/1, scan_enemy = 0/1, technique_visuals = 0/1, sober_disk_shops = 0/1 (Items while confused), heal_on_levelup = 0/1, skip_press_start = 0/1, skip_scenes = 0/1, ff_menu_speed = 0/1, menu_wrap = 0/1, battle_form_name = 0/1, fix_equip_stacking = 0/1, save_anywhere = 0/1, soft_shadows = 0/1, true_color = 0/1, perspective = 0/1,
    smooth_3d = 0/1, battle_shadows = 0/1, battle_sky = 0/1, widescreen = 0/1,
    sharpen = 0-10, brightness, gamma, saturation = -10 to 10, scanlines = 0-10, integer_scale = 0/1, smaa = 0/1, fsr = 0/1,
    vsync = 0/1, inactive_window = 0 nothing / 1 mute / 2 pause;
@@ -225,6 +225,10 @@ static void read_ini(int data_only) {
             g_full_exp_share = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "scan_enemy") == 0) {
             g_scan_enemy = atoi(value) != 0;
+        } else if (SDL_strcasecmp(key, "blast_per_turn") == 0) {
+            g_blast_per_turn = atoi(value) != 0;
+        } else if (SDL_strcasecmp(key, "dv_exp_share") == 0) {
+            g_dv_exp_share = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "technique_visuals") == 0) {
             g_technique_visuals = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "sober_disk_shops") == 0) {
@@ -241,6 +245,14 @@ static void read_ini(int data_only) {
             g_skip_press_start = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "skip_scenes") == 0) {
             g_skip_scenes = atoi(value) != 0;
+        } else if (SDL_strcasecmp(key, "game_language") == 0) {
+            g_game_language = 0;
+            for (int i = 0; i < (int)SDL_arraysize(GAME_LANG_KEYS); i++) {
+                if (SDL_strcasecmp(value, GAME_LANG_KEYS[i]) == 0) {
+                    g_game_language = i;
+                    break;
+                }
+            }
         } else if (SDL_strcasecmp(key, "heal_on_levelup") == 0) {
             g_heal_on_levelup = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "save_anywhere") == 0) {
@@ -318,7 +330,7 @@ static int check_mods_cli(void) {
         bad += r[i].status == NATIVE_MOD_REJECTED;
         printf("%-9s %-24s %s", STATUS[r[i].status], r[i].folder, r[i].name);
         if (r[i].status == NATIVE_MOD_LOADED || r[i].status == NATIVE_MOD_DISABLED) {
-            printf(" (id %d, model %d)", r[i].id, r[i].fid);
+            printf(" (id %d, model %d%s%s)", r[i].id, r[i].fid, r[i].uid[0] ? ", uid " : "", r[i].uid);
         }
         printf("\n");
         if (r[i].reason[0]) {
@@ -393,11 +405,12 @@ int main(int argc, char **argv) {
     if (argc == 3 && SDL_strcmp(argv[1], "--check-ui") == 0) { /* a theme folder read and checked as the game would; the exit code is its error count */
         return ui_game_check(argv[2], ui_print_line) != 0;
     }
-    native_bladegarurumon_setup(); /* the game's tables as read, then its own */
     native_mods_load(); /* data/mods/digimon/<name>/digimon.json, before the tables take them */
     if (argc == 2 && SDL_strcmp(argv[1], "--check-mods") == 0) {
         return check_mods_cli();
     }
+    native_tables_alloc(native_mods_count()); /* DIGIMON_DATA and TECHS with room for them */
+    native_bladegarurumon_setup(); /* the game's tables as read, then its own */
     native_mods_setup();
     native_snapshot_overlays();
     native_fast_travel_setup(); /* the stages' doors, their variables put back */

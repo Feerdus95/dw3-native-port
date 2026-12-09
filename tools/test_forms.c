@@ -9,15 +9,17 @@
 #define TAIL 0x800
 #define AREA 680
 
-static NativeForm form(int partner, int id, int level, unsigned exp, unsigned skills) {
-    NativeForm f = {(unsigned char)partner, (unsigned short)id, (unsigned char)level, exp, skills};
+const char *native_form_name(unsigned identity) { (void)identity; return NULL; } /* main/game/partner.c's, not linked here */
+
+static NativeForm form(int partner, unsigned identity, int level, unsigned exp, unsigned skills) {
+    NativeForm f = {.identity = identity, .exp = exp, .skills = skills, .partner = (unsigned char)partner, .level = (unsigned char)level};
     return f;
 }
 
 int main(void) {
     unsigned char tail[TAIL], copy[TAIL];
     NativeForm f, g;
-    unsigned short ids[8];
+    unsigned ids[8];
     int i;
     unsigned char save[NATIVE_SAVE_BYTES] = {1, 2, 3};
     uint32_t crc = native_slot_crc(save); /* the slots' save, the same for every slot here */
@@ -141,23 +143,30 @@ int main(void) {
     assert(native_forms_write(tail, 0, crc) == -1 && memcmp(copy, tail, TAIL) == 0);
     assert(native_forms_write(tail, 1, crc) == 0); /* the other slots are free */
 
-    /* the store holds its limit, and a full area round trips */
+    /* the store has no limit; a full area round trips, and only the forms with a game id (<= 0xFFFF) go to it */
     native_forms_reset();
-    for (i = 0; i < NATIVE_FORM_MAX; i++) {
+    for (i = 0; i < NATIVE_AREA_FORMS; i++) {
         f = form(i % 8, 400 + i / 8, i + 1, i * 1000, i);
         assert(native_form_set(&f));
     }
+    for (i = 0; i < 200; i++) { /* mods' forms with an identity of their own: the side file's only */
+        f = form(i % 8, 0x80000000u | (unsigned)i, 2, 3, 4);
+        assert(native_form_set(&f));
+    }
+    assert(native_form_list(0, ids, 8) == 8); /* up to MAX */
     f = form(0, 999, 1, 0, 0);
-    assert(!native_form_set(&f));
+    assert(native_form_set(&f)); /* one more than an area holds, written after the 66 */
     memset(tail, 0xFF, TAIL);
     assert(native_forms_write(tail, 2, crc) == 0);
+    assert((tail[2 * AREA + 6] | tail[2 * AREA + 7] << 8) == NATIVE_AREA_FORMS);
     native_forms_reset();
     assert(native_forms_stage(tail, 2, crc) == NATIVE_AREA_OK);
     native_forms_commit();
-    for (i = 0; i < NATIVE_FORM_MAX; i++) {
+    for (i = 0; i < NATIVE_AREA_FORMS; i++) {
         assert(native_form_get(i % 8, 400 + i / 8, &g) && g.level == i + 1 && g.exp == (unsigned)i * 1000 && g.skills == (unsigned)i);
     }
-    assert(12 + NATIVE_FORM_MAX * 10 <= AREA); /* the area holds them all */
+    assert(!native_form_get(0, 0x80000000u, &g) && !native_form_get(0, 999, &g));
+    assert(16 + NATIVE_AREA_FORMS * 10 <= AREA); /* the area holds them all */
 
     printf("test_forms: ok\n");
     return 0;

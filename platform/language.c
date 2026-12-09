@@ -14,6 +14,7 @@ int LoadImage(RECT *r, uint32_t *p); /* gpu.c */
 const void *native_cnty_bank(const void *bank);
 void native_cnty_upload(void);
 void native_cnty_select(int selection);
+void native_set_retrad(int on); /* files.c */
 
 /* The screen's sprite bank (CNTY_SEL_SPRITES): s32 offsets to its parts, its frame ids and
    each frame; a part is 7 s16 (u, v, w, h, clutX, clutY, mode), a frame its count, CLUT row
@@ -275,4 +276,19 @@ const void *native_cnty_bank(const void *bank) {
     }
     s_from = bank, s_built = key;
     return out;
+}
+
+int g_game_language = 0; /* 0 = unset, 1 = en, 2 = fr, 3 = de, 4 = it, 5 = es, 6 = ja, 7 = retrad */
+const char *const GAME_LANG_KEYS[8] = {"unset", "en", "fr", "de", "it", "es", "ja", "retrad"};
+
+/* Maps g_game_language (0..7) to the game's LANGUAGE constant, or -1 when unset. RETRAD is Spanish with data/retrad's
+   files, as the language screen's seventh row: choosing it here turns them on, as the screen does. */
+int native_game_language(void) {
+    static const int MAP[] = {-1, 2, 3, 5, 4, 6, 0, 6};
+    int ok = g_game_language >= 0 && g_game_language <= 7;
+
+    if (ok && MAP[g_game_language] >= 0) {
+        native_set_retrad(g_game_language == 7);
+    }
+    return ok ? MAP[g_game_language] : -1;
 }

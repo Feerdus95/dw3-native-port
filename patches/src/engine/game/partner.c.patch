@@ -1,12 +1,13 @@
 --- a/src/engine/game/partner.c
 +++ b/src/engine/game/partner.c
-@@ -1,5 +1,111 @@
- #include "game.h"
+@@ -1,5 +1,167 @@
+ #include "engine/game.h"
  
 +#ifdef NATIVE
 +/* The port's extra forms (native.h: BladeGarurumon and the Digimon mods): every partner can have them past its 44 Digimon, as entries
-+   PARTNER_ENTRY_COUNT and up, kept in the port's store of extra forms (platform/forms.c), which
-+   a card's file carries in its unused tail (an area a slot): its level (0 while the
++   PARTNER_ENTRY_COUNT and up, kept in the port's store of extra forms (platform/forms.c) by
++   identity (native.h), which the card's side file carries (saves/card1.dw3x), and its
++   unused tail too for the forms of ids up to 475 (an area a slot): its level (0 while the
 +   partner hasn't it), exp, and which of its six skills it has, known and marked, 3 bits
 +   each. So the game's own bytes stay a standard card's. A skill is its own
 +   (DigimonData.skills[i + 1]).
@@ -19,7 +20,7 @@
 +#define BG_ENTRY PARTNER_ENTRY_COUNT
 +
 +static s32 hasForm(s32 partner, s32 id) {
-+    return native_form_get(partner, id, NULL);
++    return native_form_get(partner, native_form_identity(id), NULL);
 +}
 +
 +static void getForm(s32 partner, s32 id, PartnerEntry *out) {
@@ -28,7 +29,7 @@
 +    u32 bits;
 +    s32 i;
 +
-+    if (!native_form_get(partner, id, &form)) {
++    if (!native_form_get(partner, native_form_identity(id), &form)) {
 +        form.level = 0, form.exp = 0, form.skills = 0;
 +    }
 +    bits = form.skills;
@@ -55,7 +56,7 @@
 +            bits |= (1 | (in->skills[i] & SKILL_KNOWN ? 2 : 0) | (in->skills[i] & SKILL_MARKED ? 4 : 0)) << (i * 3);
 +        }
 +    }
-+    form.partner = partner, form.id = id;
++    form.partner = partner, form.identity = native_form_identity(id);
 +    form.level = in->level < 1 ? 1 : in->level;
 +    form.exp = in->exp & 0xFFFFFF; /* up to 9999999: 24 bits */
 +    form.skills = bits;
@@ -67,12 +68,49 @@
 +    }
 +}
 +
++/* What the card's side file keeps of GAME besides the forms (platform/forms.c asks for it before it writes the file): each
++   partner's slots and battleDigivolve as the forms' identities (native.h: a mod's game id is only where it loads now), and
++   the battle gauges. A slot emptied as the save loaded because its mod isn't there (-1, battleDigivolve 0) keeps what the
++   file had, so the form is back in it once the mod is */
++void native_extra_snapshot(void) {
++    NativeExtra was;
++    NativeExtra now;
++    Partner *p;
++    s32 partner;
++    s32 i;
++
++    native_extra_get(&was);
++    for (i = 0; i < 8; i++) {
++        now.gauge[i] = BATTLE_SETUP.gauges[i];
++    }
++    for (partner = 0; partner < 8; partner++) {
++        p = &GAME.partners[partner];
++        for (i = 0; i < PARTNER_SLOT_COUNT; i++) {
++            now.sel[partner][i] = p->info.slots[i] > 0 ? native_form_identity(p->info.slots[i]) : 0;
++            if (now.sel[partner][i] == 0 && p->info.slots[i] == -1 && native_form_game_id(was.sel[partner][i]) == 0) {
++                now.sel[partner][i] = was.sel[partner][i];
++            }
++        }
++        now.battle[partner] = p->battleDigivolve > 0 ? native_form_identity(p->battleDigivolve) : 0;
++        if (now.battle[partner] == 0 && p->battleDigivolve == 0 && native_form_game_id(was.battle[partner]) == 0) {
++            now.battle[partner] = was.battle[partner];
++        }
++    }
++    native_extra_set(&now);
++}
++
 +/* A slot is in GAME (stgmcard/saves.c, after a load): its forms are the game's, and
 +   BladeGarurumon in the old bytes is the form's too if the slot had none, or got
-+   further than it */
++   further than it. Then what the side file kept (native_extra_snapshot): the slots and
++   battleDigivolve take the ids the forms have now (-1 and 0 for a mod that isn't loaded);
++   a mod's id from past the first mods' with nothing kept for it is another order's of the
++   mods, so it is emptied too; and the battle gauges are back */
 +void native_extra_loaded(void) {
++    NativeExtra extra;
 +    NativeForm old;
++    Partner *p;
 +    s32 partner;
++    s32 i;
 +
 +    native_forms_commit();
 +    for (partner = 0; partner < 8; partner++) {
@@ -80,10 +118,29 @@
 +        u8 *f = &GAME.pad10[partner * 3];
 +
 +        if (p[0] != 0) {
-+            old.partner = partner, old.id = NATIVE_BLADEGARURUMON;
++            old.partner = partner, old.identity = NATIVE_BLADEGARURUMON;
 +            old.level = p[0], old.exp = p[1] | p[2] << 8 | p[3] << 16, old.skills = f[0] | f[1] << 8 | f[2] << 16;
 +            native_form_merge_legacy(&old);
 +        }
++    }
++    native_extra_get(&extra);
++    for (partner = 0; partner < 8; partner++) {
++        p = &GAME.partners[partner];
++        for (i = 0; i < PARTNER_SLOT_COUNT; i++) {
++            if (extra.sel[partner][i] != 0) {
++                p->info.slots[i] = native_form_game_id(extra.sel[partner][i]) != 0 ? native_form_game_id(extra.sel[partner][i]) : -1;
++            } else if (p->info.slots[i] >= NATIVE_ID_DYN_FIRST) {
++                p->info.slots[i] = -1;
++            }
++        }
++        if (extra.battle[partner] != 0) {
++            p->battleDigivolve = native_form_game_id(extra.battle[partner]);
++        } else if (p->battleDigivolve >= NATIVE_ID_DYN_FIRST) {
++            p->battleDigivolve = 0;
++        }
++    }
++    for (i = 0; i < 8; i++) {
++        BATTLE_SETUP.gauges[i] = extra.gauge[i];
 +    }
 +    /* --give ID (a development aid): the form at level 70 with all its skills, for every
 +       partner that lacks it. It goes into the card with the next save: use a copy of it */
@@ -91,7 +148,6 @@
 +        for (partner = 0; partner < 8; partner++) {
 +            if (!hasForm(partner, g_give_form)) {
 +                PartnerEntry entry = {0};
-+                s32 i;
 +
 +                entry.level = 70;
 +                for (i = 0; i < 6; i++) {
@@ -112,21 +168,20 @@
  /* The index of Digimon `id` among a partner's entries, or -1 */
  s32 findPartnerEntry(s32 partner, s32 id) {
      s32 i;
-@@ -12,6 +118,13 @@
+@@ -12,6 +174,12 @@
              return i;
          }
      }
 +#ifdef NATIVE
-+    for (i = 0; i < NATIVE_EXTRA_FORMS; i++) {
-+        if (id != 0 && id == native_form_id(i) && hasForm(partner, id)) {
-+            return BG_ENTRY + i;
-+        }
++    i = native_form_index(id);
++    if (id != 0 && i >= 0 && hasForm(partner, id)) {
++        return BG_ENTRY + i;
 +    }
 +#endif
      return -1;
  }
  
-@@ -24,10 +137,17 @@
+@@ -24,10 +192,17 @@
      for (i = 0, n = 0; i < PARTNER_SLOT_COUNT; i++) {
          if (GAME.partners[partner].info.slots[i] >= FIRST_ENTRY_ID) {
              index = findPartnerEntry(partner, GAME.partners[partner].info.slots[i]);
@@ -144,7 +199,7 @@
          }
      }
      for (i = n; i < PARTNER_SLOT_COUNT; i++) {
-@@ -44,19 +164,51 @@
+@@ -44,19 +219,51 @@
      for (i = 0; i < PARTNER_SLOT_COUNT; i++) {
          index = findPartnerEntry(partner, ids[i]);
          if (index >= 0) {
@@ -160,8 +215,8 @@
  }
  
 +#ifdef NATIVE
-+/* listPartnerEntries into room for max ids: PARTNER_ENTRY_COUNT, or one more
-+   for BladeGarurumon past a partner's 44 */
++/* listPartnerEntries into room for max ids: PARTNER_ENTRY_COUNT, or more for the
++   extra forms past a partner's 44 (PARTNER_ENTRY_COUNT + native_extra_forms() takes all) */
 +s32 native_list_partner_entries(s32 partner, u16 *out, s32 max) {
 +    s32 i;
 +    s32 n;
@@ -172,8 +227,8 @@
 +            n++;
 +        }
 +    }
-+    for (i = 0; i < NATIVE_EXTRA_FORMS; i++) {
-+        if (native_form_id(i) != 0 && hasForm(partner, native_form_id(i)) && n < max) {
++    for (i = 0; i < native_extra_forms() && n < max; i++) {
++        if (native_form_id(i) != 0 && hasForm(partner, native_form_id(i))) {
 +            out[n++] = native_form_id(i);
 +        }
 +    }
@@ -196,7 +251,7 @@
      for (n = i = 0; i < PARTNER_ENTRY_COUNT; i++) {
          if (GAME.partners[partner].info.entries[i].id >= FIRST_ENTRY_ID) {
              out[n] = GAME.partners[partner].info.entries[i].id;
-@@ -78,6 +230,15 @@
+@@ -78,6 +285,15 @@
      if (findPartnerEntry(partner, id) != -1) {
          return 0;
      }
@@ -212,7 +267,7 @@
      for (i = 0, index = -1; i < PARTNER_ENTRY_COUNT; i++) {
          if (GAME.partners[partner].info.entries[i].id == 0) {
              index = i;
-@@ -97,6 +258,12 @@
+@@ -97,6 +313,12 @@
  s32 getPartnerEntry(s32 partner, s32 id, PartnerEntry *out) {
      s32 i = findPartnerEntry(partner, id);
  
@@ -225,7 +280,7 @@
      if (i != -1) {
          *out = GAME.partners[partner].info.entries[i];
      }
-@@ -107,6 +274,12 @@
+@@ -107,6 +329,12 @@
  s32 setPartnerEntry(s32 partner, s32 id, PartnerEntry *in) {
      s32 i = findPartnerEntry(partner, id);
  

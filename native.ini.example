@@ -160,6 +160,16 @@ f3d_pitch = 30
 f3d_yaw = 0
 f3d_ground = 0
 
+# 1: a partner still above 0 HP that did not fight gets the Digimon EXP of its
+# selected digivolution (no EXP of its own). With full_exp_share on it does
+# nothing more: that already gives it. The report uses the setting it had when it began.
+dv_exp_share = 0
+
+# 1: each turn of a partner charges its blast gauge a little (50 of 1000); only
+# a hit takes it to 1000 and starts the blast, as with the Blast items. The
+# gauge itself carries from battle to battle and is saved with the game.
+blast_per_turn = 0
+
 # 1: player techniques with prepared scripts 9/13 use the projectile, launch,
 # impact and stage choices in technique_visuals.ini. Off uses the original
 # values. Switches in game from the Mods tab; the next technique uses the new
@@ -194,6 +204,9 @@ skip_press_start = 0
 # does (the story, a map change) still happens. Also the welcome text that
 # opens the name entry screen.
 skip_scenes = 0
+
+# Game language at startup: unset (show the game's language screen), or en, fr, de, it, es, ja or retrad to skip it.
+game_language = unset
 
 # 1: a partner that levels up in a battle gets its HP and MP back in full
 # (not its Digimon's levels).

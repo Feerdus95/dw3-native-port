@@ -1,5 +1,5 @@
---- a/src/menus/digimon_lab/slot_screen.c	2026-11-16 13:01:28.211650000 -0300
-+++ b/src/menus/digimon_lab/slot_screen.c	2026-11-16 13:01:30.083657800 -0300
+--- a/src/menus/digimon_lab/slot_screen.c	2026-12-09 16:14:12.946403900 -0300
++++ b/src/menus/digimon_lab/slot_screen.c	2026-12-09 16:14:13.011864600 -0300
 @@ -3,23 +3,76 @@
  
  #include "menus/digimon_lab.h"
@@ -82,20 +82,21 @@
      }
      for (i = 0, items = screen->children; i < screen->childCount - 4; i++, items++) {
          if (*items != NULL) {
-@@ -102,7 +155,12 @@
+@@ -102,7 +155,13 @@
  
      member = GAME.funcs.getPartyMember(screen->lab->member);
      GAME.funcs.getPartnerSlots(member, screen->slots);
 +#ifdef NATIVE
-+    /* entries[47]: room for BladeGarurumon past a partner's 44 (native.h) */
-+    screen->entryCount = native_list_partner_entries(member, (u16 *)screen->entries, PARTNER_ENTRY_COUNT + NATIVE_EXTRA_FORMS);
++    /* a partner's 44 and every extra form it has (native.h), in the port's room */
++    screen->entries = native_room(NATIVE_ROOM_SLOTS, (PARTNER_ENTRY_COUNT + native_extra_forms() + 16) * sizeof(s16));
++    screen->entryCount = native_list_partner_entries(member, (u16 *)screen->entries, PARTNER_ENTRY_COUNT + native_extra_forms());
 +#else
      screen->entryCount = GAME.funcs.listPartnerEntries(member, screen->entries);
 +#endif
      STGDGLAB_data.funcs.startFade(&screen->panels[0], 1);
      STGDGLAB_data.funcs.startFade(&screen->panels[1], 1);
      STGDGLAB_data.funcs.startFade(&screen->panels[2], 1);
-@@ -308,7 +366,7 @@
+@@ -308,7 +367,7 @@
      case 30:
          if (STGDGLAB_data.funcs.updateFade(&screen->panels[4])) {
              if (windows->message == NULL) {
@@ -104,7 +105,7 @@
              }
              windows->message->setDepth(windows->message, screen->depth - 1);
              windows->message->setString(windows->message, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), screen->choice + 0x24);
-@@ -327,7 +385,7 @@
+@@ -327,7 +386,7 @@
      case 50:
          if (STGDGLAB_data.funcs.updateFade(&screen->panels[5])) {
              if (windows->message == NULL) {
@@ -113,7 +114,7 @@
              }
              windows->message->setDepth(windows->message, 0);
              windows->message->setString(windows->message, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x25);
-@@ -360,27 +418,27 @@
+@@ -360,27 +419,27 @@
              sprite.setPivot(0x140, 0xBE);
          }
          sprite.setTexture(0x280, 0x100);
@@ -148,7 +149,7 @@
      }
  }
  
-@@ -400,6 +458,7 @@
+@@ -400,6 +459,7 @@
          break;
      case TASK_RUN:
          STGDGLAB_runSlotScreen(screen, children);
@@ -156,3 +157,14 @@
          STGDGLAB_drawSlotScreen(screen, children);
          break;
      case TASK_DONE:
+@@ -412,6 +472,10 @@
+ Task *STGDGLAB_createSlotScreen(Lab *lab) {
+     LabSlotScreen *screen = createTask(STGDGLAB_updateSlotScreen, sizeof(LabSlotScreen), 0x60);
+ 
++#ifdef NATIVE
++    screen->entries = native_room(NATIVE_ROOM_SLOTS, (PARTNER_ENTRY_COUNT + native_extra_forms() + 16) * sizeof(s16)); /* empty until listed */
++#endif
++
+     screen->layer = SCREEN_LAYER;
+     screen->depth = 6;
+     screen->lab = lab;

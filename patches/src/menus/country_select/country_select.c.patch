@@ -1,5 +1,5 @@
---- a/src/menus/country_select/country_select.c	2026-11-16 00:46:22.123130000 -0300
-+++ b/src/menus/country_select/country_select.c	2026-11-16 00:59:46.703840900 -0300
+--- a/src/menus/country_select/country_select.c	2026-12-09 16:14:01.905223500 -0300
++++ b/src/menus/country_select/country_select.c	2026-12-09 16:14:01.959664500 -0300
 @@ -1,5 +1,12 @@
  #include "menus/country_select.h"
  
@@ -37,7 +37,34 @@
              /* A full-screen layer cleared to dark gray */
              layer = GFX.funcs.createLayer(&CNTY_SEL_screenRect, 3, CNTY_SEL_LAYER);
              layer->setBgColor(layer, 0x1F, 0x1F, 0x1F);
-@@ -89,7 +104,7 @@
+@@ -68,11 +83,26 @@
+     }
+ }
+ 
++/* No-op tick when skipping the language select screen */
++static void CNTY_SEL_skipTick(Task *task) {
++    (void)task;
++}
++
+ /* The mode's entry point (MODE_ENTRY_POINTS): clears VRAM, starts the root task and
+    loads the screen's sound bank */
+ Task *CNTY_SEL_start(void) {
+     Task *task;
+ 
++#ifdef NATIVE
++    {
++        int lang = native_game_language();
++        if (lang >= 0) {
++            LANGUAGE = lang;
++            GAME.funcs.requestMode(lang == 0 ? MODE_OPENING : MODE_OPENING_2, 0); /* Japanese opens as the game does (MENU_EXIT) */
++            return createTask(CNTY_SEL_skipTick, sizeof(Task), 0);
++        }
++    }
++#endif
+     ClearImage2(&CNTY_SEL_vramRect, 0, 0, 0);
+     task = createTask(CNTY_SEL_tickScreen, sizeof(Task), sizeof(CountryMenuTask *));
+     SOUND.loadBank(CNTY_SEL_SOUND_BANK);
+@@ -89,7 +119,7 @@
      sprite.setTexture(0x280, 0);
      /* The background repeats every 96 pixels */
      offset = (s16)((s16)(task->scroll / 2) % 96);
@@ -46,7 +73,7 @@
  }
  
  /* How dark the fade-out is on its frame `time`: 0 to 255 over 30 frames */
-@@ -194,7 +209,7 @@
+@@ -194,7 +224,7 @@
      sprite.setLayerId(CNTY_SEL_LAYER, 1);
      sprite.setTexture(0x280, 0);
      sprite.setClutRow(task->frame);
@@ -55,7 +82,7 @@
  }
  
  /* Moves the highlight to option `selection` (CursorTask.setSelection) */
-@@ -267,7 +282,7 @@
+@@ -267,7 +297,7 @@
      sprite.setTexture(0x280, 0);
      sprite.setPivot(148, 0);
      sprite.setScale(task->scaleX, task->scaleY, ONE);
@@ -64,7 +91,7 @@
  }
  
  /* The top panel's task: draws it; each TASK_DONE from the controller opens it, the
-@@ -338,7 +353,7 @@
+@@ -338,7 +368,7 @@
      sprite.setTexture(0x280, 0);
      sprite.setPivot(320, 20);
      sprite.setScale(task->scaleX, task->scaleY, ONE);
@@ -73,7 +100,7 @@
  }
  
  /* The right panel's task: draws it; each TASK_DONE from the controller opens it, the
-@@ -411,7 +426,7 @@
+@@ -411,7 +441,7 @@
      sprite.setAltClut(0, 0x1F0);
      sprite.setPivot(0, 158);
      sprite.setScale(task->scaleX, task->scaleY, ONE);
@@ -82,7 +109,7 @@
  }
  
  /* The left panel's task: draws it; each TASK_DONE from the controller opens it, the
-@@ -473,7 +488,11 @@
+@@ -473,7 +503,11 @@
                  task->selection--;
              }
          } else if (PAD_PRESSED(PAD_DOWN) || PAD_REPEATED(PAD_DOWN)) {
@@ -94,7 +121,7 @@
                  SOUND.playSound(SOUND_MENU_MOVE);
                  task->selection++;
              }
-@@ -561,9 +580,15 @@
+@@ -561,9 +595,15 @@
                  task->timer = 0;
  #if VERSION_EU
                  LANGUAGE = CNTY_SEL_languages[task->selection];
