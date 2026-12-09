@@ -1,17 +1,33 @@
-"""The pixel-art panel frames of classic-edit's battle HUD (one texel an original pixel, drawn with nearest filtering):
-stair-stepped cut corners; the portraits' and bodies' outline banded like the original message box's inner bar.
+"""The pixel-art frames of classic-edit's battle screens (one texel an original pixel, drawn with "filter": "nearest"):
+stair-stepped cut corners at 45 degrees, never antialiased; panels outlined in bands like the original message box's inner bar.
+Every PNG of assets/ui/classic-edit/frames is made here but chevron.png (drawn by hand); the cursor is the game's own,
+"disc:cursor/ball", read from the player's disc.
 
-    python native/tools/ui_frames.py
+    python native/tools/ui_frames.py [out_dir]
+
+The pieces, each writing <name> and giving back its rows (lists of RGBA tuples):
+  panel(name, w, h, cut)            the HUD's panel, w x h, and its shadow 2 down and right (the image is w+2 x h+2)
+  panel_hole(name, w, h, cut, hole) a panel with a transparent window hole = (x, y, w, h, cut), an EDGE_IN lip round it
+  ring(name, hw, hh, t, hcut)       a frame t thick on all four sides round a hw x hh window (the camera's)
+  bar(name, w, h, cut, top, bot, rim) a row's highlight: a 1-pixel rim and a top-to-bottom fill, for a "nine" (slice cut+1)
+  rule(name, w, colors)             a divider, a row per colour; stretched in x
+  strip(name, frames)               frames of one size side by side ("frames": {"grid": [N, 1]})
 """
 import struct
+import sys
 import zlib
 from pathlib import Path
 
-OUT = Path(__file__).resolve().parents[1] / "assets/ui/classic-edit/frames"
+OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1] / "assets/ui/classic-edit/frames"
 PANEL_TOP, PANEL_BOT, EDGE_IN, EDGE_HI = 0x10106A, 0x080841, 0x0008AC, 0x00C5FF
 # from the middle row out, as a share of the half height (sampled from battle_message's frame, disc:battle/49)
 BANDS = [(0.18, 0x00E6FF), (0.35, 0x209CDE), (0.53, 0x007BBD), (0.71, 0x005283), (2.0, 0x00395A)]
 SHADOW = (0, 0, 0, 0xA0)
+CLEAR = (0, 0, 0, 0)
+# a selected row (tokens.json sel_top, sel_bot, sel_rim), a disabled one selected (sel_off_*), the divider (rule_*)
+SEL_TOP, SEL_BOT, SEL_RIM = 0x2030D0, 0x0008AC, 0x00C5FF
+OFF_TOP, OFF_BOT, OFF_RIM = 0x3A3E58, 0x22243A, 0x8890A8
+RULE_DARK, RULE_HI = 0x000029, 0x2A3CB8
 
 
 def rgba(c):
@@ -22,7 +38,12 @@ def mix(a, b, t):
     return tuple(round(x + (y - x) * t) for x, y in zip(rgba(a), rgba(b)))
 
 
+def lerp(c, d, t):
+    return tuple(round(a + (b - a) * t) for a, b in zip(c, d))
+
+
 def inside(x, y, w, h, cut):
+    """in the w x h box whose corners are cut by a 45-degree stair of cut pixels"""
     return 0 <= x < w and 0 <= y < h and min(x, w - 1 - x) + min(y, h - 1 - y) >= cut
 
 
@@ -37,38 +58,261 @@ def png(name, rows):
     head = struct.pack(">IIBBBBB", len(rows[0]), len(rows), 8, 6, 0, 0, 0)
     body = zlib.compress(b"".join(b"\0" + bytes(v for p in row for v in p) for row in rows), 9)
     (OUT / name).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", head) + chunk(b"IDAT", body) + chunk(b"IEND", b""))
+    return rows
 
 
-def panel(name, w, h, cut):
-    """w x h, with its shadow 2 pixels down and right"""
+def band(y, h):
+    """the outline's colour at row y: bright in the middle, dark at the top and bottom (the original message box)"""
+    u = abs(y + 0.5 - h / 2) / (h / 2)
+    return rgba(next(c for lim, c in BANDS if u < lim))
+
+
+def fill(x, w):
+    return mix(PANEL_TOP, PANEL_BOT, 1 - (x + 0.5) / w)
+
+
+def panel_rows(w, h, cut):
+    """w x h, with its shadow 2 pixels down and right: banded outline, a pixel of fill, an EDGE_IN line, a left-to-right fill"""
     def at(x, y):
         if edge(x, y, w, h, cut):
-            u = abs(y + 0.5 - h / 2) / (h / 2)
-            return rgba(next(c for lim, c in BANDS if u < lim))
+            return band(y, h)
         if inside(x, y, w, h, cut):
             if edge(x - 2, y - 2, w - 4, h - 4, cut - 1):
                 return rgba(EDGE_IN)
-            return mix(PANEL_TOP, PANEL_BOT, 1 - (x + 0.5) / w)
-        return SHADOW if inside(x - 2, y - 2, w, h, cut) else (0, 0, 0, 0)
+            return fill(x, w)
+        return SHADOW if inside(x - 2, y - 2, w, h, cut) else CLEAR
 
-    png(name, [[at(x, y) for x in range(w + 2)] for y in range(h + 2)])
+    return [[at(x, y) for x in range(w + 2)] for y in range(h + 2)]
+
+
+def panel(name, w, h, cut):
+    return png(name, panel_rows(w, h, cut))
+
+
+def panel_hole(name, w, h, cut, hole):
+    """a panel with a transparent window; no shadow falls into it (it would make the top and left lips look thicker)"""
+    hx, hy, hw, hh, hc = hole
+
+    def at(x, y):
+        if inside(x - hx, y - hy, hw, hh, hc):
+            return CLEAR
+        if edge(x, y, w, h, cut):
+            return band(y, h)
+        if inside(x, y, w, h, cut):
+            if inside(x - hx + 1, y - hy + 1, hw + 2, hh + 2, hc + 1) or edge(x - 2, y - 2, w - 4, h - 4, cut - 1):
+                return rgba(EDGE_IN)
+            return fill(x, w)
+        return SHADOW if inside(x - 2, y - 2, w, h, cut) else CLEAR
+
+    return png(name, [[at(x, y) for x in range(w + 2)] for y in range(h + 2)])
+
+
+def ring(name, hw, hh, t=4, hcut=3):
+    """the window sits at (t, t); outline, fill and the window's EDGE_IN lip. The outer cut is t + hcut so the stairs run
+    parallel. The image is hw + 2t + 2 by hh + 2t + 2 (the shadow)"""
+    w, h, cut = hw + 2 * t, hh + 2 * t, hcut + t
+
+    def layer(x, y):  # 0 the outline, t-1 the lip, t the window
+        k = 0
+        while k < t and inside(x - k - 1, y - k - 1, w - 2 * k - 2, h - 2 * k - 2, cut - k - 1):
+            k += 1
+        return k
+
+    def at(x, y):
+        if not inside(x, y, w, h, cut):
+            return SHADOW if inside(x - 2, y - 2, w, h, cut) and not inside(x - 2 - t, y - 2 - t, hw, hh, hcut) else CLEAR
+        k = layer(x, y)
+        if k >= t:
+            return CLEAR
+        if k == 0:
+            return band(y, h)
+        if k == t - 1:
+            return rgba(EDGE_IN)
+        return fill(x, w)
+
+    return png(name, [[at(x, y) for x in range(w + 2)] for y in range(h + 2)])
+
+
+def bar(name, w, h, cut, top=SEL_TOP, bot=SEL_BOT, rim=SEL_RIM):
+    return png(name, [[rgba(rim) if edge(x, y, w, h, cut) else mix(top, bot, (y - 1) / max(1, h - 3)) if inside(x, y, w, h, cut) else CLEAR
+                       for x in range(w)] for y in range(h)])
+
+
+def rule(name, w, colors=(RULE_DARK, RULE_HI)):
+    return png(name, [[rgba(c)] * w for c in colors])
+
+
+def strip(name, frames):
+    h = len(frames[0])
+    assert all(len(f) == h and len(f[0]) == len(frames[0][0]) for f in frames), "frames of different sizes"
+    return png(name, [sum((f[y] for f in frames), []) for y in range(h)])
 
 
 def badge(name, w, h, cut):
-    png(name, [[rgba(EDGE_HI) if edge(x, y, w, h, cut) else rgba(PANEL_BOT) if inside(x, y, w, h, cut) else (0, 0, 0, 0)
+    png(name, [[rgba(EDGE_HI) if edge(x, y, w, h, cut) else rgba(PANEL_BOT) if inside(x, y, w, h, cut) else CLEAR
                 for x in range(w)] for y in range(h)])
 
 
 def triangle(name, left, right, down):
-    rows = [[mix(left, right, x / 6) if 3 - n <= x <= 3 + n else (0, 0, 0, 0) for x in range(7)] for n in range(4)]
+    rows = [[mix(left, right, x / 6) if 3 - n <= x <= 3 + n else CLEAR for x in range(7)] for n in range(4)]
     png(name, rows[::-1] if down else rows)
 
 
-OUT.mkdir(exist_ok=True)
-panel("enemy_body.png", 124, 44, 7)
-panel("player_body.png", 124, 52, 7)
-panel("enemy_portrait.png", 38, 44, 10)
-panel("player_portrait.png", 38, 44, 10)
-badge("matchup.png", 52, 11, 5)
-triangle("up.png", 0x007128, 0x00C83E, False)
-triangle("down.png", 0xB33716, 0xFF370D, True)
+# --- the HUD ---
+def hud():
+    panel("enemy_body.png", 124, 44, 7)
+    panel("player_body.png", 124, 52, 7)
+    panel("enemy_portrait.png", 38, 44, 10)
+    panel("player_portrait.png", 38, 44, 10)
+    badge("matchup.png", 52, 11, 5)
+    triangle("up.png", 0x007128, 0x00C83E, False)
+    triangle("down.png", 0xB33716, 0xFF370D, True)
+
+
+# --- shared by every menu: the camera, the bottom band, the selection, the divider ---
+def kit():
+    ring("view.png", 100, 60, t=4, hcut=3)  # 110 x 70 at x204 y72 (tr): window x208 y76 100x60
+    panel("band.png", 298, 38, 7)  # 300 x 40 at x11 y190 (tc): message, description
+    panel("band_help.png", 298, 20, 5)  # 300 x 22 at x11 y208 (tc): the commands' help
+    bar("sel_bar.png", 32, 14, 3)
+    bar("sel_bar_off.png", 32, 14, 3, OFF_TOP, OFF_BOT, OFF_RIM)
+    rule("rule.png", 8)
+
+
+# --- the command and confused menus: 80 wide, 6 and 7 rows ---
+def commands():
+    for n in (6, 7):
+        panel(f"g1_cmd{n}.png", 80, 15 * n + 13, 7)
+
+
+# --- techniques and items: rows sunk into the panel ---
+def lists():
+    def wells(name, y0, n, w=160, h=120):
+        rows = panel_rows(w, h, 6)
+        for i in range(n):
+            top = y0 + 14 * i
+            for y in range(top, top + 14):
+                for x in range(7, 7 + 146):
+                    if min(x - 7, 7 + 145 - x) + min(y - top, top + 13 - y) < 2:
+                        continue
+                    r, g, b, a = rows[y][x]
+                    rows[y][x] = (round(r * .72), round(g * .72), round(b * .80), a)
+        png(name, rows)
+
+    wells("g2_list_techs.png", 15, 6)
+    wells("g2_list_items.png", 5, 7)
+
+
+# --- the partners: the switch menu's cards, the right column's lists, the pair panel, the partner info, the 9x9 icons ---
+CARD_W, CARD_H, CARD_CUT = 172, 46, 7
+PORT_X, PORT_Y, PORT_W, PORT_H, PORT_CUT = 3, 3, 34, 40, 6
+DARK = 0x000029
+
+
+def partners():
+    def card(name, top, bot, line, ptop, pbot, pline):
+        """body and portrait in one frame: the selection lights both (fill, inner line and the window's rim)"""
+        def at(x, y):
+            if edge(x, y, CARD_W, CARD_H, CARD_CUT):
+                return band(y, CARD_H)
+            if inside(x, y, CARD_W, CARD_H, CARD_CUT):
+                if edge(x - PORT_X, y - PORT_Y, PORT_W, PORT_H, PORT_CUT):
+                    return rgba(pline)
+                if inside(x - PORT_X, y - PORT_Y, PORT_W, PORT_H, PORT_CUT):
+                    return mix(ptop, pbot, (y - PORT_Y) / (PORT_H - 1))
+                if edge(x - 2, y - 2, CARD_W - 4, CARD_H - 4, CARD_CUT - 1):
+                    return rgba(line)
+                if top is None:
+                    return fill(x, CARD_W)
+                return mix(top, bot, (y - 1) / (CARD_H - 3))
+            return SHADOW if inside(x - 2, y - 2, CARD_W, CARD_H, CARD_CUT) else CLEAR
+
+        png(name, [[at(x, y) for x in range(CARD_W + 2)] for y in range(CARD_H + 2)])
+
+    def box(fill_c, hi, mark=()):
+        f = [[CLEAR] * 9 for _ in range(9)]
+        for y in range(1, 8):
+            for x in range(9):
+                if inside(x, y - 1, 9, 7, 1):
+                    f[y][x] = rgba(DARK) if edge(x, y - 1, 9, 7, 1) else rgba(hi) if y == 2 else rgba(fill_c)
+        for x, y, c in mark:
+            f[y][x] = rgba(c)
+        return f
+
+    card("g3_card.png", None, None, EDGE_IN, 0x0C0C50, 0x05052E, EDGE_IN)
+    card("g3_card_sel.png", SEL_TOP, SEL_BOT, SEL_RIM, 0x2A3CE0, 0x10189C, SEL_RIM)
+    card("g3_card_off.png", OFF_TOP, OFF_BOT, OFF_RIM, 0x464A66, 0x2A2C44, OFF_RIM)
+    for n in range(1, 5):
+        panel(f"g3_list_{n}.png", 166, 15 * n + 13, 6)  # the right column: rows of 152 at +7
+    panel("g3_pair_1.png", 166, 43, 6)
+    panel("g3_pair_2.png", 166, 72, 6)
+    panel("g3_info.png", 142, 155, 7)
+    # 0 well, 1 hurt, 2 down, 3 with a status, 4 a pair technique, 5 switch; all on one baseline, no shadow
+    well = box(0x00B8E0, 0xC8F8FF)
+    hurt = box(0xD8C020, 0xFFF4A0)
+    down = box(0x585868, 0x9898A8, [(x, y, 0xFF3020) for x, y in ((3, 3), (5, 3), (4, 4), (3, 5), (5, 5))])
+    status = box(0x9040D0, 0xE0B0FF, [(4, 3, 0xFFFFFF), (4, 4, 0xFFFFFF), (4, 6, 0xFFFFFF)])
+    gem = [[CLEAR] * 9 for _ in range(9)]
+    for y in range(9):
+        for x in range(9):
+            d = abs(x - 4) + abs(y - 4)
+            if d == 4:
+                gem[y][x] = rgba(DARK)
+            elif d < 4:
+                gem[y][x] = rgba(0xFFD0E0 if (x < 4 and y < 4 and d == 3) or (x, y) == (3, 3) else 0xF02868 if y < 5 else 0xA01048)
+    swap = [[CLEAR] * 9 for _ in range(9)]
+    for x, y in ((1, 2), (2, 2), (3, 2), (4, 2), (5, 2), (6, 2), (7, 2), (6, 1), (6, 3), (5, 0), (5, 4),
+                 (1, 6), (2, 6), (3, 6), (4, 6), (5, 6), (6, 6), (7, 6), (2, 5), (2, 7), (3, 4), (3, 8)):
+        swap[y][x] = rgba(0x80E0FF)
+    strip("g3_icons9.png", [well, hurt, down, status, gem, swap])
+
+
+# --- the report and the Scan panel ---
+FLASH_TO = 0x5A8CFF  # the level-up flash: toward a light blue
+FLASH = [0, .35, .7, 1, .7, .35, .7, 1, .7, .5, .35]  # per blink step 1..11
+WELL, WELL_RIM = 0x05052A, 0x0008AC
+
+
+def report_scan():
+    def flash_panel(name, w, h, cut, well=None):
+        """panel() in 12 frames: 0 plain, 1..11 the level-up flash; well = (x, y, w, h, cut), a dark inset (the portrait)"""
+        def at(x, y, k):
+            f = 0 if k == 0 else FLASH[k - 1]
+            if edge(x, y, w, h, cut):
+                return lerp(band(y, h), rgba(0xFFFFFF), f * 0.8)
+            if inside(x, y, w, h, cut):
+                if well:
+                    wx, wy, ww, wh, wc = well
+                    if edge(x - wx, y - wy, ww, wh, wc):
+                        return rgba(WELL_RIM)
+                    if inside(x - wx, y - wy, ww, wh, wc):
+                        return rgba(WELL)
+                if edge(x - 2, y - 2, w - 4, h - 4, cut - 1):
+                    return lerp(rgba(EDGE_IN), rgba(FLASH_TO), f)
+                return lerp(fill(x, w), rgba(FLASH_TO), f * 0.6)
+            return SHADOW if inside(x - 2, y - 2, w, h, cut) else CLEAR
+
+        strip(name, [[[at(x, y, k) for x in range(w + 2)] for y in range(h + 2)] for k in range(12)])
+
+    def cursor_ring(c, w=24, cut=7):
+        """the report's slot cursor, a frame of it: a ring and a fainter one inside"""
+        return [[rgba(c) if edge(x, y, w, w, cut) else (*rgba(c)[:3], 144) if edge(x - 1, y - 1, w - 2, w - 2, cut - 1) else CLEAR
+                 for x in range(w)] for y in range(w)]
+
+    flash_panel("g4_rp_card.png", 123, 46, 7, well=(3, 3, 38, 40, 3))
+    flash_panel("g4_rp_slot.png", 171, 14, 4)
+    strip("g4_rp_cursor.png", [cursor_ring(c) for c in (0xFFFFFF, 0xBDF4FF, 0x00E6FF, 0xBDF4FF)])
+    panel("g4_scan_body.png", 166, 137, 7)
+    panel("g4_scan_body_c.png", 166, 110, 7)
+    panel("g4_rp_header.png", 108, 21, 5)
+    panel("g4_rp_header_solo.png", 58, 21, 5)
+
+
+if __name__ == "__main__":
+    OUT.mkdir(parents=True, exist_ok=True)
+    hud()
+    kit()
+    commands()
+    lists()
+    partners()
+    report_scan()

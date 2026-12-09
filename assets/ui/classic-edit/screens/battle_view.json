@@ -13,11 +13,12 @@
         {
           "type": "image",
           "id": "frame",
-          "src": "disc:battle/10",
-          "x": 206,
-          "y": 74,
-          "w": 104,
-          "h": 64
+          "src": "frames/view.png",
+          "x": 204,
+          "y": 72,
+          "w": 110,
+          "h": 70,
+          "filter": "nearest"
         }
       ]
     }

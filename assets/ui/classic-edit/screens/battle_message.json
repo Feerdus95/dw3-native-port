@@ -11,19 +11,14 @@
       "h": 240,
       "children": [
         {
-          "type": "nine",
+          "type": "image",
           "id": "frame",
-          "src": "disc:battle/49",
+          "src": "frames/band.png",
           "x": 11,
-          "y": 188,
-          "w": 296,
-          "h": 38,
-          "slice": [
-            10,
-            8,
-            10,
-            8
-          ]
+          "y": 190,
+          "w": 300,
+          "h": 40,
+          "filter": "nearest"
         },
         {
           "type": "repeat",
@@ -31,8 +26,8 @@
           "list": "message.row",
           "component": "classic_message_line",
           "max": 2,
-          "x": 20,
-          "y": 194,
+          "x": 22,
+          "y": 196,
           "layout": "column",
           "gap": 0
         },
@@ -40,8 +35,8 @@
           "type": "image",
           "id": "arrow",
           "src": "disc:menu/10@0-4",
-          "x": 291,
-          "y": 208,
+          "x": 290,
+          "y": 212,
           "w": 12,
           "h": 12,
           "visible": "message.arrow == 1",

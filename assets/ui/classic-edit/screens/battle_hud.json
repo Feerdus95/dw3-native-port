@@ -140,7 +140,7 @@
               "y": 23.5,
               "w": 12,
               "h": 8,
-              "text": "HP",
+              "text": "{hud.hp_label}",
               "font": "f1",
               "size": 8,
               "color": "$lbl_hp"
@@ -238,7 +238,7 @@
               "y": 31.5,
               "w": 12,
               "h": 8,
-              "text": "MP",
+              "text": "{hud.mp_label}",
               "font": "f1",
               "size": 8,
               "color": "$lbl_mp",
@@ -411,6 +411,42 @@
               "filter": "nearest",
               "flip": "x",
               "visible": "enemy.species >= 192 && enemy.species < 256"
+            },
+            {
+              "type": "image",
+              "id": "noport_elem",
+              "src": "disc:menu/50-56",
+              "x": 10,
+              "y": 13,
+              "w": 18,
+              "h": 18,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "enemy.element_id - 1",
+              "visible": "not ((enemy.species >= 0 && enemy.species < 64 && filled('local/portraits0.png', 8, 8, enemy.species)) || (enemy.species >= 64 && enemy.species < 128 && filled('local/portraits1.png', 8, 8, enemy.species - 64)) || (enemy.species >= 128 && enemy.species < 192 && filled('local/portraits2.png', 8, 8, enemy.species - 128)) || (enemy.species >= 192 && enemy.species < 256 && filled('local/portraits3.png', 8, 8, enemy.species - 192))) && enemy.element_id >= 1 && enemy.element_id <= 7"
+            },
+            {
+              "type": "image",
+              "id": "noport_elem_x",
+              "src": "icons/elements_8-10.png",
+              "x": 10,
+              "y": 13,
+              "w": 18,
+              "h": 18,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  3,
+                  1
+                ]
+              },
+              "frame": "enemy.element_id - 8",
+              "visible": "not ((enemy.species >= 0 && enemy.species < 64 && filled('local/portraits0.png', 8, 8, enemy.species)) || (enemy.species >= 64 && enemy.species < 128 && filled('local/portraits1.png', 8, 8, enemy.species - 64)) || (enemy.species >= 128 && enemy.species < 192 && filled('local/portraits2.png', 8, 8, enemy.species - 128)) || (enemy.species >= 192 && enemy.species < 256 && filled('local/portraits3.png', 8, 8, enemy.species - 192))) && enemy.element_id >= 8 && enemy.element_id <= 10"
             }
           ]
         },
@@ -796,7 +832,7 @@
               "y": 23.5,
               "w": 12,
               "h": 8,
-              "text": "HP",
+              "text": "{hud.hp_label}",
               "font": "f1",
               "size": 8,
               "color": "$lbl_hp"
@@ -894,7 +930,7 @@
               "y": 31.5,
               "w": 12,
               "h": 8,
-              "text": "MP",
+              "text": "{hud.mp_label}",
               "font": "f1",
               "size": 8,
               "color": "$lbl_mp",
@@ -1156,6 +1192,42 @@
               "frame": "player.species - 192",
               "filter": "nearest",
               "visible": "player.species >= 192 && player.species < 256"
+            },
+            {
+              "type": "image",
+              "id": "noport_elem",
+              "src": "disc:menu/50-56",
+              "x": 10,
+              "y": 13,
+              "w": 18,
+              "h": 18,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "player.element_id - 1",
+              "visible": "not ((player.species >= 0 && player.species < 64 && filled('local/portraits0.png', 8, 8, player.species)) || (player.species >= 64 && player.species < 128 && filled('local/portraits1.png', 8, 8, player.species - 64)) || (player.species >= 128 && player.species < 192 && filled('local/portraits2.png', 8, 8, player.species - 128)) || (player.species >= 192 && player.species < 256 && filled('local/portraits3.png', 8, 8, player.species - 192))) && player.element_id >= 1 && player.element_id <= 7"
+            },
+            {
+              "type": "image",
+              "id": "noport_elem_x",
+              "src": "icons/elements_8-10.png",
+              "x": 10,
+              "y": 13,
+              "w": 18,
+              "h": 18,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  3,
+                  1
+                ]
+              },
+              "frame": "player.element_id - 8",
+              "visible": "not ((player.species >= 0 && player.species < 64 && filled('local/portraits0.png', 8, 8, player.species)) || (player.species >= 64 && player.species < 128 && filled('local/portraits1.png', 8, 8, player.species - 64)) || (player.species >= 128 && player.species < 192 && filled('local/portraits2.png', 8, 8, player.species - 128)) || (player.species >= 192 && player.species < 256 && filled('local/portraits3.png', 8, 8, player.species - 192))) && player.element_id >= 8 && player.element_id <= 10"
             }
           ]
         },

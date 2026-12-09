@@ -1,0 +1,163 @@
+{
+  "component": "classic_pager",
+  "params": {
+    "menu": {
+      "default": "techs"
+    }
+  },
+  "size": [
+    128,
+    9
+  ],
+  "elements": [
+    {
+      "type": "image",
+      "id": "prev",
+      "src": "disc:battle/31",
+      "x": 2,
+      "y": 0.5,
+      "w": 8,
+      "h": 8,
+      "visible": "{menu}.page > 1",
+      "anim": [
+        {
+          "on": "always",
+          "loop": true,
+          "dur": 0.64,
+          "keys": [
+            {
+              "t": 0,
+              "opacity": 0
+            },
+            {
+              "t": 0.49,
+              "opacity": 0
+            },
+            {
+              "t": 0.5,
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "opacity": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "prev_off",
+      "src": "disc:battle/31",
+      "x": 2,
+      "y": 0.5,
+      "w": 8,
+      "h": 8,
+      "opacity": 0.4,
+      "visible": "{menu}.page <= 1"
+    },
+    {
+      "type": "text",
+      "id": "l1",
+      "x": 12,
+      "y": 0,
+      "w": 16,
+      "h": 9,
+      "text": "L1",
+      "font": "f3_button",
+      "size": 12,
+      "color": "#ffffff",
+      "states": [
+        {
+          "when": "{menu}.page <= 1",
+          "set": {
+            "opacity": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "page",
+      "x": 36,
+      "y": 1,
+      "w": 60,
+      "h": 9,
+      "text": "{{menu}.page}/{{menu}.pages}",
+      "font": "f3",
+      "size": 9,
+      "color": "#ffffff",
+      "align": "center"
+    },
+    {
+      "type": "text",
+      "id": "r1",
+      "anchor": "tr",
+      "x": -12,
+      "y": 0,
+      "w": 16,
+      "h": 9,
+      "text": "R1",
+      "font": "f3_button",
+      "size": 12,
+      "color": "#ffffff",
+      "align": "right",
+      "states": [
+        {
+          "when": "{menu}.page >= {menu}.pages",
+          "set": {
+            "opacity": 0.4
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "next",
+      "anchor": "tr",
+      "x": -2,
+      "y": 0.5,
+      "w": 8,
+      "h": 8,
+      "src": "disc:battle/32",
+      "visible": "{menu}.page < {menu}.pages",
+      "anim": [
+        {
+          "on": "always",
+          "loop": true,
+          "dur": 0.64,
+          "keys": [
+            {
+              "t": 0,
+              "opacity": 0
+            },
+            {
+              "t": 0.49,
+              "opacity": 0
+            },
+            {
+              "t": 0.5,
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "opacity": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "next_off",
+      "anchor": "tr",
+      "x": -2,
+      "y": 0.5,
+      "w": 8,
+      "h": 8,
+      "src": "disc:battle/32",
+      "opacity": 0.4,
+      "visible": "{menu}.page >= {menu}.pages"
+    }
+  ]
+}

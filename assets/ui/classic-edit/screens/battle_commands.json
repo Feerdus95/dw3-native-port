@@ -4,6 +4,7 @@
     {
       "type": "group",
       "id": "menu",
+      "visible": "commands.locked == 0",
       "anchor": "tl",
       "x": 0,
       "y": 0,
