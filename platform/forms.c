@@ -1,29 +1,33 @@
-/* The Digimon the port adds to a partner (BladeGarurumon, and the ones after),
-   kept past the game's 44 and saved in the memory card's own file: its last 0x800
-   bytes, which the game never reads or writes (kb/docs/save_flow.md, 0x7800), one
-   area of 680 bytes a save slot. Nothing in the game's own sections changes, so the
-   card is still a standard one and its checksums hold; a PSX or a port without
-   this just doesn't see the forms.
+/* The Digimon the port adds to a partner (BladeGarurumon, and the mods' forms), kept past the game's 44 by an identity
+   that doesn't depend on which mods are installed or their order (include/native_forms.h).
+
+   They are saved in two places. The side file saves/card1.dw3x (include/native_dw3x.h) holds them all, the partners'
+   chosen forms (SELS) and the gauges (GAUG), each slot's sections tied to the save they were written with by its crc.
+   The memory card's own file keeps, in its last 0x800 bytes, which the game never reads or writes (kb/docs/save_flow.md,
+   0x7800), one area of 680 bytes a save slot with the forms whose identity is a game id (<= 0xFFFF): what an older port
+   reads. Nothing in the game's own sections changes, so the card is still a standard one and its checksums hold; a PSX or
+   a port without this just doesn't see the forms.
 
    An area is   "DW3X"  u8 version  u8 flags  u16 count  u32 crc32(records)  [version 2: u32 crc32(the slot's save)]
                 count x { u8 partner, u16 form, u8 level, u24 exp, u24 skills }
    Version 2 ties the area to the save it was written with: a save written since by something that doesn't know
    the areas (the original game, an emulator, an imported card) leaves the area STALE, and its forms aren't loaded.
 
-   The game's state in this file is the store (the forms of the game being played,
-   SAVED: a savestate has them); the card is where it is kept. A load stages its
-   slot's area, and commits it once the slot is in GAME (native_forms_commit); a save
-   writes the store to its slot's area when the slot's data is. The pure part
-   (encode, decode, the store) has no card or SDL in it: tools/test_forms.c runs it.
+   The game's state in this file is the store (the forms of the game being played, on the heap: a savestate doesn't
+   have them); the card is where it is kept. A load stages its slot's area and side file sections, and commits them
+   once the slot is in GAME (native_forms_commit); a save writes the store to both when the slot's data is. The pure
+   part (encode, decode, the store) has no card or SDL in it: tools/test_forms.c and test_dw3x.c run it.
 
    Migration: a save from before the areas has its BladeGarurumon in the partners'
    pad bytes (main/game/partner.c's old storage): a load with no area for a form
    reads it from there (native_extra_loaded), so the first save writes it as a record.
    The pad bytes are left as they were. */
 #include <stdint.h>
+#include <stdlib.h>
 #include <string.h>
 #include "platform.h"
 #include "../include/native_forms.h"
+#include "../include/native_dw3x.h"
 
 #define AREA_VERSION 2
 #define AREA_HEADER_V1 12
@@ -33,8 +37,8 @@
 #define AREA_SIZE 680 /* 3 areas in the 0x800 of the tail */
 
 typedef struct Forms {
-    NativeForm f[NATIVE_FORM_MAX];
-    int n;
+    NativeForm *f;
+    int n, cap;
 } Forms;
 
 #define AREA_BLANK NATIVE_AREA_BLANK
@@ -44,22 +48,13 @@ typedef struct Forms {
 #define AREA_FOREIGN NATIVE_AREA_FOREIGN
 #define AREA_STALE NATIVE_AREA_STALE
 
-SAVED static Forms s_store;
-static Forms s_stage;
+static Forms s_store, s_stage;
+static NativeExtra s_extra, s_stage_extra;
 static int s_staged;
 
-static uint32_t crc32(const uint8_t *p, int n) {
-    uint32_t c = 0xFFFFFFFFu;
-    int i, k;
-
-    for (i = 0; i < n; i++) {
-        c ^= p[i];
-        for (k = 0; k < 8; k++) {
-            c = c >> 1 ^ (0xEDB88320u & -(c & 1));
-        }
-    }
-    return ~c;
-}
+#define crc32(p, n) dw3x_crc32(p, (size_t)(n))
+#define get32 dw3x_get32
+#define put32 dw3x_put32
 
 static int all_same(const uint8_t *p, int n) {
     int i;
@@ -72,92 +67,65 @@ static int all_same(const uint8_t *p, int n) {
     return p[0] == 0x00 || p[0] == 0xFF;
 }
 
-static uint32_t get32(const uint8_t *p) {
-    return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
-}
-
-static void put32(uint8_t *p, uint32_t v) {
-    p[0] = (uint8_t)v, p[1] = (uint8_t)(v >> 8), p[2] = (uint8_t)(v >> 16), p[3] = (uint8_t)(v >> 24);
-}
-
-/* what identifies a slot's save, for the areas of version 2 */
+/* what identifies a slot's save, for the areas of version 2 and the side file */
 uint32_t native_slot_crc(const unsigned char *save) {
     return crc32(save, NATIVE_SAVE_BYTES);
 }
 
-/* AREA's records into OUT (which it may leave half filled when it isn't OK). SLOT_CRC is the slot's save now; a version 1
-   area has nothing to compare it with and is taken as it is (the next write makes it version 2) */
-static int area_decode(const uint8_t *a, uint32_t slot_crc, Forms *out) {
-    int n, i, header;
-    uint32_t crc;
-
-    out->n = 0;
-    if (memcmp(a, "DW3X", 4) != 0) {
-        return all_same(a, AREA_SIZE) ? AREA_BLANK : AREA_FOREIGN;
-    }
-    if (a[4] > AREA_VERSION) {
-        return AREA_NEWER;
-    }
-    n = a[6] | a[7] << 8;
-    crc = get32(a + 8);
-    header = a[4] == 1 ? AREA_HEADER_V1 : AREA_HEADER;
-    if (a[4] == 0 || n > NATIVE_FORM_MAX || crc32(a + header, n * RECORD_SIZE) != crc) {
-        return AREA_BAD;
-    }
-    for (i = 0; i < n; i++) {
-        const uint8_t *r = a + header + i * RECORD_SIZE;
-        NativeForm *f = &out->f[i];
-
-        f->partner = r[0];
-        f->id = (uint16_t)(r[1] | r[2] << 8);
-        f->level = r[3];
-        f->exp = (uint32_t)r[4] | (uint32_t)r[5] << 8 | (uint32_t)r[6] << 16;
-        f->skills = (uint32_t)r[7] | (uint32_t)r[8] << 8 | (uint32_t)r[9] << 16;
-    }
-    out->n = n;
-    return a[4] >= 2 && get32(a + 12) != slot_crc ? AREA_STALE : AREA_OK;
-}
-
-static void area_encode(uint8_t *a, const Forms *in, uint32_t slot_crc) {
-    int i;
-    uint32_t crc;
-
-    memset(a, 0xFF, AREA_SIZE);
-    memcpy(a, "DW3X", 4);
-    a[4] = AREA_VERSION;
-    a[5] = 0;
-    a[6] = (uint8_t)in->n;
-    a[7] = (uint8_t)(in->n >> 8);
-    for (i = 0; i < in->n; i++) {
-        uint8_t *r = a + AREA_HEADER + i * RECORD_SIZE;
-        const NativeForm *f = &in->f[i];
-
-        r[0] = f->partner;
-        r[1] = (uint8_t)f->id, r[2] = (uint8_t)(f->id >> 8);
-        r[3] = f->level;
-        r[4] = (uint8_t)f->exp, r[5] = (uint8_t)(f->exp >> 8), r[6] = (uint8_t)(f->exp >> 16);
-        r[7] = (uint8_t)f->skills, r[8] = (uint8_t)(f->skills >> 8), r[9] = (uint8_t)(f->skills >> 16);
-    }
-    crc = crc32(a + AREA_HEADER, in->n * RECORD_SIZE);
-    put32(a + 8, crc);
-    put32(a + 12, slot_crc);
-}
-
 /* --- the store --- */
 
-static int find(const Forms *s, int partner, int id) {
+static int find(const Forms *s, int partner, unsigned identity) {
     int i;
 
     for (i = 0; i < s->n; i++) {
-        if (s->f[i].partner == partner && s->f[i].id == id) {
+        if (s->f[i].partner == partner && s->f[i].identity == identity) {
             return i;
         }
     }
     return -1;
 }
 
-int native_form_get(int partner, int id, NativeForm *out) {
-    int i = find(&s_store, partner, id);
+/* F as a new record of S; 0 when there's no memory for it */
+static int add(Forms *s, const NativeForm *f) {
+    if (s->n == s->cap) {
+        int cap = s->cap ? s->cap * 2 : 32;
+        NativeForm *grown = realloc(s->f, (size_t)cap * sizeof *grown);
+
+        if (grown == NULL) {
+            return 0;
+        }
+        s->f = grown;
+        s->cap = cap;
+    }
+    s->f[s->n] = *f;
+    s->f[s->n].exp &= 0xFFFFFF;
+    s->f[s->n].skills &= 0xFFFFFF;
+    s->n++;
+    return 1;
+}
+
+/* whether A got further than B */
+static int further(const NativeForm *a, const NativeForm *b) {
+    return a->level > b->level || (a->level == b->level && a->exp > b->exp);
+}
+
+/* F into S: added, or kept over the record S has when it got further */
+static int put_further(Forms *s, const NativeForm *f) {
+    int i = find(s, f->partner, f->identity);
+
+    if (i < 0) {
+        return add(s, f);
+    }
+    if (further(f, &s->f[i])) {
+        s->f[i] = *f;
+        s->f[i].exp &= 0xFFFFFF;
+        s->f[i].skills &= 0xFFFFFF;
+    }
+    return 1;
+}
+
+int native_form_get(int partner, unsigned identity, NativeForm *out) {
+    int i = find(&s_store, partner, identity);
 
     if (i >= 0 && out != NULL) {
         *out = s_store.f[i];
@@ -166,13 +134,10 @@ int native_form_get(int partner, int id, NativeForm *out) {
 }
 
 int native_form_set(const NativeForm *f) {
-    int i = find(&s_store, f->partner, f->id);
+    int i = find(&s_store, f->partner, f->identity);
 
     if (i < 0) {
-        if (s_store.n >= NATIVE_FORM_MAX) {
-            return 0;
-        }
-        i = s_store.n++;
+        return add(&s_store, f);
     }
     s_store.f[i] = *f;
     s_store.f[i].exp &= 0xFFFFFF;
@@ -180,12 +145,12 @@ int native_form_set(const NativeForm *f) {
     return 1;
 }
 
-int native_form_list(int partner, unsigned short *ids, int max) {
+int native_form_list(int partner, unsigned *identities, int max) {
     int i, n = 0;
 
     for (i = 0; i < s_store.n && n < max; i++) {
         if (s_store.f[i].partner == partner) {
-            ids[n++] = s_store.f[i].id;
+            identities[n++] = s_store.f[i].identity;
         }
     }
     return n;
@@ -196,7 +161,7 @@ int native_form_list(int partner, unsigned short *ids, int max) {
 int native_form_merge_legacy(const NativeForm *old) {
     NativeForm now;
 
-    if (native_form_get(old->partner, old->id, &now) && (now.level > old->level || (now.level == old->level && now.exp >= old->exp))) {
+    if (native_form_get(old->partner, old->identity, &now) && !further(old, &now)) {
         return 0;
     }
     return native_form_set(old);
@@ -206,17 +171,94 @@ int native_form_merge_legacy(const NativeForm *old) {
 void native_forms_reset(void) {
     s_store.n = 0;
     s_staged = 0;
+    memset(&s_extra, 0, sizeof s_extra);
 }
 
-/* --- the card: TAIL is the file's last 0x800 bytes --- */
+void native_extra_get(NativeExtra *out) {
+    *out = s_extra;
+}
 
-/* What slot SLOT's area is, staging its records for the load that's reading the slot */
+void native_extra_set(const NativeExtra *in) {
+    s_extra = *in;
+}
+
+/* --- the card's areas: TAIL is the file's last 0x800 bytes --- */
+
+/* AREA's records into OUT (up to NATIVE_AREA_FORMS; *N of them, which it may leave half filled when it isn't OK). SLOT_CRC is
+   the slot's save now; a version 1 area has nothing to compare it with and is taken as it is (the next write makes it version 2) */
+static int area_decode(const uint8_t *a, uint32_t slot_crc, NativeForm *out, int *count) {
+    int n, i, header;
+    uint32_t crc;
+
+    *count = 0;
+    if (memcmp(a, "DW3X", 4) != 0) {
+        return all_same(a, AREA_SIZE) ? AREA_BLANK : AREA_FOREIGN;
+    }
+    if (a[4] > AREA_VERSION) {
+        return AREA_NEWER;
+    }
+    n = a[6] | a[7] << 8;
+    crc = get32(a + 8);
+    header = a[4] == 1 ? AREA_HEADER_V1 : AREA_HEADER;
+    if (a[4] == 0 || n > NATIVE_AREA_FORMS || crc32(a + header, n * RECORD_SIZE) != crc) {
+        return AREA_BAD;
+    }
+    for (i = 0; i < n; i++) {
+        const uint8_t *r = a + header + i * RECORD_SIZE;
+        NativeForm *f = &out[i];
+
+        f->partner = r[0];
+        f->identity = (uint16_t)(r[1] | r[2] << 8);
+        f->level = r[3];
+        f->exp = (uint32_t)r[4] | (uint32_t)r[5] << 8 | (uint32_t)r[6] << 16;
+        f->skills = (uint32_t)r[7] | (uint32_t)r[8] << 8 | (uint32_t)r[9] << 16;
+    }
+    *count = n;
+    return a[4] >= 2 && get32(a + 12) != slot_crc ? AREA_STALE : AREA_OK;
+}
+
+/* the store's forms an area can name (identity <= 0xFFFF, up to NATIVE_AREA_FORMS), the rest only go to the side file */
+static void area_encode(uint8_t *a, const Forms *in, uint32_t slot_crc) {
+    int i, n = 0;
+    uint32_t crc;
+
+    memset(a, 0xFF, AREA_SIZE);
+    memcpy(a, "DW3X", 4);
+    a[4] = AREA_VERSION;
+    a[5] = 0;
+    for (i = 0; i < in->n && n < NATIVE_AREA_FORMS; i++) {
+        uint8_t *r = a + AREA_HEADER + n * RECORD_SIZE;
+        const NativeForm *f = &in->f[i];
+
+        if (f->identity == 0 || f->identity > NATIVE_ID_LEGACY_MAX) {
+            continue;
+        }
+        r[0] = f->partner;
+        r[1] = (uint8_t)f->identity, r[2] = (uint8_t)(f->identity >> 8);
+        r[3] = f->level;
+        r[4] = (uint8_t)f->exp, r[5] = (uint8_t)(f->exp >> 8), r[6] = (uint8_t)(f->exp >> 16);
+        r[7] = (uint8_t)f->skills, r[8] = (uint8_t)(f->skills >> 8), r[9] = (uint8_t)(f->skills >> 16);
+        n++;
+    }
+    a[6] = (uint8_t)n;
+    a[7] = (uint8_t)(n >> 8);
+    crc = crc32(a + AREA_HEADER, n * RECORD_SIZE);
+    put32(a + 8, crc);
+    put32(a + 12, slot_crc);
+}
+
+/* What slot SLOT's area is, staging its records for the load that's reading the slot (the side file's come after it) */
 int native_forms_stage(const unsigned char *tail, int slot, uint32_t slot_crc) {
-    int state = area_decode(tail + slot * AREA_SIZE, slot_crc, &s_stage);
+    NativeForm recs[NATIVE_AREA_FORMS];
+    int n, i, state = area_decode(tail + slot * AREA_SIZE, slot_crc, recs, &n);
 
     s_staged = 1;
-    if (state != AREA_OK) {
-        s_stage.n = 0;
+    s_stage.n = 0;
+    memset(&s_stage_extra, 0, sizeof s_stage_extra);
+    if (state == AREA_OK) {
+        for (i = 0; i < n; i++) {
+            put_further(&s_stage, &recs[i]);
+        }
     }
     return state;
 }
@@ -224,7 +266,12 @@ int native_forms_stage(const unsigned char *tail, int slot, uint32_t slot_crc) {
 /* the load's slot is in GAME: its forms are the game's */
 void native_forms_commit(void) {
     if (s_staged) {
+        Forms old = s_store;
+
         s_store = s_stage;
+        s_stage = old;
+        s_stage.n = 0;
+        s_extra = s_stage_extra;
         s_staged = 0;
     }
 }
@@ -232,8 +279,8 @@ void native_forms_commit(void) {
 /* the area to write for slot SLOT into TAIL: 0 written; -1 when what's there isn't ours (a newer version, or other data)
    and is left as it is */
 int native_forms_write(unsigned char *tail, int slot, uint32_t slot_crc) {
-    Forms old;
-    int state = area_decode(tail + slot * AREA_SIZE, slot_crc, &old);
+    NativeForm recs[NATIVE_AREA_FORMS];
+    int n, state = area_decode(tail + slot * AREA_SIZE, slot_crc, recs, &n);
 
     if (state == AREA_NEWER || state == AREA_FOREIGN) {
         return -1;
@@ -244,7 +291,294 @@ int native_forms_write(unsigned char *tail, int slot, uint32_t slot_crc) {
 
 /* whether slot SLOT's area is one a write would change its state of (for the card's backup before the first one) */
 int native_forms_area_state(const unsigned char *tail, int slot, uint32_t slot_crc) {
-    Forms tmp;
+    NativeForm recs[NATIVE_AREA_FORMS];
+    int n;
 
-    return area_decode(tail + slot * AREA_SIZE, slot_crc, &tmp);
+    return area_decode(tail + slot * AREA_SIZE, slot_crc, recs, &n);
+}
+
+/* --- the side file --- */
+
+static int side_state(int header) {
+    return header == DW3X_ABSENT ? AREA_BLANK : header == DW3X_NEWER ? AREA_NEWER : AREA_BAD;
+}
+
+static void read_sels(const Dw3xSection *s, NativeExtra *e) {
+    int n, i, k;
+
+    if (s->length < DW3X_PREFIX + 4) {
+        return;
+    }
+    n = s->payload[DW3X_PREFIX];
+    for (i = 0; i < n && i < 8 && DW3X_PREFIX + 4 + (uint32_t)(i + 1) * DW3X_SELS_ENTRY <= s->length; i++) {
+        const uint8_t *p = s->payload + DW3X_PREFIX + 4 + i * DW3X_SELS_ENTRY;
+
+        for (k = 0; k < 3; k++) {
+            e->sel[i][k] = get32(p + 4 * k);
+        }
+        e->battle[i] = get32(p + 12);
+    }
+}
+
+static void read_gaug(const Dw3xSection *s, NativeExtra *e) {
+    int i;
+
+    for (i = 0; i < 8 && DW3X_PREFIX + (uint32_t)(i + 1) * 2 <= s->length; i++) {
+        int g = (int16_t)(s->payload[DW3X_PREFIX + 2 * i] | s->payload[DW3X_PREFIX + 2 * i + 1] << 8);
+
+        e->gauge[i] = (short)(g < 0 ? 0 : g > 1000 ? 1000 : g);
+    }
+}
+
+/* Slot SLOT's sections of the side file, for the load native_forms_stage began: when one is the slot's save's (OK), the side
+   file's forms are the slot's, with those only the area has added, and where both have a form, the one that got further
+   (the side file's when even); its choices and gauges too. Otherwise the area's stay as they were staged */
+int native_dw3x_stage(const unsigned char *side, unsigned size, int slot, uint32_t slot_crc) {
+    Forms got = {0};
+    NativeExtra extra;
+    Dw3xSection s;
+    size_t pos = DW3X_HEADER;
+    int header = dw3x_header(side, size), seen = 0, ok = 0, i;
+
+    if (header != DW3X_OK) {
+        return side_state(header);
+    }
+    memset(&extra, 0, sizeof extra);
+    while (dw3x_next(side, size, &pos, &s) == DW3X_SECTION) {
+        if (s.slot != slot) {
+            continue;
+        }
+        seen = 1;
+        if (s.slot_crc != slot_crc) {
+            continue;
+        }
+        if (!memcmp(s.tag, "FORM", 4)) {
+            uint32_t n = dw3x_form_count(&s), k;
+
+            ok = 1;
+            for (k = 0; k < n; k++) {
+                const uint8_t *r = dw3x_form_record(&s, k);
+                NativeForm f;
+
+                f.identity = get32(r);
+                f.partner = r[4];
+                f.level = r[5];
+                f.exp = get32(r + 8) & 0xFFFFFF;
+                f.skills = get32(r + 12) & 0xFFFFFF;
+                if (!put_further(&got, &f)) {
+                    break;
+                }
+            }
+        } else if (!memcmp(s.tag, "SELS", 4)) {
+            read_sels(&s, &extra);
+        } else if (!memcmp(s.tag, "GAUG", 4)) {
+            read_gaug(&s, &extra);
+        }
+    }
+    if (!ok) {
+        free(got.f);
+        return seen ? AREA_STALE : AREA_BLANK;
+    }
+    for (i = 0; i < s_stage.n; i++) {
+        int j = find(&got, s_stage.f[i].partner, s_stage.f[i].identity);
+
+        if (j < 0) {
+            add(&got, &s_stage.f[i]);
+        } else if (further(&s_stage.f[i], &got.f[j])) {
+            got.f[j] = s_stage.f[i];
+        }
+    }
+    free(s_stage.f);
+    s_stage = got;
+    s_stage_extra = extra;
+    s_staged = 1;
+    return AREA_OK;
+}
+
+typedef struct Name {
+    unsigned identity;
+    const char *s;
+    int len;
+} Name;
+
+/* a NAMS section's names into OUT (NULL: only counted); how many */
+static int nams_read(const Dw3xSection *s, Name *out) {
+    uint32_t count, at = 4, i;
+    int n = 0;
+
+    if (s->length < 4) {
+        return 0;
+    }
+    count = get32(s->payload);
+    for (i = 0; i < count && at + 5 <= s->length && at + 5 + s->payload[at + 4] <= s->length; i++) {
+        if (out != NULL) {
+            out[n].identity = get32(s->payload + at);
+            out[n].len = s->payload[at + 4];
+            out[n].s = (const char *)s->payload + at + 5;
+        }
+        n++;
+        at += 5 + s->payload[at + 4];
+    }
+    return n;
+}
+
+/* NAME as the one of its identity in NAMES (*N of them): replaces the one there or is added */
+static void name_put(Name *names, int *n, unsigned identity, const char *s, int len) {
+    int i;
+
+    for (i = 0; i < *n && names[i].identity != identity; i++) {}
+    names[i].identity = identity, names[i].s = s, names[i].len = len;
+    if (i == *n) {
+        (*n)++;
+    }
+}
+
+static int by_partner(const void *a, const void *b) {
+    const NativeForm *x = a, *y = b;
+
+    if (x->partner != y->partner) {
+        return x->partner < y->partner ? -1 : 1;
+    }
+    return x->identity < y->identity ? -1 : x->identity > y->identity;
+}
+
+/* The side file rewritten for a save of slot SLOT: what isn't the slot's is copied byte for byte (other slots, sections this
+   port doesn't know or whose crc is bad); of the slot's own, those of the save it had before (OLD_CRC: if this write never
+   reaches the card, its save still finds them); then the store and the extra as the save it has now (NEW_CRC), and the names */
+int native_dw3x_write(const unsigned char *old, unsigned old_size, int slot, uint32_t old_crc, uint32_t new_crc,
+                      unsigned char **out, unsigned *out_size) {
+    Dw3xSection s;
+    size_t pos = DW3X_HEADER, size, at;
+    int header = dw3x_header(old, old_size), state = side_state(header), nnames = 0, maxnames, i, k = DW3X_END;
+    const uint8_t *keep_from = old;
+    Name *names;
+    NativeForm *sorted;
+    uint8_t *d;
+
+    *out = NULL;
+    *out_size = 0;
+    if (header == DW3X_NEWER) {
+        return AREA_NEWER;
+    }
+    if (header == DW3X_OK) {
+        state = AREA_OK;
+    } else {
+        old_size = 0; /* nothing of a damaged one is kept: its copy aside is the caller's */
+        keep_from = NULL;
+    }
+    /* the sizes: what's kept, the slot's three sections, the names */
+    size = DW3X_HEADER;
+    maxnames = s_store.n;
+    while (keep_from != NULL && (k = dw3x_next(old, old_size, &pos, &s)) == DW3X_SECTION) {
+        if (s.crc_ok && !memcmp(s.tag, "NAMS", 4)) {
+            maxnames += nams_read(&s, NULL);
+        } else {
+            size += s.raw_size;
+        }
+    }
+    if (keep_from != NULL && k == DW3X_TRUNCATED) {
+        state = AREA_BAD; /* cut short: what's before is kept, and the file as it was goes aside first */
+    }
+    size += DW3X_SECTION_HEAD + DW3X_PREFIX + 4 + (size_t)s_store.n * DW3X_FORM_RECORD + 3;
+    size += DW3X_SECTION_HEAD + DW3X_PREFIX + 4 + 8 * DW3X_SELS_ENTRY + 3;
+    size += DW3X_SECTION_HEAD + DW3X_PREFIX + 16 + 3;
+    size += DW3X_SECTION_HEAD + 4 + (size_t)maxnames * (5 + 255) + 3;
+    d = malloc(size);
+    names = malloc((size_t)(maxnames + 1) * sizeof *names);
+    sorted = malloc((size_t)(s_store.n + 1) * sizeof *sorted);
+    if (d == NULL || names == NULL || sorted == NULL) {
+        free(d), free(names), free(sorted);
+        return state;
+    }
+    dw3x_put_header(d);
+    at = DW3X_HEADER;
+    pos = DW3X_HEADER;
+    while (keep_from != NULL && dw3x_next(old, old_size, &pos, &s) == DW3X_SECTION) {
+        if (s.crc_ok && !memcmp(s.tag, "NAMS", 4)) {
+            Name *got = names + nnames;
+            int n = nams_read(&s, got);
+
+            for (i = 0; i < n; i++) {
+                Name one = got[i];
+
+                name_put(names, &nnames, one.identity, one.s, one.len);
+            }
+            continue;
+        }
+        if (s.slot == slot && (s.slot_crc != old_crc || old_crc == new_crc)) {
+            continue; /* an older generation of the slot's, or the one this write replaces */
+        }
+        memcpy(d + at, s.raw, s.raw_size);
+        at += s.raw_size;
+    }
+
+    /* FORM: the store, by partner and identity */
+    memcpy(sorted, s_store.f, (size_t)s_store.n * sizeof *sorted);
+    qsort(sorted, (size_t)s_store.n, sizeof *sorted, by_partner);
+    {
+        uint8_t *p = d + at + DW3X_SECTION_HEAD;
+
+        dw3x_put_prefix(p, slot, new_crc);
+        put32(p + DW3X_PREFIX, (uint32_t)s_store.n);
+        for (i = 0; i < s_store.n; i++) {
+            uint8_t *r = p + DW3X_PREFIX + 4 + i * DW3X_FORM_RECORD;
+
+            put32(r, sorted[i].identity);
+            r[4] = sorted[i].partner, r[5] = sorted[i].level, r[6] = r[7] = 0;
+            put32(r + 8, sorted[i].exp & 0xFFFFFF);
+            put32(r + 12, sorted[i].skills & 0xFFFFFF);
+        }
+        at += dw3x_seal(d + at, "FORM", DW3X_PREFIX + 4 + (uint32_t)s_store.n * DW3X_FORM_RECORD);
+    }
+    /* SELS and GAUG: the extra */
+    {
+        uint8_t *p = d + at + DW3X_SECTION_HEAD;
+
+        dw3x_put_prefix(p, slot, new_crc);
+        p[DW3X_PREFIX] = 8, p[DW3X_PREFIX + 1] = p[DW3X_PREFIX + 2] = p[DW3X_PREFIX + 3] = 0;
+        for (i = 0; i < 8; i++) {
+            uint8_t *e = p + DW3X_PREFIX + 4 + i * DW3X_SELS_ENTRY;
+
+            for (k = 0; k < 3; k++) {
+                put32(e + 4 * k, s_extra.sel[i][k]);
+            }
+            put32(e + 12, s_extra.battle[i]);
+        }
+        at += dw3x_seal(d + at, "SELS", DW3X_PREFIX + 4 + 8 * DW3X_SELS_ENTRY);
+        p = d + at + DW3X_SECTION_HEAD;
+        dw3x_put_prefix(p, slot, new_crc);
+        for (i = 0; i < 8; i++) {
+            p[DW3X_PREFIX + 2 * i] = (uint8_t)s_extra.gauge[i];
+            p[DW3X_PREFIX + 2 * i + 1] = (uint8_t)((uint16_t)s_extra.gauge[i] >> 8);
+        }
+        at += dw3x_seal(d + at, "GAUG", DW3X_PREFIX + 16);
+    }
+    /* NAMS: the names the file had, with those of the store's forms the mods loaded now give */
+    for (i = 0; i < s_store.n; i++) {
+        const char *name = native_form_name(s_store.f[i].identity);
+
+        if (name != NULL && name[0] != 0) {
+            size_t len = strlen(name);
+
+            name_put(names, &nnames, s_store.f[i].identity, name, len > 255 ? 255 : (int)len);
+        }
+    }
+    if (nnames > 0) {
+        uint8_t *p = d + at + DW3X_SECTION_HEAD;
+        uint32_t len = 4;
+
+        put32(p, (uint32_t)nnames);
+        for (i = 0; i < nnames; i++) {
+            put32(p + len, names[i].identity);
+            p[len + 4] = (uint8_t)names[i].len;
+            memmove(p + len + 5, names[i].s, (size_t)names[i].len);
+            len += 5 + (uint32_t)names[i].len;
+        }
+        at += dw3x_seal(d + at, "NAMS", len);
+    }
+    free(names);
+    free(sorted);
+    *out = d;
+    *out_size = (unsigned)at;
+    return state;
 }

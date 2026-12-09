@@ -1,23 +1,14 @@
 /* A memory card image (128 KB): this game's file in it, its three slots, and whether each slot's extra Digimon (the port's DW3X
-   area, platform/forms.c) still belong to the save they sit beside. Read only. */
+   area and its side file card1.dw3x, platform/forms.c) still belong to the save they sit beside. Read only. */
 #include "launcher.h"
+#include "../include/native_dw3x.h"
 
 enum {
     BLOCK = 0x2000, FRAME = 128, SLOT_START = 0x300, SLOT_SIZE = 0x2700, SAVE_BYTES = 0x26C4, SUM_BYTES = 9920, TAIL = 0x7800,
     AREA = 680, G_TIME = 0x4C
 };
 
-static Uint32 crc32(const Uint8 *p, int n)
-{
-    Uint32 c = 0xFFFFFFFFu;
-    for (int i = 0; i < n; i++) {
-        c ^= p[i];
-        for (int k = 0; k < 8; k++) {
-            c = c >> 1 ^ (0xEDB88320u & -(c & 1));
-        }
-    }
-    return ~c;
-}
+#define crc32(p, n) dw3x_crc32(p, (size_t)(n))
 
 static int s16(const Uint8 *p) { return (Sint16)(p[0] | p[1] << 8); }
 static Uint32 u32(const Uint8 *p) { return p[0] | p[1] << 8 | p[2] << 16 | (Uint32)p[3] << 24; }
@@ -74,8 +65,40 @@ static void forms_of(const Uint8 *a, const Uint8 *g, SlotInfo *s)
     }
 }
 
-/* a memory card image with this game's file: its slots; false when it is anything else */
-bool card_parse(const Uint8 *d, size_t size, Card *c)
+/* the side file's part in a slot, as the game reads it: its forms when it has the slot's save's, with those only the area has */
+static void side_of(const Uint8 *side, size_t side_size, const Uint8 *a, const Uint8 *g, SlotInfo *s, int k)
+{
+    const int header = dw3x_header(side, side_size);
+    Dw3xSection form;
+    s->side = header == DW3X_ABSENT ? F_NONE : header == DW3X_NEWER ? F_NEWER : header == DW3X_CORRUPT ? F_BAD : F_NONE;
+    if (header != DW3X_OK) {
+        return;
+    }
+    const int state = dw3x_slot_state(side, side_size, k, crc32(g, SAVE_BYTES), &form);
+    s->side = state == DW3X_SLOT_OK ? F_READY : state == DW3X_SLOT_STALE ? F_STALE : F_NONE;
+    if (state != DW3X_SLOT_OK) {
+        return;
+    }
+    const Uint32 n = dw3x_form_count(&form);
+    int count = (int)n;
+    if (s->forms == F_READY) { /* the area's records the side file hasn't */
+        const int header_size = a[4] == 1 ? 12 : 16;
+        for (int i = 0; i < s->count; i++) {
+            const Uint8 *r = a + header_size + i * 10;
+            bool found = false;
+            for (Uint32 j = 0; j < n && !found; j++) {
+                const Uint8 *f = dw3x_form_record(&form, j);
+                found = f[4] == r[0] && dw3x_get32(f) == (Uint32)(r[1] | r[2] << 8);
+            }
+            count += !found;
+        }
+    }
+    s->forms = F_READY;
+    s->count = count;
+}
+
+/* a memory card image with this game's file: its slots; false when it is anything else. SIDE is its side file, NULL if none */
+bool card_parse(const Uint8 *d, size_t size, const Uint8 *side, size_t side_size, Card *c)
 {
     static Uint8 g[SLOT_SIZE];
     const int block = size == CARD_SIZE && d[0] == 'M' && d[1] == 'C' ? first_block(d) : 0;
@@ -101,6 +124,7 @@ bool card_parse(const Uint8 *d, size_t size, Card *c)
         s->hours = s16(g + G_TIME), s->minutes = s16(g + G_TIME + 2);
         if (s->state == SL_OK) {
             forms_of(area, g, s);
+            side_of(side, side_size, area, g, s, k);
         }
         any = any || s->state == SL_OK;
     }
@@ -131,25 +155,52 @@ void card_make(Uint8 *d)
     SDL_memcpy(a + 8, &records, 4), SDL_memcpy(a + 12, &save, 4);
 }
 
-/* the card made above, then a slot saved by someone else, an area of version 1 and one of a newer version */
+/* a side file for the card card_make makes: slot 1's forms, N of them (identities 0x80000000 + i, partner 3), for its save as it
+   is now; SIZE gets its size (at most 16 + 12 + 12 + 16 * N + 3) */
+void card_side_make(const Uint8 *d, Uint8 *out, size_t *size, int n)
+{
+    const Uint8 *g = d + BLOCK + SLOT_START + SLOT_SIZE;
+    Uint8 *p = out + DW3X_HEADER + DW3X_SECTION_HEAD;
+    dw3x_put_header(out);
+    dw3x_put_prefix(p, 1, crc32(g, SAVE_BYTES));
+    dw3x_put32(p + DW3X_PREFIX, (Uint32)n);
+    for (int i = 0; i < n; i++) {
+        Uint8 *r = p + DW3X_PREFIX + 4 + i * DW3X_FORM_RECORD;
+        SDL_memset(r, 0, DW3X_FORM_RECORD);
+        dw3x_put32(r, 0x80000000u + (Uint32)i);
+        r[4] = 3, r[5] = 1;
+    }
+    *size = DW3X_HEADER + dw3x_seal(out + DW3X_HEADER, "FORM", DW3X_PREFIX + 4 + (Uint32)n * DW3X_FORM_RECORD);
+}
+
+/* the card made above, then a slot saved by someone else, an area of version 1 and one of a newer version; and its side file */
 int card_selftest(void)
 {
     static Uint8 d[CARD_SIZE];
+    Uint8 side[256];
+    size_t side_size;
     Card c;
     int bad = 0;
     card_make(d);
+    card_side_make(d, side, &side_size, 2);
     Uint8 *g = d + BLOCK + SLOT_START + SLOT_SIZE, *a = d + BLOCK + TAIL + AREA;
-    bad += !card_parse(d, sizeof d, &c) || c.slot[0].state != SL_EMPTY || c.slot[1].state != SL_OK || c.slot[1].forms != F_READY || c.slot[1].count != 1;
+    bad += !card_parse(d, sizeof d, NULL, 0, &c) || c.slot[0].state != SL_EMPTY || c.slot[1].state != SL_OK || c.slot[1].forms != F_READY || c.slot[1].count != 1;
+    bad += c.slot[1].side != F_NONE;
+    /* the side file OK: its two and the area's one */
+    bad += !card_parse(d, sizeof d, side, side_size, &c) || c.slot[1].forms != F_READY || c.slot[1].side != F_READY || c.slot[1].count != 3;
+    side[2] ^= 1; /* a damaged one is as none */
+    bad += !card_parse(d, sizeof d, side, side_size, &c) || c.slot[1].side != F_BAD || c.slot[1].count != 1;
+    side[2] ^= 1;
     d[FRAME] = 0; /* no file of the game's */
-    bad += card_parse(d, sizeof d, &c);
+    bad += card_parse(d, sizeof d, NULL, 0, &c);
     d[FRAME] = 0x51;
     g[SAVE_BYTES - 1] ^= 1, g[0] ^= 1; /* saved since by someone else (its checksum kept): the area's save is no longer the slot's */
-    bad += !card_parse(d, sizeof d, &c) || c.slot[1].forms != F_STALE;
+    bad += !card_parse(d, sizeof d, side, side_size, &c) || c.slot[1].forms != F_STALE || c.slot[1].side != F_STALE;
     a[4] = 1; /* version 1 has nothing to compare */
     SDL_memmove(a + 12, a + 16, 10);
     SDL_memset(a + 22, 0xFF, AREA - 22);
-    bad += !card_parse(d, sizeof d, &c) || c.slot[1].forms != F_READY;
+    bad += !card_parse(d, sizeof d, NULL, 0, &c) || c.slot[1].forms != F_READY;
     a[4] = 3;
-    bad += !card_parse(d, sizeof d, &c) || c.slot[1].forms != F_NEWER;
+    bad += !card_parse(d, sizeof d, NULL, 0, &c) || c.slot[1].forms != F_NEWER;
     return bad;
 }

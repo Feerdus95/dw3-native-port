@@ -1,10 +1,12 @@
 /* libmcrd over a raw 128 KB card image (saves/card1.mcd, next to data/, the
    same .mcd format as emulators). Commands finish at once: the one result
    waits for MemCardSync. Only slot 1 (chan 0x00) has a card. */
+#include <stdlib.h>
 #include <string.h>
 #include <SDL3/SDL.h>
 #include "platform.h"
 #include "../include/native_forms.h"
+#include "../include/native_dw3x.h"
 
 #define CARD_SIZE 0x20000
 #define BLOCK 0x2000
@@ -22,7 +24,7 @@ typedef struct DirEntry {
 } DirEntry;
 
 static uint8_t s_card[CARD_SIZE];
-static char s_path[1100];
+static char s_path[1100], s_side[1100]; /* the card, and the extra forms' side file (forms.c) */
 SAVED static long s_cmd, s_result;
 SAVED static int s_pending;
 
@@ -202,15 +204,61 @@ static void backup_for(int state) {
     }
 }
 
-/* a read of a slot's data section begins: its area is staged for the load (the game's once the slot is in GAME) */
+/* the side file whole (SDL_free it), NULL when there's none or it's past what a side file can be (*BIG then) */
+static uint8_t *side_load(size_t *size, int *big) {
+    SDL_PathInfo info;
+
+    *size = 0;
+    *big = 0;
+    if (!SDL_GetPathInfo(s_side, &info) || info.type != SDL_PATHTYPE_FILE) {
+        return NULL;
+    }
+    if (info.size > DW3X_FILE_MAX) {
+        *big = 1;
+        return NULL;
+    }
+    return SDL_LoadFile(s_side, size);
+}
+
+/* the side file written whole beside it and renamed over it, as the card is: a cut leaves the one before */
+static int side_save(const uint8_t *d, size_t size) {
+    char tmp[1110];
+    FILE *f;
+
+    snprintf(tmp, sizeof tmp, "%s.tmp", s_side);
+    f = fopen(tmp, "wb");
+    if (f != NULL && fwrite(d, 1, size, f) == size && fclose(f) == 0 && SDL_RenamePath(tmp, s_side)) {
+        return 1;
+    }
+    LOG("memcard: can't write %s", s_side);
+    if (f != NULL) {
+        fclose(f);
+    }
+    return 0;
+}
+
+/* a read of a slot's data section begins: its area and its side file's sections are staged for the load (the game's once the
+   slot is in GAME) */
 static void forms_reading(const char *file, int slot) {
-    uint8_t tail[TAIL_SIZE];
-    int state;
+    uint8_t tail[TAIL_SIZE], *side;
+    size_t size;
+    int state, side_state, big;
+    uint32_t crc;
 
     if (!tail_io(file, tail, 0)) {
         return;
     }
-    state = native_forms_stage(tail, slot, slot_crc(file, slot));
+    crc = slot_crc(file, slot);
+    state = native_forms_stage(tail, slot, crc);
+    side = side_load(&size, &big);
+    side_state = native_dw3x_stage(side, (unsigned)size, slot, crc);
+    SDL_free(side);
+    if (side_state == NATIVE_AREA_NEWER) {
+        LOG("memcard: %s is from a newer version of the port: it isn't read, nor written over", s_side);
+    }
+    if (side_state == NATIVE_AREA_OK) {
+        return;
+    }
     if (state == NATIVE_AREA_STALE) {
         LOG("memcard: slot %d was saved since its forms were, by something else: they aren't loaded", slot + 1);
     }
@@ -219,24 +267,52 @@ static void forms_reading(const char *file, int slot) {
     }
 }
 
+static uint32_t s_old_crc[SLOTS]; /* the slot's save before the write under way: its side file sections are kept */
+
 /* a write of a slot's data section begins */
 static void forms_writing(const char *file, int slot) {
     uint8_t tail[TAIL_SIZE];
     int state;
 
-    if (tail_io(file, tail, 0) && (state = native_forms_area_state(tail, slot, slot_crc(file, slot))) != NATIVE_AREA_OK) {
+    s_old_crc[slot] = slot_crc(file, slot);
+    if (tail_io(file, tail, 0) && (state = native_forms_area_state(tail, slot, s_old_crc[slot])) != NATIVE_AREA_OK) {
         backup_for(state);
     }
 }
 
-/* a slot's data section is written: the store goes to its area */
+/* a slot's data section is written: the store goes to the side file, then to its area (the card is written after both) */
 static void forms_written(const char *file, int slot) {
-    uint8_t tail[TAIL_SIZE];
+    uint8_t tail[TAIL_SIZE], *side, *out;
+    size_t size;
+    unsigned out_size;
+    int state, big;
+    uint32_t crc = slot_crc(file, slot);
 
+    native_extra_snapshot();
+    side = side_load(&size, &big);
+    state = big ? NATIVE_AREA_BAD : native_dw3x_write(side, (unsigned)size, slot, s_old_crc[slot], crc, &out, &out_size);
+    if (big) {
+        native_dw3x_write(NULL, 0, slot, s_old_crc[slot], crc, &out, &out_size);
+    }
+    if (state == NATIVE_AREA_NEWER) {
+        LOG("memcard: %s is from a newer version of the port: left as it is", s_side);
+    } else if (out != NULL) {
+        if (state == NATIVE_AREA_BAD) { /* damaged or cut short: kept aside once, as it was */
+            char bad[1110];
+
+            snprintf(bad, sizeof bad, "%s.bad", s_side);
+            if (!SDL_GetPathInfo(bad, NULL) && SDL_CopyFile(s_side, bad)) {
+                LOG("memcard: %s was damaged, kept as %s", s_side, bad);
+            }
+        }
+        side_save(out, out_size);
+        free(out);
+    }
+    SDL_free(side);
     if (!tail_io(file, tail, 0)) {
         return;
     }
-    if (native_forms_write(tail, slot, slot_crc(file, slot)) != 0) {
+    if (native_forms_write(tail, slot, crc) != 0) {
         LOG("memcard: slot %d's area holds data this port doesn't own, left as it is", slot + 1);
         return;
     }
@@ -259,6 +335,7 @@ void MemCardInit(long val) {
     (void)val;
     snprintf(s_path, sizeof s_path, "%s/../saves", data_dir());
     SDL_CreateDirectory(s_path); /* a first run has none */
+    snprintf(s_side, sizeof s_side, "%s/../saves/card1.dw3x", data_dir());
     snprintf(s_path, sizeof s_path, "%s/../saves/card1.mcd", data_dir());
     f = fopen(s_path, "rb");
     if (f == NULL) {

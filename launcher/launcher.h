@@ -251,10 +251,12 @@ Uint32 team_colour(int partner);
 enum { SAVE_SLOTS = 3, CARD_SIZE = 131072 };
 enum { SL_EMPTY, SL_OK, SL_DAMAGED };
 enum { F_NONE, F_READY, F_STALE, F_NEWER, F_BAD };
-typedef struct { int state, forms, count, hours, minutes; } SlotInfo;
+typedef struct { int state, forms, count, hours, minutes, side; } SlotInfo; /* side: the side file's state for the slot (F_*) */
 typedef struct { SlotInfo slot[SAVE_SLOTS]; } Card;
-bool card_parse(const Uint8 *d, size_t size, Card *c); /* false when it isn't a card with this game's save in it */
+/* false when it isn't a card with this game's save in it; SIDE is its side file (card1.dw3x), NULL when there's none */
+bool card_parse(const Uint8 *d, size_t size, const Uint8 *side, size_t side_size, Card *c);
 void card_make(Uint8 *d);                              /* for the checks: a card with a save in its second slot */
+void card_side_make(const Uint8 *d, Uint8 *out, size_t *size, int n); /* ...and a side file with N forms for it */
 int card_selftest(void);
 
 /* saves.c: the memory card as a page: what its slots hold, export, import and the copies kept */
