@@ -296,29 +296,50 @@ static void skip_draw(SDL_Renderer *r, int cue, float ring) {
     skin_font(0);
 }
 
-/* Fast forward's speed, top right: a panel of the field menu's, two arrows and the speed in its font */
+/* Fast forward's speed, bottom right, below every screen's panels (the game's menus end near y 230, its text at 213):
+   a 23x9 pill in classic-edit's frame colours (dark rim, blue inner rim, navy fall, cyan top line), a chevron that
+   warms with the speed (x2 cyan, x3 yellow, x5 orange) and the speed in a 3x5 font of its own, so it looks the
+   same under every theme */
+static void ff_rect(SDL_Renderer *r, float x, float y, float w, float h, int red, int green, int blue) {
+    SDL_FRect f = {x, y, w, h};
+
+    SDL_SetRenderDrawColor(r, (Uint8)red, (Uint8)green, (Uint8)blue, 255);
+    SDL_RenderFillRect(r, &f);
+}
+
 static void ff_draw(SDL_Renderer *r) {
-    const SDL_FColor white = {1, 1, 1, 1};
-    char text[8];
-    SDL_FRect box;
-    float x, cy;
-    int i;
+    static const char *const DIGITS[10] = {"111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001",
+                                           "111100111001111", "111100111101111", "111001001001001", "111101111101111", "111101111001111"};
+    static const char CHEVRON[5] = {0, 1, 2, 1, 0}, X[] = "101101010101101";
+    const float x = 320 - 6 - 23, y = 240 - 9;
+    int red = 0, green = 197, blue = 255, i, row, col;
+    const char *d = DIGITS[g_ff_speed % 10];
 
-    SDL_snprintf(text, sizeof text, "x%d", g_ff_speed);
-    skin_font(1);
-    box = (SDL_FRect){0, 6, 25 + skin_text_width(text), 20};
-    box.x = 320 - 8 - box.w;
-    SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
-    skin_panel_shadow(r, &box);
-    x = box.x + 5, cy = box.y + 10;
-    for (i = 0; i < 2; i++, x += 6) {
-        SDL_Vertex v[3] = {{{x, cy - 4}, white, {0, 0}}, {{x + 6, cy}, white, {0, 0}}, {{x, cy + 4}, white, {0, 0}}};
-
-        SDL_RenderGeometry(r, NULL, v, 3, NULL, 0);
+    if (g_ff_speed >= 5) {
+        red = 255, green = 112, blue = 40;
+    } else if (g_ff_speed >= 3) {
+        red = 255, green = 216, blue = 74;
     }
-    skin_ink(r, INK_LABEL);
-    skin_text(r, box.x + 20, box.y + 4, text);
-    skin_font(0);
+    SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_NONE);
+    ff_rect(r, x, y, 23, 9, 0, 0, 41);
+    ff_rect(r, x + 1, y + 1, 21, 7, 0, 8, 172);
+    for (i = 0; i < 5; i++) {
+        ff_rect(r, x + 2, y + 2 + i, 19, 1, 16 - 8 * i / 4, 16 - 8 * i / 4, 106 - 41 * i / 4);
+    }
+    ff_rect(r, x + 2, y + 1, 19, 1, 0, 197, 255);
+    for (i = 0; i < 5; i++) {
+        ff_rect(r, x + 3 + CHEVRON[i], y + 2 + i, 2, 1, red, green, blue);
+    }
+    for (row = 0; row < 5; row++) {
+        for (col = 0; col < 3; col++) {
+            if (X[row * 3 + col] == '1') {
+                ff_rect(r, x + 10 + col, y + 2 + row, 1, 1, 255, 255, 255);
+            }
+            if (d[row * 3 + col] == '1') {
+                ff_rect(r, x + 14 + col, y + 2 + row, 1, 1, 255, 255, 255);
+            }
+        }
+    }
 }
 
 void present_frame(void) {
