@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Fast-forward marker moved and redrawn.** The x2, x3 and x5 marker no longer sits at the top right over the battle HUD and the menus' panels: it is a 23x9 pill at the bottom right, under every screen's panels, in the classic-edit frame colours, with a chevron that goes from cyan (x2) to yellow (x3) to orange (x5) and the speed in a small pixel font, the same under every theme.
+- **Fast-forward marker moved and redrawn.** The x2, x3 and x5 marker no longer sits at the top right over the battle HUD and the menus' panels: it is a 23x10 pill at the bottom right, under every screen's panels, in the classic-edit frame colours, with a chevron that goes from cyan (x2) to yellow (x3) to orange (x5) and the speed in a small pixel font, the same under every theme.
 
 - **Game language `retrad`**: `game_language` also takes `retrad` (Options, Input tab, and the launcher): it skips the language screen and opens the game in Spanish with the RETRAD retranslation, as the screen's seventh row does.
 
