@@ -289,7 +289,7 @@ static int check_mods_cli(void) {
         bad += r[i].status == NATIVE_MOD_REJECTED;
         printf("%-9s %-24s %s", STATUS[r[i].status], r[i].folder, r[i].name);
         if (r[i].status == NATIVE_MOD_LOADED || r[i].status == NATIVE_MOD_DISABLED) {
-            printf(" (id %d, model %d)", r[i].id, r[i].fid);
+            printf(" (id %d, model %d%s%s)", r[i].id, r[i].fid, r[i].uid[0] ? ", uid " : "", r[i].uid);
         }
         printf("\n");
         if (r[i].reason[0]) {
@@ -353,11 +353,12 @@ int main(int argc, char **argv) {
     if (argc == 2 && SDL_strcmp(argv[1], "--prepare-techniques") == 0) {
         return technique_archives_ready ? 0 : 1;
     }
-    native_bladegarurumon_setup(); /* the game's tables as read, then its own */
     native_mods_load(); /* data/mods/digimon/<name>/digimon.json, before the tables take them */
     if (argc == 2 && SDL_strcmp(argv[1], "--check-mods") == 0) {
         return check_mods_cli();
     }
+    native_tables_alloc(native_mods_count()); /* DIGIMON_DATA and TECHS with room for them */
+    native_bladegarurumon_setup(); /* the game's tables as read, then its own */
     native_mods_setup();
     native_snapshot_overlays();
     native_fast_travel_setup(); /* the stages' doors, their variables put back */

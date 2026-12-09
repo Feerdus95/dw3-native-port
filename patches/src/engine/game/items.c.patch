@@ -19,10 +19,17 @@
  
  /* The techniques, from 1: technique n is TECHS[n - 1] */
 +#ifdef NATIVE
-+TechData TECHS[NATIVE_TECH_COUNT] = { /* and the port's techniques, 444 on (native.h) */
++TechData TECHS_BASE[443] = { /* TECHS: these, then the port's techniques, 444 on (native_tables_alloc) */
 +#else
  TechData TECHS[443] = {
 +#endif
      /* 0x001 */ {0, 0x3C, 2, 2, 0x6E, 1, 1, 1, 1, 1, 1, 0, 2, 0x39, 5, 1},
      /* 0x002 */ {0, 0x3C, 2, 2, 0x6E, 1, 1, 1, 1, 1, 1, 0, 2, 0x39, 5, 1},
      /* 0x003 */ {0, 0x3C, 2, 2, 0x6E, 1, 1, 1, 1, 1, 1, 0, 2, 0x39, 5, 1},
+@@ -1348,3 +1359,6 @@
+     /* 0x1BA */ {0, 0x136, 3, 2, 0x7F, 6, 0x48, 1, 1, 1, 1, 0, 2, 0x2C, 5, 1},
+     /* 0x1BB */ {0, 0x2EE, 3, 2, 0x7F, 1, 1, 1, 1, 0x7F, 0x7F, 0, 2, 0x39, 9, 1},
+ };
++#ifdef NATIVE
++TechData *TECHS = TECHS_BASE;
++#endif

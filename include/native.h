@@ -149,17 +149,21 @@ extern int g_dv_share[3];
 extern int g_full_exp_report;
 /* Digimon mods (platform/digimon_mods.c): a folder data/mods/digimon/<name>/digimon.json makes one more Digimon a partner can digivolve into
    (Flamedramon is the first). Its model is the file FID of data/mods; the mod is on only while that file is there and "enabled" isn't 0.
-   A mod's id is its own (472 on, one number a mod, the number of its form in a save), and from it the rest follows: its DIGIMON_DATA entry
-   (55 + k, k = id - 472), its name's string (251 + k: nameId is a byte) and its seven techniques (445 + 7k: six of its own, the pair's
-   fusion last). Up to NATIVE_MAX_MODS at once; the fields are in the README's Digimon mods */
-#define NATIVE_MAX_MODS 4
+   A mod's identity is what the saves keep of it: the id of the first mods (472 to 475, from before uid), else 0x80000000 | FNV-1a 32 of its
+   uid. Its places are given as the mods load, mod k in the order of their folders: its DIGIMON_DATA entry (55 + k), its name's string
+   (251 + k), its seven techniques (445 + 7k: six of its own, the pair's fusion last) and its game id (the kept id, else 476 on, in the same
+   order), the Digimon's id the game's bytes hold. Up to NATIVE_MODS_MAX at once; the fields are in the README's Digimon mods */
+#define NATIVE_MODS_MAX 1000 /* a sane bound: techniques are 13 bits in a partner's entry (445 + 7k < 8192) */
 #define NATIVE_MOD_FIRST_ID 472
+#define NATIVE_MOD_LEGACY_LAST 475
+#define NATIVE_ID_DYN_FIRST 476
 #define NATIVE_MOD_DATA 55
 #define NATIVE_MOD_NAME 251
 #define NATIVE_MOD_TECH 445
-#define NATIVE_DATA_COUNT (NATIVE_MOD_DATA + NATIVE_MAX_MODS) /* DIGIMON_DATA: the game's 55, then the mods' */
-#define NATIVE_TECH_COUNT (NATIVE_MOD_TECH - 1 + 7 * NATIVE_MAX_MODS) /* TECHS: the game's 443, Solar Laser, then the mods' */
-#define NATIVE_EXTRA_FORMS (1 + NATIVE_MAX_MODS) /* BladeGarurumon and the mods' */
+/* DIGIMON_DATA (the game's 55, then the mods') and TECHS (the game's 443, Solar Laser, then the mods') made big enough for MODS
+   (main/game/digimon.c, patched), from platform/main.c once the mods are read */
+void native_tables_alloc(int mods);
+void *native_zalloc(int count, int size); /* zeroed memory the game can't go without (a failure ends it) */
 typedef struct NativeModTech {
     int from, mp, power, element_power, element, script; /* the technique it is made from (sprites, sounds), its own cost, power, element, script (0: the model's) */
     char name[24];
@@ -183,33 +187,42 @@ typedef struct NativeMod {
     unsigned char face[20]; /* its eyes (the record's face table: part, frames) when the record's own would paint over it */
     int fx[16][2], fx_n; /* effect id -> a file of data/mods, for its techniques' own models */
     char name[24], folder[40];
+    unsigned identity; /* NATIVE_MOD_FIRST_ID.. for a kept id, else 0x80000000 | FNV-1a 32 of uid */
+    char uid[64];      /* lower case; empty for a kept id given without one */
+    unsigned char *fin; /* its file, read for the fusion's finale (digimon_mods.c) */
+    long fin_size;
 } NativeMod;
 /* What the loader made of each folder of data/mods/digimon, in the order of their names (native_mods_report) */
 enum { NATIVE_MOD_LOADED, NATIVE_MOD_DISABLED, NATIVE_MOD_REJECTED, NATIVE_MOD_SKIPPED /* no digimon.json in it */ };
 #define NATIVE_MOD_REPORTS 256 /* the report's room: the folders past it are read all the same, only left out of it (dropped) */
 typedef struct NativeModReport {
     char folder[64], name[24];
-    int id, fid, status;
+    int id, fid, status; /* id: its game id once loaded (the kept id before) */
+    unsigned identity;
+    char uid[64];
     char reason[192];   /* why it is not loaded: the first thing wrong with it, or what it clashes with */
     char warnings[192]; /* what is unusual in it, separated by "; " */
 } NativeModReport;
 #define NATIVE_MOD_SCHEMA 1 /* the manifest's "schema_version" this port reads; a manifest without one is 1 */
 void native_mods_load(void);
 const NativeModReport *native_mods_report(int *count, int *dropped);
-const NativeMod *native_mod_at(int k);       /* mod k (id - 472) or NULL */
-const NativeMod *native_mod_by_id(int id);   /* by form id, or NULL */
+const NativeMod *native_mod_at(int k);       /* mod k (0 to native_mods_count() - 1) or NULL */
+const NativeMod *native_mod_by_id(int id);   /* by game id, or NULL */
+unsigned native_uid_identity(const char *uid); /* 0x80000000 | FNV-1a 32 of the (lower case) uid */
 const NativeMod *native_mod_for_effect(int id, int *fid); /* the mod with an effect model of its own */
 void native_mods_setup(void);                /* the game's main/game/digimon.c (patched): DIGIMON_DATA and TECHS */
-/* an extra form's id by position (0 is BladeGarurumon, then the mods'), 0 where there is none */
-static int __attribute__((unused)) native_form_id(int i) {
-    const NativeMod *m = i > 0 ? native_mod_at(i - 1) : 0;
-    return i == 0 ? NATIVE_BLADEGARURUMON : m != 0 ? m->id : 0;
-}
-/* the DIGIMON_DATA entry of an extra form's id, or -1 */
-static int __attribute__((unused)) native_form_slot(int id) {
-    const NativeMod *m = id == NATIVE_BLADEGARURUMON ? 0 : native_mod_by_id(id);
-    return id == NATIVE_BLADEGARURUMON ? NATIVE_BLADEGARURUMON_DATA : m != 0 ? m->slot : -1;
-}
+int native_mods_count(void);
+int native_extra_forms(void); /* BladeGarurumon and the mods: 1 + native_mods_count() */
+int native_form_id(int i);    /* an extra form's game id by position (0 is BladeGarurumon, then the mods'), 0 where there is none */
+int native_form_index(int id); /* the position of an extra form's game id, or -1 */
+int native_form_slot(int id); /* the DIGIMON_DATA entry of an extra form's game id, or -1 */
+unsigned native_form_identity(int id); /* the identity of an extra form's game id (471 BladeGarurumon's), 0 for any other Digimon */
+int native_form_game_id(unsigned identity); /* the game id of an identity now, 0 when its mod isn't loaded */
+const char *native_form_name(unsigned identity); /* its name, NULL when its mod isn't loaded */
+/* room the game's code keeps past an overlay's load, zeroed: the digimon lab's lists (NATIVE_ROOM_SLOTS, NATIVE_ROOM_ENTRIES: the
+   ids, then a page of zeros the lists read past them) and the battle report's forms (NATIVE_ROOM_GROWTH) */
+enum { NATIVE_ROOM_SLOTS, NATIVE_ROOM_ENTRIES, NATIVE_ROOM_GROWTH, NATIVE_ROOMS };
+void *native_room(int which, int bytes);
 /* how many of a form's last skills are signatures (SKILL_LAST) */
 static int __attribute__((unused)) native_form_signatures(int id) {
     const NativeMod *m = native_mod_by_id(id);

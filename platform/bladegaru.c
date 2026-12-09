@@ -486,7 +486,7 @@ static uint8_t *insert_record(const uint8_t *f, long size, long *out_size, int m
     uint8_t *out;
     int i;
 
-    if (find_key(f, size, model, &end) >= 0) {
+    if (find_key(f, size, model, &end) >= 0 || n_player > 255) { /* a key's record index is a byte */
         return NULL;
     }
     *out_size = size + 4 + RECORD;
@@ -727,13 +727,13 @@ typedef struct {
     const uint8_t *text;
 } Add;
 
-/* a text file with the strings ADD names (past its last, in order), the ones between empty; NULL when it has
+/* a text file with the strings ADD names (past its last, in order of their indices), the ones between empty; NULL when it has
    them already (a translation's file stays) */
 static uint8_t *with_strings(int fid, const Add *add, int n_add, long *size) {
     uint8_t *f, *out;
     long fsize = native_read_raw(fid, &f);
     uint32_t n = fsize >= 4 ? rd32(f) : 0, count = 0, i, at, room = 0;
-    int k;
+    int k, next = 0;
 
     for (k = 0; k < n_add; k++) {
         count = add[k].index + 1 > count ? add[k].index + 1 : count;
@@ -751,8 +751,11 @@ static uint8_t *with_strings(int fid, const Add *add, int n_add, long *size) {
         const uint8_t *str = (const uint8_t *)"";
         size_t len;
 
-        for (k = 0; k < n_add; k++) {
-            str = add[k].index == i ? add[k].text : str;
+        while (next < n_add && add[next].index < i) {
+            next++;
+        }
+        if (next < n_add && add[next].index == i) {
+            str = add[next].text;
         }
         if (i < n) {
             str = f + rd32(f + 4 + 4 * i);
@@ -801,22 +804,20 @@ const uint8_t *bladegaru_file(int fid, long *size) {
 
     if (t >= 0) {
         if (!made[t]) {
-            Add add[1 + 6 * NATIVE_MAX_MODS];
-            uint8_t buf[1 + 6 * NATIVE_MAX_MODS][220]; /* two bytes a glyph, a space or a stop three */
-            int i, k, n = 0;
+            int mods = native_mods_count(), i, k, n = 0;
+            Add *add = native_must(calloc(1 + 6 * mods, sizeof *add), "the mods' texts");
+            uint8_t (*buf)[220] = native_must(calloc(1 + 6 * mods, sizeof *buf), "the mods' texts"); /* two bytes a glyph, a space or a stop three */
 
             made[t] = 1;
             if (t >= 10) { /* the Digimon mods' names */
-                for (k = 0; k < NATIVE_MAX_MODS; k++) {
-                    if (native_mod_at(k) != NULL) {
-                        add[n].index = native_mod_at(k)->name_id, add[n].text = glyphs(native_mod_at(k)->name, buf[n]);
-                        n++;
-                    }
+                for (k = 0; k < mods; k++) {
+                    add[n].index = native_mod_at(k)->name_id, add[n].text = glyphs(native_mod_at(k)->name, buf[n]);
+                    n++;
                 }
             } else {
                 add[n].index = SOLAR_LASER_TECH, add[n++].text = t < 5 ? SOLAR_LASER_NAME : SOLAR_LASER_HELP[t - 5];
-                for (k = 0; k < NATIVE_MAX_MODS; k++) { /* and their techniques': names, then helps in the languages' order */
-                    for (i = 0; native_mod_at(k) != NULL && i < 6; i++, n++) {
+                for (k = 0; k < mods; k++) { /* and their techniques': names, then helps in the languages' order */
+                    for (i = 0; i < 6; i++, n++) {
                         const NativeModTech *x = &native_mod_at(k)->techs[i];
 
                         add[n].index = native_mod_at(k)->tech + i;
@@ -825,6 +826,8 @@ const uint8_t *bladegaru_file(int fid, long *size) {
                 }
             }
             texts[t] = with_strings(fid, add, n, &texts_size[t]);
+            free(add);
+            free(buf);
         }
         *size = texts_size[t];
         return texts[t];
@@ -854,7 +857,7 @@ const uint8_t *bladegaru_file(int fid, long *size) {
             fighters = NULL;
             LOG("bladegarurumon: the fighters' file stays the game's");
         }
-        for (int k = 0; fsize > 0 && k < NATIVE_MAX_MODS; k++) { /* and the Digimon mods', past BladeGarurumon's */
+        for (int k = 0; fsize > 0 && k < native_mods_count(); k++) { /* and the Digimon mods', past BladeGarurumon's */
             long gsize;
             uint8_t *g = native_mod_at(k) == NULL ? NULL : add_mod(fighters != NULL ? fighters : f, fighters != NULL ? fighters_size : fsize, &gsize, native_mod_at(k));
 

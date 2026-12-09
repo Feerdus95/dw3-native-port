@@ -1,0 +1,35 @@
+--- a/include/engine/game_state.h
++++ b/include/engine/game_state.h
+@@ -102,7 +102,11 @@
+     /* 0x43 */ u8 statGrowth[6]; /* columns of the growth tables */
+     /* 0x49 */ u8 resistGrowth[7]; /* 1-5: how fast the gyms raise them */
+     /* 0x50 */ u8 blastForms[5]; /* what a blast turns a partner into (from 1), by its level's tier */
++#ifdef NATIVE
++    u16 nameId; /* the port's Digimon mods' names are past 255 (native.h) */
++#else
+     /* 0x55 */ u8 nameId; /* string in file 0x4F */
++#endif
+     /* 0x56 */ u8 family; /* the family it fights as (BattleStats.family) */
+ } DigimonData;
+ 
+@@ -649,12 +653,20 @@
+ void addStat(s32 partner, u32 stat, s32 delta);
+ void computeStats(s32 partner, PartnerTotals *out);
+ 
++#ifdef NATIVE
++extern DigimonData *DIGIMON_DATA; /* made with room for the Digimon mods (native_tables_alloc) */
++#else
+ extern DigimonData DIGIMON_DATA[];
++#endif
+ extern DigimonData *(*GET_DIGIMON)(s32 id); /* getDigimon */
+ extern BattleSetup BATTLE_SETUP;
+ extern BattleResult BATTLE_RESULT;
+ extern ItemInfo ITEMS[];
++#ifdef NATIVE
++extern TechData *TECHS; /* the same */
++#else
+ extern TechData TECHS[];
++#endif
+ 
+ /* A special condition (SPECIAL(id)): checkSpecialCondition runs the check
+    function of kind `check >> 4` (checkItemSet, checkPartner, ...) with

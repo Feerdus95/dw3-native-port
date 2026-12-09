@@ -142,6 +142,14 @@ static char *manifest(int id, int fid, const char *extra) {
     return buf;
 }
 
+/* the same for a mod named by its uid (no id) */
+static char *manifest_uid(const char *uid, int fid, const char *extra) {
+    static char buf[4096];
+
+    SDL_snprintf(buf, sizeof buf, "{\"uid\": \"%s\", \"fid\": %d, \"name\": \"U%.20s\", \"subs\": [0, 1, 2], %s%s}", uid, fid, uid, TECHS, extra ? extra : "");
+    return buf;
+}
+
 static const NativeModReport *report(const char *name) {
     int n, dropped;
     const NativeModReport *r = native_mods_report(&n, &dropped);
@@ -158,9 +166,10 @@ static int loads(void) {
     int k, n = 0;
 
     native_mods_load();
-    for (k = 0; k < NATIVE_MAX_MODS; k++) {
+    for (k = 0; k < native_mods_count(); k++) { /* dense: mod k is there for every k below the count */
         n += native_mod_at(k) != NULL;
     }
+    assert(native_mod_at(k) == NULL && native_mod_at(-1) == NULL && native_extra_forms() == 1 + n);
     return n;
 }
 
@@ -195,8 +204,13 @@ int main(void) {
     {
         const NativeMod *m = native_mod_at(0);
 
-        assert(m != NULL && m->id == 472 && m->slot == NATIVE_MOD_DATA && m->name_id == NATIVE_MOD_NAME && m->tech == NATIVE_MOD_TECH);
+        assert(m != NULL && m->id == 472 && m->identity == 472 && m->slot == NATIVE_MOD_DATA && m->name_id == NATIVE_MOD_NAME && m->tech == NATIVE_MOD_TECH);
         assert(strcmp(m->name, "Mon472") == 0 && strcmp(m->folder, "m") == 0 && native_mod_by_id(472) == m && native_mod_by_id(473) == NULL);
+        assert(native_mod_by_id(476) == NULL && native_form_identity(472) == 472 && native_form_game_id(472) == 472 && native_form_slot(472) == 55);
+        assert(native_form_id(0) == 471 && native_form_id(1) == 472 && native_form_id(2) == 0 && native_form_index(472) == 1 && native_form_index(471) == 0);
+        assert(native_form_identity(471) == 471 && native_form_game_id(471) == 471 && native_form_name(471) != NULL && strcmp(native_form_name(472), "Mon472") == 0);
+        assert(native_form_identity(300) == 0 && native_form_game_id(473) == 0 && native_form_name(473) == NULL && native_form_index(0) == -1);
+        s_checks += 4;
         assert(m->like == 259 && m->template == 40 && m->hp_permille == 1000 && m->signatures == 1 && m->techs[0].element == 1 && m->techs[3].from == 61);
         assert(strcmp(m->techs[5].help[3], "help 6") == 0); /* a language without a line takes the English */
         s_checks += 7;
@@ -235,10 +249,33 @@ int main(void) {
     REJECTS("{", "ends");
     REJECTS("[1]", "must hold an object");
     REJECTS("{\"id\": 472, \"fid\": 7000,, " TECHS "}", "member's name");
-    REJECTS("{\"fid\": 7000, \"subs\": [0, 1, 2], " TECHS "}", "id is missing");
+    /* no id and no uid: the identity is made from author and name (here none: "unknown" and the folder's), and said */
+    one("{\"fid\": 7000, \"subs\": [0, 1, 2], " TECHS "}", NATIVE_MOD_LOADED, NULL, "uid is missing, it is made from author and name (unknown/m)");
+    assert(native_mod_at(0)->identity == 0x8178375Du && native_mod_at(0)->id == NATIVE_ID_DYN_FIRST && strcmp(native_mod_at(0)->uid, "unknown/m") == 0);
+    one("{\"fid\": 7000, \"author\": \"Some One\", \"name\": \"Mon\", \"subs\": [0, 1, 2], " TECHS "}", NATIVE_MOD_LOADED, NULL, "(some-one/mon)");
+    assert(native_mod_at(0)->identity == (0x80000000u | 0x0AB73541u));
+    s_checks += 2;
+    /* a uid: its identity is 0x80000000 | FNV-1a 32 of it in lower case, its game id the first past the kept ones */
+    {
+        one(manifest_uid("FlameDramon", 7000, NULL), NATIVE_MOD_LOADED, NULL, NULL);
+        assert(native_mod_at(0)->identity == 0x9E54A50Du && native_uid_identity("flamedramon") == 0x9E54A50Du && strcmp(native_mod_at(0)->uid, "flamedramon") == 0);
+        assert(native_uid_identity("foobar") == 0xBF9CF968u && native_uid_identity("a") == 0xE40C292Cu); /* FNV-1a 32's own vectors (their top bit is set already) */
+        assert(native_mod_at(0)->id == 476 && native_mod_by_id(476) == native_mod_at(0) && native_form_game_id(0x9E54A50Du) == 476 && native_form_identity(476) == 0x9E54A50Du);
+        one(manifest(472, 7000, ", \"uid\": \"mods/flame-1.0_x\""), NATIVE_MOD_LOADED, NULL, NULL); /* a kept id stays the identity, the uid is only kept */
+        assert(native_mod_at(0)->identity == 472 && native_mod_at(0)->id == 472 && strcmp(native_mod_at(0)->uid, "mods/flame-1.0_x") == 0);
+        s_checks += 6;
+    }
+    REJECTS(manifest_uid("ab", 7000, NULL), "uid has 2 characters, it needs 3 to 63");
+    REJECTS(manifest_uid("a b c", 7000, NULL), "uid can have only letters, digits and . _ / -");
+    REJECTS(manifest_uid("0123456789012345678901234567890123456789012345678901234567890123", 7000, NULL), "uid has 64 characters, it can have 63");
+    REJECTS(manifest(472, 7000, ", \"uid\": 5"), "uid must be a text");
     REJECTS("{\"id\": 472, \"subs\": [0, 1, 2], " TECHS "}", "fid is missing");
-    REJECTS(manifest(471, 7000, NULL), "id is 471, but it can be 472 to 475");
-    REJECTS(manifest(476, 7000, NULL), "id is 476, but it can be 472 to 475");
+    /* an id that isn't one of the first mods' is ignored, with a word: the mod is named by its uid (here made, with its own word) */
+    one(manifest(471, 7000, NULL), NATIVE_MOD_LOADED, NULL, "id 471 is ignored");
+    assert(native_mod_at(0)->id == 476 && native_mod_at(0)->identity == native_uid_identity("unknown/mon471"));
+    one(manifest(476, 7000, ", \"uid\": \"x.y\""), NATIVE_MOD_LOADED, NULL, "id 476 is ignored");
+    assert(native_mod_at(0)->identity == native_uid_identity("x.y"));
+    s_checks += 2;
     REJECTS("{\"id\": \"472\", \"fid\": 7000, " TECHS "}", "id must be a number");
     REJECTS("{\"id\": 472.5, \"fid\": 7000, " TECHS "}", "whole number");
     REJECTS(manifest(472, 8192, NULL), "fid is 8192, but it can be 1 to 8191");
@@ -414,7 +451,7 @@ int main(void) {
     assert(loads() == 0 && strstr(report("m")->reason, "file of the game's disc") != NULL);
     s_checks++;
 
-    /* four at once, and the fifth */
+    /* the four kept ids at once, and a fifth whose id isn't one: it loads past them as a new mod */
     fresh();
     for (int k = 0; k < 5; k++) {
         char name[16], extra[200];
@@ -424,15 +461,16 @@ int main(void) {
         SDL_snprintf(extra, sizeof extra, ", \"pair\": {\"ids\": [%d, 5]}, \"effects\": [[%d, 7000]]", 100 + k, 450 + k);
         folder(name, manifest(472 + k, 7000 + k, extra));
     }
-    assert(loads() == 4);
+    assert(loads() == 5);
     for (int k = 0; k < 4; k++) {
-        assert(native_mod_at(k) != NULL && native_mod_at(k)->id == 472 + k && native_mod_at(k)->slot == NATIVE_MOD_DATA + k);
+        assert(native_mod_at(k) != NULL && native_mod_at(k)->id == 472 + k && native_mod_at(k)->identity == 472u + k && native_mod_at(k)->slot == NATIVE_MOD_DATA + k);
     }
-    assert(report("mod4")->status == NATIVE_MOD_REJECTED && strstr(report("mod4")->reason, "id is 476") != NULL);
+    assert(native_mod_at(4)->id == 476 && native_mod_at(4)->slot == NATIVE_MOD_DATA + 4 && strstr(report("mod4")->warnings, "id 476 is ignored") != NULL);
+    assert(report("mod4")->id == 476 && report("mod0")->id == 472 && report("mod0")->identity == 472);
     {
         int fid;
 
-        assert(native_mod_for_effect(452, &fid) == native_mod_at(2) && fid == 7000 && native_mod_for_effect(454, &fid) == NULL);
+        assert(native_mod_for_effect(452, &fid) == native_mod_at(2) && fid == 7000 && native_mod_for_effect(454, &fid) == native_mod_at(4) && native_mod_for_effect(455, &fid) == NULL);
         assert(native_pair_tech(102, 5) == native_mod_at(2)->tech + 6 && native_pair_tech(5, 102) == native_mod_at(2)->tech + 6 && native_pair_tech(5, 5) == 0);
     }
     s_checks += 12;
@@ -447,7 +485,7 @@ int main(void) {
         folder("ccc", manifest(473, 7000, ", \"pair\": {\"ids\": [1, 2]}, \"effects\": [[500, 7000], [501, 7000]]"));
         folder("ddd", manifest(474, 7001, ", \"pair\": {\"ids\": [2, 1]}, \"effects\": [[501, 7000]]"));
         folder("eee", manifest(475, 7000, ", \"pair\": {\"ids\": [7, 8]}, \"effects\": [[502, 7000]]"));
-        assert(loads() == 1 && native_mod_at(3) != NULL && strcmp(native_mod_at(3)->folder, "eee") == 0);
+        assert(loads() == 1 && native_mod_at(0) != NULL && strcmp(native_mod_at(0)->folder, "eee") == 0 && native_mod_at(0)->id == 475 && native_mod_by_id(475) == native_mod_at(0));
         assert(report("aaa")->status == NATIVE_MOD_REJECTED && strstr(report("aaa")->reason, "id 472 is also asked for by 'bbb'") != NULL);
         assert(strstr(report("bbb")->reason, "id 472 is also asked for by 'aaa'") != NULL);
         assert(strstr(report("ccc")->reason, "its fusion (1 and 2) is also made by 'ddd'") != NULL && strstr(report("ccc")->reason, "effect id 500") == NULL);
@@ -468,10 +506,10 @@ int main(void) {
     folder("on", manifest(472, 7000, NULL));
     folder("off", manifest(472, 7000, ", \"enabled\": false"));
     folder("zero", manifest(473, 7999, ", \"enabled\": 0")); /* its model isn't there: nothing asked of a mod that is off */
-    folder("badoff", manifest(480, 7000, ", \"enabled\": false"));
+    folder("badoff", manifest(472, 7000, ", \"enabled\": false, \"hp_permille\": 0"));
     assert(loads() == 1 && report("on")->status == NATIVE_MOD_LOADED && report("on")->reason[0] == 0);
     assert(report("off")->status == NATIVE_MOD_DISABLED && report("zero")->status == NATIVE_MOD_DISABLED);
-    assert(report("badoff")->status == NATIVE_MOD_REJECTED && strstr(report("badoff")->reason, "id is 480") != NULL);
+    assert(report("badoff")->status == NATIVE_MOD_REJECTED && strstr(report("badoff")->reason, "hp_permille is 0") != NULL);
     s_checks += 4;
 
     /* folders that aren't mods: without a manifest, a file */
@@ -512,6 +550,99 @@ int main(void) {
         assert(report("zzz") == NULL); /* past the report's room */
     }
     s_checks += 4;
+
+    /* a kept id (Flamedramon's 472) keeps its identity and game id whatever its place, which is its folder's: 55 + j */
+    fresh();
+    model("mods", 7000, 5);
+    folder("a", manifest_uid("aaa.mod", 7000, NULL)), folder("b", manifest(472, 7000, NULL));
+    assert(loads() == 2);
+    {
+        const NativeMod *a = native_mod_at(0), *b = native_mod_at(1);
+
+        assert(strcmp(a->folder, "a") == 0 && a->id == 476 && a->slot == 55 && a->name_id == 251 && a->tech == 445);
+        assert(strcmp(b->folder, "b") == 0 && b->id == 472 && b->identity == 472 && b->slot == 56 && b->name_id == 252 && b->tech == 452);
+        assert(native_mod_by_id(472) == b && native_mod_by_id(476) == a && native_form_slot(472) == 56 && native_form_index(472) == 2);
+        s_checks += 3;
+    }
+
+    /* one identity is one Digimon: the same uid (whatever its case) or another uid of the same hash, and both are out */
+    fresh();
+    model("mods", 7000, 5);
+    folder("x1", manifest_uid("same.uid", 7000, NULL)), folder("x2", manifest_uid("Same.UID", 7000, NULL));
+    folder("y1", manifest_uid("7yzla", 7000, NULL)), folder("y2", manifest_uid("e6apa", 7000, NULL)); /* FNV-1a 32: both 61B37F3E */
+    folder("z", manifest_uid("other.uid", 7000, NULL));
+    assert(native_uid_identity("7yzla") == native_uid_identity("e6apa") && native_uid_identity("7yzla") == 0xE1B37F3Eu);
+    assert(loads() == 1 && strcmp(native_mod_at(0)->folder, "z") == 0 && native_mod_at(0)->id == 476);
+    assert(report("x1")->status == NATIVE_MOD_REJECTED && strstr(report("x1")->reason, "its identity (uid 'same.uid'") != NULL && strstr(report("x1")->reason, "'x2'") != NULL);
+    assert(report("x2")->status == NATIVE_MOD_REJECTED && strstr(report("x2")->reason, "'x1'") != NULL);
+    assert(report("y1")->status == NATIVE_MOD_REJECTED && strstr(report("y1")->reason, "uid '7yzla', E1B37F3E) is also that of 'y2'") != NULL);
+    assert(report("y2")->status == NATIVE_MOD_REJECTED && strstr(report("y2")->reason, "'y1'") != NULL);
+    s_checks += 6;
+
+    /* forty at once: places, ids, names and techniques one after another, none shared */
+    fresh();
+    for (int k = 0; k < 40; k++) {
+        char name[16], uid[16];
+
+        model("mods", 7000 + k, 5);
+        SDL_snprintf(name, sizeof name, "m%02d", k), SDL_snprintf(uid, sizeof uid, "mod.%02d", k);
+        folder(name, manifest_uid(uid, 7000 + k, NULL));
+    }
+    assert(loads() == 40 && native_extra_forms() == 41);
+    for (int k = 0; k < 40; k++) {
+        const NativeMod *m = native_mod_at(k);
+        char uid[16];
+
+        SDL_snprintf(uid, sizeof uid, "mod.%02d", k);
+        assert(m->id == 476 + k && m->slot == 55 + k && m->name_id == 251 + k && m->tech == 445 + 7 * k && m->fid == 7000 + k);
+        assert(m->identity == native_uid_identity(uid) && native_form_game_id(m->identity) == m->id && native_form_identity(m->id) == m->identity);
+        assert(native_mod_by_id(m->id) == m && native_form_id(k + 1) == m->id && native_form_index(m->id) == k + 1 && native_form_slot(m->id) == m->slot);
+        for (int j = 0; j < k; j++) {
+            assert(native_mod_at(j)->identity != m->identity);
+        }
+    }
+    assert(native_mod_by_id(516) == NULL && native_form_id(41) == 0);
+    s_checks += 4 * 40 + 1;
+    /* a folder gone, or another's name: the places and game ids move, the identities don't */
+    {
+        char p[800];
+        unsigned five = native_uid_identity("mod.05"), zero = native_uid_identity("mod.00");
+
+        SDL_snprintf(p, sizeof p, "%s/mods/digimon/m00", s_root), wipe(p);
+        assert(loads() == 39 && native_mod_at(4)->identity == five && native_mod_at(4)->slot == 59 && native_mod_at(4)->id == 480);
+        assert(native_form_game_id(five) == 480 && native_form_game_id(zero) == 0 && native_form_name(zero) == NULL);
+        SDL_snprintf(p, sizeof p, "%s/mods/digimon/m05", s_root), wipe(p);
+        folder("zz", manifest_uid("MOD.05", 7005, NULL)); /* the same uid, last now */
+        assert(loads() == 39 && native_mod_at(38)->identity == five && native_mod_at(38)->slot == 55 + 38 && native_form_game_id(five) == 476 + 38);
+        assert(strcmp(native_form_name(five), "UMOD.05") == 0);
+        s_checks += 4;
+    }
+
+    /* NATIVE_MODS_MAX at most: the ones past it, in the folders' order, are left out and said so */
+    fresh();
+    model("mods", 7000, 5);
+    for (int k = 0; k <= NATIVE_MODS_MAX; k++) {
+        char name[16], uid[16];
+
+        SDL_snprintf(name, sizeof name, "c%04d", k), SDL_snprintf(uid, sizeof uid, "cap.%04d", k);
+        folder(name, manifest_uid(uid, 7000, NULL));
+    }
+    assert(loads() == NATIVE_MODS_MAX && strcmp(native_mod_at(NATIVE_MODS_MAX - 1)->folder, "c0999") == 0);
+    assert(native_mod_at(NATIVE_MODS_MAX - 1)->tech + 6 < 8192 && native_mod_at(NATIVE_MODS_MAX - 1)->id == 476 + NATIVE_MODS_MAX - 1);
+    s_checks += 2;
+
+    /* the game's room out of its overlays: zeroed every time, and bigger when asked */
+    {
+        unsigned char *r = native_room(NATIVE_ROOM_GROWTH, 8);
+
+        r[7] = 1;
+        r = native_room(NATIVE_ROOM_GROWTH, 4);
+        assert(r[7] == 0);
+        r = native_room(NATIVE_ROOM_GROWTH, 5000);
+        r[4999] = 1;
+        assert(native_room(NATIVE_ROOM_SLOTS, 4) != (void *)r);
+        s_checks += 2;
+    }
 
     wipe(s_root);
     printf("ok, %d checks\n", s_checks);

@@ -1,18 +1,78 @@
 --- a/src/engine/game/digimon.c
 +++ b/src/engine/game/digimon.c
-@@ -4,7 +4,11 @@
+@@ -4,7 +4,36 @@
  #include <libsnd.h>
  
  /* 55 entries: the 52 Digimon, then three placeholders (0x1D4-0x1D6) */
 +#ifdef NATIVE
-+DigimonData DIGIMON_DATA[NATIVE_DATA_COUNT] = { /* and the Digimon mods' (native.h) */
++/* DigimonData as the PSX has it (nameId a byte): the build takes these bytes out of the exe and puts them back from the player's
++   SLES_039.36 (tools/asset_scan.py, platform/fill.c), which needs the PSX layout. DIGIMON_DATA is made from them (native_tables_alloc) */
++typedef struct PsxDigimonData {
++    u16 id;
++    u16 battleStats[6];
++    u16 resistances[7];
++    u16 skills[7];
++    u16 pairTech;
++    u8 statusResists[5];
++    u8 skillLevels[6];
++    u8 knownLevels[5];
++    u8 expLevel;
++    u8 pairPartner;
++    u8 expRate;
++    u8 hp;
++    u8 mp;
++    u8 hpGrowth;
++    u8 mpGrowth;
++    u8 statGrowth[6];
++    u8 resistGrowth[7];
++    u8 blastForms[5];
++    u8 nameId;
++    u8 family;
++} PsxDigimonData;
++
++PsxDigimonData DIGIMON_DATA_BASE[55] = { /* DIGIMON_DATA: these, then the Digimon mods' */
 +#else
  DigimonData DIGIMON_DATA[55] = {
 +#endif
      {0x17F, {0x30, 0x2C, 0x29, 0x22, 0x21, 1}, {0x55, 0x7D, 0x50, 0x50, 0x73, 0x64, 0x5F}, {1, 0, 0, 0, 0, 0, 0x35}, 0,
       {0x32, 0xA, 0x14, 0x28, 0x1E}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}, 0x64, 0, 8, 0x96, 0x64, 0x55, 0x37, {4, 3, 3, 3, 2, 3}, {2, 5, 2, 2, 4, 3, 3}, {9, 0x14, 0x21, 0x2F, 0x2D}, 1, 1},
      {0x181, {0x38, 0x3A, 0x13, 0x11, 0x31, 1}, {0x50, 0x73, 0x69, 0x78, 0x55, 0x73, 0x3C}, {3, 0, 0, 0, 0, 0, 0x37}, 0,
-@@ -127,9 +131,121 @@
+@@ -116,6 +145,34 @@
+     {0x1D6, {1, 1, 1, 1, 1, 1}, {1, 1, 1, 1, 1, 1, 1}, {0, 0, 0, 0, 0, 0, 0}, 0,
+      {1, 1, 1, 1, 1}, {1, 1, 1, 1, 1, 1}, {1, 1, 1, 1, 1}, 1, 0, 1, 1, 0, 1, 1, {1, 1, 1, 1, 1, 1}, {1, 1, 1, 1, 1, 1, 1}, {0, 0, 0, 0, 0}, 0x37, 1},
+ };
++#ifdef NATIVE
++DigimonData *DIGIMON_DATA;
++
++/* DIGIMON_DATA and TECHS with room for MODS Digimon mods past the port's own (native.h): the game's entries copied, the rest zeros
++   until native_bladegarurumon_setup and native_mods_setup make them. Once, from platform/main.c, before anything reads them */
++void native_tables_alloc(int mods) {
++    DigimonData *d = native_zalloc(NATIVE_MOD_DATA + mods, sizeof(DigimonData));
++    TechData *t = native_zalloc(NATIVE_MOD_TECH - 1 + 7 * mods, sizeof(TechData));
++    s32 i;
++
++    for (i = 0; i < NATIVE_MOD_DATA; i++) { /* the same fields up to nameId, which is wider */
++        const u8 *from = (const u8 *)&DIGIMON_DATA_BASE[i];
++        u8 *to = (u8 *)&d[i];
++        s32 k;
++
++        for (k = 0; k < (u8 *)&DIGIMON_DATA_BASE[i].nameId - from; k++) {
++            to[k] = from[k];
++        }
++        d[i].nameId = DIGIMON_DATA_BASE[i].nameId;
++        d[i].family = DIGIMON_DATA_BASE[i].family;
++    }
++    for (i = 0; i < 443; i++) {
++        t[i] = TECHS[i];
++    }
++    DIGIMON_DATA = d;
++    TECHS = t;
++}
++#endif
+ 
+ /* The index in DIGIMON_DATA of Digimon `id` (the first 52 entries are searched), or -1 */
+ s32 findDigimon(s32 id) {
+@@ -127,9 +184,118 @@
              return i;
          }
      }
@@ -21,8 +81,9 @@
 +    if (id == NATIVE_BLADEGARURUMON) {
 +        return NATIVE_BLADEGARURUMON_DATA;
 +    }
-+    if (native_form_slot(id) >= 0) { /* and the Digimon mods' */
-+        return native_form_slot(id);
++    i = native_form_slot(id); /* and the Digimon mods' */
++    if (i >= 0) {
++        return i;
 +    }
 +#endif
      return -1;
@@ -44,7 +105,7 @@
 +    static const u8 LEARN[6] = {10, 25, 40, 50, 70, 85};
 +    static const u8 KNOWN[5] = {30, 45, 60, 80, 99};
 +    DigimonData *d = &DIGIMON_DATA[NATIVE_BLADEGARURUMON_DATA];
-+    u8 nameId = d->nameId;
++    u16 nameId = d->nameId;
 +    s32 i;
 +
 +    *d = DIGIMON_DATA[40]; /* MetalGarurumon */
@@ -80,14 +141,10 @@
 +    s32 k;
 +    s32 i;
 +
-+    for (k = 0; k < NATIVE_MAX_MODS; k++) {
++    for (k = 0; k < native_mods_count(); k++) {
 +        const NativeMod *m = native_mod_at(k);
-+        DigimonData *d;
++        DigimonData *d = &DIGIMON_DATA[m->slot];
 +
-+        if (m == NULL) {
-+            continue;
-+        }
-+        d = &DIGIMON_DATA[m->slot];
 +        *d = DIGIMON_DATA[m->template];
 +        d->id = m->id;
 +        d->nameId = m->name_id;

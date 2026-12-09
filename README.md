@@ -106,7 +106,9 @@ restore first keeps the card you had in `saves/backups/`.
 
 **Extra Digimon and your saves.** The game's slots stay as the original game writes them, so a card from the port loads
 in the original game or an emulator. The Digimon the port adds beyond the game's 44 (BladeGarurumon and the Digimon mods) are
-kept in a separate area of the card file, tied to the save they were made with, so the original game doesn't see them.
+kept beside the card in `saves/card1.dw3x`, tied to the save they were made with, so the original game doesn't see them
+(BladeGarurumon and the mods of ids 472 to 475 also in a separate area of the card file, where older versions of the port
+look). A Digimon mod that isn't installed keeps its Digimon in the saves until it is back.
 If a slot is saved again by the original game, an emulator or another card, those Digimon are left out of it (the
 launcher marks it) and the port keeps a copy as `saves/card1.pre-stale.mcd` before its next save (the last three different ones, as `.1` and `.2` after it). Older versions of the port
 don't see them either: copy your `saves/` folder before updating.
@@ -241,16 +243,19 @@ button can be changed in the options menu's Input tab, **Controls**.
 ### Effects' own images (mods)
 
 **Digimon mods.** Any folder `data/mods/digimon/<name>/` with a `digimon.json` adds one more Digimon partners can digivolve into, with no
-change to the port (up to 4 at once). The mod is on while its model, the file `data/mods/<fid>.bin`, is there and `"enabled"` isn't `false` or 0;
+change to the port (up to 1000 at once). The mod is on while its model, the file `data/mods/<fid>.bin`, is there and `"enabled"` isn't `false` or 0;
 the launcher and `native.ini` have no switch for it. The model and the manifest come from a converter (the model viewer's DW2 tab, or
 `dw2-extractor/flame_dcb.py`, which makes Flamedramon's from your own Digimon World 2 and Digital Card Battle discs), or you write them.
 The manifest is JSON (numbers, strings, `true`/`false` and lists). Every manifest is checked when the game starts: one that would make
 the game read what isn't there, or holds a number its field can't take, is left out and the reason is written to the log
-(`digimon mod <folder>: rejected, ...`); what is only unusual loads with a `warning`. Two mods that want the same id, the same fusion pair
+(`digimon mod <folder>: rejected, ...`); what is only unusual loads with a `warning`. Two mods with the same identity (`uid` or `id`), the same fusion pair
 or the same effect id are all left out (none wins by the order of the folders). Add `"schema_version": 1` (what a manifest without one is) and, for
 whoever shares it, `"author"` and `"version"`:
 
-- `id` (472, 473, ...: one a mod, it is how a save knows the form), `name` (ASCII), `fid`, `subs` [skeleton, motions, effects], `like` (a
+- `uid` (3 to 63 letters, digits, `.`, `_`, `/` or `-`; case doesn't matter): what a save knows the Digimon by, so it stays the same
+  once the mod is shared. Without it one is made from `author` and `name` (with a warning): renaming either loses the Digimon in the saves.
+  `id` is only for the first mods (472 to 475), whose saves knew them by it: kept as their identity, never to be changed once played;
+  any other `id` is ignored. `name` (ASCII), `fid`, `subs` [skeleton, motions, effects], `like` (a
   model whose record gives it cameras and face: 259, ExVeemon), `template` (a Digimon of the game it starts from, 40: MetalGarurumon).
 - `hp_permille`, `mp_permille`, `stats` [strength, defense, spirit, wisdom, speed], `resists` [fire, water, ice, wind, thunder, machine, dark],
   `status`, `learn` (the six levels it learns techniques), `known`, `needs` [Digimon, level, Digimon, level]: what a partner needs to learn it.

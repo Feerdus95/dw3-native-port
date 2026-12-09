@@ -2,7 +2,9 @@
    The fields (JSON, json.h: numbers, strings, booleans and arrays; unlisted fields are ignored with a warning):
      schema_version  1 (and what a manifest without one is); a bigger one belongs to a newer port and is refused
      author, version texts for whoever shares it, not read
-     id           472 on, one a mod: the number of its form in a save, and the base of everything it takes (native.h)
+     uid          its identity, kept by the saves: 3 to 63 of A-Z a-z 0-9 . _ / - (lower case is the same); without it (and without a kept id)
+                  it is made from author and name, with a warning, so renaming either makes it another Digimon in the saves
+     id           472 to 475, only for the mods from before uid: their number in the saves, kept as their identity; any other is ignored
      fid          its model, the file data/mods/<fid>.bin (a mod without it is left out)
      name         its name, ASCII (the folder's name without it)
      like         a model whose partner record gives it cameras and a face (259, ExVeemon's)
@@ -19,17 +21,30 @@
 
    Three steps, none of them trusting the file. The JSON is read (json.c); each manifest is checked on its own (check_mod: a mistake that
    would make the game read what isn't there, or a number its field can't hold, rejects the mod and says why; what is only unusual is
-   a warning and the mod loads); then the mods that clash with one another are all rejected (settle): one id is one slot, one pair is one
-   Tag menu fusion, one effect id is one model. Only then are the mods that are left made (native.h's NativeMod) and the game's tables
-   take them. Folders are read in the order of their names, so the same folders give the same mods on every machine. */
+   a warning and the mod loads); then the mods that clash with one another are all rejected (settle): one identity is one Digimon, one pair
+   is one Tag menu fusion, one effect id is one model. Only then are the mods that are left made (native.h's NativeMod), up to
+   NATIVE_MODS_MAX, each given its places in the game's tables in the order of their folders' names (the same folders give the same places
+   on every machine; the saves go by identity, so other folders only move the places). */
 #include <SDL3/SDL.h>
 #include <math.h>
+#include <stdlib.h>
 #include <string.h>
 #include "platform.h"
 #include "../include/native.h"
 
-static NativeMod s_mods[NATIVE_MAX_MODS];
-static unsigned char s_on[NATIVE_MAX_MODS];
+static NativeMod *s_mods; /* the loaded ones, in their folders' order: mod k is s_mods[k] */
+static int s_mod_n;
+static int s_legacy[4];         /* the mod of id 472 + i, or -1 */
+static int *s_dyn, s_dyn_n;     /* the mod of id NATIVE_ID_DYN_FIRST + r */
+
+/* memory the game can't do without: a failure ends it, logged */
+static void *must(void *p, const char *what) {
+    if (p == NULL) {
+        LOG("out of memory for %s", what);
+        exit(1);
+    }
+    return p;
+}
 
 /* --- one manifest, checked --- */
 
@@ -38,6 +53,8 @@ typedef struct Entry {
     char *folder;
     char name[24];
     int status, id, fid;
+    unsigned identity;
+    char uid[64];
     char reason[192], warn[192];
     NativeMod *mod; /* the made mod, while it is a candidate */
 } Entry;
@@ -444,9 +461,19 @@ static void check_files(Check *c) {
     }
 }
 
+/* A new mod's identity: 0x80000000 | FNV-1a 32 of its uid (native.h) */
+unsigned native_uid_identity(const char *uid) {
+    unsigned h = 2166136261u;
+
+    for (; *uid; uid++) {
+        h = (h ^ (unsigned char)*uid) * 16777619u;
+    }
+    return 0x80000000u | h;
+}
+
 /* The manifest ROOT of folder E into a NativeMod, or the reason it can't be one */
 static void check_mod(Entry *e, Json *root, NativeMod *m) {
-    static const char *const KEYS[] = {"schema_version", "author", "version", "enabled", "id", "fid", "name", "like", "subs", "template",
+    static const char *const KEYS[] = {"schema_version", "author", "version", "enabled", "id", "uid", "fid", "name", "like", "subs", "template",
                                        "hp_permille", "mp_permille", "stats", "resists", "status", "learn", "known", "needs", "techs",
                                        "signatures", "tired", "portrait_dz", "face", "pair", "effects"};
     Check chk = {e, m, 1, ""}, *c = &chk;
@@ -468,7 +495,23 @@ static void check_mod(Entry *e, Json *root, NativeMod *m) {
         }
     }
     c->enabled = flag(c, root, "enabled", 1);
-    whole(c, root, "id", NATIVE_MOD_FIRST_ID, NATIVE_MOD_FIRST_ID + NATIVE_MAX_MODS - 1, 0, 1, &m->id);
+    if (whole(c, root, "id", -2147483647L, 2147483647L, 0, 0, &v)) { /* only the four ids of the mods from before uid are kept */
+        if (v >= NATIVE_MOD_FIRST_ID && v <= NATIVE_MOD_LEGACY_LAST) {
+            m->id = v;
+        } else {
+            warn(c, "id %d is ignored: only 472 to 475, the ids of the first mods, are kept (uid names a mod)", v);
+        }
+    }
+    text(c, root, "uid", m->uid, sizeof m->uid, 0);
+    for (char *u = m->uid; *u && !BAD(c); u++) {
+        if (!SDL_isalnum((unsigned char)*u) && *u != '.' && *u != '_' && *u != '/' && *u != '-') {
+            reject(c, "uid can have only letters, digits and . _ / -");
+        }
+        *u = (char)SDL_tolower((unsigned char)*u);
+    }
+    if (m->uid[0] != 0 && SDL_strlen(m->uid) < 3) {
+        reject(c, "uid has %d characters, it needs 3 to 63", (int)SDL_strlen(m->uid));
+    }
     whole(c, root, "fid", 1, NATIVE_MAX_FIDS - 1, 0, 1, &m->fid);
     e->id = m->id, e->fid = m->fid;
     text(c, root, "name", m->name, sizeof m->name, 0);
@@ -479,6 +522,18 @@ static void check_mod(Entry *e, Json *root, NativeMod *m) {
         }
     }
     SDL_strlcpy(e->name, m->name, sizeof e->name);
+    if (!BAD(c) && m->uid[0] == 0 && m->id == 0) { /* author/name, lower case, spaces as - */
+        const char *author = (j = json_get(root, "author")) != NULL && j->type == 's' && j->str[0] ? j->str : "unknown";
+
+        SDL_snprintf(m->uid, sizeof m->uid, "%s/%s", author, m->name);
+        for (char *u = m->uid; *u; u++) {
+            *u = *u == ' ' ? '-' : (char)SDL_tolower((unsigned char)*u);
+        }
+        warn(c, "uid is missing, it is made from author and name (%s): changing either makes it another Digimon in the saves", m->uid);
+    }
+    m->identity = m->id != 0 ? (unsigned)m->id : native_uid_identity(m->uid);
+    e->identity = m->identity;
+    SDL_strlcpy(e->uid, m->uid, sizeof e->uid);
     whole(c, root, "like", 1, 65535, 259, 0, &m->like);
     whole(c, root, "template", 0, NATIVE_MOD_DATA - 1, 40, 0, &m->template); /* the game's entries: the mods' own are made after it */
     if (m->template == 52 || m->template == 54) {
@@ -550,7 +605,7 @@ static void check_mod(Entry *e, Json *root, NativeMod *m) {
 
 static Entry *s_entries;
 static int s_entry_n;
-static NativeModReport s_report[NATIVE_MOD_REPORTS];
+static NativeModReport *s_report; /* up to NATIVE_MOD_REPORTS rows */
 static int s_report_n, s_dropped;
 
 static int pair_of(const NativeMod *a, const NativeMod *b) {
@@ -580,7 +635,7 @@ static void settle(void) {
 
             for (int j = 0; j < s_entry_n; j++) {
                 const NativeMod *b = s_entries[j].mod;
-                int hit = b == NULL || j == i ? 0 : kind == 0 ? a->mod->id == b->id : kind == 1 ? pair_of(a->mod, b) : effect_of(a->mod, b);
+                int hit = b == NULL || j == i ? 0 : kind == 0 ? a->mod->identity == b->identity : kind == 1 ? pair_of(a->mod, b) : effect_of(a->mod, b);
 
                 if (hit) {
                     value = kind == 2 ? effect_of(a->mod, b) : value;
@@ -593,8 +648,12 @@ static void settle(void) {
             if (n == 0) {
                 continue;
             }
-            SDL_snprintf(line, sizeof line, kind == 0 ? "id %d is also asked for by" : kind == 1 ? "its fusion (%d and %d) is also made by" : "effect id %d is also used by",
-                         kind == 1 ? a->mod->pair[0] : kind == 0 ? a->mod->id : value, a->mod->pair[1]);
+            if (kind == 0 && a->mod->id == 0) { /* a new mod's: its uid, or another uid of the same hash */
+                SDL_snprintf(line, sizeof line, "its identity (uid '%s', %08X) is also that of", a->mod->uid, a->mod->identity);
+            } else {
+                SDL_snprintf(line, sizeof line, kind == 0 ? "id %d is also asked for by" : kind == 1 ? "its fusion (%d and %d) is also made by" : "effect id %d is also used by",
+                             kind == 1 ? a->mod->pair[0] : kind == 0 ? a->mod->id : value, a->mod->pair[1]);
+            }
             for (int k = 0; k < n && k < 3; k++) {
                 SDL_snprintf(line + SDL_strlen(line), sizeof line - SDL_strlen(line), "%s '%s'", k ? "," : "", with[k]);
             }
@@ -639,7 +698,14 @@ static void clear(void) {
     }
     SDL_free(s_entries);
     s_entries = NULL, s_entry_n = 0, s_report_n = 0, s_dropped = 0;
-    SDL_memset(s_mods, 0, sizeof s_mods), SDL_memset(s_on, 0, sizeof s_on);
+    for (int k = 0; k < s_mod_n; k++) {
+        free(s_mods[k].fin); /* native_read_raw's */
+    }
+    SDL_free(s_mods), SDL_free(s_dyn), SDL_free(s_report);
+    s_mods = NULL, s_dyn = NULL, s_report = NULL, s_mod_n = 0, s_dyn_n = 0;
+    for (int i = 0; i < 4; i++) {
+        s_legacy[i] = -1;
+    }
 }
 
 /* every folder of data/mods/digimon, once */
@@ -707,17 +773,36 @@ void native_mods_load(void) {
     }
     SDL_free(names);
     settle();
-    for (int i = 0; i < s_entry_n; i++) {
+    for (int i = 0, n = 0; i < s_entry_n; i++) { /* the ones left, up to the port's room */
         Entry *e = &s_entries[i];
 
-        if (e->status == NATIVE_MOD_LOADED && e->reason[0] == 0) {
-            int k = e->mod->id - NATIVE_MOD_FIRST_ID;
+        if (e->status == NATIVE_MOD_LOADED && e->reason[0] == 0 && n++ >= NATIVE_MODS_MAX) {
+            SDL_snprintf(e->reason, sizeof e->reason, "more than %d Digimon mods: the ones past it are left out", NATIVE_MODS_MAX);
+        }
+        s_mod_n += e->status == NATIVE_MOD_LOADED && e->reason[0] == 0;
+    }
+    s_mods = must(SDL_calloc(s_mod_n + 1, sizeof *s_mods), "the Digimon mods");
+    s_dyn = must(SDL_calloc(s_mod_n + 1, sizeof *s_dyn), "the Digimon mods");
+    s_report = must(SDL_calloc(SDL_min(s_entry_n, NATIVE_MOD_REPORTS) + 1, sizeof *s_report), "the Digimon mods' report");
+    for (int i = 0, k = 0; i < s_entry_n; i++) {
+        Entry *e = &s_entries[i];
 
-            s_mods[k] = *e->mod;
-            s_mods[k].slot = NATIVE_MOD_DATA + k, s_mods[k].name_id = NATIVE_MOD_NAME + k, s_mods[k].tech = NATIVE_MOD_TECH + 7 * k;
-            SDL_strlcpy(s_mods[k].folder, e->folder, sizeof s_mods[k].folder);
-            s_on[k] = 1;
-            LOG("digimon mod %s: %s (id %d, model %d)", e->folder, e->name, e->id, e->fid);
+        if (e->status == NATIVE_MOD_LOADED && e->reason[0] == 0) { /* its places in the tables: mod k, in the folders' order */
+            NativeMod *m = &s_mods[k];
+
+            *m = *e->mod;
+            m->slot = NATIVE_MOD_DATA + k, m->name_id = NATIVE_MOD_NAME + k, m->tech = NATIVE_MOD_TECH + 7 * k;
+            if (m->id != 0) { /* a kept id is its game id too */
+                s_legacy[m->id - NATIVE_MOD_FIRST_ID] = k;
+            } else {
+                m->id = NATIVE_ID_DYN_FIRST + s_dyn_n;
+                s_dyn[s_dyn_n++] = k;
+            }
+            e->id = m->id;
+            SDL_strlcpy(m->folder, e->folder, sizeof m->folder);
+            SDL_free(e->mod), e->mod = NULL;
+            k++;
+            LOG("digimon mod %s: %s (id %d, model %d, identity %08X)", e->folder, e->name, e->id, e->fid, e->identity);
         } else if (e->status == NATIVE_MOD_DISABLED) {
             SDL_strlcpy(e->reason, "turned off (enabled is false)", sizeof e->reason);
             LOG("digimon mod %s: left out, %s", e->folder, e->reason);
@@ -732,7 +817,8 @@ void native_mods_load(void) {
             NativeModReport *r = &s_report[s_report_n++];
 
             SDL_strlcpy(r->folder, e->folder, sizeof r->folder), SDL_strlcpy(r->name, e->name, sizeof r->name);
-            r->id = e->id, r->fid = e->fid, r->status = e->status;
+            r->id = e->id, r->fid = e->fid, r->status = e->status, r->identity = e->identity;
+            SDL_strlcpy(r->uid, e->uid, sizeof r->uid);
             SDL_strlcpy(r->reason, e->status == NATIVE_MOD_LOADED ? "" : e->reason, sizeof r->reason), SDL_strlcpy(r->warnings, e->warn, sizeof r->warnings);
         } else {
             s_dropped++;
@@ -747,16 +833,87 @@ const NativeModReport *native_mods_report(int *count, int *dropped) {
 }
 
 const NativeMod *native_mod_at(int k) {
-    return k >= 0 && k < NATIVE_MAX_MODS && s_on[k] ? &s_mods[k] : NULL;
+    return k >= 0 && k < s_mod_n ? &s_mods[k] : NULL;
 }
 
 const NativeMod *native_mod_by_id(int id) {
-    return native_mod_at(id - NATIVE_MOD_FIRST_ID);
+    if (id >= NATIVE_MOD_FIRST_ID && id <= NATIVE_MOD_LEGACY_LAST) {
+        return native_mod_at(s_legacy[id - NATIVE_MOD_FIRST_ID]);
+    }
+    return id >= NATIVE_ID_DYN_FIRST && id - NATIVE_ID_DYN_FIRST < s_dyn_n ? &s_mods[s_dyn[id - NATIVE_ID_DYN_FIRST]] : NULL;
+}
+
+int native_mods_count(void) {
+    return s_mod_n;
+}
+
+int native_extra_forms(void) {
+    return 1 + s_mod_n;
+}
+
+int native_form_id(int i) {
+    return i == 0 ? NATIVE_BLADEGARURUMON : i > 0 && i <= s_mod_n ? s_mods[i - 1].id : 0;
+}
+
+int native_form_index(int id) {
+    const NativeMod *m = native_mod_by_id(id);
+
+    return id == NATIVE_BLADEGARURUMON ? 0 : m != NULL ? 1 + (int)(m - s_mods) : -1;
+}
+
+int native_form_slot(int id) {
+    const NativeMod *m = native_mod_by_id(id);
+
+    return id == NATIVE_BLADEGARURUMON ? NATIVE_BLADEGARURUMON_DATA : m != NULL ? m->slot : -1;
+}
+
+unsigned native_form_identity(int id) {
+    const NativeMod *m = native_mod_by_id(id);
+
+    return id == NATIVE_BLADEGARURUMON ? NATIVE_BLADEGARURUMON : m != NULL ? m->identity : 0;
+}
+
+static const NativeMod *by_identity(unsigned identity) {
+    for (int k = 0; identity != 0 && k < s_mod_n; k++) {
+        if (s_mods[k].identity == identity) {
+            return &s_mods[k];
+        }
+    }
+    return NULL;
+}
+
+int native_form_game_id(unsigned identity) {
+    const NativeMod *m = by_identity(identity);
+
+    return identity == NATIVE_BLADEGARURUMON ? NATIVE_BLADEGARURUMON : m != NULL ? m->id : 0;
+}
+
+const char *native_form_name(unsigned identity) {
+    const NativeMod *m = by_identity(identity);
+
+    return identity == NATIVE_BLADEGARURUMON ? "BladeGarurumon" : m != NULL ? m->name : NULL;
+}
+
+/* Room the game's code keeps out of its overlays (whose variables go back to their start with each load): BYTES of it, zeroed */
+void *native_room(int which, int bytes) {
+    static void *buf[NATIVE_ROOMS];
+    static int size[NATIVE_ROOMS];
+
+    if (bytes > size[which]) {
+        buf[which] = must(SDL_realloc(buf[which], bytes), "the game's lists");
+        size[which] = bytes;
+    }
+    SDL_memset(buf[which], 0, size[which]);
+    return buf[which];
+}
+
+void *native_zalloc(int count, int size) {
+    return must(SDL_calloc(count > 0 ? count : 1, size), "the game's tables");
 }
 
 const NativeMod *native_mod_for_effect(int id, int *fid) {
-    for (int k = 0; k < NATIVE_MAX_MODS; k++) {
-        for (int i = 0; s_on[k] && i < s_mods[k].fx_n; i++) {
+    for (int k = 0; k < s_mod_n; k++) {
+        for (int i = 0; i < s_mods[k].fx_n; i++) {
             if (s_mods[k].fx[i][0] == id) {
                 *fid = s_mods[k].fx[i][1];
                 return &s_mods[k];
@@ -773,8 +930,8 @@ static const NativeMod *s_fusing;
 /* the mod whose fusion technique PAIR_TECH is; the other partner of the pair as ACTIVE sees it, or 0 */
 int native_dna_begin(int pair_tech, int active) {
     s_fusing = NULL;
-    for (int k = 0; k < NATIVE_MAX_MODS; k++) {
-        const NativeMod *m = native_mod_at(k);
+    for (int k = 0; k < s_mod_n; k++) {
+        const NativeMod *m = &s_mods[k];
 
         if (m != NULL && m->pair[0] != 0 && pair_tech == m->tech + 6) {
             s_fusing = m;
@@ -786,8 +943,8 @@ int native_dna_begin(int pair_tech, int active) {
 
 /* the tag menu's technique for ACTIVE with PARTNER: a mod's fusion, or 0 */
 int native_pair_tech(int active, int partner) {
-    for (int k = 0; k < NATIVE_MAX_MODS; k++) {
-        const NativeMod *m = native_mod_at(k);
+    for (int k = 0; k < s_mod_n; k++) {
+        const NativeMod *m = &s_mods[k];
 
         if (m != NULL && m->pair[0] != 0 && ((m->pair[0] == active && m->pair[1] == partner) || (m->pair[1] == active && m->pair[0] == partner))) {
             return m->tech + 6;
@@ -802,27 +959,25 @@ static uint32_t rd32(const uint8_t *p) {
 
 /* the finale of the fusion: the mod's attack K (a script of its file: dw2-extractor/flame_dcb.py dna_body) without its end, or NULL */
 static const short *finale(const NativeMod *m, int k, int *n) {
-    static uint8_t *f[NATIVE_MAX_MODS];
-    static long size[NATIVE_MAX_MODS];
-    int i = m->id - NATIVE_MOD_FIRST_ID;
+    NativeMod *w = &s_mods[m - s_mods]; /* its file, read once */
     uint32_t from, to;
     int count;
     const char *why;
 
-    if (size[i] == 0) {
-        size[i] = native_read_raw(m->fid, &f[i]);
-        size[i] = size[i] == 0 ? -1 : size[i];
+    if (w->fin_size == 0) {
+        w->fin_size = native_read_raw(m->fid, &w->fin);
+        w->fin_size = w->fin_size == 0 ? -1 : w->fin_size;
     }
-    if (size[i] < 4 || native_mod_script_at(f[i], (size_t)size[i], k, &from, &to, &count, &why) != MOD_SCRIPT_OK) {
+    if (w->fin_size < 4 || native_mod_script_at(w->fin, (size_t)w->fin_size, k, &from, &to, &count, &why) != MOD_SCRIPT_OK) {
         return NULL;
     }
-    for (*n = (int)(to - from) / 2; *n > 0 && ((const short *)(f[i] + from))[*n - 1] == 0; (*n)--) {
+    for (*n = (int)(to - from) / 2; *n > 0 && ((const short *)(w->fin + from))[*n - 1] == 0; (*n)--) {
     }
-    if (*n < 2 || ((const short *)(f[i] + from))[*n - 1] != 255) {
+    if (*n < 2 || ((const short *)(w->fin + from))[*n - 1] != 255) {
         return NULL;
     }
     (*n)--; /* its own end */
-    return (const short *)(f[i] + from);
+    return (const short *)(w->fin + from);
 }
 
 /* script 12 of a pair's fighter (the game's DNA fusion) with the other partner and the mod as the DNA form; the form's attack
