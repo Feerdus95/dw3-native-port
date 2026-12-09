@@ -401,35 +401,33 @@ typedef struct Name {
     int len;
 } Name;
 
-/* a NAMS section's names into OUT (NULL: only counted); how many */
-static int nams_read(const Dw3xSection *s, Name *out) {
-    uint32_t count, at = 4, i;
-    int n = 0;
+#define NAMS_MAX 8192 /* names a file's NAMS give that are kept: a made-up one can't ask for more */
 
-    if (s->length < 4) {
-        return 0;
-    }
-    count = get32(s->payload);
-    for (i = 0; i < count && at + 5 <= s->length && at + 5 + s->payload[at + 4] <= s->length; i++) {
-        if (out != NULL) {
-            out[n].identity = get32(s->payload + at);
-            out[n].len = s->payload[at + 4];
-            out[n].s = (const char *)s->payload + at + 5;
-        }
-        n++;
-        at += 5 + s->payload[at + 4];
-    }
-    return n;
-}
-
-/* NAME as the one of its identity in NAMES (*N of them): replaces the one there or is added */
-static void name_put(Name *names, int *n, unsigned identity, const char *s, int len) {
+/* NAME as the one of its identity in NAMES (*N of them): replaces the one there or is added, while there's room (MAX) */
+static void name_put(Name *names, int *n, int max, unsigned identity, const char *s, int len) {
     int i;
 
     for (i = 0; i < *n && names[i].identity != identity; i++) {}
+    if (i == *n && *n >= max) {
+        return;
+    }
     names[i].identity = identity, names[i].s = s, names[i].len = len;
     if (i == *n) {
         (*n)++;
+    }
+}
+
+/* a NAMS section's names into NAMES (*N, up to MAX) */
+static void nams_merge(const Dw3xSection *s, Name *names, int *n, int max) {
+    uint32_t count, at = 4, i;
+
+    if (s->length < 4) {
+        return;
+    }
+    count = get32(s->payload);
+    for (i = 0; i < count && *n < max && at + 5 <= s->length && at + 5 + s->payload[at + 4] <= s->length; i++) {
+        name_put(names, n, max, get32(s->payload + at), (const char *)s->payload + at + 5, s->payload[at + 4]);
+        at += 5 + s->payload[at + 4];
     }
 }
 
@@ -444,12 +442,15 @@ static int by_partner(const void *a, const void *b) {
 
 /* The side file rewritten for a save of slot SLOT: what isn't the slot's is copied byte for byte (other slots, sections this
    port doesn't know or whose crc is bad); of the slot's own, those of the save it had before (OLD_CRC: if this write never
-   reaches the card, its save still finds them); then the store and the extra as the save it has now (NEW_CRC), and the names */
+   reaches the card, its save still finds them), or, when the file has none of those (a write of it that failed), its newest
+   generation, so at most two stay; then the store and the extra as the save it has now (NEW_CRC), and the names. Nothing to
+   write (*OUT NULL) past DW3X_FILE_MAX: the file there is kept */
 int native_dw3x_write(const unsigned char *old, unsigned old_size, int slot, uint32_t old_crc, uint32_t new_crc,
                       unsigned char **out, unsigned *out_size) {
     Dw3xSection s;
     size_t pos = DW3X_HEADER, size, at;
-    int header = dw3x_header(old, old_size), state = side_state(header), nnames = 0, maxnames, i, k = DW3X_END;
+    int header = dw3x_header(old, old_size), state = side_state(header), nnames = 0, maxnames, i, k = DW3X_END, has_old = 0, has_keep = 0;
+    uint32_t keep_crc = 0;
     const uint8_t *keep_from = old;
     Name *names;
     NativeForm *sorted;
@@ -466,15 +467,18 @@ int native_dw3x_write(const unsigned char *old, unsigned old_size, int slot, uin
         old_size = 0; /* nothing of a damaged one is kept: its copy aside is the caller's */
         keep_from = NULL;
     }
-    /* the sizes: what's kept, the slot's three sections, the names */
+    /* the sizes: what's kept, the slot's three sections, the names; and the slot's generation that stays */
     size = DW3X_HEADER;
-    maxnames = s_store.n;
+    maxnames = NAMS_MAX + s_store.n;
     while (keep_from != NULL && (k = dw3x_next(old, old_size, &pos, &s)) == DW3X_SECTION) {
-        if (s.crc_ok && !memcmp(s.tag, "NAMS", 4)) {
-            maxnames += nams_read(&s, NULL);
-        } else {
-            size += s.raw_size;
+        size += s.raw_size; /* a NAMS's names take no more than it did */
+        if (s.slot == slot && s.slot_crc != new_crc) {
+            has_old = has_old || s.slot_crc == old_crc;
+            keep_crc = s.slot_crc, has_keep = 1; /* the newest, the last written */
         }
+    }
+    if (has_old) {
+        keep_crc = old_crc;
     }
     if (keep_from != NULL && k == DW3X_TRUNCATED) {
         state = AREA_BAD; /* cut short: what's before is kept, and the file as it was goes aside first */
@@ -482,7 +486,10 @@ int native_dw3x_write(const unsigned char *old, unsigned old_size, int slot, uin
     size += DW3X_SECTION_HEAD + DW3X_PREFIX + 4 + (size_t)s_store.n * DW3X_FORM_RECORD + 3;
     size += DW3X_SECTION_HEAD + DW3X_PREFIX + 4 + 8 * DW3X_SELS_ENTRY + 3;
     size += DW3X_SECTION_HEAD + DW3X_PREFIX + 16 + 3;
-    size += DW3X_SECTION_HEAD + 4 + (size_t)maxnames * (5 + 255) + 3;
+    size += DW3X_SECTION_HEAD + 4 + (size_t)s_store.n * (5 + 255) + 3;
+    if (size > 2 * (size_t)DW3X_FILE_MAX) {
+        return state; /* past what a side file can be, whatever is left out of it: not asked for */
+    }
     d = malloc(size);
     names = malloc((size_t)(maxnames + 1) * sizeof *names);
     sorted = malloc((size_t)(s_store.n + 1) * sizeof *sorted);
@@ -495,17 +502,10 @@ int native_dw3x_write(const unsigned char *old, unsigned old_size, int slot, uin
     pos = DW3X_HEADER;
     while (keep_from != NULL && dw3x_next(old, old_size, &pos, &s) == DW3X_SECTION) {
         if (s.crc_ok && !memcmp(s.tag, "NAMS", 4)) {
-            Name *got = names + nnames;
-            int n = nams_read(&s, got);
-
-            for (i = 0; i < n; i++) {
-                Name one = got[i];
-
-                name_put(names, &nnames, one.identity, one.s, one.len);
-            }
+            nams_merge(&s, names, &nnames, NAMS_MAX);
             continue;
         }
-        if (s.slot == slot && (s.slot_crc != old_crc || old_crc == new_crc)) {
+        if (s.slot == slot && (!has_keep || s.slot_crc != keep_crc)) {
             continue; /* an older generation of the slot's, or the one this write replaces */
         }
         memcpy(d + at, s.raw, s.raw_size);
@@ -560,7 +560,7 @@ int native_dw3x_write(const unsigned char *old, unsigned old_size, int slot, uin
         if (name != NULL && name[0] != 0) {
             size_t len = strlen(name);
 
-            name_put(names, &nnames, s_store.f[i].identity, name, len > 255 ? 255 : (int)len);
+            name_put(names, &nnames, maxnames, s_store.f[i].identity, name, len > 255 ? 255 : (int)len);
         }
     }
     if (nnames > 0) {
@@ -578,6 +578,10 @@ int native_dw3x_write(const unsigned char *old, unsigned old_size, int slot, uin
     }
     free(names);
     free(sorted);
+    if (at > DW3X_FILE_MAX) {
+        free(d);
+        return state;
+    }
     *out = d;
     *out_size = (unsigned)at;
     return state;

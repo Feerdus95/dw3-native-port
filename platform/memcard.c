@@ -36,13 +36,14 @@ static void save_card(void) {
 
     snprintf(tmp, sizeof tmp, "%s.tmp", s_path);
     f = fopen(tmp, "wb");
-    if (f != NULL && fwrite(s_card, CARD_SIZE, 1, f) == 1 && fclose(f) == 0 && SDL_RenamePath(tmp, s_path)) {
-        return;
+    if (f != NULL) {
+        int wrote = fwrite(s_card, CARD_SIZE, 1, f) == 1;
+
+        if (fclose(f) == 0 && wrote && SDL_RenamePath(tmp, s_path)) {
+            return;
+        }
     }
     LOG("memcard: can't write %s", s_path);
-    if (f != NULL) {
-        fclose(f);
-    }
 }
 
 static uint8_t *dir(int block) {
@@ -136,37 +137,43 @@ static int tail_io(const char *file, uint8_t *tail, int write) {
     return file_copy(file, tail, TAIL_OFS, TAIL_SIZE, write) == ERR_NONE;
 }
 
-/* a copy of the card as it was before the first thing this port's areas did to it: card1.pre-<what>.mcd. With KEEP 1 it is made
-   once; with more, a card that differs from the newest copy makes a new one and the older ones step aside (card1.pre-<what>.1.mcd,
-   .2.mcd, ... up to KEEP files), so a second save by something else doesn't cost the forms the first copy held */
-static void backup_once(const char *what, int keep) {
-    char bk[1110], old[1110], newer[1110];
+/* whether the file at PATH holds DATA (SIZE bytes), read in pieces: the card's size more in the exe would push the game's memory
+   past 16 MB */
+static int same_as(const char *path, const uint8_t *data, size_t size) {
+    SDL_PathInfo info;
+    uint8_t chunk[4096];
+    size_t at = 0, n;
     FILE *f;
 
-    snprintf(bk, sizeof bk, "%s/../saves/card1.pre-%s.mcd", data_dir(), what);
-    if (SDL_GetPathInfo(bk, NULL)) {
-        uint8_t chunk[4096]; /* the copy is read in pieces: the card's size more in the exe would push the game's memory past 16 MB */
-        size_t at = 0;
+    if (data == NULL || !SDL_GetPathInfo(path, &info) || info.size != size || (f = fopen(path, "rb")) == NULL) {
+        return 0;
+    }
+    while (at < size && (n = fread(chunk, 1, size - at < sizeof chunk ? size - at : sizeof chunk, f)) > 0 && memcmp(chunk, data + at, n) == 0) {
+        at += n;
+    }
+    fclose(f);
+    return at == size;
+}
 
-        if (keep <= 1) {
-            return;
+/* A copy kept of DATA (SIZE bytes; NULL: the file at FROM as it is) as <BASE><EXT>. With KEEP 1 it is made once; with more, what
+   differs from the newest copy makes a new one and the older ones step aside (<BASE>.1<EXT>, .2<EXT>, ... up to KEEP files), so
+   a second loss doesn't cost what the first copy held */
+static void keep_copy(const char *base, const char *ext, const uint8_t *data, size_t size, const char *from, int keep) {
+    char bk[1110], old[1110], newer[1110];
+    FILE *f;
+    int i;
+
+    snprintf(bk, sizeof bk, "%s%s", base, ext);
+    if (SDL_GetPathInfo(bk, NULL)) {
+        if (keep <= 1 || same_as(bk, data, size)) {
+            return; /* made once, or the same: its copy is already there */
         }
-        f = fopen(bk, "rb");
-        if (f != NULL) {
-            while (at < CARD_SIZE && fread(chunk, 1, sizeof chunk, f) == sizeof chunk && memcmp(chunk, s_card + at, sizeof chunk) == 0) {
-                at += sizeof chunk;
-            }
-            fclose(f);
-        }
-        if (at == CARD_SIZE) {
-            return; /* the same card: its copy is already there */
-        }
-        for (int i = keep - 1; i >= 1; i--) { /* .<i-1> becomes .<i>; the oldest is dropped */
-            snprintf(newer, sizeof newer, "%s/../saves/card1.pre-%s.%d.mcd", data_dir(), what, i);
+        for (i = keep - 1; i >= 1; i--) { /* .<i-1> becomes .<i>; the oldest is dropped */
+            snprintf(newer, sizeof newer, "%s.%d%s", base, i, ext);
             if (i == 1) {
                 SDL_strlcpy(old, bk, sizeof old);
             } else {
-                snprintf(old, sizeof old, "%s/../saves/card1.pre-%s.%d.mcd", data_dir(), what, i - 1);
+                snprintf(old, sizeof old, "%s.%d%s", base, i - 1, ext);
             }
             if (SDL_GetPathInfo(old, NULL)) {
                 SDL_RemovePath(newer);
@@ -174,13 +181,29 @@ static void backup_once(const char *what, int keep) {
             }
         }
     }
+    if (data == NULL) {
+        if (SDL_CopyFile(from, bk)) {
+            LOG("memcard: %s as it was is kept as %s", from, bk);
+        }
+        return;
+    }
     f = fopen(bk, "wb");
     if (f != NULL) {
-        if (fwrite(s_card, CARD_SIZE, 1, f) == 1) {
-            LOG("memcard: the card as it was is kept as %s", bk);
+        int wrote = fwrite(data, size, 1, f) == 1;
+
+        if (fclose(f) == 0 && wrote) {
+            LOG("memcard: kept as %s", bk);
         }
-        fclose(f);
     }
+}
+
+/* a copy of the card as it was before the first thing this port's areas did to it: card1.pre-<what>.mcd, kept once (KEEP 1) or
+   the last KEEP different ones */
+static void backup_once(const char *what, int keep) {
+    char base[1110];
+
+    snprintf(base, sizeof base, "%s/../saves/card1.pre-%s", data_dir(), what);
+    keep_copy(base, ".mcd", s_card, CARD_SIZE, NULL, keep);
 }
 
 /* the slot whose data section starts at `ofs`, or -1 */
@@ -227,12 +250,12 @@ static int side_save(const uint8_t *d, size_t size) {
 
     snprintf(tmp, sizeof tmp, "%s.tmp", s_side);
     f = fopen(tmp, "wb");
-    if (f != NULL && fwrite(d, 1, size, f) == size && fclose(f) == 0 && SDL_RenamePath(tmp, s_side)) {
-        return 1;
-    }
-    LOG("memcard: can't write %s", s_side);
     if (f != NULL) {
-        fclose(f);
+        int wrote = fwrite(d, 1, size, f) == size;
+
+        if (fclose(f) == 0 && wrote && SDL_RenamePath(tmp, s_side)) {
+            return 1;
+        }
     }
     return 0;
 }
@@ -296,16 +319,23 @@ static void forms_written(const char *file, int slot) {
     }
     if (state == NATIVE_AREA_NEWER) {
         LOG("memcard: %s is from a newer version of the port: left as it is", s_side);
-    } else if (out != NULL) {
-        if (state == NATIVE_AREA_BAD) { /* damaged or cut short: kept aside once, as it was */
-            char bad[1110];
+    } else if (out == NULL) {
+        LOG("memcard: slot %d's extra forms couldn't go to %s (no memory, or past its size): the file is left as it was", slot + 1, s_side);
+    } else {
+        char base[1110];
 
-            snprintf(bad, sizeof bad, "%s.bad", s_side);
-            if (!SDL_GetPathInfo(bad, NULL) && SDL_CopyFile(s_side, bad)) {
-                LOG("memcard: %s was damaged, kept as %s", s_side, bad);
-            }
+        if (state == NATIVE_AREA_BAD) { /* damaged or cut short: the last three different ones kept aside, as they were */
+            snprintf(base, sizeof base, "%s.bad", s_side);
+            keep_copy(base, "", side, size, s_side, 3);
+        } else if (dw3x_slot_state(side, size, slot, s_old_crc[slot], NULL) == DW3X_SLOT_STALE) {
+            /* the slot's sections are another save's (saved since by something else, or a write of this file failed): the file
+               as it was, before they step aside */
+            snprintf(base, sizeof base, "%s/../saves/card1.pre-stale", data_dir());
+            keep_copy(base, ".dw3x", side, size, s_side, 3);
         }
-        side_save(out, out_size);
+        if (!side_save(out, out_size)) {
+            LOG("memcard: can't write %s: slot %d's extra forms stay as they were there, the card is saved", s_side, slot + 1);
+        }
         free(out);
     }
     SDL_free(side);

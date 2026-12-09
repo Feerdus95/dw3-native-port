@@ -708,11 +708,27 @@ static void clear(void) {
     }
 }
 
+/* How many mods the fighters' file has room for: a key holds its partner record's index in a byte (bladegaru.c's insert_record), and
+   BladeGarurumon's record (471) comes first, so 255 - the partner records it has (the game's 55: 200 mods). Without a file to read no
+   bound but NATIVE_MODS_MAX (bladegaru.c can't make one either) */
+#define FIGHTER_RECORD 196 /* a partner's record, as bladegaru.c's RECORD */
+static int fighter_room(void) {
+    uint8_t *f = NULL;
+    long n = native_read_raw(NATIVE_FIGHTERS_FILE, &f);
+    int fit = NATIVE_MODS_MAX;
+
+    if (n >= 16 && rd32(f + 8) <= rd32(f + 12)) {
+        fit = (rd32(f + 12) - rd32(f + 8)) / FIGHTER_RECORD > 255 ? 0 : 255 - (int)((rd32(f + 12) - rd32(f + 8)) / FIGHTER_RECORD);
+    }
+    free(f); /* calloc'd by native_read_raw: not SDL's heap */
+    return fit;
+}
+
 /* every folder of data/mods/digimon, once */
 void native_mods_load(void) {
     char dir[1100], path[1200];
     char **names;
-    int n = 0, room = 0;
+    int n = 0, room = 0, fit;
 
     clear();
     SDL_snprintf(dir, sizeof dir, "%s/mods/digimon", data_dir());
@@ -773,11 +789,18 @@ void native_mods_load(void) {
     }
     SDL_free(names);
     settle();
-    for (int i = 0, n = 0; i < s_entry_n; i++) { /* the ones left, up to the port's room */
+    fit = fighter_room();
+    for (int i = 0, n = 0; i < s_entry_n; i++) { /* the ones left, up to the port's room and the fighters' file's */
         Entry *e = &s_entries[i];
 
-        if (e->status == NATIVE_MOD_LOADED && e->reason[0] == 0 && n++ >= NATIVE_MODS_MAX) {
-            SDL_snprintf(e->reason, sizeof e->reason, "more than %d Digimon mods: the ones past it are left out", NATIVE_MODS_MAX);
+        if (e->status == NATIVE_MOD_LOADED && e->reason[0] == 0 && n++ >= SDL_min(fit, NATIVE_MODS_MAX)) {
+            e->status = NATIVE_MOD_REJECTED;
+            if (fit < NATIVE_MODS_MAX) {
+                SDL_snprintf(e->reason, sizeof e->reason, "no room in the fighters file: a partner record's index is a byte, so %d Digimon mods fit in it "
+                             "(the ones past it, in the folders' order, are left out)", fit);
+            } else {
+                SDL_snprintf(e->reason, sizeof e->reason, "more than %d Digimon mods: the ones past it are left out", NATIVE_MODS_MAX);
+            }
         }
         s_mod_n += e->status == NATIVE_MOD_LOADED && e->reason[0] == 0;
     }

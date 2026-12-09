@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Digimon mods without the four-mod ceiling.** A mod's form now has an identity of its own: its old `id` (472 to 475), or one made from a new `uid` in its `digimon.json` (made from `author` and `name`, with a warning, when it has none), so mods can be added, removed or reordered without their progress changing hands. The tables are sized at start by the mods present: up to 200 Digimon mods fit the fighters' file (the rest are rejected, and `--check-mods` says so). Also fixed: the Digimon lab's lists overran their memory with more than two extra forms.
+
 - **Extra Digimon saved by identity, without a cap** (`saves/card1.dw3x`). The forms of every mod, their partners' chosen forms and the blast gauges are now saved in a side file beside the card, each slot's part tied to the save it was written with (the one before is kept too, so a cut while saving loses at most the last save); the card keeps its DW3X area for BladeGarurumon and the mods with an old `id`, so older ports read those as before, and existing cards load unchanged. A form whose mod is not installed is kept. The launcher's Export, Import and Restore carry the side file with the card.
 
 - **Blast gauge per turn** (Options, Mods tab, and the launcher; `blast_per_turn`, off by default; issue #30). Each turn of a partner adds 50 to its blast gauge (of 1000); like the Blast items it stops at 999, so only a hit starts the blast. The gauge still carries from battle to battle and is cleared by loading a game: it is not part of the save. Asked by justinrowe25-sudo.

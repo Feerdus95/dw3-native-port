@@ -248,9 +248,26 @@ int main(void) {
 
     /* generations: the save before this write's and this one's are kept, older ones go; the same save again replaces its own */
     assert(count_sections(side, size, NULL, 1, B) == 0 && count_sections(side, size, NULL, 1, C) == 3 && count_sections(side, size, NULL, 1, D) == 3);
-    side2 = rewrite(side, size, 1, D, D, &size2, &state);
-    assert(count_sections(side2, size2, NULL, 1, C) == 0 && count_sections(side2, size2, "FORM", 1, D) == 1);
+    side2 = rewrite(side, size, 1, D, D, &size2, &state); /* the same save: D replaced, C (the newest other) stays */
+    assert(count_sections(side2, size2, NULL, 1, C) == 3 && count_sections(side2, size2, "FORM", 1, D) == 1);
     free(side2);
+    /* a write that never reached the file (the card went from D to A without it): the next keeps D, the newest it has, beside
+       the new one, and the one after drops it */
+    {
+        unsigned char *next, *after;
+        unsigned next_size, after_size;
+
+        next = rewrite(side, size, 1, A, B, &next_size, &state);
+        assert(next && count_sections(next, next_size, "FORM", 1, D) == 1 && count_sections(next, next_size, "FORM", 1, B) == 1);
+        assert(count_sections(next, next_size, NULL, 1, C) == 0); /* two generations at most */
+        native_forms_reset();
+        load(tail, next, next_size, 1, D, NULL, &ss);
+        assert(ss == NATIVE_AREA_OK && native_form_get(2, DYN | 1, &g)); /* still there to be found */
+        after = rewrite(next, next_size, 1, B, C, &after_size, &state);
+        assert(count_sections(after, after_size, NULL, 1, D) == 0 && count_sections(after, after_size, "FORM", 1, B) == 1);
+        free(next);
+        free(after);
+    }
     /* the card cut before its write (its save still C), the side file after: C's forms */
     native_forms_reset();
     f = form(2, DYN | 1, 21, 0, 0);
@@ -346,6 +363,39 @@ int main(void) {
         assert(native_form_list(3, ids, 400) == 375);
     }
     free(side);
+
+    /* what a write may ask for: a file past 8 MiB is not made (the one there stays), and a NAMS of made-up names keeps a few */
+    {
+        unsigned char *huge = malloc(DW3X_FILE_MAX + 64), *out;
+        unsigned hn = DW3X_HEADER, out_size;
+        uint32_t len;
+
+        assert(huge);
+        dw3x_put_header(huge);
+        while (DW3X_FILE_MAX - hn > DW3X_SECTION_HEAD) { /* unknown sections up to the limit */
+            len = DW3X_FILE_MAX - hn - DW3X_SECTION_HEAD;
+            len = len > DW3X_SECTION_MAX ? DW3X_SECTION_MAX : len & ~3u;
+            memset(huge + hn + DW3X_SECTION_HEAD, 0x11, len);
+            hn += (unsigned)dw3x_seal(huge + hn, "ZZZZ", len);
+        }
+        assert(dw3x_header(huge, hn) == DW3X_OK && hn <= DW3X_FILE_MAX);
+        out = rewrite(huge, hn, 1, A, B, &out_size, &state);
+        assert(out == NULL && state == NATIVE_AREA_OK);
+        /* one NAMS of 1 MiB, every entry 5 bytes and a name of its own */
+        hn = DW3X_HEADER;
+        len = 4;
+        for (i = 0; len + 5 <= DW3X_SECTION_MAX; i++) {
+            dw3x_put32(huge + hn + DW3X_SECTION_HEAD + len, DYN | (unsigned)i);
+            huge[hn + DW3X_SECTION_HEAD + len + 4] = 0;
+            len += 5;
+        }
+        dw3x_put32(huge + hn + DW3X_SECTION_HEAD, (uint32_t)i);
+        hn += (unsigned)dw3x_seal(huge + hn, "NAMS", len);
+        out = rewrite(huge, hn, 1, A, B, &out_size, &state);
+        assert(out && state == NATIVE_AREA_OK && out_size < 256 * 1024);
+        free(out);
+        free(huge);
+    }
 
     printf("test_dw3x: ok\n");
     return 0;

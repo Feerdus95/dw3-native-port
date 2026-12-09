@@ -8,6 +8,7 @@
 #include <SDL3/SDL.h>
 #include "platform.h"
 #include "../include/native_forms.h"
+#include "../include/native_dw3x.h"
 
 int g_log;
 static char s_dir[600];
@@ -74,6 +75,28 @@ static void saves_put(const char *rel, const void *d, size_t size) {
     assert(SDL_SaveFile(path, d, size));
 }
 
+/* the side file's sections of SLOT for the save CRC (TAG, or any when NULL) */
+static int sections(const uint8_t *d, size_t n, int slot, uint32_t crc, const char *tag) {
+    Dw3xSection s;
+    size_t pos = DW3X_HEADER;
+    int c = 0;
+
+    while (dw3x_next(d, n, &pos, &s) == DW3X_SECTION) {
+        c += s.slot == slot && s.slot_crc == crc && (tag == NULL || !memcmp(s.tag, tag, 4));
+    }
+    return c;
+}
+
+/* whether the saves folder's REL holds D (N bytes) */
+static int file_is(const char *rel, const void *d, size_t n) {
+    size_t size;
+    uint8_t *got = saves_file(rel, &size);
+    int same = got && size == n && memcmp(got, d, n) == 0;
+
+    SDL_free(got);
+    return same;
+}
+
 static int exists(const char *rel) {
     char path[700];
 
@@ -121,6 +144,11 @@ int main(void) {
         side_remove("card1.dw3x");
         side_remove("card1.dw3x.bad");
         side_remove("card1.dw3x.tmp");
+        side_remove("card1.dw3x.bad.1");
+        side_remove("card1.dw3x.bad.2");
+        side_remove("card1.pre-stale.dw3x");
+        side_remove("card1.pre-stale.1.dw3x");
+        side_remove("card1.pre-stale.2.dw3x");
     }
     for (k = 0; k < 3; k++) for (i = 0; i < 0x2700; i++) data[k][i] = (uint8_t)(i * 7 + k * 31 + 1);
 
@@ -262,7 +290,7 @@ int main(void) {
 
     /* --- the side file, saves/card1.dw3x --- */
     {
-        static uint8_t kept[0x20000];
+        static uint8_t kept[0x20000], changed_card[0x20000];
         uint8_t *side, *side2;
         size_t size, size2;
         char p[700];
@@ -357,24 +385,86 @@ int main(void) {
         SDL_free(side2);
         SDL_free(side);
 
-        /* a damaged one is kept aside once, as card1.dw3x.bad, and a new one written */
+        /* a damaged one is kept aside, the last three different ones (card1.dw3x.bad, .bad.1, .bad.2), and a new one written */
         saves_put("card1.dw3x", "junk one", 8);
         io(1, 1, data[1]);
-        side = saves_file("card1.dw3x.bad", &size);
-        assert(side && size == 8 && memcmp(side, "junk one", 8) == 0);
-        SDL_free(side);
+        assert(file_is("card1.dw3x.bad", "junk one", 8));
         side = saves_file("card1.dw3x", &size);
         assert(side && memcmp(side, "DW3F", 4) == 0);
         SDL_free(side);
         saves_put("card1.dw3x", "junk two", 8);
         io(1, 1, data[1]);
-        side = saves_file("card1.dw3x.bad", &size);
-        assert(side && memcmp(side, "junk one", 8) == 0); /* only the first */
-        SDL_free(side);
+        assert(file_is("card1.dw3x.bad", "junk two", 8) && file_is("card1.dw3x.bad.1", "junk one", 8));
+        saves_put("card1.dw3x", "junk two", 8); /* the same again: no more copies */
+        io(1, 1, data[1]);
+        assert(!exists("card1.dw3x.bad.2"));
         native_forms_reset();
         io(0, 1, got);
         native_forms_commit();
         assert(native_form_get(2, 471, &g));
+
+        /* a write of the side file that fails (its .tmp can't be made) leaves it as it was and the card is saved; the next save
+           keeps that generation (the newest the file has for the slot), and the file as it was before, as card1.pre-stale.dw3x */
+        {
+            uint32_t x, y, z;
+            uint8_t *before;
+            size_t before_size;
+
+            f = (NativeForm){.identity = 0x80000005u, .exp = 5, .skills = 0, .partner = 1, .level = 5};
+            native_form_set(&f);
+            io(1, 1, data[1]);
+            x = native_slot_crc(data[1]);
+            snprintf(p, sizeof p, "%s/../saves/card1.dw3x.tmp", s_dir);
+            assert(SDL_CreateDirectory(p));
+            data[1][200] ^= 1;
+            y = native_slot_crc(data[1]);
+            io(1, 1, data[1]);
+            SDL_RemovePath(p);
+            card_bytes(card);
+            assert(card[file_ofs(card, SLOT(1) + 200)] == data[1][200]); /* the card is saved all the same */
+            before = saves_file("card1.dw3x", &before_size);
+            assert(before && sections(before, before_size, 1, x, "FORM") == 1 && sections(before, before_size, 1, y, NULL) == 0);
+            assert(!exists("card1.pre-stale.dw3x"));
+            data[1][201] ^= 1;
+            z = native_slot_crc(data[1]);
+            io(1, 1, data[1]);
+            side = saves_file("card1.dw3x", &size);
+            assert(side && sections(side, size, 1, x, "FORM") == 1 && sections(side, size, 1, z, "FORM") == 1);
+            SDL_free(side);
+            assert(file_is("card1.pre-stale.dw3x", before, before_size));
+            SDL_free(before);
+
+            /* stale again, with another file: a second copy; the same file stale again: none more */
+            {
+                static uint8_t kept_card[0x20000];
+                uint8_t *kept_side;
+                size_t kept_size;
+
+                card_bytes(changed_card);
+                changed_card[file_ofs(changed_card, SLOT(1) + 10)] ^= 0x5A; /* saved since by something else */
+                snprintf(p, sizeof p, "%s/../saves/card1.mcd", s_dir);
+                fp = fopen(p, "wb");
+                assert(fp && fwrite(changed_card, sizeof changed_card, 1, fp) == 1);
+                fclose(fp);
+                MemCardInit(0);
+                memcpy(kept_card, changed_card, sizeof kept_card);
+                kept_side = saves_file("card1.dw3x", &kept_size);
+                io(1, 1, data[1]);
+                assert(exists("card1.pre-stale.1.dw3x") && file_is("card1.pre-stale.dw3x", kept_side, kept_size));
+                fp = fopen(p, "wb");
+                assert(fp && fwrite(kept_card, sizeof kept_card, 1, fp) == 1);
+                fclose(fp);
+                saves_put("card1.dw3x", kept_side, kept_size);
+                MemCardInit(0);
+                io(1, 1, data[1]);
+                assert(!exists("card1.pre-stale.2.dw3x"));
+                SDL_free(kept_side);
+            }
+            native_forms_reset();
+            io(0, 1, got);
+            native_forms_commit();
+            assert(native_form_get(1, 0x80000005u, &g) && g.level == 5);
+        }
     }
 
     printf("test_memcard_forms: ok\n");

@@ -14,10 +14,16 @@ static char s_root[512];
 static int s_checks;
 int g_log;
 const char *data_dir(void) { return s_root; }
-/* the game's fighters' file: absent, or a stub of 16 bytes in which 259 and 300 are partners (bladegaru.c holds the real reader) */
-static int s_fighters;
+/* the game's fighters' file: absent, or a stub of 16 bytes in which 259 and 300 are partners (bladegaru.c holds the real reader), whose
+   header says it has s_players partner records (0: none) */
+static int s_fighters, s_players;
 long native_read_raw(int fid, uint8_t **out) {
     *out = s_fighters ? calloc(16, 1) : NULL;
+    if (*out != NULL) {
+        unsigned o3 = 16 + 196 * s_players;
+
+        (*out)[8] = 16, (*out)[12] = (uint8_t)o3, (*out)[13] = (uint8_t)(o3 >> 8), (*out)[14] = (uint8_t)(o3 >> 16);
+    }
     return s_fighters ? 16 : 0;
 }
 int native_fighter_has_record(const uint8_t *f, long size, int model) { return f != NULL && size == 16 && (model == 259 || model == 300); }
@@ -630,6 +636,35 @@ int main(void) {
     assert(loads() == NATIVE_MODS_MAX && strcmp(native_mod_at(NATIVE_MODS_MAX - 1)->folder, "c0999") == 0);
     assert(native_mod_at(NATIVE_MODS_MAX - 1)->tech + 6 < 8192 && native_mod_at(NATIVE_MODS_MAX - 1)->id == 476 + NATIVE_MODS_MAX - 1);
     s_checks += 2;
+
+    /* the fighters' file's room: a partner record's index is a byte, BladeGarurumon's comes first. With 250 records, 5 mods fit: the
+       sixth and seventh are out, said so (the report and --check-mods are what loaded), the five work */
+    fresh();
+    s_fighters = 1, s_players = 250;
+    for (int k = 0; k < 7; k++) {
+        char name[16], uid[16];
+
+        model("mods", 7000 + k, 5);
+        SDL_snprintf(name, sizeof name, "f%d", k), SDL_snprintf(uid, sizeof uid, "room.%d", k);
+        folder(name, manifest_uid(uid, 7000 + k, NULL));
+    }
+    assert(loads() == 5);
+    for (int k = 0; k < 5; k++) {
+        char name[16];
+
+        SDL_snprintf(name, sizeof name, "f%d", k);
+        assert(report(name)->status == NATIVE_MOD_LOADED && native_mod_at(k)->id == 476 + k && native_mod_at(k)->slot == 55 + k);
+        assert(native_mod_by_id(476 + k) == native_mod_at(k) && native_form_game_id(native_uid_identity(native_mod_at(k)->uid)) == 476 + k);
+    }
+    assert(report("f5")->status == NATIVE_MOD_REJECTED && strstr(report("f5")->reason, "no room in the fighters file") != NULL && strstr(report("f5")->reason, "5 Digimon mods fit") != NULL);
+    assert(report("f6")->status == NATIVE_MOD_REJECTED && strstr(report("f6")->reason, "no room in the fighters file") != NULL);
+    assert(native_mod_by_id(481) == NULL && native_form_game_id(native_uid_identity("room.5")) == 0);
+    s_players = 255; /* none fit */
+    assert(loads() == 0 && report("f0")->status == NATIVE_MOD_REJECTED && strstr(report("f0")->reason, "0 Digimon mods fit") != NULL);
+    s_players = 55; /* the game's own file: 200 */
+    assert(loads() == 7);
+    s_fighters = 0, s_players = 0;
+    s_checks += 2 * 5 + 6;
 
     /* the game's room out of its overlays: zeroed every time, and bigger when asked */
     {
