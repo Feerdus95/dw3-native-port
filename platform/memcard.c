@@ -211,6 +211,18 @@ static int slot_at(long ofs) {
     return ofs >= SLOT_OFS && (ofs - SLOT_OFS) % SLOT_SIZE == 0 && (ofs - SLOT_OFS) / SLOT_SIZE < SLOTS ? (int)((ofs - SLOT_OFS) / SLOT_SIZE) : -1;
 }
 
+/* the slot whose save's last byte (NATIVE_SAVE_BYTES in) the write of BYTES at OFS reaches, or -1: the game writes a section a sector
+   at a time, and this port's card layer in one write (0x26C4 bytes, which ends short of the slot's 0x2700) */
+static int slot_save_end(long ofs, long bytes) {
+    long k = ofs >= SLOT_OFS ? (ofs - SLOT_OFS) / SLOT_SIZE : -1, last;
+
+    if (k < 0 || k >= SLOTS) {
+        return -1;
+    }
+    last = SLOT_OFS + k * SLOT_SIZE + NATIVE_SAVE_BYTES - 1;
+    return ofs <= last && ofs + bytes > last ? (int)k : -1;
+}
+
 /* the identity of slot SLOT's save as it is on the card (the areas of version 2 hold it) */
 static uint32_t slot_crc(const char *file, int slot) {
     uint8_t save[NATIVE_SAVE_BYTES];
@@ -414,13 +426,14 @@ long MemCardReadFile(long chan, const char *file, void *adrs, long ofs, long byt
 
 long MemCardWriteFile(long chan, const char *file, void *adrs, long ofs, long bytes) {
     long r;
+    int k;
 
     if (chan == 0 && slot_at(ofs) >= 0) {
         forms_writing(file, slot_at(ofs));
     }
     r = chan == 0 ? file_copy(file, adrs, ofs, bytes, 1) : ERR_NO_CARD;
-    if (r == ERR_NONE && ofs + bytes >= SLOT_OFS + SLOT_SIZE && (ofs + bytes - SLOT_OFS) % SLOT_SIZE == 0 && (ofs + bytes - SLOT_OFS) / SLOT_SIZE <= SLOTS) {
-        forms_written(file, (int)((ofs + bytes - SLOT_OFS) / SLOT_SIZE) - 1); /* the slot's last sector */
+    if (r == ERR_NONE && (k = slot_save_end(ofs, bytes)) >= 0) {
+        forms_written(file, k); /* the write that reaches the end of the slot's save: its last sector, or the whole section at once */
     }
     if (r == ERR_NONE) {
         save_card();

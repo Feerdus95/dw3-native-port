@@ -298,6 +298,15 @@ int main(void) {
 
         /* every save above wrote it: a form a mod's identity names lives only there, and comes back with its choices and gauges */
         assert(exists("card1.dw3x") && !exists("card1.dw3x.tmp"));
+        /* the game's own layer writes a slot's save in one call, 0x26C4 bytes: it ends short of the slot's 0x2700 */
+        side_remove("card1.dw3x");
+        MemCardWriteFile(0, FILE_NAME, data[1], SLOT(1), 0x26C4);
+        {
+            long c2;
+            unsigned long r2;
+            assert(MemCardSync(0, &c2, &r2) == 1 && r2 == 0);
+        }
+        assert(exists("card1.dw3x"));
         native_forms_reset();
         f = (NativeForm){.identity = 471, .exp = 5000, .skills = 0x1234, .partner = 2, .level = 33};
         native_form_set(&f);
