@@ -1,34 +1,36 @@
 {
   "component": "classic_item_row",
   "size": [
-    145,
+    146,
     14
   ],
   "elements": [
     {
-      "type": "image",
-      "id": "icon",
-      "src": "disc:menu/72-99",
-      "x": 15,
+      "type": "nine",
+      "id": "sel",
+      "src": "frames/sel_bar.png",
+      "x": 0,
       "y": 0,
-      "w": 12,
-      "h": 12,
-      "frames": {
-        "grid": [
-          28,
-          1
-        ]
-      },
-      "frame": "{item}.icon - 72"
+      "w": 146,
+      "h": 14,
+      "slice": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "filter": "nearest",
+      "visible": "items.sel == {index}"
     },
     {
       "type": "image",
       "id": "cursor",
-      "src": "disc:cursor",
-      "x": 0,
-      "y": 0,
+      "src": "disc:cursor/ball",
+      "x": 1,
+      "y": 1,
       "w": 12,
       "h": 12,
+      "filter": "nearest",
       "frames": {
         "grid": [
           12,
@@ -39,21 +41,97 @@
         12,
         30
       ],
-      "visible": "items.sel == {index}"
+      "visible": "items.sel == {index}",
+      "states": [
+        {
+          "when": "items.locked == 1",
+          "set": {
+            "frame": "0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "icon",
+      "src": "disc:menu/72-99",
+      "x": 14,
+      "y": 1,
+      "w": 12,
+      "h": 12,
+      "frames": {
+        "grid": [
+          28,
+          1
+        ]
+      },
+      "frame": "{item}.icon - 72",
+      "states": [
+        {
+          "when": "items.locked == 1 && items.sel != {index}",
+          "set": {
+            "opacity": 0.4
+          }
+        }
+      ]
     },
     {
       "type": "text",
       "id": "label",
       "x": 28,
-      "y": 0,
-      "w": 115,
-      "h": 14,
+      "y": 2,
+      "w": 90,
+      "h": 12,
       "text": "{{item}.label}",
       "font": "f1",
-      "size": 12,
+      "size": 10.5,
+      "color": "$ink",
+      "overflow": "marquee",
+      "states": [
+        {
+          "when": "items.locked == 1 && items.sel != {index}",
+          "set": {
+            "font": "f1_grey"
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "x",
+      "x": 120,
+      "y": 5,
+      "w": 8,
+      "h": 10,
+      "text": "{items.count_label}",
+      "font": "f1",
+      "size": 8.5,
+      "color": "$tag",
+      "align": "right",
+      "states": []
+    },
+    {
+      "type": "text",
+      "id": "qty",
+      "x": 129,
+      "y": 6.667,
+      "w": 14,
+      "h": 9,
+      "text": "{{item}.qty}",
+      "font": "f3",
+      "size": 9,
       "color": "#ffffff",
-      "states": [],
-      "overflow": "marquee"
+      "align": "right",
+      "states": [
+        {
+          "when": "items.locked == 1 && items.sel != {index}",
+          "set": {
+            "font": "f1_grey",
+            "size": 10.5,
+            "y": 2
+          }
+        }
+      ]
     }
   ]
 }

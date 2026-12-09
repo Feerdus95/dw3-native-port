@@ -1,34 +1,53 @@
 {
   "component": "classic_tech_row",
   "size": [
-    145,
+    146,
     14
   ],
   "elements": [
     {
-      "type": "image",
-      "id": "icon",
-      "src": "disc:menu/55-61",
-      "x": 15,
+      "type": "nine",
+      "id": "sel",
+      "src": "frames/sel_bar.png",
+      "x": 0,
       "y": 0,
-      "w": 12,
-      "h": 12,
-      "frames": {
-        "grid": [
-          7,
-          1
-        ]
-      },
-      "frame": "{item}.icon - 55"
+      "w": 146,
+      "h": 14,
+      "slice": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "filter": "nearest",
+      "visible": "techs.sel == {index} && {item}.enabled == 1"
+    },
+    {
+      "type": "nine",
+      "id": "sel_off",
+      "src": "frames/sel_bar_off.png",
+      "x": 0,
+      "y": 0,
+      "w": 146,
+      "h": 14,
+      "slice": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "filter": "nearest",
+      "visible": "techs.sel == {index} && {item}.enabled == 0"
     },
     {
       "type": "image",
       "id": "cursor",
-      "src": "disc:cursor",
-      "x": 0,
-      "y": 0,
+      "src": "disc:cursor/ball",
+      "x": 1,
+      "y": 1,
       "w": 12,
       "h": 12,
+      "filter": "nearest",
       "frames": {
         "grid": [
           12,
@@ -39,47 +58,160 @@
         12,
         30
       ],
-      "visible": "techs.sel == {index}"
+      "visible": "techs.sel == {index}",
+      "states": [
+        {
+          "when": "techs.locked == 1",
+          "set": {
+            "frame": "0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "icon",
+      "src": "disc:menu/55-61",
+      "x": 14,
+      "y": 1,
+      "w": 12,
+      "h": 12,
+      "frames": {
+        "grid": [
+          7,
+          1
+        ]
+      },
+      "frame": "{item}.icon - 55",
+      "states": [
+        {
+          "when": "{item}.enabled == 0",
+          "set": {
+            "opacity": 0.4
+          }
+        },
+        {
+          "when": "techs.locked == 1 && techs.sel != {index}",
+          "set": {
+            "opacity": 0.4
+          }
+        }
+      ]
     },
     {
       "type": "text",
       "id": "label",
       "x": 28,
-      "y": 0,
-      "w": 101,
-      "h": 14,
+      "y": 2,
+      "w": 86,
+      "h": 12,
       "text": "{{item}.label}",
       "font": "f1",
-      "size": 12,
-      "color": "#ffffff",
+      "size": 10.5,
+      "color": "$ink",
+      "overflow": "marquee",
       "states": [
         {
-          "when": "{item}.kind == 2",
+          "when": "{item}.kind == 2 && {item}.enabled == 1",
           "set": {
             "font": "f1_yellow"
           }
         },
         {
-          "when": "{item}.kind == 3",
+          "when": "{item}.kind == 3 && {item}.enabled == 1",
           "set": {
             "font": "f1_green"
           }
         },
         {
-          "when": "{item}.enabled == 0",
+          "when": "{item}.enabled == 0 && techs.sel != {index}",
+          "set": {
+            "font": "f1_grey"
+          }
+        },
+        {
+          "when": "{item}.enabled == 0 && techs.sel == {index}",
+          "set": {
+            "color": "$dim_sel"
+          }
+        },
+        {
+          "when": "techs.locked == 1 && techs.sel != {index}",
           "set": {
             "font": "f1_grey"
           }
         }
-      ],
-      "overflow": "marquee"
+      ]
+    },
+    {
+      "type": "text",
+      "id": "cost",
+      "x": 115,
+      "y": 6.667,
+      "w": 18,
+      "h": 12,
+      "text": "{{item}.cost}",
+      "font": "f3",
+      "size": 9,
+      "color": "#ffffff",
+      "align": "right",
+      "visible": "techs.mp >= 0",
+      "states": [
+        {
+          "when": "{item}.enabled == 0 && techs.sel != {index}",
+          "set": {
+            "font": "f1_grey",
+            "size": 10.5,
+            "y": 2
+          }
+        },
+        {
+          "when": "{item}.enabled == 0 && techs.sel == {index}",
+          "set": {
+            "font": "f1",
+            "size": 10.5,
+            "y": 2,
+            "color": "$dim_sel"
+          }
+        },
+        {
+          "when": "techs.locked == 1 && techs.sel != {index}",
+          "set": {
+            "font": "f1_grey",
+            "size": 10.5,
+            "y": 2
+          }
+        }
+      ]
+    },
+    {
+      "type": "text",
+      "id": "free",
+      "x": 115,
+      "y": 2,
+      "w": 18,
+      "h": 12,
+      "text": "{techs.mp_text}",
+      "font": "f1",
+      "size": 10.5,
+      "color": "$tag",
+      "align": "right",
+      "visible": "techs.mp < 0",
+      "states": [
+        {
+          "when": "techs.locked == 1 && techs.sel != {index}",
+          "set": {
+            "opacity": 0.4
+          }
+        }
+      ]
     },
     {
       "type": "image",
       "id": "up",
       "src": "frames/chevron.png",
-      "x": 131.8,
-      "y": 4.3,
+      "x": 135,
+      "y": 4.6,
       "w": 8.8,
       "h": 4.8,
       "tint": "#3ee06a",
@@ -105,14 +237,28 @@
             }
           ]
         }
+      ],
+      "states": [
+        {
+          "when": "{item}.enabled == 0",
+          "set": {
+            "opacity": 0.4
+          }
+        },
+        {
+          "when": "techs.locked == 1 && techs.sel != {index}",
+          "set": {
+            "opacity": 0.4
+          }
+        }
       ]
     },
     {
       "type": "image",
       "id": "down",
       "src": "frames/chevron.png",
-      "x": 131.8,
-      "y": 4.3,
+      "x": 135,
+      "y": 4.6,
       "w": 8.8,
       "h": 4.8,
       "flip": "y",
@@ -138,6 +284,20 @@
               "dy": 0
             }
           ]
+        }
+      ],
+      "states": [
+        {
+          "when": "{item}.enabled == 0",
+          "set": {
+            "opacity": 0.4
+          }
+        },
+        {
+          "when": "techs.locked == 1 && techs.sel != {index}",
+          "set": {
+            "opacity": 0.4
+          }
         }
       ]
     }
