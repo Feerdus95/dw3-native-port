@@ -323,7 +323,7 @@
     {
       "type": "image",
       "id": "state",
-      "src": "frames/g3_icons9.png",
+      "src": "frames/g3_slot9.png",
       "x": 62,
       "y": 15,
       "w": 9,
@@ -331,12 +331,12 @@
       "filter": "nearest",
       "frames": {
         "grid": [
-          6,
+          9,
           1
         ]
       },
-      "frame": "{item}.state",
-      "visible": "{item}.state >= 0 && {item}.state <= 3"
+      "frame": "({index} + 1) * 3 + {item}.health",
+      "visible": "{item}.state >= 0"
     },
     {
       "type": "image",
@@ -363,6 +363,24 @@
           }
         }
       ]
+    },
+    {
+      "type": "image",
+      "id": "status",
+      "src": "frames/g3_status9.png",
+      "x": 82,
+      "y": 15,
+      "w": 9,
+      "h": 9,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          7,
+          1
+        ]
+      },
+      "frame": "{item}.status",
+      "visible": "{item}.status > 0"
     },
     {
       "type": "text",

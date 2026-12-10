@@ -27,6 +27,8 @@ typedef struct {
     int gauge;                  /* the technique gauge, 0..1000 */
     char name[2][32];           /* UTF-8 */
     int slots[2][3];            /* -1 nobody, 0 well, 1 hurt, 2 down, 3 with a status */
+    int party_health[2][3];     /* by number: [0] the Digimon in front, then the others in slot order (as the switch menu lists them); -1 nobody, 0 well, 1 hurt, 2 down */
+    int flags[2];               /* BattleFighter.flags of the Digimon in front (poison 1, paralysis 2, confusion 4, sleep 8, no switch 0x10, no digivolve 0x20); 0 when down */
     int active[2];              /* the slot in front */
     int level[2];               /* the Digimon's level in front */
     int tags[2];                /* 2: its species is known (native_ui_species), 0 not */
@@ -63,8 +65,8 @@ typedef struct {
     int val[NUI_MENU_ROWS][4];     /* techniques: MP cost, the edge against the enemy in front (1 over x1, -1 under, 0 even or no damage),
                                       its multiplier in hundredths (0 no damage) and its element (1..7 as the resistances, 0 none);
                                       items: how many; switch: HP, max HP, MP, max MP */
-    int who[NUI_MENU_ROWS][5];     /* switch, switch-in, digivolve: the row's Digimon, its species (the game's nameId, 0 unknown), level
-                                      (-1 none), element and attribute ids (as NativeUiBattle's) and, switch, its state (as slots);
+    int who[NUI_MENU_ROWS][7];     /* switch, switch-in, digivolve: the row's Digimon, its species (the game's nameId, 0 unknown), level
+                                      (-1 none), element and attribute ids (as NativeUiBattle's) and, switch, its state (as slots) main status (native_ui_status) and health (0 well, 1 hurt, 2 down, whatever its status);
                                       pair: [0] the Digimon coming in */
     int info[2];                   /* techniques: the fighter's MP and max MP (-1 for a temporary Digimon) */
     char desc[192];                /* techniques and items: the text of the one under the cursor */
@@ -73,7 +75,10 @@ typedef struct {
 } NativeUiMenu;
 void native_ui_menu(int menu, const NativeUiMenu *m);
 /* Fills a row's who[] (NativeUiMenu) from the game's nameId: species, level, element and attribute ids, state (platform/ui_digimon.c) */
-void native_ui_who(int who[5], int name_id, int level, int state);
+void native_ui_who(int who[7], int name_id, int level, int state);
+/* The main status of a fighter's BattleFighter.flags as the HUD shows it: 0 none, 1 poison, 2 paralysis, 3 confusion, 4 sleep, 5 can't switch
+   or run, 6 can't digivolve; the one that costs the player most first (sleep, paralysis, confusion, poison, then the two restrictions) */
+int native_ui_status(int flags);
 
 /* The partner info beside the digivolve and switch-in menus: one of its three pages, every frame it is up */
 typedef struct {

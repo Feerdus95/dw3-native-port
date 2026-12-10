@@ -80,7 +80,7 @@ void native_ui_partner_info(const NativeUiInfo *i) {
     s_info_at = SDL_GetTicks();
 }
 
-enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_ALLY, B_ALLY_STATE, B_ALLY_ACTIVE, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_TAGS, B_ATTRIBUTE, B_ELEMENT, B_WEAKS, B_WEAK, B_WEAK_LABEL, B_FOE_TAGS, B_FOE_ATTRIBUTE, B_FOE_ELEMENT, B_FOE_WEAKS, B_FOE_WEAK, B_FOE_WEAK_LABEL, B_MATCHUP, B_MATCHUP_LABEL, B_ELEMENT_ID, B_FOE_ELEMENT_ID, B_ATTRIBUTE_ID, B_FOE_ATTRIBUTE_ID, B_SPECIES, B_FOE_SPECIES, B_FOE_WEAK_ELEM, B_FOE_WEAK_ELEM_ICON, B_FOE_WEAK_ELEM_ID, B_HP_LABEL, B_MP_LABEL, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_DV_GAIN, B_REP_DV_MIXED, B_REP_DV_STYLE, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 32 };
+enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_FLAG, B_FOE_FLAG = B_FLAG + 6, B_ALLY = B_FOE_FLAG + 6, B_ALLY_STATE, B_ALLY_ACTIVE, B_PARTY, B_PARTY_HEALTH, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_FOE_PARTY, B_FOE_PARTY_HEALTH, B_TAGS, B_ATTRIBUTE, B_ELEMENT, B_WEAKS, B_WEAK, B_WEAK_LABEL, B_FOE_TAGS, B_FOE_ATTRIBUTE, B_FOE_ELEMENT, B_FOE_WEAKS, B_FOE_WEAK, B_FOE_WEAK_LABEL, B_MATCHUP, B_MATCHUP_LABEL, B_ELEMENT_ID, B_FOE_ELEMENT_ID, B_ATTRIBUTE_ID, B_FOE_ATTRIBUTE_ID, B_SPECIES, B_FOE_SPECIES, B_FOE_WEAK_ELEM, B_FOE_WEAK_ELEM_ICON, B_FOE_WEAK_ELEM_ID, B_HP_LABEL, B_MP_LABEL, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_DV_GAIN, B_REP_DV_MIXED, B_REP_DV_STYLE, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 32 };
 /* The report's partner fields, in the order of B_REP_P + n: name, type, min, max, what it is */
 #define REP_FIELDS(X) \
     X("fade", UI_T_NUM, 0, 1000, "How far the panel is faded in; 0 it is not there") \
@@ -101,7 +101,7 @@ enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_M
     X("slot0_dv_next", UI_T_NUM, 0, 1000, "Where this report's DV exp, still to come, takes the progress; 0 none") X("slot1_dv_next", UI_T_NUM, 0, 1000, "The same, second Digimon") X("slot2_dv_next", UI_T_NUM, 0, 1000, "The same, third Digimon")
 
 /* what of a NativeUiMenu a binding reads */
-enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_KIND, F_V0, F_V1, F_V2, F_V3, F_INFO0, F_INFO1, F_DESC, F_ICON, F_TAG0, F_TAG1, F_W0, F_W1, F_W2, F_W3, F_W4 };
+enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_KIND, F_V0, F_V1, F_V2, F_V3, F_INFO0, F_INFO1, F_DESC, F_ICON, F_TAG0, F_TAG1, F_W0, F_W1, F_W2, F_W3, F_W4, F_W5, F_W6 };
 
 #define INFO_STATS(S) \
     S("strength", "Strength") S("defense", "Defense") S("spirit", "Spirit") S("wisdom", "Wisdom") S("speed", "Speed") S("charisma", "Charisma") \
@@ -166,6 +166,8 @@ enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_
     X(NUI_MENU_SWITCH, "switch.row[].element_id", UI_T_NUM, 0, 10, "Its element, as player.element_id; 0 unknown", F_W2) \
     X(NUI_MENU_SWITCH, "switch.row[].attribute_id", UI_T_NUM, 0, 5, "Its attribute, as player.attribute_id; 0 unknown", F_W3) \
     X(NUI_MENU_SWITCH, "switch.row[].state", UI_T_NUM, 0, 3, "As player.slot[].state: 0 well, 1 hurt, 2 down, 3 with a status", F_W4) \
+    X(NUI_MENU_SWITCH, "switch.row[].status", UI_T_NUM, 0, 6, "Its main status, as player.slot[].status", F_W5) \
+    X(NUI_MENU_SWITCH, "switch.row[].health", UI_T_NUM, 0, 2, "Its HP alone, as player.slot[].health", F_W6) \
     X(NUI_MENU_DIGIVOLVE, "digivolve.count", UI_T_NUM, 0, 4, "The Digimon the partner can digivolve into, with its own", F_COUNT) \
     X(NUI_MENU_DIGIVOLVE, "digivolve.sel", UI_T_NUM, 0, 3, "The row the cursor is on", F_SEL) \
     X(NUI_MENU_DIGIVOLVE, "digivolve.locked", UI_T_NUM, 0, 1, "1: one was picked", F_LOCKED) \
@@ -259,12 +261,28 @@ static const UiBindingDef DEFS[] = {
     {"gauge_full", UI_T_NUM, 0, 1, "1 when the technique gauge is full"},
     {"player.name", UI_T_STR, 0, 0, "The partner's name"},
     {"enemy.name", UI_T_STR, 0, 0, "The enemy's name"},
+    {"player.poisoned", UI_T_NUM, 0, 1, "1 when the partner in front is poisoned: loses HP each turn"},
+    {"player.paralyzed", UI_T_NUM, 0, 1, "1 when the partner in front is paralyzed: may lose its turn"},
+    {"player.confused", UI_T_NUM, 0, 1, "1 when the partner in front is confused: may hit itself"},
+    {"player.asleep", UI_T_NUM, 0, 1, "1 when the partner in front is asleep: can't act or run until it wakes"},
+    {"player.trapped", UI_T_NUM, 0, 1, "1 when the partner in front is can't switch or run away"},
+    {"player.no_digivolve", UI_T_NUM, 0, 1, "1 when the partner in front is can't digivolve"},
+    {"enemy.poisoned", UI_T_NUM, 0, 1, "1 when the enemy in front is poisoned: loses HP each turn"},
+    {"enemy.paralyzed", UI_T_NUM, 0, 1, "1 when the enemy in front is paralyzed: may lose its turn"},
+    {"enemy.confused", UI_T_NUM, 0, 1, "1 when the enemy in front is confused: may hit itself"},
+    {"enemy.asleep", UI_T_NUM, 0, 1, "1 when the enemy in front is asleep: can't act or run until it wakes"},
+    {"enemy.trapped", UI_T_NUM, 0, 1, "1 when the enemy in front is can't switch or run away"},
+    {"enemy.no_digivolve", UI_T_NUM, 0, 1, "1 when the enemy in front is can't digivolve"},
     {"player.slot", UI_T_LIST, 0, 3, "The player's side's fighters (3 slots)"},
     {"player.slot[].state", UI_T_NUM, -1, 3, "-1 nobody, 0 well, 1 hurt, 2 down, 3 with a status"},
     {"player.slot[].active", UI_T_NUM, 0, 1, "1: the fighter in front"},
+    {"player.party", UI_T_LIST, 0, 3, "The player's Digimon by number: [0] is 1, the one in front; [1] and [2] the others, as the switch menu lists them"},
+    {"player.party[].health", UI_T_NUM, -1, 2, "-1 nobody, 0 well, 1 hurt, 2 down (its HP alone, whatever its status)"},
     {"enemy.slot", UI_T_LIST, 0, 3, "The enemy's side's fighters (3 slots)"},
     {"enemy.slot[].state", UI_T_NUM, -1, 3, "-1 nobody, 0 well, 1 hurt, 2 down, 3 with a status"},
     {"enemy.slot[].active", UI_T_NUM, 0, 1, "1: the fighter in front"},
+    {"enemy.party", UI_T_LIST, 0, 3, "The enemy's Digimon by number, the same way"},
+    {"enemy.party[].health", UI_T_NUM, -1, 2, "-1 nobody, 0 well, 1 hurt, 2 down"},
 #define SPECIES(p, who) \
     {p ".tags", UI_T_NUM, 0, 2, "2 when " who " species is in the port's list, else 0"}, \
     {p ".attribute", UI_T_STR, 0, 0, "Its attribute (Vaccine, Data, Virus...)"}, \
@@ -454,7 +472,7 @@ static int get(int id, const int idx[2], UiValue *o) {
         case F_DESC: o->type = UI_T_STR, o->str = m->desc; break;
         case F_ICON: o->num = m->icon[r]; break;
         case F_TAG0: case F_TAG1: o->type = UI_T_STR, o->str = m->tag[MB[id - B_MENUS].field - F_TAG0]; break;
-        case F_W0: case F_W1: case F_W2: case F_W3: case F_W4: o->num = m->who[r][MB[id - B_MENUS].field - F_W0]; break;
+        case F_W0: case F_W1: case F_W2: case F_W3: case F_W4: case F_W5: case F_W6: o->num = m->who[r][MB[id - B_MENUS].field - F_W0]; break;
         default: return 0;
         }
         return 1;
@@ -474,12 +492,19 @@ static int get(int id, const int idx[2], UiValue *o) {
     case B_GAUGE_FULL: o->num = s_b.gauge >= 1000; break;
     case B_NAME: o->type = UI_T_STR, o->str = s_b.name[0]; break;
     case B_FOE_NAME: o->type = UI_T_STR, o->str = s_b.name[1]; break;
+    case B_FLAG: case B_FLAG + 1: case B_FLAG + 2: case B_FLAG + 3: case B_FLAG + 4: case B_FLAG + 5:
+    case B_FOE_FLAG: case B_FOE_FLAG + 1: case B_FOE_FLAG + 2: case B_FOE_FLAG + 3: case B_FOE_FLAG + 4: case B_FOE_FLAG + 5:
+        o->num = s_b.flags[id >= B_FOE_FLAG] >> (id - (id >= B_FOE_FLAG ? B_FOE_FLAG : B_FLAG)) & 1;
+        break;
     case B_ALLY: o->num = 3; break;
     case B_ALLY_STATE: o->num = s_b.slots[0][i]; break;
     case B_ALLY_ACTIVE: o->num = s_b.active[0] == i; break;
+    case B_PARTY: case B_FOE_PARTY: o->num = 3; break;
+    case B_PARTY_HEALTH: o->num = s_b.party_health[0][i]; break;
     case B_FOE: o->num = 3; break;
     case B_FOE_STATE: o->num = s_b.slots[1][i]; break;
     case B_FOE_ACTIVE: o->num = s_b.active[1] == i; break;
+    case B_FOE_PARTY_HEALTH: o->num = s_b.party_health[1][i]; break;
     case B_TAGS: case B_FOE_TAGS: o->num = s_b.tags[id == B_FOE_TAGS]; break;
     case B_ATTRIBUTE: case B_FOE_ATTRIBUTE: o->type = UI_T_STR, o->str = s_b.attribute[id == B_FOE_ATTRIBUTE]; break;
     case B_MATCHUP: o->num = s_b.matchup; break;

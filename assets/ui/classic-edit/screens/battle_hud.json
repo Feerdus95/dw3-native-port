@@ -32,7 +32,7 @@
               "id": "name",
               "x": 9,
               "y": 3.5,
-              "w": 111,
+              "w": 75,
               "h": 12,
               "text": "{enemy.name}",
               "font": "f1",
@@ -43,15 +43,15 @@
             {
               "type": "text",
               "id": "level",
-              "x": 91,
+              "x": 86,
               "y": 14.5,
-              "w": 28,
+              "w": 33,
               "h": 11,
               "text": "Lv. {enemy.level}",
               "font": "f1",
               "size": 8.5,
               "color": "$lv_foe",
-              "align": "right",
+              "align": "center",
               "visible": "enemy.level > 0"
             },
             {
@@ -315,6 +315,67 @@
               "color": "#ffffff",
               "align": "right",
               "visible": "enemy.max_mp >= 0"
+            },
+            {
+              "type": "group",
+              "id": "party",
+              "x": 86,
+              "y": 3,
+              "w": 33,
+              "h": 11,
+              "layout": "row",
+              "gap": 2,
+              "align_items": "center",
+              "children": [
+                {
+                  "type": "image",
+                  "id": "number1",
+                  "src": "frames/g3_slot11.png",
+                  "w": 11,
+                  "h": 11,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      9,
+                      1
+                    ]
+                  },
+                  "frame": "0 + enemy.party[0].health",
+                  "visible": "enemy.party[0].health >= 0"
+                },
+                {
+                  "type": "image",
+                  "id": "number2",
+                  "src": "frames/g3_slot9.png",
+                  "w": 9,
+                  "h": 9,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      9,
+                      1
+                    ]
+                  },
+                  "frame": "3 + enemy.party[1].health",
+                  "visible": "enemy.party[1].health >= 0"
+                },
+                {
+                  "type": "image",
+                  "id": "number3",
+                  "src": "frames/g3_slot9.png",
+                  "w": 9,
+                  "h": 9,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      9,
+                      1
+                    ]
+                  },
+                  "frame": "6 + enemy.party[2].health",
+                  "visible": "enemy.party[2].health >= 0"
+                }
+              ]
             }
           ]
         },
@@ -451,244 +512,112 @@
           ]
         },
         {
-          "type": "image",
-          "id": "enemy_i0_on0",
-          "src": "disc:battle/12",
-          "x": 64,
-          "y": 47,
-          "w": 12,
-          "h": 9,
-          "visible": "enemy.slot[0].state == 0 && enemy.slot[0].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i0_off0",
-          "src": "disc:battle/60",
-          "x": 64,
+          "type": "group",
+          "id": "enemy_status_row",
+          "x": 38,
           "y": 48,
-          "w": 12,
-          "h": 7,
-          "visible": "enemy.slot[0].state == 0 && enemy.slot[0].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i0_on1",
-          "src": "disc:battle/13",
-          "x": 64,
-          "y": 47,
-          "w": 12,
-          "h": 9,
-          "visible": "enemy.slot[0].state == 1 && enemy.slot[0].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i0_off1",
-          "src": "disc:battle/61",
-          "x": 64,
-          "y": 48,
-          "w": 12,
-          "h": 7,
-          "visible": "enemy.slot[0].state == 1 && enemy.slot[0].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i0_on2",
-          "src": "disc:battle/14",
-          "x": 64,
-          "y": 47,
-          "w": 12,
-          "h": 9,
-          "visible": "enemy.slot[0].state == 2 && enemy.slot[0].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i0_off2",
-          "src": "disc:battle/62",
-          "x": 64,
-          "y": 48,
-          "w": 12,
-          "h": 7,
-          "visible": "enemy.slot[0].state == 2 && enemy.slot[0].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i0_on3",
-          "src": "disc:battle/15",
-          "x": 64,
-          "y": 47,
-          "w": 12,
-          "h": 9,
-          "visible": "enemy.slot[0].state == 3 && enemy.slot[0].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i0_off3",
-          "src": "disc:battle/63",
-          "x": 64,
-          "y": 48,
-          "w": 12,
-          "h": 7,
-          "visible": "enemy.slot[0].state == 3 && enemy.slot[0].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i1_on0",
-          "src": "disc:battle/12",
-          "x": 53,
-          "y": 47,
-          "w": 12,
-          "h": 9,
-          "visible": "enemy.slot[1].state == 0 && enemy.slot[1].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i1_off0",
-          "src": "disc:battle/60",
-          "x": 53,
-          "y": 48,
-          "w": 12,
-          "h": 7,
-          "visible": "enemy.slot[1].state == 0 && enemy.slot[1].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i1_on1",
-          "src": "disc:battle/13",
-          "x": 53,
-          "y": 47,
-          "w": 12,
-          "h": 9,
-          "visible": "enemy.slot[1].state == 1 && enemy.slot[1].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i1_off1",
-          "src": "disc:battle/61",
-          "x": 53,
-          "y": 48,
-          "w": 12,
-          "h": 7,
-          "visible": "enemy.slot[1].state == 1 && enemy.slot[1].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i1_on2",
-          "src": "disc:battle/14",
-          "x": 53,
-          "y": 47,
-          "w": 12,
-          "h": 9,
-          "visible": "enemy.slot[1].state == 2 && enemy.slot[1].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i1_off2",
-          "src": "disc:battle/62",
-          "x": 53,
-          "y": 48,
-          "w": 12,
-          "h": 7,
-          "visible": "enemy.slot[1].state == 2 && enemy.slot[1].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i1_on3",
-          "src": "disc:battle/15",
-          "x": 53,
-          "y": 47,
-          "w": 12,
-          "h": 9,
-          "visible": "enemy.slot[1].state == 3 && enemy.slot[1].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i1_off3",
-          "src": "disc:battle/63",
-          "x": 53,
-          "y": 48,
-          "w": 12,
-          "h": 7,
-          "visible": "enemy.slot[1].state == 3 && enemy.slot[1].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i2_on0",
-          "src": "disc:battle/12",
-          "x": 42,
-          "y": 47,
-          "w": 12,
-          "h": 9,
-          "visible": "enemy.slot[2].state == 0 && enemy.slot[2].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i2_off0",
-          "src": "disc:battle/60",
-          "x": 42,
-          "y": 48,
-          "w": 12,
-          "h": 7,
-          "visible": "enemy.slot[2].state == 0 && enemy.slot[2].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i2_on1",
-          "src": "disc:battle/13",
-          "x": 42,
-          "y": 47,
-          "w": 12,
-          "h": 9,
-          "visible": "enemy.slot[2].state == 1 && enemy.slot[2].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i2_off1",
-          "src": "disc:battle/61",
-          "x": 42,
-          "y": 48,
-          "w": 12,
-          "h": 7,
-          "visible": "enemy.slot[2].state == 1 && enemy.slot[2].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i2_on2",
-          "src": "disc:battle/14",
-          "x": 42,
-          "y": 47,
-          "w": 12,
-          "h": 9,
-          "visible": "enemy.slot[2].state == 2 && enemy.slot[2].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i2_off2",
-          "src": "disc:battle/62",
-          "x": 42,
-          "y": 48,
-          "w": 12,
-          "h": 7,
-          "visible": "enemy.slot[2].state == 2 && enemy.slot[2].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i2_on3",
-          "src": "disc:battle/15",
-          "x": 42,
-          "y": 47,
-          "w": 12,
-          "h": 9,
-          "visible": "enemy.slot[2].state == 3 && enemy.slot[2].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "enemy_i2_off3",
-          "src": "disc:battle/63",
-          "x": 42,
-          "y": 48,
-          "w": 12,
-          "h": 7,
-          "visible": "enemy.slot[2].state == 3 && enemy.slot[2].active == 0"
+          "w": 80,
+          "h": 11,
+          "layout": "row",
+          "gap": 1,
+          "children": [
+            {
+              "type": "image",
+              "id": "poisoned",
+              "src": "frames/g3_status11.png",
+              "w": 11,
+              "h": 11,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "1",
+              "visible": "enemy.poisoned == 1"
+            },
+            {
+              "type": "image",
+              "id": "paralyzed",
+              "src": "frames/g3_status11.png",
+              "w": 11,
+              "h": 11,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "2",
+              "visible": "enemy.paralyzed == 1"
+            },
+            {
+              "type": "image",
+              "id": "confused",
+              "src": "frames/g3_status11.png",
+              "w": 11,
+              "h": 11,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "3",
+              "visible": "enemy.confused == 1"
+            },
+            {
+              "type": "image",
+              "id": "asleep",
+              "src": "frames/g3_status11.png",
+              "w": 11,
+              "h": 11,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "4",
+              "visible": "enemy.asleep == 1"
+            },
+            {
+              "type": "image",
+              "id": "trapped",
+              "src": "frames/g3_status11.png",
+              "w": 11,
+              "h": 11,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "5",
+              "visible": "enemy.trapped == 1"
+            },
+            {
+              "type": "image",
+              "id": "no_digivolve",
+              "src": "frames/g3_status11.png",
+              "w": 11,
+              "h": 11,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "6",
+              "visible": "enemy.no_digivolve == 1"
+            }
+          ]
         }
       ]
     },
@@ -724,7 +653,7 @@
               "id": "name",
               "x": 6,
               "y": 3.5,
-              "w": 111,
+              "w": 75,
               "h": 12,
               "text": "{player.name}",
               "font": "f1",
@@ -735,15 +664,15 @@
             {
               "type": "text",
               "id": "level",
-              "x": 88,
+              "x": 83,
               "y": 14.5,
-              "w": 28,
+              "w": 33,
               "h": 11,
               "text": "Lv. {player.level}",
               "font": "f1",
               "size": 8.5,
               "color": "$lv_ally",
-              "align": "right",
+              "align": "center",
               "visible": "player.level > 0"
             },
             {
@@ -1100,6 +1029,67 @@
                   ]
                 }
               ]
+            },
+            {
+              "type": "group",
+              "id": "party",
+              "x": 83,
+              "y": 3,
+              "w": 33,
+              "h": 11,
+              "layout": "row",
+              "gap": 2,
+              "align_items": "center",
+              "children": [
+                {
+                  "type": "image",
+                  "id": "number1",
+                  "src": "frames/g3_slot11.png",
+                  "w": 11,
+                  "h": 11,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      9,
+                      1
+                    ]
+                  },
+                  "frame": "0 + player.party[0].health",
+                  "visible": "player.party[0].health >= 0"
+                },
+                {
+                  "type": "image",
+                  "id": "number2",
+                  "src": "frames/g3_slot9.png",
+                  "w": 9,
+                  "h": 9,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      9,
+                      1
+                    ]
+                  },
+                  "frame": "3 + player.party[1].health",
+                  "visible": "player.party[1].health >= 0"
+                },
+                {
+                  "type": "image",
+                  "id": "number3",
+                  "src": "frames/g3_slot9.png",
+                  "w": 9,
+                  "h": 9,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      9,
+                      1
+                    ]
+                  },
+                  "frame": "6 + player.party[2].health",
+                  "visible": "player.party[2].health >= 0"
+                }
+              ]
             }
           ]
         },
@@ -1232,244 +1222,112 @@
           ]
         },
         {
-          "type": "image",
-          "id": "player_i0_on0",
-          "src": "disc:battle/12",
-          "x": 8,
-          "y": 55,
-          "w": 12,
-          "h": 9,
-          "visible": "player.slot[0].state == 0 && player.slot[0].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "player_i0_off0",
-          "src": "disc:battle/60",
-          "x": 8,
-          "y": 56,
-          "w": 12,
-          "h": 7,
-          "visible": "player.slot[0].state == 0 && player.slot[0].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "player_i0_on1",
-          "src": "disc:battle/13",
-          "x": 8,
-          "y": 55,
-          "w": 12,
-          "h": 9,
-          "visible": "player.slot[0].state == 1 && player.slot[0].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "player_i0_off1",
-          "src": "disc:battle/61",
-          "x": 8,
-          "y": 56,
-          "w": 12,
-          "h": 7,
-          "visible": "player.slot[0].state == 1 && player.slot[0].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "player_i0_on2",
-          "src": "disc:battle/14",
-          "x": 8,
-          "y": 55,
-          "w": 12,
-          "h": 9,
-          "visible": "player.slot[0].state == 2 && player.slot[0].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "player_i0_off2",
-          "src": "disc:battle/62",
-          "x": 8,
-          "y": 56,
-          "w": 12,
-          "h": 7,
-          "visible": "player.slot[0].state == 2 && player.slot[0].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "player_i0_on3",
-          "src": "disc:battle/15",
-          "x": 8,
-          "y": 55,
-          "w": 12,
-          "h": 9,
-          "visible": "player.slot[0].state == 3 && player.slot[0].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "player_i0_off3",
-          "src": "disc:battle/63",
-          "x": 8,
-          "y": 56,
-          "w": 12,
-          "h": 7,
-          "visible": "player.slot[0].state == 3 && player.slot[0].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "player_i1_on0",
-          "src": "disc:battle/12",
-          "x": 19,
-          "y": 55,
-          "w": 12,
-          "h": 9,
-          "visible": "player.slot[1].state == 0 && player.slot[1].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "player_i1_off0",
-          "src": "disc:battle/60",
-          "x": 19,
-          "y": 56,
-          "w": 12,
-          "h": 7,
-          "visible": "player.slot[1].state == 0 && player.slot[1].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "player_i1_on1",
-          "src": "disc:battle/13",
-          "x": 19,
-          "y": 55,
-          "w": 12,
-          "h": 9,
-          "visible": "player.slot[1].state == 1 && player.slot[1].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "player_i1_off1",
-          "src": "disc:battle/61",
-          "x": 19,
-          "y": 56,
-          "w": 12,
-          "h": 7,
-          "visible": "player.slot[1].state == 1 && player.slot[1].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "player_i1_on2",
-          "src": "disc:battle/14",
-          "x": 19,
-          "y": 55,
-          "w": 12,
-          "h": 9,
-          "visible": "player.slot[1].state == 2 && player.slot[1].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "player_i1_off2",
-          "src": "disc:battle/62",
-          "x": 19,
-          "y": 56,
-          "w": 12,
-          "h": 7,
-          "visible": "player.slot[1].state == 2 && player.slot[1].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "player_i1_on3",
-          "src": "disc:battle/15",
-          "x": 19,
-          "y": 55,
-          "w": 12,
-          "h": 9,
-          "visible": "player.slot[1].state == 3 && player.slot[1].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "player_i1_off3",
-          "src": "disc:battle/63",
-          "x": 19,
-          "y": 56,
-          "w": 12,
-          "h": 7,
-          "visible": "player.slot[1].state == 3 && player.slot[1].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "player_i2_on0",
-          "src": "disc:battle/12",
-          "x": 30,
-          "y": 55,
-          "w": 12,
-          "h": 9,
-          "visible": "player.slot[2].state == 0 && player.slot[2].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "player_i2_off0",
-          "src": "disc:battle/60",
-          "x": 30,
-          "y": 56,
-          "w": 12,
-          "h": 7,
-          "visible": "player.slot[2].state == 0 && player.slot[2].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "player_i2_on1",
-          "src": "disc:battle/13",
-          "x": 30,
-          "y": 55,
-          "w": 12,
-          "h": 9,
-          "visible": "player.slot[2].state == 1 && player.slot[2].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "player_i2_off1",
-          "src": "disc:battle/61",
-          "x": 30,
-          "y": 56,
-          "w": 12,
-          "h": 7,
-          "visible": "player.slot[2].state == 1 && player.slot[2].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "player_i2_on2",
-          "src": "disc:battle/14",
-          "x": 30,
-          "y": 55,
-          "w": 12,
-          "h": 9,
-          "visible": "player.slot[2].state == 2 && player.slot[2].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "player_i2_off2",
-          "src": "disc:battle/62",
-          "x": 30,
-          "y": 56,
-          "w": 12,
-          "h": 7,
-          "visible": "player.slot[2].state == 2 && player.slot[2].active == 0"
-        },
-        {
-          "type": "image",
-          "id": "player_i2_on3",
-          "src": "disc:battle/15",
-          "x": 30,
-          "y": 55,
-          "w": 12,
-          "h": 9,
-          "visible": "player.slot[2].state == 3 && player.slot[2].active == 1"
-        },
-        {
-          "type": "image",
-          "id": "player_i2_off3",
-          "src": "disc:battle/63",
-          "x": 30,
-          "y": 56,
-          "w": 12,
-          "h": 7,
-          "visible": "player.slot[2].state == 3 && player.slot[2].active == 0"
+          "type": "group",
+          "id": "player_status_row",
+          "x": 6,
+          "y": 57,
+          "w": 80,
+          "h": 11,
+          "layout": "row",
+          "gap": 1,
+          "children": [
+            {
+              "type": "image",
+              "id": "poisoned",
+              "src": "frames/g3_status11.png",
+              "w": 11,
+              "h": 11,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "1",
+              "visible": "player.poisoned == 1"
+            },
+            {
+              "type": "image",
+              "id": "paralyzed",
+              "src": "frames/g3_status11.png",
+              "w": 11,
+              "h": 11,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "2",
+              "visible": "player.paralyzed == 1"
+            },
+            {
+              "type": "image",
+              "id": "confused",
+              "src": "frames/g3_status11.png",
+              "w": 11,
+              "h": 11,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "3",
+              "visible": "player.confused == 1"
+            },
+            {
+              "type": "image",
+              "id": "asleep",
+              "src": "frames/g3_status11.png",
+              "w": 11,
+              "h": 11,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "4",
+              "visible": "player.asleep == 1"
+            },
+            {
+              "type": "image",
+              "id": "trapped",
+              "src": "frames/g3_status11.png",
+              "w": 11,
+              "h": 11,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "5",
+              "visible": "player.trapped == 1"
+            },
+            {
+              "type": "image",
+              "id": "no_digivolve",
+              "src": "frames/g3_status11.png",
+              "w": 11,
+              "h": 11,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "6",
+              "visible": "player.no_digivolve == 1"
+            }
+          ]
         }
       ]
     }

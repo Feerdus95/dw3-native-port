@@ -208,13 +208,26 @@ void native_ui_species(NativeUiBattle *b, int side, int name_id, int language) {
     }
 }
 
-void native_ui_who(int who[5], int name_id, int level, int state) {
+/* The flag bits of BattleFighter.flags (dw3_decomp battle.h) in the order they are shown, and the status they give */
+int native_ui_status(int flags) {
+    static const unsigned char ORDER[6][2] = {{8, 4}, {2, 2}, {4, 3}, {1, 1}, {0x10, 5}, {0x20, 6}};
+    int i;
+
+    for (i = 0; i < 6; i++) {
+        if (flags & ORDER[i][0]) return ORDER[i][1];
+    }
+    return 0;
+}
+
+void native_ui_who(int who[7], int name_id, int level, int state) {
     int weak;
 
     who[0] = name_id > 0 && name_id < 256 ? name_id : 0; /* a byte in the game */
     who[1] = level;
     native_species(who[0], &who[3], &who[2], &weak);
     who[4] = state;
+    who[5] = 0;
+    who[6] = state >= 0 && state < 3 ? state : 0; /* the HP alone; with a status (3) the caller knows better */
 }
 
 /* The Scan panel's tags and labels (243-247 the port's scan labels, 237 "Weak") */

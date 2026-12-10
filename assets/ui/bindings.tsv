@@ -12,12 +12,28 @@ gauge	number	0	1000	The technique gauge; full at 1000
 gauge_full	number	0	1	1 when the technique gauge is full
 player.name	text	0	0	The partner's name
 enemy.name	text	0	0	The enemy's name
+player.poisoned	number	0	1	1 when the partner in front is poisoned: loses HP each turn
+player.paralyzed	number	0	1	1 when the partner in front is paralyzed: may lose its turn
+player.confused	number	0	1	1 when the partner in front is confused: may hit itself
+player.asleep	number	0	1	1 when the partner in front is asleep: can't act or run until it wakes
+player.trapped	number	0	1	1 when the partner in front is can't switch or run away
+player.no_digivolve	number	0	1	1 when the partner in front is can't digivolve
+enemy.poisoned	number	0	1	1 when the enemy in front is poisoned: loses HP each turn
+enemy.paralyzed	number	0	1	1 when the enemy in front is paralyzed: may lose its turn
+enemy.confused	number	0	1	1 when the enemy in front is confused: may hit itself
+enemy.asleep	number	0	1	1 when the enemy in front is asleep: can't act or run until it wakes
+enemy.trapped	number	0	1	1 when the enemy in front is can't switch or run away
+enemy.no_digivolve	number	0	1	1 when the enemy in front is can't digivolve
 player.slot	list	0	3	The player's side's fighters (3 slots)
 player.slot[].state	number	-1	3	-1 nobody, 0 well, 1 hurt, 2 down, 3 with a status
 player.slot[].active	number	0	1	1: the fighter in front
+player.party	list	0	3	The player's Digimon by number: [0] is 1, the one in front; [1] and [2] the others, as the switch menu lists them
+player.party[].health	number	-1	2	-1 nobody, 0 well, 1 hurt, 2 down (its HP alone, whatever its status)
 enemy.slot	list	0	3	The enemy's side's fighters (3 slots)
 enemy.slot[].state	number	-1	3	-1 nobody, 0 well, 1 hurt, 2 down, 3 with a status
 enemy.slot[].active	number	0	1	1: the fighter in front
+enemy.party	list	0	3	The enemy's Digimon by number, the same way
+enemy.party[].health	number	-1	2	-1 nobody, 0 well, 1 hurt, 2 down
 player.tags	number	0	2	2 when the partner's species is in the port's list, else 0
 player.attribute	text	0	0	Its attribute (Vaccine, Data, Virus...)
 player.element	text	0	0	Its element
@@ -166,6 +182,8 @@ switch.row[].level	number	0	99	The partner's level, as player.level
 switch.row[].element_id	number	0	10	Its element, as player.element_id; 0 unknown
 switch.row[].attribute_id	number	0	5	Its attribute, as player.attribute_id; 0 unknown
 switch.row[].state	number	0	3	As player.slot[].state: 0 well, 1 hurt, 2 down, 3 with a status
+switch.row[].status	number	0	6	Its main status, as player.slot[].status
+switch.row[].health	number	0	2	Its HP alone, as player.slot[].health
 digivolve.count	number	0	4	The Digimon the partner can digivolve into, with its own
 digivolve.sel	number	0	3	The row the cursor is on
 digivolve.locked	number	0	1	1: one was picked
