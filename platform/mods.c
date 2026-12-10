@@ -26,7 +26,7 @@ int g_heal_on_levelup = 0; /* heal_on_levelup = 1: a partner that levels up gets
 int g_field_model3d = 0; /* field_model3d = 1: the partner Agumon is drawn as its 3D model on the field (patch: field_mode/actor_control.c) */
 int g_field_npc3d; /* npc3d (custom_models.c) */
 int g_f3d_scale = 60, g_f3d_pitch = 30, g_f3d_yaw = 0, g_f3d_ground = 0; /* its view: size in %, tilt and turn in degrees, foot offset in pixels */
-int g_dv_indicator = 0; /* dv_indicator: 0 number and bar, 1 bar, 2 number (the HD battle report) */
+int g_dv_indicator = 0; /* dv_indicator: 0 number and bar, 1 bar, 2 number (the classic-edit battle report) */
 int g_full_exp_share = 0; /* full_exp_share = 1: full rewards for every non-KO party member */
 int g_scan_enemy = 0; /* scan_enemy = 1: the battle command menu gets Scan, with a theme that draws battle_scan (patches: battle/battle_mode/command_menu.c, player_turn.c) */
 int g_technique_visuals = 1; /* technique_visuals = 1: use mapped player technique effects (scripts 9/13) */

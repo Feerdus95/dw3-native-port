@@ -152,7 +152,7 @@
      draw.layer = GFX.funcs.getLayer(obj->layerId);
      draw.ot = draw.layer->getOtEntry(draw.layer, obj->depth);
 +#ifdef NATIVE
-+    /* a window of a screen the HD interface draws runs as usual, then its primitives are taken off the list */
++    /* a window of a screen the interface theme draws runs as usual, then its primitives are taken off the list */
 +    headBefore = *draw.ot;
 +    hidden = native_ui_window_hidden(obj);
 +#endif

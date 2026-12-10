@@ -25,7 +25,7 @@ FILES = {
     "SDL3.dll": BUILD / "SDL3.dll",
     "dw2003.fill": BUILD / "dw2003.fill",
     "dw3launcher.exe": BUILD / "dw3launcher.exe",
-    "dw3uiedit.exe": UIEDIT / "dw3uiedit.exe",  # the UI Studio: edits the HD interface, never needed to play
+    "dw3uiedit.exe": UIEDIT / "dw3uiedit.exe",  # the UI Studio: edits the interface theme, never needed to play
     "licenses/PixelDigivolve-License.txt": NATIVE / "launcher/PixelDigivolve-License.txt",
     "README.md": NATIVE / "README.md",
     "CREDITS.md": NATIVE / "CREDITS.md",
@@ -72,7 +72,7 @@ def main():
     for exe in "dw2003.exe", "dw3launcher.exe":
         pe_release.finish(OUT / exe)  # no debug info, a true checksum (#28)
     shutil.copytree(NATIVE / "assets/prompts", OUT / "prompts")  # the menu's button icons (CC0)
-    shutil.copytree(NATIVE / "assets/ui", OUT / "ui", ignore=shutil.ignore_patterns("local"))  # the HD interface's shipped theme (own art, Chakra Petch under the OFL)
+    shutil.copytree(NATIVE / "assets/ui", OUT / "ui", ignore=shutil.ignore_patterns("local"))  # the shipped classic-edit theme
     shutil.copyfile(NATIVE / "assets/stages.ini", OUT / "stages.ini")  # the battle sky and fog's stage profiles
     for src in sorted((NATIVE / "assets/mods/species").glob("*/species.json")):  # the species mod, never a player's data/mods
         dst = OUT / SHIPPED_MODS / src.parent.name / "species.json"

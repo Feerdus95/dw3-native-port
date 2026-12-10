@@ -1,4 +1,4 @@
-/* UI Studio: the editor of the HD interface's themes. Draws with the game's own runtime (platform/ui*.c), so a theme looks here as it does there. */
+/* UI Studio: the editor of the interface theme's themes. Draws with the game's own runtime (platform/ui*.c), so a theme looks here as it does there. */
 #include <SDL3/SDL.h>
 #include <cstdio>
 #include <cstring>

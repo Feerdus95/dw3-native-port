@@ -98,7 +98,7 @@
 +    return hitShare(tech, tech->icon == TECH_MAGIC, user, target);
 +}
 +
-+/* Tells the HD interface (native_ui.h) the page's techniques; with a theme drawing them, the original's windows and cursor are hidden */
++/* Tells the interface theme (native_ui.h) the page's techniques; with a theme drawing them, the original's windows and cursor are hidden */
 +static void pushTechs(TechMenu *task, TechMenuChild *children) {
 +    static NativeUiMenu menu;
 +    BattleFighter *fighter = &FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]];

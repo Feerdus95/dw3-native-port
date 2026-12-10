@@ -1,4 +1,4 @@
-/* The HD UI runtime (platform/ui*.c): a theme is read and checked, laid out, animated and drawn, with its mistakes named.
+/* The UI theme runtime (platform/ui*.c): a theme is read and checked, laid out, animated and drawn, with its mistakes named.
    Draws into a software rasteriser; set UI_TEST_PNG=<file> to keep the picture. Run by tools/run_tests.py */
 #include <assert.h>
 #include <stdio.h>
@@ -83,153 +83,6 @@ static uint32_t pix(const uint8_t *px, int w, int x, int y) {
 }
 
 void ui_game_show(const char *screen, int on) { (void)screen, (void)on; } /* the adapter's only call into the game side */
-extern const UiAdapter UI_BATTLE; /* platform/ui_battle.c, linked in: the shipped theme is checked against the real bindings */
-
-static int hd_get(void *ctx, int id, const int idx[2], UiValue *out) {
-    (void)ctx;
-    return UI_BATTLE.get(id, idx, out);
-}
-
-static void save_png(const UiDrawList *dl, const char *path) {
-    uint8_t *px = SDL_calloc((size_t)960 * 720, 4);
-    SDL_Surface *su;
-    int i;
-
-    for (i = 0; i < 960 * 720; i++) px[i * 4] = 40, px[i * 4 + 1] = 70, px[i * 4 + 2] = 40, px[i * 4 + 3] = 255;
-    ui_rasterize(dl, px, 960, 720);
-    su = SDL_CreateSurfaceFrom(960, 720, SDL_PIXELFORMAT_RGBA32, px, 960 * 4);
-    assert(su && SDL_SavePNG(su, path));
-    SDL_DestroySurface(su);
-    SDL_free(px);
-}
-
-/* The other battle list menus of the "hd" theme, one at a time with sample rows (<png>.<screen>.png) */
-static void hd_lists(UiTheme *t, const UiView *v, UiDrawList *dl, const char *png) {
-    static NativeUiMenu m;
-    static const char *const N_[] = {"Pepper Breath", "Claw Fury", "Baby Flame", "Spit Fire", "Rock Fist", "Flame Hit"};
-    static const char *const SCR[] = {"battle_commands", "battle_techs", "battle_items", "battle_switch", "battle_confused", "battle_digivolve", "battle_switch_in", "battle_pair"};
-    static const int MENU[] = {NUI_MENU_COMMANDS, NUI_MENU_TECHS, NUI_MENU_ITEMS, NUI_MENU_SWITCH, NUI_MENU_CONFUSED, NUI_MENU_DIGIVOLVE, NUI_MENU_SWITCHIN, NUI_MENU_PAIR};
-    char path[512];
-    int k, i;
-
-    for (k = 0; k < 8; k++) ui_screen_show(t, ui_screen_find(t, SCR[k]), 0);
-    for (k = 1; k < 8; k++) {
-        SDL_memset(&m, 0, sizeof m);
-        m.count = k == 3 || k == 7 ? 2 : k >= 5 ? 4 : 6, m.sel = 1, m.page = 0, m.pages = 3, m.info[0] = 12, m.info[1] = 40;
-        SDL_strlcpy(m.desc, "Breathes a fireball at the foe. It can leave it burned for a few turns.", sizeof m.desc);
-        for (i = 0; i < m.count; i++) {
-            SDL_strlcpy(m.label[i], N_[i], 32), m.enabled[i] = i != 3, m.kind[i] = k == 1 ? (i == 0 ? 2 : i == 2 ? 3 : 0) : i == 1;
-            m.val[i][0] = 9 + i, m.val[i][1] = 120, m.val[i][2] = 8, m.val[i][3] = 30;
-        }
-        native_ui_menu(MENU[k], &m);
-        ui_screen_show(t, ui_screen_find(t, SCR[k]), 1);
-        {
-            static NativeUiInfo in;
-
-            SDL_memset(&in, 0, sizeof in);
-            in.page = k == 5 ? 0 : k == 6 ? 1 : 2, in.level = 14, in.cut[1] = 1, in.tech_count = 3;
-            for (i = 0; i < 13; i++) in.stat[i] = 100 + i * 7;
-            for (i = 0; i < 3; i++) SDL_strlcpy(in.tech[i], N_[i], 32), in.tech_kind[i] = i == 0 ? 2 : i == 2 ? 3 : 0;
-            native_ui_partner_info(&in);
-            ui_screen_show(t, ui_screen_find(t, "battle_partner_info"), k >= 5);
-        }
-        ui_frame(t, v, 1.0f, dl);
-        assert(dl->nv > 150 && dl->overflow == 0);
-        if (png) SDL_snprintf(path, sizeof path, "%s.%s.png", png, SCR[k]), save_png(dl, path);
-        ui_screen_show(t, ui_screen_find(t, SCR[k]), 0);
-    }
-    ui_screen_show(t, ui_screen_find(t, "battle_partner_info"), 0);
-    SDL_memset(&m, 0, sizeof m);
-    m.count = 2, m.locked = 1;
-    SDL_strlcpy(m.label[0], "Agumon used", 48), SDL_strlcpy(m.label[1], "Pepper Breath for 120 damage!", 48);
-    native_ui_menu(NUI_MENU_MESSAGE, &m);
-    ui_screen_show(t, ui_screen_find(t, "battle_message"), 1);
-    ui_frame(t, v, 1.0f, dl);
-    assert(dl->nv > 60 && dl->overflow == 0);
-    if (png) SDL_snprintf(path, sizeof path, "%s.battle_message.png", png), save_png(dl, path);
-    ui_screen_show(t, ui_screen_find(t, "battle_message"), 0);
-    {
-        static NativeUiReport r;
-        static NativeUiReportPartner p;
-
-        SDL_memset(&r, 0, sizeof r), SDL_strlcpy(r.exp_label, "EXP", 16), SDL_strlcpy(r.lv_label, "Lv", 16);
-        r.header = r.footer = 1000, r.gain = 1840, r.gain_on = 1;
-        native_ui_report(&r);
-        for (i = 0; i < 3; i++) {
-            SDL_memset(&p, 0, sizeof p);
-            p.fade = i == 2 ? 0 : 1000, p.selected = i == 1, p.level_blink = i == 1, p.slot_sel = i == 1 ? 1 : -1;
-            SDL_strlcpy(p.name, i == 0 ? "Agumon" : "Gabumon", 24), SDL_strlcpy(p.level, "17", 8), SDL_strlcpy(p.exp, "12408", 12);
-            p.slot_on[0] = p.slot_on[1] = 1, p.slot_blink[1] = i == 1;
-            SDL_strlcpy(p.slot_name[0], "Agumon", 24), SDL_strlcpy(p.slot_name[1], "Greymon", 24), SDL_strlcpy(p.slot_level[0], "9", 8), SDL_strlcpy(p.slot_level[1], "12", 8);
-            native_ui_report_partner(i, &p);
-        }
-        SDL_memset(&m, 0, sizeof m);
-        m.count = 2, m.locked = 1;
-        SDL_strlcpy(m.label[0], "Agumon got 1840 EXP.", 48), SDL_strlcpy(m.label[1], "Press X to go on.", 48);
-        native_ui_menu(NUI_MENU_MESSAGE, &m);
-        ui_screen_show(t, ui_screen_find(t, "battle_report"), 1);
-        ui_screen_show(t, ui_screen_find(t, "battle_message"), 1);
-        ui_frame(t, v, 1.0f, dl);
-        assert(dl->nv > 200 && dl->overflow == 0);
-        if (png) SDL_snprintf(path, sizeof path, "%s.battle_report.png", png), save_png(dl, path);
-        {
-            UiView w2;
-
-            ui_view_from_window(960, 540, 1, 0, &w2);
-            ui_frame(t, &w2, 1.0f, dl);
-            if (png) SDL_snprintf(path, sizeof path, "%s.battle_report.wide.png", png), save_png(dl, path);
-        }
-        ui_screen_show(t, ui_screen_find(t, "battle_report"), 0);
-        ui_screen_show(t, ui_screen_find(t, "battle_message"), 0);
-    }
-}
-
-/* The shipped "hd" theme against the battle adapter: loads without a warning, draws a full HUD, the bar follows the HP, the gauge turns when full */
-static void test_hd(void) {
-    UiProvider p = {UI_BATTLE.defs, UI_BATTLE.ndefs, hd_get, NULL};
-    NativeUiBattle nb;
-    UiErrors e;
-    UiTheme *t;
-    UiDrawList dl;
-    UiView v;
-    int s, n1, i;
-    const char *png = SDL_getenv("UI_TEST_HD_PNG");
-
-    SDL_memset(&nb, 0, sizeof nb);
-    nb.hp[0] = 180, nb.hp_max[0] = 300, nb.hp[1] = 90, nb.hp_max[1] = 90, nb.gauge = 600;
-    SDL_strlcpy(nb.name[0], "Agumon", 32), SDL_strlcpy(nb.name[1], "Gotsumon", 32);
-    for (i = 0; i < 3; i++) nb.slots[0][i] = i == 2 ? -1 : i, nb.slots[1][i] = i == 0 ? 0 : -1;
-    native_ui_battle(&nb);
-    t = ui_theme_load(NATIVE_DIR "/assets/ui/hd", &p, &e);
-    for (i = 0; i < e.n; i++) puts(e.item[i].text);
-    assert(t != NULL && e.errors == 0 && e.warnings == 0);
-    s = ui_screen_find(t, "battle_hud");
-    assert(s >= 0);
-    ui_drawlist_init(&dl, 1 << 17, 512);
-    ui_view_from_window(960, 720, 0, 0, &v);
-    ui_screen_show(t, s, 1);
-    {
-        static NativeUiMenu m;
-        static const char *const L[] = {"Luchar", "T\xc3\xa9" "cnicas", "Digiev.", "Reserva", "Objetos", "Huir"};
-
-        m.count = 6, m.sel = 1, m.enabled[2] = 0;
-        for (i = 0; i < 6; i++) SDL_strlcpy(m.label[i], L[i], 32), m.enabled[i] = i != 2;
-        native_ui_menu(NUI_MENU_COMMANDS, &m);
-        ui_screen_show(t, ui_screen_find(t, "battle_commands"), 1);
-    }
-    ui_frame(t, &v, 1.0f, &dl);
-    assert(dl.nv > 300 && dl.overflow == 0);
-    n1 = dl.nv;
-    if (png) save_png(&dl, png);
-    nb.gauge = 1000, nb.hp[0] = 20; /* full gauge, low HP */
-    native_ui_battle(&nb);
-    ui_frame(t, &v, 0.05f, &dl);
-    assert(dl.nv > 0 && n1 > 0);
-    hd_lists(t, &v, &dl, png);
-    ui_drawlist_free(&dl);
-    ui_theme_free(t);
-}
-
 int main(void) {
     static const char *FONT = "C:/Windows/Fonts/arial.ttf";
     size_t fsz = 0;
@@ -421,7 +274,6 @@ int main(void) {
     SDL_free(px);
     ui_drawlist_free(&dl);
     ui_theme_free(t);
-    test_hd();
     puts("ui: ok");
     return 0;
 }

@@ -1,4 +1,4 @@
-/* The adapters the HD UI reads the game through (ui_game.h): one per part of the game, listed here */
+/* The adapters the UI themes read the game through (ui_game.h): one per part of the game, listed here */
 #include <stddef.h>
 #include "ui_game.h"
 

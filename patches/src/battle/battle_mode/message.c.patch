@@ -5,7 +5,7 @@
  #include "battle/battle_mode.h"
  
 +#ifdef NATIVE
-+/* Tells the HD interface (native_ui.h) the lines shown so far; with a theme drawing them, the original's box, arrow and windows are hidden */
++/* Tells the interface theme (native_ui.h) the lines shown so far; with a theme drawing them, the original's box, arrow and windows are hidden */
 +static void pushMessage(BattleMessageBox *task, BattleMessageBoxWindows *w) {
 +    static NativeUiMenu menu;
 +    const unsigned char *sub[6];

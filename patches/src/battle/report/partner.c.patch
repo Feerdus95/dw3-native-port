@@ -12,7 +12,7 @@
 +    }
 +}
 +
-+/* The message window of the report or of a panel: its page as typed so far, for the HD interface; the original's is hidden */
++/* The message window of the report or of a panel: its page as typed so far, for the interface theme; the original's is hidden */
 +void STFGTREP_pushMessage(TextWindow *window, s32 arrow) {
 +    static NativeUiMenu menu;
 +    const unsigned char *sub[6];
@@ -148,7 +148,7 @@
 +    }
 +}
 +
-+/* Tells the HD interface (native_ui.h) a partner's panel; with a theme drawing it, the original's windows are hidden */
++/* Tells the interface theme (native_ui.h) a partner's panel; with a theme drawing it, the original's windows are hidden */
 +static void pushPartner(ReportPartner *partner, ReportPartnerWindows *windows) {
 +    static NativeUiReportPartner p;
 +    s32 i;
@@ -200,7 +200,7 @@
      s32 y;
      s32 i;
 +#ifdef NATIVE
-+    s32 hd = native_ui_hides("battle_report"); /* the theme draws everything but the Digimon's picture and the frame that masks its edges */
++    s32 themed = native_ui_hides("battle_report"); /* the theme draws everything but the Digimon's picture and the frame that masks its edges */
 +#endif
  
      initSpriteDrawer(&sprite);
@@ -210,7 +210,7 @@
              sprite.setClutRow(partner->levelBlink.frame);
              y = partner->index * 50;
 +#ifdef NATIVE
-+            if (!hd)
++            if (!themed)
 +#endif
              sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x22, 0x63, y + 0x2B);
              sprite.setClutRow(0);
@@ -220,7 +220,7 @@
                  sprite.setClutRow(partner->slotBlinks[i].blink.frame);
                  y = partner->index * 50 + i * 15;
 +#ifdef NATIVE
-+                if (!hd)
++                if (!themed)
 +#endif
                  sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x23, 0xEF, y + 0x23);
              }
@@ -230,14 +230,14 @@
          sprite.setClutRow(partner->cursorFrame);
          y = partner->index * 50;
 +#ifdef NATIVE
-+        if (!hd)
++        if (!themed)
 +#endif
          sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x24, 0x11, y + 0x26);
          if (partner->substate >= 20) {
              if (partner->slot >= 0 && partner->slots[partner->slot] >= 4) {
                  y = partner->index * 50 + partner->slot * 15;
 +#ifdef NATIVE
-+                if (!hd)
++                if (!themed)
 +#endif
                  sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x25, 0x87, y + 0x26);
              }
@@ -248,8 +248,8 @@
          }
 +#ifdef NATIVE
 +        if (native_ui_sample()) {
-+            native_ui_log("partner %d digimon %d frame %d sprite %d fade %d hd %d layer %d depth %d ot %p tex %d,%d clutRow %d scale %d,%d,%d substate %d",
-+                          (int)partner->index, (int)digimon, (int)partner->frame, (int)STFGTREP_animations[digimon][partner->frame], (int)partner->fade.level, (int)hd,
++            native_ui_log("partner %d digimon %d frame %d sprite %d fade %d themed %d layer %d depth %d ot %p tex %d,%d clutRow %d scale %d,%d,%d substate %d",
++                          (int)partner->index, (int)digimon, (int)partner->frame, (int)STFGTREP_animations[digimon][partner->frame], (int)partner->fade.level, (int)themed,
 +                          (int)partner->layer, (int)partner->depth, (void *)sprite.ot, (int)sprite.tpageX, (int)sprite.tpageY, (int)sprite.clutRow,
 +                          (int)sprite.scale.vx, (int)sprite.scale.vy, (int)sprite.scale.vz, (int)partner->substate);
 +        }
@@ -260,7 +260,7 @@
          }
 +#ifdef NATIVE
 +        /* with a theme the classic cell is drawn off screen (the call itself seems to matter to the portrait sprite) */
-+        sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x1F, hd ? 0x11 - 1000 : 0x11, y + 0x26);
++        sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x1F, themed ? 0x11 - 1000 : 0x11, y + 0x26);
 +#else
          sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x1F, 0x11, y + 0x26);
 +#endif
@@ -272,7 +272,7 @@
                  sprite.setClutRow(0);
              }
 +#ifdef NATIVE
-+            if (!hd)
++            if (!themed)
 +#endif
              sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x20, 0x87, y + 0x26);
          }

@@ -1,9 +1,9 @@
-/* Native port: what the patched game sources tell the HD interface (platform/ui_game.c, ui_battle.c) and ask it. Plain types only:
+/* Native port: what the patched game sources tell the interface theme (platform/ui_game.c, ui_battle.c) and ask it. Plain types only:
    the platform never includes the decomp's headers. Included by native.h. */
 #ifndef NATIVE_UI_H
 #define NATIVE_UI_H
 
-/* Whether a screen of the active HD theme takes the place of the game's own drawing of it ("battle_hud"...): 1 = skip drawing the original */
+/* Whether a screen of the active theme takes the place of the game's own drawing of it ("battle_hud"...): 1 = skip drawing the original */
 int native_ui_hides(const char *screen);
 /* A text window of a hidden screen: its text still runs (control codes, paging) but nothing of it is drawn. Called every frame the screen is up;
    the mark lapses on its own a moment after the calls stop */

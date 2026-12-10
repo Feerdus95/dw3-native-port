@@ -5,7 +5,7 @@
          }
          ClearOTag(FIGHTSTG_cursorBarOt, 2);
 +#ifdef NATIVE
-+        /* a menu the HD interface draws: the bar is left out (the list stays empty) */
++        /* a menu the interface theme draws: the bar is left out (the list stays empty) */
 +        for (i = native_ui_window_hidden(task) ? 4 : 0; i < 4; i += 2) {
 +#else
          for (i = 0; i < 4; i += 2) {

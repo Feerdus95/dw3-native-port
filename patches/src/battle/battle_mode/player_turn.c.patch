@@ -16,7 +16,7 @@
 +}
 +
 +#ifdef NATIVE
-+/* Tells the HD interface (native_ui.h) the enemy in front, as the battle has it now: its battle table's entry, its level
++/* Tells the interface theme (native_ui.h) the enemy in front, as the battle has it now: its battle table's entry, its level
 +   and strength from the encounter and its boosts (stats.c computeEnemyStats), the item it may leave and its chance
 +   (WFIGHTMN_endBattle: none when the item is 0 or less) */
 +static void pushScan(void) {

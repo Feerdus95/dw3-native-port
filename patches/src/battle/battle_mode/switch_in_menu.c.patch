@@ -17,7 +17,7 @@
  }
  
 +#ifdef NATIVE
-+/* Tells the HD interface (native_ui.h) the Digimon to pick from (step 1) or the choices (step 2); with a theme drawing them, the original's windows and cursors are hidden */
++/* Tells the interface theme (native_ui.h) the Digimon to pick from (step 1) or the choices (step 2); with a theme drawing them, the original's windows and cursors are hidden */
 +static void pushSwitchIn(SwitchInMenu *task, SwitchInMenuWindows *w) {
 +    static NativeUiMenu names;
 +    static NativeUiMenu pair;

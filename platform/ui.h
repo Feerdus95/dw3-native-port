@@ -1,4 +1,4 @@
-/* The HD UI runtime (docs: ui-themes.md): themes of JSON screens, components and tokens, drawn as triangles over the game's
+/* The UI theme runtime (docs: ui-themes.md): themes of JSON screens, components and tokens, drawn as triangles over the game's
    picture. Shared unchanged by the game (ui_game.c, the backends' ui.c) and the UI editor (uiedit/): no game state, window or
    input here. A theme is read and checked once (ui_theme_load); a frame (ui_frame) only walks what was built, without allocating. */
 #ifndef DW3_UI_H

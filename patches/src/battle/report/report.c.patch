@@ -9,7 +9,7 @@
 +extern char STFGTREP_lvLabel[16];
 +void STFGTREP_dvText(s32 index, char *out);
 +
-+/* Tells the HD interface (native_ui.h) the report's header, footer and exp; with a theme drawing them, the original's windows are hidden */
++/* Tells the interface theme (native_ui.h) the report's header, footer and exp; with a theme drawing them, the original's windows are hidden */
 +static void pushReport(FightReport *report, FightReportChildren *children) {
 +    static NativeUiReport rep;
 +    TextWindow *label;
@@ -41,7 +41,7 @@
  void STFGTREP_drawReport(FightReport *report) {
      SpriteDrawer sprite;
 +#ifdef NATIVE
-+    s32 hd = native_ui_hides("battle_report");
++    s32 themed = native_ui_hides("battle_report");
 +#endif
  
      if (report->arrowOn != 0) {
@@ -51,7 +51,7 @@
          sprite.setLayerId(report->layer, report->depth - 2);
          sprite.setClutRow(report->arrowFrame);
 +#ifdef NATIVE
-+        if (!hd)
++        if (!themed)
 +#endif
          sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 10, 0x123, 0xD0);
      }
@@ -61,7 +61,7 @@
          report->bgSkip = 1;
      }
 +#ifdef NATIVE
-+    if (hd) {
++    if (themed) {
 +        /* the theme draws the background, header and footer; the picture behind the Digimon's pictures is a plain fill, lighter than the dim around them,
 +           or the battle's stage (its props) shows through */
 +        PrimPtr fill;

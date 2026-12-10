@@ -5,7 +5,7 @@
  };
  
 +#ifdef NATIVE
-+/* Tells the HD interface (native_ui.h) the Digimon to pick from; with a theme drawing them, the original's names and cursor are hidden */
++/* Tells the interface theme (native_ui.h) the Digimon to pick from; with a theme drawing them, the original's names and cursor are hidden */
 +static void pushDigivolve(DigivolveMenu *task, DigivolveMenuWindows *w) {
 +    static NativeUiMenu menu;
 +    BattleFighter *fighter;

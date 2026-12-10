@@ -1,4 +1,4 @@
-/* HD UI adapter: the battle HUD (screen "battle_hud"), its menus and panels (battle_scan: the Scan command's). FIGHTSTG_drawHud (patches/src/battle/battle_mode/hud.c) pushes the values every frame
+/* UI theme adapter: the battle HUD (screen "battle_hud"), its menus and panels (battle_scan: the Scan command's). FIGHTSTG_drawHud (patches/src/battle/battle_mode/hud.c) pushes the values every frame
    it draws; the screen shows while they keep coming. */
 #include <SDL3/SDL.h>
 #include <string.h>

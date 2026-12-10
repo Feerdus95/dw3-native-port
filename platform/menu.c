@@ -14,8 +14,8 @@ void SsSetTickMode(long mode);
 enum { FPS, SCALE, SUBPIXEL, DEPTH, WIDESCREEN, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, MOVIES, VSYNC, FULLSCREEN, WINDOW, INACTIVE, RUMBLE, DEADZONE, FAST_TEXT, FAST_FORWARD, FF_MENUS, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, EXTRA_PACKS, BLADEGARURUMON, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, SCAN_ENEMY, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, CUSTOM_EFFECTS, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, ICONS, CONTROLS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, QUIT_GAME, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, INTEGER_SCALE, SMAA, FSR, PRESET, UP_MODE, RENDERER, UI_THEME, DV_INDICATOR, ITEMS };
 
 /* the interfaces the menu offers, those whose folder is there; "classic" is the game's own */
-static const char *const THEMES[] = {"classic", "hd", "classic-edit"};
-static const char *const THEME_NAMES[] = {"Original", "HD", "Classic-edit"};
+static const char *const THEMES[] = {"classic", "classic-edit"};
+static const char *const THEME_NAMES[] = {"Original", "Classic-edit"};
 
 static const char *LABELS[ITEMS] = {
     "Frame rate", "Resolution", "Sub-pixel 3D", "Depth buffer", "Widescreen battles", "Perspective 3D", "Smooth 3D textures", "True colour", "Dithering", "Soft shadows", "Battle shadows", "Battle sky and fog", "Form name in battle", "Smooth movies", "VSync", "Fullscreen", "Window size", "Inactive window", "Vibration", "Stick deadzone",
@@ -261,9 +261,6 @@ static void change(int item, int dir) {
             }
         }
         SDL_strlcpy(g_ui_theme, THEMES[i], sizeof g_ui_theme);
-        if (i != 0) {
-            SDL_strlcpy(g_ui_theme_choice, THEMES[i], sizeof g_ui_theme_choice);
-        }
         ui_game_reload();
         break;
     }
@@ -382,7 +379,7 @@ static void change(int item, int dir) {
 /* native.ini's "key = value" lines get the new values; missing keys are
    added, the bindings' only when not the default */
 static void save(void) {
-    static const char *KEYS[] = {"fps", "render_scale", "dither", "smooth_movies", "fullscreen", "scale", "rumble", "deadzone", "fast_text", "extra_packs", "bladegarurumon", "soft_shadows", "true_color", "perspective", "smooth_3d", "battle_shadows", "widescreen", "vsync", "fast_travel", "map_objective", "journal", "icons", "battle_sky", "full_exp_share", "save_anywhere", "custom_effects", "custom_sounds", "custom_scripts", "inactive_window", "heal_on_levelup", "skip_press_start", "ff_menu_speed", "menu_wrap", "battle_form_name", "fix_equip_stacking", "technique_visuals", "sharpen", "brightness", "gamma", "saturation", "scanlines", "integer_scale", "smaa", "fsr", "upscale_mode", "renderer", "sober_disk_shops", "skip_scenes", "field_model3d", "custom_digimons", "custom_agumon", "custom_veemon", "field_npc3d", "hd_ui", "ui_theme", "dv_indicator", "scan_enemy", "game_language", "dv_exp_share", "blast_per_turn"};
+    static const char *KEYS[] = {"fps", "render_scale", "dither", "smooth_movies", "fullscreen", "scale", "rumble", "deadzone", "fast_text", "extra_packs", "bladegarurumon", "soft_shadows", "true_color", "perspective", "smooth_3d", "battle_shadows", "widescreen", "vsync", "fast_travel", "map_objective", "journal", "icons", "battle_sky", "full_exp_share", "save_anywhere", "custom_effects", "custom_sounds", "custom_scripts", "inactive_window", "heal_on_levelup", "skip_press_start", "ff_menu_speed", "menu_wrap", "battle_form_name", "fix_equip_stacking", "technique_visuals", "sharpen", "brightness", "gamma", "saturation", "scanlines", "integer_scale", "smaa", "fsr", "upscale_mode", "renderer", "sober_disk_shops", "skip_scenes", "field_model3d", "custom_digimons", "custom_agumon", "custom_veemon", "field_npc3d", "ui_theme", "dv_indicator", "scan_enemy", "game_language", "dv_exp_share", "blast_per_turn"};
     enum { FIXED = SDL_arraysize(KEYS), ALL = FIXED + 32 };
     char path[1100], line[1200], key[32], names[ALL][32], vals[ALL][64];
     int done[ALL] = {0}, i, n = ALL;
@@ -443,13 +440,12 @@ static void save(void) {
     SDL_snprintf(vals[50], 16, "%d", g_custom_agumon);
     SDL_snprintf(vals[51], 16, "%d", g_custom_veemon);
     SDL_snprintf(vals[52], 16, "%d", g_field_npc3d);
-    SDL_snprintf(vals[53], 16, "%d", SDL_strcmp(g_ui_theme, "classic") != 0);
-    SDL_snprintf(vals[54], 32, "%s", SDL_strcmp(g_ui_theme, "classic") != 0 ? g_ui_theme : g_ui_theme_choice);
-    SDL_snprintf(vals[55], 16, "%d", g_dv_indicator);
-    SDL_snprintf(vals[56], 16, "%d", g_scan_enemy);
-    SDL_snprintf(vals[57], 16, "%s", GAME_LANG_KEYS[g_game_language >= 0 && g_game_language <= 7 ? g_game_language : 0]);
-    SDL_snprintf(vals[58], 16, "%d", g_dv_exp_share);
-    SDL_snprintf(vals[59], 16, "%d", g_blast_per_turn);
+    SDL_snprintf(vals[53], 32, "%s", g_ui_theme);
+    SDL_snprintf(vals[54], 16, "%d", g_dv_indicator);
+    SDL_snprintf(vals[55], 16, "%d", g_scan_enemy);
+    SDL_snprintf(vals[56], 16, "%s", GAME_LANG_KEYS[g_game_language >= 0 && g_game_language <= 7 ? g_game_language : 0]);
+    SDL_snprintf(vals[57], 16, "%d", g_dv_exp_share);
+    SDL_snprintf(vals[58], 16, "%d", g_blast_per_turn);
     for (i = 0; i < ALL; i++) {
         if (i < FIXED) {
             SDL_strlcpy(names[i], KEYS[i], sizeof names[i]);

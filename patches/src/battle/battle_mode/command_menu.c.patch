@@ -10,7 +10,7 @@
 +#define OWN_SCAN_LABEL 241
 +#define OWN_SCAN_HINT 242
 +
-+/* Scan (scan_enemy) has a row only while the HD theme draws both the commands and the scan panel: the original's six
++/* Scan (scan_enemy) has a row only while the theme draws both the commands and the scan panel: the original's six
 +   windows and its cursor bar have no room for a seventh line */
 +static s32 scanShown(void) {
 +    return g_scan_enemy && native_ui_hides("battle_commands") && native_ui_hides("battle_scan");
@@ -45,7 +45,7 @@
 +    w->cursor->sel = commandRow(scan, command);
 +}
 +
-+/* Tells the HD interface (native_ui.h) the commands; with a theme drawing them, the original's windows and cursor are hidden */
++/* Tells the interface theme (native_ui.h) the commands; with a theme drawing them, the original's windows and cursor are hidden */
 +static void pushCommands(CommandMenu *task, CommandMenuWindows *w) {
 +    static NativeUiMenu menu;
 +    const u8 *own = (const u8 *)native_packs_text(LANGUAGE);

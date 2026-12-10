@@ -1,5 +1,5 @@
 """The species mod's data, data/mods/species/00-base/species.json: each Digimon's attribute, element and weaknesses by the game's
-nameId, for the HD interface's battle HUD and Scan panel (platform/ui_digimon.c reads it; without it they show none). It is written to
+nameId, for the interface theme's battle HUD and Scan panel (platform/ui_digimon.c reads it; without it they show none). It is written to
 assets/mods/species/00-base/ (what the zips ship as data/mods/species/00-base/) and, when native/data is there, to its data/mods too.
 From, each later one winning by nameId:
 

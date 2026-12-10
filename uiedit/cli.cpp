@@ -60,9 +60,9 @@ void app_setup(const CliResult &cli) {
         SDL_SaveFile(seen.c_str(), "1", 1);
     }
     std::string t = cli.open.empty() ? last : cli.open;
-    if (t.empty()) t = "hd"; /* the shipped theme, to have something to look at the first time */
+    if (t.empty()) t = "classic-edit"; /* the shipped theme, to have something to look at the first time */
     std::string dir = find_theme_dir(t);
-    if (dir.empty() && cli.open.empty()) dir = find_theme_dir("hd"); /* the last one was a path from another folder: the shipped theme instead of an empty editor */
+    if (dir.empty() && cli.open.empty()) dir = find_theme_dir("classic-edit"); /* the last one was a path from another folder: the shipped theme instead of an empty editor */
     if (!dir.empty()) open_theme(dir);
     else if (!t.empty()) open_theme(t);
 }

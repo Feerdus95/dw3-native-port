@@ -175,7 +175,7 @@ void dx_present(const SDL_Surface *menu, SDL_Surface **shot) {
         }
     }
     {
-        const UiDrawList *ul = ui_game_frame(w, h, vp); /* the HD interface: over the picture, under the options menu */
+        const UiDrawList *ul = ui_game_frame(w, h, vp); /* the interface theme: over the picture, under the options menu */
 
         if (ul != NULL) dx_ui_draw(ul, w, h, rtv);
     }

@@ -1,4 +1,4 @@
-/* The live link (docs/ui-hd/05, section 7), the game's side: with ui_live = 1 the game shows the theme the UI Studio writes to
+/* The live link, the game's side: with ui_live = 1 the game shows the theme the UI Studio writes to
    data/ui/.live/theme/ (it reloads when editor.json changes) and gives it back the values of its bindings, ten times a second, in
    data/ui/.live/state.json. The editor's simulation then follows the game. Files only: written through a temp file and a rename. */
 #include <SDL3/SDL.h>

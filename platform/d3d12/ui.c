@@ -1,4 +1,4 @@
-/* The HD interface on Direct3D 12 (platform/ui.h): a draw list's triangles, premultiplied alpha over the window, a scissor per batch. The
+/* The interface theme on Direct3D 12 (platform/ui.h): a draw list's triangles, premultiplied alpha over the window, a scissor per batch. The
    same triangles as ui_gl.c draws, so a theme is the same on both. Textures are made when first drawn and remade when their pixels change. */
 #include "dx.h"
 

@@ -6,7 +6,7 @@
  
 +#ifdef NATIVE
 +    native_ui_view();
-+    if (native_ui_hides("battle_view")) { /* the HD interface frames the view */
++    if (native_ui_hides("battle_view")) { /* the interface theme frames the view */
 +        return;
 +    }
 +#endif

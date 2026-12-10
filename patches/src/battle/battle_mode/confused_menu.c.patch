@@ -47,7 +47,7 @@
  };
  
 +#ifdef NATIVE
-+/* Tells the HD interface (native_ui.h) the confused lines; with a theme drawing them, the original's windows and cursor are hidden */
++/* Tells the interface theme (native_ui.h) the confused lines; with a theme drawing them, the original's windows and cursor are hidden */
 +static void pushConfused(ConfusedMenu *task, ConfusedMenuWindows *w) {
 +    static NativeUiMenu menu;
 +    TextWindow *window;

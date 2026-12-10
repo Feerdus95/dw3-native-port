@@ -103,7 +103,6 @@ static int log_bits(const char *names) {
 /* data_only: just the data folder, before the game's tables are filled in */
 static void read_ini(int data_only) {
     char path[1100], line[1200], key[32], value[1100], theme[32] = "";
-    int hd = -1; /* hd_ui; -1: not there */
     FILE *f;
 
     snprintf(path, sizeof path, "%snative.ini", SDL_GetBasePath());
@@ -213,14 +212,12 @@ static void read_ini(int data_only) {
             g_f3d_yaw = atoi(value);
         } else if (SDL_strcasecmp(key, "f3d_ground") == 0) {
             g_f3d_ground = atoi(value);
-        } else if (SDL_strcasecmp(key, "ui_theme") == 0) { /* the HD interface's theme folder in data/ui; "classic": the game's own */
+        } else if (SDL_strcasecmp(key, "ui_theme") == 0) { /* the interface's theme folder in data/ui; "classic": the game's own */
             SDL_strlcpy(theme, value, sizeof theme);
         } else if (SDL_strcasecmp(key, "dv_indicator") == 0) {
             g_dv_indicator = SDL_clamp(atoi(value), 0, 2);
         } else if (SDL_strcasecmp(key, "ui_live") == 0) { /* the UI Studio's live link: shows its theme, gives it the bindings' values */
             g_ui_live = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "hd_ui") == 0) {
-            hd = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "full_exp_share") == 0) {
             g_full_exp_share = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "scan_enemy") == 0) {
@@ -276,12 +273,8 @@ static void read_ini(int data_only) {
         }
     }
     fclose(f);
-    /* hd_ui = 0 is the original whatever ui_theme says; = 1 brings up ui_theme, or "hd"; alone, ui_theme decides */
-    if (theme[0] && SDL_strcmp(theme, "classic") != 0) {
-        SDL_strlcpy(g_ui_theme_choice, theme, sizeof g_ui_theme_choice);
-    }
-    if (!data_only && (hd >= 0 || theme[0])) {
-        SDL_strlcpy(g_ui_theme, hd == 0 ? "classic" : theme[0] && (hd < 0 || SDL_strcmp(theme, "classic") != 0) ? theme : "hd", sizeof g_ui_theme);
+    if (!data_only && theme[0]) {
+        SDL_strlcpy(g_ui_theme, theme, sizeof g_ui_theme);
     }
 }
 

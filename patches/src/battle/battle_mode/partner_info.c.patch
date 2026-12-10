@@ -41,7 +41,7 @@
  }
  
 +#ifdef NATIVE
-+/* Hides the page's windows for the HD interface (native_ui.h) and, when push is set, tells it the page */
++/* Hides the page's windows for the interface theme (native_ui.h) and, when push is set, tells it the page */
 +static void pushPartnerInfo(PartnerInfo *task, TextWindow **windows, s32 push) {
 +    static NativeUiInfo info;
 +    TextWindow *window;

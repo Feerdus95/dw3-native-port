@@ -1,4 +1,4 @@
-/* The game's side of the HD UI (ui_game.h): picks and loads the theme, merges the adapters' bindings into the one table themes are
+/* The game's side of the UI themes (ui_game.h): picks and loads the theme, merges the adapters' bindings into the one table themes are
    checked against, and makes the frame the renderers draw. With the theme "classic" none of it runs. */
 #include <SDL3/SDL.h>
 #include <string.h>
@@ -12,7 +12,6 @@
 #define MAX_DEFS 512
 
 char g_ui_theme[32] = "classic";
-char g_ui_theme_choice[32] = "hd";
 
 extern const UiAdapter *const UI_ADAPTERS[]; /* ui_adapters.c, NULL-terminated */
 

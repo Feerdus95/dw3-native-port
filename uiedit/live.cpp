@@ -1,4 +1,4 @@
-/* The live link (docs/ui-hd/05 section 7), file based: the editor writes the theme to <game>/data/ui/.live/theme/, the game writes state.json
+/* The live link, file based: the editor writes the theme to <game>/data/ui/.live/theme/, the game writes state.json
    (binding values) and frame.png (its picture) beside it. Both write through a temp file and a rename. */
 #include <SDL3/SDL.h>
 #include <cstring>

@@ -17,7 +17,7 @@
  }
  
 +#ifdef NATIVE
-+/* Tells the HD interface (native_ui.h) the fighters that can come in; with a theme drawing them, the original's windows and cursor are hidden */
++/* Tells the interface theme (native_ui.h) the fighters that can come in; with a theme drawing them, the original's windows and cursor are hidden */
 +static void pushSwitch(SwitchMenu *task, SwitchMenuWindows *w) {
 +    static NativeUiMenu menu;
 +    BattleFighter *fighter;

@@ -73,10 +73,10 @@
  };
  
 +#ifdef NATIVE
-+static s32 hudHide; /* the HD interface draws the HUD: the original's sprites, quads and windows are skipped */
++static s32 hudHide; /* the interface theme draws the HUD: the original's sprites, quads and windows are skipped */
 +#define HUD_GUARD if (!hudHide)
 +
-+/* Tells the HD interface (native_ui.h) what the HUD shows */
++/* Tells the interface theme (native_ui.h) what the HUD shows */
 +static void pushHud(HpDisplay *task, TextWindow **windows) {
 +    NativeUiBattle nb;
 +    BattleFighter *f;

@@ -146,8 +146,8 @@ inactive_window = 0
 # partners get neither. The report uses the setting it had when it began.
 full_exp_share = 0
 
-# 1: the battle command menu gets Scan, between Item and Run, when the HD
-# interface's theme has a scan panel. It shows the enemy's level, stats,
+# 1: the battle command menu gets Scan, between Item and Run, with the
+# classic-edit interface (or a theme with a scan panel). It shows the enemy's level, stats,
 # resistances and item drop, and does not use the turn (Triangle goes back).
 scan_enemy = 0
 
@@ -254,14 +254,13 @@ debug = 0
 # (also the DW3_LOG environment variable)
 log =
 
-# HD interface: draws the game's menus and HUD from the theme in data/ui/<name> (1 = the shipped "hd" theme, 0 = the original).
-# ui_theme names another folder of data/ui (a mod's theme); "classic" is the original. With hd_ui = 1 it picks which one.
-# The in-game menu's "Interface" row writes both.
-hd_ui = 0
-#ui_theme = hd
+# Interface: "classic" is the original; "classic-edit" draws the game's menus and HUD from the theme in data/ui/classic-edit,
+# sharp at any resolution and fitted to 16:9. Another folder of data/ui (a mod's theme) works too.
+# The in-game menu's "Interface" row writes it.
+ui_theme = classic
 # The battle report's DV EXP display in the "classic-edit" interface: 0 number and bar, 1 bar (with what the battle adds),
 # 2 number. The in-game menu's "DV EXP display" row writes it.
 #dv_indicator = 0
 # ui_live = 1 connects to the UI Studio (dw3uiedit.exe, Live tab): the game shows the theme the editor pushes to data/ui/.live and
-# writes the values of its bindings there ten times a second. For people who edit themes; needs hd_ui = 1.
+# writes the values of its bindings there ten times a second. For people who edit themes; needs a ui_theme other than classic.
 #ui_live = 0
