@@ -419,7 +419,7 @@ def main():
         rel = src.relative_to(NATIVE / "platform")
         obj = OUT / "platform" / rel.with_suffix(".o")
         obj.parent.mkdir(parents=True, exist_ok=True)
-        deps = [src, *(NATIVE / "platform").glob("*.h"), *src.parent.glob("*.h")]
+        deps = [src, *(NATIVE / "platform").glob("*.h"), *(NATIVE / "include").glob("*.h"), *src.parent.glob("*.h")]
         if src.name == "launch_slots.c":
             deps.append(manifest)
         if clean or not obj.exists() or obj.stat().st_mtime < max(h.stat().st_mtime for h in deps):
