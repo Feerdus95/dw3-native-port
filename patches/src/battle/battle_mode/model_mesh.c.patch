@@ -1,9 +1,24 @@
 --- a/src/battle/battle_mode/model_mesh.c
 +++ b/src/battle/battle_mode/model_mesh.c
-@@ -288,6 +288,541 @@
+@@ -288,6 +288,559 @@
      }
  }
  
++#ifdef NATIVE
++static int nativeFarStage; /* the stage shown has far bones */
++static Model *nativeFarOf; /* ... as read from this model */
++
++/* OUT's translation as A applied to B's, whole: the SDK's macro takes a translation through 16 bits, and a
++   stage past the PSX's size has bones and a camera farther than that */
++static void nativeExactT(const MATRIX *a, const MATRIX *b, MATRIX *out) {
++    s32 i;
++
++    for (i = 0; i < 3; i++) {
++        out->t[i] = (s32)(((long long)a->m[i][0] * b->t[0] + (long long)a->m[i][1] * b->t[1] + (long long)a->m[i][2] * b->t[2]) >> 12) + a->t[i];
++    }
++}
++#endif
++
 +#ifdef NATIVE
 +void *calloc(__SIZE_TYPE__ count, __SIZE_TYPE__ size);
 +void free(void *ptr);
@@ -129,6 +144,9 @@
 +    NativeSkin *s = nativeSkinOf(model);
 +    s32 ax, ay, bx, by;
 +
++    {
++
++    }
 +    if (s == NULL || s->hi_slot < 0) {
 +        return;
 +    }
@@ -542,10 +560,58 @@
  /* The model's task: loads its textures and makes its meshes and face, then
     each frame follows its control's motion, steps and poses it, places the
     root at the control's position, builds each bone's matrices (a bone scaled
-@@ -380,6 +915,19 @@
-                 gte_CompMatrix(bone->parentMatrix, &bone->local, &bone->world);
-             }
+@@ -357,7 +910,29 @@
+             break;
          }
+         FIGHTSTG_stepMotion(model);
++#ifdef NATIVE
++        if (model->control->layers[0].layerId == BATTLE_LAYER_STAGE && model->keyframeCount <= 0) {
++            /* a stage whose motion has no keys (an imported one stands still) has no blend to take: the key left in
++               the list would be read as one of 0x7FFF. The stages that move (the signature moves' turning
++               backgrounds) blend between their keys as the game has it */
++            model->blending = 0;
++        }
++#endif
+         FIGHTSTG_poseBones(model, children);
++#ifdef NATIVE
++        if (model->control->layers[0].layerId == BATTLE_LAYER_STAGE && model != nativeFarOf) {
++            /* a stage with far bones (tools: their second position key's frame is 30016) is drawn by the far stage's rules */
++            s32 k;
++
++            nativeFarOf = model;
++            nativeFarStage = 0;
++            for (k = 1; k < model->boneCount && !nativeFarStage; k++) {
++                SVECTOR *key = FILE_CACHE.getArchiveEntry(0, FILE_CACHE.getEntry(model->bones[k].keyFile));
++
++                nativeFarStage = key[1].pad == 30016;
++            }
++        }
++#endif
+         model->bones[0].pos.vx = model->control->pos.x;
+         model->bones[0].pos.vy = model->control->pos.y;
+         model->bones[0].pos.vz = model->control->pos.z;
+@@ -377,9 +952,37 @@
+                 bone->local.t[0] = bone->pos.vx;
+                 bone->local.t[1] = bone->pos.vy;
+                 bone->local.t[2] = bone->pos.vz;
++#ifdef NATIVE
++                if (i != 0 && model->control->layers[0].layerId == BATTLE_LAYER_STAGE) {
++                    /* a far stage bone (tools: the second position key's frame is 30016): its position in 16s */
++                    SVECTOR *key = FILE_CACHE.getArchiveEntry(0, FILE_CACHE.getEntry(bone->keyFile));
++
++                    if (key[1].pad == 30016) {
++                        bone->local.t[0] *= 16;
++                        bone->local.t[1] *= 16;
++                        bone->local.t[2] *= 16;
++                    }
++                }
++#endif
+                 gte_CompMatrix(bone->parentMatrix, &bone->local, &bone->world);
++#ifdef NATIVE
++                nativeExactT(bone->parentMatrix, &bone->local, &bone->world);
++#endif
++            }
++        }
 +#ifdef NATIVE
 +        {
 +            Models *models = TASK_REGISTRY.funcs.find(BATTLE_TASK_MODELS, -1, -1);
@@ -553,8 +619,8 @@
 +
 +            for (d = 1; d < model->boneCount; d++) {
 +                children[d + 1]->nativeShadow = fighter;
-+            }
-+        }
+             }
+         }
 +        if (nativeSkinDraw(model, children)) {
 +            break;
 +        }
@@ -562,7 +628,7 @@
          for (j = 0; j < 2; j++) {
              if (model->control->layers[j].enabled) {
                  for (d = 0, drawn = model->bones; d < model->boneCount; d++, drawn++) {
-@@ -397,6 +945,9 @@
+@@ -397,6 +1000,9 @@
      case TASK_DONE:
          break;
      case TASK_KILL:
@@ -572,7 +638,7 @@
          if (model->bones != NULL) {
              HEAP.free(model->bones);
          }
-@@ -484,6 +1035,9 @@
+@@ -484,6 +1090,9 @@
          model->bones[i].file = *entry++ | high;
          model->bones[i].keyFile = *entry++ | high;
      }
@@ -582,7 +648,7 @@
      model->setMotion = FIGHTSTG_setMotion;
      model->isMotionDone = FIGHTSTG_isMotionDone;
      model->setColor = FIGHTSTG_setModelColor;
-@@ -536,6 +1090,134 @@
+@@ -536,6 +1145,134 @@
      }
  }
  
@@ -717,7 +783,7 @@
  /* The screen positions of a Mesh's vertices and their depths in the layer's
     ordering table */
  void FIGHTSTG_projectMesh(Mesh *mesh, Layer *layer) {
-@@ -599,9 +1281,15 @@
+@@ -599,9 +1336,15 @@
          }
          *(s32 *)&state->prim.gt4->x3 = state->sxy[3];
          *(u16 *)&state->prim.gt4->u3 = *(u16 *)state->uv[3];
@@ -733,7 +799,7 @@
          setPolyGT3(state->prim.gt3);
          if (state->abr) {
              setSemiTrans(state->prim.gt3, 1);
-@@ -629,9 +1317,15 @@
+@@ -629,9 +1372,15 @@
          }
          *(s32 *)&state->prim.ft4->x3 = state->sxy[3];
          *(u16 *)&state->prim.ft4->u3 = *(u16 *)state->uv[3];
@@ -749,7 +815,32 @@
          setPolyFT3(state->prim.ft3);
          if (state->abr) {
              setSemiTrans(state->prim.ft3, 1);
-@@ -706,6 +1400,15 @@
+@@ -641,6 +1390,11 @@
+     }
+ }
+ 
++#ifdef NATIVE
++static int nativeStageVisible(Mesh *mesh, Layer *layer);
++void gte_stage_draw(int on);
++#endif
++
+ /* Whether a Mesh may be on screen: the screen positions of the 9 points of
+    its bounds against the layer's clip, 64 pixels bigger each way;
+    noBoundsCheck skips the check. The match depends on the + 128s kept in w
+@@ -662,6 +1416,12 @@
+     if (mesh->noBoundsCheck != 0) {
+         return 1;
+     }
++#ifdef NATIVE
++    /* a stage can reach past the 16-bit space the GTE projects (tiles of it far from the camera): its own test */
++    if (nativeFarStage && layer == GFX.funcs.getLayer(BATTLE_LAYER_STAGE)) {
++        return nativeStageVisible(mesh, layer);
++    }
++#endif
+     corner = mesh->bounds;
+     left = 0;
+     right = 0;
+@@ -706,6 +1466,15 @@
      tp = state->cmd[6];
      state->clut = getClut(cx, cy);
      state->tpage = getTPage(tp, state->abr ? state->abr - 1 : 0, x + (state->cmd[2] << 6), y);
@@ -765,7 +856,7 @@
      state->cmd += 7;
  }
  
-@@ -736,12 +1439,28 @@
+@@ -736,12 +1505,28 @@
          if (state->quad) {
              state->sxy[3] = state->screen[i3];
          }
@@ -794,7 +885,7 @@
              if (state->sxy[0] == state->sxy[1] || state->sxy[0] == state->sxy[2] ||
                  state->sxy[1] == state->sxy[2]) {
                  break;
-@@ -754,6 +1473,9 @@
+@@ -754,6 +1539,9 @@
              if (opz <= 0) {
                  break;
              }
@@ -804,7 +895,7 @@
              if (state->lit) {
                  p = state->cmd + (state->quad + 3);
                  state->colors[0] = state->normalColors[p[0]];
-@@ -812,6 +1534,89 @@
+@@ -812,6 +1600,123 @@
     (drawMeshPolygons). The match depends on the mesh coming in as a void *,
     on the ?: for q and on each polygon's checks and drawing being a
     do-while (0) with breaks (both in drawMeshPolygons). */
@@ -858,6 +949,7 @@
 +        place = &turned;
 +    }
 +    gte_CompMatrix(&GsWSMATRIX, place, out);
++    nativeExactT(&GsWSMATRIX, place, out);
 +}
 +
 +/* FIGHTSTG_projectMesh with the stage's props bent by the wind: each point
@@ -891,10 +983,43 @@
 +}
 +#endif
 +
++#ifdef NATIVE
++/* A stage mesh's visibility, by the exact view (the GTE's own is 16 bits: a stage past the PSX's size shows
++   it wrong): its bounds' corners against the view's sides, as wide as the widescreen's picture; and what
++   is all behind the camera is out. The packets of the stage's polygons that cross the camera's plane
++   are left out (gte_stage_draw) */
++int gte_proj_h(void);
++
++static int nativeStageVisible(Mesh *mesh, Layer *layer) {
++    MATRIX m;
++    ShortVec3 *c = mesh->bounds + 1;
++    float h = (float)gte_proj_h();
++    int out[4] = {1, 1, 1, 1}, front = 0, i, k;
++
++    nativeCompMatrix(mesh, layer, &m);
++    for (i = 0; i < 8; i++, c++) {
++        float v[3], t[4];
++
++        for (k = 0; k < 3; k++) {
++            v[k] = (m.m[k][0] * c->x + m.m[k][1] * c->y + m.m[k][2] * c->z) / 4096.0f + m.t[k];
++        }
++        front |= v[2] > h * 0.25f;
++        t[0] = h * v[0] + 400.0f * v[2];
++        t[1] = -h * v[0] + 400.0f * v[2];
++        t[2] = h * v[1] + 300.0f * v[2];
++        t[3] = -h * v[1] + 300.0f * v[2];
++        for (k = 0; k < 4; k++) {
++            out[k] &= t[k] < 0;
++        }
++    }
++    return front && !(out[0] | out[1] | out[2] | out[3]);
++}
++#endif
++
  void FIGHTSTG_drawMesh(void *arg, Layer *layer) {
      Mesh *mesh = arg;
      MATRIX m;
-@@ -820,13 +1625,51 @@
+@@ -820,13 +1725,52 @@
      s32 hi;
      s32 lo;
  
@@ -909,6 +1034,7 @@
          return;
      }
 +#ifdef NATIVE
++    gte_stage_draw(nativeFarStage && layer == GFX.funcs.getLayer(BATTLE_LAYER_STAGE));
 +    nativeProjectMesh(mesh, layer);
 +#else
      FIGHTSTG_projectMesh(mesh, layer);
@@ -946,7 +1072,7 @@
      FIGHTSTG_lightMesh(mesh);
      state.cmd = mesh->commands;
      state.texPos = mesh->texPos;
-@@ -891,6 +1734,12 @@
+@@ -891,6 +1835,13 @@
          }
      }
      GFX.funcs.setPrim(state.prim.ptr);
@@ -955,11 +1081,12 @@
 +    if (g_battle_shadows && mesh->nativeShadow && layer == GFX.funcs.getLayer(BATTLE_LAYER_MODELS)) {
 +        nativeDrawMeshShadow(mesh, layer);
 +    }
++    gte_stage_draw(0);
 +#endif
  }
  
  /* A primitive tag's word with its address replaced: the top byte of tag and
-@@ -1069,6 +1918,9 @@
+@@ -1069,6 +2020,9 @@
      mesh->texPos = texPos;
      mesh->draw = FIGHTSTG_queueMeshDraw;
      mesh->drawWireframe = FIGHTSTG_queueMeshWireframe;

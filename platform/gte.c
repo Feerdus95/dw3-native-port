@@ -323,6 +323,13 @@ int gte_precise_motion(const uint32_t *word, float *mx, float *my) {
     return ok;
 }
 
+static int s_stage_draw;
+
+/* FIGHTSTG's patch: the stage's meshes are being drawn (what a point it has no place for, behind the camera, takes its polygon out) */
+void gte_stage_draw(int on) {
+    s_stage_draw = on;
+}
+
 /* FIGHTSTG's mesh polygon from the points at from[0..2] (and [3]): 1 if it
    faces the camera by their sub-pixel places (NCLIP's sign, on a
    triangle), 0 if not, -1 if a point has none (the game's own checks then) */
@@ -344,7 +351,7 @@ int gte_precise_faces(int32_t *const from[4], int32_t quad) {
                 }
             }
             s_stat[why]++;
-            return -1;
+            return s_stage_draw ? 0 : -1; /* a stage's polygon with a point past the camera's plane: not shown */
         }
     }
     /* a quad that isn't flat (a joint as it bends) can face by its other
@@ -391,8 +398,11 @@ static void remember(void) {
     }
     x = H * s_exact[0] / s_exact[2] * (s_wide ? 0.75 : 1.0) + OFX / 65536.0;
     y = H * s_exact[1] / s_exact[2] + OFY / 65536.0;
-    /* the GTE's own clamps and rounding: only a fraction away */
-    if (fabs(x - SX[2] - 0.5) > 1.5 || fabs(y - SY[2] - 0.5) > 1.5) {
+    /* the GTE's own clamps and rounding: only a fraction away. In a battle a point past its 16-bit space or
+       screen (a stage grown past the PSX's) keeps its exact place: it is the vertex that was clamped */
+    if (!(s_battle && (IR[1] == 0x7FFF || IR[1] == -0x8000 || IR[2] == 0x7FFF || IR[2] == -0x8000 || MAC[3] > 0xFFFF ||
+                       SX[2] <= -0x400 || SX[2] >= 0x3FF || SY[2] <= -0x400 || SY[2] >= 0x3FF)) &&
+        (fabs(x - SX[2] - 0.5) > 1.5 || fabs(y - SY[2] - 0.5) > 1.5)) {
         s_stat[ST_CLAMP]++;
         return;
     }
