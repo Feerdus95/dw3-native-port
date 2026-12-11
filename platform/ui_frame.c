@@ -663,7 +663,7 @@ static void draw_text(Fr *f, UiNode *n, const UiXf *xf, float w, float h, float 
 }
 
 /* --- the walk --- */
-static int order_stack[UI_MAX_NODES * 2];
+static int *order_stack; /* UI_MAX_NODES * 2, on the heap: the 32-bit exe has little room for statics */
 
 static void walk(Fr *f, int ni, const float pm[6], float pw, float ph, const int pclip[4], float alpha, int forced, int inset);
 
@@ -671,10 +671,11 @@ static void walk_children(Fr *f, UiNode *n, const float m[6], float cw, float ch
     UiTheme *t = f->t;
     int base = *sp, cnt = 0, c, i, j;
 
+    if (!order_stack && !(order_stack = (int *)SDL_malloc(UI_MAX_NODES * 2 * sizeof *order_stack))) return;
     for (c = n->child; c >= 0; c = t->node[c].next) {
         int z = t->node[c].cur.z;
 
-        if (base + cnt >= (int)(sizeof order_stack / sizeof *order_stack)) break;
+        if (base + cnt >= UI_MAX_NODES * 2) break;
         for (i = cnt; i > 0 && t->node[order_stack[base + i - 1]].cur.z > z; i--) order_stack[base + i] = order_stack[base + i - 1];
         order_stack[base + i] = c;
         cnt++;

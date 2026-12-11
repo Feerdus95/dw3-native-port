@@ -4,11 +4,11 @@
 
 #include "ui.h"
 
-#define UI_MAX_NODES 4096
-#define UI_MAX_EXPRS 8192
-#define UI_MAX_SEGS 4096
-#define UI_MAX_STATES 2048
-#define UI_MAX_ANIMS 512
+#define UI_MAX_NODES 16384
+#define UI_MAX_EXPRS 32768
+#define UI_MAX_SEGS 16384
+#define UI_MAX_STATES 8192
+#define UI_MAX_ANIMS 2048
 #define UI_MAX_SCREENS 64
 #define UI_MAX_FONTS 16
 #define UI_MAX_TEX 512
