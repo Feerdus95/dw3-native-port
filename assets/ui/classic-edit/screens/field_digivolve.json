@@ -2328,7 +2328,21 @@
               "size": 12,
               "color": "$ink",
               "overflow": "marquee",
-              "visible": "field.status.help_lines == 2"
+              "visible": "(field.status.help_lines == 2) && field.status.mp_cost < 0"
+            },
+            {
+              "type": "text",
+              "id": "h1969p",
+              "x": 59,
+              "y": 203.8,
+              "w": 261,
+              "h": 14,
+              "text": "{field.status.help1}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink",
+              "overflow": "marquee",
+              "visible": "(field.status.help_lines == 2) && field.status.mp_cost >= 0"
             },
             {
               "type": "text",
@@ -2342,7 +2356,21 @@
               "size": 12,
               "color": "$ink",
               "overflow": "marquee",
-              "visible": "field.status.help_lines == 1"
+              "visible": "(field.status.help_lines == 1) && field.status.mp_cost < 0"
+            },
+            {
+              "type": "text",
+              "id": "h1970p",
+              "x": 59,
+              "y": 211,
+              "w": 261,
+              "h": 14,
+              "text": "{field.status.help1}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink",
+              "overflow": "marquee",
+              "visible": "(field.status.help_lines == 1) && field.status.mp_cost >= 0"
             },
             {
               "type": "text",
@@ -2356,7 +2384,21 @@
               "size": 12,
               "color": "$tag",
               "overflow": "marquee",
-              "visible": "field.status.help_lines == 2"
+              "visible": "(field.status.help_lines == 2) && field.status.mp_cost < 0"
+            },
+            {
+              "type": "text",
+              "id": "h2971p",
+              "x": 59,
+              "y": 217.8,
+              "w": 261,
+              "h": 14,
+              "text": "{field.status.help2}",
+              "font": "f1",
+              "size": 12,
+              "color": "$tag",
+              "overflow": "marquee",
+              "visible": "(field.status.help_lines == 2) && field.status.mp_cost >= 0"
             },
             {
               "type": "text",
@@ -4714,7 +4756,21 @@
               "size": 12,
               "color": "$ink",
               "overflow": "marquee",
-              "visible": "field.status.help_lines == 2"
+              "visible": "(field.status.help_lines == 2) && field.status.mp_cost < 0"
+            },
+            {
+              "type": "text",
+              "id": "h11088p",
+              "x": 15,
+              "y": 203.8,
+              "w": 243,
+              "h": 14,
+              "text": "{field.status.help1}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink",
+              "overflow": "marquee",
+              "visible": "(field.status.help_lines == 2) && field.status.mp_cost >= 0"
             },
             {
               "type": "text",
@@ -4728,7 +4784,21 @@
               "size": 12,
               "color": "$ink",
               "overflow": "marquee",
-              "visible": "field.status.help_lines == 1"
+              "visible": "(field.status.help_lines == 1) && field.status.mp_cost < 0"
+            },
+            {
+              "type": "text",
+              "id": "h11089p",
+              "x": 15,
+              "y": 211,
+              "w": 243,
+              "h": 14,
+              "text": "{field.status.help1}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink",
+              "overflow": "marquee",
+              "visible": "(field.status.help_lines == 1) && field.status.mp_cost >= 0"
             },
             {
               "type": "text",
@@ -4742,7 +4812,21 @@
               "size": 12,
               "color": "$tag",
               "overflow": "marquee",
-              "visible": "field.status.help_lines == 2"
+              "visible": "(field.status.help_lines == 2) && field.status.mp_cost < 0"
+            },
+            {
+              "type": "text",
+              "id": "h21090p",
+              "x": 15,
+              "y": 217.8,
+              "w": 243,
+              "h": 14,
+              "text": "{field.status.help2}",
+              "font": "f1",
+              "size": 12,
+              "color": "$tag",
+              "overflow": "marquee",
+              "visible": "(field.status.help_lines == 2) && field.status.mp_cost >= 0"
             },
             {
               "type": "text",
