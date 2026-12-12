@@ -102,6 +102,7 @@ int gte_precise_motion(const uint32_t *word, float *mx, float *my); /* DW3_UPSCA
 int gte_motion_on(void);
 void gte_precise_copy(void *dst, const void *src); /* the game's own code calls it too */
 void gte_precise_frame(void);
+void f3d_frame(void); /* DW3_LOG=gpu: the field models' frame (f3d.c) */
 
 /* --- sound: platform/spu.c, audio.c --- */
 #define SPU_VOICES 24

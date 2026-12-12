@@ -97,6 +97,7 @@ static void vblank(void) {
     }
     s_vsyncs++;
     gte_precise_frame();
+    f3d_frame();
     if (!pump_events()) {
         exit(0);
     }

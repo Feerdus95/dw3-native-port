@@ -245,6 +245,66 @@ void f3d_flush(void) {
     s_n = 0;
 }
 
+/* DW3_LOG=gpu: a model (a page of the atlases) whose polygons in a frame are far fewer, or spread far wider, than its usual are
+   logged with what the port knows of why (polygons it had no atlas slot for). For finding the field's models that flicker */
+static struct {
+    int tris, drop, prev; /* this frame's polygons drawn and left out, and the last frame's */
+    float x0, y0, x1, y1;
+    float base, bw, bh; /* the usual: a slow average of the frames that looked right */
+} s_st[16];
+
+static void st_add(int a, int tris, int drop, int nv, const float *x, const float *y) {
+    int i;
+
+    if (drop) {
+        s_st[a].drop += drop;
+        return;
+    }
+    if (s_st[a].tris == 0) {
+        s_st[a].x0 = s_st[a].x1 = x[0], s_st[a].y0 = s_st[a].y1 = y[0];
+    }
+    s_st[a].tris += tris;
+    for (i = 0; i < nv; i++) {
+        s_st[a].x0 = SDL_min(s_st[a].x0, x[i]), s_st[a].x1 = SDL_max(s_st[a].x1, x[i]);
+        s_st[a].y0 = SDL_min(s_st[a].y0, y[i]), s_st[a].y1 = SDL_max(s_st[a].y1, y[i]);
+    }
+}
+
+/* Once a frame (etc.c) */
+void f3d_frame(void) {
+    static int frame, lines;
+    int a;
+
+    frame++;
+    if (!(g_log & LOG_GPU)) {
+        return;
+    }
+    for (a = 0; a < 16; a++) {
+        float w = s_st[a].x1 - s_st[a].x0, h = s_st[a].y1 - s_st[a].y0;
+        int bad = 0;
+
+        if (s_st[a].base > 0 && s_st[a].tris > 0) {
+            bad = s_st[a].tris < s_st[a].base * 0.7f || w > s_st[a].bw * 1.6f || h > s_st[a].bh * 1.6f;
+        } else if (s_st[a].base > 0 && s_st[a].prev > 0 && s_st[a].drop == 0) {
+            bad = 2; /* there last frame, none now */
+        }
+        if ((bad || s_st[a].drop) && lines < 400) {
+            lines++;
+            LOG("f3d frame %d page %d: %d polygons (usual %.0f)%s, box %.0f x %.0f (usual %.0f x %.0f), %d left out for want of an atlas slot, atlas has %d slots",
+                frame, a, s_st[a].tris, s_st[a].base, bad == 2 ? ", GONE" : "", w, h, s_st[a].bw, s_st[a].bh, s_st[a].drop, s_at[a].n);
+        }
+        if (s_st[a].tris > 0 && !bad) {
+            if (s_st[a].base == 0) {
+                s_st[a].base = (float)s_st[a].tris, s_st[a].bw = w, s_st[a].bh = h;
+            } else {
+                s_st[a].base += (s_st[a].tris - s_st[a].base) * 0.05f, s_st[a].bw += (w - s_st[a].bw) * 0.05f, s_st[a].bh += (h - s_st[a].bh) * 0.05f;
+            }
+        }
+        s_st[a].prev = s_st[a].tris;
+        s_st[a].tris = s_st[a].drop = 0;
+    }
+}
+
 /* A textured polygon of NV points (3 or 4): positions in VRAM pixels with their view depth, texels, colour
    (128 as the texture is) */
 void f3d_add(int tp, int clut, int nv, const float *x, const float *y, const float *z, const uint8_t (*uv)[2], const uint8_t (*c)[3], const int *clip) {
@@ -257,8 +317,10 @@ void f3d_add(int tp, int clut, int nv, const float *x, const float *y, const flo
     slot = slot_for(tp, clut);
     s_cur = tp & 15;
     if (slot < 0 || (s_v == NULL && (s_v = malloc(TRIS * 3 * sizeof *s_v)) == NULL)) {
+        st_add(tp & 15, 0, nv == 4 ? 2 : 1, 0, NULL, NULL);
         return;
     }
+    st_add(tp & 15, nv == 4 ? 2 : 1, 0, nv, x, y);
     if (s_n >= TRIS - 2) {
         f3d_flush();
     }
