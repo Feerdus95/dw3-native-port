@@ -13,10 +13,10 @@
      "type": "nine",
      "id": "bg",
      "src": "disc:status/bg",
-     "x": 0,
-     "y": 0,
-     "w": 426,
-     "h": 240,
+     "x": -96,
+     "y": -96,
+     "w": 522,
+     "h": 336,
      "slice": [
       0,
       0,
@@ -24,8 +24,11 @@
       0
      ],
      "tile": true,
-     "opacity": 0.55,
-     "filter": "nearest"
+     "opacity": 1,
+     "filter": "nearest",
+     "visible": "field.bg == 1",
+     "x_bind": "field.bg_scroll",
+     "y_bind": "field.bg_scroll"
     },
     {
      "type": "nine",
@@ -246,10 +249,10 @@
      "type": "nine",
      "id": "bg",
      "src": "disc:status/bg",
-     "x": -53,
-     "y": 0,
-     "w": 426,
-     "h": 240,
+     "x": -96,
+     "y": -96,
+     "w": 522,
+     "h": 336,
      "slice": [
       0,
       0,
@@ -257,8 +260,11 @@
       0
      ],
      "tile": true,
-     "opacity": 0.55,
-     "filter": "nearest"
+     "opacity": 1,
+     "filter": "nearest",
+     "visible": "field.bg == 1",
+     "x_bind": "field.bg_scroll",
+     "y_bind": "field.bg_scroll"
     },
     {
      "type": "nine",

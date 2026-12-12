@@ -15,10 +15,10 @@
           "type": "nine",
           "id": "bg",
           "src": "disc:status/bg",
-          "x": 0,
-          "y": 0,
-          "w": 426,
-          "h": 240,
+          "x": -96,
+          "y": -96,
+          "w": 522,
+          "h": 336,
           "slice": [
             0,
             0,
@@ -27,7 +27,10 @@
           ],
           "tile": true,
           "filter": "nearest",
-          "opacity": 0.55
+          "opacity": 1,
+          "visible": "field.bg == 1",
+          "x_bind": "field.bg_scroll",
+          "y_bind": "field.bg_scroll"
         }
       ]
     },
@@ -45,10 +48,10 @@
           "type": "nine",
           "id": "bg",
           "src": "disc:status/bg",
-          "x": 0,
-          "y": 0,
-          "w": 320,
-          "h": 240,
+          "x": -96,
+          "y": -96,
+          "w": 522,
+          "h": 336,
           "slice": [
             0,
             0,
@@ -57,7 +60,10 @@
           ],
           "tile": true,
           "filter": "nearest",
-          "opacity": 0.55
+          "opacity": 1,
+          "visible": "field.bg == 1",
+          "x_bind": "field.bg_scroll",
+          "y_bind": "field.bg_scroll"
         }
       ]
     },

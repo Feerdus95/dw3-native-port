@@ -64,6 +64,8 @@ typedef struct {
 void native_ui_field(const NativeUiField *f);
 /* A replaced screen's text windows are not drawn (the text still runs): called every frame the screen is up, lapses on its own */
 void native_ui_field_hide_windows(void);
+/* STSTATUS_drawBackground, each frame the mode (not the field menu's first opening over the field) is up: the backdrop's scroll, 0..95 */
+void native_ui_field_bg(int scroll);
 int native_ui_field_windows_hidden(void);
 /* The text of a window of up to two lines (control code 02 01), the window's text buffers put in: UTF-8 in l1 and l2 */
 void native_ui_field_lines(const unsigned char *raw, const unsigned char *const sub[6], const int sublen[6], char *l1, char *l2, int cap);

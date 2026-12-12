@@ -207,6 +207,16 @@ static void sync_prompts(void) {
     if (changed) ui_text_flush();
 }
 
+/* a screen of the field menu is up (their names start with "field_") */
+static int field_screen_up(void) {
+    int i, n = ui_screen_count(s_theme);
+
+    for (i = 0; i < n; i++) {
+        if (ui_screen_shown(s_theme, i) && strncmp(ui_screen_name(s_theme, i), "field_", 6) == 0) return 1;
+    }
+    return 0;
+}
+
 const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
     UiView v;
     Uint64 now = SDL_GetTicksNS();
@@ -227,6 +237,12 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
     }
     v.x = (float)vp[0], v.y = (float)vp[1], v.w = (float)vp[2], v.h = (float)vp[3];
     v.win_w = win_w, v.win_h = win_h, v.wide = gte_widescreen();
+    if (!v.wide && g_widescreen && field_screen_up()) {
+        /* the field menu's screens in widescreen: the 4:3 picture keeps its place in the middle, the theme's canvas is the whole 16:9 window */
+        float cw = v.h * 426.0f / 240.0f;
+
+        if (cw <= (float)win_w + 0.5f) v.x -= (cw - v.w) / 2, v.w = cw, v.wide = 1;
+    }
     ui_frame(s_theme, &v, (float)((now - s_last) / 1e9), &s_dl);
     s_last = now;
     return s_dl.nv > 0 ? &s_dl : NULL;

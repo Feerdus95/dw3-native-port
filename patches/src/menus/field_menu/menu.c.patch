@@ -41,3 +41,16 @@
              children->fieldMenu = createFieldMenu(menu->layer, FIELD_MENU_CHOICE.option);
              menu->setState(menu, TASK_DONE);
          }
+@@ -51,6 +71,13 @@
+     } else {
+         menu->bgTick = 1;
+     }
++#ifdef NATIVE
++    /* the theme draws the backdrop (it scrolls from this): the field menu's first opening, over the field, has none */
++    native_ui_field_bg(menu->bgScroll);
++    if (native_ui_hides("field_menu")) {
++        return;
++    }
++#endif
+     sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1D, menu->bgScroll, menu->bgScroll);
+ }

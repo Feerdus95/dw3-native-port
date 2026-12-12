@@ -20,6 +20,14 @@ void native_ui_field(const NativeUiField *f) {
     s_at[f->kind] = SDL_GetTicks();
 }
 
+static int s_bg_scroll;
+static Uint64 s_bg_at;
+
+void native_ui_field_bg(int scroll) {
+    s_bg_scroll = scroll;
+    s_bg_at = SDL_GetTicks();
+}
+
 void native_ui_field_hide_windows(void) {
     s_hide_at = SDL_GetTicks();
 }
@@ -62,7 +70,7 @@ enum {
     B_ROW, B_ROW_LABEL, B_ROW_ENABLED, B_ROW_COST, B_ROW_ICON, B_ROW_SEL, B_ROW_LOCKED, B_ROW_TITLE,
     B_MONEY, B_MONEY_ON, B_MONEY_LABEL, B_HP_LABEL, B_MP_LABEL, B_LEVEL_LABEL,
     B_ITEM, B_ITEM_NAME, B_ITEM_ICON, B_ITEM_COUNT, B_ITEM_SEL, B_PAGE, B_PAGES, B_HAS_PREV, B_HAS_NEXT,
-    B_CHOSEN, B_CHOSEN_ICON, B_EQUIPPED, B_OWNED, B_EQUIPPED_LABEL, B_OWNED_LABEL, B_ASK, B_TITLE_BAND
+    B_CHOSEN, B_CHOSEN_ICON, B_EQUIPPED, B_OWNED, B_EQUIPPED_LABEL, B_OWNED_LABEL, B_ASK, B_TITLE_BAND, B_BG, B_BG_SCROLL
 };
 
 static const UiBindingDef DEFS[] = {
@@ -119,9 +127,11 @@ static const UiBindingDef DEFS[] = {
     {"field.owned_label", UI_T_STR, 0, 0, "The game's word for the item count"},
     {"field.ask", UI_T_NUM, 0, 1, "1: the list's band asks a question; its answers are field.row"},
     {"field.title_band", UI_T_NUM, 0, 2, "The title band: 0 no title, 1 a short one, 2 a long one (over 22 letters: the band widens)"},
+    {"field.bg", UI_T_NUM, 0, 1, "1: the status mode's scrolling backdrop is up (after an option of the field menu; the menu's first opening, over the field, has none)"},
+    {"field.bg_scroll", UI_T_NUM, 0, 95, "The backdrop's scroll in pixels, down and right, one every other frame (x_bind and y_bind of the tile)"},
 };
 
-_Static_assert(SDL_arraysize(DEFS) == B_TITLE_BAND + 1, "a binding per enum");
+_Static_assert(SDL_arraysize(DEFS) == B_BG_SCROLL + 1, "a binding per enum");
 
 static int get(int id, const int idx[2], UiValue *o) {
     const NativeUiField *f = &s_f;
@@ -130,6 +140,8 @@ static int get(int id, const int idx[2], UiValue *o) {
     if (SDL_GetTicks() - s_at[f->kind] > SHOW_MS * 2) f = &NONE;
     o->type = UI_T_NUM;
     switch (id) {
+    case B_BG: o->num = SDL_GetTicks() - s_bg_at <= SHOW_MS * 2; break;
+    case B_BG_SCROLL: o->num = s_bg_scroll; break;
     case B_PANEL: o->num = f->panel; break;
     case B_HELP_LINES: o->num = f->help_lines; break;
     case B_SEL: o->num = f->sel; break;
