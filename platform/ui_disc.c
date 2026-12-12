@@ -185,7 +185,7 @@ int ui_disc_frame(const uint8_t *sh, const uint8_t *end, int frame, int tpx, int
         if (part < sh || part + 14 > end) return 0;
         pu = s16le(part), pv = s16le(part + 2), w = s16le(part + 4), h = s16le(part + 6), mode = s16le(part + 12);
         cx = tpx + s16le(part + 8), cy = tpy + s16le(part + 10) + frame_row + row;
-        if (mode && altx >= 0) cx = altx, cy = alty + frame_row + row; /* spriteDrawerSetAltClut: the 8-bit parts' own palette */
+        if (mode && altx >= 0) cx = altx + s16le(part + 8), cy = alty + s16le(part + 10) + frame_row + row; /* spriteDrawerSetAltClut: the 8-bit parts' own palette */
         box[0] = SDL_min(box[0], x), box[1] = SDL_min(box[1], y), box[2] = SDL_max(box[2], x + w), box[3] = SDL_max(box[3], y + h);
         if (out == NULL) continue;
         for (v = 0; v < h; v++) {
