@@ -104,3 +104,28 @@ is the item list. Texts are the game's own (TEXT_STATUS, item and skill names); 
 
 Components: `fm_card`, `fm_card_n`, `fm_row`, `fm_row_n`, `fm_tech`, `fm_tech_n`, `fm_choice`, `fm_item`. Frames: `fm_list_items.png`,
 `fm_list_techs.png` (the mockups' panels; `g2_list_*` stay the battle's), `fb_card_first.png`.
+
+## Status screen (screens "field_status", "field_digivolve", "field_equip", platform/ui_field_status.c)
+
+`patches/src/menus/field_menu/status_screen.c` (the "¿Hacer?" hub), `digivolve_panel.c` and `equip_panel.c` push a `NativeUiStatus`
+(include/native_ui.h, `native_ui_fstatus`) every frame they are up and skip their own drawing and text windows while the theme has the
+screen: `mode` 1 shows field_status, 2 field_digivolve, 3 field_equip. The card is `field.status.card` (one item, same fields as
+`field.card[]`; the screens use the MENU section's `fm_card` / `fm_card_n`, which also read `field.sel` and the `field.*_label` words).
+
+| binding | meaning |
+|---|---|
+| `field.status.mode`, `.state` | mode as above; digivolution state 1 own entry, 2 slot, 3 question, 4 answer, 5 techniques; equipment 1 slots, 2 items |
+| `.sel`, `.sel2` | row under the cursor / the row chosen before it (-1 none) |
+| `.title`, `.help1`, `.help2`, `.help_lines` | title band; help band lines (0..2 lines) |
+| `.exp`, `.tp`, `.exp_label`, `.tp_label` | EXP and PE |
+| `.stat` (16) `[].value` `.after` `.dir` `.cut` `.shown` | 6 stats, 7 resistances, 3 extra elements (-1 none: shown as "--"); `after`/`dir` the equipment preview; `cut` reduced; `shown` = after when it changes |
+| `.slot` (3) `[].name` `.level` `.on` `.active` | the partner's Digimon slots |
+| `.entry`, `.entry_level`, `.level_label` | digivolution: the Digimon shown and its level (-1 none) |
+| `.option` (2) `[].label` | the choice's rows / the question's rows |
+| `.tech` (6) `[].label` `.icon` `.kind` `.on`; `.mp_cost`, `.mp_label` | techniques (kind 1 own, 2 passed on); MP of the one under the cursor (-1 none) |
+| `.eq` (6) `[].label` `.icon` `.empty` `.grey` | equipment slots (grey: left hand of a two-handed weapon) |
+| `.slot_label`, `.slot_name`, `.slot_item`, `.slot_item_icon` | equipment items: the slot being filled |
+| `.item` (count of rows) `[].label` `.icon` `.qty` `.ok` `.none`; `.more_up`, `.more_down` | the page of up to 8 rows (`none`: the row that takes the item off) |
+
+The element rows 7..9 (Hielo..Naturaleza extras) stay -1 until the game has data for them. Equipment rows of the item list scroll in the game
+(`more_up`/`more_down` are its arrows).

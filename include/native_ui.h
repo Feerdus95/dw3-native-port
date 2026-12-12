@@ -140,6 +140,46 @@ void native_ui_scan(const NativeUiScan *s);
 /* Fills the attribute, the element and the labels in the game's language from the game's nameId (platform/ui_digimon.c) */
 void native_ui_scan_tags(NativeUiScan *s, int name_id, int language);
 
+/* The field menu's Status screen and the two panels it opens (screens "field_status": its choice, "field_digivolve", "field_equip"; platform/ui_field_status.c),
+   pushed every frame one of them is up. The texts are the game's own windows' (its language), the numbers its data. */
+#define NUI_ST_STATS 16 /* the 6 stats, the 7 resistances of the game, then 3 more elements the game has no value for yet (-1) */
+typedef struct {
+    int mode;                      /* 1 the choice (Digivolution or Equipment), 2 the digivolution panel, 3 the equipment panel */
+    int state;                     /* mode 2: 1 the partner's own entry, 2 a slot, 3 the question about a slot, 4 its answer, 5 its techniques;
+                                      mode 3: 1 the equipment slots, 2 the items for one */
+    int partner;                   /* the party member's id (GAME.partners): its portrait */
+    int sel;                       /* the row the cursor is on in the list being asked; -1 none */
+    int sel2;                      /* the row chosen before it (the slot whose techniques or question it is; the equipment slot whose items), -1 none */
+    char title[40];
+    char help[2][100];             /* the help band's two lines */
+    char name[24];                 /* the partner's name */
+    int name_id, level, hp, hp_max, mp, mp_max;
+    int exp, tp;
+    char exp_label[16], tp_label[16];
+    int stat[NUI_ST_STATS];        /* strength, defense, spirit, wisdom, speed, charisma, 7 resistances (up to 999), 3 more: -1 none */
+    int after[NUI_ST_STATS];       /* equipment: the same with the item under the cursor */
+    int dir[NUI_ST_STATS];         /* equipment: -1 lower with it, 0 the same, 1 higher */
+    int cut[NUI_ST_STATS];         /* 1: reduced (the original's purple) */
+    char entry[24];                /* digivolution: the Digimon whose stats and techniques are shown */
+    char level_label[16];
+    int entry_level;               /* its level; -1 none (the partner's own entry) */
+    char slot[3][24];              /* the partner's Digimon: name */
+    int slot_level[3], slot_on[3], slot_active[3]; /* its level, it is there, it is the one the partner starts battles as */
+    char option[2][32];            /* the choice's or the question's rows */
+    char tech[6][32];              /* the shown Digimon's techniques */
+    int tech_icon[6], tech_kind[6], tech_on[6]; /* a frame of the menu sprites; 0 white, 1 yellow (its own), 2 green (passed on) */
+    char mp_label[16];
+    int mp_cost;                   /* the technique under the cursor; -1 none */
+    char eq[6][32];                /* the six equipment slots: what they hold, or their name when empty */
+    int eq_icon[6], eq_empty[6], eq_grey[6]; /* icon; 1 empty; 1 held by a two-handed weapon */
+    char slot_label[16], slot_name[24], slot_item[32];      /* equipment items: the slot's word and what it holds */
+    int slot_item_icon;
+    char item[8][32];              /* equipment items: the 8 rows shown ("none" first) */
+    int item_icon[8], item_qty[8], item_ok[8], item_none[8]; /* qty owned; 0 the partner can't equip it; 1 the row takes the item off */
+    int item_count, more_up, more_down;
+} NativeUiStatus;
+void native_ui_fstatus(const NativeUiStatus *s);
+
 extern int g_dv_indicator; /* dv_indicator: the DV exp display a theme is asked for, 0 number and bar, 1 bar, 2 number (mods.c) */
 
 #endif

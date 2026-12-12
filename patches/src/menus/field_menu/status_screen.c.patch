@@ -1,0 +1,239 @@
+--- a/src/menus/field_menu/status_screen.c
++++ b/src/menus/field_menu/status_screen.c
+@@ -3,6 +3,178 @@
+ 
+ #include "menus/field_menu.h"
+ 
++#ifdef NATIVE
++/* The Status screen and the two panels it opens, for the interface theme (native_ui.h, screens "field_status", "field_digivolve",
++   "field_equip"): while the theme has the screen, the game's own drawing and windows of it are left out and its values go out each
++   frame. The texts are the game's (its language), the numbers its data. */
++static NativeUiStatus nativeStatus;
++static s32 nativePreview; /* previewStats' stats are on show: the equipment panel's item under the cursor */
++static s32 nativeAfter[13];
++static s32 nativeDir[13];
++
++/* String id of a text file, as UTF-8 */
++void STSTATUS_nativeString(s32 file, s32 id, char *out, s32 cap) {
++    TextTools tools;
++    char *text;
++    char *str;
++
++    out[0] = 0;
++    initTextTools(&tools);
++    text = FILE_CACHE.load(TEXT_FILE(file));
++    if (text != NULL && id >= 0 && (str = tools.getString(text, id)) != NULL) {
++        native_ui_utf8((const u8 *)str, out, cap);
++    }
++}
++
++void STSTATUS_nativeHide(void *window) {
++    if (window != NULL) {
++        native_ui_hide_window(window);
++    }
++}
++
++/* A cursor is a task with a text window of its own */
++void STSTATUS_nativeHideCursor(Cursor *cursor) {
++    TextWindow **window = cursor != NULL ? (TextWindow **)cursor->children : NULL;
++
++    if (window != NULL && *window != NULL) {
++        native_ui_hide_window(*window);
++    }
++}
++
++/* What every state shows: the party member's card, its stats and equipment, its Digimon and what it is worth */
++void STSTATUS_nativeBase(NativeUiStatus *st, s32 member, PartnerTotals *totals) {
++    PartnerStats *stats;
++    Partner *partner;
++    PartnerEntry entry;
++    s16 slots[4];
++    s32 id;
++    s32 item;
++    s32 value;
++    s32 i;
++
++    id = GAME.funcs.getPartyMember(member);
++    stats = GAME.funcs.getPartnerStats(id);
++    partner = &GAME.partners[id];
++    GAME.funcs.computeStats(id, totals);
++    st->partner = id;
++    native_ui_utf8((const u8 *)stats, st->name, sizeof st->name);
++    st->name_id = DIGIMON_DATA[id].nameId;
++    st->level = totals->stats[STAT_LEVEL];
++    st->hp = totals->stats[STAT_HP];
++    st->hp_max = totals->stats[STAT_MAX_HP];
++    st->mp = totals->stats[STAT_MP];
++    st->mp_max = totals->stats[STAT_MAX_MP];
++    st->exp = stats->exp;
++    st->tp = totals->fields.tp;
++    STSTATUS_nativeString(TEXT_STATUS, 0x35, st->exp_label, sizeof st->exp_label);
++    STSTATUS_nativeString(TEXT_STATUS, 0x4E, st->tp_label, sizeof st->tp_label);
++    STSTATUS_nativeString(TEXT_STATUS, 0x38, st->level_label, sizeof st->level_label);
++    for (i = 0; i < 13; i++) {
++        value = totals->stats[STSTATUS_equipStats[i]];
++        st->stat[i] = value >= 1000 ? 999 : value;
++        st->after[i] = nativePreview ? nativeAfter[i] : st->stat[i];
++        st->dir[i] = nativePreview ? nativeDir[i] : 0;
++    }
++    for (i = 13; i < NUI_ST_STATS; i++) {
++        st->stat[i] = st->after[i] = -1; /* the elements the game has no resistance for */
++    }
++    st->cut[0] = totals->fields.lowered[0];
++    st->cut[1] = totals->fields.lowered[1];
++    st->cut[4] = totals->fields.lowered[2];
++    GAME.funcs.getPartnerSlots(id, slots);
++    for (i = 0; i < 3; i++) {
++        st->slot_level[i] = -1;
++        if (slots[i] >= 4) {
++            st->slot_on[i] = 1;
++            STSTATUS_nativeString(TEXT_DIGIMON_NAMES, GET_DIGIMON(slots[i])->nameId, st->slot[i], sizeof st->slot[i]);
++            GAME.funcs.getPartnerEntry(id, slots[i], &entry);
++            st->slot_level[i] = entry.level;
++            st->slot_active[i] = partner->battleDigivolve == slots[i];
++        }
++    }
++    for (i = 0; i < 6; i++) {
++        item = stats->equip[i];
++        st->eq_empty[i] = item <= 0;
++        if (item > 0) {
++            STSTATUS_nativeString(TEXT_ITEM_NAMES, item, st->eq[i], sizeof st->eq[i]);
++            st->eq_icon[i] = ITEM_FUNCS.getCategory(item);
++        } else {
++            STSTATUS_nativeString(TEXT_STATUS, STSTATUS_equipStrings[i], st->eq[i], sizeof st->eq[i]);
++        }
++    }
++    /* a two-handed weapon is in both hands */
++    st->eq_grey[3] = stats->equip[2] > 0 && stats->equip[2] == stats->equip[3];
++}
++
++/* The choice: what to do with the party member (the screen's step 5) */
++void STSTATUS_nativeChoice(StatsScreen *screen) {
++    NativeUiStatus *st = &nativeStatus;
++    PartnerTotals totals;
++    s32 i;
++
++    __builtin_memset(st, 0, sizeof *st);
++    st->mode = 1;
++    STSTATUS_nativeBase(st, screen->member, &totals);
++    st->sel = screen->option;
++    STSTATUS_nativeString(TEXT_STATUS, 0x27, st->title, sizeof st->title);
++    STSTATUS_nativeString(TEXT_STATUS, 0x30, st->help[0], sizeof st->help[0]);
++    STSTATUS_nativeString(TEXT_STATUS, 0x15, st->help[1], sizeof st->help[1]);
++    for (i = 0; i < 2; i++) {
++        STSTATUS_nativeString(TEXT_STATUS, 0x2D + i, st->option[i], sizeof st->option[i]);
++    }
++    native_ui_fstatus(st);
++}
++
++/* The screen's own windows go (the theme draws them); a panel being up has its own */
++void STSTATUS_nativeHideScreen(StatsScreen *screen) {
++    StatsScreenWindows *windows = screen->children;
++    s32 i;
++
++    STSTATUS_nativeHide(windows->title);
++    STSTATUS_nativeHide(windows->help);
++    STSTATUS_nativeHide(windows->help2);
++    STSTATUS_nativeHide(windows->exp);
++    STSTATUS_nativeHide(windows->expLabel);
++    STSTATUS_nativeHide(windows->slotTitle);
++    STSTATUS_nativeHide(windows->equipTitle);
++    STSTATUS_nativeHide(windows->tp);
++    STSTATUS_nativeHide(windows->tpLabel);
++    STSTATUS_nativeHide(windows->pages[0].name);
++    for (i = 0; i < 5; i++) {
++        STSTATUS_nativeHide(windows->pages[0].labels[i]);
++        STSTATUS_nativeHide(windows->pages[0].values[i]);
++    }
++    for (i = 0; i < 2; i++) {
++        STSTATUS_nativeHide(windows->options[i]);
++    }
++    for (i = 0; i < 3; i++) {
++        STSTATUS_nativeHide(windows->slots[i]);
++    }
++    for (i = 0; i < 6; i++) {
++        STSTATUS_nativeHide(windows->equip[i]);
++    }
++    for (i = 0; i < 13; i++) {
++        STSTATUS_nativeHide(windows->values[i]);
++    }
++    STSTATUS_nativeHideCursor(windows->cursor);
++}
++
++NativeUiStatus *STSTATUS_nativeScratch(void) {
++    return &nativeStatus;
++}
++
++/* 1 while the theme draws the screen (or the panel it has open) in place of the game */
++static s32 nativeThemed(StatsScreen *screen) {
++    if (screen->substate == 15) {
++        return native_ui_hides("field_status");
++    }
++    if (screen->substate == 0x14 || screen->substate == 0x15) {
++        return native_ui_hides(screen->option == 0 ? "field_digivolve" : "field_equip");
++    }
++    return 0;
++}
++#endif
++
+ /* Creates the windows of the fifth screen */
+ void STSTATUS_createStatusWindows(StatsScreen *screen, StatsScreenWindows *windows) {
+     WindowPos *pos;
+@@ -260,6 +432,9 @@
+     s32 after;
+ 
+     if (slot == -1) {
++#ifdef NATIVE
++        nativePreview = 0;
++#endif
+         STSTATUS_showPartnerStats(screen, windows, 1);
+         return;
+     }
+@@ -318,6 +493,10 @@
+            the index first in the addu */
+         after = *(then.stats + STSTATUS_equipStats[i]);
+         before = *(now.stats + STSTATUS_equipStats[i]);
++#ifdef NATIVE
++        nativeAfter[i] = after >= 1000 ? 999 : after;
++        nativeDir[i] = before < after ? 1 : after < before ? -1 : 0;
++#endif
+         if (after >= 1000) {
+             windows->values[i]->setNumber(windows->values[i], 0, 999);
+         } else {
+@@ -345,6 +524,10 @@
+     for (i = 0; i < 7; i++) {
+         after = *(then.stats + STSTATUS_equipStats[i + 6]);
+         before = *(now.stats + STSTATUS_equipStats[i + 6]);
++#ifdef NATIVE
++        nativeAfter[i + 6] = after >= 1000 ? 999 : after;
++        nativeDir[i + 6] = before < after ? 1 : after < before ? -1 : 0;
++#endif
+         if (after >= 1000) {
+             windows->values[i + 6]->setNumber(windows->values[i + 6], 0, 999);
+         } else {
+@@ -361,6 +544,9 @@
+     for (i = 0; i < 13; i++) {
+         windows->values[i]->setRightAlign(windows->values[i], 1);
+     }
++#ifdef NATIVE
++    nativePreview = 1;
++#endif
+ }
+ 
+ /* Moves the member cursor's palette on every 9 frames */
+@@ -383,6 +569,15 @@
+     s32 id;
+     s32 i;
+ 
++#ifdef NATIVE
++    if (nativeThemed(screen)) {
++        STSTATUS_nativeHideScreen(screen);
++        if (screen->substate == 15) {
++            STSTATUS_nativeChoice(screen);
++        }
++        return;
++    }
++#endif
+     initSpriteDrawer(&sprite);
+     sprite.setLayerId(screen->layer, screen->depth);
+     if (GFX.funcs.getTime() - screen->frameTime >= 13) {

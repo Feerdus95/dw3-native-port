@@ -1,0 +1,4023 @@
+{
+  "screen": "field_digivolve",
+  "elements": [
+    {
+      "type": "group",
+      "id": "wide",
+      "anchor": "tc",
+      "x": 0,
+      "y": 0,
+      "w": 426,
+      "h": 240,
+      "visible": "view.wide",
+      "children": [
+        {
+          "type": "nine",
+          "id": "bg853",
+          "src": "disc:status/bg",
+          "x": 0,
+          "y": 0,
+          "w": 426,
+          "h": 240,
+          "slice": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "filter": "nearest",
+          "tile": true,
+          "opacity": 0.55
+        },
+        {
+          "type": "repeat",
+          "id": "card854",
+          "list": "field.status.card",
+          "component": "fm_card",
+          "max": 1,
+          "x": 8,
+          "y": 31,
+          "layout": "column",
+          "gap": 2
+        },
+        {
+          "type": "nine",
+          "id": "band855",
+          "src": "frames/band.png",
+          "x": 8,
+          "y": 4,
+          "w": 176,
+          "h": 24,
+          "slice": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "title856",
+          "x": 19,
+          "y": 8.6,
+          "w": 159,
+          "h": 14,
+          "text": "{field.status.title}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee"
+        },
+        {
+          "type": "nine",
+          "id": "sp857",
+          "src": "frames/g2_list_items.png",
+          "x": 8,
+          "y": 88,
+          "w": 176,
+          "h": 109,
+          "slice": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "en858",
+          "x": 14,
+          "y": 97.4,
+          "w": 100,
+          "h": 14,
+          "text": "{field.status.entry}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee"
+        },
+        {
+          "type": "text",
+          "id": "lv859",
+          "x": 108,
+          "y": 97.4,
+          "w": 70,
+          "h": 14,
+          "text": "{field.status.level_label} {field.status.entry_level}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.entry_level >= 0"
+        },
+        {
+          "type": "text",
+          "id": "lv860",
+          "x": 108,
+          "y": 97.4,
+          "w": 70,
+          "h": 14,
+          "text": "{field.status.level_label} --",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.entry_level < 0"
+        },
+        {
+          "type": "image",
+          "id": "si861",
+          "src": "disc:menu/37",
+          "x": 16,
+          "y": 112.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv862",
+          "x": 30,
+          "y": 112.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[0].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": [
+            {
+              "when": "field.status.stat[0].cut == 1",
+              "set": {
+                "font": "f1_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "si863",
+          "src": "disc:menu/38",
+          "x": 16,
+          "y": 127.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv864",
+          "x": 30,
+          "y": 127.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[1].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": [
+            {
+              "when": "field.status.stat[1].cut == 1",
+              "set": {
+                "font": "f1_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "si865",
+          "src": "disc:menu/39",
+          "x": 16,
+          "y": 142.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv866",
+          "x": 30,
+          "y": 142.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[2].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": [
+            {
+              "when": "field.status.stat[2].cut == 1",
+              "set": {
+                "font": "f1_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "si867",
+          "src": "disc:menu/40",
+          "x": 55,
+          "y": 112.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv868",
+          "x": 69,
+          "y": 112.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[3].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": [
+            {
+              "when": "field.status.stat[3].cut == 1",
+              "set": {
+                "font": "f1_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "si869",
+          "src": "disc:menu/41",
+          "x": 55,
+          "y": 127.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv870",
+          "x": 69,
+          "y": 127.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[4].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": [
+            {
+              "when": "field.status.stat[4].cut == 1",
+              "set": {
+                "font": "f1_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "si871",
+          "src": "disc:menu/42",
+          "x": 55,
+          "y": 142.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv872",
+          "x": 69,
+          "y": 142.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[5].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": [
+            {
+              "when": "field.status.stat[5].cut == 1",
+              "set": {
+                "font": "f1_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "si873",
+          "src": "disc:menu/43",
+          "x": 102,
+          "y": 112.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv874",
+          "x": 116,
+          "y": 112.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[6].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": []
+        },
+        {
+          "type": "image",
+          "id": "si875",
+          "src": "disc:menu/44",
+          "x": 102,
+          "y": 127.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv876",
+          "x": 116,
+          "y": 127.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[7].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": []
+        },
+        {
+          "type": "image",
+          "id": "si877",
+          "src": "disc:menu/45",
+          "x": 102,
+          "y": 142.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv878",
+          "x": 116,
+          "y": 142.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[8].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": []
+        },
+        {
+          "type": "image",
+          "id": "si879",
+          "src": "disc:menu/46",
+          "x": 102,
+          "y": 157.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv880",
+          "x": 116,
+          "y": 157.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[9].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": []
+        },
+        {
+          "type": "image",
+          "id": "si881",
+          "src": "disc:menu/47",
+          "x": 102,
+          "y": 172.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv882",
+          "x": 116,
+          "y": 172.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[10].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": []
+        },
+        {
+          "type": "image",
+          "id": "si883",
+          "src": "disc:menu/48",
+          "x": 141,
+          "y": 112.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv884",
+          "x": 155,
+          "y": 112.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[11].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": []
+        },
+        {
+          "type": "image",
+          "id": "si885",
+          "src": "disc:menu/49",
+          "x": 141,
+          "y": 127.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv886",
+          "x": 155,
+          "y": 127.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[12].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": []
+        },
+        {
+          "type": "image",
+          "id": "si887",
+          "src": "icons/elements_8-10.png",
+          "x": 141,
+          "y": 142.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              3,
+              1
+            ]
+          },
+          "frame": 0
+        },
+        {
+          "type": "text",
+          "id": "sv888",
+          "x": 155,
+          "y": 142.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[13].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.stat[13].value >= 0"
+        },
+        {
+          "type": "text",
+          "id": "sn889",
+          "x": 155,
+          "y": 142.4,
+          "w": 21,
+          "h": 14,
+          "text": "--",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.stat[13].value < 0"
+        },
+        {
+          "type": "image",
+          "id": "si890",
+          "src": "icons/elements_8-10.png",
+          "x": 141,
+          "y": 157.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              3,
+              1
+            ]
+          },
+          "frame": 1
+        },
+        {
+          "type": "text",
+          "id": "sv891",
+          "x": 155,
+          "y": 157.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[14].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.stat[14].value >= 0"
+        },
+        {
+          "type": "text",
+          "id": "sn892",
+          "x": 155,
+          "y": 157.4,
+          "w": 21,
+          "h": 14,
+          "text": "--",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.stat[14].value < 0"
+        },
+        {
+          "type": "image",
+          "id": "si893",
+          "src": "icons/elements_8-10.png",
+          "x": 141,
+          "y": 172.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              3,
+              1
+            ]
+          },
+          "frame": 2
+        },
+        {
+          "type": "text",
+          "id": "sv894",
+          "x": 155,
+          "y": 172.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[15].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.stat[15].value >= 0"
+        },
+        {
+          "type": "text",
+          "id": "sn895",
+          "x": 155,
+          "y": 172.4,
+          "w": 21,
+          "h": 14,
+          "text": "--",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.stat[15].value < 0"
+        },
+        {
+          "type": "nine",
+          "id": "sp1896",
+          "src": "frames/g2_list_items.png",
+          "x": 272,
+          "y": 31,
+          "w": 146,
+          "h": 56,
+          "slice": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "filter": "nearest",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5)"
+        },
+        {
+          "type": "nine",
+          "id": "sp3897",
+          "src": "frames/g2_list_items.png",
+          "x": 242,
+          "y": 31,
+          "w": 176,
+          "h": 56,
+          "slice": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "filter": "nearest",
+          "visible": "(field.status.state == 3 || field.status.state == 4)"
+        },
+        {
+          "type": "nine",
+          "id": "bs916",
+          "src": "frames/sel_bar.png",
+          "x": 277,
+          "y": 35,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 2 && field.status.sel == 0"
+        },
+        {
+          "type": "image",
+          "id": "ball917",
+          "src": "disc:cursor/ball",
+          "x": 280,
+          "y": 37,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 2 && field.status.sel == 0"
+        },
+        {
+          "type": "nine",
+          "id": "bo918",
+          "src": "frames/sel_bar_off.png",
+          "x": 277,
+          "y": 35,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel2 == 0"
+        },
+        {
+          "type": "image",
+          "id": "ball919",
+          "src": "disc:cursor/ball",
+          "x": 280,
+          "y": 37,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel2 == 0"
+        },
+        {
+          "type": "nine",
+          "id": "bo920",
+          "src": "frames/sel_bar_off.png",
+          "x": 247,
+          "y": 35,
+          "w": 166,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 4 && field.status.sel2 == 0"
+        },
+        {
+          "type": "image",
+          "id": "ball921",
+          "src": "disc:cursor/ball",
+          "x": 250,
+          "y": 37,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 4 && field.status.sel2 == 0"
+        },
+        {
+          "type": "nine",
+          "id": "bs922",
+          "src": "frames/sel_bar.png",
+          "x": 277,
+          "y": 51,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 2 && field.status.sel == 1"
+        },
+        {
+          "type": "image",
+          "id": "ball923",
+          "src": "disc:cursor/ball",
+          "x": 280,
+          "y": 53,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 2 && field.status.sel == 1"
+        },
+        {
+          "type": "nine",
+          "id": "bo924",
+          "src": "frames/sel_bar_off.png",
+          "x": 277,
+          "y": 51,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel2 == 1"
+        },
+        {
+          "type": "image",
+          "id": "ball925",
+          "src": "disc:cursor/ball",
+          "x": 280,
+          "y": 53,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel2 == 1"
+        },
+        {
+          "type": "nine",
+          "id": "bo926",
+          "src": "frames/sel_bar_off.png",
+          "x": 247,
+          "y": 51,
+          "w": 166,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 4 && field.status.sel2 == 1"
+        },
+        {
+          "type": "image",
+          "id": "ball927",
+          "src": "disc:cursor/ball",
+          "x": 250,
+          "y": 53,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 4 && field.status.sel2 == 1"
+        },
+        {
+          "type": "nine",
+          "id": "bs928",
+          "src": "frames/sel_bar.png",
+          "x": 277,
+          "y": 67,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 2 && field.status.sel == 2"
+        },
+        {
+          "type": "image",
+          "id": "ball929",
+          "src": "disc:cursor/ball",
+          "x": 280,
+          "y": 69,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 2 && field.status.sel == 2"
+        },
+        {
+          "type": "nine",
+          "id": "bo930",
+          "src": "frames/sel_bar_off.png",
+          "x": 277,
+          "y": 67,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel2 == 2"
+        },
+        {
+          "type": "image",
+          "id": "ball931",
+          "src": "disc:cursor/ball",
+          "x": 280,
+          "y": 69,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel2 == 2"
+        },
+        {
+          "type": "nine",
+          "id": "bo932",
+          "src": "frames/sel_bar_off.png",
+          "x": 247,
+          "y": 67,
+          "w": 166,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 4 && field.status.sel2 == 2"
+        },
+        {
+          "type": "image",
+          "id": "ball933",
+          "src": "disc:cursor/ball",
+          "x": 250,
+          "y": 69,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 4 && field.status.sel2 == 2"
+        },
+        {
+          "type": "text",
+          "id": "sn898",
+          "x": 294,
+          "y": 36.8,
+          "w": 101,
+          "h": 14,
+          "text": "{field.status.slot[0].name}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[0].on == 1",
+          "states": [
+            {
+              "when": "field.status.slot[0].active == 1",
+              "set": {
+                "color": "#7fc4ff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "sx899",
+          "x": 294,
+          "y": 36.8,
+          "w": 60,
+          "h": 14,
+          "text": "--------",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[0].on == 0"
+        },
+        {
+          "type": "text",
+          "id": "sl900",
+          "x": 383,
+          "y": 36.8,
+          "w": 22,
+          "h": 14,
+          "text": "{field.status.slot[0].level}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "align": "right",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[0].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "sn901",
+          "x": 294,
+          "y": 52.8,
+          "w": 101,
+          "h": 14,
+          "text": "{field.status.slot[1].name}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[1].on == 1",
+          "states": [
+            {
+              "when": "field.status.slot[1].active == 1",
+              "set": {
+                "color": "#7fc4ff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "sx902",
+          "x": 294,
+          "y": 52.8,
+          "w": 60,
+          "h": 14,
+          "text": "--------",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[1].on == 0"
+        },
+        {
+          "type": "text",
+          "id": "sl903",
+          "x": 383,
+          "y": 52.8,
+          "w": 22,
+          "h": 14,
+          "text": "{field.status.slot[1].level}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "align": "right",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[1].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "sn904",
+          "x": 294,
+          "y": 68.8,
+          "w": 101,
+          "h": 14,
+          "text": "{field.status.slot[2].name}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[2].on == 1",
+          "states": [
+            {
+              "when": "field.status.slot[2].active == 1",
+              "set": {
+                "color": "#7fc4ff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "sx905",
+          "x": 294,
+          "y": 68.8,
+          "w": 60,
+          "h": 14,
+          "text": "--------",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[2].on == 0"
+        },
+        {
+          "type": "text",
+          "id": "sl906",
+          "x": 383,
+          "y": 68.8,
+          "w": 22,
+          "h": 14,
+          "text": "{field.status.slot[2].level}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "align": "right",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[2].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "sn907",
+          "x": 264,
+          "y": 36.8,
+          "w": 101,
+          "h": 14,
+          "text": "{field.status.slot[0].name}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.state == 4 && field.status.slot[0].on == 1",
+          "states": [
+            {
+              "when": "field.status.slot[0].active == 1",
+              "set": {
+                "color": "#7fc4ff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "sx908",
+          "x": 264,
+          "y": 36.8,
+          "w": 60,
+          "h": 14,
+          "text": "--------",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "visible": "field.status.state == 4 && field.status.slot[0].on == 0"
+        },
+        {
+          "type": "text",
+          "id": "sl909",
+          "x": 383,
+          "y": 36.8,
+          "w": 22,
+          "h": 14,
+          "text": "{field.status.slot[0].level}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "align": "right",
+          "visible": "field.status.state == 4 && field.status.slot[0].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "sn910",
+          "x": 264,
+          "y": 52.8,
+          "w": 101,
+          "h": 14,
+          "text": "{field.status.slot[1].name}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.state == 4 && field.status.slot[1].on == 1",
+          "states": [
+            {
+              "when": "field.status.slot[1].active == 1",
+              "set": {
+                "color": "#7fc4ff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "sx911",
+          "x": 264,
+          "y": 52.8,
+          "w": 60,
+          "h": 14,
+          "text": "--------",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "visible": "field.status.state == 4 && field.status.slot[1].on == 0"
+        },
+        {
+          "type": "text",
+          "id": "sl912",
+          "x": 383,
+          "y": 52.8,
+          "w": 22,
+          "h": 14,
+          "text": "{field.status.slot[1].level}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "align": "right",
+          "visible": "field.status.state == 4 && field.status.slot[1].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "sn913",
+          "x": 264,
+          "y": 68.8,
+          "w": 101,
+          "h": 14,
+          "text": "{field.status.slot[2].name}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.state == 4 && field.status.slot[2].on == 1",
+          "states": [
+            {
+              "when": "field.status.slot[2].active == 1",
+              "set": {
+                "color": "#7fc4ff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "sx914",
+          "x": 264,
+          "y": 68.8,
+          "w": 60,
+          "h": 14,
+          "text": "--------",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "visible": "field.status.state == 4 && field.status.slot[2].on == 0"
+        },
+        {
+          "type": "text",
+          "id": "sl915",
+          "x": 383,
+          "y": 68.8,
+          "w": 22,
+          "h": 14,
+          "text": "{field.status.slot[2].level}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "align": "right",
+          "visible": "field.status.state == 4 && field.status.slot[2].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "qh934",
+          "x": 250,
+          "y": 36.8,
+          "w": 160,
+          "h": 14,
+          "text": "{field.status.entry}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "overflow": "marquee",
+          "visible": "field.status.state == 3"
+        },
+        {
+          "type": "nine",
+          "id": "qb935",
+          "src": "frames/sel_bar.png",
+          "x": 247,
+          "y": 51,
+          "w": 166,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 3 && field.status.sel == 0"
+        },
+        {
+          "type": "image",
+          "id": "ball936",
+          "src": "disc:cursor/ball",
+          "x": 250,
+          "y": 53,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 3 && field.status.sel == 0"
+        },
+        {
+          "type": "text",
+          "id": "qo937",
+          "x": 264,
+          "y": 52.8,
+          "w": 140,
+          "h": 14,
+          "text": "{field.status.option[0].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.state == 3"
+        },
+        {
+          "type": "nine",
+          "id": "qb938",
+          "src": "frames/sel_bar.png",
+          "x": 247,
+          "y": 67,
+          "w": 166,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 3 && field.status.sel == 1"
+        },
+        {
+          "type": "image",
+          "id": "ball939",
+          "src": "disc:cursor/ball",
+          "x": 250,
+          "y": 69,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 3 && field.status.sel == 1"
+        },
+        {
+          "type": "text",
+          "id": "qo940",
+          "x": 264,
+          "y": 68.8,
+          "w": 140,
+          "h": 14,
+          "text": "{field.status.option[1].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.state == 3"
+        },
+        {
+          "type": "nine",
+          "id": "tp941",
+          "src": "frames/g2_list_items.png",
+          "x": 272,
+          "y": 90,
+          "w": 146,
+          "h": 107,
+          "slice": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "filter": "nearest"
+        },
+        {
+          "type": "nine",
+          "id": "tb942",
+          "src": "frames/sel_bar.png",
+          "x": 277,
+          "y": 95.7,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel == 0"
+        },
+        {
+          "type": "image",
+          "id": "ball943",
+          "src": "disc:cursor/ball",
+          "x": 280,
+          "y": 97.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel == 0"
+        },
+        {
+          "type": "image",
+          "id": "ti944",
+          "src": "disc:menu/55-61",
+          "x": 294,
+          "y": 97.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              7,
+              1
+            ]
+          },
+          "frame": "field.status.tech[0].icon - 55",
+          "visible": "field.status.tech[0].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "tl945",
+          "x": 308,
+          "y": 97.3,
+          "w": 103,
+          "h": 14,
+          "text": "{field.status.tech[0].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.tech[0].on == 1",
+          "states": [
+            {
+              "when": "field.status.tech[0].kind == 1",
+              "set": {
+                "font": "f1_yellow"
+              }
+            },
+            {
+              "when": "field.status.tech[0].kind == 2",
+              "set": {
+                "font": "f1_green"
+              }
+            }
+          ]
+        },
+        {
+          "type": "nine",
+          "id": "tb946",
+          "src": "frames/sel_bar.png",
+          "x": 277,
+          "y": 111.7,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel == 1"
+        },
+        {
+          "type": "image",
+          "id": "ball947",
+          "src": "disc:cursor/ball",
+          "x": 280,
+          "y": 113.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel == 1"
+        },
+        {
+          "type": "image",
+          "id": "ti948",
+          "src": "disc:menu/55-61",
+          "x": 294,
+          "y": 113.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              7,
+              1
+            ]
+          },
+          "frame": "field.status.tech[1].icon - 55",
+          "visible": "field.status.tech[1].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "tl949",
+          "x": 308,
+          "y": 113.3,
+          "w": 103,
+          "h": 14,
+          "text": "{field.status.tech[1].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.tech[1].on == 1",
+          "states": [
+            {
+              "when": "field.status.tech[1].kind == 1",
+              "set": {
+                "font": "f1_yellow"
+              }
+            },
+            {
+              "when": "field.status.tech[1].kind == 2",
+              "set": {
+                "font": "f1_green"
+              }
+            }
+          ]
+        },
+        {
+          "type": "nine",
+          "id": "tb950",
+          "src": "frames/sel_bar.png",
+          "x": 277,
+          "y": 127.7,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel == 2"
+        },
+        {
+          "type": "image",
+          "id": "ball951",
+          "src": "disc:cursor/ball",
+          "x": 280,
+          "y": 129.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel == 2"
+        },
+        {
+          "type": "image",
+          "id": "ti952",
+          "src": "disc:menu/55-61",
+          "x": 294,
+          "y": 129.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              7,
+              1
+            ]
+          },
+          "frame": "field.status.tech[2].icon - 55",
+          "visible": "field.status.tech[2].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "tl953",
+          "x": 308,
+          "y": 129.3,
+          "w": 103,
+          "h": 14,
+          "text": "{field.status.tech[2].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.tech[2].on == 1",
+          "states": [
+            {
+              "when": "field.status.tech[2].kind == 1",
+              "set": {
+                "font": "f1_yellow"
+              }
+            },
+            {
+              "when": "field.status.tech[2].kind == 2",
+              "set": {
+                "font": "f1_green"
+              }
+            }
+          ]
+        },
+        {
+          "type": "nine",
+          "id": "tb954",
+          "src": "frames/sel_bar.png",
+          "x": 277,
+          "y": 143.7,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel == 3"
+        },
+        {
+          "type": "image",
+          "id": "ball955",
+          "src": "disc:cursor/ball",
+          "x": 280,
+          "y": 145.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel == 3"
+        },
+        {
+          "type": "image",
+          "id": "ti956",
+          "src": "disc:menu/55-61",
+          "x": 294,
+          "y": 145.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              7,
+              1
+            ]
+          },
+          "frame": "field.status.tech[3].icon - 55",
+          "visible": "field.status.tech[3].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "tl957",
+          "x": 308,
+          "y": 145.3,
+          "w": 103,
+          "h": 14,
+          "text": "{field.status.tech[3].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.tech[3].on == 1",
+          "states": [
+            {
+              "when": "field.status.tech[3].kind == 1",
+              "set": {
+                "font": "f1_yellow"
+              }
+            },
+            {
+              "when": "field.status.tech[3].kind == 2",
+              "set": {
+                "font": "f1_green"
+              }
+            }
+          ]
+        },
+        {
+          "type": "nine",
+          "id": "tb958",
+          "src": "frames/sel_bar.png",
+          "x": 277,
+          "y": 159.7,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel == 4"
+        },
+        {
+          "type": "image",
+          "id": "ball959",
+          "src": "disc:cursor/ball",
+          "x": 280,
+          "y": 161.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel == 4"
+        },
+        {
+          "type": "image",
+          "id": "ti960",
+          "src": "disc:menu/55-61",
+          "x": 294,
+          "y": 161.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              7,
+              1
+            ]
+          },
+          "frame": "field.status.tech[4].icon - 55",
+          "visible": "field.status.tech[4].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "tl961",
+          "x": 308,
+          "y": 161.3,
+          "w": 103,
+          "h": 14,
+          "text": "{field.status.tech[4].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.tech[4].on == 1",
+          "states": [
+            {
+              "when": "field.status.tech[4].kind == 1",
+              "set": {
+                "font": "f1_yellow"
+              }
+            },
+            {
+              "when": "field.status.tech[4].kind == 2",
+              "set": {
+                "font": "f1_green"
+              }
+            }
+          ]
+        },
+        {
+          "type": "nine",
+          "id": "tb962",
+          "src": "frames/sel_bar.png",
+          "x": 277,
+          "y": 175.7,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel == 5"
+        },
+        {
+          "type": "image",
+          "id": "ball963",
+          "src": "disc:cursor/ball",
+          "x": 280,
+          "y": 177.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel == 5"
+        },
+        {
+          "type": "image",
+          "id": "ti964",
+          "src": "disc:menu/55-61",
+          "x": 294,
+          "y": 177.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              7,
+              1
+            ]
+          },
+          "frame": "field.status.tech[5].icon - 55",
+          "visible": "field.status.tech[5].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "tl965",
+          "x": 308,
+          "y": 177.3,
+          "w": 103,
+          "h": 14,
+          "text": "{field.status.tech[5].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.tech[5].on == 1",
+          "states": [
+            {
+              "when": "field.status.tech[5].kind == 1",
+              "set": {
+                "font": "f1_yellow"
+              }
+            },
+            {
+              "when": "field.status.tech[5].kind == 2",
+              "set": {
+                "font": "f1_green"
+              }
+            }
+          ]
+        },
+        {
+          "type": "nine",
+          "id": "hband968",
+          "src": "frames/band.png",
+          "x": 48,
+          "y": 199,
+          "w": 330,
+          "h": 38,
+          "slice": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "filter": "nearest",
+          "visible": "field.status.help_lines > 0"
+        },
+        {
+          "type": "text",
+          "id": "h1969",
+          "x": 59,
+          "y": 203.8,
+          "w": 308,
+          "h": 14,
+          "text": "{field.status.help1}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.help_lines == 2"
+        },
+        {
+          "type": "text",
+          "id": "h1970",
+          "x": 59,
+          "y": 211,
+          "w": 308,
+          "h": 14,
+          "text": "{field.status.help1}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.help_lines == 1"
+        },
+        {
+          "type": "text",
+          "id": "h2971",
+          "x": 59,
+          "y": 217.8,
+          "w": 308,
+          "h": 14,
+          "text": "{field.status.help2}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "overflow": "marquee",
+          "visible": "field.status.help_lines == 2"
+        },
+        {
+          "type": "text",
+          "id": "pm966",
+          "x": 326,
+          "y": 211,
+          "w": 18,
+          "h": 14,
+          "text": "{field.status.mp_label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "visible": "field.status.mp_cost >= 0"
+        },
+        {
+          "type": "text",
+          "id": "pv967",
+          "x": 346,
+          "y": 211,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.mp_cost}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.mp_cost >= 0"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "narrow",
+      "anchor": "tc",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "visible": "!view.wide",
+      "children": [
+        {
+          "type": "nine",
+          "id": "bg972",
+          "src": "disc:status/bg",
+          "x": -53,
+          "y": 0,
+          "w": 426,
+          "h": 240,
+          "slice": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "filter": "nearest",
+          "tile": true,
+          "opacity": 0.55
+        },
+        {
+          "type": "repeat",
+          "id": "card973",
+          "list": "field.status.card",
+          "component": "fm_card_n",
+          "max": 1,
+          "x": 4,
+          "y": 31,
+          "layout": "column",
+          "gap": 2
+        },
+        {
+          "type": "nine",
+          "id": "band974",
+          "src": "frames/band.png",
+          "x": 4,
+          "y": 4,
+          "w": 164,
+          "h": 24,
+          "slice": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "title975",
+          "x": 15,
+          "y": 8.6,
+          "w": 147,
+          "h": 14,
+          "text": "{field.status.title}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee"
+        },
+        {
+          "type": "nine",
+          "id": "sp976",
+          "src": "frames/g2_list_items.png",
+          "x": 4,
+          "y": 88,
+          "w": 164,
+          "h": 109,
+          "slice": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "en977",
+          "x": 10,
+          "y": 97.4,
+          "w": 152,
+          "h": 14,
+          "text": "{field.status.entry}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee"
+        },
+        {
+          "type": "text",
+          "id": "lv978",
+          "x": 10,
+          "y": 157.4,
+          "w": 73,
+          "h": 14,
+          "text": "{field.status.level_label} {field.status.entry_level}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "visible": "field.status.entry_level >= 0"
+        },
+        {
+          "type": "text",
+          "id": "lv979",
+          "x": 10,
+          "y": 157.4,
+          "w": 73,
+          "h": 14,
+          "text": "{field.status.level_label} --",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "visible": "field.status.entry_level < 0"
+        },
+        {
+          "type": "image",
+          "id": "si980",
+          "src": "disc:menu/37",
+          "x": 10,
+          "y": 112.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv981",
+          "x": 24,
+          "y": 112.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[0].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": [
+            {
+              "when": "field.status.stat[0].cut == 1",
+              "set": {
+                "font": "f1_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "si982",
+          "src": "disc:menu/38",
+          "x": 10,
+          "y": 127.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv983",
+          "x": 24,
+          "y": 127.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[1].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": [
+            {
+              "when": "field.status.stat[1].cut == 1",
+              "set": {
+                "font": "f1_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "si984",
+          "src": "disc:menu/39",
+          "x": 10,
+          "y": 142.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv985",
+          "x": 24,
+          "y": 142.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[2].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": [
+            {
+              "when": "field.status.stat[2].cut == 1",
+              "set": {
+                "font": "f1_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "si986",
+          "src": "disc:menu/40",
+          "x": 48,
+          "y": 112.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv987",
+          "x": 62,
+          "y": 112.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[3].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": [
+            {
+              "when": "field.status.stat[3].cut == 1",
+              "set": {
+                "font": "f1_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "si988",
+          "src": "disc:menu/41",
+          "x": 48,
+          "y": 127.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv989",
+          "x": 62,
+          "y": 127.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[4].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": [
+            {
+              "when": "field.status.stat[4].cut == 1",
+              "set": {
+                "font": "f1_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "si990",
+          "src": "disc:menu/42",
+          "x": 48,
+          "y": 142.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv991",
+          "x": 62,
+          "y": 142.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[5].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": [
+            {
+              "when": "field.status.stat[5].cut == 1",
+              "set": {
+                "font": "f1_purple"
+              }
+            }
+          ]
+        },
+        {
+          "type": "image",
+          "id": "si992",
+          "src": "disc:menu/43",
+          "x": 89,
+          "y": 112.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv993",
+          "x": 103,
+          "y": 112.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[6].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": []
+        },
+        {
+          "type": "image",
+          "id": "si994",
+          "src": "disc:menu/44",
+          "x": 89,
+          "y": 127.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv995",
+          "x": 103,
+          "y": 127.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[7].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": []
+        },
+        {
+          "type": "image",
+          "id": "si996",
+          "src": "disc:menu/45",
+          "x": 89,
+          "y": 142.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv997",
+          "x": 103,
+          "y": 142.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[8].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": []
+        },
+        {
+          "type": "image",
+          "id": "si998",
+          "src": "disc:menu/46",
+          "x": 89,
+          "y": 157.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv999",
+          "x": 103,
+          "y": 157.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[9].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": []
+        },
+        {
+          "type": "image",
+          "id": "si1000",
+          "src": "disc:menu/47",
+          "x": 89,
+          "y": 172.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv1001",
+          "x": 103,
+          "y": 172.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[10].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": []
+        },
+        {
+          "type": "image",
+          "id": "si1002",
+          "src": "disc:menu/48",
+          "x": 127,
+          "y": 112.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv1003",
+          "x": 141,
+          "y": 112.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[11].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": []
+        },
+        {
+          "type": "image",
+          "id": "si1004",
+          "src": "disc:menu/49",
+          "x": 127,
+          "y": 127.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest"
+        },
+        {
+          "type": "text",
+          "id": "sv1005",
+          "x": 141,
+          "y": 127.39999999999999,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[12].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "states": []
+        },
+        {
+          "type": "image",
+          "id": "si1006",
+          "src": "icons/elements_8-10.png",
+          "x": 127,
+          "y": 142.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              3,
+              1
+            ]
+          },
+          "frame": 0
+        },
+        {
+          "type": "text",
+          "id": "sv1007",
+          "x": 141,
+          "y": 142.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[13].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.stat[13].value >= 0"
+        },
+        {
+          "type": "text",
+          "id": "sn1008",
+          "x": 141,
+          "y": 142.4,
+          "w": 21,
+          "h": 14,
+          "text": "--",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.stat[13].value < 0"
+        },
+        {
+          "type": "image",
+          "id": "si1009",
+          "src": "icons/elements_8-10.png",
+          "x": 127,
+          "y": 157.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              3,
+              1
+            ]
+          },
+          "frame": 1
+        },
+        {
+          "type": "text",
+          "id": "sv1010",
+          "x": 141,
+          "y": 157.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[14].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.stat[14].value >= 0"
+        },
+        {
+          "type": "text",
+          "id": "sn1011",
+          "x": 141,
+          "y": 157.4,
+          "w": 21,
+          "h": 14,
+          "text": "--",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.stat[14].value < 0"
+        },
+        {
+          "type": "image",
+          "id": "si1012",
+          "src": "icons/elements_8-10.png",
+          "x": 127,
+          "y": 172.6,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              3,
+              1
+            ]
+          },
+          "frame": 2
+        },
+        {
+          "type": "text",
+          "id": "sv1013",
+          "x": 141,
+          "y": 172.4,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.stat[15].shown}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.stat[15].value >= 0"
+        },
+        {
+          "type": "text",
+          "id": "sn1014",
+          "x": 141,
+          "y": 172.4,
+          "w": 21,
+          "h": 14,
+          "text": "--",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.stat[15].value < 0"
+        },
+        {
+          "type": "nine",
+          "id": "sp11015",
+          "src": "frames/g2_list_items.png",
+          "x": 170,
+          "y": 31,
+          "w": 146,
+          "h": 56,
+          "slice": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "filter": "nearest",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5)"
+        },
+        {
+          "type": "nine",
+          "id": "sp31016",
+          "src": "frames/g2_list_items.png",
+          "x": 170,
+          "y": 31,
+          "w": 146,
+          "h": 56,
+          "slice": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "filter": "nearest",
+          "visible": "(field.status.state == 3 || field.status.state == 4)"
+        },
+        {
+          "type": "nine",
+          "id": "bs1035",
+          "src": "frames/sel_bar.png",
+          "x": 175,
+          "y": 35,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 2 && field.status.sel == 0"
+        },
+        {
+          "type": "image",
+          "id": "ball1036",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 37,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 2 && field.status.sel == 0"
+        },
+        {
+          "type": "nine",
+          "id": "bo1037",
+          "src": "frames/sel_bar_off.png",
+          "x": 175,
+          "y": 35,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel2 == 0"
+        },
+        {
+          "type": "image",
+          "id": "ball1038",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 37,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel2 == 0"
+        },
+        {
+          "type": "nine",
+          "id": "bo1039",
+          "src": "frames/sel_bar_off.png",
+          "x": 175,
+          "y": 35,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 4 && field.status.sel2 == 0"
+        },
+        {
+          "type": "image",
+          "id": "ball1040",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 37,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 4 && field.status.sel2 == 0"
+        },
+        {
+          "type": "nine",
+          "id": "bs1041",
+          "src": "frames/sel_bar.png",
+          "x": 175,
+          "y": 51,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 2 && field.status.sel == 1"
+        },
+        {
+          "type": "image",
+          "id": "ball1042",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 53,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 2 && field.status.sel == 1"
+        },
+        {
+          "type": "nine",
+          "id": "bo1043",
+          "src": "frames/sel_bar_off.png",
+          "x": 175,
+          "y": 51,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel2 == 1"
+        },
+        {
+          "type": "image",
+          "id": "ball1044",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 53,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel2 == 1"
+        },
+        {
+          "type": "nine",
+          "id": "bo1045",
+          "src": "frames/sel_bar_off.png",
+          "x": 175,
+          "y": 51,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 4 && field.status.sel2 == 1"
+        },
+        {
+          "type": "image",
+          "id": "ball1046",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 53,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 4 && field.status.sel2 == 1"
+        },
+        {
+          "type": "nine",
+          "id": "bs1047",
+          "src": "frames/sel_bar.png",
+          "x": 175,
+          "y": 67,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 2 && field.status.sel == 2"
+        },
+        {
+          "type": "image",
+          "id": "ball1048",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 69,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 2 && field.status.sel == 2"
+        },
+        {
+          "type": "nine",
+          "id": "bo1049",
+          "src": "frames/sel_bar_off.png",
+          "x": 175,
+          "y": 67,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel2 == 2"
+        },
+        {
+          "type": "image",
+          "id": "ball1050",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 69,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel2 == 2"
+        },
+        {
+          "type": "nine",
+          "id": "bo1051",
+          "src": "frames/sel_bar_off.png",
+          "x": 175,
+          "y": 67,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 4 && field.status.sel2 == 2"
+        },
+        {
+          "type": "image",
+          "id": "ball1052",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 69,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 4 && field.status.sel2 == 2"
+        },
+        {
+          "type": "text",
+          "id": "sn1017",
+          "x": 192,
+          "y": 36.8,
+          "w": 101,
+          "h": 14,
+          "text": "{field.status.slot[0].name}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[0].on == 1",
+          "states": [
+            {
+              "when": "field.status.slot[0].active == 1",
+              "set": {
+                "color": "#7fc4ff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "sx1018",
+          "x": 192,
+          "y": 36.8,
+          "w": 60,
+          "h": 14,
+          "text": "--------",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[0].on == 0"
+        },
+        {
+          "type": "text",
+          "id": "sl1019",
+          "x": 281,
+          "y": 36.8,
+          "w": 22,
+          "h": 14,
+          "text": "{field.status.slot[0].level}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "align": "right",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[0].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "sn1020",
+          "x": 192,
+          "y": 52.8,
+          "w": 101,
+          "h": 14,
+          "text": "{field.status.slot[1].name}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[1].on == 1",
+          "states": [
+            {
+              "when": "field.status.slot[1].active == 1",
+              "set": {
+                "color": "#7fc4ff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "sx1021",
+          "x": 192,
+          "y": 52.8,
+          "w": 60,
+          "h": 14,
+          "text": "--------",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[1].on == 0"
+        },
+        {
+          "type": "text",
+          "id": "sl1022",
+          "x": 281,
+          "y": 52.8,
+          "w": 22,
+          "h": 14,
+          "text": "{field.status.slot[1].level}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "align": "right",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[1].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "sn1023",
+          "x": 192,
+          "y": 68.8,
+          "w": 101,
+          "h": 14,
+          "text": "{field.status.slot[2].name}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[2].on == 1",
+          "states": [
+            {
+              "when": "field.status.slot[2].active == 1",
+              "set": {
+                "color": "#7fc4ff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "sx1024",
+          "x": 192,
+          "y": 68.8,
+          "w": 60,
+          "h": 14,
+          "text": "--------",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[2].on == 0"
+        },
+        {
+          "type": "text",
+          "id": "sl1025",
+          "x": 281,
+          "y": 68.8,
+          "w": 22,
+          "h": 14,
+          "text": "{field.status.slot[2].level}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "align": "right",
+          "visible": "(field.status.state == 1 || field.status.state == 2 || field.status.state == 5) && field.status.slot[2].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "sn1026",
+          "x": 192,
+          "y": 36.8,
+          "w": 101,
+          "h": 14,
+          "text": "{field.status.slot[0].name}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.state == 4 && field.status.slot[0].on == 1",
+          "states": [
+            {
+              "when": "field.status.slot[0].active == 1",
+              "set": {
+                "color": "#7fc4ff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "sx1027",
+          "x": 192,
+          "y": 36.8,
+          "w": 60,
+          "h": 14,
+          "text": "--------",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "visible": "field.status.state == 4 && field.status.slot[0].on == 0"
+        },
+        {
+          "type": "text",
+          "id": "sl1028",
+          "x": 281,
+          "y": 36.8,
+          "w": 22,
+          "h": 14,
+          "text": "{field.status.slot[0].level}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "align": "right",
+          "visible": "field.status.state == 4 && field.status.slot[0].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "sn1029",
+          "x": 192,
+          "y": 52.8,
+          "w": 101,
+          "h": 14,
+          "text": "{field.status.slot[1].name}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.state == 4 && field.status.slot[1].on == 1",
+          "states": [
+            {
+              "when": "field.status.slot[1].active == 1",
+              "set": {
+                "color": "#7fc4ff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "sx1030",
+          "x": 192,
+          "y": 52.8,
+          "w": 60,
+          "h": 14,
+          "text": "--------",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "visible": "field.status.state == 4 && field.status.slot[1].on == 0"
+        },
+        {
+          "type": "text",
+          "id": "sl1031",
+          "x": 281,
+          "y": 52.8,
+          "w": 22,
+          "h": 14,
+          "text": "{field.status.slot[1].level}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "align": "right",
+          "visible": "field.status.state == 4 && field.status.slot[1].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "sn1032",
+          "x": 192,
+          "y": 68.8,
+          "w": 101,
+          "h": 14,
+          "text": "{field.status.slot[2].name}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.state == 4 && field.status.slot[2].on == 1",
+          "states": [
+            {
+              "when": "field.status.slot[2].active == 1",
+              "set": {
+                "color": "#7fc4ff"
+              }
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "id": "sx1033",
+          "x": 192,
+          "y": 68.8,
+          "w": 60,
+          "h": 14,
+          "text": "--------",
+          "font": "f1_grey",
+          "size": 12,
+          "color": "$ink",
+          "visible": "field.status.state == 4 && field.status.slot[2].on == 0"
+        },
+        {
+          "type": "text",
+          "id": "sl1034",
+          "x": 281,
+          "y": 68.8,
+          "w": 22,
+          "h": 14,
+          "text": "{field.status.slot[2].level}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "align": "right",
+          "visible": "field.status.state == 4 && field.status.slot[2].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "qh1053",
+          "x": 178,
+          "y": 36.8,
+          "w": 130,
+          "h": 14,
+          "text": "{field.status.entry}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "overflow": "marquee",
+          "visible": "field.status.state == 3"
+        },
+        {
+          "type": "nine",
+          "id": "qb1054",
+          "src": "frames/sel_bar.png",
+          "x": 175,
+          "y": 51,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 3 && field.status.sel == 0"
+        },
+        {
+          "type": "image",
+          "id": "ball1055",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 53,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 3 && field.status.sel == 0"
+        },
+        {
+          "type": "text",
+          "id": "qo1056",
+          "x": 192,
+          "y": 52.8,
+          "w": 110,
+          "h": 14,
+          "text": "{field.status.option[0].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.state == 3"
+        },
+        {
+          "type": "nine",
+          "id": "qb1057",
+          "src": "frames/sel_bar.png",
+          "x": 175,
+          "y": 67,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 3 && field.status.sel == 1"
+        },
+        {
+          "type": "image",
+          "id": "ball1058",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 69,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 3 && field.status.sel == 1"
+        },
+        {
+          "type": "text",
+          "id": "qo1059",
+          "x": 192,
+          "y": 68.8,
+          "w": 110,
+          "h": 14,
+          "text": "{field.status.option[1].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.state == 3"
+        },
+        {
+          "type": "nine",
+          "id": "tp1060",
+          "src": "frames/g2_list_items.png",
+          "x": 170,
+          "y": 90,
+          "w": 146,
+          "h": 107,
+          "slice": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "filter": "nearest"
+        },
+        {
+          "type": "nine",
+          "id": "tb1061",
+          "src": "frames/sel_bar.png",
+          "x": 175,
+          "y": 95.7,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel == 0"
+        },
+        {
+          "type": "image",
+          "id": "ball1062",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 97.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel == 0"
+        },
+        {
+          "type": "image",
+          "id": "ti1063",
+          "src": "disc:menu/55-61",
+          "x": 192,
+          "y": 97.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              7,
+              1
+            ]
+          },
+          "frame": "field.status.tech[0].icon - 55",
+          "visible": "field.status.tech[0].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "tl1064",
+          "x": 206,
+          "y": 97.3,
+          "w": 103,
+          "h": 14,
+          "text": "{field.status.tech[0].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.tech[0].on == 1",
+          "states": [
+            {
+              "when": "field.status.tech[0].kind == 1",
+              "set": {
+                "font": "f1_yellow"
+              }
+            },
+            {
+              "when": "field.status.tech[0].kind == 2",
+              "set": {
+                "font": "f1_green"
+              }
+            }
+          ]
+        },
+        {
+          "type": "nine",
+          "id": "tb1065",
+          "src": "frames/sel_bar.png",
+          "x": 175,
+          "y": 111.7,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel == 1"
+        },
+        {
+          "type": "image",
+          "id": "ball1066",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 113.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel == 1"
+        },
+        {
+          "type": "image",
+          "id": "ti1067",
+          "src": "disc:menu/55-61",
+          "x": 192,
+          "y": 113.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              7,
+              1
+            ]
+          },
+          "frame": "field.status.tech[1].icon - 55",
+          "visible": "field.status.tech[1].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "tl1068",
+          "x": 206,
+          "y": 113.3,
+          "w": 103,
+          "h": 14,
+          "text": "{field.status.tech[1].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.tech[1].on == 1",
+          "states": [
+            {
+              "when": "field.status.tech[1].kind == 1",
+              "set": {
+                "font": "f1_yellow"
+              }
+            },
+            {
+              "when": "field.status.tech[1].kind == 2",
+              "set": {
+                "font": "f1_green"
+              }
+            }
+          ]
+        },
+        {
+          "type": "nine",
+          "id": "tb1069",
+          "src": "frames/sel_bar.png",
+          "x": 175,
+          "y": 127.7,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel == 2"
+        },
+        {
+          "type": "image",
+          "id": "ball1070",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 129.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel == 2"
+        },
+        {
+          "type": "image",
+          "id": "ti1071",
+          "src": "disc:menu/55-61",
+          "x": 192,
+          "y": 129.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              7,
+              1
+            ]
+          },
+          "frame": "field.status.tech[2].icon - 55",
+          "visible": "field.status.tech[2].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "tl1072",
+          "x": 206,
+          "y": 129.3,
+          "w": 103,
+          "h": 14,
+          "text": "{field.status.tech[2].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.tech[2].on == 1",
+          "states": [
+            {
+              "when": "field.status.tech[2].kind == 1",
+              "set": {
+                "font": "f1_yellow"
+              }
+            },
+            {
+              "when": "field.status.tech[2].kind == 2",
+              "set": {
+                "font": "f1_green"
+              }
+            }
+          ]
+        },
+        {
+          "type": "nine",
+          "id": "tb1073",
+          "src": "frames/sel_bar.png",
+          "x": 175,
+          "y": 143.7,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel == 3"
+        },
+        {
+          "type": "image",
+          "id": "ball1074",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 145.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel == 3"
+        },
+        {
+          "type": "image",
+          "id": "ti1075",
+          "src": "disc:menu/55-61",
+          "x": 192,
+          "y": 145.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              7,
+              1
+            ]
+          },
+          "frame": "field.status.tech[3].icon - 55",
+          "visible": "field.status.tech[3].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "tl1076",
+          "x": 206,
+          "y": 145.3,
+          "w": 103,
+          "h": 14,
+          "text": "{field.status.tech[3].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.tech[3].on == 1",
+          "states": [
+            {
+              "when": "field.status.tech[3].kind == 1",
+              "set": {
+                "font": "f1_yellow"
+              }
+            },
+            {
+              "when": "field.status.tech[3].kind == 2",
+              "set": {
+                "font": "f1_green"
+              }
+            }
+          ]
+        },
+        {
+          "type": "nine",
+          "id": "tb1077",
+          "src": "frames/sel_bar.png",
+          "x": 175,
+          "y": 159.7,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel == 4"
+        },
+        {
+          "type": "image",
+          "id": "ball1078",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 161.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel == 4"
+        },
+        {
+          "type": "image",
+          "id": "ti1079",
+          "src": "disc:menu/55-61",
+          "x": 192,
+          "y": 161.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              7,
+              1
+            ]
+          },
+          "frame": "field.status.tech[4].icon - 55",
+          "visible": "field.status.tech[4].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "tl1080",
+          "x": 206,
+          "y": 161.3,
+          "w": 103,
+          "h": 14,
+          "text": "{field.status.tech[4].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.tech[4].on == 1",
+          "states": [
+            {
+              "when": "field.status.tech[4].kind == 1",
+              "set": {
+                "font": "f1_yellow"
+              }
+            },
+            {
+              "when": "field.status.tech[4].kind == 2",
+              "set": {
+                "font": "f1_green"
+              }
+            }
+          ]
+        },
+        {
+          "type": "nine",
+          "id": "tb1081",
+          "src": "frames/sel_bar.png",
+          "x": 175,
+          "y": 175.7,
+          "w": 136,
+          "h": 16,
+          "slice": [
+            4,
+            4,
+            4,
+            4
+          ],
+          "filter": "nearest",
+          "visible": "field.status.state == 5 && field.status.sel == 5"
+        },
+        {
+          "type": "image",
+          "id": "ball1082",
+          "src": "disc:cursor/ball",
+          "x": 178,
+          "y": 177.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              12,
+              1
+            ]
+          },
+          "frame_anim": [
+            12,
+            30
+          ],
+          "visible": "field.status.state == 5 && field.status.sel == 5"
+        },
+        {
+          "type": "image",
+          "id": "ti1083",
+          "src": "disc:menu/55-61",
+          "x": 192,
+          "y": 177.5,
+          "w": 12,
+          "h": 12,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              7,
+              1
+            ]
+          },
+          "frame": "field.status.tech[5].icon - 55",
+          "visible": "field.status.tech[5].on == 1"
+        },
+        {
+          "type": "text",
+          "id": "tl1084",
+          "x": 206,
+          "y": 177.3,
+          "w": 103,
+          "h": 14,
+          "text": "{field.status.tech[5].label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.tech[5].on == 1",
+          "states": [
+            {
+              "when": "field.status.tech[5].kind == 1",
+              "set": {
+                "font": "f1_yellow"
+              }
+            },
+            {
+              "when": "field.status.tech[5].kind == 2",
+              "set": {
+                "font": "f1_green"
+              }
+            }
+          ]
+        },
+        {
+          "type": "nine",
+          "id": "hband1087",
+          "src": "frames/band.png",
+          "x": 4,
+          "y": 199,
+          "w": 312,
+          "h": 38,
+          "slice": [
+            10,
+            10,
+            10,
+            10
+          ],
+          "filter": "nearest",
+          "visible": "field.status.help_lines > 0"
+        },
+        {
+          "type": "text",
+          "id": "h11088",
+          "x": 15,
+          "y": 203.8,
+          "w": 290,
+          "h": 14,
+          "text": "{field.status.help1}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.help_lines == 2"
+        },
+        {
+          "type": "text",
+          "id": "h11089",
+          "x": 15,
+          "y": 211,
+          "w": 290,
+          "h": 14,
+          "text": "{field.status.help1}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "overflow": "marquee",
+          "visible": "field.status.help_lines == 1"
+        },
+        {
+          "type": "text",
+          "id": "h21090",
+          "x": 15,
+          "y": 217.8,
+          "w": 290,
+          "h": 14,
+          "text": "{field.status.help2}",
+          "font": "f1",
+          "size": 12,
+          "color": "$tag",
+          "overflow": "marquee",
+          "visible": "field.status.help_lines == 2"
+        },
+        {
+          "type": "text",
+          "id": "pm1085",
+          "x": 264,
+          "y": 211,
+          "w": 18,
+          "h": 14,
+          "text": "{field.status.mp_label}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "visible": "field.status.mp_cost >= 0"
+        },
+        {
+          "type": "text",
+          "id": "pv1086",
+          "x": 284,
+          "y": 211,
+          "w": 21,
+          "h": 14,
+          "text": "{field.status.mp_cost}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "align": "right",
+          "visible": "field.status.mp_cost >= 0"
+        }
+      ]
+    }
+  ]
+}
