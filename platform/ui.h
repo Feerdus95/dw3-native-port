@@ -103,6 +103,7 @@ const char *ui_screen_name(const UiTheme *t, int i);
 int ui_screen_find(const UiTheme *t, const char *name); /* -1: the theme has no such screen */
 void ui_screen_show(UiTheme *t, int screen, int on);    /* starts its show / hide animations */
 int ui_screen_shown(const UiTheme *t, int screen);
+int ui_screen_active(const UiTheme *t, int screen); /* shown, or still playing its hide animations */
 
 /* The frame: animations stepped by dt seconds, values read from the provider, every shown screen's triangles into out */
 void ui_frame(UiTheme *t, const UiView *view, float dt, UiDrawList *out);

@@ -988,6 +988,11 @@ int ui_screen_find(const UiTheme *t, const char *name) {
     return -1;
 }
 
+/* shown, or still playing its hide animations */
+int ui_screen_active(const UiTheme *t, int s) {
+    return s >= 0 && s < t->nscreen && screen_active(t, s);
+}
+
 int ui_screen_shown(const UiTheme *t, int s) {
     return s >= 0 && s < t->nscreen && t->screen[s].shown;
 }
