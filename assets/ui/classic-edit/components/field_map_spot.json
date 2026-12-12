@@ -1,0 +1,26 @@
+{
+  "component": "field_map_spot",
+  "size": [
+    1,
+    1
+  ],
+  "elements": [
+    {
+      "type": "image",
+      "id": "hex",
+      "src": "disc:status/spots",
+      "x": 0,
+      "y": 0,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          38,
+          1
+        ]
+      },
+      "frame": "{item}.sprite",
+      "x_bind": "{item}.x",
+      "y_bind": "{item}.y"
+    }
+  ]
+}

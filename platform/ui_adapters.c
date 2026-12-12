@@ -3,6 +3,7 @@
 #include "ui_game.h"
 
 extern const UiAdapter UI_BATTLE;
+extern const UiAdapter UI_FIELD_MAP;
 extern const UiAdapter UI_FIELD_MENU;
 
-const UiAdapter *const UI_ADAPTERS[] = {&UI_BATTLE, &UI_FIELD_MENU, NULL};
+const UiAdapter *const UI_ADAPTERS[] = {&UI_BATTLE, &UI_FIELD_MAP, &UI_FIELD_MENU, NULL};

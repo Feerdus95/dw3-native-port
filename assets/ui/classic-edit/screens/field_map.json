@@ -1,0 +1,1415 @@
+{
+  "screen": "field_map",
+  "elements": [
+    {
+      "type": "group",
+      "id": "bg_wide",
+      "anchor": "tc",
+      "x": 0,
+      "y": 0,
+      "w": 426,
+      "h": 240,
+      "visible": "view.wide",
+      "children": [
+        {
+          "type": "nine",
+          "id": "bg",
+          "src": "disc:status/bg",
+          "x": 0,
+          "y": 0,
+          "w": 426,
+          "h": 240,
+          "slice": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "tile": true,
+          "filter": "nearest",
+          "opacity": 0.55
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "bg_narrow",
+      "anchor": "tc",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "visible": "!view.wide",
+      "children": [
+        {
+          "type": "nine",
+          "id": "bg",
+          "src": "disc:status/bg",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "slice": [
+            0,
+            0,
+            0,
+            0
+          ],
+          "tile": true,
+          "filter": "nearest",
+          "opacity": 0.55
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "stage",
+      "anchor": "tc",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "clip": true,
+      "children": [
+        {
+          "type": "image",
+          "id": "map",
+          "src": "disc:status/map",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.scroll_x",
+          "y_bind": "field.map.scroll_y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0"
+        },
+        {
+          "type": "image",
+          "id": "map2",
+          "src": "disc:status/map@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.scroll_x",
+          "y_bind": "field.map.scroll_y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna1",
+          "src": "disc:status/town/1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[0].x",
+          "y_bind": "field.map.town[0].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[0].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna2",
+          "src": "disc:status/town/2",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[1].x",
+          "y_bind": "field.map.town[1].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[1].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna3",
+          "src": "disc:status/town/3",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[2].x",
+          "y_bind": "field.map.town[2].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[2].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna4",
+          "src": "disc:status/town/4",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[3].x",
+          "y_bind": "field.map.town[3].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[3].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna5",
+          "src": "disc:status/town/5",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[4].x",
+          "y_bind": "field.map.town[4].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[4].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna6",
+          "src": "disc:status/town/6",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[5].x",
+          "y_bind": "field.map.town[5].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[5].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna7",
+          "src": "disc:status/town/7",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[6].x",
+          "y_bind": "field.map.town[6].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[6].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna8",
+          "src": "disc:status/town/8",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[7].x",
+          "y_bind": "field.map.town[7].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[7].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna9",
+          "src": "disc:status/town/9",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[8].x",
+          "y_bind": "field.map.town[8].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[8].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna10",
+          "src": "disc:status/town/10",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[9].x",
+          "y_bind": "field.map.town[9].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[9].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna11",
+          "src": "disc:status/town/11",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[10].x",
+          "y_bind": "field.map.town[10].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[10].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna12",
+          "src": "disc:status/town/12",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[11].x",
+          "y_bind": "field.map.town[11].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[11].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna13",
+          "src": "disc:status/town/13",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[12].x",
+          "y_bind": "field.map.town[12].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[12].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna14",
+          "src": "disc:status/town/14",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[13].x",
+          "y_bind": "field.map.town[13].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[13].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna15",
+          "src": "disc:status/town/15",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[14].x",
+          "y_bind": "field.map.town[14].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[14].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna16",
+          "src": "disc:status/town/16",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[15].x",
+          "y_bind": "field.map.town[15].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[15].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna17",
+          "src": "disc:status/town/17",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[16].x",
+          "y_bind": "field.map.town[16].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[16].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna18",
+          "src": "disc:status/town/18",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[17].x",
+          "y_bind": "field.map.town[17].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[17].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna19",
+          "src": "disc:status/town/19",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[18].x",
+          "y_bind": "field.map.town[18].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[18].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna20",
+          "src": "disc:status/town/20",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[19].x",
+          "y_bind": "field.map.town[19].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[19].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna21",
+          "src": "disc:status/town/21",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[20].x",
+          "y_bind": "field.map.town[20].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[20].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "towna22",
+          "src": "disc:status/town/22",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[21].x",
+          "y_bind": "field.map.town[21].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 0 && field.map.town[21].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb1",
+          "src": "disc:status/town/1@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[0].x",
+          "y_bind": "field.map.town[0].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[0].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb2",
+          "src": "disc:status/town/2@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[1].x",
+          "y_bind": "field.map.town[1].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[1].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb3",
+          "src": "disc:status/town/3@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[2].x",
+          "y_bind": "field.map.town[2].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[2].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb4",
+          "src": "disc:status/town/4@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[3].x",
+          "y_bind": "field.map.town[3].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[3].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb5",
+          "src": "disc:status/town/5@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[4].x",
+          "y_bind": "field.map.town[4].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[4].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb6",
+          "src": "disc:status/town/6@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[5].x",
+          "y_bind": "field.map.town[5].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[5].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb7",
+          "src": "disc:status/town/7@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[6].x",
+          "y_bind": "field.map.town[6].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[6].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb8",
+          "src": "disc:status/town/8@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[7].x",
+          "y_bind": "field.map.town[7].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[7].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb9",
+          "src": "disc:status/town/9@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[8].x",
+          "y_bind": "field.map.town[8].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[8].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb10",
+          "src": "disc:status/town/10@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[9].x",
+          "y_bind": "field.map.town[9].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[9].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb11",
+          "src": "disc:status/town/11@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[10].x",
+          "y_bind": "field.map.town[10].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[10].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb12",
+          "src": "disc:status/town/12@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[11].x",
+          "y_bind": "field.map.town[11].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[11].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb13",
+          "src": "disc:status/town/13@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[12].x",
+          "y_bind": "field.map.town[12].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[12].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb14",
+          "src": "disc:status/town/14@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[13].x",
+          "y_bind": "field.map.town[13].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[13].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb15",
+          "src": "disc:status/town/15@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[14].x",
+          "y_bind": "field.map.town[14].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[14].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb16",
+          "src": "disc:status/town/16@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[15].x",
+          "y_bind": "field.map.town[15].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[15].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb17",
+          "src": "disc:status/town/17@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[16].x",
+          "y_bind": "field.map.town[16].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[16].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb18",
+          "src": "disc:status/town/18@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[17].x",
+          "y_bind": "field.map.town[17].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[17].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb19",
+          "src": "disc:status/town/19@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[18].x",
+          "y_bind": "field.map.town[18].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[18].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb20",
+          "src": "disc:status/town/20@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[19].x",
+          "y_bind": "field.map.town[19].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[19].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb21",
+          "src": "disc:status/town/21@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[20].x",
+          "y_bind": "field.map.town[20].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[20].on == 1"
+        },
+        {
+          "type": "image",
+          "id": "townb22",
+          "src": "disc:status/town/22@1",
+          "x": 0,
+          "y": 0,
+          "x_bind": "field.map.town[21].x",
+          "y_bind": "field.map.town[21].y",
+          "filter": "nearest",
+          "visible": "field.map.half == 1 && field.map.town[21].on == 1"
+        },
+        {
+          "type": "repeat",
+          "id": "spots",
+          "list": "field.map.spot",
+          "component": "field_map_spot",
+          "max": 46,
+          "x": 0,
+          "y": 0,
+          "layout": "stack"
+        },
+        {
+          "type": "image",
+          "id": "home",
+          "src": "disc:status/home",
+          "x": 0,
+          "y": 0,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              3,
+              1
+            ]
+          },
+          "frame": "field.map.home_frame",
+          "x_bind": "field.map.home_x + 3",
+          "y_bind": "field.map.home_y - 39",
+          "visible": "field.map.home == 1 && field.map.home_left == 0"
+        },
+        {
+          "type": "image",
+          "id": "home_left",
+          "src": "disc:status/home_left",
+          "x": 0,
+          "y": 0,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              3,
+              1
+            ]
+          },
+          "frame": "field.map.home_frame",
+          "x_bind": "field.map.home_x - 33",
+          "y_bind": "field.map.home_y - 39",
+          "visible": "field.map.home == 1 && field.map.home_left == 1"
+        },
+        {
+          "type": "image",
+          "id": "pointer",
+          "src": "disc:status/pointer",
+          "x": 0,
+          "y": 0,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              3,
+              1
+            ]
+          },
+          "frame": "field.map.frame",
+          "x_bind": "field.map.pointer_x - 2",
+          "y_bind": "field.map.pointer_y",
+          "visible": "field.map.pointer == 1"
+        },
+        {
+          "type": "image",
+          "id": "cursor",
+          "src": "disc:status/cursor",
+          "x": 0,
+          "y": 0,
+          "filter": "nearest",
+          "frames": {
+            "grid": [
+              3,
+              1
+            ]
+          },
+          "frame": "field.map.frame",
+          "x_bind": "field.map.cursor_x - 19",
+          "y_bind": "field.map.cursor_y - 15",
+          "visible": "field.map.hovering == 1"
+        },
+        {
+          "type": "group",
+          "id": "area_b01",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "visible": "field.map.lines == 1 && field.map.bottom == 0",
+          "children": [
+            {
+              "type": "nine",
+              "id": "frame",
+              "src": "frames/band.png",
+              "x": 8,
+              "y": 23,
+              "w": 240,
+              "h": 24,
+              "filter": "nearest",
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ]
+            },
+            {
+              "type": "text",
+              "id": "name1",
+              "x": 16,
+              "y": 29,
+              "w": 150,
+              "h": 14,
+              "text": "{field.map.name1}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "text",
+              "id": "travel",
+              "x": 160,
+              "y": 29,
+              "w": 80,
+              "h": 14,
+              "text": "{field.map.hint_travel}",
+              "font": "f1",
+              "size": 12,
+              "color": "$tag",
+              "align": "right",
+              "visible": "field.map.travel == 1"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "ask_b01",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "visible": "field.map.lines == 1 && field.map.bottom == 0 && field.map.asking == 1",
+          "children": [
+            {
+              "type": "nine",
+              "id": "frame",
+              "src": "frames/band.png",
+              "x": 8,
+              "y": 51,
+              "w": 240,
+              "h": 38,
+              "filter": "nearest",
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ]
+            },
+            {
+              "type": "text",
+              "id": "question",
+              "x": 16,
+              "y": 57,
+              "w": 160,
+              "h": 14,
+              "text": "{field.map.question}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "text",
+              "id": "yes",
+              "x": 192,
+              "y": 57,
+              "w": 40,
+              "h": 14,
+              "text": "{field.map.yes}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "text",
+              "id": "no",
+              "x": 192,
+              "y": 71,
+              "w": 40,
+              "h": 14,
+              "text": "{field.map.no}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "image",
+              "id": "ball_yes",
+              "src": "disc:cursor/ball",
+              "x": 179,
+              "y": 58,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.map.choice == 0"
+            },
+            {
+              "type": "image",
+              "id": "ball_no",
+              "src": "disc:cursor/ball",
+              "x": 179,
+              "y": 72,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.map.choice == 1"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "area_b02",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "visible": "field.map.lines == 2 && field.map.bottom == 0",
+          "children": [
+            {
+              "type": "nine",
+              "id": "frame",
+              "src": "frames/band.png",
+              "x": 8,
+              "y": 23,
+              "w": 240,
+              "h": 38,
+              "filter": "nearest",
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ]
+            },
+            {
+              "type": "text",
+              "id": "name1",
+              "x": 16,
+              "y": 28,
+              "w": 150,
+              "h": 14,
+              "text": "{field.map.name1}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "text",
+              "id": "name2",
+              "x": 16,
+              "y": 42,
+              "w": 150,
+              "h": 14,
+              "text": "{field.map.name2}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "text",
+              "id": "travel",
+              "x": 160,
+              "y": 28,
+              "w": 80,
+              "h": 14,
+              "text": "{field.map.hint_travel}",
+              "font": "f1",
+              "size": 12,
+              "color": "$tag",
+              "align": "right",
+              "visible": "field.map.travel == 1"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "ask_b02",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "visible": "field.map.lines == 2 && field.map.bottom == 0 && field.map.asking == 1",
+          "children": [
+            {
+              "type": "nine",
+              "id": "frame",
+              "src": "frames/band.png",
+              "x": 8,
+              "y": 65,
+              "w": 240,
+              "h": 38,
+              "filter": "nearest",
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ]
+            },
+            {
+              "type": "text",
+              "id": "question",
+              "x": 16,
+              "y": 71,
+              "w": 160,
+              "h": 14,
+              "text": "{field.map.question}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "text",
+              "id": "yes",
+              "x": 192,
+              "y": 71,
+              "w": 40,
+              "h": 14,
+              "text": "{field.map.yes}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "text",
+              "id": "no",
+              "x": 192,
+              "y": 85,
+              "w": 40,
+              "h": 14,
+              "text": "{field.map.no}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "image",
+              "id": "ball_yes",
+              "src": "disc:cursor/ball",
+              "x": 179,
+              "y": 72,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.map.choice == 0"
+            },
+            {
+              "type": "image",
+              "id": "ball_no",
+              "src": "disc:cursor/ball",
+              "x": 179,
+              "y": 86,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.map.choice == 1"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "area_b11",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "visible": "field.map.lines == 1 && field.map.bottom == 1",
+          "children": [
+            {
+              "type": "nine",
+              "id": "frame",
+              "src": "frames/band.png",
+              "x": 8,
+              "y": 208,
+              "w": 240,
+              "h": 24,
+              "filter": "nearest",
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ]
+            },
+            {
+              "type": "text",
+              "id": "name1",
+              "x": 16,
+              "y": 214,
+              "w": 150,
+              "h": 14,
+              "text": "{field.map.name1}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "text",
+              "id": "travel",
+              "x": 160,
+              "y": 214,
+              "w": 80,
+              "h": 14,
+              "text": "{field.map.hint_travel}",
+              "font": "f1",
+              "size": 12,
+              "color": "$tag",
+              "align": "right",
+              "visible": "field.map.travel == 1"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "ask_b11",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "visible": "field.map.lines == 1 && field.map.bottom == 1 && field.map.asking == 1",
+          "children": [
+            {
+              "type": "nine",
+              "id": "frame",
+              "src": "frames/band.png",
+              "x": 8,
+              "y": 166,
+              "w": 240,
+              "h": 38,
+              "filter": "nearest",
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ]
+            },
+            {
+              "type": "text",
+              "id": "question",
+              "x": 16,
+              "y": 172,
+              "w": 160,
+              "h": 14,
+              "text": "{field.map.question}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "text",
+              "id": "yes",
+              "x": 192,
+              "y": 172,
+              "w": 40,
+              "h": 14,
+              "text": "{field.map.yes}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "text",
+              "id": "no",
+              "x": 192,
+              "y": 186,
+              "w": 40,
+              "h": 14,
+              "text": "{field.map.no}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "image",
+              "id": "ball_yes",
+              "src": "disc:cursor/ball",
+              "x": 179,
+              "y": 173,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.map.choice == 0"
+            },
+            {
+              "type": "image",
+              "id": "ball_no",
+              "src": "disc:cursor/ball",
+              "x": 179,
+              "y": 187,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.map.choice == 1"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "area_b12",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "visible": "field.map.lines == 2 && field.map.bottom == 1",
+          "children": [
+            {
+              "type": "nine",
+              "id": "frame",
+              "src": "frames/band.png",
+              "x": 8,
+              "y": 194,
+              "w": 240,
+              "h": 38,
+              "filter": "nearest",
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ]
+            },
+            {
+              "type": "text",
+              "id": "name1",
+              "x": 16,
+              "y": 199,
+              "w": 150,
+              "h": 14,
+              "text": "{field.map.name1}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "text",
+              "id": "name2",
+              "x": 16,
+              "y": 213,
+              "w": 150,
+              "h": 14,
+              "text": "{field.map.name2}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "text",
+              "id": "travel",
+              "x": 160,
+              "y": 199,
+              "w": 80,
+              "h": 14,
+              "text": "{field.map.hint_travel}",
+              "font": "f1",
+              "size": 12,
+              "color": "$tag",
+              "align": "right",
+              "visible": "field.map.travel == 1"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "ask_b12",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "visible": "field.map.lines == 2 && field.map.bottom == 1 && field.map.asking == 1",
+          "children": [
+            {
+              "type": "nine",
+              "id": "frame",
+              "src": "frames/band.png",
+              "x": 8,
+              "y": 152,
+              "w": 240,
+              "h": 38,
+              "filter": "nearest",
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ]
+            },
+            {
+              "type": "text",
+              "id": "question",
+              "x": 16,
+              "y": 158,
+              "w": 160,
+              "h": 14,
+              "text": "{field.map.question}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "text",
+              "id": "yes",
+              "x": 192,
+              "y": 158,
+              "w": 40,
+              "h": 14,
+              "text": "{field.map.yes}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "text",
+              "id": "no",
+              "x": 192,
+              "y": 172,
+              "w": 40,
+              "h": 14,
+              "text": "{field.map.no}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink"
+            },
+            {
+              "type": "image",
+              "id": "ball_yes",
+              "src": "disc:cursor/ball",
+              "x": 179,
+              "y": 159,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.map.choice == 0"
+            },
+            {
+              "type": "image",
+              "id": "ball_no",
+              "src": "disc:cursor/ball",
+              "x": 179,
+              "y": 173,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.map.choice == 1"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "strip_wide",
+      "anchor": "tc",
+      "x": 0,
+      "y": 0,
+      "w": 426,
+      "h": 240,
+      "visible": "view.wide",
+      "children": [
+        {
+          "type": "rect",
+          "id": "bar",
+          "x": 0,
+          "y": 0,
+          "w": 426,
+          "h": 20,
+          "fill": "$frame_dark"
+        },
+        {
+          "type": "text",
+          "id": "back",
+          "x": 8,
+          "y": 3.5,
+          "w": 200,
+          "h": 14,
+          "text": "{field.map.hint_back}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink"
+        },
+        {
+          "type": "text",
+          "id": "switch",
+          "x": -8,
+          "y": 3.5,
+          "w": 160,
+          "h": 14,
+          "text": "{field.map.hint_switch}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "anchor": "tr",
+          "align": "right"
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "strip_narrow",
+      "anchor": "tc",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "visible": "!view.wide",
+      "children": [
+        {
+          "type": "rect",
+          "id": "bar",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 20,
+          "fill": "$frame_dark"
+        },
+        {
+          "type": "text",
+          "id": "back",
+          "x": 4,
+          "y": 3.5,
+          "w": 200,
+          "h": 14,
+          "text": "{field.map.hint_back}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink"
+        },
+        {
+          "type": "text",
+          "id": "switch",
+          "x": -4,
+          "y": 3.5,
+          "w": 160,
+          "h": 14,
+          "text": "{field.map.hint_switch}",
+          "font": "f1",
+          "size": 12,
+          "color": "$ink",
+          "anchor": "tr",
+          "align": "right"
+        }
+      ]
+    }
+  ]
+}
