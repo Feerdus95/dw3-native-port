@@ -8,7 +8,8 @@
 #include "../include/native_ui.h"
 #include "../include/native_ui_field.h"
 
-#define SHOW_MS 120 /* a screen outlives its last push by this */
+#define SHOW_MS 80 /* a screen outlives its last push by this */
+#define HIDE_MS 300 /* its data outlives the hide by this: the closing animation still draws it */
 
 static NativeUiField s_f;
 static Uint64 s_at[NUF_KINDS], s_hide_at;
@@ -138,10 +139,10 @@ static int get(int id, const int idx[2], UiValue *o) {
     const NativeUiField *f = &s_f;
     int c = SDL_clamp(idx[0], 0, NUF_CARDS - 1), r = SDL_clamp(idx[0], 0, NUF_ROWS - 1), i = SDL_clamp(idx[0], 0, NUF_PAGE - 1);
 
-    if (SDL_GetTicks() - s_at[f->kind] > SHOW_MS * 2) f = &NONE;
+    if (SDL_GetTicks() - s_at[f->kind] > SHOW_MS + HIDE_MS) f = &NONE;
     o->type = UI_T_NUM;
     switch (id) {
-    case B_BG: o->num = SDL_GetTicks() - s_bg_at <= SHOW_MS * 2; break;
+    case B_BG: o->num = SDL_GetTicks() - s_bg_at <= SHOW_MS + HIDE_MS; break;
     case B_BG_SCROLL: o->num = s_bg_scroll; break;
     case B_PANEL: o->num = f->panel; break;
     case B_HELP_LINES: o->num = f->help_lines; break;

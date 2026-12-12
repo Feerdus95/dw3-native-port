@@ -7,7 +7,7 @@
 #include "ui_game.h"
 #include "../include/native_ui.h"
 
-#define SHOW_MS 120 /* a screen outlives its last push by this */
+#define SHOW_MS 80 /* a screen outlives its last push by this */
 
 static NativeUiStatus s_st;
 static Uint64 s_at;
