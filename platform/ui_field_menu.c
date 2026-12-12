@@ -25,6 +25,7 @@ static Uint64 s_bg_at;
 
 void native_ui_field_bg(int scroll) {
     s_bg_scroll = scroll;
+    native_ui_log("status backdrop scroll %d", scroll);
     s_bg_at = SDL_GetTicks();
 }
 

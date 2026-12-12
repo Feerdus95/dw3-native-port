@@ -243,6 +243,7 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
 
         if (cw <= (float)win_w + 0.5f) v.x -= (cw - v.w) / 2, v.w = cw, v.wide = 1;
     }
+    if (s_sample) native_ui_log("view x %g y %g w %g h %g win %dx%d wide %d widescreen %d field screen %d", v.x, v.y, v.w, v.h, win_w, win_h, v.wide, g_widescreen, field_screen_up());
     ui_frame(s_theme, &v, (float)((now - s_last) / 1e9), &s_dl);
     s_last = now;
     return s_dl.nv > 0 ? &s_dl : NULL;
