@@ -1,6 +1,24 @@
---- a/src/menus/field_menu/map_screen.c	2026-12-12 01:53:37.887644500 -0300
-+++ b/src/menus/field_menu/map_screen.c	2026-12-12 01:55:56.450275100 -0300
-@@ -130,8 +130,376 @@
+--- a/src/menus/field_menu/map_screen.c
++++ b/src/menus/field_menu/map_screen.c
+@@ -53,6 +53,17 @@
+ void STSTATUS_moveMapCursor(StatusMapScreen *screen, s32 dx, s32 dy) {
+     s32 middle;
+ 
++#ifdef NATIVE
++    /* widescreen: the whole map's width is on show (the theme's 16:9 canvas), only the vertical scroll stays; the cursor walks the map's
++       width instead (its ends are the ones the scroll gave it: 0x16 to 0x12A + 0x48) */
++    if (native_ui_map_wide()) {
++        screen->scrollX = 0;
++        screen->cursorX += dx * screen->speedX;
++        screen->cursorX = screen->cursorX < 0x16 ? 0x16 : screen->cursorX > 0x12A + 0x48 ? 0x12A + 0x48 : screen->cursorX;
++        dx = 0;
++    }
++#endif
++
+     if (dx < 0) {
+         if (screen->cursorX > 0xA0) {
+             screen->cursorX -= screen->speedX;
+@@ -130,8 +141,376 @@
      }
  }
  
@@ -377,7 +395,7 @@
      if (PAD_HELD(PAD_LEFT) || PAD_HELD(PAD_RIGHT)) {
          if (PAD_PRESSED(PAD_LEFT) || PAD_PRESSED(PAD_RIGHT)) {
              screen->speedX = 2;
-@@ -169,7 +537,30 @@
+@@ -169,7 +548,30 @@
      if (PAD_PRESSED(PAD_TRIANGLE)) {
          SOUND.playSound(SOUND_MENU_CANCEL);
          screen->state = TASK_KILL;
@@ -387,7 +405,7 @@
 +            loadServerMapImages(screen->menu->gameHalf != 0);
 +        }
 +#endif
-     }
++    }
 +#ifdef NATIVE
 +    /* square: the other server's map */
 +    if (g_fast_travel && PAD_PRESSED(PAD_SQUARE) && screen->state != TASK_KILL && amaterasuVisited() &&
@@ -403,12 +421,12 @@
 +        } else {
 +            SOUND.playSound(SOUND_MENU_CANCEL); /* not from here */
 +        }
-+    }
+     }
 +#endif
  }
  
  /* Draws the map, the visited areas, the towns and the cursor */
-@@ -181,7 +572,33 @@
+@@ -181,7 +583,33 @@
  #endif
      s32 frame;
      s32 i;
@@ -442,7 +460,7 @@
      if (screen->hovering) {
          initSpriteDrawer(&sprite);
          sprite.setLayerId(screen->layer, screen->depth - 2);
-@@ -191,6 +608,11 @@
+@@ -191,6 +619,11 @@
          } else {
              sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x3B, 0, 0x14);
          }
@@ -454,7 +472,7 @@
      }
      initSpriteDrawer(&sprite);
      if (screen->ready) {
-@@ -231,14 +653,25 @@
+@@ -231,14 +664,25 @@
  #else
          frame = 0x35;
  #endif
@@ -480,7 +498,7 @@
                  sprite.draw(FILE_CACHE.getEntry(screen->archive2), STSTATUS_data.spots[i].sprite,
                              STSTATUS_data.spots[i].x + screen->scrollX,
                              STSTATUS_data.spots[i].y + screen->scrollY + screen->top);
-@@ -272,6 +705,10 @@
+@@ -272,6 +716,10 @@
  /* The map screen's update */
  void STSTATUS_updateMapScreen(StatusMapScreen *screen, TextWindow **windows) {
      s32 area;
@@ -491,7 +509,7 @@
  
      switch (screen->state) {
      case TASK_INIT:
-@@ -293,12 +730,28 @@
+@@ -293,12 +741,28 @@
              screen->homeY = STSTATUS_data.spots[area].y + 0xC;
              screen->speedX = 1;
              screen->speedY = 1;
@@ -520,7 +538,7 @@
              screen->speedX = 0;
              screen->speedY = 0;
              screen->ready = 1;
-@@ -310,6 +763,15 @@
+@@ -310,6 +774,15 @@
          STSTATUS_runMapScreen(screen, windows);
          STSTATUS_showMapArea(screen, windows);
          STSTATUS_drawMapScreen(screen);
@@ -536,7 +554,7 @@
          break;
      case TASK_DONE:
      case TASK_KILL:
-@@ -320,7 +782,21 @@
+@@ -320,7 +793,21 @@
  /* Creates the map screen (task): the map of the first half of the game or, in the
     late game, of the second (FILE_STATUS_BG + 2), and requests its area names */
  Task *STSTATUS_createMapScreen(FieldMenuScreen *menu, s32 extra) {

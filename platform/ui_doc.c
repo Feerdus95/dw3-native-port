@@ -64,7 +64,7 @@ UiTex *ui_tex_new(int w, int h) {
         SDL_free(t);
         return NULL;
     }
-    t->w = w, t->h = h, t->gen = 1;
+    t->w = w, t->h = h, t->gen = 1, t->dy0 = h, t->dy1 = 0;
     return t;
 }
 

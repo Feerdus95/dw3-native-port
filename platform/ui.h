@@ -20,6 +20,7 @@ typedef struct UiTex {
     uint8_t *px;
     unsigned id, made_gen, dev; /* the backend's texture, the gen it holds and the device it was made on */
     unsigned gen;
+    int dy0, dy1; /* rows [dy0, dy1) written since the last upload, for a texture that changes in place (a text atlas); empty: the whole one goes up */
     int nearest; /* drawn without filtering (pixel art) */
 } UiTex;
 
@@ -125,6 +126,9 @@ int ui_binding_parse(const UiProvider *p, const char *name, int idx[2]);
 /* Drawing a list: the OpenGL 3.3 renderer (ui_gl.c), shared by the game's OpenGL backend and the editor. w x h: the framebuffer's pixels */
 int ui_gl_init(void);
 void ui_gl_draw(const UiDrawList *l, int w, int h);
+extern int ui_gl_uploads;
+extern long ui_gl_upload_bytes;
+extern double ui_gl_ms;
 void ui_gl_shutdown(void);
 
 /* ui_disc.c: where the game's data is (files/, SLES_039.36), for "disc:" images and fonts; and the game's text codes */

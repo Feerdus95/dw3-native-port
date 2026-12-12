@@ -137,7 +137,12 @@ static void sync_theme(void) {
 
 /* --- diagnostics: DW3_UI_DEBUG=1 --- */
 static FILE *s_log;
-static int s_dbg = -1, s_sample, s_frame, s_hid_calls;
+extern int ui_text_new_glyphs, ui_text_new_atlases; /* ui_text.c */
+extern double ui_gl_ms; /* ui_gl.c */
+static double s_gl_sum, s_gl_max;
+static int s_wide_ok = 1; /* the window is at least as wide as the 16:9 canvas of the field screens (last frame) */
+static int s_dbg = -1, s_sample, s_frame, s_hid_calls, s_n;
+static double s_sum, s_max;
 
 int native_ui_sample(void) {
     return s_sample;
@@ -154,6 +159,34 @@ void native_ui_log(const char *fmt, ...) {
     va_end(ap);
     fputc('\n', s_log);
     fflush(s_log);
+}
+
+static void native_ui_log_always(const char *fmt, ...) {
+    va_list ap;
+
+    if (s_log == NULL && (s_log = fopen("ui_debug.log", "w")) == NULL) return;
+    fprintf(s_log, "[%u] ", (unsigned)SDL_GetTicks());
+    va_start(ap, fmt);
+    vfprintf(s_log, fmt, ap);
+    va_end(ap);
+    fputc('\n', s_log);
+    fflush(s_log);
+}
+
+/* the time between the frames shown, with or without a theme: the same run can be compared with "classic" */
+static void frame_stats(Uint64 now) {
+    static Uint64 prev;
+    static int n, slow20, slow33;
+    static double sum, max;
+    double dt = (double)(now - prev) / 1e6;
+
+    prev = now;
+    if (dt >= 1000) return;
+    n++, sum += dt, max = dt > max ? dt : max, slow20 += dt > 20, slow33 += dt > 33;
+    if (n >= 120) {
+        native_ui_log_always("frames: mean %.2f ms, max %.1f ms, over 20 ms %d, over 33 ms %d (theme %s)", sum / n, max, slow20, slow33, g_ui_theme);
+        n = slow20 = slow33 = 0, sum = max = 0;
+    }
 }
 
 static void log_screens(void) {
@@ -223,6 +256,7 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
     int a;
 
     if (s_dbg < 0) s_dbg = SDL_getenv("DW3_UI_DEBUG") != NULL;
+    if (s_dbg) frame_stats(now);
     s_sample = s_dbg && ++s_frame % 30 == 0;
     sync_theme();
     ui_live_write(&s_prov);
@@ -243,8 +277,28 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
 
         if (cw <= (float)win_w + 0.5f) v.x -= (cw - v.w) / 2, v.w = cw, v.wide = 1;
     }
+    s_wide_ok = (float)win_h * 426.0f / 240.0f <= (float)win_w + 0.5f || v.wide;
     if (s_sample) native_ui_log("view x %g y %g w %g h %g win %dx%d wide %d widescreen %d field screen %d", v.x, v.y, v.w, v.h, win_w, win_h, v.wide, g_widescreen, field_screen_up());
-    ui_frame(s_theme, &v, (float)((now - s_last) / 1e9), &s_dl);
+    {
+        Uint64 t0 = SDL_GetPerformanceCounter();
+        double ms;
+
+        ui_frame(s_theme, &v, (float)((now - s_last) / 1e9), &s_dl);
+        ms = (SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)SDL_GetPerformanceFrequency();
+        if (s_dbg && (s_dl.nv > 0 || ms > 1.0)) {
+
+            s_n++, s_sum += ms, s_max = ms > s_max ? ms : s_max;
+            s_gl_sum += ui_gl_ms, s_gl_max = ui_gl_ms > s_gl_max ? ui_gl_ms : s_gl_max, ui_gl_ms = 0;
+            if (ms > 2.0 || ui_text_new_glyphs || ui_text_new_atlases) {
+                native_ui_log_always("ui_frame %.2f ms, %d vertices, %d batches, new glyphs %d, new atlases %d, uploads %d (%ld KB since the last)", ms, s_dl.nv, s_dl.nb, ui_text_new_glyphs, ui_text_new_atlases, ui_gl_uploads, ui_gl_upload_bytes / 1024);
+                ui_text_new_glyphs = ui_text_new_atlases = ui_gl_uploads = 0, ui_gl_upload_bytes = 0;
+            }
+            if (s_n >= 120) {
+                native_ui_log_always("ui_frame over %d frames: mean %.3f ms, max %.2f ms; gl draw (previous frame) mean %.3f max %.2f", s_n, s_sum / s_n, s_max, s_gl_sum / s_n, s_gl_max);
+                s_n = 0, s_sum = s_max = s_gl_sum = s_gl_max = 0;
+            }
+        }
+    }
     s_last = now;
     return s_dl.nv > 0 ? &s_dl : NULL;
 }
@@ -387,6 +441,10 @@ void native_ui_message_page(const unsigned char *text, int start, int end, const
 
 void native_ui_text(const unsigned char *raw, char *out, int cap) {
     utf8(raw, out, cap, 1);
+}
+
+int native_ui_map_wide(void) {
+    return g_widescreen && s_wide_ok && ui_game_replaces("field_map");
 }
 
 int ui_game_replaces(const char *screen) {

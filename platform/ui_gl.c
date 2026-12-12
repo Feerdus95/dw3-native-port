@@ -8,7 +8,7 @@
 #include "ui.h"
 
 #define UIGL_FUNCS(X)                                                                                                                   \
-    X(glEnable) X(glDisable) X(glScissor) X(glGenTextures) X(glDeleteTextures) X(glBindTexture) X(glTexImage2D) X(glTexParameteri)    \
+    X(glEnable) X(glDisable) X(glScissor) X(glGenTextures) X(glDeleteTextures) X(glBindTexture) X(glTexImage2D) X(glTexSubImage2D) X(glTexParameteri) \
     X(glPixelStorei) X(glDrawArrays) X(glActiveTexture) X(glBlendFuncSeparate) X(glCreateShader) X(glShaderSource)                  \
     X(glCompileShader) X(glGetShaderiv) X(glGetShaderInfoLog) X(glCreateProgram) X(glAttachShader) X(glLinkProgram)                   \
     X(glGetProgramiv) X(glUseProgram) X(glGetUniformLocation) X(glUniform1i) X(glUniform2f) X(glGenVertexArrays) X(glBindVertexArray)  \
@@ -117,6 +117,9 @@ void ui_gl_shutdown(void) {
     s_ok = -1;
 }
 
+int ui_gl_uploads;      /* textures sent to the card since the last frame's log (ui_game.c reads and clears them) */
+long ui_gl_upload_bytes;
+
 /* the texture on the card, made or remade when its pixels changed; bound to unit 0 */
 static void bind(UiTex *t) {
     GLuint id = t->dev == DEV ? t->id : 0;
@@ -126,20 +129,39 @@ static void bind(UiTex *t) {
         t->id = id, t->dev = DEV, t->made_gen = 0;
     }
     u_glBindTexture(GL_TEXTURE_2D, id);
+    if (t->made_gen != t->gen && t->made_gen != 0 && t->dy1 > t->dy0) { /* the rows a text atlas gained */
+        u_glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+        u_glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+        u_glTexSubImage2D(GL_TEXTURE_2D, 0, 0, t->dy0, t->w, t->dy1 - t->dy0, GL_RGBA, GL_UNSIGNED_BYTE, t->px + (size_t)t->dy0 * t->w * 4);
+        ui_gl_uploads++, ui_gl_upload_bytes += (long)(t->dy1 - t->dy0) * t->w * 4;
+        t->made_gen = t->gen, t->dy0 = t->h, t->dy1 = 0;
+    }
     if (t->made_gen != t->gen) {
         u_glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
         u_glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
         u_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, t->w, t->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, t->px);
+        ui_gl_uploads++, ui_gl_upload_bytes += (long)t->w * t->h * 4;
         u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
         u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
-        t->made_gen = t->gen;
+        t->made_gen = t->gen, t->dy0 = t->h, t->dy1 = 0;
     }
     u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, t->nearest ? GL_NEAREST : GL_LINEAR);
     u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, t->nearest ? GL_NEAREST : GL_LINEAR);
 }
 
 /* draws the list over the current framebuffer, w x h pixels; the vertices' y grows downward */
+double ui_gl_ms; /* CPU time of the draws since the last log (ui_game.c reads and clears it) */
+
+static void gl_draw(const UiDrawList *l, int w, int h);
+
 void ui_gl_draw(const UiDrawList *l, int w, int h) {
+    Uint64 t0 = SDL_GetPerformanceCounter();
+
+    gl_draw(l, w, h);
+    ui_gl_ms += (SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)SDL_GetPerformanceFrequency();
+}
+
+static void gl_draw(const UiDrawList *l, int w, int h) {
     GLint prog = 0, vao = 0, abuf = 0, tex = 0, blend, scis;
     int i;
 

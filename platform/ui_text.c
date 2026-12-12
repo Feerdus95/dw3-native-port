@@ -30,6 +30,7 @@ typedef struct {
 } Atlas;
 
 static Atlas *s_atlas[MAX_ATLAS];
+int ui_text_new_glyphs, ui_text_new_atlases; /* made since the last frame's log (ui_game.c) */
 static int s_frame;
 void (*ui_tex_freed)(UiTex *t);
 const uint8_t *(*ui_button_image)(int nn, int *w, int *h, int *pitch);
@@ -115,7 +116,7 @@ static Atlas *atlas(UiTheme *t, int font, float pxf) {
     }
     a = SDL_calloc(1, sizeof *a);
     if (a == NULL) return NULL;
-    a->font = f, a->px = px, a->used = s_frame;
+    a->font = f, a->px = px, a->used = s_frame, ui_text_new_atlases++;
     if (f->disc) { /* size 12: one unit per original pixel; the lines are 14, 11 and 9 high */
         static const float LINE[4] = {0, 14, 11, 9};
 
@@ -150,6 +151,11 @@ static UiTex *shelf(Atlas *a, Glyph *g, int w, int h) {
     a->sx += w + 1;
     if (h > a->sh) a->sh = h;
     a->page[g->page]->gen++;
+    {
+        UiTex *p = a->page[g->page];
+
+        p->dy0 = SDL_min(p->dy0, g->y), p->dy1 = SDL_max(p->dy1, g->y + h);
+    }
     return a->page[g->page];
 }
 
@@ -192,7 +198,7 @@ static const Glyph *disc_glyph(Atlas *a, Glyph *g, unsigned cp) {
         if (cp != ' ') return NULL;
         memset(&d, 0, sizeof d), d.advance = 4;
     }
-    g->cp = cp, g->page = -1, a->ng++;
+    g->cp = cp, g->page = -1, a->ng++, ui_text_new_glyphs++;
     g->adv = d.advance * a->scale;
     if (cp > UI_ICON && cp <= UI_ICON + 0x3A && ui_button_image != NULL) {
         int iw, ih, pitch;
@@ -235,7 +241,7 @@ static const Glyph *glyph(Atlas *a, unsigned cp) {
     g->adv = adv * a->scale;
     stbtt_GetGlyphBitmapBox(info, gi, a->scale, a->scale, &x0, &y0, &x1, &y1);
     w = x1 - x0, hh = y1 - y0;
-    a->ng++;
+    a->ng++, ui_text_new_glyphs++;
     if (w <= 0 || hh <= 0) return g; /* a space */
     if ((pg = shelf(a, g, w, hh)) == NULL) return g;
     {

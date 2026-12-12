@@ -99,19 +99,20 @@ static int tex_up(UiTex *t) {
         UINT pitch = (UINT)((t->w * 4 + 255) & ~255), off;
         UINT8 *p;
         D3D12_TEXTURE_COPY_LOCATION dst = {0}, src = {0};
-        int y;
+        int y, y0 = 0, rows = t->h;
 
+        if (t->made_gen != 0 && t->dy1 > t->dy0) y0 = t->dy0, rows = t->dy1 - t->dy0; /* the rows a text atlas gained */
         dx_list();
-        p = dx_ring_alloc(pitch * (UINT)t->h, &off);
-        for (y = 0; y < t->h; y++) SDL_memcpy(p + (size_t)y * pitch, t->px + (size_t)y * t->w * 4, (size_t)t->w * 4);
+        p = dx_ring_alloc(pitch * (UINT)rows, &off);
+        for (y = 0; y < rows; y++) SDL_memcpy(p + (size_t)y * pitch, t->px + (size_t)(y0 + y) * t->w * 4, (size_t)t->w * 4);
         dx_trans(tx, D3D12_RESOURCE_STATE_COPY_DEST);
         dst.pResource = tx->r, dst.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
         src.pResource = DXS.ring_res, src.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT, src.PlacedFootprint.Offset = off;
         src.PlacedFootprint.Footprint.Format = DXGI_FORMAT_R8G8B8A8_UNORM, src.PlacedFootprint.Footprint.Width = (UINT)t->w;
-        src.PlacedFootprint.Footprint.Height = (UINT)t->h, src.PlacedFootprint.Footprint.Depth = 1, src.PlacedFootprint.Footprint.RowPitch = pitch;
-        ID3D12GraphicsCommandList_CopyTextureRegion(DXS.list, &dst, 0, 0, 0, &src, NULL);
+        src.PlacedFootprint.Footprint.Height = (UINT)rows, src.PlacedFootprint.Footprint.Depth = 1, src.PlacedFootprint.Footprint.RowPitch = pitch;
+        ID3D12GraphicsCommandList_CopyTextureRegion(DXS.list, &dst, 0, (UINT)y0, 0, &src, NULL);
         dx_trans(tx, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-        t->made_gen = t->gen;
+        t->made_gen = t->gen, t->dy0 = t->h, t->dy1 = 0;
     }
     return 1;
 }

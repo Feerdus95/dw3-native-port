@@ -261,6 +261,7 @@ typedef struct {
     int w, h, dx, dy, advance; /* original pixels */
     uint32_t px[UI_DISC_CELL * UI_DISC_CELL];
 } UiDiscGlyph;
+extern int ui_text_new_glyphs, ui_text_new_atlases;
 uint8_t *ui_disc_image(const char *spec, int *w, int *h); /* "battle/12": SDL_free it; NULL: no such picture, or no disc data */
 /* ui_disc.c's pieces for ui_status.c ("disc:status/..."): the data folder's files, TIM archives, a sprite sheet's frame (rev: the first part on
    top; altx >= 0: the 8-bit parts' own palette), and a VRAM of its own swapped in while composing */
