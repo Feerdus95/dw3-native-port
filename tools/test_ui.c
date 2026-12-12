@@ -254,6 +254,27 @@ int main(void) {
         assert(load("ui/fb", &e) == NULL && has_err(&e, "64 cells"));
     }
 
+    /* x_bind and y_bind add an expression to an element's place; layout "stack" puts every child at the group's origin */
+    {
+        UiTheme *b;
+
+        put("ui/xb/theme.json", "{\"schema\":1,\"id\":\"xb\",\"canvas\":[320,240]}");
+        put("ui/xb/screens/s.json", "{\"screen\":\"s\",\"elements\":["
+                                    "{\"type\":\"rect\",\"id\":\"xb\",\"x\":10,\"y\":5,\"w\":4,\"h\":4,\"fill\":\"#ffffff\",\"x_bind\":\"player.hp\",\"y_bind\":\"player.hp / 10\"},"
+                                    "{\"type\":\"group\",\"id\":\"st\",\"x\":50,\"y\":100,\"w\":50,\"h\":50,\"layout\":\"stack\",\"children\":["
+                                    "{\"type\":\"rect\",\"id\":\"a\",\"w\":10,\"h\":10,\"fill\":\"#ffffff\"},"
+                                    "{\"type\":\"rect\",\"id\":\"b\",\"x\":5,\"w\":10,\"h\":10,\"fill\":\"#ffffff\"}]}]}");
+        b = load("ui/xb", &e);
+        assert(b != NULL && e.errors == 0);
+        ui_screen_show(b, 0, 1);
+        ui_view_from_window(640, 480, 0, 0, &v);
+        ui_frame(b, &v, 1.0f, &dl);
+        assert(ui_node_box(b, find(b, "xb"), box) && fabsf(box[0] - (10 + (float)s_hp) * 2) < 0.5f && fabsf(box[1] - (5 + (float)s_hp / 10) * 2) < 0.5f);
+        assert(ui_node_box(b, find(b, "st/a"), box) && fabsf(box[0] - 100) < 0.5f && fabsf(box[1] - 200) < 0.5f);
+        assert(ui_node_box(b, find(b, "st/b"), box) && fabsf(box[0] - 110) < 0.5f && fabsf(box[1] - 200) < 0.5f);
+        ui_theme_free(b);
+    }
+
     /* the mistakes: named, with where */
     put("ui/bad/theme.json", "{\"schema\":1,\"id\":\"bad\"}");
     put("ui/bad/screens/s.json", "{\"screen\":\"s\",\"elements\":[{\"type\":\"bar\",\"id\":\"b\",\"w\":10,\"h\":4,\"bind\":\"player.mana\",\"colour\":\"red\"},"

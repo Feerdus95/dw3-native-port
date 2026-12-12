@@ -15,7 +15,7 @@
 const char *const UI_TYPES[] = {"group", "rect", "shape", "line", "image", "nine", "bar", "arc", "text", "number", "use", "repeat", NULL};
 enum { T_USE = N_COUNT, T_REPEAT };
 
-#define COMMON "id", "name", "type", "x", "y", "w", "h", "anchor", "stretch", "pivot", "rotation", "scale", "opacity", "visible", "z", "clip", \
+#define COMMON "id", "name", "type", "x", "y", "w", "h", "anchor", "stretch", "pivot", "rotation", "scale", "opacity", "visible", "z", "clip", "x_bind", "y_bind", \
                "states", "transition", "anim", "comment"
 #define TEXTK "font", "size", "color", "align", "valign", "line_spacing", "tracking", "overflow", "shadow", "outline"
 static const char *const K_GROUP[] = {COMMON, "children", "layout", "gap", "padding", "align_items", "cols", NULL};
@@ -482,7 +482,7 @@ static int props(Ctx *c, Json *obj, int type, UiProps *p) {
         else if (IS("shadow")) ok &= shadow(c, v, k, &p->tshadow);
         else if (IS("glow")) ok &= shadow(c, v, k, &p->glow);
         else if (IS("layout")) {
-            static const char *const L[] = {"none", "row", "column", "grid", NULL};
+            static const char *const L[] = {"none", "row", "column", "grid", "stack", NULL};
             ok &= pick(c, v, k, L, &p->layout);
         } else if (IS("align_items")) {
             static const char *const A[] = {"start", "center", "end", NULL};
@@ -664,7 +664,7 @@ static int new_node(Ctx *c, int type, const char *id, int parent) {
     n = &t->node[t->nnode];
     SDL_memset(n, 0, sizeof *n);
     n->type = type, n->parent = parent, n->child = n->next = -1, n->screen = c->screen;
-    n->vis_expr = n->val_expr = n->max_expr = n->frame_expr = n->img_expr = -1;
+    n->vis_expr = n->val_expr = n->max_expr = n->frame_expr = n->img_expr = n->xb_expr = n->yb_expr = -1;
     n->depth = parent >= 0 ? t->node[parent].depth + 1 : 0;
     SDL_strlcpy(n->id, id, sizeof n->id);
     defaults(&n->base, type);
@@ -785,6 +785,8 @@ static int extras(Ctx *c, Json *e, int id) {
 
     if ((v = get(c, e, "visible")) != NULL && v->type == 's') ok &= (n->vis_expr = expr(c, v, "visible")) != -2;
     if ((v = get(c, e, "frame")) != NULL && v->type == 's') ok &= (n->frame_expr = expr(c, v, "frame")) != -2;
+    if ((v = get(c, e, "x_bind")) != NULL) ok &= (n->xb_expr = expr(c, v, "x_bind")) != -2;
+    if ((v = get(c, e, "y_bind")) != NULL) ok &= (n->yb_expr = expr(c, v, "y_bind")) != -2;
     if ((v = get(c, e, "bind")) != NULL) {
         if (n->type == N_IMAGE) ok &= (n->img_expr = expr(c, v, "bind")) != -2;
         else ok &= (n->val_expr = expr(c, v, "bind")) != -2;
