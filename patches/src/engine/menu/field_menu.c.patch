@@ -1,5 +1,5 @@
---- a/src/engine/menu/field_menu.c	2026-12-12 01:57:28.967795800 -0300
-+++ b/src/engine/menu/field_menu.c	2026-12-12 01:57:51.244705000 -0300
+--- a/src/engine/menu/field_menu.c
++++ b/src/engine/menu/field_menu.c
 @@ -141,6 +141,106 @@
  
  s32 FIELD_MENU_SPRITES[6] = { 29, 30, 31, 32, 33, 34 };
@@ -231,7 +231,7 @@
          if (GAME.funcs.getMode() == MODE_STATUS) {
              GAME.funcs.requestMode(GAME.fieldMode, 0);
          } else {
-@@ -320,6 +485,96 @@
+@@ -320,6 +485,94 @@
      }
  }
  
@@ -310,11 +310,9 @@
 +        nufCard(&f, i, win->pages[i].name);
 +    }
 +    nufBands(&f, win->title, NULL, NULL);
-+    for (i = 0; i < task->count; i++) {
++    /* the panel's whole height from the first frame: the game types its options in one by one when it opens and takes them out when it closes */
++    for (i = 0; i < task->count && i < NUF_ROWS; i++) {
 +        nufText(win->options[i], f.row[i], sizeof f.row[i]);
-+        if (f.row[i][0] == 0) {
-+            break;
-+        }
 +        f.row_enabled[i] = quitAsk || !(i == 2 && task->option2Enabled == 0);
 +        f.nrows = i + 1;
 +    }
@@ -328,7 +326,7 @@
  /* Runs the field menu: opens its panels, moves the cursor and switches mode on a choice */
  void updateFieldMenu(FieldMenu *task, FieldMenuWindows *win) {
      SpriteDrawer obj;
-@@ -387,6 +642,11 @@
+@@ -387,6 +640,11 @@
              }
              break;
          }
@@ -340,7 +338,7 @@
          initSpriteDrawer(&obj);
          obj.setTexture(0x140, 0);
          obj.setLayerId(task->layerId, task->depth);
-@@ -406,6 +666,13 @@
+@@ -406,6 +664,13 @@
          }
          if (task->panels[1].level != 0) {
              STRETCH_SPRITE(obj, task->panels[1].level, 0x140, 0x52);
