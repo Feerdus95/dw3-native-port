@@ -57,7 +57,9 @@ Next free index: 253. Whoever adds more appends here first.
 
 `patches/src/menus/field_menu/map_screen.c` (STSTATUS_drawMapScreen, when the theme has the screen) pushes `NativeUiMap`
 (include/native_ui_map.h) every frame and skips its own sprites, banners and the answers' ball; the screen shows while it keeps coming
-and steps aside while the fade to the field runs. Positions are the game's screen coordinates (320x240, the map's top 16 included). The
+and steps aside while the fade to the field runs. Positions are the game's screen coordinates (320x240, the map's top 16 included).
+With widescreen on, the map shows whole in width (392 px in the 426 canvas, group `stage_wide`, 8 px down so the top strip does not cover it): the patch
+keeps `scrollX` at 0 and the cursor walks the map's width (`native_ui_map_wide`); only the vertical scroll stays. Narrow keeps the game's. The
 theme runtime got two small things for it: `x_bind` / `y_bind` (an expression added to an element's x / y) and `layout: "stack"`
 (every child at the group's origin, for a repeat of absolutely placed items).
 
@@ -84,7 +86,7 @@ The game's own menus are replaced when the theme has the screen: `patches/src/en
 and, in `patches/src/menus/field_menu/`, `item_screen.c` (item kinds, the item in use and the member to use it on), `item_list.c`
 (the list), `sort_screen.c`, `tech_screen.c` and `card_screen.c` push a `NativeUiField` (include/native_ui_field.h, built with
 include/native_field_ui.h) every frame they are up and skip their sprites; every text window of the game is hidden while they push
-(`native_ui_field_hide_windows`, 120 ms lapse). Screen "field_menu" shows the cards with a panel beside them and the bands; "field_list"
+(`native_ui_field_hide_windows`, 80 ms lapse). Screen "field_menu" shows the cards with a panel beside them and the bands; "field_list"
 is the item list. Texts are the game's own (TEXT_STATUS, item and skill names); nothing is a port string. Layouts are the mockups', wide
 (426) and narrow (320). The sort popup of the mockups is not a game screen (the original never runs it): it is not drawn.
 
@@ -101,6 +103,21 @@ is the item list. Texts are the game's own (TEXT_STATUS, item and skill names); 
 | `field.item` (list) `[].name` `.icon` `.count`, `field.item_sel` | the list's page (two columns of eight; `icon` 72..99 of `disc:menu`), the cursor (0..15) |
 | `field.page`, `.pages`, `.has_prev`, `.has_next` | the list's pager |
 | `field.chosen`, `.chosen_icon`, `.equipped`, `.owned`, `.equipped_label`, `.owned_label` | the item in use / under the cursor |
+| `field.bg`, `.bg_scroll` | the status mode's scrolling backdrop is up (the menu's first opening has none), its scroll 0..95: `x_bind`/`y_bind` of the tile |
+| `field.panel_closing` | 1: the game took the panel away and it stays 240 ms, closing (`field.panel` is still the panel's); the panel groups' `when` animation stretches it out |
+
+The member choice of Status ("Elige un Digimon.") is drawn by this screen too (`status_screen.c`, `nativeMembers`).
+
+### View, animations
+
+Every `field_*` screen is drawn on a forced 16:9 canvas (426x240) when widescreen is on and the window allows it (`ui_game_frame`, also while a
+screen plays its hide animation), whether or not a battle is up; the `wide` / `narrow` groups of each screen pick the layout.
+
+The screens open as the game's own do: bands, then cards and panels, then the help, each stretching from the edge it hangs on
+(`anim` keys `sx` / `sy`, the width or height alone about the node's `pivot`), and close in the reverse order (`on: "hide"`; a screen's
+data outlives its last push by 80 + 300 ms). The flat screens (list, Status, digivolve, equip) group their nodes in zones `z_top`, `z_left`,
+`z_mid`, `z_right`, `z_help` for it. The row cursor's ball slides in and the selection bar fades in on `change` of `field.row_sel`.
+`field_menu` and `field_list` replace each other without hide animations (`ui_screen_cut`).
 
 Components: `fm_card`, `fm_card_n`, `fm_row`, `fm_row_n`, `fm_tech`, `fm_tech_n`, `fm_choice`, `fm_item`. Frames: `fm_list_items.png`,
 `fm_list_techs.png` (the mockups' panels; `g2_list_*` stay the battle's), `fb_card_first.png`.
