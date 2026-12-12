@@ -2607,17 +2607,36 @@
       "anim": [
         {
           "on": "show",
-          "dur": 0.16,
-          "ease": "cubic",
+          "dur": 0.26,
+          "ease": "sine",
           "keys": [
             {
               "t": 0,
-              "opacity": 0,
-              "dy": 8
+              "opacity": 0
+            },
+            {
+              "t": 0.3,
+              "opacity": 1
             },
             {
               "t": 1,
-              "opacity": 1,
+              "opacity": 1
+            }
+          ]
+        },
+        {
+          "on": "show",
+          "dur": 0.26,
+          "ease": "back",
+          "keys": [
+            {
+              "t": 0,
+              "dx": 0,
+              "dy": 14
+            },
+            {
+              "t": 1,
+              "dx": 0,
               "dy": 0
             }
           ]
@@ -5062,17 +5081,36 @@
       "anim": [
         {
           "on": "show",
-          "dur": 0.16,
-          "ease": "cubic",
+          "dur": 0.26,
+          "ease": "sine",
           "keys": [
             {
               "t": 0,
-              "opacity": 0,
-              "dy": 8
+              "opacity": 0
+            },
+            {
+              "t": 0.3,
+              "opacity": 1
             },
             {
               "t": 1,
-              "opacity": 1,
+              "opacity": 1
+            }
+          ]
+        },
+        {
+          "on": "show",
+          "dur": 0.26,
+          "ease": "back",
+          "keys": [
+            {
+              "t": 0,
+              "dx": 0,
+              "dy": 14
+            },
+            {
+              "t": 1,
+              "dx": 0,
               "dy": 0
             }
           ]

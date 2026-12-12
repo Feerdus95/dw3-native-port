@@ -44,7 +44,7 @@
    "type": "image",
    "id": "cursor",
    "src": "disc:cursor/ball",
-   "x": 1,
+   "x": 3,
    "y": 2,
    "w": 12,
    "h": 12,
