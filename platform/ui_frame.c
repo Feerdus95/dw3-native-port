@@ -172,7 +172,16 @@ static void size_of(Fr *f, UiNode *n, float pw, float ph, float *w, float *h) {
     *h = p->hpct ? p->h * ph / 100 : p->h;
     if (p->stretch_x) *w = pw - (p->xpct ? p->x * pw / 100 : p->x) - (p->wpct ? p->w * pw / 100 : p->w);
     if (p->stretch_y) *h = ph - (p->ypct ? p->y * ph / 100 : p->y) - (p->hpct ? p->h * ph / 100 : p->h);
-    if ((*w <= 0 || *h <= 0) && n->type == N_IMAGE) {
+    if (n->type == N_NINE && n->nseg > 0 && f->t->nfont > 0) { /* a nine with a text hugs it: its 'w' is the room around the text */
+        char buf[512];
+        UiTex *im[4];
+        int at[4], ni;
+        float px = p->size * f->t->k;
+
+        node_text(f, n, buf, sizeof buf, im, at, &ni);
+        *w += ui_text_width(f->t, p->font, px, buf, p->tracking * f->t->k) / f->t->k;
+        if (p->maxw > 0 && *w > p->maxw) *w = p->maxw;
+    } else if ((*w <= 0 || *h <= 0) && n->type == N_IMAGE) {
         UiTex *tx = node_img(f, n);
 
         if (tx != NULL) {

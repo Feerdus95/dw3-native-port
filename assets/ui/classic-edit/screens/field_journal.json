@@ -404,7 +404,7 @@
        "id": "prev",
        "src": "disc:battle/31",
        "x": 49,
-       "y": 169,
+       "y": 166,
        "w": 8,
        "h": 8,
        "filter": "nearest",
@@ -437,18 +437,40 @@
           "opacity": 1
          }
         }
+       ],
+       "visible": "journal.has_l1_img == 0"
+      },
+      {
+       "type": "image",
+       "id": "l1_img",
+       "bind": "journal.l1_img",
+       "x": 59,
+       "y": 164,
+       "w": 12,
+       "h": 12,
+       "fit": "contain",
+       "filter": "linear",
+       "visible": "journal.has_l1_img == 1",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "journal.has_prev == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
        ]
       },
       {
        "type": "text",
        "id": "page",
        "x": 78,
-       "y": 162,
+       "y": 163,
        "w": 50,
-       "h": 14,
+       "h": 11,
        "text": "{journal.page} / {journal.pages}",
        "font": "f1",
-       "size": 12,
+       "size": 10,
        "color": "$ink",
        "align": "center"
       },
@@ -471,6 +493,28 @@
           "opacity": 1
          }
         }
+       ],
+       "visible": "journal.has_r1_img == 0"
+      },
+      {
+       "type": "image",
+       "id": "r1_img",
+       "bind": "journal.r1_img",
+       "x": 131,
+       "y": 164,
+       "w": 12,
+       "h": 12,
+       "fit": "contain",
+       "filter": "linear",
+       "visible": "journal.has_r1_img == 1",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "journal.has_next == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
        ]
       },
       {
@@ -478,7 +522,7 @@
        "id": "next",
        "src": "disc:battle/32",
        "x": 149,
-       "y": 169,
+       "y": 166,
        "w": 8,
        "h": 8,
        "filter": "nearest",
@@ -562,7 +606,7 @@
          "src": "frames/dl_tag.png",
          "x": 214,
          "y": 72,
-         "w": 192,
+         "w": 15,
          "h": 16,
          "slice": [
           5,
@@ -571,7 +615,11 @@
           5
          ],
          "filter": "nearest",
-         "visible": "journal.has_place == 1"
+         "visible": "journal.has_place == 1",
+         "max_w": 192,
+         "text": "{journal.place}",
+         "font": "f1",
+         "size": 12
         },
         {
          "type": "text",
@@ -1391,7 +1439,7 @@
        "id": "prev",
        "src": "disc:battle/31",
        "x": 24,
-       "y": 169,
+       "y": 166,
        "w": 8,
        "h": 8,
        "filter": "nearest",
@@ -1424,18 +1472,40 @@
           "opacity": 1
          }
         }
+       ],
+       "visible": "journal.has_l1_img == 0"
+      },
+      {
+       "type": "image",
+       "id": "l1_img",
+       "bind": "journal.l1_img",
+       "x": 34,
+       "y": 164,
+       "w": 12,
+       "h": 12,
+       "fit": "contain",
+       "filter": "linear",
+       "visible": "journal.has_l1_img == 1",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "journal.has_prev == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
        ]
       },
       {
        "type": "text",
        "id": "page",
        "x": 53,
-       "y": 162,
+       "y": 163,
        "w": 50,
-       "h": 14,
+       "h": 11,
        "text": "{journal.page} / {journal.pages}",
        "font": "f1",
-       "size": 12,
+       "size": 10,
        "color": "$ink",
        "align": "center"
       },
@@ -1458,6 +1528,28 @@
           "opacity": 1
          }
         }
+       ],
+       "visible": "journal.has_r1_img == 0"
+      },
+      {
+       "type": "image",
+       "id": "r1_img",
+       "bind": "journal.r1_img",
+       "x": 106,
+       "y": 164,
+       "w": 12,
+       "h": 12,
+       "fit": "contain",
+       "filter": "linear",
+       "visible": "journal.has_r1_img == 1",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "journal.has_next == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
        ]
       },
       {
@@ -1465,7 +1557,7 @@
        "id": "next",
        "src": "disc:battle/32",
        "x": 124,
-       "y": 169,
+       "y": 166,
        "w": 8,
        "h": 8,
        "filter": "nearest",
@@ -1549,7 +1641,7 @@
          "src": "frames/dl_tag.png",
          "x": 168,
          "y": 72,
-         "w": 136,
+         "w": 15,
          "h": 16,
          "slice": [
           5,
@@ -1558,7 +1650,11 @@
           5
          ],
          "filter": "nearest",
-         "visible": "journal.has_place == 1"
+         "visible": "journal.has_place == 1",
+         "max_w": 136,
+         "text": "{journal.place}",
+         "font": "f1",
+         "size": 12
         },
         {
          "type": "text",

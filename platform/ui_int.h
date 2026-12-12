@@ -92,6 +92,7 @@ typedef struct UiProps {
     uint32_t color;
     uint8_t align, valign, overflow; /* align: 0 left 1 centre 2 right; overflow: 0 visible 1 clip 2 wrap 3 marquee */
     float line_sp, tracking;
+    float maxw; /* a nine that hugs its text: the widest it may get (0: no limit) */
     UiShadow tshadow;
     float outline_w;
     uint32_t outline_c;

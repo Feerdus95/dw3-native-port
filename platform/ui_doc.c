@@ -23,7 +23,7 @@ static const char *const K_RECT[] = {COMMON, "children", "fill", "radius", "bord
 static const char *const K_SHAPE[] = {COMMON, "children", "points", "preset", "cut", "corners", "fill", "border", "shadow", "glow", NULL};
 static const char *const K_LINE[] = {COMMON, "to", "width", "color", "dash", NULL};
 static const char *const K_IMAGE[] = {COMMON, "src", "bind", "frame", "frames", "tint", "flip", "fit", "filter", "frame_anim", NULL};
-static const char *const K_NINE[] = {COMMON, "children", "src", "slice", "hollow", "tile", "tint", "filter", "frame", "frames", "frame_anim", NULL};
+static const char *const K_NINE[] = {COMMON, "children", "src", "slice", "hollow", "tile", "tint", "filter", "frame", "frames", "frame_anim", "text", "font", "size", "tracking", "max_w", NULL};
 static const char *const K_BAR[] = {COMMON, "bind", "max", "dir", "fill", "track", "segments", "seg_gap", "trail", "thresholds", "radius", "border", NULL};
 static const char *const K_ARC[] = {COMMON, "bind", "max", "start", "end", "thickness", "fill", "track", NULL};
 static const char *const K_TEXT[] = {COMMON, "text", TEXTK, NULL};
@@ -617,6 +617,7 @@ static int props(Ctx *c, Json *obj, int type, UiProps *p) {
         else if (IS("thickness")) ok &= num(c, v, k, &p->thick, NULL);
         else if (IS("font")) ok &= font_of(c, v, &p->font);
         else if (IS("size")) ok &= num(c, v, k, &p->size, NULL);
+        else if (IS("max_w")) ok &= num(c, v, k, &p->maxw, NULL);
         else if (IS("align")) {
             static const char *const A[] = {"left", "center", "right", NULL};
             ok &= pick(c, v, k, A, &p->align);

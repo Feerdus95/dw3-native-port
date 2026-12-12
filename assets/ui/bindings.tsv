@@ -442,6 +442,10 @@ journal.help2	text	0	0	Its second line
 journal.can_map	number	0	1	1: cross shows the entry's area on the map
 journal.l1	text	0	0	The key or button of the previous page (L1 on a pad)
 journal.r1	text	0	0	The key or button of the next page (R1 on a pad)
+journal.l1_img	image	0	0	Its prompt as a picture, the one of the rest of the menus
+journal.r1_img	image	0	0	The next page's prompt as a picture
+journal.has_l1_img	number	0	1	1: the previous page's prompt has a picture (else its text)
+journal.has_r1_img	number	0	1	1: the next page's prompt has a picture (else its text)
 journal.hint_select	text	0	0	The foot: select
 journal.hint_tabs	text	0	0	The foot: the tabs
 journal.hint_back	text	0	0	The foot: back

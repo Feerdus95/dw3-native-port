@@ -45,7 +45,26 @@ static UiTex *picture(void) {
     return s_pic;
 }
 
-enum { K_NUM, K_STR, K_ROWS, K_PICTURE, K_HAS_PLACE };
+/* The key or button that turns a page (the keyboard's Q / E, the pad's shoulders) as the prompts of the rest of the menus */
+static UiTex *s_key[2];
+static const SDL_Surface *s_key_src[2];
+
+static UiTex *key_img(int k) {
+    SDL_Surface *s;
+    unsigned *tex;
+    int i;
+
+    if (!controls_game_icon(10 + k, &s, &tex) || s == NULL || s->w != 48 || s->h != 48) return NULL;
+    if (s_key[k] == NULL && (s_key[k] = ui_tex_new(48, 48)) == NULL) return NULL;
+    if (s_key_src[k] != s) {
+        for (i = 0; i < 48; i++) SDL_memcpy(s_key[k]->px + (size_t)i * 48 * 4, (const uint8_t *)s->pixels + (size_t)i * s->pitch, 48 * 4);
+        s_key[k]->gen++, s_key[k]->dy0 = s_key[k]->h, s_key[k]->dy1 = 0;
+        s_key_src[k] = s;
+    }
+    return s_key[k];
+}
+
+enum { K_NUM, K_STR, K_ROWS, K_PICTURE, K_HAS_PLACE, K_KEY0, K_KEY1, K_HAS_KEY0, K_HAS_KEY1 };
 
 #define O(f) offsetof(NativeUiJournal, f)
 /* name, type, min, max, what it is, how it is read, offset, stride, rows */
@@ -83,6 +102,10 @@ enum { K_NUM, K_STR, K_ROWS, K_PICTURE, K_HAS_PLACE };
     X("journal.can_map", UI_T_NUM, 0, 1, "1: cross shows the entry's area on the map", K_NUM, O(can_map), 0, 0) \
     X("journal.l1", UI_T_STR, 0, 0, "The key or button of the previous page (L1 on a pad)", K_STR, O(l1), 0, 0) \
     X("journal.r1", UI_T_STR, 0, 0, "The key or button of the next page (R1 on a pad)", K_STR, O(r1), 0, 0) \
+    X("journal.l1_img", UI_T_IMG, 0, 0, "Its prompt as a picture, the one of the rest of the menus", K_KEY0, 0, 0, 0) \
+    X("journal.r1_img", UI_T_IMG, 0, 0, "The next page's prompt as a picture", K_KEY1, 0, 0, 0) \
+    X("journal.has_l1_img", UI_T_NUM, 0, 1, "1: the previous page's prompt has a picture (else its text)", K_HAS_KEY0, 0, 0, 0) \
+    X("journal.has_r1_img", UI_T_NUM, 0, 1, "1: the next page's prompt has a picture (else its text)", K_HAS_KEY1, 0, 0, 0) \
     X("journal.hint_select", UI_T_STR, 0, 0, "The foot: select", K_STR, O(hint[0]), 0, 0) \
     X("journal.hint_tabs", UI_T_STR, 0, 0, "The foot: the tabs", K_STR, O(hint[1]), 0, 0) \
     X("journal.hint_back", UI_T_STR, 0, 0, "The foot: back", K_STR, O(hint[2]), 0, 0) \
@@ -107,6 +130,8 @@ static int get(int id, const int idx[2], UiValue *o) {
     case K_STR: o->str = base + META[id].off + (size_t)r * META[id].stride; return 1;
     case K_ROWS: o->num = s_j.nrows; return 1;
     case K_PICTURE: o->img = picture(); return 1;
+    case K_KEY0: case K_KEY1: o->img = key_img(META[id].kind - K_KEY0); return 1;
+    case K_HAS_KEY0: case K_HAS_KEY1: o->num = key_img(META[id].kind - K_HAS_KEY0) != NULL; return 1;
     case K_HAS_PLACE: o->num = s_j.place[0] != 0; return 1;
     }
     return 0;
