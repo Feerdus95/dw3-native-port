@@ -79,7 +79,7 @@ static int draw(Disc *d, int sheet, int frame, int box[4], uint32_t *out, int st
         tpy = sheet == SHEET_MAP ? 0 : 0x100;
         altx = sheet == SHEET_MAP ? 0x140 : -1;
     }
-    return sh != NULL && ui_disc_frame(sh, end, frame, tpx, tpy, 0, box ? box : local, out, stride, rows, ox, oy, 1, altx, 0x100);
+    return sh != NULL && ui_disc_frame(sh, end, frame, tpx, tpy, 0, box ? box : local, out, stride, rows, ox, oy, sheet != SHEET_SPOTS, altx, 0); /* the spots' picture part is the last of its frame: it ends on top; the alt CLUT's row is the part's own (256..258) */
 }
 
 static uint32_t *new_px(int w, int h) {

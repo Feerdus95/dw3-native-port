@@ -609,7 +609,7 @@
           "frame": "field.map.home_frame",
           "x_bind": "field.map.home_x + 3",
           "y_bind": "field.map.home_y - 39",
-          "visible": "field.map.home == 1 && field.map.home_left == 0"
+          "visible": "field.map.home == 1 && field.map.home_left == 1"
         },
         {
           "type": "image",
@@ -627,7 +627,7 @@
           "frame": "field.map.home_frame",
           "x_bind": "field.map.home_x - 33",
           "y_bind": "field.map.home_y - 39",
-          "visible": "field.map.home == 1 && field.map.home_left == 1"
+          "visible": "field.map.home == 1 && field.map.home_left == 0"
         },
         {
           "type": "image",
