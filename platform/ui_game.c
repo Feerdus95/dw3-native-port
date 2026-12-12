@@ -7,9 +7,10 @@
 #include "platform.h"
 #include "ui_game.h"
 #include "../include/native_ui.h"
+#include "../include/native_ui_field.h"
 
 #define MAX_ADAPTERS 16
-#define MAX_DEFS 512
+#define MAX_DEFS 1024 /* the battle's, the field menu's, the status screens' and the map's */
 
 char g_ui_theme[32] = "classic";
 
@@ -261,6 +262,7 @@ int native_ui_window_hidden(const void *w) {
     Uint64 now = SDL_GetTicks();
     int i;
 
+    if (native_ui_field_windows_hidden()) return 1; /* a field menu screen the theme draws: every text window is hidden */
     for (i = 0; i < MAX_HIDDEN; i++) {
         if (s_hidden[i].w == w) {
             s_hid_calls++;

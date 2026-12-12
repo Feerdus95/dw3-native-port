@@ -1,5 +1,5 @@
---- a/src/menus/field_menu/item_list.c	2026-11-17 17:07:16.705137800 -0300
-+++ b/src/menus/field_menu/item_list.c	2026-11-17 17:07:16.709184100 -0300
+--- a/src/menus/field_menu/item_list.c	2026-12-12 01:59:00.531444700 -0300
++++ b/src/menus/field_menu/item_list.c	2026-12-12 01:59:28.710754900 -0300
 @@ -142,11 +142,17 @@
          if (panel->cursor < first) {
              panel->cursor = first;
@@ -18,7 +18,70 @@
      }
      if (PAD_PRESSED(PAD_LEFT) || PAD_REPEATED(PAD_LEFT)) {
          if (!PAD_HELD(PAD_DOWN)) {
-@@ -367,3 +373,936 @@
+@@ -302,6 +308,50 @@
+     }
+ }
+ 
++#ifdef NATIVE
++#include "native_field_ui.h"
++
++/* The interface theme's "field_list" screen draws the item list (native_ui_field.h): its page of two columns, the cursor, the page
++   number and the bands (the chosen item's description and, for a weapon, its kind, which the item screen's windows hold). 1 when it does */
++static s32 pushItemList(ItemList *panel, ItemListWindows *windows) {
++    static NativeUiField f;
++    ItemScreenWindows *screen = panel->screen->children;
++    s32 first = panel->page * 16;
++    s32 i;
++    s32 j;
++
++    if (!nufBegin(&f, NUF_LIST)) {
++        return 0;
++    }
++    f.panel = NUF_PANEL_ROWS;
++    nufBands(&f, windows->title, screen->help, screen->kind);
++    for (i = 0; i < 8; i++) {
++        for (j = 0; j < 2; j++) {
++            nufText(windows->items[i][j], f.item_name[i * 2 + j], sizeof f.item_name[0]);
++            if (f.item_name[i * 2 + j][0] != 0) {
++                s32 item = panel->items[first + i * 2 + j];
++
++                f.item_icon[i * 2 + j] = ITEM_FUNCS.getCategory(item);
++                f.item_count[i * 2 + j] = GAME.items[item];
++                f.nitems = i * 2 + j + 1;
++            }
++        }
++    }
++    f.item_sel = windows->cursor->visible ? panel->cursor % 16 : -1;
++    f.page = panel->page + 1;
++    f.pages = panel->pageCount;
++    f.has_prev = panel->hasPrev;
++    f.has_next = panel->hasNext;
++    nufText(screen->itemName, f.chosen, sizeof f.chosen);
++    f.equipped = GAME.equippedItems[panel->screen->item];
++    f.owned = GAME.items[panel->screen->item];
++    nufLabel(0x20, f.equipped_label, sizeof f.equipped_label);
++    nufLabel(0x16, f.owned_label, sizeof f.owned_label);
++    nufEnd(&f);
++    return 1;
++}
++#endif
++
+ /* The item list's task: fills the list, counts its pages of 16 and puts the
+    cursor on the start item (else where the last chosen one was), then runs and
+    draws the list */
+@@ -345,6 +395,11 @@
+         break;
+     case TASK_RUN:
+         STSTATUS_runItemList(panel, windows);
++#ifdef NATIVE
++        if (pushItemList(panel, windows)) {
++            break;
++        }
++#endif
+         STSTATUS_drawItemList(panel);
+         break;
+     case TASK_DONE:
+@@ -367,3 +422,936 @@
      panel->list = list;
      return panel;
  }

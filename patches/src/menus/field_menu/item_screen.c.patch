@@ -1,0 +1,67 @@
+--- a/src/menus/field_menu/item_screen.c	2026-12-12 01:58:23.973661800 -0300
++++ b/src/menus/field_menu/item_screen.c	2026-12-12 01:58:53.428047200 -0300
+@@ -274,12 +274,64 @@
+     }
+ }
+ 
++#ifdef NATIVE
++#include "native_field_ui.h"
++
++/* The interface theme's "field_menu" screen draws the item screen (native_ui_field.h): the options, or the item in use with the cards to
++   pick from. The windows tell what is up. While the item list is open it draws itself (item_list.c): only the game's windows stay hidden.
++   1 when the theme draws */
++static s32 pushItemScreen(ItemScreen *screen) {
++    static NativeUiField f;
++    ItemScreenWindows *windows = screen->children;
++    s32 i;
++
++    if (!nufBegin(&f, NUF_MENU)) {
++        return 0;
++    }
++    if (windows->panel != NULL) {
++        native_ui_field_hide_windows();
++        return 1;
++    }
++    for (i = 0; i < screen->count; i++) {
++        nufCard(&f, i, windows->pages[i].name);
++    }
++    nufBands(&f, windows->title, windows->help, windows->kind);
++    nufMoney(&f, windows->money);
++    if (windows->itemName->visible) {
++        f.panel = NUF_PANEL_ITEM;
++        nufText(windows->itemName, f.chosen, sizeof f.chosen);
++        f.chosen_icon = ITEM_FUNCS.getCategory(screen->item);
++        f.equipped = GAME.equippedItems[screen->item];
++        f.owned = GAME.items[screen->item];
++        nufLabel(0x20, f.equipped_label, sizeof f.equipped_label);
++        nufLabel(0x16, f.owned_label, sizeof f.owned_label);
++    } else if (windows->options[0]->visible) {
++        f.panel = NUF_PANEL_ROWS;
++        for (i = 0; i < 5; i++) {
++            nufText(windows->options[i], f.row[i], sizeof f.row[i]);
++            f.row_enabled[i] = 1;
++        }
++        f.nrows = 5;
++        f.row_sel = screen->option;
++        f.row_locked = screen->substate == 0x6F;
++    }
++    f.sel = screen->cursorShown ? screen->member : -1;
++    nufEnd(&f);
++    return 1;
++}
++#endif
++
+ /* Draws the partners' portraits and frames, the item, the cursor and the help arrow */
+ void STSTATUS_drawItemScreen(ItemScreen *screen) {
+     SpriteDrawer sprite;
+     s32 id;
+     s32 i;
+ 
++#ifdef NATIVE
++    if (pushItemScreen(screen)) {
++        return;
++    }
++#endif
+     initSpriteDrawer(&sprite);
+     sprite.setLayerId(screen->layer, screen->depth);
+     STSTATUS_animateItemPortraits(screen);

@@ -387,5 +387,6 @@ int native_visual_get(int technique, int field, int original);
 int native_visual_archive_enabled(int archive); /* selected archive contains prepared launch slots */
 
 #include "native_ui.h"
+#include "native_ui_field.h"
 
 #endif /* NATIVE_H */

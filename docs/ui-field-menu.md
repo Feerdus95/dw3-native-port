@@ -77,3 +77,30 @@ theme runtime got two small things for it: `x_bind` / `y_bind` (an expression ad
 | `field.map.asking`, `.choice`, `.question`, `.yes`, `.no` | fast travel's question; 0 yes, 1 no |
 | `field.map.can_switch`, `.digilog` | square shows the other map; opened from the Digilog |
 | `field.map.hint_back`, `.hint_travel`, `.hint_switch` | the top strip's texts with their button glyphs (switch empty when it can't be shown) |
+
+## Field menu screens (screens "field_menu" and "field_list", platform/ui_field_menu.c)
+
+The game's own menus are replaced when the theme has the screen: `patches/src/engine/menu/field_menu.c` (the menu and the quit question)
+and, in `patches/src/menus/field_menu/`, `item_screen.c` (item kinds, the item in use and the member to use it on), `item_list.c`
+(the list), `sort_screen.c`, `tech_screen.c` and `card_screen.c` push a `NativeUiField` (include/native_ui_field.h, built with
+include/native_field_ui.h) every frame they are up and skip their sprites; every text window of the game is hidden while they push
+(`native_ui_field_hide_windows`, 120 ms lapse). Screen "field_menu" shows the cards with a panel beside them and the bands; "field_list"
+is the item list. Texts are the game's own (TEXT_STATUS, item and skill names); nothing is a port string. Layouts are the mockups', wide
+(426) and narrow (320). The sort popup of the mockups is not a game screen (the original never runs it): it is not drawn.
+
+| binding | meaning |
+|---|---|
+| `field.panel` | beside the cards: 0 nothing, 1 rows (menu, item kinds, quit), 2 techniques, 3 the item in use, 4 a two-way choice |
+| `field.title`, `.title_band` | the title band's text; 0 none, 1 short, 2 long (over 22 letters: the band widens) |
+| `field.help_lines`, `.help1`, `.help2`, `.note` | the help band: lines (0 none), the two lines, the right of line 2 (a technique's MP) |
+| `field.card` (list) `[].on` `.name` `.partner` `.species` `.level` `.hp` `.max_hp` `.mp` `.max_mp` `.element_id` `.attribute_id` `.health` | the party's cards; `partner` is the portrait: `disc:status/portraits` frame `{item}.partner` |
+| `field.sel`, `field.first`, `field.arrow` | the card under the cursor (-1 none), the card picked first on the order screen (-1), the swap arrow: 0 none, 1 cards 1-2, 2 cards 2-3, 3 cards 1-3 |
+| `field.row` (list) `[].label` `.enabled` `.cost` `.icon`, `field.row_sel`, `.row_locked`, `.row_title` | the panel's rows, the one under the cursor, a pick made (cursor stops), the heading of techniques and the choice |
+| `field.money`, `.money_on`, `.money_label` | BIT and its panel |
+| `field.hp_label`, `.mp_label`, `.level_label` | the game's words |
+| `field.item` (list) `[].name` `.icon` `.count`, `field.item_sel` | the list's page (two columns of eight; `icon` 72..99 of `disc:menu`), the cursor (0..15) |
+| `field.page`, `.pages`, `.has_prev`, `.has_next` | the list's pager |
+| `field.chosen`, `.chosen_icon`, `.equipped`, `.owned`, `.equipped_label`, `.owned_label` | the item in use / under the cursor |
+
+Components: `fm_card`, `fm_card_n`, `fm_row`, `fm_row_n`, `fm_tech`, `fm_tech_n`, `fm_choice`, `fm_item`. Frames: `fm_list_items.png`,
+`fm_list_techs.png` (the mockups' panels; `g2_list_*` stay the battle's), `fb_card_first.png`.

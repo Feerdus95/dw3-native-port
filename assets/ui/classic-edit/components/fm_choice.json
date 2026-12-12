@@ -1,0 +1,99 @@
+{
+ "component": "fm_choice",
+ "size": [
+  118,
+  16
+ ],
+ "elements": [
+  {
+   "type": "nine",
+   "id": "sel",
+   "src": "frames/sel_bar.png",
+   "x": 0,
+   "y": 0,
+   "w": 118,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "field.row_sel == {index} && {item}.enabled == 1 && field.row_locked == 0"
+  },
+  {
+   "type": "nine",
+   "id": "sel_off",
+   "src": "frames/sel_bar_off.png",
+   "x": 0,
+   "y": 0,
+   "w": 118,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "field.row_sel == {index} && ({item}.enabled == 0 || field.row_locked == 1)"
+  },
+  {
+   "type": "image",
+   "id": "cursor",
+   "src": "disc:cursor/ball",
+   "x": 1,
+   "y": 2,
+   "w": 12,
+   "h": 12,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     12,
+     1
+    ]
+   },
+   "frame_anim": [
+    12,
+    30
+   ],
+   "visible": "field.row_sel == {index}",
+   "states": [
+    {
+     "when": "field.row_locked == 1",
+     "set": {
+      "frame": "0"
+     }
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "id": "label",
+   "x": 15,
+   "y": 1.8,
+   "w": 99,
+   "h": 14,
+   "text": "{{item}.label}",
+   "font": "f1",
+   "size": 12,
+   "color": "$ink",
+   "overflow": "marquee",
+   "states": [
+    {
+     "when": "{item}.enabled == 0 && field.row_sel != {index}",
+     "set": {
+      "font": "f1_grey"
+     }
+    },
+    {
+     "when": "{item}.enabled == 0 && field.row_sel == {index}",
+     "set": {
+      "color": "$dim_sel"
+     }
+    }
+   ]
+  }
+ ]
+}

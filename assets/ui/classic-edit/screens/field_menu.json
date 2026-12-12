@@ -1,0 +1,1422 @@
+{
+ "screen": "field_menu",
+ "elements": [
+  {
+   "type": "group",
+   "id": "wide",
+   "x": 0,
+   "y": 0,
+   "w": 426,
+   "h": 240,
+   "children": [
+    {
+     "type": "nine",
+     "id": "bg",
+     "src": "disc:status/bg",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "slice": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "tile": true,
+     "opacity": 0.55,
+     "filter": "nearest"
+    },
+    {
+     "type": "nine",
+     "id": "band",
+     "src": "frames/band.png",
+     "x": 8,
+     "y": 4,
+     "w": 176,
+     "h": 24,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest",
+     "visible": "field.title_band == 1"
+    },
+    {
+     "type": "nine",
+     "id": "band_long",
+     "src": "frames/band.png",
+     "x": 8,
+     "y": 4,
+     "w": 206,
+     "h": 24,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest",
+     "visible": "field.title_band == 2"
+    },
+    {
+     "type": "text",
+     "id": "title_a",
+     "x": 19,
+     "y": 10,
+     "w": 191,
+     "h": 14,
+     "text": "{field.title}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "visible": "field.title_band > 0 && (field.panel == 1 || field.panel == 3)",
+     "overflow": "marquee"
+    },
+    {
+     "type": "text",
+     "id": "title_b",
+     "x": 19,
+     "y": 8.5,
+     "w": 191,
+     "h": 14,
+     "text": "{field.title}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "visible": "field.title_band > 0 && (field.panel != 1 && field.panel != 3)",
+     "overflow": "marquee"
+    },
+    {
+     "type": "repeat",
+     "id": "cards",
+     "list": "field.card",
+     "component": "fm_card",
+     "max": 3,
+     "x": 8,
+     "y": 31,
+     "layout": "column",
+     "gap": 2
+    },
+    {
+     "type": "group",
+     "id": "rows",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "children": [
+      {
+       "type": "nine",
+       "id": "frame",
+       "src": "frames/fm_list_techs.png",
+       "x": 264,
+       "y": 31,
+       "w": 154,
+       "h": 64,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest",
+       "states": [
+        {
+         "when": "field.row == 1",
+         "set": {
+          "h": 32
+         }
+        },
+        {
+         "when": "field.row == 2",
+         "set": {
+          "h": 48
+         }
+        },
+        {
+         "when": "field.row == 3",
+         "set": {
+          "h": 64
+         }
+        },
+        {
+         "when": "field.row == 4",
+         "set": {
+          "h": 80
+         }
+        },
+        {
+         "when": "field.row == 5",
+         "set": {
+          "h": 96
+         }
+        },
+        {
+         "when": "field.row == 6",
+         "set": {
+          "h": 112
+         }
+        },
+        {
+         "when": "field.row == 7",
+         "set": {
+          "h": 128
+         }
+        },
+        {
+         "when": "field.row == 8",
+         "set": {
+          "h": 144
+         }
+        },
+        {
+         "when": "field.row == 9",
+         "set": {
+          "h": 160
+         }
+        },
+        {
+         "when": "field.row == 10",
+         "set": {
+          "h": 176
+         }
+        }
+       ]
+      },
+      {
+       "type": "repeat",
+       "id": "row",
+       "list": "field.row",
+       "component": "fm_row",
+       "max": 10,
+       "x": 268,
+       "y": 39,
+       "layout": "column",
+       "gap": 0
+      },
+      {
+       "type": "group",
+       "id": "money",
+       "x": 0,
+       "y": 51,
+       "w": 426,
+       "h": 28,
+       "children": [
+        {
+         "type": "nine",
+         "id": "frame",
+         "src": "frames/fm_list_techs.png",
+         "x": 264,
+         "y": 0,
+         "w": 154,
+         "h": 28,
+         "slice": [
+          10,
+          10,
+          10,
+          10
+         ],
+         "filter": "nearest"
+        },
+        {
+         "type": "text",
+         "id": "label",
+         "x": 276,
+         "y": 10,
+         "w": 30,
+         "h": 9,
+         "text": "{field.money_label}",
+         "font": "f3",
+         "size": 12,
+         "color": "#ffffff"
+        },
+        {
+         "type": "text",
+         "id": "amount",
+         "x": 306,
+         "y": 10,
+         "w": 100,
+         "h": 9,
+         "text": "{field.money}",
+         "font": "f3",
+         "size": 12,
+         "color": "#ffffff",
+         "align": "right"
+        }
+       ],
+       "visible": "field.money_on == 1",
+       "states": [
+        {
+         "when": "field.row == 1",
+         "set": {
+          "y": 67
+         }
+        },
+        {
+         "when": "field.row == 2",
+         "set": {
+          "y": 83
+         }
+        },
+        {
+         "when": "field.row == 3",
+         "set": {
+          "y": 99
+         }
+        },
+        {
+         "when": "field.row == 4",
+         "set": {
+          "y": 115
+         }
+        },
+        {
+         "when": "field.row == 5",
+         "set": {
+          "y": 131
+         }
+        },
+        {
+         "when": "field.row == 6",
+         "set": {
+          "y": 147
+         }
+        },
+        {
+         "when": "field.row == 7",
+         "set": {
+          "y": 163
+         }
+        },
+        {
+         "when": "field.row == 8",
+         "set": {
+          "y": 179
+         }
+        },
+        {
+         "when": "field.row == 9",
+         "set": {
+          "y": 195
+         }
+        },
+        {
+         "when": "field.row == 10",
+         "set": {
+          "y": 211
+         }
+        }
+       ]
+      }
+     ],
+     "visible": "field.panel == 1"
+    },
+    {
+     "type": "group",
+     "id": "item",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "children": [
+      {
+       "type": "nine",
+       "id": "frame",
+       "src": "frames/fm_list_items.png",
+       "x": 276,
+       "y": 31,
+       "w": 142,
+       "h": 48,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "icon",
+       "src": "disc:menu/72-99",
+       "x": 288,
+       "y": 41,
+       "w": 12,
+       "h": 12,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         28,
+         1
+        ]
+       },
+       "frame": "field.chosen_icon - 72"
+      },
+      {
+       "type": "text",
+       "id": "name",
+       "x": 304,
+       "y": 41,
+       "w": 106,
+       "h": 14,
+       "text": "{field.chosen}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "marquee"
+      },
+      {
+       "type": "text",
+       "id": "equipped",
+       "x": 304,
+       "y": 57,
+       "w": 60,
+       "h": 14,
+       "text": "{field.equipped_label} {field.equipped}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag"
+      },
+      {
+       "type": "text",
+       "id": "owned",
+       "x": 370,
+       "y": 57,
+       "w": 40,
+       "h": 14,
+       "text": "X {field.owned}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "align": "right"
+      }
+     ],
+     "visible": "field.panel == 3"
+    },
+    {
+     "type": "group",
+     "id": "techs",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "children": [
+      {
+       "type": "nine",
+       "id": "frame",
+       "src": "frames/fm_list_techs.png",
+       "x": 282,
+       "y": 31,
+       "w": 136,
+       "h": 113,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest",
+       "states": [
+        {
+         "when": "field.row == 0",
+         "set": {
+          "h": 49
+         }
+        },
+        {
+         "when": "field.row == 1",
+         "set": {
+          "h": 49
+         }
+        },
+        {
+         "when": "field.row == 2",
+         "set": {
+          "h": 65
+         }
+        },
+        {
+         "when": "field.row == 3",
+         "set": {
+          "h": 81
+         }
+        },
+        {
+         "when": "field.row == 4",
+         "set": {
+          "h": 97
+         }
+        },
+        {
+         "when": "field.row == 5",
+         "set": {
+          "h": 113
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "id": "head",
+       "x": 293,
+       "y": 38,
+       "w": 90,
+       "h": 14,
+       "text": "{field.row_title}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink"
+      },
+      {
+       "type": "text",
+       "id": "head_mp",
+       "x": 381,
+       "y": 38,
+       "w": 26,
+       "h": 14,
+       "text": "{field.mp_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "align": "right"
+      },
+      {
+       "type": "repeat",
+       "id": "row",
+       "list": "field.row",
+       "component": "fm_tech",
+       "max": 5,
+       "x": 288,
+       "y": 56,
+       "layout": "column",
+       "gap": 0
+      }
+     ],
+     "visible": "field.panel == 2"
+    },
+    {
+     "type": "group",
+     "id": "choice",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "children": [
+      {
+       "type": "nine",
+       "id": "frame",
+       "src": "frames/fm_list_items.png",
+       "x": 288,
+       "y": 31,
+       "w": 130,
+       "h": 65,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "head",
+       "x": 299,
+       "y": 38,
+       "w": 108,
+       "h": 14,
+       "text": "{field.row_title}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink"
+      },
+      {
+       "type": "repeat",
+       "id": "row",
+       "list": "field.row",
+       "component": "fm_choice",
+       "max": 2,
+       "x": 294,
+       "y": 56,
+       "layout": "column",
+       "gap": 0
+      }
+     ],
+     "visible": "field.panel == 4"
+    },
+    {
+     "type": "nine",
+     "id": "help",
+     "src": "frames/band.png",
+     "x": 8,
+     "y": 199,
+     "w": 410,
+     "h": 38,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest",
+     "visible": "field.help_lines > 0"
+    },
+    {
+     "type": "text",
+     "id": "h1_one",
+     "x": 19,
+     "y": 211.5,
+     "w": 388,
+     "h": 14,
+     "text": "{field.help1}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "visible": "field.help_lines == 1"
+    },
+    {
+     "type": "text",
+     "id": "h1_a",
+     "x": 19,
+     "y": 204.5,
+     "w": 388,
+     "h": 14,
+     "text": "{field.help1}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "visible": "field.help_lines == 2 && (field.panel == 1 || field.panel == 3)"
+    },
+    {
+     "type": "text",
+     "id": "h1_b",
+     "x": 19,
+     "y": 203.5,
+     "w": 388,
+     "h": 14,
+     "text": "{field.help1}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "visible": "field.help_lines == 2 && (field.panel != 1 && field.panel != 3)"
+    },
+    {
+     "type": "text",
+     "id": "h2_a",
+     "x": 19,
+     "y": 218.5,
+     "w": 388,
+     "h": 14,
+     "text": "{field.help2}",
+     "font": "f1",
+     "size": 12,
+     "color": "$tag",
+     "visible": "field.help_lines == 2 && (field.panel == 1 || field.panel == 3)"
+    },
+    {
+     "type": "text",
+     "id": "h2_b",
+     "x": 19,
+     "y": 217.5,
+     "w": 388,
+     "h": 14,
+     "text": "{field.help2}",
+     "font": "f1",
+     "size": 12,
+     "color": "$tag",
+     "visible": "field.help_lines == 2 && (field.panel != 1 && field.panel != 3)"
+    },
+    {
+     "type": "text",
+     "id": "note",
+     "x": 19,
+     "y": 217.5,
+     "w": 388,
+     "h": 14,
+     "text": "{field.note}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "align": "right",
+     "visible": "field.help_lines == 2"
+    },
+    {
+     "type": "nine",
+     "id": "first",
+     "src": "frames/fb_card_first.png",
+     "x": 8,
+     "y": 31,
+     "w": 176,
+     "h": 54,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest",
+     "visible": "field.first >= 0",
+     "y_bind": "field.first * 56"
+    },
+    {
+     "type": "nine",
+     "id": "arrow13",
+     "src": "disc:status/frame/40",
+     "x": 190,
+     "y": 51,
+     "w": 23,
+     "h": 128,
+     "slice": [
+      11,
+      12,
+      11,
+      12
+     ],
+     "filter": "nearest",
+     "visible": "field.arrow == 3"
+    },
+    {
+     "type": "nine",
+     "id": "arrow1",
+     "src": "disc:status/frame/41",
+     "x": 190,
+     "y": 51,
+     "w": 23,
+     "h": 72,
+     "slice": [
+      11,
+      12,
+      11,
+      12
+     ],
+     "filter": "nearest",
+     "visible": "field.arrow == 1"
+    },
+    {
+     "type": "nine",
+     "id": "arrow2",
+     "src": "disc:status/frame/41",
+     "x": 190,
+     "y": 107,
+     "w": 23,
+     "h": 72,
+     "slice": [
+      11,
+      12,
+      11,
+      12
+     ],
+     "filter": "nearest",
+     "visible": "field.arrow == 2"
+    }
+   ],
+   "anchor": "tc",
+   "visible": "view.wide"
+  },
+  {
+   "type": "group",
+   "id": "narrow",
+   "x": 0,
+   "y": 0,
+   "w": 320,
+   "h": 240,
+   "children": [
+    {
+     "type": "nine",
+     "id": "bg",
+     "src": "disc:status/bg",
+     "x": -53,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "slice": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "tile": true,
+     "opacity": 0.55,
+     "filter": "nearest"
+    },
+    {
+     "type": "nine",
+     "id": "band",
+     "src": "frames/band.png",
+     "x": 4,
+     "y": 4,
+     "w": 164,
+     "h": 24,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest",
+     "visible": "field.title_band == 1"
+    },
+    {
+     "type": "nine",
+     "id": "band_long",
+     "src": "frames/band.png",
+     "x": 4,
+     "y": 4,
+     "w": 196,
+     "h": 24,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest",
+     "visible": "field.title_band == 2"
+    },
+    {
+     "type": "text",
+     "id": "title_a",
+     "x": 15,
+     "y": 10,
+     "w": 181,
+     "h": 14,
+     "text": "{field.title}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "visible": "field.title_band > 0 && (field.panel == 1 || field.panel == 3)",
+     "overflow": "marquee"
+    },
+    {
+     "type": "text",
+     "id": "title_b",
+     "x": 15,
+     "y": 8.5,
+     "w": 181,
+     "h": 14,
+     "text": "{field.title}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "visible": "field.title_band > 0 && (field.panel != 1 && field.panel != 3)",
+     "overflow": "marquee"
+    },
+    {
+     "type": "repeat",
+     "id": "cards",
+     "list": "field.card",
+     "component": "fm_card_n",
+     "max": 3,
+     "x": 4,
+     "y": 31,
+     "layout": "column",
+     "gap": 2
+    },
+    {
+     "type": "group",
+     "id": "rows",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "children": [
+      {
+       "type": "nine",
+       "id": "frame",
+       "src": "frames/fm_list_techs.png",
+       "x": 170,
+       "y": 31,
+       "w": 146,
+       "h": 64,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest",
+       "states": [
+        {
+         "when": "field.row == 1",
+         "set": {
+          "h": 32
+         }
+        },
+        {
+         "when": "field.row == 2",
+         "set": {
+          "h": 48
+         }
+        },
+        {
+         "when": "field.row == 3",
+         "set": {
+          "h": 64
+         }
+        },
+        {
+         "when": "field.row == 4",
+         "set": {
+          "h": 80
+         }
+        },
+        {
+         "when": "field.row == 5",
+         "set": {
+          "h": 96
+         }
+        },
+        {
+         "when": "field.row == 6",
+         "set": {
+          "h": 112
+         }
+        },
+        {
+         "when": "field.row == 7",
+         "set": {
+          "h": 128
+         }
+        },
+        {
+         "when": "field.row == 8",
+         "set": {
+          "h": 144
+         }
+        },
+        {
+         "when": "field.row == 9",
+         "set": {
+          "h": 160
+         }
+        },
+        {
+         "when": "field.row == 10",
+         "set": {
+          "h": 176
+         }
+        }
+       ]
+      },
+      {
+       "type": "repeat",
+       "id": "row",
+       "list": "field.row",
+       "component": "fm_row_n",
+       "max": 10,
+       "x": 174,
+       "y": 39,
+       "layout": "column",
+       "gap": 0
+      },
+      {
+       "type": "group",
+       "id": "money",
+       "x": 0,
+       "y": 51,
+       "w": 426,
+       "h": 28,
+       "children": [
+        {
+         "type": "nine",
+         "id": "frame",
+         "src": "frames/fm_list_techs.png",
+         "x": 170,
+         "y": 0,
+         "w": 146,
+         "h": 28,
+         "slice": [
+          10,
+          10,
+          10,
+          10
+         ],
+         "filter": "nearest"
+        },
+        {
+         "type": "text",
+         "id": "label",
+         "x": 182,
+         "y": 10,
+         "w": 30,
+         "h": 9,
+         "text": "{field.money_label}",
+         "font": "f3",
+         "size": 12,
+         "color": "#ffffff"
+        },
+        {
+         "type": "text",
+         "id": "amount",
+         "x": 212,
+         "y": 10,
+         "w": 92,
+         "h": 9,
+         "text": "{field.money}",
+         "font": "f3",
+         "size": 12,
+         "color": "#ffffff",
+         "align": "right"
+        }
+       ],
+       "visible": "field.money_on == 1",
+       "states": [
+        {
+         "when": "field.row == 1",
+         "set": {
+          "y": 67
+         }
+        },
+        {
+         "when": "field.row == 2",
+         "set": {
+          "y": 83
+         }
+        },
+        {
+         "when": "field.row == 3",
+         "set": {
+          "y": 99
+         }
+        },
+        {
+         "when": "field.row == 4",
+         "set": {
+          "y": 115
+         }
+        },
+        {
+         "when": "field.row == 5",
+         "set": {
+          "y": 131
+         }
+        },
+        {
+         "when": "field.row == 6",
+         "set": {
+          "y": 147
+         }
+        },
+        {
+         "when": "field.row == 7",
+         "set": {
+          "y": 163
+         }
+        },
+        {
+         "when": "field.row == 8",
+         "set": {
+          "y": 179
+         }
+        },
+        {
+         "when": "field.row == 9",
+         "set": {
+          "y": 195
+         }
+        },
+        {
+         "when": "field.row == 10",
+         "set": {
+          "y": 211
+         }
+        }
+       ]
+      }
+     ],
+     "visible": "field.panel == 1"
+    },
+    {
+     "type": "group",
+     "id": "item",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "children": [
+      {
+       "type": "nine",
+       "id": "frame",
+       "src": "frames/fm_list_items.png",
+       "x": 174,
+       "y": 31,
+       "w": 142,
+       "h": 48,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "icon",
+       "src": "disc:menu/72-99",
+       "x": 186,
+       "y": 41,
+       "w": 12,
+       "h": 12,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         28,
+         1
+        ]
+       },
+       "frame": "field.chosen_icon - 72"
+      },
+      {
+       "type": "text",
+       "id": "name",
+       "x": 202,
+       "y": 41,
+       "w": 106,
+       "h": 14,
+       "text": "{field.chosen}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "marquee"
+      },
+      {
+       "type": "text",
+       "id": "equipped",
+       "x": 202,
+       "y": 57,
+       "w": 60,
+       "h": 14,
+       "text": "{field.equipped_label} {field.equipped}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag"
+      },
+      {
+       "type": "text",
+       "id": "owned",
+       "x": 268,
+       "y": 57,
+       "w": 40,
+       "h": 14,
+       "text": "X {field.owned}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "align": "right"
+      }
+     ],
+     "visible": "field.panel == 3"
+    },
+    {
+     "type": "group",
+     "id": "techs",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "children": [
+      {
+       "type": "nine",
+       "id": "frame",
+       "src": "frames/fm_list_techs.png",
+       "x": 212,
+       "y": 31,
+       "w": 104,
+       "h": 113,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest",
+       "states": [
+        {
+         "when": "field.row == 0",
+         "set": {
+          "h": 49
+         }
+        },
+        {
+         "when": "field.row == 1",
+         "set": {
+          "h": 49
+         }
+        },
+        {
+         "when": "field.row == 2",
+         "set": {
+          "h": 65
+         }
+        },
+        {
+         "when": "field.row == 3",
+         "set": {
+          "h": 81
+         }
+        },
+        {
+         "when": "field.row == 4",
+         "set": {
+          "h": 97
+         }
+        },
+        {
+         "when": "field.row == 5",
+         "set": {
+          "h": 113
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "id": "head",
+       "x": 223,
+       "y": 38,
+       "w": 90,
+       "h": 14,
+       "text": "{field.row_title}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink"
+      },
+      {
+       "type": "repeat",
+       "id": "row",
+       "list": "field.row",
+       "component": "fm_tech_n",
+       "max": 5,
+       "x": 218,
+       "y": 56,
+       "layout": "column",
+       "gap": 0
+      }
+     ],
+     "visible": "field.panel == 2"
+    },
+    {
+     "type": "group",
+     "id": "choice",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "children": [
+      {
+       "type": "nine",
+       "id": "frame",
+       "src": "frames/fm_list_items.png",
+       "x": 186,
+       "y": 31,
+       "w": 130,
+       "h": 65,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "head",
+       "x": 197,
+       "y": 38,
+       "w": 108,
+       "h": 14,
+       "text": "{field.row_title}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink"
+      },
+      {
+       "type": "repeat",
+       "id": "row",
+       "list": "field.row",
+       "component": "fm_choice",
+       "max": 2,
+       "x": 192,
+       "y": 56,
+       "layout": "column",
+       "gap": 0
+      }
+     ],
+     "visible": "field.panel == 4"
+    },
+    {
+     "type": "nine",
+     "id": "help",
+     "src": "frames/band.png",
+     "x": 4,
+     "y": 199,
+     "w": 312,
+     "h": 38,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest",
+     "visible": "field.help_lines > 0"
+    },
+    {
+     "type": "text",
+     "id": "h1_one",
+     "x": 15,
+     "y": 211.5,
+     "w": 290,
+     "h": 14,
+     "text": "{field.help1}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "visible": "field.help_lines == 1"
+    },
+    {
+     "type": "text",
+     "id": "h1_a",
+     "x": 15,
+     "y": 204.5,
+     "w": 290,
+     "h": 14,
+     "text": "{field.help1}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "visible": "field.help_lines == 2 && (field.panel == 1 || field.panel == 3)"
+    },
+    {
+     "type": "text",
+     "id": "h1_b",
+     "x": 15,
+     "y": 203.5,
+     "w": 290,
+     "h": 14,
+     "text": "{field.help1}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "visible": "field.help_lines == 2 && (field.panel != 1 && field.panel != 3)"
+    },
+    {
+     "type": "text",
+     "id": "h2_a",
+     "x": 15,
+     "y": 218.5,
+     "w": 290,
+     "h": 14,
+     "text": "{field.help2}",
+     "font": "f1",
+     "size": 12,
+     "color": "$tag",
+     "visible": "field.help_lines == 2 && (field.panel == 1 || field.panel == 3)"
+    },
+    {
+     "type": "text",
+     "id": "h2_b",
+     "x": 15,
+     "y": 217.5,
+     "w": 290,
+     "h": 14,
+     "text": "{field.help2}",
+     "font": "f1",
+     "size": 12,
+     "color": "$tag",
+     "visible": "field.help_lines == 2 && (field.panel != 1 && field.panel != 3)"
+    },
+    {
+     "type": "text",
+     "id": "note",
+     "x": 15,
+     "y": 217.5,
+     "w": 290,
+     "h": 14,
+     "text": "{field.note}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "align": "right",
+     "visible": "field.help_lines == 2"
+    },
+    {
+     "type": "nine",
+     "id": "first",
+     "src": "frames/fb_card_first.png",
+     "x": 4,
+     "y": 31,
+     "w": 164,
+     "h": 54,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest",
+     "visible": "field.first >= 0",
+     "y_bind": "field.first * 56"
+    },
+    {
+     "type": "nine",
+     "id": "arrow13",
+     "src": "disc:status/frame/40",
+     "x": 172,
+     "y": 51,
+     "w": 23,
+     "h": 128,
+     "slice": [
+      11,
+      12,
+      11,
+      12
+     ],
+     "filter": "nearest",
+     "visible": "field.arrow == 3"
+    },
+    {
+     "type": "nine",
+     "id": "arrow1",
+     "src": "disc:status/frame/41",
+     "x": 172,
+     "y": 51,
+     "w": 23,
+     "h": 72,
+     "slice": [
+      11,
+      12,
+      11,
+      12
+     ],
+     "filter": "nearest",
+     "visible": "field.arrow == 1"
+    },
+    {
+     "type": "nine",
+     "id": "arrow2",
+     "src": "disc:status/frame/41",
+     "x": 172,
+     "y": 107,
+     "w": 23,
+     "h": 72,
+     "slice": [
+      11,
+      12,
+      11,
+      12
+     ],
+     "filter": "nearest",
+     "visible": "field.arrow == 2"
+    }
+   ],
+   "anchor": "tc",
+   "visible": "!view.wide"
+  }
+ ]
+}

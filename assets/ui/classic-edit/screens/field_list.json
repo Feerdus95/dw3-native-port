@@ -1,0 +1,471 @@
+{
+ "screen": "field_list",
+ "elements": [
+  {
+   "type": "group",
+   "id": "wide",
+   "x": 0,
+   "y": 0,
+   "w": 426,
+   "h": 240,
+   "children": [
+    {
+     "type": "nine",
+     "id": "bg",
+     "src": "disc:status/bg",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "slice": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "tile": true,
+     "opacity": 0.55,
+     "filter": "nearest"
+    },
+    {
+     "type": "nine",
+     "id": "band",
+     "src": "frames/band.png",
+     "x": 57,
+     "y": 4,
+     "w": 120,
+     "h": 24,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest"
+    },
+    {
+     "type": "text",
+     "id": "title",
+     "x": 68,
+     "y": 10,
+     "w": 105,
+     "h": 14,
+     "text": "{field.title}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "overflow": "marquee"
+    },
+    {
+     "type": "nine",
+     "id": "panel",
+     "src": "frames/fm_list_items.png",
+     "x": 57,
+     "y": 31,
+     "w": 312,
+     "h": 166,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest"
+    },
+    {
+     "type": "repeat",
+     "id": "items",
+     "list": "field.item",
+     "component": "fm_item",
+     "max": 16,
+     "x": 65,
+     "y": 39,
+     "layout": "grid",
+     "cols": 2,
+     "gap": 0
+    },
+    {
+     "type": "image",
+     "id": "prev",
+     "src": "disc:battle/31",
+     "x": 139,
+     "y": 180,
+     "w": 8,
+     "h": 8,
+     "filter": "nearest",
+     "opacity": 0.4,
+     "states": [
+      {
+       "when": "field.has_prev == 1",
+       "set": {
+        "opacity": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "id": "l1",
+     "x": 149,
+     "y": 179,
+     "w": 16,
+     "h": 9,
+     "text": "L1",
+     "font": "f3_button",
+     "size": 12,
+     "color": "#ffffff",
+     "opacity": 0.4,
+     "states": [
+      {
+       "when": "field.has_prev == 1",
+       "set": {
+        "opacity": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "id": "page",
+     "x": 183,
+     "y": 177,
+     "w": 60,
+     "h": 14,
+     "text": "{field.page} / {field.pages}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "id": "r1",
+     "x": 261,
+     "y": 179,
+     "w": 16,
+     "h": 9,
+     "text": "R1",
+     "font": "f3_button",
+     "size": 12,
+     "color": "#ffffff",
+     "opacity": 0.4,
+     "states": [
+      {
+       "when": "field.has_next == 1",
+       "set": {
+        "opacity": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "image",
+     "id": "next",
+     "src": "disc:battle/32",
+     "x": 279,
+     "y": 180,
+     "w": 8,
+     "h": 8,
+     "filter": "nearest",
+     "opacity": 0.4,
+     "states": [
+      {
+       "when": "field.has_next == 1",
+       "set": {
+        "opacity": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "nine",
+     "id": "help",
+     "src": "frames/band.png",
+     "x": 57,
+     "y": 199,
+     "w": 312,
+     "h": 38,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest"
+    },
+    {
+     "type": "text",
+     "id": "h1",
+     "x": 68,
+     "y": 204.5,
+     "w": 290,
+     "h": 14,
+     "text": "{field.help1}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink"
+    },
+    {
+     "type": "text",
+     "id": "h2",
+     "x": 68,
+     "y": 218.5,
+     "w": 290,
+     "h": 14,
+     "text": "{field.help2}",
+     "font": "f1",
+     "size": 12,
+     "color": "$tag"
+    },
+    {
+     "type": "text",
+     "id": "note",
+     "x": 219,
+     "y": 218.5,
+     "w": 139,
+     "h": 14,
+     "text": "{field.equipped_label} {field.equipped}     {field.owned_label} {field.owned}",
+     "font": "f1",
+     "size": 12,
+     "color": "$tag",
+     "align": "right"
+    }
+   ],
+   "anchor": "tc",
+   "visible": "view.wide"
+  },
+  {
+   "type": "group",
+   "id": "narrow",
+   "x": 0,
+   "y": 0,
+   "w": 320,
+   "h": 240,
+   "children": [
+    {
+     "type": "nine",
+     "id": "bg",
+     "src": "disc:status/bg",
+     "x": -53,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "slice": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "tile": true,
+     "opacity": 0.55,
+     "filter": "nearest"
+    },
+    {
+     "type": "nine",
+     "id": "band",
+     "src": "frames/band.png",
+     "x": 4,
+     "y": 4,
+     "w": 112,
+     "h": 24,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest"
+    },
+    {
+     "type": "text",
+     "id": "title",
+     "x": 15,
+     "y": 10,
+     "w": 97,
+     "h": 14,
+     "text": "{field.title}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "overflow": "marquee"
+    },
+    {
+     "type": "nine",
+     "id": "panel",
+     "src": "frames/fm_list_items.png",
+     "x": 4,
+     "y": 31,
+     "w": 312,
+     "h": 166,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest"
+    },
+    {
+     "type": "repeat",
+     "id": "items",
+     "list": "field.item",
+     "component": "fm_item",
+     "max": 16,
+     "x": 12,
+     "y": 39,
+     "layout": "grid",
+     "cols": 2,
+     "gap": 0
+    },
+    {
+     "type": "image",
+     "id": "prev",
+     "src": "disc:battle/31",
+     "x": 86,
+     "y": 180,
+     "w": 8,
+     "h": 8,
+     "filter": "nearest",
+     "opacity": 0.4,
+     "states": [
+      {
+       "when": "field.has_prev == 1",
+       "set": {
+        "opacity": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "id": "l1",
+     "x": 96,
+     "y": 179,
+     "w": 16,
+     "h": 9,
+     "text": "L1",
+     "font": "f3_button",
+     "size": 12,
+     "color": "#ffffff",
+     "opacity": 0.4,
+     "states": [
+      {
+       "when": "field.has_prev == 1",
+       "set": {
+        "opacity": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "id": "page",
+     "x": 130,
+     "y": 177,
+     "w": 60,
+     "h": 14,
+     "text": "{field.page} / {field.pages}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "id": "r1",
+     "x": 208,
+     "y": 179,
+     "w": 16,
+     "h": 9,
+     "text": "R1",
+     "font": "f3_button",
+     "size": 12,
+     "color": "#ffffff",
+     "opacity": 0.4,
+     "states": [
+      {
+       "when": "field.has_next == 1",
+       "set": {
+        "opacity": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "image",
+     "id": "next",
+     "src": "disc:battle/32",
+     "x": 226,
+     "y": 180,
+     "w": 8,
+     "h": 8,
+     "filter": "nearest",
+     "opacity": 0.4,
+     "states": [
+      {
+       "when": "field.has_next == 1",
+       "set": {
+        "opacity": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "nine",
+     "id": "help",
+     "src": "frames/band.png",
+     "x": 4,
+     "y": 199,
+     "w": 312,
+     "h": 38,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest"
+    },
+    {
+     "type": "text",
+     "id": "h1",
+     "x": 15,
+     "y": 204.5,
+     "w": 290,
+     "h": 14,
+     "text": "{field.help1}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink"
+    },
+    {
+     "type": "text",
+     "id": "h2",
+     "x": 15,
+     "y": 218.5,
+     "w": 290,
+     "h": 14,
+     "text": "{field.help2}",
+     "font": "f1",
+     "size": 12,
+     "color": "$tag"
+    },
+    {
+     "type": "text",
+     "id": "note",
+     "x": 166,
+     "y": 218.5,
+     "w": 139,
+     "h": 14,
+     "text": "{field.equipped_label} {field.equipped}     {field.owned_label} {field.owned}",
+     "font": "f1",
+     "size": 12,
+     "color": "$tag",
+     "align": "right"
+    }
+   ],
+   "anchor": "tc",
+   "visible": "!view.wide"
+  }
+ ]
+}

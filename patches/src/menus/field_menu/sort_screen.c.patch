@@ -1,0 +1,54 @@
+--- a/src/menus/field_menu/sort_screen.c	2026-12-12 01:59:39.544910300 -0300
++++ b/src/menus/field_menu/sort_screen.c	2026-12-12 01:59:54.837614500 -0300
+@@ -98,6 +98,39 @@
+     }
+ }
+ 
++#ifdef NATIVE
++#include "native_field_ui.h"
++
++/* The interface theme's "field_menu" screen draws the party order screen (native_ui_field.h): the cards with the one under the cursor,
++   the one picked first and the swap arrow, between the two the arrow shows. 1 when it does */
++static s32 pushSortScreen(SortScreen *screen, SortScreenWindows *windows) {
++    static NativeUiField f;
++    s32 i;
++
++    if (!nufBegin(&f, NUF_MENU)) {
++        return 0;
++    }
++    for (i = 0; i < screen->count; i++) {
++        nufCard(&f, i, windows->pages[i].name);
++    }
++    nufBands(&f, windows->title, windows->help, NULL);
++    if (screen->cursorShown) {
++        f.sel = screen->substate == 7 ? screen->second : screen->cursor;
++        if (screen->substate == 7 || screen->substate == 8 || screen->substate == 9) {
++            f.first = screen->first;
++        }
++    }
++    if (screen->arrowShown) {
++        s32 low = screen->first < screen->second ? screen->first : screen->second;
++        s32 high = screen->first < screen->second ? screen->second : screen->first;
++
++        f.arrow = high - low == 2 ? 3 : low == 0 ? 1 : 2;
++    }
++    nufEnd(&f);
++    return 1;
++}
++#endif
++
+ /* Draws the cursors, the partners' portraits and frames, the two being
+    swapped squashed by the fade, and the swap's arrow */
+ void STSTATUS_drawSortScreen(SortScreen *screen) {
+@@ -105,6 +138,11 @@
+     s32 id;
+     s32 i;
+ 
++#ifdef NATIVE
++    if (pushSortScreen(screen, screen->children)) {
++        return;
++    }
++#endif
+     initSpriteDrawer(&sprite);
+     sprite.setLayerId(screen->layer, screen->depth);
+     STSTATUS_stepSortCursor(screen);

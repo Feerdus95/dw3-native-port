@@ -1,6 +1,78 @@
---- a/src/menus/field_menu/tech_screen.c
-+++ b/src/menus/field_menu/tech_screen.c
-@@ -510,11 +510,17 @@
+--- a/src/menus/field_menu/tech_screen.c	2026-12-12 02:00:01.694529500 -0300
++++ b/src/menus/field_menu/tech_screen.c	2026-12-12 02:00:28.302361600 -0300
+@@ -303,12 +303,71 @@
+     }
+ }
+ 
++#ifdef NATIVE
++#include "native_field_ui.h"
++
++/* The interface theme's "field_menu" screen draws the technique screen (native_ui_field.h): the cards, the user's and the target's, and the
++   user's field techniques with their MP, greyed when it hasn't the MP. 1 when it does */
++static s32 pushTechScreen(TechScreen *screen, TechScreenWindows *windows) {
++    static NativeUiField f;
++    PartnerStats *stats;
++    s32 i;
++
++    if (!nufBegin(&f, NUF_MENU)) {
++        return 0;
++    }
++    for (i = 0; i < screen->count; i++) {
++        nufCard(&f, i, windows->pages[i].name);
++    }
++    nufBands(&f, windows->title, windows->help, windows->help2);
++    if (windows->mp->visible) {
++        char mp[16];
++
++        nufText(windows->mpLabel, f.note, sizeof f.note);
++        nufText(windows->mp, mp, sizeof mp);
++        nufJoin(f.note, sizeof f.note, mp);
++    }
++    if (screen->memberShown) {
++        f.sel = screen->member;
++    }
++    if (screen->targetShown) {
++        f.first = screen->member;
++        f.sel = screen->target;
++    }
++    if (windows->listTitle->visible) {
++        f.panel = NUF_PANEL_TECHS;
++        stats = GAME.funcs.getPartnerStats(GAME.funcs.getPartyMember(screen->member));
++        nufText(windows->listTitle, f.row_title, sizeof f.row_title);
++        for (i = 0; i < 5; i++) {
++            s32 tech = screen->rows[screen->member].techs[i];
++
++            nufText(windows->techs[i], f.row[i], sizeof f.row[i]);
++            if (f.row[i][0] != 0) {
++                f.row_cost[i] = TECHS[tech - 1].mp;
++                f.row_icon[i] = TECHS[tech - 1].icon + 0x37;
++                f.row_enabled[i] = TECHS[tech - 1].mp <= stats->stats[STAT_MP];
++                f.nrows = i + 1;
++            }
++        }
++        f.row_sel = windows->cursor->visible ? screen->cursor : -1;
++        f.row_locked = screen->substate >= 0x20;
++    }
++    nufEnd(&f);
++    return 1;
++}
++#endif
++
+ /* Draws the partners' portraits and frames, the cursors and the help arrow */
+ void STSTATUS_drawTechScreen(TechScreen *screen) {
+     SpriteDrawer sprite;
+     s32 id;
+     s32 i;
+ 
++#ifdef NATIVE
++    if (pushTechScreen(screen, screen->children)) {
++        return;
++    }
++#endif
+     initSpriteDrawer(&sprite);
+     sprite.setLayerId(screen->layer, screen->depth);
+     STSTATUS_animateTechPortraits(screen);
+@@ -477,11 +536,17 @@
          if (screen->member < 0) {
              screen->member = 0;
          }
@@ -18,7 +90,7 @@
      }
      if (member != screen->member) {
          SOUND.playSound(SOUND_MENU_MOVE);
-@@ -588,11 +594,17 @@
+@@ -555,11 +620,17 @@
          if (screen->cursor < 0) {
              screen->cursor = 0;
          }
@@ -36,7 +108,7 @@
      }
      if (old != screen->cursor) {
          windows->cursor->setPos(windows->cursor, 0xA6, screen->cursor * 0xE + 0x41);
-@@ -648,11 +660,17 @@
+@@ -615,11 +686,17 @@
          if (screen->target < 0) {
              screen->target = 0;
          }

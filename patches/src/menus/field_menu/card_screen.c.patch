@@ -1,0 +1,52 @@
+--- a/src/menus/field_menu/card_screen.c	2026-12-12 02:00:34.718505400 -0300
++++ b/src/menus/field_menu/card_screen.c	2026-12-12 02:00:50.577210700 -0300
+@@ -102,6 +102,37 @@
+     }
+ }
+ 
++#ifdef NATIVE
++#include "native_field_ui.h"
++
++/* The interface theme's "field_menu" screen draws the card folder screen (native_ui_field.h): the cards, the help and the two choices
++   beside them. 1 when it does */
++static s32 pushCardScreen(PartyScreen *screen, PartyScreenWindows *windows) {
++    static NativeUiField f;
++    s32 i;
++
++    if (!nufBegin(&f, NUF_MENU)) {
++        return 0;
++    }
++    for (i = 0; i < screen->count; i++) {
++        nufCard(&f, i, windows->pages[i].name);
++    }
++    nufBands(&f, NULL, windows->help, windows->hint);
++    if (windows->choiceTitle->visible) {
++        f.panel = NUF_PANEL_CHOICE;
++        nufText(windows->choiceTitle, f.row_title, sizeof f.row_title);
++        for (i = 0; i < 2; i++) {
++            nufText(windows->options[i], f.row[i], sizeof f.row[i]);
++            f.row_enabled[i] = 1;
++        }
++        f.nrows = 2;
++        f.row_sel = windows->cursor->visible ? screen->choice : -1;
++    }
++    nufEnd(&f);
++    return 1;
++}
++#endif
++
+ /* Draws the party's portraits and their pages' panels */
+ void STSTATUS_drawCardScreen(PartyScreen *screen) {
+     SpriteDrawer sprite;
+@@ -109,6 +140,11 @@
+     s32 level;
+     s32 i;
+ 
++#ifdef NATIVE
++    if (pushCardScreen(screen, screen->children)) {
++        return;
++    }
++#endif
+     initSpriteDrawer(&sprite);
+     sprite.setLayerId(screen->layer, screen->depth);
+     if (GFX.funcs.getTime() - screen->frameTime >= 13) {

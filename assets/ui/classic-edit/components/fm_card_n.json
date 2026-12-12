@@ -1,0 +1,368 @@
+{
+ "component": "fm_card_n",
+ "size": [
+  164,
+  54
+ ],
+ "elements": [
+  {
+   "type": "group",
+   "id": "card",
+   "x": 0,
+   "y": 0,
+   "w": 164,
+   "h": 54,
+   "children": [
+    {
+     "type": "nine",
+     "id": "frame",
+     "src": "frames/g3_card.png",
+     "x": 0,
+     "y": 0,
+     "w": 164,
+     "h": 54,
+     "filter": "nearest",
+     "visible": "field.sel != {index}",
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ]
+    },
+    {
+     "type": "nine",
+     "id": "frame_sel",
+     "src": "frames/g3_card_sel.png",
+     "x": 0,
+     "y": 0,
+     "w": 164,
+     "h": 54,
+     "filter": "nearest",
+     "visible": "field.sel == {index}",
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ]
+    },
+    {
+     "type": "image",
+     "id": "portrait",
+     "src": "disc:status/portraits",
+     "x": 4,
+     "y": 8,
+     "w": 34,
+     "h": 38,
+     "frames": {
+      "grid": [
+       8,
+       1
+      ]
+     },
+     "frame": "{item}.partner",
+     "filter": "nearest"
+    },
+    {
+     "type": "image",
+     "id": "cursor",
+     "src": "disc:cursor/ball",
+     "x": 34,
+     "y": 4,
+     "w": 12,
+     "h": 12,
+     "filter": "nearest",
+     "frames": {
+      "grid": [
+       12,
+       1
+      ]
+     },
+     "frame_anim": [
+      12,
+      30
+     ],
+     "visible": "field.sel == {index}"
+    },
+    {
+     "type": "text",
+     "id": "name",
+     "x": 48,
+     "y": 4.5,
+     "w": 97,
+     "h": 12,
+     "text": "{{item}.name}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "overflow": "marquee"
+    },
+    {
+     "type": "image",
+     "id": "row_elem",
+     "src": "disc:menu/50-56",
+     "x": 36,
+     "y": 18,
+     "w": 9,
+     "h": 9,
+     "filter": "nearest",
+     "frames": {
+      "grid": [
+       7,
+       1
+      ]
+     },
+     "frame": "{item}.element_id - 1",
+     "visible": "{item}.element_id >= 1 && {item}.element_id <= 7"
+    },
+    {
+     "type": "image",
+     "id": "row_elem_x",
+     "src": "icons/elements_8-10.png",
+     "x": 36,
+     "y": 18,
+     "w": 9,
+     "h": 9,
+     "filter": "nearest",
+     "frames": {
+      "grid": [
+       3,
+       1
+      ]
+     },
+     "frame": "{item}.element_id - 8",
+     "visible": "{item}.element_id >= 8 && {item}.element_id <= 10"
+    },
+    {
+     "type": "image",
+     "id": "row_attr",
+     "src": "icons/attributes_1-5.png",
+     "x": 46,
+     "y": 18,
+     "w": 9,
+     "h": 9,
+     "filter": "nearest",
+     "frames": {
+      "grid": [
+       5,
+       1
+      ]
+     },
+     "frame": "{item}.attribute_id - 1",
+     "visible": "{item}.attribute_id >= 1 && {item}.attribute_id <= 5"
+    },
+    {
+     "type": "text",
+     "id": "level",
+     "x": 102,
+     "y": 20,
+     "w": 54,
+     "h": 9,
+     "text": "{field.level_label} {{item}.level}",
+     "font": "f3",
+     "size": 12,
+     "color": "#ffffff",
+     "align": "right",
+     "visible": "{item}.level > 0"
+    },
+    {
+     "type": "text",
+     "id": "hp_label",
+     "x": 36,
+     "y": 31,
+     "w": 15,
+     "h": 9,
+     "text": "{field.hp_label}",
+     "font": "f3",
+     "size": 12,
+     "color": "#ffffff"
+    },
+    {
+     "type": "bar",
+     "id": "hp_bar",
+     "x": 52,
+     "y": 32.5,
+     "w": 37,
+     "h": 5,
+     "bind": "{item}.hp",
+     "max": "{item}.max_hp",
+     "dir": "ltr",
+     "fill": {
+      "gradient": [
+       [
+        0,
+        "#007128"
+       ],
+       [
+        1,
+        "#00c83e"
+       ]
+      ],
+      "angle": 0
+     },
+     "track": "$track",
+     "border": [
+      0.6,
+      "#000000"
+     ],
+     "thresholds": [
+      {
+       "below": 0.25,
+       "fill": {
+        "gradient": [
+         [
+          0,
+          "#b33716"
+         ],
+         [
+          1,
+          "#ff370d"
+         ]
+        ],
+        "angle": 0
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "id": "hp_text",
+     "x": 92,
+     "y": 31,
+     "w": 28,
+     "h": 9,
+     "text": "{{item}.hp}",
+     "font": "f3",
+     "size": 12,
+     "color": "#ffffff",
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "id": "hp_slash",
+     "x": 120,
+     "y": 31,
+     "w": 8,
+     "h": 9,
+     "text": "/",
+     "font": "f3",
+     "size": 12,
+     "color": "#ffffff",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "id": "hp_max",
+     "x": 128,
+     "y": 31,
+     "w": 28,
+     "h": 9,
+     "text": "{{item}.max_hp}",
+     "font": "f3",
+     "size": 12,
+     "color": "#ffffff",
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "id": "mp_label",
+     "x": 36,
+     "y": 40,
+     "w": 15,
+     "h": 9,
+     "text": "{field.mp_label}",
+     "font": "f3",
+     "size": 12,
+     "color": "#ffffff"
+    },
+    {
+     "type": "bar",
+     "id": "mp_bar",
+     "x": 52,
+     "y": 41.5,
+     "w": 37,
+     "h": 5,
+     "bind": "{item}.mp",
+     "max": "{item}.max_mp",
+     "dir": "ltr",
+     "fill": {
+      "gradient": [
+       [
+        0,
+        "$mp_dark"
+       ],
+       [
+        1,
+        "$mp"
+       ]
+      ],
+      "angle": 0
+     },
+     "track": "$track",
+     "border": [
+      0.6,
+      "#000000"
+     ]
+    },
+    {
+     "type": "text",
+     "id": "mp_text",
+     "x": 92,
+     "y": 40,
+     "w": 28,
+     "h": 9,
+     "text": "{{item}.mp}",
+     "font": "f3",
+     "size": 12,
+     "color": "#ffffff",
+     "align": "right"
+    },
+    {
+     "type": "text",
+     "id": "mp_slash",
+     "x": 120,
+     "y": 40,
+     "w": 8,
+     "h": 9,
+     "text": "/",
+     "font": "f3",
+     "size": 12,
+     "color": "#ffffff",
+     "align": "center"
+    },
+    {
+     "type": "text",
+     "id": "mp_max",
+     "x": 128,
+     "y": 40,
+     "w": 28,
+     "h": 9,
+     "text": "{{item}.max_mp}",
+     "font": "f3",
+     "size": 12,
+     "color": "#ffffff",
+     "align": "right"
+    },
+    {
+     "type": "nine",
+     "id": "first",
+     "src": "frames/fb_card_first.png",
+     "x": 0,
+     "y": 0,
+     "w": 164,
+     "h": 54,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest",
+     "visible": "field.first == {index}"
+    }
+   ],
+   "visible": "{item}.on == 1"
+  }
+ ]
+}

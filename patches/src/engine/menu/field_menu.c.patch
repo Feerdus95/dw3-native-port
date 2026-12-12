@@ -1,5 +1,5 @@
---- a/src/engine/menu/field_menu.c
-+++ b/src/engine/menu/field_menu.c
+--- a/src/engine/menu/field_menu.c	2026-12-12 01:57:28.967795800 -0300
++++ b/src/engine/menu/field_menu.c	2026-12-12 01:57:51.244705000 -0300
 @@ -141,6 +141,106 @@
  
  s32 FIELD_MENU_SPRITES[6] = { 29, 30, 31, 32, 33, 34 };
@@ -231,7 +231,7 @@
          if (GAME.funcs.getMode() == MODE_STATUS) {
              GAME.funcs.requestMode(GAME.fieldMode, 0);
          } else {
-@@ -320,6 +485,64 @@
+@@ -320,6 +485,96 @@
      }
  }
  
@@ -293,10 +293,54 @@
 +}
 +#endif
 +
++#ifdef NATIVE
++#include "native_field_ui.h"
++
++/* The interface theme's "field_menu" screen draws the menu (native_ui_field.h): what the cards, the rows and the money show is told to it,
++   and the game's panels, portraits and windows are not drawn. 1 when it does */
++static s32 pushFieldMenu(FieldMenu *task, FieldMenuWindows *win) {
++    static NativeUiField f;
++    s32 i;
++
++    if (!nufBegin(&f, NUF_MENU)) {
++        return 0;
++    }
++    f.panel = NUF_PANEL_ROWS;
++    for (i = 0; i < 3; i++) {
++        nufCard(&f, i, win->pages[i].name);
++    }
++    nufBands(&f, win->title, NULL, NULL);
++    for (i = 0; i < task->count; i++) {
++        nufText(win->options[i], f.row[i], sizeof f.row[i]);
++        if (f.row[i][0] == 0) {
++            break;
++        }
++        f.row_enabled[i] = quitAsk || !(i == 2 && task->option2Enabled == 0);
++        f.nrows = i + 1;
++    }
++    f.row_sel = win->cursor != NULL && win->cursor->visible ? task->cursor : -1;
++    nufMoney(&f, win->money);
++    nufEnd(&f);
++    return 1;
++}
++#endif
++
  /* Runs the field menu: opens its panels, moves the cursor and switches mode on a choice */
  void updateFieldMenu(FieldMenu *task, FieldMenuWindows *win) {
      SpriteDrawer obj;
-@@ -406,6 +629,13 @@
+@@ -387,6 +642,11 @@
+             }
+             break;
+         }
++#ifdef NATIVE
++        if (pushFieldMenu(task, win)) {
++            break;
++        }
++#endif
+         initSpriteDrawer(&obj);
+         obj.setTexture(0x140, 0);
+         obj.setLayerId(task->layerId, task->depth);
+@@ -406,6 +666,13 @@
          }
          if (task->panels[1].level != 0) {
              STRETCH_SPRITE(obj, task->panels[1].level, 0x140, 0x52);
