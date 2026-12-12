@@ -1243,6 +1243,25 @@
           "color": "$ink",
           "overflow": "marquee"
         }
+      ],
+      "anim": [
+        {
+          "on": "show",
+          "dur": 0.16,
+          "ease": "cubic",
+          "keys": [
+            {
+              "t": 0,
+              "opacity": 0,
+              "dy": 8
+            },
+            {
+              "t": 1,
+              "opacity": 1,
+              "dy": 0
+            }
+          ]
+        }
       ]
     },
     {
@@ -2486,6 +2505,25 @@
           "size": 12,
           "color": "$ink",
           "overflow": "marquee"
+        }
+      ],
+      "anim": [
+        {
+          "on": "show",
+          "dur": 0.16,
+          "ease": "cubic",
+          "keys": [
+            {
+              "t": 0,
+              "opacity": 0,
+              "dy": 8
+            },
+            {
+              "t": 1,
+              "opacity": 1,
+              "dy": 0
+            }
+          ]
         }
       ]
     }

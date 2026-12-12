@@ -20,7 +20,25 @@
     4
    ],
    "filter": "nearest",
-   "visible": "field.item_sel == {index}"
+   "visible": "field.item_sel == {index}",
+   "anim": [
+    {
+     "on": "change",
+     "dur": 0.1,
+     "ease": "cubic",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0.25
+      },
+      {
+       "t": 1,
+       "opacity": 1
+      }
+     ],
+     "change": "field.item_sel"
+    }
+   ]
   },
   {
    "type": "image",
@@ -41,7 +59,27 @@
     12,
     30
    ],
-   "visible": "field.item_sel == {index}"
+   "visible": "field.item_sel == {index}",
+   "anim": [
+    {
+     "on": "change",
+     "dur": 0.12,
+     "ease": "cubic",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0.4,
+       "dx": -6
+      },
+      {
+       "t": 1,
+       "opacity": 1,
+       "dx": 0
+      }
+     ],
+     "change": "field.item_sel"
+    }
+   ]
   },
   {
    "type": "image",

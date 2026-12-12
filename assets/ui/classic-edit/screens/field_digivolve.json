@@ -2012,6 +2012,25 @@
           "align": "right",
           "visible": "field.status.mp_cost >= 0"
         }
+      ],
+      "anim": [
+        {
+          "on": "show",
+          "dur": 0.16,
+          "ease": "cubic",
+          "keys": [
+            {
+              "t": 0,
+              "opacity": 0,
+              "dy": 8
+            },
+            {
+              "t": 1,
+              "opacity": 1,
+              "dy": 0
+            }
+          ]
+        }
       ]
     },
     {
@@ -4022,6 +4041,25 @@
           "color": "$ink",
           "align": "right",
           "visible": "field.status.mp_cost >= 0"
+        }
+      ],
+      "anim": [
+        {
+          "on": "show",
+          "dur": 0.16,
+          "ease": "cubic",
+          "keys": [
+            {
+              "t": 0,
+              "opacity": 0,
+              "dy": 8
+            },
+            {
+              "t": 1,
+              "opacity": 1,
+              "dy": 0
+            }
+          ]
         }
       ]
     }

@@ -20,7 +20,25 @@
     4
    ],
    "filter": "nearest",
-   "visible": "field.row_sel == {index} && {item}.enabled == 1 && field.row_locked == 0"
+   "visible": "field.row_sel == {index} && {item}.enabled == 1 && field.row_locked == 0",
+   "anim": [
+    {
+     "on": "change",
+     "dur": 0.1,
+     "ease": "cubic",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0.25
+      },
+      {
+       "t": 1,
+       "opacity": 1
+      }
+     ],
+     "change": "field.row_sel"
+    }
+   ]
   },
   {
    "type": "nine",
@@ -37,7 +55,25 @@
     4
    ],
    "filter": "nearest",
-   "visible": "field.row_sel == {index} && ({item}.enabled == 0 || field.row_locked == 1)"
+   "visible": "field.row_sel == {index} && ({item}.enabled == 0 || field.row_locked == 1)",
+   "anim": [
+    {
+     "on": "change",
+     "dur": 0.1,
+     "ease": "cubic",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0.25
+      },
+      {
+       "t": 1,
+       "opacity": 1
+      }
+     ],
+     "change": "field.row_sel"
+    }
+   ]
   },
   {
    "type": "image",
@@ -65,6 +101,26 @@
      "set": {
       "frame": "0"
      }
+    }
+   ],
+   "anim": [
+    {
+     "on": "change",
+     "dur": 0.12,
+     "ease": "cubic",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0.4,
+       "dx": -6
+      },
+      {
+       "t": 1,
+       "opacity": 1,
+       "dx": 0
+      }
+     ],
+     "change": "field.row_sel"
     }
    ]
   },

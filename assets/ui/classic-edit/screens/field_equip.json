@@ -2603,6 +2603,25 @@
           "overflow": "marquee",
           "visible": "field.status.help_lines == 2"
         }
+      ],
+      "anim": [
+        {
+          "on": "show",
+          "dur": 0.16,
+          "ease": "cubic",
+          "keys": [
+            {
+              "t": 0,
+              "opacity": 0,
+              "dy": 8
+            },
+            {
+              "t": 1,
+              "opacity": 1,
+              "dy": 0
+            }
+          ]
+        }
       ]
     },
     {
@@ -5038,6 +5057,25 @@
           "color": "$tag",
           "overflow": "marquee",
           "visible": "field.status.help_lines == 2"
+        }
+      ],
+      "anim": [
+        {
+          "on": "show",
+          "dur": 0.16,
+          "ease": "cubic",
+          "keys": [
+            {
+              "t": 0,
+              "opacity": 0,
+              "dy": 8
+            },
+            {
+              "t": 1,
+              "opacity": 1,
+              "dy": 0
+            }
+          ]
         }
       ]
     }
