@@ -17,6 +17,10 @@ void native_ui_fstatus(const NativeUiStatus *s) {
     int who[7];
 
     s_st = *s;
+    if (!s_st.help[0][0] && s_st.help[1][0]) { /* only the second line (the button hint): it goes where a lone line sits, centred in the band */
+        SDL_memcpy(s_st.help[0], s_st.help[1], sizeof s_st.help[0]);
+        s_st.help[1][0] = 0;
+    }
     native_ui_who(who, s->name_id, s->level, 0);
     s_species = who[0], s_element = who[2], s_attribute = who[3];
     s_health = s->hp <= 0 ? 2 : s->hp < s->hp_max;

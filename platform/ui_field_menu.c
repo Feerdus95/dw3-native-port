@@ -14,6 +14,7 @@
 #define CLOSE_MS 240 /* a panel the game took away stays this long, closing */
 
 static NativeUiField s_f, s_keep;
+static char s_word[3][16]; /* the game's words for HP, MP and level, kept for the screens that follow the menu's (the status cards show them too) */
 static Uint64 s_at[NUF_KINDS], s_hide_at, s_keep_at, s_close_at;
 static const NativeUiField NONE;
 
@@ -38,6 +39,9 @@ void native_ui_field(const NativeUiField *f) {
 
     if (f->kind <= NUF_NONE || f->kind >= NUF_KINDS) return;
     s_f = *f;
+    if (f->hp_label[0]) SDL_memcpy(s_word[0], f->hp_label, sizeof s_word[0]);
+    if (f->mp_label[0]) SDL_memcpy(s_word[1], f->mp_label, sizeof s_word[1]);
+    if (f->level_label[0]) SDL_memcpy(s_word[2], f->level_label, sizeof s_word[2]);
     if (f->kind == NUF_MENU) {
         if (f->panel != 0) {
             s_keep = *f, s_keep_at = now, s_close_at = 0;
@@ -208,9 +212,9 @@ static int get(int id, const int idx[2], UiValue *o) {
     case B_MONEY: o->num = f->money; break;
     case B_MONEY_ON: o->num = f->money_on; break;
     case B_MONEY_LABEL: o->type = UI_T_STR, o->str = f->money_label; break;
-    case B_HP_LABEL: o->type = UI_T_STR, o->str = f->hp_label; break;
-    case B_MP_LABEL: o->type = UI_T_STR, o->str = f->mp_label; break;
-    case B_LEVEL_LABEL: o->type = UI_T_STR, o->str = f->level_label; break;
+    case B_HP_LABEL: o->type = UI_T_STR, o->str = f->hp_label[0] ? f->hp_label : s_word[0]; break;
+    case B_MP_LABEL: o->type = UI_T_STR, o->str = f->mp_label[0] ? f->mp_label : s_word[1]; break;
+    case B_LEVEL_LABEL: o->type = UI_T_STR, o->str = f->level_label[0] ? f->level_label : s_word[2]; break;
     case B_ITEM: o->num = f->nitems; break;
     case B_ITEM_NAME: o->type = UI_T_STR, o->str = f->item_name[i]; break;
     case B_ITEM_ICON: o->num = f->item_icon[i]; break;
