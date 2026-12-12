@@ -342,6 +342,7 @@ field.ask	number	0	1	1: the list's band asks a question; its answers are field.r
 field.title_band	number	0	2	The title band: 0 no title, 1 a short one, 2 a long one (over 22 letters: the band widens)
 field.bg	number	0	1	1: the status mode's scrolling backdrop is up (after an option of the field menu; the menu's first opening, over the field, has none)
 field.bg_scroll	number	0	95	The backdrop's scroll in pixels, down and right, one every other frame (x_bind and y_bind of the tile)
+field.panel_closing	number	0	1	1: the game took the panel away and it is still shown for a moment: its closing animation runs (field.panel is the panel's)
 field.status.mode	number	0	3	The screen: 1 the choice (Digivolution or Equipment), 2 the digivolution panel, 3 the equipment panel
 field.status.state	number	0	5	Digivolution: 1 the partner's own entry, 2 a slot, 3 the question about a slot, 4 its answer, 5 its techniques. Equipment: 1 the slots, 2 the items for one
 field.status.partner	number	0	7	The party member's partner (STSTATUS_partnerAnims order): its picture, disc:status/portraits

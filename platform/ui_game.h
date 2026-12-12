@@ -28,6 +28,7 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]);
 int ui_game_replaces(const char *screen);
 /* An adapter shows or hides a screen of the theme by name (a name the theme lacks does nothing: the original draws) */
 void ui_game_show(const char *screen, int on);
+void ui_game_cut(const char *screen); /* hides a screen at once, without its hide animations */
 /* After the theme changes (the option, the editor's live link): loaded again at the next frame */
 void ui_game_reload(void);
 /* The binding manifest of every adapter, for --dump-ui-bindings and the editor; NULL-terminated text lines in out */

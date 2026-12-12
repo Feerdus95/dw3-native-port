@@ -11,14 +11,43 @@
 #define SHOW_MS 80 /* a screen outlives its last push by this */
 #define HIDE_MS 300 /* its data outlives the hide by this: the closing animation still draws it */
 
-static NativeUiField s_f;
-static Uint64 s_at[NUF_KINDS], s_hide_at;
+#define CLOSE_MS 240 /* a panel the game took away stays this long, closing */
+
+static NativeUiField s_f, s_keep;
+static Uint64 s_at[NUF_KINDS], s_hide_at, s_keep_at, s_close_at;
 static const NativeUiField NONE;
 
+/* the panel's own fields of a push, from another */
+static void panel_from(NativeUiField *to, const NativeUiField *from) {
+    to->panel = from->panel, to->nrows = from->nrows, to->row_sel = from->row_sel, to->row_locked = from->row_locked;
+    memcpy(to->row_title, from->row_title, sizeof to->row_title);
+    memcpy(to->row, from->row, sizeof to->row);
+    memcpy(to->row_enabled, from->row_enabled, sizeof to->row_enabled);
+    memcpy(to->row_cost, from->row_cost, sizeof to->row_cost);
+    memcpy(to->row_icon, from->row_icon, sizeof to->row_icon);
+    memcpy(to->chosen, from->chosen, sizeof to->chosen);
+    to->chosen_icon = from->chosen_icon, to->equipped = from->equipped, to->owned = from->owned;
+    memcpy(to->equipped_label, from->equipped_label, sizeof to->equipped_label);
+    memcpy(to->owned_label, from->owned_label, sizeof to->owned_label);
+    to->money = from->money, to->money_on = from->money_on;
+    memcpy(to->money_label, from->money_label, sizeof to->money_label);
+}
+
 void native_ui_field(const NativeUiField *f) {
+    Uint64 now = SDL_GetTicks();
+
     if (f->kind <= NUF_NONE || f->kind >= NUF_KINDS) return;
     s_f = *f;
-    s_at[f->kind] = SDL_GetTicks();
+    if (f->kind == NUF_MENU) {
+        if (f->panel != 0) {
+            s_keep = *f, s_keep_at = now, s_close_at = 0;
+        } else if (s_keep.panel != 0 && (s_close_at != 0 || now - s_keep_at <= SHOW_MS + 40)) { /* the game took the panel away: it closes, as a panel does */
+            if (s_close_at == 0) s_close_at = now;
+            if (now - s_close_at <= CLOSE_MS) panel_from(&s_f, &s_keep);
+            else s_keep.panel = 0;
+        }
+    }
+    s_at[f->kind] = now;
 }
 
 static int s_bg_scroll;
@@ -72,7 +101,7 @@ enum {
     B_ROW, B_ROW_LABEL, B_ROW_ENABLED, B_ROW_COST, B_ROW_ICON, B_ROW_SEL, B_ROW_LOCKED, B_ROW_TITLE,
     B_MONEY, B_MONEY_ON, B_MONEY_LABEL, B_HP_LABEL, B_MP_LABEL, B_LEVEL_LABEL,
     B_ITEM, B_ITEM_NAME, B_ITEM_ICON, B_ITEM_COUNT, B_ITEM_SEL, B_PAGE, B_PAGES, B_HAS_PREV, B_HAS_NEXT,
-    B_CHOSEN, B_CHOSEN_ICON, B_EQUIPPED, B_OWNED, B_EQUIPPED_LABEL, B_OWNED_LABEL, B_ASK, B_TITLE_BAND, B_BG, B_BG_SCROLL
+    B_CHOSEN, B_CHOSEN_ICON, B_EQUIPPED, B_OWNED, B_EQUIPPED_LABEL, B_OWNED_LABEL, B_ASK, B_TITLE_BAND, B_BG, B_BG_SCROLL, B_PANEL_CLOSING
 };
 
 static const UiBindingDef DEFS[] = {
@@ -131,9 +160,10 @@ static const UiBindingDef DEFS[] = {
     {"field.title_band", UI_T_NUM, 0, 2, "The title band: 0 no title, 1 a short one, 2 a long one (over 22 letters: the band widens)"},
     {"field.bg", UI_T_NUM, 0, 1, "1: the status mode's scrolling backdrop is up (after an option of the field menu; the menu's first opening, over the field, has none)"},
     {"field.bg_scroll", UI_T_NUM, 0, 95, "The backdrop's scroll in pixels, down and right, one every other frame (x_bind and y_bind of the tile)"},
+    {"field.panel_closing", UI_T_NUM, 0, 1, "1: the game took the panel away and it is still shown for a moment: its closing animation runs (field.panel is the panel's)"},
 };
 
-_Static_assert(SDL_arraysize(DEFS) == B_BG_SCROLL + 1, "a binding per enum");
+_Static_assert(SDL_arraysize(DEFS) == B_PANEL_CLOSING + 1, "a binding per enum");
 
 static int get(int id, const int idx[2], UiValue *o) {
     const NativeUiField *f = &s_f;
@@ -144,6 +174,7 @@ static int get(int id, const int idx[2], UiValue *o) {
     switch (id) {
     case B_BG: o->num = SDL_GetTicks() - s_bg_at <= SHOW_MS + HIDE_MS; break;
     case B_BG_SCROLL: o->num = s_bg_scroll; break;
+    case B_PANEL_CLOSING: o->num = f != &NONE && s_close_at != 0 && s_keep.panel != 0 && f->panel == s_keep.panel && f->kind == NUF_MENU; break;
     case B_PANEL: o->num = f->panel; break;
     case B_HELP_LINES: o->num = f->help_lines; break;
     case B_SEL: o->num = f->sel; break;
@@ -211,8 +242,12 @@ static int get(int id, const int idx[2], UiValue *o) {
 static void update(void) {
     Uint64 now = SDL_GetTicks();
 
-    ui_game_show("field_menu", now - s_at[NUF_MENU] < SHOW_MS);
-    ui_game_show("field_list", now - s_at[NUF_LIST] < SHOW_MS);
+    int menu = now - s_at[NUF_MENU] < SHOW_MS, list = now - s_at[NUF_LIST] < SHOW_MS;
+
+    ui_game_show("field_menu", menu);
+    ui_game_show("field_list", list);
+    if (list && !menu) ui_game_cut("field_menu"); /* the list takes the menu's place: no closing animation in between */
+    if (menu && !list) ui_game_cut("field_list");
 }
 
 const UiAdapter UI_FIELD_MENU = {"field_menu", DEFS, (int)SDL_arraysize(DEFS), get, update};

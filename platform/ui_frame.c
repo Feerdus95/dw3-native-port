@@ -988,6 +988,19 @@ int ui_screen_find(const UiTheme *t, const char *name) {
     return -1;
 }
 
+/* ends a hide at once: the screen is hidden without playing its hide animations (another screen takes its place) */
+void ui_screen_cut(UiTheme *t, int s) {
+    int i, a, b;
+
+    if (s < 0 || s >= t->nscreen || !screen_active(t, s)) return;
+    ui_screen_show(t, s, 0);
+    t->screen[s].hide_dur = 0;
+    screen_range(t, s, &a, &b);
+    for (i = 0; i < t->nanim; i++) {
+        if (t->anim[i].node >= a && t->anim[i].node < b && t->anim[i].trigger == TR_HIDE) t->anim[i].running = 0;
+    }
+}
+
 /* shown, or still playing its hide animations */
 int ui_screen_active(const UiTheme *t, int s) {
     return s >= 0 && s < t->nscreen && screen_active(t, s);

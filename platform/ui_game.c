@@ -458,6 +458,12 @@ void ui_game_show(const char *screen, int on) {
     if (s_theme != NULL && (s = ui_screen_find(s_theme, screen)) >= 0) ui_screen_show(s_theme, s, on);
 }
 
+void ui_game_cut(const char *screen) {
+    int s;
+
+    if (s_theme != NULL && (s = ui_screen_find(s_theme, screen)) >= 0) ui_screen_cut(s_theme, s);
+}
+
 int ui_game_dump_bindings(char *out, int n) {
     int i, o = 0;
     static const char *const T[] = {"?", "number", "text", "image", "list"};

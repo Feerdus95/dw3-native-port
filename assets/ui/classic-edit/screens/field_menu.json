@@ -825,6 +825,44 @@
          "sx": 0.02
         }
        ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
       }
      ]
     },
@@ -1014,6 +1052,44 @@
         },
         {
          "t": 0.2222222222222222,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
          "sx": 1
         },
         {
@@ -1236,6 +1312,44 @@
          "sx": 0.02
         }
        ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
       }
      ]
     },
@@ -1393,6 +1507,44 @@
         },
         {
          "t": 0.2222222222222222,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
          "sx": 1
         },
         {
@@ -3270,6 +3422,44 @@
          "sx": 0.02
         }
        ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
       }
      ]
     },
@@ -3459,6 +3649,44 @@
         },
         {
          "t": 0.2222222222222222,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
          "sx": 1
         },
         {
@@ -3668,6 +3896,44 @@
          "sx": 0.02
         }
        ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
       }
      ]
     },
@@ -3825,6 +4091,44 @@
         },
         {
          "t": 0.2222222222222222,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
          "sx": 1
         },
         {
