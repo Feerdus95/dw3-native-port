@@ -247,4 +247,9 @@ strings = [
 	"Resists",
 	"Drop",
 	"Back",
+	"Travel",
+	"Asuka Server",
+	"Amaterasu Server",
+	"Back to Digilog",
+	"Back to Menu",
 ]
