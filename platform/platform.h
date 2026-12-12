@@ -78,6 +78,8 @@ void perf_draw(struct SDL_Renderer *r);
    their widths times xs (effects.c) */
 void native_effects_warm(void); /* once a frame from the start: the mod's effects read and put on the card, one picture a frame */
 void postcard_draw(int mode, float x, float y, float w, float h, int cx1, int cy1, int cx2, int cy2); /* postcards.c */
+struct SDL_Surface;
+struct SDL_Surface *postcard_surface(int mode); /* the field's picture (624 x 200 RGBA), NULL: none yet */
 void native_effect_draw(unsigned key, float x, float y, float xs, int cx1, int cy1, int cx2, int cy2);
 /* field_model3d's texture, kept by the port rather than in VRAM (f3d.c) */
 extern int g_f3d_tag, g_f3d_capture;

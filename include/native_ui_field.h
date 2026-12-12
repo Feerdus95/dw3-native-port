@@ -70,4 +70,36 @@ int native_ui_field_windows_hidden(void);
 /* The text of a window of up to two lines (control code 02 01), the window's text buffers put in: UTF-8 in l1 and l2 */
 void native_ui_field_lines(const unsigned char *raw, const unsigned char *const sub[6], const int sublen[6], char *l1, char *l2, int cap);
 
+/* DIGILOG, the journal (patches/src/menus/field_menu/item_list.c, platform/ui_field_journal.c): theme screen "field_journal", pushed every frame
+   it is up; the game's own panels are not drawn while the theme has it */
+#define NUJ_ROWS 8 /* a page's entries */
+
+typedef struct {
+    int tab;                         /* 0 active, 1 done */
+    char title[24];                  /* "DIGILOG" */
+    char tab_label[32];              /* "< ACTIVE >": the game's own text, with its arrows */
+    char list_label[32];             /* the list's heading */
+    int count, page, pages;          /* the tab's entries, the page shown from 1 */
+    int has_prev, has_next;
+    int nrows, sel;                  /* the page's entries, the one under the cursor (-1 none) */
+    char row[NUJ_ROWS][48];          /* a story step's title or a side quest's reward */
+    int row_main[NUJ_ROWS];          /* 1: a story step still to do (blue) */
+    int has_entry;                   /* the chosen entry's parts: */
+    int kind;                        /* 0 story, 1 side quest, 2 done */
+    char kind_label[24];
+    char name[48];
+    char place[40];                  /* its field's name, empty: none */
+    int mode, has_picture;           /* its field and whether the field's picture (postcards.c) is there */
+    int status;                      /* 0 in progress, 1 done, 2 needs an item */
+    char record_label[40];           /* the status's heading */
+    char status_label[40];           /* "In progress.", "Completed.", "NEEDS" */
+    char need[40];
+    char reward[40], reward_label[24];
+    int reward_icon;                 /* its category's icon, a frame of the menu sprites 72..99 */
+    char help[2][160];               /* the entry's text, up to two lines */
+    int can_map;                     /* cross shows its area on the map */
+    char hint[4][40];                /* the foot's keys: select, the tabs, back, the map */
+} NativeUiJournal;
+void native_ui_journal(const NativeUiJournal *j);
+
 #endif

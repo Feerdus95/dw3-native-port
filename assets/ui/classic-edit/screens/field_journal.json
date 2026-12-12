@@ -1,0 +1,1979 @@
+{
+ "screen": "field_journal",
+ "elements": [
+  {
+   "type": "group",
+   "id": "wide",
+   "x": 0,
+   "y": 0,
+   "w": 426,
+   "h": 240,
+   "anchor": "tc",
+   "visible": "view.wide",
+   "children": [
+    {
+     "type": "nine",
+     "id": "bg",
+     "src": "disc:status/bg",
+     "x": -96,
+     "y": -96,
+     "w": 522,
+     "h": 336,
+     "slice": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "tile": true,
+     "opacity": 1,
+     "filter": "nearest",
+     "visible": "field.bg == 1",
+     "x_bind": "field.bg_scroll",
+     "y_bind": "field.bg_scroll"
+    },
+    {
+     "type": "group",
+     "id": "z_top",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "pivot": [
+      0.019,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.19999999999999998,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8333333333333334,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.41666666666666663,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ],
+     "children": [
+      {
+       "type": "nine",
+       "id": "band",
+       "src": "frames/band.png",
+       "x": 8,
+       "y": 4,
+       "w": 70,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "title",
+       "x": 19,
+       "y": 10,
+       "w": 52,
+       "h": 14,
+       "text": "{journal.title}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "z_tab",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "pivot": [
+      0.981,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.19999999999999998,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8333333333333334,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.41666666666666663,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ],
+     "children": [
+      {
+       "type": "nine",
+       "id": "tab_band",
+       "src": "frames/band.png",
+       "x": 306,
+       "y": 4,
+       "w": 112,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "tab",
+       "x": 314,
+       "y": 10,
+       "w": 96,
+       "h": 14,
+       "text": "{journal.tab_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "align": "center"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "z_mid",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "pivot": [
+      0.5,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.3333333333333333,
+         "opacity": 0
+        },
+        {
+         "t": 0.4666666666666666,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 0.3333333333333333,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.7777777777777778,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.2222222222222222,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ],
+     "children": [
+      {
+       "type": "nine",
+       "id": "list",
+       "src": "frames/fm_list_items.png",
+       "x": 8,
+       "y": 31,
+       "w": 190,
+       "h": 150,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "list_label",
+       "x": 20,
+       "y": 36,
+       "w": 130,
+       "h": 14,
+       "text": "{journal.list_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag"
+      },
+      {
+       "type": "text",
+       "id": "count",
+       "x": 146,
+       "y": 36,
+       "w": 40,
+       "h": 14,
+       "text": "{journal.count}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "align": "right"
+      },
+      {
+       "type": "repeat",
+       "id": "rows",
+       "list": "journal.row",
+       "component": "dl_row",
+       "max": 8,
+       "x": 14,
+       "y": 51,
+       "layout": "column",
+       "gap": 0
+      },
+      {
+       "type": "image",
+       "id": "prev",
+       "src": "disc:battle/31",
+       "x": 49,
+       "y": 169,
+       "w": 8,
+       "h": 8,
+       "filter": "nearest",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "journal.has_prev == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "id": "l1",
+       "x": 59,
+       "y": 168,
+       "w": 16,
+       "h": 14,
+       "text": "L1",
+       "font": "f3_button",
+       "size": 12,
+       "color": "#ffffff",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "journal.has_prev == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "id": "page",
+       "x": 78,
+       "y": 166,
+       "w": 50,
+       "h": 14,
+       "text": "{journal.page} / {journal.pages}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "align": "center"
+      },
+      {
+       "type": "text",
+       "id": "r1",
+       "x": 131,
+       "y": 168,
+       "w": 16,
+       "h": 14,
+       "text": "R1",
+       "font": "f3_button",
+       "size": 12,
+       "color": "#ffffff",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "journal.has_next == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
+       ]
+      },
+      {
+       "type": "image",
+       "id": "next",
+       "src": "disc:battle/32",
+       "x": 149,
+       "y": 169,
+       "w": 8,
+       "h": 8,
+       "filter": "nearest",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "journal.has_next == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
+       ]
+      },
+      {
+       "type": "nine",
+       "id": "detail",
+       "src": "frames/fm_list_items.png",
+       "x": 202,
+       "y": 31,
+       "w": 216,
+       "h": 150,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "view",
+       "src": "frames/dl_view.png",
+       "x": 212,
+       "y": 36,
+       "w": 196,
+       "h": 54,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "group",
+       "id": "entry",
+       "x": 0,
+       "y": 0,
+       "w": 426,
+       "h": 240,
+       "visible": "journal.has_entry == 1",
+       "children": [
+        {
+         "type": "image",
+         "id": "picture",
+         "bind": "journal.picture",
+         "x": 214,
+         "y": 38,
+         "w": 192,
+         "h": 50,
+         "fit": "cover",
+         "filter": "linear",
+         "visible": "journal.has_picture == 1"
+        },
+        {
+         "type": "image",
+         "id": "cross",
+         "src": "frames/dl_cross.png",
+         "x": 214,
+         "y": 38,
+         "w": 192,
+         "h": 50,
+         "filter": "nearest",
+         "visible": "journal.has_picture == 0"
+        },
+        {
+         "type": "nine",
+         "id": "caption",
+         "src": "frames/dl_tag.png",
+         "x": 214,
+         "y": 72,
+         "w": 192,
+         "h": 16,
+         "slice": [
+          5,
+          5,
+          5,
+          5
+         ],
+         "filter": "nearest",
+         "visible": "journal.has_place == 1"
+        },
+        {
+         "type": "text",
+         "id": "place",
+         "x": 223,
+         "y": 73,
+         "w": 180,
+         "h": 14,
+         "text": "{journal.place}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "marquee",
+         "visible": "journal.has_place == 1"
+        },
+        {
+         "type": "nine",
+         "id": "chip_main",
+         "src": "frames/dl_chip_main.png",
+         "x": 340,
+         "y": 42,
+         "w": 62,
+         "h": 16,
+         "slice": [
+          5,
+          5,
+          5,
+          5
+         ],
+         "filter": "nearest",
+         "visible": "journal.kind == 0"
+        },
+        {
+         "type": "nine",
+         "id": "chip_side",
+         "src": "frames/dl_chip_side.png",
+         "x": 340,
+         "y": 42,
+         "w": 62,
+         "h": 16,
+         "slice": [
+          5,
+          5,
+          5,
+          5
+         ],
+         "filter": "nearest",
+         "visible": "journal.kind == 1"
+        },
+        {
+         "type": "nine",
+         "id": "chip_done",
+         "src": "frames/dl_chip_done.png",
+         "x": 340,
+         "y": 42,
+         "w": 62,
+         "h": 16,
+         "slice": [
+          5,
+          5,
+          5,
+          5
+         ],
+         "filter": "nearest",
+         "visible": "journal.kind == 2"
+        },
+        {
+         "type": "text",
+         "id": "kind",
+         "x": 340,
+         "y": 43,
+         "w": 62,
+         "h": 14,
+         "text": "{journal.kind_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "align": "center"
+        },
+        {
+         "type": "text",
+         "id": "name",
+         "x": 214,
+         "y": 93,
+         "w": 192,
+         "h": 14,
+         "text": "{journal.name}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "marquee"
+        },
+        {
+         "type": "text",
+         "id": "record_label",
+         "x": 214,
+         "y": 109,
+         "w": 192,
+         "h": 14,
+         "text": "{journal.record_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$tag"
+        },
+        {
+         "type": "text",
+         "id": "status",
+         "x": 214,
+         "y": 123,
+         "w": 192,
+         "h": 14,
+         "text": "{journal.status_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "visible": "journal.status == 0"
+        },
+        {
+         "type": "image",
+         "id": "tick",
+         "src": "frames/dl_tick.png",
+         "x": 214,
+         "y": 127,
+         "w": 10,
+         "h": 8,
+         "filter": "nearest",
+         "visible": "journal.status == 1"
+        },
+        {
+         "type": "text",
+         "id": "status_done",
+         "x": 228,
+         "y": 123,
+         "w": 178,
+         "h": 14,
+         "text": "{journal.status_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "visible": "journal.status == 1"
+        },
+        {
+         "type": "text",
+         "id": "status_need",
+         "x": 214,
+         "y": 123,
+         "w": 66,
+         "h": 14,
+         "text": "{journal.status_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$warn",
+         "visible": "journal.status == 2"
+        },
+        {
+         "type": "text",
+         "id": "need",
+         "x": 282,
+         "y": 123,
+         "w": 124,
+         "h": 14,
+         "text": "{journal.need}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "marquee",
+         "visible": "journal.status == 2"
+        },
+        {
+         "type": "nine",
+         "id": "box",
+         "src": "frames/dl_box.png",
+         "x": 212,
+         "y": 139,
+         "w": 196,
+         "h": 32,
+         "slice": [
+          5,
+          5,
+          5,
+          5
+         ],
+         "filter": "nearest",
+         "visible": "journal.reward_icon > 0 && journal.status != 1"
+        },
+        {
+         "type": "nine",
+         "id": "box_done",
+         "src": "frames/dl_box_done.png",
+         "x": 212,
+         "y": 139,
+         "w": 196,
+         "h": 32,
+         "slice": [
+          5,
+          5,
+          5,
+          5
+         ],
+         "filter": "nearest",
+         "visible": "journal.reward_icon > 0 && journal.status == 1"
+        },
+        {
+         "type": "text",
+         "id": "reward_label",
+         "x": 222,
+         "y": 142,
+         "w": 176,
+         "h": 14,
+         "text": "{journal.reward_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$tag",
+         "visible": "journal.reward_icon > 0"
+        },
+        {
+         "type": "image",
+         "id": "reward_icon",
+         "src": "disc:menu/72-99",
+         "x": 222,
+         "y": 158,
+         "w": 12,
+         "h": 12,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           28,
+           1
+          ]
+         },
+         "frame": "journal.reward_icon - 72",
+         "visible": "journal.reward_icon > 0"
+        },
+        {
+         "type": "text",
+         "id": "reward",
+         "x": 238,
+         "y": 157,
+         "w": 160,
+         "h": 14,
+         "text": "{journal.reward}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "marquee",
+         "visible": "journal.reward_icon > 0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "z_help",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "pivot": [
+      0.019,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.5238095238095237,
+         "opacity": 0
+        },
+        {
+         "t": 0.619047619047619,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 0.5238095238095237,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.14,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.7142857142857143,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.14,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ],
+     "children": [
+      {
+       "type": "nine",
+       "id": "help_band",
+       "src": "frames/band.png",
+       "x": 8,
+       "y": 185,
+       "w": 410,
+       "h": 52,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "help1",
+       "x": 19,
+       "y": 189,
+       "w": 388,
+       "h": 14,
+       "text": "{journal.help1}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink"
+      },
+      {
+       "type": "text",
+       "id": "help2",
+       "x": 19,
+       "y": 203,
+       "w": 388,
+       "h": 14,
+       "text": "{journal.help2}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink"
+      },
+      {
+       "type": "image",
+       "id": "rule",
+       "src": "frames/rule.png",
+       "x": 18,
+       "y": 218,
+       "w": 390,
+       "h": 2,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "keys_left",
+       "x": 19,
+       "y": 220,
+       "w": 388,
+       "h": 14,
+       "text": "{journal.hint_select}  {journal.hint_tabs}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag"
+      },
+      {
+       "type": "text",
+       "id": "keys_right",
+       "x": 19,
+       "y": 220,
+       "w": 388,
+       "h": 14,
+       "text": "{journal.hint_map}  {journal.hint_back}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "align": "right"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "id": "narrow",
+   "x": 0,
+   "y": 0,
+   "w": 320,
+   "h": 240,
+   "anchor": "tc",
+   "visible": "!view.wide",
+   "children": [
+    {
+     "type": "nine",
+     "id": "bg",
+     "src": "disc:status/bg",
+     "x": -96,
+     "y": -96,
+     "w": 522,
+     "h": 336,
+     "slice": [
+      0,
+      0,
+      0,
+      0
+     ],
+     "tile": true,
+     "opacity": 1,
+     "filter": "nearest",
+     "visible": "field.bg == 1",
+     "x_bind": "field.bg_scroll",
+     "y_bind": "field.bg_scroll"
+    },
+    {
+     "type": "group",
+     "id": "z_top",
+     "x": 0,
+     "y": 0,
+     "w": 320,
+     "h": 240,
+     "pivot": [
+      0.019,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.19999999999999998,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8333333333333334,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.41666666666666663,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ],
+     "children": [
+      {
+       "type": "nine",
+       "id": "band",
+       "src": "frames/band.png",
+       "x": 4,
+       "y": 4,
+       "w": 70,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "title",
+       "x": 15,
+       "y": 10,
+       "w": 52,
+       "h": 14,
+       "text": "{journal.title}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "z_tab",
+     "x": 0,
+     "y": 0,
+     "w": 320,
+     "h": 240,
+     "pivot": [
+      0.981,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.19999999999999998,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8333333333333334,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.41666666666666663,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ],
+     "children": [
+      {
+       "type": "nine",
+       "id": "tab_band",
+       "src": "frames/band.png",
+       "x": 204,
+       "y": 4,
+       "w": 112,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "tab",
+       "x": 212,
+       "y": 10,
+       "w": 96,
+       "h": 14,
+       "text": "{journal.tab_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "align": "center"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "z_mid",
+     "x": 0,
+     "y": 0,
+     "w": 320,
+     "h": 240,
+     "pivot": [
+      0.5,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.3333333333333333,
+         "opacity": 0
+        },
+        {
+         "t": 0.4666666666666666,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 0.3333333333333333,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.7777777777777778,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.2222222222222222,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ],
+     "children": [
+      {
+       "type": "nine",
+       "id": "list",
+       "src": "frames/fm_list_items.png",
+       "x": 4,
+       "y": 31,
+       "w": 148,
+       "h": 150,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "list_label",
+       "x": 16,
+       "y": 36,
+       "w": 88,
+       "h": 14,
+       "text": "{journal.list_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag"
+      },
+      {
+       "type": "text",
+       "id": "count",
+       "x": 100,
+       "y": 36,
+       "w": 40,
+       "h": 14,
+       "text": "{journal.count}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "align": "right"
+      },
+      {
+       "type": "repeat",
+       "id": "rows",
+       "list": "journal.row",
+       "component": "dl_row_n",
+       "max": 8,
+       "x": 10,
+       "y": 51,
+       "layout": "column",
+       "gap": 0
+      },
+      {
+       "type": "image",
+       "id": "prev",
+       "src": "disc:battle/31",
+       "x": 24,
+       "y": 169,
+       "w": 8,
+       "h": 8,
+       "filter": "nearest",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "journal.has_prev == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "id": "l1",
+       "x": 34,
+       "y": 168,
+       "w": 16,
+       "h": 14,
+       "text": "L1",
+       "font": "f3_button",
+       "size": 12,
+       "color": "#ffffff",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "journal.has_prev == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
+       ]
+      },
+      {
+       "type": "text",
+       "id": "page",
+       "x": 53,
+       "y": 166,
+       "w": 50,
+       "h": 14,
+       "text": "{journal.page} / {journal.pages}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "align": "center"
+      },
+      {
+       "type": "text",
+       "id": "r1",
+       "x": 106,
+       "y": 168,
+       "w": 16,
+       "h": 14,
+       "text": "R1",
+       "font": "f3_button",
+       "size": 12,
+       "color": "#ffffff",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "journal.has_next == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
+       ]
+      },
+      {
+       "type": "image",
+       "id": "next",
+       "src": "disc:battle/32",
+       "x": 124,
+       "y": 169,
+       "w": 8,
+       "h": 8,
+       "filter": "nearest",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "journal.has_next == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
+       ]
+      },
+      {
+       "type": "nine",
+       "id": "detail",
+       "src": "frames/fm_list_items.png",
+       "x": 156,
+       "y": 31,
+       "w": 160,
+       "h": 150,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "view",
+       "src": "frames/dl_view.png",
+       "x": 166,
+       "y": 36,
+       "w": 140,
+       "h": 54,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "group",
+       "id": "entry",
+       "x": 0,
+       "y": 0,
+       "w": 320,
+       "h": 240,
+       "visible": "journal.has_entry == 1",
+       "children": [
+        {
+         "type": "image",
+         "id": "picture",
+         "bind": "journal.picture",
+         "x": 168,
+         "y": 38,
+         "w": 136,
+         "h": 50,
+         "fit": "cover",
+         "filter": "linear",
+         "visible": "journal.has_picture == 1"
+        },
+        {
+         "type": "image",
+         "id": "cross",
+         "src": "frames/dl_cross.png",
+         "x": 168,
+         "y": 38,
+         "w": 136,
+         "h": 50,
+         "filter": "nearest",
+         "visible": "journal.has_picture == 0"
+        },
+        {
+         "type": "nine",
+         "id": "caption",
+         "src": "frames/dl_tag.png",
+         "x": 168,
+         "y": 72,
+         "w": 136,
+         "h": 16,
+         "slice": [
+          5,
+          5,
+          5,
+          5
+         ],
+         "filter": "nearest",
+         "visible": "journal.has_place == 1"
+        },
+        {
+         "type": "text",
+         "id": "place",
+         "x": 177,
+         "y": 73,
+         "w": 124,
+         "h": 14,
+         "text": "{journal.place}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "marquee",
+         "visible": "journal.has_place == 1"
+        },
+        {
+         "type": "nine",
+         "id": "chip_main",
+         "src": "frames/dl_chip_main.png",
+         "x": 238,
+         "y": 42,
+         "w": 62,
+         "h": 16,
+         "slice": [
+          5,
+          5,
+          5,
+          5
+         ],
+         "filter": "nearest",
+         "visible": "journal.kind == 0"
+        },
+        {
+         "type": "nine",
+         "id": "chip_side",
+         "src": "frames/dl_chip_side.png",
+         "x": 238,
+         "y": 42,
+         "w": 62,
+         "h": 16,
+         "slice": [
+          5,
+          5,
+          5,
+          5
+         ],
+         "filter": "nearest",
+         "visible": "journal.kind == 1"
+        },
+        {
+         "type": "nine",
+         "id": "chip_done",
+         "src": "frames/dl_chip_done.png",
+         "x": 238,
+         "y": 42,
+         "w": 62,
+         "h": 16,
+         "slice": [
+          5,
+          5,
+          5,
+          5
+         ],
+         "filter": "nearest",
+         "visible": "journal.kind == 2"
+        },
+        {
+         "type": "text",
+         "id": "kind",
+         "x": 238,
+         "y": 43,
+         "w": 62,
+         "h": 14,
+         "text": "{journal.kind_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "align": "center"
+        },
+        {
+         "type": "text",
+         "id": "name",
+         "x": 168,
+         "y": 93,
+         "w": 136,
+         "h": 14,
+         "text": "{journal.name}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "marquee"
+        },
+        {
+         "type": "text",
+         "id": "record_label",
+         "x": 168,
+         "y": 109,
+         "w": 136,
+         "h": 14,
+         "text": "{journal.record_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$tag"
+        },
+        {
+         "type": "text",
+         "id": "status",
+         "x": 168,
+         "y": 123,
+         "w": 136,
+         "h": 14,
+         "text": "{journal.status_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "visible": "journal.status == 0"
+        },
+        {
+         "type": "image",
+         "id": "tick",
+         "src": "frames/dl_tick.png",
+         "x": 168,
+         "y": 127,
+         "w": 10,
+         "h": 8,
+         "filter": "nearest",
+         "visible": "journal.status == 1"
+        },
+        {
+         "type": "text",
+         "id": "status_done",
+         "x": 182,
+         "y": 123,
+         "w": 122,
+         "h": 14,
+         "text": "{journal.status_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "visible": "journal.status == 1"
+        },
+        {
+         "type": "text",
+         "id": "status_need",
+         "x": 168,
+         "y": 123,
+         "w": 66,
+         "h": 14,
+         "text": "{journal.status_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$warn",
+         "visible": "journal.status == 2"
+        },
+        {
+         "type": "text",
+         "id": "need",
+         "x": 236,
+         "y": 123,
+         "w": 68,
+         "h": 14,
+         "text": "{journal.need}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "marquee",
+         "visible": "journal.status == 2"
+        },
+        {
+         "type": "nine",
+         "id": "box",
+         "src": "frames/dl_box.png",
+         "x": 166,
+         "y": 139,
+         "w": 140,
+         "h": 32,
+         "slice": [
+          5,
+          5,
+          5,
+          5
+         ],
+         "filter": "nearest",
+         "visible": "journal.reward_icon > 0 && journal.status != 1"
+        },
+        {
+         "type": "nine",
+         "id": "box_done",
+         "src": "frames/dl_box_done.png",
+         "x": 166,
+         "y": 139,
+         "w": 140,
+         "h": 32,
+         "slice": [
+          5,
+          5,
+          5,
+          5
+         ],
+         "filter": "nearest",
+         "visible": "journal.reward_icon > 0 && journal.status == 1"
+        },
+        {
+         "type": "text",
+         "id": "reward_label",
+         "x": 176,
+         "y": 142,
+         "w": 120,
+         "h": 14,
+         "text": "{journal.reward_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$tag",
+         "visible": "journal.reward_icon > 0"
+        },
+        {
+         "type": "image",
+         "id": "reward_icon",
+         "src": "disc:menu/72-99",
+         "x": 176,
+         "y": 158,
+         "w": 12,
+         "h": 12,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           28,
+           1
+          ]
+         },
+         "frame": "journal.reward_icon - 72",
+         "visible": "journal.reward_icon > 0"
+        },
+        {
+         "type": "text",
+         "id": "reward",
+         "x": 192,
+         "y": 157,
+         "w": 104,
+         "h": 14,
+         "text": "{journal.reward}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "marquee",
+         "visible": "journal.reward_icon > 0"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "z_help",
+     "x": 0,
+     "y": 0,
+     "w": 320,
+     "h": 240,
+     "pivot": [
+      0.019,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.5238095238095237,
+         "opacity": 0
+        },
+        {
+         "t": 0.619047619047619,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 0.5238095238095237,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.14,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.7142857142857143,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.14,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ],
+     "children": [
+      {
+       "type": "nine",
+       "id": "help_band",
+       "src": "frames/band.png",
+       "x": 4,
+       "y": 185,
+       "w": 312,
+       "h": 52,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "help1",
+       "x": 15,
+       "y": 189,
+       "w": 290,
+       "h": 14,
+       "text": "{journal.help1}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink"
+      },
+      {
+       "type": "text",
+       "id": "help2",
+       "x": 15,
+       "y": 203,
+       "w": 290,
+       "h": 14,
+       "text": "{journal.help2}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink"
+      },
+      {
+       "type": "image",
+       "id": "rule",
+       "src": "frames/rule.png",
+       "x": 14,
+       "y": 218,
+       "w": 292,
+       "h": 2,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "keys_left",
+       "x": 15,
+       "y": 220,
+       "w": 290,
+       "h": 14,
+       "text": "{journal.hint_select}  {journal.hint_tabs}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag"
+      },
+      {
+       "type": "text",
+       "id": "keys_right",
+       "x": 15,
+       "y": 220,
+       "w": 290,
+       "h": 14,
+       "text": "{journal.hint_map}  {journal.hint_back}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "align": "right"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

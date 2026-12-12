@@ -68,6 +68,10 @@ int native_postcard(int mode) {
     return postcard(mode) != NULL;
 }
 
+SDL_Surface *postcard_surface(int mode) {
+    return postcard(mode);
+}
+
 void postcard_draw(int mode, float x, float y, float w, float h, int cx1, int cy1, int cx2, int cy2) {
     if (postcard(mode) != NULL) {
         gfx_image(s_img[mode - FIRST], &s_tex[mode - FIRST], x, y, x + w, y + h, 0, cx1, cy1, cx2, cy2);

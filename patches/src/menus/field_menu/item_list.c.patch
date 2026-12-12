@@ -1,5 +1,5 @@
---- a/src/menus/field_menu/item_list.c	2026-12-12 01:59:00.531444700 -0300
-+++ b/src/menus/field_menu/item_list.c	2026-12-12 01:59:28.710754900 -0300
+--- a/src/menus/field_menu/item_list.c
++++ b/src/menus/field_menu/item_list.c
 @@ -142,11 +142,17 @@
          if (panel->cursor < first) {
              panel->cursor = first;
@@ -81,7 +81,7 @@
          STSTATUS_drawItemList(panel);
          break;
      case TASK_DONE:
-@@ -367,3 +422,936 @@
+@@ -367,3 +422,1042 @@
      panel->list = list;
      return panel;
  }
@@ -934,6 +934,109 @@
 +    }
 +}
 +
++/* A string of a text file (id from 0) as UTF-8 */
++static void journalString(void *text, s32 id, char *out, s32 cap) {
++    TextTools tools;
++    char *str;
++
++    out[0] = 0;
++    initTextTools(&tools);
++    if (text != NULL && (str = tools.getString(text, id)) != NULL) {
++        native_ui_utf8((const u8 *)str, out, cap);
++    }
++}
++
++/* The journal as the theme's "field_journal" draws it (native_ui_field.h): the page, the chosen entry's parts and the foot's keys, worked out
++   from the journal's own state so it can show while the panels open; 0 when the theme has no such screen and the panels below draw */
++static s32 pushJournal(Journal *journal) {
++    static NativeUiJournal j;
++    const unsigned char *sub[6] = {0};
++    int sublen[6] = {0};
++    void *items = FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_NAMES));
++    void *stages = FILE_CACHE.load(TEXT_FILE(TEXT_STAGE_NAMES));
++    s32 done = journal->tab == TAB_DONE;
++    s32 entry;
++    s32 mode;
++    s32 need;
++    s32 reward;
++    s32 place;
++    s32 i;
++    s32 n;
++    char *str;
++    TextTools tools;
++
++    if (!native_ui_hides("field_journal")) {
++        return 0;
++    }
++    __builtin_memset(&j, 0, sizeof j);
++    j.tab = journal->tab;
++    journalString(journalTexts(), TEXT_DIGILOG, j.title, sizeof j.title);
++    journalString(journalTexts(), TEXT_TAB(journal->tab), j.tab_label, sizeof j.tab_label);
++    journalString(journalTexts(), TEXT_LIST_LABEL(journal->tab), j.list_label, sizeof j.list_label);
++    journalString(journalTexts(), TEXT_RECORD_LABEL(journal->tab), j.record_label, sizeof j.record_label);
++    for (i = 0; i < 4; i++) {
++        journalString(journalTexts(), TEXT_KEY(i), j.hint[i], sizeof j.hint[0]);
++    }
++    j.count = journal->count;
++    j.page = journal->page + 1;
++    j.pages = journal->pageCount;
++    j.has_prev = journal->page != 0;
++    j.has_next = journal->page != journal->pageCount - 1;
++    for (i = 0; i < JOURNAL_ROWS; i++) {
++        n = journal->page * JOURNAL_ROWS + i;
++        if (n >= journal->count) {
++            break;
++        }
++        if (journal->entries[n] >= 0) {
++            journalString(journalTexts(), TEXT_STEP(journal->entries[n]), j.row[i], sizeof j.row[0]);
++            j.row_main[i] = journal->tab == TAB_ACTIVE;
++        } else {
++            journalString(items, journalReward(journal->entries[n]), j.row[i], sizeof j.row[0]);
++        }
++    }
++    j.nrows = i;
++    j.sel = journal->count != 0 ? journal->cursor % JOURNAL_ROWS : -1;
++    if (journal->count != 0) {
++        entry = journal->entries[journal->cursor];
++        mode = journalMode(entry);
++        need = done ? 0 : journalNeeds(entry);
++        reward = journalReward(entry);
++        place = journalPlace(mode);
++        j.has_entry = 1;
++        j.kind = done ? 2 : entry >= 0 ? 0 : 1;
++        journalString(journalTexts(), done ? TEXT_DONE : entry >= 0 ? TEXT_MAIN : TEXT_SIDE, j.kind_label, sizeof j.kind_label);
++        if (entry >= 0) {
++            journalString(journalTexts(), TEXT_STEP(entry), j.name, sizeof j.name);
++        } else {
++            journalString(items, reward, j.name, sizeof j.name);
++        }
++        if (place != 0) {
++            journalString(stages, place, j.place, sizeof j.place);
++        }
++        j.mode = mode;
++        j.has_picture = native_postcard(mode);
++        j.status = need != 0 ? 2 : done;
++        journalString(journalTexts(), need != 0 ? TEXT_NEEDS : TEXT_RECORD(journal->tab), j.status_label, sizeof j.status_label);
++        if (need != 0) {
++            journalString(items, need, j.need, sizeof j.need);
++        }
++        if (reward != 0) {
++            journalString(items, reward, j.reward, sizeof j.reward);
++            journalString(journalTexts(), TEXT_REWARD_LABEL(journal->tab), j.reward_label, sizeof j.reward_label);
++            j.reward_icon = ITEM_FUNCS.getCategory(reward);
++        }
++        initTextTools(&tools);
++        n = journalRule(entry) != NULL ? journalRule(entry)->text : entry >= 0 ? TEXT_STEP(entry) + 1 : TEXT_SIDE_QUEST(-1 - entry);
++        if (journalTexts() != NULL && (str = tools.getString(journalTexts(), n)) != NULL) {
++            native_ui_field_lines((const unsigned char *)str, sub, sublen, j.help[0], j.help[1], sizeof j.help[0]);
++        }
++        j.can_map = journalOnMap(mode);
++    }
++    native_ui_journal(&j);
++    native_ui_field_hide_windows();
++    return 1;
++}
++
 +static void updateJournal(Journal *journal, JournalWindows *windows) {
 +    s32 i;
 +
@@ -987,6 +1090,9 @@
 +    case TASK_RUN:
 +        runJournal(journal, windows);
 +        scrollJournal(journal, windows);
++        if (pushJournal(journal)) {
++            break;
++        }
 +        drawJournal(journal);
 +        break;
 +    case TASK_DONE:

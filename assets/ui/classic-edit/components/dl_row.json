@@ -1,0 +1,121 @@
+{
+ "component": "dl_row",
+ "size": [
+  178,
+  14
+ ],
+ "elements": [
+  {
+   "type": "nine",
+   "id": "sel",
+   "src": "frames/sel_bar.png",
+   "x": 0,
+   "y": 0,
+   "w": 178,
+   "h": 14,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "journal.sel == {index}",
+   "anim": [
+    {
+     "on": "change",
+     "change": "journal.sel",
+     "dur": 0.1,
+     "ease": "sine",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0.25
+      },
+      {
+       "t": 1,
+       "opacity": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "image",
+   "id": "cursor",
+   "src": "disc:cursor/ball",
+   "x": 3,
+   "y": 1,
+   "w": 12,
+   "h": 12,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     12,
+     1
+    ]
+   },
+   "frame_anim": [
+    12,
+    30
+   ],
+   "visible": "journal.sel == {index}",
+   "anim": [
+    {
+     "on": "change",
+     "change": "journal.sel",
+     "dur": 0.12,
+     "ease": "sine",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0.35,
+       "dx": -6
+      },
+      {
+       "t": 1,
+       "opacity": 1,
+       "dx": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "id": "label",
+   "x": 19,
+   "y": 0,
+   "w": 157,
+   "h": 14,
+   "text": "{{item}.text}",
+   "font": "f1",
+   "size": 12,
+   "color": "$ink",
+   "overflow": "clip",
+   "visible": "journal.sel != {index}",
+   "states": [
+    {
+     "when": "{item}.main == 1",
+     "set": {
+      "color": "$lv_ally"
+     }
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "id": "label_sel",
+   "x": 19,
+   "y": 0,
+   "w": 157,
+   "h": 14,
+   "text": "{{item}.text}",
+   "font": "f1",
+   "size": 12,
+   "color": "$ink",
+   "overflow": "marquee",
+   "visible": "journal.sel == {index}"
+  }
+ ]
+}

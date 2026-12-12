@@ -146,3 +146,25 @@ screen: `mode` 1 shows field_status, 2 field_digivolve, 3 field_equip. The card 
 
 The element rows 7..9 (Hielo..Naturaleza extras) stay -1 until the game has data for them. Equipment rows of the item list scroll in the game
 (`more_up`/`more_down` are its arrows).
+
+## Digilog (theme screen "field_journal", platform/ui_field_journal.c)
+
+The mod's journal (`patches/src/menus/field_menu/item_list.c`, `journalPanel` and the flat boxes) is drawn by the theme when it has the screen:
+`pushJournal` pushes a `NativeUiJournal` (include/native_ui_field.h, `native_ui_journal`) every frame it is up, worked out from the journal's own
+state so the screen can open with the panels, and the game's boxes, text windows and cursor are not drawn. The tab, cursor, pages and the map
+jump are still the game's. Layout: the title band left and the tab band right, the list (8 rows of 14, the pager) and the entry's panel (its field's
+picture 192 x 50, 136 x 50 in 4:3, cover-fitted, with the place as a caption and the kind as a badge; title, status, reward box), the text and the keys in the foot band.
+
+| binding | meaning |
+|---|---|
+| `journal.tab`, `.title`, `.tab_label`, `.list_label`, `.count` | tab (0 active, 1 done) and the texts of the bands |
+| `journal.page`, `.pages`, `.has_prev`, `.has_next` | the pager (page from 1) |
+| `journal.row` (8) `[].text` `.main`; `journal.sel` | the page's entries (`main`: a story step still to do, drawn blue); the entry under the cursor (-1 none) |
+| `journal.has_entry` | 0: the tab is empty, nothing below is set |
+| `journal.kind`, `.kind_label`, `.name` | 0 story, 1 side quest, 2 done; the badge text; the entry's title |
+| `journal.place`, `.has_place`, `.has_picture`, `.picture` | its field's name and its picture (an image value, 624 x 200, `postcard_surface` in postcards.c; no picture yet: the cross) |
+| `journal.status`, `.record_label`, `.status_label`, `.need` | 0 in progress, 1 done, 2 needs an item (`need` is its name) |
+| `journal.reward`, `.reward_label`, `.reward_icon` | a side quest's reward (icon 72..99; 0: none) |
+| `journal.help1`, `.help2`, `.can_map`, `.hint_select` `_tabs` `_back` `_map` | the entry's text (two lines), cross shows its area, the foot's keys |
+
+Components `dl_row` / `dl_row_n`; frames `dl_*.png` (tools/ui_frames.py, `digilog()`). The selected row's title scrolls (marquee); the others are cut.

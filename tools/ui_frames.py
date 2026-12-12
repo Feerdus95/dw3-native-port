@@ -12,6 +12,7 @@ The pieces, each writing <name> and giving back its rows (lists of RGBA tuples):
   bar(name, w, h, cut, top, bot, rim) a row's highlight: a 1-pixel rim and a top-to-bottom fill, for a "nine" (slice cut+1)
   rule(name, w, colors)             a divider, a row per colour; stretched in x
   strip(name, frames)               frames of one size side by side ("frames": {"grid": [N, 1]})
+  digilog()                         the Digilog's badges, tag, boxes, picture frame and tick
 """
 import struct
 import sys
@@ -28,6 +29,7 @@ CLEAR = (0, 0, 0, 0)
 SEL_TOP, SEL_BOT, SEL_RIM = 0x2030D0, 0x0008AC, 0x00C5FF
 OFF_TOP, OFF_BOT, OFF_RIM = 0x3A3E58, 0x22243A, 0x8890A8
 RULE_DARK, RULE_HI = 0x000029, 0x2A3CB8
+DONE_RIM, DONE_RIM_HI = 0x34F0A8, 0x34F0A8 # the Digilog's done entries
 
 
 def rgba(c):
@@ -328,6 +330,35 @@ def report_scan():
     panel("g4_rp_header_solo.png", 58, 21, 5)
 
 
+def digilog():
+    """the Digilog's pieces: kind badges (24 x 16, slice 5), the place's tag (an accent bar at its left), the reward's box (24 x 20), the
+    picture's frame and the done tick"""
+    def chip(name, w, h, cut, border, top, bot, accent=None):
+        def at(x, y):
+            if not inside(x, y, w, h, cut):
+                return CLEAR
+            if edge(x, y, w, h, cut):
+                return rgba(border)
+            if accent is not None and 2 <= x < 4 and 2 <= y < h - 2:
+                return rgba(accent)
+            return mix(top, bot, (y - 1) / max(1, h - 3))
+        return png(name, [[at(x, y) for x in range(w)] for y in range(h)])
+
+    chip("dl_chip_main.png", 24, 16, 2, EDGE_HI, SEL_TOP, SEL_BOT)
+    chip("dl_chip_side.png", 24, 16, 2, OFF_RIM, OFF_TOP, OFF_BOT)
+    chip("dl_chip_done.png", 24, 16, 2, DONE_RIM, 0x10523F, 0x08342F)
+    chip("dl_tag.png", 24, 16, 2, RULE_HI, RULE_DARK, RULE_DARK, accent=EDGE_HI)
+    chip("dl_box.png", 24, 20, 2, RULE_HI, 0x08083A, RULE_DARK)
+    chip("dl_box_done.png", 24, 20, 2, 0x568F80, 0x08342F, RULE_DARK)
+    ring("dl_view.png", 20, 12, 2, 1)
+    tick = ["..........", "........g.", ".......gg.", "......gg..", ".g...gg...", ".gg.gg....", "..ggg.....", "...g......"]
+    # the picture's place when the field has none yet: the original's corner to corner lines, stretched to the frame
+    cw, ch = 64, 50
+    png("dl_cross.png", [[rgba(0x32328B) if abs(x * (ch - 1) - y * (cw - 1)) < cw or abs(x * (ch - 1) - (ch - 1 - y) * (cw - 1)) < cw else rgba(0x080841)
+                           for x in range(cw)] for y in range(ch)])
+    png("dl_tick.png", [[rgba(DONE_RIM_HI) if c == "g" else CLEAR for c in row] for row in tick])
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     hud()
@@ -336,3 +367,4 @@ if __name__ == "__main__":
     lists()
     partners()
     report_scan()
+    digilog()

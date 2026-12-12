@@ -409,3 +409,38 @@ field.status.item[].icon	number	0	99	Its category's icon (disc:menu/72-99); 0 no
 field.status.item[].qty	number	0	99	How many the player has
 field.status.item[].ok	number	0	1	0: the partner can't equip it (grey)
 field.status.item[].none	number	0	1	1: the row that takes the equipment off
+journal.tab	number	0	1	The tab: 0 active, 1 done
+journal.title	text	0	0	The title band, in the game's language
+journal.tab_label	text	0	0	The tab's name with its arrows
+journal.list_label	text	0	0	The list's heading
+journal.count	number	0	99	How many entries the tab has
+journal.page	number	1	10	The page shown, from 1
+journal.pages	number	1	10	How many pages there are
+journal.has_prev	number	0	1	1: there is a page before
+journal.has_next	number	0	1	1: there is a page after
+journal.row	list	0	8	The page's entries
+journal.row[].text	text	0	0	A story step's title, or a side quest's reward
+journal.row[].main	number	0	1	1: a story step still to do
+journal.sel	number	-1	7	The entry the cursor is on, -1 none
+journal.has_entry	number	0	1	1: the tab has entries, and the chosen one's bindings are set
+journal.kind	number	0	2	The chosen entry: 0 story, 1 side quest, 2 done
+journal.kind_label	text	0	0	Its kind's badge text
+journal.name	text	0	0	Its title
+journal.place	text	0	0	Its field's name, empty: none
+journal.has_place	number	0	1	1: its field has a name
+journal.has_picture	number	0	1	1: its field's picture is there
+journal.picture	image	0	0	Its field seen from afar, 624 x 200
+journal.status	number	0	2	0 in progress, 1 done, 2 needs an item
+journal.record_label	text	0	0	The status's heading
+journal.status_label	text	0	0	How it stands: in progress, completed, or the word NEEDS
+journal.need	text	0	0	The item it needs
+journal.reward	text	0	0	A side quest's reward item, empty: none
+journal.reward_label	text	0	0	The reward's heading (the achievement, when done)
+journal.reward_icon	number	72	99	The reward's category icon (a frame of the menu sprites)
+journal.help1	text	0	0	The entry's text, first line
+journal.help2	text	0	0	Its second line
+journal.can_map	number	0	1	1: cross shows the entry's area on the map
+journal.hint_select	text	0	0	The foot: select
+journal.hint_tabs	text	0	0	The foot: the tabs
+journal.hint_back	text	0	0	The foot: back
+journal.hint_map	text	0	0	The foot: the map
