@@ -1,5 +1,5 @@
 /* The original interface's graphics read from the player's own disc (data/files, data/SLES_039.36), so a theme can use them
-   without shipping any: images "disc:battle/<frame>[-<last>][@<clut row>]", "disc:menu/<frame>", "disc:report/<frame>" (with
+   without shipping any: images "disc:battle/<frame>[-<last>][@<clut row>]", "disc:menu/<frame>", "disc:report/<frame>", "disc:status/..." (ui_status.c; docs/ui-field-menu.md) (with
    "-<last>" or "@<row>-<last row>" a strip), "disc:cursor" ("disc:cursor/ball": its ball alone), and the game's
    bitmap fonts "disc:font/1..3". PAL file numbers (the port's disc). */
 #include <SDL3/SDL.h>
@@ -14,6 +14,7 @@ enum { F_MENU_SPRITES = 646, F_FONT = 647, F_BATTLE_MENU = 1109, F_BATTLE_IMAGES
 const char *ui_disc_dir; /* the game's data folder; NULL: data/ or ../data/ next to the program */
 
 static uint16_t *s_vram;
+static char s_dir[1024]; /* where the data was found (ui_status.c reads more of its files) */
 static uint8_t *s_menu, *s_battle, *s_report, *s_exe;
 static size_t s_menu_n, s_battle_n, s_report_n, s_exe_n;
 static int s_state; /* 0 not tried, 1 loaded, -1 no disc data */
@@ -39,22 +40,22 @@ static void upload(int x, int y, int w, int h, const uint8_t *px, const uint8_t 
     }
 }
 
-/* One TIM, as timLoaderLoad: the image at (x, y), its CLUT at (0, 0) */
-static void tim(const uint8_t *p, const uint8_t *end, int x, int y) {
+/* One TIM, as timLoaderLoad: the image at (x, y), its CLUT at (cx, cy) (the default (0, 0)) */
+static void tim(const uint8_t *p, const uint8_t *end, int x, int y, int cx, int cy) {
     uint32_t flag;
 
     if (p + 8 > end) return;
     flag = u32le(p + 4), p += 8;
     if (flag & 8) {
         if (p + 12 > end) return;
-        if ((flag & 7) < 2) upload(0, 0, u16le(p + 8), u16le(p + 10), p + 12, end);
+        if ((flag & 7) < 2) upload(cx, cy, u16le(p + 8), u16le(p + 10), p + 12, end);
         p += u32le(p);
     }
     if (p + 12 <= end) upload(x, y, u16le(p + 8), u16le(p + 10), p + 12, end);
 }
 
 /* An archive of TIMs side by side, 0x40 halfwords apart, the RLEN ones unpacked (timLoaderLoadArchive) */
-static void tim_archive(const uint8_t *a, const uint8_t *end, int x, int y) {
+static void tim_archive(const uint8_t *a, const uint8_t *end, int x, int y, int cx, int cy) {
     static uint8_t buf[0x20000];
     int i;
 
@@ -76,8 +77,8 @@ static void tim_archive(const uint8_t *a, const uint8_t *end, int x, int y) {
                 else memcpy(d, s, n), s += n;
                 d += n;
             }
-            tim(buf, d, x, y);
-        } else tim(s, end, x, y);
+            tim(buf, d, x, y, cx, cy);
+        } else tim(s, end, x, y, cx, cy);
     }
 }
 
@@ -96,12 +97,12 @@ static int load_from(const char *dir) {
 #undef FILE_N
     s_exe = slurp(dir, "SLES_039.36", &s_exe_n);
     s_vram = (uint16_t *)SDL_calloc(VW * VH, 2);
-    if (s_vram && font && font_n > 4) tim_archive(font + u32le(font), font + font_n, 0x140, 0);
+    if (s_vram && font && font_n > 4) tim_archive(font + u32le(font), font + font_n, 0x140, 0, 0, 0);
     if (s_vram && img && img_n > 8) { /* WFIGHTMN_loadFiles' first step */
-        tim_archive(img + u32le(img + 4), img + img_n, 0x200, 0);
-        tim(img + u32le(img), img + img_n, 0, 0xF4);
+        tim_archive(img + u32le(img + 4), img + img_n, 0x200, 0, 0, 0);
+        tim(img + u32le(img), img + img_n, 0, 0xF4, 0, 0);
     }
-    if (s_vram && rep && rep_n > 4) tim_archive(rep + u32le(rep), rep + rep_n, 0x280, 0); /* STFGTREP_loadFiles */
+    if (s_vram && rep && rep_n > 4) tim_archive(rep + u32le(rep), rep + rep_n, 0x280, 0, 0, 0); /* STFGTREP_loadFiles */
     SDL_free(font), SDL_free(img), SDL_free(rep);
     return s_vram != NULL;
 }
@@ -112,11 +113,32 @@ static int ready(void) {
         char dir[1024];
         int ok = ui_disc_dir && load_from(ui_disc_dir);
 
-        if (!ok) SDL_snprintf(dir, sizeof dir, "%sdata", base ? base : ""), ok = load_from(dir);
-        if (!ok) SDL_snprintf(dir, sizeof dir, "%s../data", base ? base : ""), ok = load_from(dir);
+        if (ok) SDL_strlcpy(s_dir, ui_disc_dir, sizeof s_dir);
+        if (!ok) SDL_snprintf(dir, sizeof dir, "%sdata", base ? base : ""), ok = load_from(dir), SDL_strlcpy(s_dir, dir, sizeof s_dir);
+        if (!ok) SDL_snprintf(dir, sizeof dir, "%s../data", base ? base : ""), ok = load_from(dir), SDL_strlcpy(s_dir, dir, sizeof s_dir);
         s_state = ok ? 1 : -1;
     }
     return s_state > 0;
+}
+
+/* ui_status.c's: the same data folder, and the pieces it composes with (it swaps in a VRAM of its own: the status sprites share
+   places with the report's) */
+int ui_disc_ready(void) { return ready(); }
+
+uint8_t *ui_disc_file(int id, size_t *n) {
+    char name[32];
+
+    SDL_snprintf(name, sizeof name, "files/%04d.bin", id);
+    return ready() ? slurp(s_dir, name, n) : NULL;
+}
+
+void ui_disc_tims(const uint8_t *a, const uint8_t *end, int x, int y, int cx, int cy) { tim_archive(a, end, x, y, cx, cy); }
+
+uint16_t *ui_disc_swap_vram(uint16_t *v) {
+    uint16_t *old = s_vram;
+
+    s_vram = v;
+    return old;
 }
 
 /* A texel through its CLUT, premultiplied RGBA; abr -1: opaque (the blend modes of the GPU as near as one blend can) */
@@ -142,7 +164,7 @@ static void over(uint32_t *d, uint32_t s) {
 }
 
 /* A frame of a sprite sheet (spriteDrawerDraw): its parts' box, and with out the picture composed into it at (ox, oy) */
-static int sheet_frame(const uint8_t *sh, const uint8_t *end, int frame, int tpx, int tpy, int row, int box[4], uint32_t *out, int stride, int ox, int oy) {
+int ui_disc_frame(const uint8_t *sh, const uint8_t *end, int frame, int tpx, int tpy, int row, int box[4], uint32_t *out, int stride, int rows, int ox, int oy, int rev, int altx, int alty) {
     const uint8_t *ids, *parts, *p;
     int i, count, frame_row, abr;
 
@@ -155,20 +177,23 @@ static int sheet_frame(const uint8_t *sh, const uint8_t *end, int frame, int tpx
     count = s16le(p), frame_row = s16le(p + 2), abr = s16le(p + 4);
     p += 6;
     if (count <= 0 || p + count * 6 > end) return 0;
-    for (i = 0; i < count; i++, p += 6) {
-        const uint8_t *part = parts + s16le(p) * 14;
-        int x = s16le(p + 2), y = s16le(p + 4), u, v, pu, pv, w, h, mode, cx, cy;
+    for (i = 0; i < count; i++) {
+        const uint8_t *q = p + (rev ? count - 1 - i : i) * 6; /* rev: the first part ends on top (what the sprite drawer's ordering table does) */
+        const uint8_t *part = parts + s16le(q) * 14;
+        int x = s16le(q + 2), y = s16le(q + 4), u, v, pu, pv, w, h, mode, cx, cy;
 
         if (part < sh || part + 14 > end) return 0;
         pu = s16le(part), pv = s16le(part + 2), w = s16le(part + 4), h = s16le(part + 6), mode = s16le(part + 12);
         cx = tpx + s16le(part + 8), cy = tpy + s16le(part + 10) + frame_row + row;
+        if (mode && altx >= 0) cx = altx, cy = alty + frame_row + row; /* spriteDrawerSetAltClut: the 8-bit parts' own palette */
         box[0] = SDL_min(box[0], x), box[1] = SDL_min(box[1], y), box[2] = SDL_max(box[2], x + w), box[3] = SDL_max(box[3], y + h);
         if (out == NULL) continue;
         for (v = 0; v < h; v++) {
             for (u = 0; u < w; u++) {
-                int tu = (mode ? pu & 0x7F : pu & 0xFF) + u;
+                int tu = (mode ? pu & 0x7F : pu & 0xFF) + u, dx = ox + x + u, dy = oy + y + v;
 
-                over(&out[(oy + y + v) * stride + ox + x + u], texel(tpx + (mode ? pu / 2 : pu / 4) / 64 * 64, tpy, tu, pv + v, mode, cx, cy, abr));
+                if (dx < 0 || dx >= stride || dy < 0 || dy >= rows) continue;
+                over(&out[dy * stride + dx], texel(tpx + (mode ? pu / 2 : pu / 4) / 64 * 64, tpy, tu, pv + v, mode, cx, cy, abr));
             }
         }
     }
@@ -183,6 +208,7 @@ uint8_t *ui_disc_image(const char *spec, int *w, int *h) {
     uint32_t *px;
 
     if (!ready()) return NULL;
+    if (strncmp(spec, "status/", 7) == 0) return ui_status_image(spec + 7, w, h);
     if (strcmp(spec, "cursor") == 0 || strcmp(spec, "cursor/ball") == 0) { /* the moving square beside the picked row: 12 frames of 12x12, 16-bit */
         int ball = spec[6] == '/';
 
@@ -217,13 +243,13 @@ uint8_t *ui_disc_image(const char *spec, int *w, int *h) {
     if (!file || last < first || last - first >= 64 || rows < 1 || rows > 16) return NULL;
     end = file + file_n;
     sh = file + u32le(file);
-    for (f = first; f <= last; f++) found += sheet_frame(sh, end, f, tpx, 0, row, box, NULL, 0, 0, 0); /* a gap in a range stays blank */
+    for (f = first; f <= last; f++) found += ui_disc_frame(sh, end, f, tpx, 0, row, box, NULL, 0, 0, 0, 0, 0, -1, 0); /* a gap in a range stays blank */
     cw = box[2] - box[0], ch = box[3] - box[1], n = (last - first + 1) * rows; /* a range: a strip of equal cells */
     if (!found || cw <= 0 || ch <= 0 || cw > 1024 || ch > 512 || cw * n > 8192) return NULL;
     px = (uint32_t *)SDL_calloc((size_t)cw * n * ch, 4);
     for (r = 0; px && r < rows; r++) {
         for (f = first; f <= last; f++) {
-            sheet_frame(sh, end, f, tpx, 0, row + r, box, px, cw * n, (r * (last - first + 1) + f - first) * cw - box[0], -box[1]);
+            ui_disc_frame(sh, end, f, tpx, 0, row + r, box, px, cw * n, ch, (r * (last - first + 1) + f - first) * cw - box[0], -box[1], 0, -1, 0);
         }
     }
     *w = cw * n, *h = ch;

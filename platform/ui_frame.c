@@ -228,6 +228,8 @@ static void layout_slots(Fr *f, UiNode *g, float cw, float chh) {
 
             ch->slot[0] = x, ch->slot[1] = cy + cur;
             cur += h + p->gap;
+        } else if (p->layout == 4) {
+            ch->slot[0] = cx, ch->slot[1] = cy;
         } else {
             int cols = p->cols > 0 ? p->cols : 1;
 
@@ -439,7 +441,7 @@ static void draw_nine(Fr *f, UiNode *n, const UiXf *xf, float w, float h) {
                 int edge = (i == 1) + (j == 1);
 
                 if (i == 1 && j == 1 && p->hollow) continue;
-                nine_cell(f, xf, tx, xs[i], ys[j], xs[i + 1], ys[j + 1], su[i], sv[j], su[i + 1], sv[j + 1], p->tile && edge > 0, p->tint);
+                nine_cell(f, xf, tx, xs[i], ys[j], xs[i + 1], ys[j + 1], su[i], sv[j], su[i + 1], sv[j + 1], p->tile && (edge > 0 || (l + r + t + b) == 0), p->tint);
             }
         }
     }
@@ -721,6 +723,8 @@ static void walk(Fr *f, int ni, const float pm[6], float pw, float ph, const int
     sy = p->scale[1] * (p->scale[0] != 0 ? sx / (p->scale[0] * n->anim_sc) * n->anim_sc : n->anim_sc);
     rot = (p->rot + n->anim_rot) * 3.14159265f / 180;
     bx += n->anim_dx, by += n->anim_dy;
+    if (n->xb_expr >= 0) bx += (float)ui_expr_num(t, n->xb_expr);
+    if (n->yb_expr >= 0) by += (float)ui_expr_num(t, n->yb_expr);
     n->ch_init = 1;
 
     pivx = p->pivot[0] * w, pivy = p->pivot[1] * h;

@@ -9,7 +9,7 @@
 #define UI_MAX_SEGS 16384
 #define UI_MAX_STATES 8192
 #define UI_MAX_ANIMS 2048
-#define UI_MAX_SCREENS 64
+#define UI_MAX_SCREENS 160
 #define UI_MAX_FONTS 16
 #define UI_MAX_TEX 512
 #define UI_MAX_PTS 16
@@ -57,7 +57,7 @@ typedef struct UiProps {
     uint32_t border_c;
     UiShadow shadow, glow;
     /* group layout */
-    uint8_t layout; /* 0 none, 1 row, 2 column, 3 grid */
+    uint8_t layout; /* 0 none, 1 row, 2 column, 3 grid, 4 stack (every child at the group's origin) */
     uint8_t lalign; /* 0 start, 1 centre, 2 end */
     int cols;
     float gap, pad[4];
@@ -155,6 +155,7 @@ typedef struct UiNode {
     int parent, child, next, screen, depth;
     UiProps base, cur;
     int vis_expr, val_expr, max_expr, frame_expr, img_expr;
+    int xb_expr, yb_expr; /* x_bind, y_bind: a number added to the node's x and y (a map's scroll, a pointer) */
     int seg0, nseg;
     int trans_mask, trans_ease;
     float trans_dur;
@@ -261,6 +262,14 @@ typedef struct {
     uint32_t px[UI_DISC_CELL * UI_DISC_CELL];
 } UiDiscGlyph;
 uint8_t *ui_disc_image(const char *spec, int *w, int *h); /* "battle/12": SDL_free it; NULL: no such picture, or no disc data */
+/* ui_disc.c's pieces for ui_status.c ("disc:status/..."): the data folder's files, TIM archives, a sprite sheet's frame (rev: the first part on
+   top; altx >= 0: the 8-bit parts' own palette), and a VRAM of its own swapped in while composing */
+int ui_disc_ready(void);
+uint8_t *ui_disc_file(int id, size_t *n); /* SDL_free it */
+void ui_disc_tims(const uint8_t *a, const uint8_t *end, int x, int y, int cx, int cy);
+int ui_disc_frame(const uint8_t *sh, const uint8_t *end, int frame, int tpx, int tpy, int row, int box[4], uint32_t *out, int stride, int rows, int ox, int oy, int rev, int altx, int alty);
+uint16_t *ui_disc_swap_vram(uint16_t *v);
+uint8_t *ui_status_image(const char *spec, int *w, int *h); /* ui_status.c: SDL_free it; NULL: none */
 int ui_disc_font_ok(void);
 int ui_disc_glyph(int style, int pal, unsigned cp, UiDiscGlyph *g);
 

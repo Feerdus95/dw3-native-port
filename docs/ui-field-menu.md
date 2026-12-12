@@ -36,4 +36,44 @@ files 1945 / 1946 for the first half, 1947 / 1948 for the second). The map's spr
 under spots under cursor), as STSTATUS_drawMapScreen does.
 
 ### Limits (theme loader)
-UI_MAX_NODES 16384, UI_MAX_EXPRS 32768, UI_MAX_SEGS 16384, UI_MAX_STATES 8192, UI_MAX_ANIMS 2048, UI_MAX_TEX 512, UI_MAX_SCREENS 64 (see ui_int.h).
+UI_MAX_NODES 16384, UI_MAX_EXPRS 32768, UI_MAX_SEGS 16384, UI_MAX_STATES 8192, UI_MAX_ANIMS 2048, UI_MAX_TEX 512, UI_MAX_SCREENS 160 (see ui_int.h). A `nine` with `slice: [0,0,0,0]` and `tile: true` now repeats its source over the whole box (for `disc:status/bg`).
+
+## Text (packs_text, the port's own strings)
+
+Appended to the seven tools/packs_text/*.toml (lat.toml only holds RETRAD's differences: it takes spn.toml's for these) and generated into
+platform/packs_text.h. Read with `native_packs_text(LANGUAGE)` (the file's offset table: text i at `file + ((u32 *)file)[1 + i]`).
+
+| index | text (eng) |
+|---|---|
+| 248 | Travel (the cross button's hint on the map) |
+| 249 | Asuka Server (square, on Amaterasu's map) |
+| 250 | Amaterasu Server (square, on Asuka's map) |
+| 251 | Back to Digilog (the triangle hint when the map came from the Digilog) |
+| 252 | Back to Menu |
+
+Next free index: 253. Whoever adds more appends here first.
+
+## Map screen (screen "field_map", platform/ui_field_map.c)
+
+`patches/src/menus/field_menu/map_screen.c` (STSTATUS_drawMapScreen, when the theme has the screen) pushes `NativeUiMap`
+(include/native_ui_map.h) every frame and skips its own sprites, banners and the answers' ball; the screen shows while it keeps coming
+and steps aside while the fade to the field runs. Positions are the game's screen coordinates (320x240, the map's top 16 included). The
+theme runtime got two small things for it: `x_bind` / `y_bind` (an expression added to an element's x / y) and `layout: "stack"`
+(every child at the group's origin, for a repeat of absolutely placed items).
+
+| binding | meaning |
+|---|---|
+| `field.map.half` | map shown: 0 Asuka, 1 Amaterasu |
+| `field.map.scroll_x`, `.scroll_y` | the map picture's scroll: `disc:status/map` goes there |
+| `field.map.hovering`, `.pointer` | on an area / the free cursor shown |
+| `field.map.pointer_x`, `.pointer_y` | the free cursor (picture 2 px left of it) |
+| `field.map.cursor_x`, `.cursor_y` | over an area: its centre (picture at -19, -15) |
+| `field.map.frame` | cursor frame 0..2 (the game plays 0,1,2,1) |
+| `field.map.home`, `.home_x`, `.home_y`, `.home_left`, `.home_frame` | the "you are here" mark (only on its half's map) |
+| `field.map.spot` (list) `[].x` `[].y` `[].sprite` | the area hexagons drawn: visited ones and the Digilog goal while it blinks on |
+| `field.map.town` (list of 22) `[].on` `[].x` `[].y` | the towns by id - 1 |
+| `field.map.bottom`, `.lines`, `.name1`, `.name2` | the area banner: at the bottom (cursor in the upper half), 1 or 2 lines (0 none), its text |
+| `field.map.travel` | X travels (fast travel on and the player can walk out): shows the Travel hint |
+| `field.map.asking`, `.choice`, `.question`, `.yes`, `.no` | fast travel's question; 0 yes, 1 no |
+| `field.map.can_switch`, `.digilog` | square shows the other map; opened from the Digilog |
+| `field.map.hint_back`, `.hint_travel`, `.hint_switch` | the top strip's texts with their button glyphs (switch empty when it can't be shown) |

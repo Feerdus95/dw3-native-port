@@ -8,6 +8,7 @@
 #include "../platform/ui.h"
 #include "../platform/ui_game.h"
 #include "../include/native_ui.h"
+#include "../platform/ui_int.h"
 
 int g_dv_indicator; /* mods.c's, which ui_battle.c reads */
 
@@ -267,6 +268,51 @@ int main(void) {
     put("ui/esc/theme.json", "{\"schema\":1,\"id\":\"esc\"}");
     put("ui/esc/screens/s.json", "{\"screen\":\"s\",\"elements\":[{\"type\":\"image\",\"id\":\"i\",\"src\":\"../t/font.ttf\"}]}");
     assert(load("ui/esc", &e) == NULL && has_err(&e, "src"));
+
+    /* a theme the size of the field menu's: many screens, each with expressions */
+    {
+        char path[96], text[8192];
+        UiTheme *big;
+        int sc;
+
+        put("ui/big/theme.json", "{\"schema\":1,\"id\":\"big\",\"canvas\":[320,240]}");
+        for (sc = 0; sc < 110; sc++) {
+            int k;
+            char *w = text;
+
+            w += SDL_snprintf(w, sizeof text, "{\"screen\":\"s%d\",\"elements\":[", sc);
+            for (k = 0; k < 40; k++) {
+                w += SDL_snprintf(w, text + sizeof text - w - 8, "%s{\"type\":\"rect\",\"id\":\"r%d\",\"w\":4,\"h\":4,\"visible\":\"player.hp > %d && player.maxhp > 1\"}", k ? "," : "", k, k);
+            }
+            SDL_strlcat(text, "]}", sizeof text);
+                        SDL_snprintf(path, sizeof path, "ui/big/screens/s%d.json", sc);
+            put(path, text);
+        }
+        big = load("ui/big", &e);
+        assert(big != NULL && e.errors == 0 && ui_screen_count(big) == sc && sc > 64);
+        ui_theme_free(big);
+    }
+    /* the game's own pictures, when the disc's data is here (CI has none) */
+    {
+        static const struct { const char *spec; int w, h; } PICS[] = {{"status/portraits", 272, 38}, {"status/portrait/2", 34, 38}, {"status/bg", 96, 96},
+            {"status/bg/426x240", 426, 240}, {"status/map", 392, 352}, {"status/spots", 950, 25}, {"status/cursor", 117, 31}, {"status/pointer", 39, 21}};
+        int w, h, n;
+        uint8_t *img;
+
+        ui_disc_dir = NATIVE_DIR "/data";
+        if (ui_disc_image("battle/12", &w, &h) != NULL) {
+            for (n = 0; n < (int)(sizeof PICS / sizeof *PICS); n++) {
+                img = ui_disc_image(PICS[n].spec, &w, &h);
+                assert(img != NULL && w == PICS[n].w && h == PICS[n].h);
+                SDL_free(img);
+            }
+            assert(ui_disc_image("status/nope", &w, &h) == NULL && ui_disc_image("status/portrait/8", &w, &h) == NULL);
+            img = ui_disc_image("status/portraits", &w, &h);
+            for (n = 0; n < 34 * 38 * 8 && (img[n * 4 + 3] == 0); n++) {}
+            assert(n < 34 * 38 * 8); /* something is drawn */
+            SDL_free(img);
+        } else puts("ui: no disc data, pictures not checked");
+    }
 
     ui_screen_show(t, hud, 0);
     ui_frame(t, &v, 1.0f, &dl);
