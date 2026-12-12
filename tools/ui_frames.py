@@ -331,7 +331,7 @@ def report_scan():
 
 
 def digilog():
-    """the Digilog's pieces: kind badges (24 x 16, slice 5), the place's tag (an accent bar at its left), the reward's box (24 x 20), the
+    """the Digilog's pieces: kind badges (24 x 16, slice 5, drawn 12 high), the place's tag (an accent bar at its left), the reward's box (24 x 20), the
     picture's frame and the done tick"""
     def chip(name, w, h, cut, border, top, bot, accent=None):
         def at(x, y):
@@ -350,7 +350,9 @@ def digilog():
     chip("dl_tag.png", 24, 16, 2, RULE_HI, RULE_DARK, RULE_DARK, accent=EDGE_HI)
     chip("dl_box.png", 24, 20, 2, RULE_HI, 0x08083A, RULE_DARK)
     chip("dl_box_done.png", 24, 20, 2, 0x568F80, 0x08342F, RULE_DARK)
-    ring("dl_view.png", 20, 12, 2, 1)
+    # the picture's frame: square, 2 px, all of it outside the picture (nothing of the picture can cross it)
+    png("dl_view.png", [[rgba(RULE_HI) if min(x, y, 5 - x, 5 - y) == 0 else rgba(RULE_DARK) if min(x, y, 5 - x, 5 - y) == 1 else CLEAR
+                         for x in range(6)] for y in range(6)])
     tick = ["..........", "........g.", ".......gg.", "......gg..", ".g...gg...", ".gg.gg....", "..ggg.....", "...g......"]
     # the picture's place when the field has none yet: the original's corner to corner lines, stretched to the frame
     cw, ch = 64, 50

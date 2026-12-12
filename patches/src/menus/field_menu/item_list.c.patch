@@ -81,7 +81,7 @@
          STSTATUS_drawItemList(panel);
          break;
      case TASK_DONE:
-@@ -367,3 +422,1042 @@
+@@ -367,3 +422,1058 @@
      panel->list = list;
      return panel;
  }
@@ -970,6 +970,22 @@
 +    }
 +    __builtin_memset(&j, 0, sizeof j);
 +    j.tab = journal->tab;
++    {
++        char raw[16];
++        int k, o;
++
++        for (k = 0; k < 2; k++) { /* the game's full-width letters (82 60+, 82 4F+) as plain ones */
++            char *out = k ? j.r1 : j.l1;
++
++            controls_shoulder_text(10 + k, raw, sizeof raw);
++            for (o = 0; raw[o] != 0 && o < 14; o += 2) {
++                unsigned char c = (unsigned char)raw[o + 1];
++
++                out[o / 2] = c >= 0x60 ? (char)('A' + c - 0x60) : (char)('0' + c - 0x4F);
++            }
++            out[o / 2] = 0;
++        }
++    }
 +    journalString(journalTexts(), TEXT_DIGILOG, j.title, sizeof j.title);
 +    journalString(journalTexts(), TEXT_TAB(journal->tab), j.tab_label, sizeof j.tab_label);
 +    journalString(journalTexts(), TEXT_LIST_LABEL(journal->tab), j.list_label, sizeof j.list_label);

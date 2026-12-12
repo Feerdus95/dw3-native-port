@@ -81,6 +81,8 @@ enum { K_NUM, K_STR, K_ROWS, K_PICTURE, K_HAS_PLACE };
     X("journal.help1", UI_T_STR, 0, 0, "The entry's text, first line", K_STR, O(help[0]), 0, 0) \
     X("journal.help2", UI_T_STR, 0, 0, "Its second line", K_STR, O(help[1]), 0, 0) \
     X("journal.can_map", UI_T_NUM, 0, 1, "1: cross shows the entry's area on the map", K_NUM, O(can_map), 0, 0) \
+    X("journal.l1", UI_T_STR, 0, 0, "The key or button of the previous page (L1 on a pad)", K_STR, O(l1), 0, 0) \
+    X("journal.r1", UI_T_STR, 0, 0, "The key or button of the next page (R1 on a pad)", K_STR, O(r1), 0, 0) \
     X("journal.hint_select", UI_T_STR, 0, 0, "The foot: select", K_STR, O(hint[0]), 0, 0) \
     X("journal.hint_tabs", UI_T_STR, 0, 0, "The foot: the tabs", K_STR, O(hint[1]), 0, 0) \
     X("journal.hint_back", UI_T_STR, 0, 0, "The foot: back", K_STR, O(hint[2]), 0, 0) \

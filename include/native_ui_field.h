@@ -98,6 +98,7 @@ typedef struct {
     int reward_icon;                 /* its category's icon, a frame of the menu sprites 72..99 */
     char help[2][160];               /* the entry's text, up to two lines */
     int can_map;                     /* cross shows its area on the map */
+    char l1[8], r1[8];               /* the keys or buttons that turn the page (L1 / R1 on a pad) */
     char hint[4][40];                /* the foot's keys: select, the tabs, back, the map */
 } NativeUiJournal;
 void native_ui_journal(const NativeUiJournal *j);
