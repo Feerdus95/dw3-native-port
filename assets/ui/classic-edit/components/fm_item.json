@@ -24,8 +24,9 @@
    "anim": [
     {
      "on": "change",
+     "change": "field.item_sel",
      "dur": 0.1,
-     "ease": "cubic",
+     "ease": "sine",
      "keys": [
       {
        "t": 0,
@@ -35,8 +36,7 @@
        "t": 1,
        "opacity": 1
       }
-     ],
-     "change": "field.item_sel"
+     ]
     }
    ]
   },
@@ -63,12 +63,13 @@
    "anim": [
     {
      "on": "change",
+     "change": "field.item_sel",
      "dur": 0.12,
-     "ease": "cubic",
+     "ease": "sine",
      "keys": [
       {
        "t": 0,
-       "opacity": 0.4,
+       "opacity": 0.35,
        "dx": -6
       },
       {
@@ -76,8 +77,7 @@
        "opacity": 1,
        "dx": 0
       }
-     ],
-     "change": "field.item_sel"
+     ]
     }
    ]
   },

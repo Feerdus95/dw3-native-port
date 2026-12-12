@@ -861,6 +861,8 @@ static int extras(Ctx *c, Json *e, int id) {
                 if (num(c, get(c, kk, "opacity"), "anim.opacity", &an->k[k].opacity, NULL)) an->k[k].mask |= 4;
                 if (num(c, get(c, kk, "scale"), "anim.scale", &an->k[k].scale, NULL)) an->k[k].mask |= 8;
                 if (num(c, get(c, kk, "rot"), "anim.rot", &an->k[k].rot, NULL)) an->k[k].mask |= 16;
+                if (num(c, get(c, kk, "sx"), "anim.sx", &an->k[k].sx, NULL)) an->k[k].mask |= 32;
+                if (num(c, get(c, kk, "sy"), "anim.sy", &an->k[k].sy, NULL)) an->k[k].mask |= 64;
             }
             an->nk = k;
             if (an->nk < 2) {

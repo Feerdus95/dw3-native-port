@@ -46,40 +46,38 @@
      ],
      "filter": "nearest",
      "visible": "field.title_band == 1",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": -12
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -101,40 +99,38 @@
      ],
      "filter": "nearest",
      "visible": "field.title_band == 2",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": -12
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -153,40 +149,38 @@
      "color": "$ink",
      "visible": "field.title_band > 0 && (field.panel == 1 || field.panel == 3)",
      "overflow": "marquee",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": -12
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -205,40 +199,38 @@
      "color": "$ink",
      "visible": "field.title_band > 0 && (field.panel != 1 && field.panel != 3)",
      "overflow": "marquee",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": -12
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -254,49 +246,65 @@
      "y": 31,
      "layout": "column",
      "gap": 2,
+     "pivot": [
+      0,
+      0
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.32,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.125,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.3875,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.32,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": -44,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.125,
-         "dx": -44,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sy": 0.4
+        },
+        {
+         "t": 0.3333333333333333,
+         "sy": 0.4
+        },
+        {
+         "t": 1,
+         "sy": 1
         }
        ]
       }
@@ -515,67 +523,60 @@
       }
      ],
      "visible": "field.panel == 1",
+     "pivot": [
+      0.9812,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.26666666666666666,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.4866666666666667,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.26666666666666666,
-         "dx": 40,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ],
@@ -583,18 +584,16 @@
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ],
        "change": "field.panel"
@@ -682,67 +681,60 @@
       }
      ],
      "visible": "field.panel == 3",
+     "pivot": [
+      0.9812,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.26666666666666666,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.4866666666666667,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.26666666666666666,
-         "dx": 40,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ],
@@ -750,18 +742,16 @@
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ],
        "change": "field.panel"
@@ -868,67 +858,60 @@
       }
      ],
      "visible": "field.panel == 2",
+     "pivot": [
+      0.9812,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.26666666666666666,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.4866666666666667,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.26666666666666666,
-         "dx": 40,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ],
@@ -936,18 +919,16 @@
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ],
        "change": "field.panel"
@@ -1003,67 +984,60 @@
       }
      ],
      "visible": "field.panel == 4",
+     "pivot": [
+      0.9812,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.26666666666666666,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.4866666666666667,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.26666666666666666,
-         "dx": 40,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ],
@@ -1071,18 +1045,16 @@
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ],
        "change": "field.panel"
@@ -1105,49 +1077,46 @@
      ],
      "filter": "nearest",
      "visible": "field.help_lines > 0",
+     "pivot": [
+      0.02,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.4,
+         "t": 0.5238095238095237,
          "opacity": 0
         },
         {
-         "t": 0.5800000000000001,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.619047619047619,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 16
+         "sx": 0.02
         },
         {
-         "t": 0.4,
-         "dx": 0,
-         "dy": 16
+         "t": 0.5238095238095237,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -1165,49 +1134,46 @@
      "size": 12,
      "color": "$ink",
      "visible": "field.help_lines == 1",
+     "pivot": [
+      0.02,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.4,
+         "t": 0.5238095238095237,
          "opacity": 0
         },
         {
-         "t": 0.5800000000000001,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.619047619047619,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 16
+         "sx": 0.02
         },
         {
-         "t": 0.4,
-         "dx": 0,
-         "dy": 16
+         "t": 0.5238095238095237,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -1225,49 +1191,46 @@
      "size": 12,
      "color": "$ink",
      "visible": "field.help_lines == 2 && (field.panel == 1 || field.panel == 3)",
+     "pivot": [
+      0.02,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.4,
+         "t": 0.5238095238095237,
          "opacity": 0
         },
         {
-         "t": 0.5800000000000001,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.619047619047619,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 16
+         "sx": 0.02
         },
         {
-         "t": 0.4,
-         "dx": 0,
-         "dy": 16
+         "t": 0.5238095238095237,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -1285,49 +1248,46 @@
      "size": 12,
      "color": "$ink",
      "visible": "field.help_lines == 2 && (field.panel != 1 && field.panel != 3)",
+     "pivot": [
+      0.02,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.4,
+         "t": 0.5238095238095237,
          "opacity": 0
         },
         {
-         "t": 0.5800000000000001,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.619047619047619,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 16
+         "sx": 0.02
         },
         {
-         "t": 0.4,
-         "dx": 0,
-         "dy": 16
+         "t": 0.5238095238095237,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -1345,49 +1305,46 @@
      "size": 12,
      "color": "$tag",
      "visible": "field.help_lines == 2 && (field.panel == 1 || field.panel == 3)",
+     "pivot": [
+      0.02,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.4,
+         "t": 0.5238095238095237,
          "opacity": 0
         },
         {
-         "t": 0.5800000000000001,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.619047619047619,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 16
+         "sx": 0.02
         },
         {
-         "t": 0.4,
-         "dx": 0,
-         "dy": 16
+         "t": 0.5238095238095237,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -1405,49 +1362,46 @@
      "size": 12,
      "color": "$tag",
      "visible": "field.help_lines == 2 && (field.panel != 1 && field.panel != 3)",
+     "pivot": [
+      0.02,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.4,
+         "t": 0.5238095238095237,
          "opacity": 0
         },
         {
-         "t": 0.5800000000000001,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.619047619047619,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 16
+         "sx": 0.02
         },
         {
-         "t": 0.4,
-         "dx": 0,
-         "dy": 16
+         "t": 0.5238095238095237,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -1466,49 +1420,46 @@
      "color": "$ink",
      "align": "right",
      "visible": "field.help_lines == 2",
+     "pivot": [
+      0.02,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.4,
+         "t": 0.5238095238095237,
          "opacity": 0
         },
         {
-         "t": 0.5800000000000001,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.619047619047619,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 16
+         "sx": 0.02
         },
         {
-         "t": 0.4,
-         "dx": 0,
-         "dy": 16
+         "t": 0.5238095238095237,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -1531,49 +1482,46 @@
      "filter": "nearest",
      "visible": "field.first >= 0",
      "y_bind": "field.first * 56",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.33333333333333337,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.5333333333333333,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.33333333333333337,
-         "dx": 0,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -1595,49 +1543,46 @@
      ],
      "filter": "nearest",
      "visible": "field.arrow == 3",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.33333333333333337,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.5333333333333333,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.33333333333333337,
-         "dx": 0,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -1659,49 +1604,46 @@
      ],
      "filter": "nearest",
      "visible": "field.arrow == 1",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.33333333333333337,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.5333333333333333,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.33333333333333337,
-         "dx": 0,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -1723,49 +1665,46 @@
      ],
      "filter": "nearest",
      "visible": "field.arrow == 2",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.33333333333333337,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.5333333333333333,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.33333333333333337,
-         "dx": 0,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -1820,40 +1759,38 @@
      ],
      "filter": "nearest",
      "visible": "field.title_band == 1",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": -12
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -1875,40 +1812,38 @@
      ],
      "filter": "nearest",
      "visible": "field.title_band == 2",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": -12
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -1927,40 +1862,38 @@
      "color": "$ink",
      "visible": "field.title_band > 0 && (field.panel == 1 || field.panel == 3)",
      "overflow": "marquee",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": -12
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -1979,40 +1912,38 @@
      "color": "$ink",
      "visible": "field.title_band > 0 && (field.panel != 1 && field.panel != 3)",
      "overflow": "marquee",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.28,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": -12
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -2028,49 +1959,65 @@
      "y": 31,
      "layout": "column",
      "gap": 2,
+     "pivot": [
+      0,
+      0
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.32,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.125,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.3875,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.32,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": -44,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.125,
-         "dx": -44,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sy": 0.4
+        },
+        {
+         "t": 0.3333333333333333,
+         "sy": 0.4
+        },
+        {
+         "t": 1,
+         "sy": 1
         }
        ]
       }
@@ -2289,67 +2236,60 @@
       }
      ],
      "visible": "field.panel == 1",
+     "pivot": [
+      0.7418,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.26666666666666666,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.4866666666666667,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.26666666666666666,
-         "dx": 40,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ],
@@ -2357,18 +2297,16 @@
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ],
        "change": "field.panel"
@@ -2456,67 +2394,60 @@
       }
      ],
      "visible": "field.panel == 3",
+     "pivot": [
+      0.7418,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.26666666666666666,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.4866666666666667,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.26666666666666666,
-         "dx": 40,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ],
@@ -2524,18 +2455,16 @@
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ],
        "change": "field.panel"
@@ -2629,67 +2558,60 @@
       }
      ],
      "visible": "field.panel == 2",
+     "pivot": [
+      0.7418,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.26666666666666666,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.4866666666666667,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.26666666666666666,
-         "dx": 40,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ],
@@ -2697,18 +2619,16 @@
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ],
        "change": "field.panel"
@@ -2764,67 +2684,60 @@
       }
      ],
      "visible": "field.panel == 4",
+     "pivot": [
+      0.7418,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.26666666666666666,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.4866666666666667,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.26666666666666666,
-         "dx": 40,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "sine",
+       "dur": 0.2,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.3,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.19999999999999998,
          "opacity": 1
         }
        ],
@@ -2832,18 +2745,16 @@
       },
       {
        "on": "change",
-       "dur": 0.26,
-       "ease": "back",
+       "dur": 0.2,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 40,
-         "dy": 0
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ],
        "change": "field.panel"
@@ -2866,49 +2777,46 @@
      ],
      "filter": "nearest",
      "visible": "field.help_lines > 0",
+     "pivot": [
+      0.02,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.4,
+         "t": 0.5238095238095237,
          "opacity": 0
         },
         {
-         "t": 0.5800000000000001,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.619047619047619,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 16
+         "sx": 0.02
         },
         {
-         "t": 0.4,
-         "dx": 0,
-         "dy": 16
+         "t": 0.5238095238095237,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -2926,49 +2834,46 @@
      "size": 12,
      "color": "$ink",
      "visible": "field.help_lines == 1",
+     "pivot": [
+      0.02,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.4,
+         "t": 0.5238095238095237,
          "opacity": 0
         },
         {
-         "t": 0.5800000000000001,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.619047619047619,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 16
+         "sx": 0.02
         },
         {
-         "t": 0.4,
-         "dx": 0,
-         "dy": 16
+         "t": 0.5238095238095237,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -2986,49 +2891,46 @@
      "size": 12,
      "color": "$ink",
      "visible": "field.help_lines == 2 && (field.panel == 1 || field.panel == 3)",
+     "pivot": [
+      0.02,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.4,
+         "t": 0.5238095238095237,
          "opacity": 0
         },
         {
-         "t": 0.5800000000000001,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.619047619047619,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 16
+         "sx": 0.02
         },
         {
-         "t": 0.4,
-         "dx": 0,
-         "dy": 16
+         "t": 0.5238095238095237,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -3046,49 +2948,46 @@
      "size": 12,
      "color": "$ink",
      "visible": "field.help_lines == 2 && (field.panel != 1 && field.panel != 3)",
+     "pivot": [
+      0.02,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.4,
+         "t": 0.5238095238095237,
          "opacity": 0
         },
         {
-         "t": 0.5800000000000001,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.619047619047619,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 16
+         "sx": 0.02
         },
         {
-         "t": 0.4,
-         "dx": 0,
-         "dy": 16
+         "t": 0.5238095238095237,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -3106,49 +3005,46 @@
      "size": 12,
      "color": "$tag",
      "visible": "field.help_lines == 2 && (field.panel == 1 || field.panel == 3)",
+     "pivot": [
+      0.02,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.4,
+         "t": 0.5238095238095237,
          "opacity": 0
         },
         {
-         "t": 0.5800000000000001,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.619047619047619,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 16
+         "sx": 0.02
         },
         {
-         "t": 0.4,
-         "dx": 0,
-         "dy": 16
+         "t": 0.5238095238095237,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -3166,49 +3062,46 @@
      "size": 12,
      "color": "$tag",
      "visible": "field.help_lines == 2 && (field.panel != 1 && field.panel != 3)",
+     "pivot": [
+      0.02,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.4,
+         "t": 0.5238095238095237,
          "opacity": 0
         },
         {
-         "t": 0.5800000000000001,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.619047619047619,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 16
+         "sx": 0.02
         },
         {
-         "t": 0.4,
-         "dx": 0,
-         "dy": 16
+         "t": 0.5238095238095237,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -3227,49 +3120,46 @@
      "color": "$ink",
      "align": "right",
      "visible": "field.help_lines == 2",
+     "pivot": [
+      0.02,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.42000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.4,
+         "t": 0.5238095238095237,
          "opacity": 0
         },
         {
-         "t": 0.5800000000000001,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.619047619047619,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.42000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 16
+         "sx": 0.02
         },
         {
-         "t": 0.4,
-         "dx": 0,
-         "dy": 16
+         "t": 0.5238095238095237,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -3292,49 +3182,46 @@
      "filter": "nearest",
      "visible": "field.first >= 0",
      "y_bind": "field.first * 56",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.33333333333333337,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.5333333333333333,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.33333333333333337,
-         "dx": 0,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -3356,49 +3243,46 @@
      ],
      "filter": "nearest",
      "visible": "field.arrow == 3",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.33333333333333337,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.5333333333333333,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.33333333333333337,
-         "dx": 0,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -3420,49 +3304,46 @@
      ],
      "filter": "nearest",
      "visible": "field.arrow == 1",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.33333333333333337,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.5333333333333333,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.33333333333333337,
-         "dx": 0,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }
@@ -3484,49 +3365,46 @@
      ],
      "filter": "nearest",
      "visible": "field.arrow == 2",
+     "pivot": [
+      0,
+      0.5
+     ],
      "anim": [
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "sine",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
        "keys": [
         {
          "t": 0,
          "opacity": 0
         },
         {
-         "t": 0.33333333333333337,
+         "t": 0.3333333333333333,
          "opacity": 0
         },
         {
-         "t": 0.5333333333333333,
-         "opacity": 1
-        },
-        {
-         "t": 1,
+         "t": 0.4666666666666666,
          "opacity": 1
         }
        ]
       },
       {
        "on": "show",
-       "dur": 0.3,
-       "ease": "back",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
        "keys": [
         {
          "t": 0,
-         "dx": 0,
-         "dy": 0
+         "sx": 0.02
         },
         {
-         "t": 0.33333333333333337,
-         "dx": 0,
-         "dy": 0
+         "t": 0.3333333333333333,
+         "sx": 0.02
         },
         {
          "t": 1,
-         "dx": 0,
-         "dy": 0
+         "sx": 1
         }
        ]
       }

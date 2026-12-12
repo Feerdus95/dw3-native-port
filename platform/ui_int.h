@@ -136,8 +136,8 @@ typedef struct {
     int node, trigger, expr, loop, ease, nk;
     float dur;
     struct {
-        float t, dx, dy, opacity, scale, rot;
-        uint8_t mask; /* 1 dx 2 dy 4 opacity 8 scale 16 rot */
+        float t, dx, dy, opacity, scale, rot, sx, sy;
+        uint8_t mask; /* 1 dx 2 dy 4 opacity 8 scale 16 rot 32 sx 64 sy (the width and the height alone, about the node's pivot) */
     } k[8];
     /* run time */
     float time;
@@ -163,7 +163,7 @@ typedef struct UiNode {
     float ch_from[CH_COUNT], ch_to[CH_COUNT], ch_now[CH_COUNT], ch_t[CH_COUNT];
     int ch_init;
     float trail, trail_hold, roll_now, marquee_t;
-    float anim_dx, anim_dy, anim_op, anim_sc, anim_rot;
+    float anim_dx, anim_dy, anim_op, anim_sc, anim_rot, anim_sx, anim_sy;
     float box[4];   /* window pixels, last frame */
     float lbox[4];  /* design units: x, y, w, h in the screen */
     int drawn;      /* the frame number it was drawn in */

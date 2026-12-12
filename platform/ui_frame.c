@@ -720,7 +720,8 @@ static void walk(Fr *f, int ni, const float pm[6], float pw, float ph, const int
     bx = chan(n, CH_X, bx, f->dt, first), by = chan(n, CH_Y, by, f->dt, first);
     op = chan(n, CH_OPACITY, p->opacity, f->dt, first) * n->anim_op;
     sx = chan(n, CH_SCALE, p->scale[0], f->dt, first) * n->anim_sc;
-    sy = p->scale[1] * (p->scale[0] != 0 ? sx / (p->scale[0] * n->anim_sc) * n->anim_sc : n->anim_sc);
+    sy = p->scale[1] * (p->scale[0] != 0 ? sx / (p->scale[0] * n->anim_sc) * n->anim_sc : n->anim_sc) * n->anim_sy;
+    sx *= n->anim_sx;
     rot = (p->rot + n->anim_rot) * 3.14159265f / 180;
     bx += n->anim_dx, by += n->anim_dy;
     if (n->xb_expr >= 0) bx += (float)ui_expr_num(t, n->xb_expr);
@@ -790,6 +791,8 @@ static float kval(const UiAnim *a, int i, int ch) {
     case 1: return a->k[i].dy;
     case 2: return a->k[i].opacity;
     case 3: return a->k[i].scale;
+    case 5: return a->k[i].sx;
+    case 6: return a->k[i].sy;
     default: return a->k[i].rot;
     }
 }
@@ -853,6 +856,8 @@ static void anim_run(UiTheme *t, UiAnim *a, int shown, int hiding, float dt) {
     if (sample(a, 2, tn, &v)) n->anim_op *= v;
     if (sample(a, 3, tn, &v)) n->anim_sc *= v;
     if (sample(a, 4, tn, &v)) n->anim_rot += v;
+    if (sample(a, 5, tn, &v)) n->anim_sx *= v;
+    if (sample(a, 6, tn, &v)) n->anim_sy *= v;
 }
 
 static void screen_range(const UiTheme *t, int s, int *a, int *b) {
@@ -886,7 +891,7 @@ void ui_frame(UiTheme *t, const UiView *view, float dt, UiDrawList *out) {
             UiNode *n = &t->node[i];
 
             n->cur = n->base;
-            n->anim_dx = n->anim_dy = n->anim_rot = 0, n->anim_op = n->anim_sc = 1;
+            n->anim_dx = n->anim_dy = n->anim_rot = 0, n->anim_op = n->anim_sc = n->anim_sx = n->anim_sy = 1;
         }
     }
     for (i = 0; i < t->nstate; i++) {
