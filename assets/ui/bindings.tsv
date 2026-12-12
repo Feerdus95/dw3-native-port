@@ -249,3 +249,160 @@ scan.weak_label	text	0	0	The word for weak
 scan.resist_label	text	0	0	The word for resists
 scan.drop_label	text	0	0	The word for the item drop
 scan.back_label	text	0	0	The word for going back (for the Triangle prompt)
+field.map.half	number	0	1	The map shown: 0 Asuka's, 1 Amaterasu's
+field.map.scroll_x	number	-72	0	The map picture's scroll, as the game's (disc:status/map goes at this x)
+field.map.scroll_y	number	-96	0	The map picture's scroll (disc:status/map goes at this y)
+field.map.hovering	number	0	1	1: the cursor is on an area
+field.map.pointer	number	0	1	1: the free cursor is shown (not over an area)
+field.map.pointer_x	number	0	320	The free cursor's x, game screen coordinates (disc:status/pointer goes 2 left of it)
+field.map.pointer_y	number	0	240	The free cursor's y, the map's top 16 pixels included
+field.map.cursor_x	number	-200	520	Over an area: its centre's x (disc:status/cursor goes 19 left of it)
+field.map.cursor_y	number	-200	520	Over an area: its centre's y (disc:status/cursor goes 15 above it)
+field.map.frame	number	0	2	The cursor's frame now: the game plays 0, 1, 2, 1
+field.map.home	number	0	1	1: the "you are here" mark is on this map
+field.map.home_x	number	-200	520	The mark's x (disc:status/home goes 3 right of it, home_left 33 left)
+field.map.home_y	number	-200	520	The mark's y (the picture goes 39 above it)
+field.map.home_left	number	0	1	1: it faces left, the cursor being left of it
+field.map.home_frame	number	0	2	The mark's frame now, 0..2
+field.map.spot	list	0	46	The areas drawn: the visited ones, and the Digilog goal's while it blinks on
+field.map.spot[].x	number	-200	520	Where its hexagon goes (disc:status/spots)
+field.map.spot[].y	number	-200	520	Where its hexagon goes
+field.map.spot[].sprite	number	1	37	Its hexagon's cell in disc:status/spots
+field.map.town	list	0	22	The towns, by id - 1 (disc:status/town/N)
+field.map.town[].on	number	0	1	1: the town is on the map now
+field.map.town[].x	number	-200	520	Where it goes
+field.map.town[].y	number	-200	520	Where it goes
+field.map.bottom	number	0	1	1: the area's banner goes at the bottom, the cursor being in the upper half
+field.map.lines	number	0	2	The area's name in 1 or 2 lines; 0 no area under the cursor
+field.map.name1	text	0	0	The area's name, first line
+field.map.name2	text	0	0	Its second line, empty when it has one
+field.map.travel	number	0	1	1: X travels to the area (fast travel is on and the player can walk out from here)
+field.map.asking	number	0	1	1: fast travel's question is up
+field.map.choice	number	0	1	The answer the cursor is on: 0 yes, 1 no
+field.map.can_switch	number	0	1	1: square shows the other server's map
+field.map.digilog	number	0	1	1: the map was opened from the Digilog's goal
+field.map.hint_back	text	0	0	The top strip's left hint: the game's "Button: Back to Menu", or back to the Digilog
+field.map.hint_travel	text	0	0	The cross button and "Travel"
+field.map.hint_switch	text	0	0	The square button and the other server's name; empty when it can't be shown
+field.map.question	text	0	0	Fast travel's question
+field.map.yes	text	0	0	The game's yes
+field.map.no	text	0	0	The game's no
+field.panel	number	0	4	What stands beside the cards: 0 nothing, 1 rows (the field menu, the item lists, the quit question), 2 the techniques, 3 the item in use, 4 a two-way choice
+field.help_lines	number	0	2	The help band: 0 none, 1 one line, 2 two
+field.sel	number	-1	2	The card the cursor is on, -1 none
+field.first	number	-1	2	The order screen: the card picked first, -1 none
+field.arrow	number	0	3	The order screen's swap arrow: 0 none, 1 between cards 1 and 2, 2 between 2 and 3, 3 between 1 and 3
+field.title	text	0	0	The title band, in the game's language
+field.help1	text	0	0	The help band's first line (an item's description, the quit question's answers' help, a message)
+field.help2	text	0	0	Its second line (the button hint, a weapon's kind)
+field.note	text	0	0	Right of the second line: a technique's MP
+field.card	list	0	3	The party's cards (the count is the party's size)
+field.card[].on	number	0	1	1: the card's page is in
+field.card[].name	text	0	0	The partner's name
+field.card[].partner	number	0	7	The partner (STSTATUS_partnerAnims order), for its picture: disc:status/portraits
+field.card[].species	number	0	255	The game's nameId of its Digimon, 0 unknown
+field.card[].level	number	0	99	Level
+field.card[].hp	number	0	9999	HP
+field.card[].max_hp	number	0	9999	Maximum HP
+field.card[].mp	number	0	9999	MP
+field.card[].max_mp	number	0	9999	Maximum MP
+field.card[].element_id	number	0	10	Element: 1 fire .. 10 nature (1..7 have the menu sprites' icons 50-56, 8..10 icons/elements_8-10.png); 0 unknown
+field.card[].attribute_id	number	0	5	Attribute: 1 vaccine, 2 data, 3 virus, 4 free, 5 variable; 0 unknown
+field.card[].health	number	0	2	0 well, 1 hurt, 2 down
+field.row	list	0	10	The panel's rows
+field.row[].label	text	0	0	The row's text
+field.row[].enabled	number	0	1	0: greyed out
+field.row[].cost	number	0	9999	A technique's MP
+field.row[].icon	number	0	99	A technique's icon (a frame of the menu sprites, disc:menu/55-99); 0 none
+field.row_sel	number	0	9	The row the cursor is on
+field.row_locked	number	0	1	1: a pick was made, the cursor stops
+field.row_title	text	0	0	The techniques' and the choice's heading
+field.money	number	0	1e+07	The player's BIT
+field.money_on	number	0	1	1: the BIT panel is in
+field.money_label	text	0	0	The game's word for BIT
+field.hp_label	text	0	0	The game's word for HP
+field.mp_label	text	0	0	The game's word for MP
+field.level_label	text	0	0	The game's word for level
+field.item	list	0	16	The item list's page
+field.item[].name	text	0	0	The item's name
+field.item[].icon	number	72	99	Its category's icon (a frame of the menu sprites)
+field.item[].count	number	0	99	How many the player has (not equipped)
+field.item_sel	number	-1	15	The item the cursor is on, in the page's order (two columns of eight), -1 none
+field.page	number	1	9	The page shown, from 1
+field.pages	number	1	9	How many pages there are
+field.has_prev	number	0	1	1: there is a page before
+field.has_next	number	0	1	1: there is a page after
+field.chosen	text	0	0	The item in use: its name
+field.chosen_icon	number	72	99	Its category's icon
+field.equipped	number	0	99	How many of the item under the cursor are equipped
+field.owned	number	0	99	How many the player has
+field.equipped_label	text	0	0	The game's word for equipped
+field.owned_label	text	0	0	The game's word for the item count
+field.ask	number	0	1	1: the list's band asks a question; its answers are field.row
+field.title_band	number	0	2	The title band: 0 no title, 1 a short one, 2 a long one (over 22 letters: the band widens)
+field.status.mode	number	0	3	The screen: 1 the choice (Digivolution or Equipment), 2 the digivolution panel, 3 the equipment panel
+field.status.state	number	0	5	Digivolution: 1 the partner's own entry, 2 a slot, 3 the question about a slot, 4 its answer, 5 its techniques. Equipment: 1 the slots, 2 the items for one
+field.status.partner	number	0	7	The party member's partner (STSTATUS_partnerAnims order): its picture, disc:status/portraits
+field.status.sel	number	-1	9	The row the cursor is on in the list being asked (the choice, a slot, the question, a technique, an equipment slot, an item); -1 none
+field.status.sel2	number	-1	9	The row chosen before it (the slot whose techniques or question it is, the equipment slot whose items); -1 none
+field.status.title	text	0	0	The title band, in the game's language
+field.status.help1	text	0	0	The help band's first line (a description, an answer's message)
+field.status.help2	text	0	0	Its second line (the button hint, a weapon's kind)
+field.status.help_lines	number	0	2	The help band: 0 none, 1 one line, 2 two
+field.status.exp	number	0	1e+07	The partner's exp
+field.status.tp	number	0	9999	The partner's PE (training points)
+field.status.exp_label	text	0	0	The game's word for exp
+field.status.tp_label	text	0	0	The game's word for PE
+field.status.entry	text	0	0	Digivolution: the Digimon whose stats and techniques are shown (also the question's heading)
+field.status.entry_level	number	-1	99	Its level; -1 none (the partner's own entry)
+field.status.level_label	text	0	0	The game's word for a Digimon's level
+field.status.mp_label	text	0	0	The game's word for MP, by the technique under the cursor
+field.status.mp_cost	number	-1	9999	The MP of the technique under the cursor; -1 none
+field.status.slot_label	text	0	0	Equipment items: the game's word for the slot
+field.status.slot_name	text	0	0	Equipment items: the slot's name (right hand, ...)
+field.status.slot_item	text	0	0	Equipment items: what the slot holds now, or its name when empty
+field.status.slot_item_icon	number	0	99	Its category's icon (a frame of the menu sprites, disc:menu/72-99); 0 none
+field.status.more_up	number	0	1	Equipment items: 1 there are more above
+field.status.more_down	number	0	1	Equipment items: 1 there are more below
+field.status.card	list	0	1	The party member's card: always one, with the fields of field.card[]
+field.status.card[].on	number	0	1	1: shown
+field.status.card[].name	text	0	0	The partner's name
+field.status.card[].partner	number	0	7	The partner (STSTATUS_partnerAnims order), for its picture: disc:status/portraits
+field.status.card[].species	number	0	255	The game's nameId of its Digimon, 0 unknown
+field.status.card[].level	number	0	99	Level
+field.status.card[].hp	number	0	9999	HP
+field.status.card[].max_hp	number	0	9999	Maximum HP
+field.status.card[].mp	number	0	9999	MP
+field.status.card[].max_mp	number	0	9999	Maximum MP
+field.status.card[].element_id	number	0	10	Element: 1 fire .. 10 nature; 0 unknown
+field.status.card[].attribute_id	number	0	5	Attribute: 1 vaccine, 2 data, 3 virus, 4 free, 5 variable; 0 unknown
+field.status.card[].health	number	0	2	0 well, 1 hurt, 2 down
+field.status.stat	list	0	16	The stats: strength, defense, spirit, wisdom, speed, charisma, the 7 resistances, then 3 more elements
+field.status.stat[].value	number	-1	999	The value now; -1 none yet (the elements the game has no resistance for)
+field.status.stat[].after	number	-1	999	Equipment: the value with the item under the cursor (the value now when nothing is tried)
+field.status.stat[].dir	number	-1	1	Equipment: -1 the item lowers it, 0 the same, 1 raises it
+field.status.stat[].cut	number	0	1	1: reduced (the original's purple)
+field.status.stat[].shown	number	-1	999	What the cell shows: the value with the item when it changes it, else the value now
+field.status.slot	list	0	3	The partner's three Digimon slots
+field.status.slot[].name	text	0	0	The Digimon's name
+field.status.slot[].level	number	-1	99	Its level; -1 none
+field.status.slot[].on	number	0	1	1: the slot holds a Digimon
+field.status.slot[].active	number	0	1	1: the partner starts battles as it
+field.status.option	list	0	2	The choice's rows (Digivolution, Equipment) or the question's (battle digivolution on or off, the explanation)
+field.status.option[].label	text	0	0	The row's text
+field.status.tech	list	0	6	The shown Digimon's six technique rows (a gap is a row that is off)
+field.status.tech[].label	text	0	0	The technique's name
+field.status.tech[].icon	number	0	99	Its icon (a frame of the menu sprites, disc:menu/55-61)
+field.status.tech[].kind	number	0	2	0 plain, 1 the Digimon's own (yellow), 2 one passed on (green)
+field.status.tech[].on	number	0	1	1: the row holds a technique
+field.status.eq	list	0	6	The partner's six equipment slots: head, body, right hand, left hand, two accessories
+field.status.eq[].label	text	0	0	What it holds, or the slot's name when empty
+field.status.eq[].icon	number	0	99	Its category's icon (a frame of the menu sprites, disc:menu/72-99); 0 empty
+field.status.eq[].empty	number	0	1	1: nothing in it (the label is the slot's name)
+field.status.eq[].grey	number	0	1	1: the hand holds a two-handed weapon (the left hand's row)
+field.status.item	list	0	8	Equipment items: the rows shown (up to eight, the row that takes the item off first)
+field.status.item[].label	text	0	0	The item's name, or the game's word 'none' on the row that takes the item off
+field.status.item[].icon	number	0	99	Its category's icon (disc:menu/72-99); 0 none
+field.status.item[].qty	number	0	99	How many the player has
+field.status.item[].ok	number	0	1	0: the partner can't equip it (grey)
+field.status.item[].none	number	0	1	1: the row that takes the equipment off

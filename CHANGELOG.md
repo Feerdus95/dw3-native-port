@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Field menu in the classic-edit theme**: the field menu and its submenus are drawn by the theme, in the battle HUD's style: the party cards with the game's own partner sprites, the main menu and quit question, item lists, use on a Digimon, order, field techniques, the card folder, Status, digivolution and equipment (ten elements: the three beyond the game's seven show "--" until there is data), and the map (area banner, fast-travel question, Digilog objective). The original draws when the theme is not classic-edit. New `disc:status` pictures (the status sheet's partner portraits, backdrop and map), `x_bind`/`y_bind` and stack layouts for themes, and a higher screen limit. Bindings `field.*` (see docs/ui-field-menu.md).
+
 - **The game's arrows stay arrows.** "Button icons" swapped the four arrows of the game's texts for D-pad prompts, so "Strength up!" and the name entry's keys showed a controller button; only the face buttons are swapped now.
 - **Fast forward in battle, lighter at x5.** The ticks of a fight that no vsync will show (four of every five at x5) no longer draw their frame; only the one that is shown does, which keeps the frame inside its time and the music from stuttering. With `perf = 1` (or F10) a fight at x2 or more prints to stderr, every 120 shown frames, their mean and worst time.
 
