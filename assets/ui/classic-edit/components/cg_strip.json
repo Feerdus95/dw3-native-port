@@ -1,0 +1,522 @@
+{
+ "component": "cg_strip",
+ "size": [
+  410,
+  46
+ ],
+ "params": {
+  "s": {
+   "default": "cardgame.me"
+  },
+  "foe": {
+   "default": 0
+  }
+ },
+ "elements": [
+  {
+   "type": "nine",
+   "id": "frame",
+   "src": "frames/g2_list_techs.png",
+   "x": 0,
+   "y": 0,
+   "w": 410,
+   "h": 46,
+   "slice": [
+    10,
+    10,
+    10,
+    10
+   ],
+   "filter": "nearest"
+  },
+  {
+   "type": "rect",
+   "id": "accent_me",
+   "x": 6,
+   "y": 12,
+   "w": 3,
+   "h": 22,
+   "fill": "$lv_ally",
+   "visible": "{foe} == 0"
+  },
+  {
+   "type": "rect",
+   "id": "accent_foe",
+   "x": 6,
+   "y": 12,
+   "w": 3,
+   "h": 22,
+   "fill": "$lv_foe",
+   "visible": "{foe} == 1"
+  },
+  {
+   "type": "nine",
+   "id": "ap_sel",
+   "src": "frames/sel_bar.png",
+   "x": 13,
+   "y": 7,
+   "w": 48,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "{s}.blink[8] == 1"
+  },
+  {
+   "type": "nine",
+   "id": "hp_sel",
+   "src": "frames/sel_bar.png",
+   "x": 85,
+   "y": 7,
+   "w": 48,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "{s}.blink[9] == 1"
+  },
+  {
+   "type": "nine",
+   "id": "deck_sel",
+   "src": "frames/sel_bar.png",
+   "x": 270,
+   "y": 7,
+   "w": 37,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "{s}.blink[6] == 1"
+  },
+  {
+   "type": "nine",
+   "id": "hand_sel",
+   "src": "frames/sel_bar.png",
+   "x": 317,
+   "y": 7,
+   "w": 36,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "{s}.blink[7] == 1"
+  },
+  {
+   "type": "nine",
+   "id": "trash_sel",
+   "src": "frames/sel_bar.png",
+   "x": 364,
+   "y": 7,
+   "w": 35,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "{s}.blink[5] == 1"
+  },
+  {
+   "type": "text",
+   "id": "ap_label",
+   "x": 16,
+   "y": 11,
+   "w": 20,
+   "h": 9,
+   "text": "{cardgame.ap_label}",
+   "font": "f3",
+   "size": 12,
+   "color": "#ffffff"
+  },
+  {
+   "type": "text",
+   "id": "ap",
+   "x": 37,
+   "y": 11,
+   "w": 21,
+   "h": 9,
+   "text": "{{s}.ap}",
+   "font": "f3",
+   "size": 12,
+   "color": "#ffffff",
+   "align": "right"
+  },
+  {
+   "type": "text",
+   "id": "hp_label",
+   "x": 88,
+   "y": 11,
+   "w": 20,
+   "h": 9,
+   "text": "{cardgame.hp_label}",
+   "font": "f3",
+   "size": 12,
+   "color": "#ffffff"
+  },
+  {
+   "type": "text",
+   "id": "hp",
+   "x": 109,
+   "y": 11,
+   "w": 21,
+   "h": 9,
+   "text": "{{s}.hp}",
+   "font": "f3",
+   "size": 12,
+   "color": "#ffffff",
+   "align": "right"
+  },
+  {
+   "type": "text",
+   "id": "pass",
+   "x": 154,
+   "y": 7,
+   "w": 60,
+   "h": 14,
+   "text": "{cardgame.pass_label}",
+   "font": "f1",
+   "size": 12,
+   "color": "$warn",
+   "visible": "{s}.pass == 1"
+  },
+  {
+   "type": "image",
+   "id": "deck_icon",
+   "src": "disc:duel/6",
+   "x": 273,
+   "y": 7,
+   "w": 16,
+   "h": 14,
+   "filter": "nearest"
+  },
+  {
+   "type": "text",
+   "id": "deck",
+   "x": 290,
+   "y": 11,
+   "w": 14,
+   "h": 9,
+   "text": "{{s}.deck}",
+   "font": "f3",
+   "size": 12,
+   "color": "#ffffff",
+   "align": "right"
+  },
+  {
+   "type": "image",
+   "id": "hand_icon",
+   "src": "disc:duel/9",
+   "x": 320,
+   "y": 6,
+   "w": 15,
+   "h": 15,
+   "filter": "nearest"
+  },
+  {
+   "type": "text",
+   "id": "hand",
+   "x": 336,
+   "y": 11,
+   "w": 14,
+   "h": 9,
+   "text": "{{s}.hand}",
+   "font": "f3",
+   "size": 12,
+   "color": "#ffffff",
+   "align": "right"
+  },
+  {
+   "type": "image",
+   "id": "trash_icon",
+   "src": "disc:duel/49",
+   "x": 367,
+   "y": 6,
+   "w": 14,
+   "h": 15,
+   "filter": "nearest"
+  },
+  {
+   "type": "text",
+   "id": "trash",
+   "x": 382,
+   "y": 11,
+   "w": 14,
+   "h": 9,
+   "text": "{{s}.trash}",
+   "font": "f3",
+   "size": 12,
+   "color": "#ffffff",
+   "align": "right"
+  },
+  {
+   "type": "image",
+   "id": "wins",
+   "src": "disc:duel/17-22",
+   "x": 356,
+   "y": 25,
+   "w": 45,
+   "h": 13,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     6,
+     1
+    ]
+   },
+   "frame": "{foe} * 3 + {s}.wins"
+  },
+  {
+   "type": "nine",
+   "id": "c_sel0",
+   "src": "frames/sel_bar.png",
+   "x": 13,
+   "y": 23,
+   "w": 35,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "{s}.blink[0] == 1"
+  },
+  {
+   "type": "image",
+   "id": "cube0",
+   "src": "disc:duel/29,32,35,38,41,44",
+   "x": 16,
+   "y": 23,
+   "w": 14,
+   "h": 16,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     6,
+     1
+    ]
+   },
+   "frame": "0"
+  },
+  {
+   "type": "text",
+   "id": "pts0",
+   "x": 31,
+   "y": 27,
+   "w": 14,
+   "h": 9,
+   "text": "{{s}.points[0]}",
+   "font": "f3",
+   "size": 12,
+   "color": "#ffffff",
+   "align": "right"
+  },
+  {
+   "type": "nine",
+   "id": "c_sel1",
+   "src": "frames/sel_bar.png",
+   "x": 62,
+   "y": 23,
+   "w": 35,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "{s}.blink[1] == 1"
+  },
+  {
+   "type": "image",
+   "id": "cube1",
+   "src": "disc:duel/29,32,35,38,41,44",
+   "x": 65,
+   "y": 23,
+   "w": 14,
+   "h": 16,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     6,
+     1
+    ]
+   },
+   "frame": "1"
+  },
+  {
+   "type": "text",
+   "id": "pts1",
+   "x": 80,
+   "y": 27,
+   "w": 14,
+   "h": 9,
+   "text": "{{s}.points[1]}",
+   "font": "f3",
+   "size": 12,
+   "color": "#ffffff",
+   "align": "right"
+  },
+  {
+   "type": "nine",
+   "id": "c_sel2",
+   "src": "frames/sel_bar.png",
+   "x": 111,
+   "y": 23,
+   "w": 35,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "{s}.blink[2] == 1"
+  },
+  {
+   "type": "image",
+   "id": "cube2",
+   "src": "disc:duel/29,32,35,38,41,44",
+   "x": 114,
+   "y": 23,
+   "w": 14,
+   "h": 16,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     6,
+     1
+    ]
+   },
+   "frame": "2"
+  },
+  {
+   "type": "text",
+   "id": "pts2",
+   "x": 129,
+   "y": 27,
+   "w": 14,
+   "h": 9,
+   "text": "{{s}.points[2]}",
+   "font": "f3",
+   "size": 12,
+   "color": "#ffffff",
+   "align": "right"
+  },
+  {
+   "type": "nine",
+   "id": "c_sel3",
+   "src": "frames/sel_bar.png",
+   "x": 160,
+   "y": 23,
+   "w": 35,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "{s}.blink[3] == 1"
+  },
+  {
+   "type": "image",
+   "id": "cube3",
+   "src": "disc:duel/29,32,35,38,41,44",
+   "x": 163,
+   "y": 23,
+   "w": 14,
+   "h": 16,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     6,
+     1
+    ]
+   },
+   "frame": "3"
+  },
+  {
+   "type": "text",
+   "id": "pts3",
+   "x": 178,
+   "y": 27,
+   "w": 14,
+   "h": 9,
+   "text": "{{s}.points[3]}",
+   "font": "f3",
+   "size": 12,
+   "color": "#ffffff",
+   "align": "right"
+  },
+  {
+   "type": "nine",
+   "id": "c_sel4",
+   "src": "frames/sel_bar.png",
+   "x": 209,
+   "y": 23,
+   "w": 35,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "{s}.blink[4] == 1"
+  },
+  {
+   "type": "image",
+   "id": "cube4",
+   "src": "disc:duel/29,32,35,38,41,44",
+   "x": 212,
+   "y": 23,
+   "w": 14,
+   "h": 16,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     6,
+     1
+    ]
+   },
+   "frame": "4"
+  },
+  {
+   "type": "text",
+   "id": "pts4",
+   "x": 227,
+   "y": 27,
+   "w": 14,
+   "h": 9,
+   "text": "{{s}.points[4]}",
+   "font": "f3",
+   "size": 12,
+   "color": "#ffffff",
+   "align": "right"
+  }
+ ]
+}

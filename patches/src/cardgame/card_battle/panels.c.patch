@@ -1,0 +1,25 @@
+--- a/src/cardgame/card_battle/panels.c
++++ b/src/cardgame/card_battle/panels.c
+@@ -58,6 +58,12 @@
+     s32 y;
+     s32 imageY;
+ 
++#ifdef NATIVE
++    if (native_ui_hides("cards_duel")) { /* the theme draws the panel; its blinking keeps time */
++        panel->blinkTime = (panel->blinkTime + GFX.funcs.getFrameTime()) & 0xFFFF;
++        return;
++    }
++#endif
+     y = panel->y;
+     imageY = panel->winsY;
+ #if PAL_VIDEO
+@@ -368,6 +374,9 @@
+         textY = 0x24;
+     }
+ #endif
++#ifdef NATIVE
++    if (native_ui_hides("cards_duel")) return; /* the theme shows the Pass sign */
++#endif
+     if (scale->state != 0) {
+         initSpriteDrawer(&drawer);
+         drawer.setLayerId(0x100, 1);

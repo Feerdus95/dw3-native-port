@@ -1,0 +1,101 @@
+--- a/src/cardgame/card_battle/screen.c
++++ b/src/cardgame/card_battle/screen.c
+@@ -5,6 +5,88 @@
+ 
+ /* The card screen's task: makes its cursor and text windows, then each frame
+    updates its blinkers, windows, sprites, gauges, background and panels */
++#ifdef NATIVE
++/* A string of a text file the card battle has loaded, or NULL */
++static const unsigned char *duelString(s32 file, s32 index) {
++    TextTools tools;
++    u8 *text = FILE_CACHE.load(file);
++
++    initTextTools(&tools);
++    return text != NULL ? (const unsigned char *)tools.getString(text, index) : NULL;
++}
++
++/* A window opening or up */
++static s32 duelWindowUp(CardWindow *window) {
++    return window->state == 1 || window->state == 2;
++}
++
++/* The theme's "cards_duel" draws the panels and windows (platform/ui_cards_duel.c): every frame, push what they show and hide the game's
++   own text (its sprites are skipped where they are drawn: panels.c, message_window.c, windows.c) */
++static void pushDuelScreen(CardScreen *screen, CardScreenItems *items) {
++    NativeUiDuel d;
++    CardWindow *w = screen->windows;
++    TextWindow *cursorText = items->cursor->children != NULL ? *(TextWindow **)items->cursor->children : NULL;
++    s32 file = TEXT_FILE(TEXT_CARD_GAME);
++    s32 i, j;
++
++    __builtin_memset(&d, 0, sizeof d);
++    for (i = 0; i < 2; i++) {
++        CardPanel *p = &screen->panels[i];
++
++        d.side[i].shown = p->state == 1 || p->state == 2 || p->state == 4;
++        d.side[i].ap = p->apTotal, d.side[i].hp = p->hpTotal;
++        d.side[i].deck = p->deckCount, d.side[i].hand = p->handCount, d.side[i].trash = p->discardCount, d.side[i].wins = p->wins;
++        for (j = 0; j < 5; j++) d.side[i].points[j] = p->points[j];
++        for (j = 0; j < 10; j++) d.side[i].blink[j] = p->flags[j] != 0;
++        d.side[i].pass = p->scale.state == 1 || p->scale.state == 2;
++    }
++    d.ap_hp = duelString(file, 0x40);
++    d.pass = duelString(file, 0x3F);
++    if (screen->message.state == 1 || screen->message.state == 2 || screen->message.state == 4) {
++        d.msg = 1, d.place = screen->message.place, d.prompt = screen->message.prompt, d.choice = screen->message.choice;
++        if (screen->message.place == 3) {
++            d.kind = 2, d.text = duelString(file, 0x42), d.text2 = duelString(TEXT_FILE(TEXT_ITEM_NAMES), screen->message.message);
++        } else if (screen->message.message == 0x13) {
++            d.kind = 1, d.text = duelString(file, 0x13), d.text2 = duelString(file, 0x2B);
++            d.num[0] = screen->panels[0].wins, d.num[1] = screen->panels[1].wins;
++        } else if (screen->message.message == 0x3E) {
++            d.kind = 3, d.text = duelString(file, 0x3E), d.num[0] = screen->opponentLevel;
++            d.text2 = duelString(TEXT_FILE(TEXT_DECK_EDITOR), (screen->opponent + 1) / 2);
++        } else if (screen->message.message != 0) {
++            d.text = duelString(file, screen->message.message);
++        }
++        if (screen->message.prompt == 1) d.options = duelString(file, 0x18);
++        else if (screen->message.prompt == 2 || screen->message.prompt == 3) d.options = duelString(file, 0x45), d.option2 = duelString(file, 0x46);
++    }
++    if (duelWindowUp(&w[5]) && (w[5].layout == 5 || w[5].layout == 4) && w[5].value != 0) {
++        d.banner = w[5].layout == 5 ? 1 : 2, d.banner_id = w[5].value, d.banner_text = duelString(file, w[5].value);
++    }
++    d.info = duelWindowUp(&w[0]) || duelWindowUp(&w[1]) || duelWindowUp(&w[3]) || duelWindowUp(&w[4]);
++    if (d.info) {
++        if (duelWindowUp(&w[0]) && w[0].value != 0) d.header = duelString(file, w[0].value);
++        if (duelWindowUp(&w[2]) && w[2].value != 0) d.name = duelString(TEXT_FILE(TEXT_CARD_NAMES), w[2].value);
++        if (duelWindowUp(&w[3]) && w[3].value != 0) d.level = duelString(file, w[3].value);
++        d.count_on = duelWindowUp(&w[1]) && w[1].showCount != 0, d.count = w[1].value & 0xF, d.color = w[1].value >> 4;
++        if (duelWindowUp(&w[4])) {
++            if (w[4].numbers[2] == 1) d.stats = 1, d.ap = w[4].numbers[0], d.hp = w[4].numbers[1];
++            else if (w[4].value == 0x1F4 || w[4].numbers[2] == 2) d.stats = 2, d.effect = duelString(file, 0x2A);
++            else if (w[4].value != 0) d.stats = 2, d.effect = duelString(TEXT_FILE(TEXT_CARD_EFFECTS), w[4].value);
++        }
++    }
++    if (screen->menuState == 1 || screen->menuState == 2 || screen->menuState == 4) {
++        d.menu = 1, d.menu_row = screen->menuRow, d.menu_text = duelString(file, 0x20);
++    }
++    native_ui_cards_duel(&d);
++    for (i = 0; i < 3; i++) native_ui_hide_window(items->texts[i]);
++    for (i = 0; i < 2; i++) native_ui_hide_window(items->panelTexts[i]);
++    for (i = 0; i < 8; i++) {
++        /* window 2 alone is the name of a card being played, by the card: the game keeps drawing it */
++        if (i != 4 || d.info) native_ui_hide_window(items->moreTexts[i]);
++    }
++    if (cursorText != NULL) native_ui_hide_window(cursorText);
++}
++#endif
++
+ void CARDGAME_updateScreen(CardScreen *screen, CardScreenItems *items) {
+     switch (screen->state) {
+     case 0:
+@@ -41,6 +123,9 @@
+         CARDGAME_updateGauges(screen, items);
+         CARDGAME_drawBackground(screen);
+         CARDGAME_updatePanels(screen, items);
++#ifdef NATIVE
++        if (native_ui_hides("cards_duel")) pushDuelScreen(screen, items);
++#endif
+         break;
+     case 3:
+         break;

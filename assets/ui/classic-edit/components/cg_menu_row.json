@@ -1,0 +1,59 @@
+{
+ "component": "cg_menu_row",
+ "size": [
+  138,
+  16
+ ],
+ "elements": [
+  {
+   "type": "nine",
+   "id": "sel",
+   "src": "frames/sel_bar.png",
+   "x": 0,
+   "y": 0,
+   "w": 138,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "cardgame.menu_row == {index}"
+  },
+  {
+   "type": "image",
+   "id": "cursor",
+   "src": "disc:cursor/ball",
+   "x": 3,
+   "y": 2,
+   "w": 12,
+   "h": 12,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     12,
+     1
+    ]
+   },
+   "frame_anim": [
+    12,
+    30
+   ],
+   "visible": "cardgame.menu_row == {index}"
+  },
+  {
+   "type": "text",
+   "id": "label",
+   "x": 18,
+   "y": 2,
+   "w": 112,
+   "h": 14,
+   "text": "{{item}.label}",
+   "font": "f1",
+   "size": 12,
+   "color": "$ink"
+  }
+ ]
+}

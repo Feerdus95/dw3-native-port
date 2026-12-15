@@ -1,0 +1,191 @@
+/* UI theme adapter: the card battle (theme screen "cards_duel"). The patched CARDGAME_updateScreen (patches/src/cardgame/card_battle/screen.c)
+   pushes a NativeUiDuel every frame (include/native_ui_cards_duel.h) while the theme has the screen; the panels.c, message_window.c and
+   windows.c patches skip the game's own drawing of the panels and windows. Texts come as the game's bytes and are decoded here.
+   Bindings: docs/ui-cards-duel.md. */
+#include <SDL3/SDL.h>
+#include <stddef.h>
+#include "ui_game.h"
+#include "ui_int.h"
+#include "ui_cards.h"
+#include "../include/native_ui.h"
+#include "../include/native_ui_cards_duel.h"
+
+#define SHOW_MS 80 /* the screen outlives its last push by this */
+
+typedef struct {
+    int shown, ap, hp, deck, hand, trash, wins, pass;
+    int points[5], blink[10];
+} Side;
+
+static struct {
+    Side sd[2];
+    char ap_label[16], hp_label[16], pass_label[16];
+    int top, rows, warn1, tag2, choice, grey1, place;
+    char line[3][100], option[2][80];
+    char header[48], hint[100], name[48], level[32], text[2][100];
+    int count_on, count, color, stats, ap, hp;
+    int menu, menu_row, menu_rows;
+    char menu_label[5][32];
+} s;
+static Uint64 s_at;
+
+/* Line k of a text of the game (lines end at its code 02 01), as UTF-8; empty when it has fewer */
+static void line_of(const unsigned char *raw, int k, char *out, int cap) {
+    out[0] = 0;
+    while (raw != NULL && *raw != 0 && k > 0) {
+        if (raw[0] == 2 && raw[1] == 1) k--;
+        raw += (raw[0] == 1 || raw[0] == 2) && raw[1] != 0 ? 2 : 1; /* a code of two bytes */
+    }
+    if (raw != NULL && k == 0) native_ui_utf8(raw, out, cap);
+}
+
+/* Appends a text's lines to the message's, up to three */
+static void add_lines(const unsigned char *raw) {
+    int k;
+
+    for (k = 0; raw != NULL && s.rows < 3; k++) {
+        line_of(raw, k, s.line[s.rows], sizeof s.line[0]);
+        if (s.line[s.rows][0] == 0) break;
+        s.rows++;
+    }
+}
+
+void native_ui_cards_duel(const NativeUiDuel *d) {
+    char a[48], b[48];
+    int i, banner = d->banner == 1 && d->banner_id == 0x41 ? 0 : d->banner; /* "Choose a folder" is the folder screen's title (cards_deck_folders) */
+
+    s_at = SDL_GetTicks();
+    for (i = 0; i < 2; i++) {
+        const NativeUiDuelSide *p = &d->side[i];
+
+        s.sd[i].shown = p->shown, s.sd[i].ap = p->ap, s.sd[i].hp = p->hp, s.sd[i].deck = p->deck, s.sd[i].hand = p->hand;
+        s.sd[i].trash = p->trash, s.sd[i].wins = SDL_clamp(p->wins, 0, 2), s.sd[i].pass = p->pass;
+        SDL_memcpy(s.sd[i].points, p->points, sizeof p->points), SDL_memcpy(s.sd[i].blink, p->blink, sizeof p->blink);
+    }
+    line_of(d->ap_hp, 0, s.ap_label, sizeof s.ap_label), line_of(d->ap_hp, 1, s.hp_label, sizeof s.hp_label);
+    line_of(d->pass, 0, s.pass_label, sizeof s.pass_label);
+    s.place = d->place, s.choice = d->choice, s.grey1 = d->prompt == 3;
+    s.rows = s.warn1 = s.tag2 = s.top = 0;
+    SDL_memset(s.line, 0, sizeof s.line), SDL_memset(s.option, 0, sizeof s.option);
+    if (d->msg && d->prompt != 0) { /* a question: its title and two answers */
+        s.top = 2;
+        add_lines(d->text);
+        s.rows = SDL_min(s.rows, 1);
+        line_of(d->options, 0, s.option[0], sizeof s.option[0]);
+        if (d->option2 != NULL) line_of(d->option2, 0, s.option[1], sizeof s.option[1]);
+        else line_of(d->options, 1, s.option[1], sizeof s.option[1]);
+    } else if (d->msg || banner == 1) {
+        if (banner == 1) { /* a phase's title over its message */
+            add_lines(d->banner_text);
+            s.rows = SDL_min(s.rows, 1);
+            s.warn1 = d->banner_id == 0x1F;
+        }
+        s.tag2 = banner == 1 || d->kind != 0;
+        if (d->msg && d->kind == 1) { /* the score: its words with the wins */
+            add_lines(d->text);
+            line_of(d->text2, 0, a, sizeof a), line_of(d->text2, 1, b, sizeof b);
+            if (s.rows < 3) SDL_snprintf(s.line[s.rows++], sizeof s.line[0], "%s %d    %s %d", a, d->num[0], b, d->num[1]);
+        } else if (d->msg && d->kind == 3) { /* the challenger: level and name */
+            line_of(d->text, 0, a, sizeof a), line_of(d->text2, 0, b, sizeof b);
+            if (s.rows < 3) SDL_snprintf(s.line[s.rows++], sizeof s.line[0], "%s %d  %s", a, d->num[0], b);
+        } else if (d->msg) {
+            add_lines(d->text);
+            add_lines(d->text2); /* the prize's item */
+        }
+        s.top = s.rows == 0 ? 0 : 1;
+    } else if (d->info) s.top = 3;
+    s.header[0] = s.hint[0] = s.name[0] = s.level[0] = s.text[0][0] = s.text[1][0] = 0;
+    if (d->info) {
+        line_of(d->header, 0, s.header, sizeof s.header), line_of(d->name, 0, s.name, sizeof s.name), line_of(d->level, 0, s.level, sizeof s.level);
+        if (banner == 2) line_of(d->banner_text, 0, s.hint, sizeof s.hint);
+        s.count_on = d->count_on, s.count = d->count, s.color = SDL_clamp(d->color, 0, 5);
+        s.stats = d->stats, s.ap = d->ap, s.hp = d->hp;
+        line_of(d->effect, 0, s.text[0], sizeof s.text[0]), line_of(d->effect, 1, s.text[1], sizeof s.text[1]);
+    }
+    s.menu = d->menu, s.menu_row = d->menu_row, s.menu_rows = 0;
+    for (i = 0; i < 5; i++) {
+        line_of(d->menu_text, i, s.menu_label[i], sizeof s.menu_label[0]);
+        if (s.menu_label[i][0] != 0) s.menu_rows = i + 1;
+    }
+}
+
+enum { K_NUM, K_STR, K_ROWS };
+
+#define O(f) offsetof(__typeof__(s), f)
+/* name, type, min, max, what it is, how it is read, offset, stride, rows */
+#define BINDINGS(X) \
+    X("cardgame.me.shown", UI_T_NUM, 0, 1, "1: the player's (bottom) panel is in, or sliding in", K_NUM, O(sd[0].shown), 0, 0) \
+    X("cardgame.me.ap", UI_T_NUM, 0, 999, "Its AP total", K_NUM, O(sd[0].ap), 0, 0) \
+    X("cardgame.me.hp", UI_T_NUM, 0, 999, "Its HP total", K_NUM, O(sd[0].hp), 0, 0) \
+    X("cardgame.me.deck", UI_T_NUM, 0, 99, "Cards in its deck", K_NUM, O(sd[0].deck), 0, 0) \
+    X("cardgame.me.hand", UI_T_NUM, 0, 99, "Cards in its hand", K_NUM, O(sd[0].hand), 0, 0) \
+    X("cardgame.me.trash", UI_T_NUM, 0, 99, "Cards in its trash", K_NUM, O(sd[0].trash), 0, 0) \
+    X("cardgame.me.wins", UI_T_NUM, 0, 2, "Rounds it has won", K_NUM, O(sd[0].wins), 0, 0) \
+    X("cardgame.me.pass", UI_T_NUM, 0, 1, "1: its Pass sign is up", K_NUM, O(sd[0].pass), 0, 0) \
+    X("cardgame.me.points[]", UI_T_NUM, 0, 99, "Its points by colour: 0 white, 1 blue, 2 green, 3 red, 4 black", K_NUM, O(sd[0].points), sizeof(int), 5) \
+    X("cardgame.me.blink[]", UI_T_NUM, 0, 1, "1: a part blinks (0-4 the colours, 5 trash, 6 deck, 7 hand, 8 AP, 9 HP)", K_NUM, O(sd[0].blink), sizeof(int), 10) \
+    X("cardgame.foe.shown", UI_T_NUM, 0, 1, "1: the opponent's (top) panel is in, or sliding in", K_NUM, O(sd[1].shown), 0, 0) \
+    X("cardgame.foe.ap", UI_T_NUM, 0, 999, "Its AP total", K_NUM, O(sd[1].ap), 0, 0) \
+    X("cardgame.foe.hp", UI_T_NUM, 0, 999, "Its HP total", K_NUM, O(sd[1].hp), 0, 0) \
+    X("cardgame.foe.deck", UI_T_NUM, 0, 99, "Cards in its deck", K_NUM, O(sd[1].deck), 0, 0) \
+    X("cardgame.foe.hand", UI_T_NUM, 0, 99, "Cards in its hand", K_NUM, O(sd[1].hand), 0, 0) \
+    X("cardgame.foe.trash", UI_T_NUM, 0, 99, "Cards in its trash", K_NUM, O(sd[1].trash), 0, 0) \
+    X("cardgame.foe.wins", UI_T_NUM, 0, 2, "Rounds it has won", K_NUM, O(sd[1].wins), 0, 0) \
+    X("cardgame.foe.pass", UI_T_NUM, 0, 1, "1: its Pass sign is up", K_NUM, O(sd[1].pass), 0, 0) \
+    X("cardgame.foe.points[]", UI_T_NUM, 0, 99, "Its points by colour: 0 white, 1 blue, 2 green, 3 red, 4 black", K_NUM, O(sd[1].points), sizeof(int), 5) \
+    X("cardgame.foe.blink[]", UI_T_NUM, 0, 1, "1: a part blinks (0-4 the colours, 5 trash, 6 deck, 7 hand, 8 AP, 9 HP)", K_NUM, O(sd[1].blink), sizeof(int), 10) \
+    X("cardgame.ap_label", UI_T_STR, 0, 0, "The game's word for AP", K_STR, O(ap_label), 0, 0) \
+    X("cardgame.hp_label", UI_T_STR, 0, 0, "The game's word for HP", K_STR, O(hp_label), 0, 0) \
+    X("cardgame.pass_label", UI_T_STR, 0, 0, "The game's word for Pass", K_STR, O(pass_label), 0, 0) \
+    X("cardgame.top", UI_T_NUM, 0, 3, "The top window: 0 none (the opponent's panel), 1 a message, 2 a question, 3 a card's info", K_NUM, O(top), 0, 0) \
+    X("cardgame.rows", UI_T_NUM, 0, 3, "A message's lines", K_NUM, O(rows), 0, 0) \
+    X("cardgame.line[]", UI_T_STR, 0, 0, "A message's line (a question: its title in line[0])", K_STR, O(line), sizeof(s.line[0]), 3) \
+    X("cardgame.warn1", UI_T_NUM, 0, 1, "1: the first line is the challenge's title (yellow)", K_NUM, O(warn1), 0, 0) \
+    X("cardgame.tag2", UI_T_NUM, 0, 1, "1: the lines after the first are details (a title's text, the score, a prize, the challenger)", K_NUM, O(tag2), 0, 0) \
+    X("cardgame.option[]", UI_T_STR, 0, 0, "A question's two answers", K_STR, O(option), sizeof(s.option[0]), 2) \
+    X("cardgame.choice", UI_T_NUM, 0, 1, "The answer the cursor is on", K_NUM, O(choice), 0, 0) \
+    X("cardgame.grey1", UI_T_NUM, 0, 1, "1: the first answer can't be chosen (no playable cards)", K_NUM, O(grey1), 0, 0) \
+    X("cardgame.place", UI_T_NUM, 0, 3, "Where the game puts its message window (L1/R1 move a question between 0 and 2)", K_NUM, O(place), 0, 0) \
+    X("cardgame.header", UI_T_STR, 0, 0, "The card info's title (Your Hand...); empty none", K_STR, O(header), 0, 0) \
+    X("cardgame.hint", UI_T_STR, 0, 0, "The hand's button hint (prompts as icons); empty none", K_STR, O(hint), 0, 0) \
+    X("cardgame.name", UI_T_STR, 0, 0, "The card's name", K_STR, O(name), 0, 0) \
+    X("cardgame.level", UI_T_STR, 0, 0, "Its level's word; empty none", K_STR, O(level), 0, 0) \
+    X("cardgame.count_on", UI_T_NUM, 0, 1, "1: its points and colour are shown", K_NUM, O(count_on), 0, 0) \
+    X("cardgame.count", UI_T_NUM, 0, 15, "Its points", K_NUM, O(count), 0, 0) \
+    X("cardgame.color", UI_T_NUM, 0, 5, "Its colour: 0 white, 1 blue, 2 green, 3 red, 4 black, 5 brown", K_NUM, O(color), 0, 0) \
+    X("cardgame.stats", UI_T_NUM, 0, 2, "0 nothing, 1 AP and HP, 2 a text (an effect, No cards.)", K_NUM, O(stats), 0, 0) \
+    X("cardgame.ap", UI_T_NUM, 0, 999, "Its AP", K_NUM, O(ap), 0, 0) \
+    X("cardgame.hp", UI_T_NUM, 0, 999, "Its HP", K_NUM, O(hp), 0, 0) \
+    X("cardgame.text[]", UI_T_STR, 0, 0, "Its effect, two lines", K_STR, O(text), sizeof(s.text[0]), 2) \
+    X("cardgame.menu", UI_T_NUM, 0, 1, "1: the battle menu is up", K_NUM, O(menu), 0, 0) \
+    X("cardgame.menu_row", UI_T_NUM, 0, 4, "The menu row the cursor is on", K_NUM, O(menu_row), 0, 0) \
+    X("cardgame.menu_item", UI_T_LIST, 0, 5, "The menu's rows", K_ROWS, 0, 0, 0) \
+    X("cardgame.menu_item[].label", UI_T_STR, 0, 0, "A row: Hand, Field, Trash, Cancel, Surrender", K_STR, O(menu_label), sizeof(s.menu_label[0]), 5)
+
+#define DEF(name, type, lo, hi, desc, kind, off, stride, rows) {name, type, lo, hi, desc},
+#define META(name, type, lo, hi, desc, kind, off, stride, rows) {kind, off, stride, rows},
+static const UiBindingDef DEFS[] = {BINDINGS(DEF)};
+static const struct {
+    int kind;
+    size_t off, stride;
+    int rows;
+} META[] = {BINDINGS(META)};
+
+static int get(int id, const int idx[2], UiValue *o) {
+    const char *base = (const char *)&s;
+    int rows = META[id].rows ? META[id].rows : 1, r = idx[0] < 0 ? 0 : idx[0] >= rows ? rows - 1 : idx[0];
+
+    o->type = DEFS[id].type == UI_T_STR ? UI_T_STR : UI_T_NUM;
+    switch (META[id].kind) {
+    case K_NUM: o->num = *(const int *)(base + META[id].off + (size_t)r * META[id].stride); return 1;
+    case K_STR: o->str = base + META[id].off + (size_t)r * META[id].stride; return 1;
+    case K_ROWS: o->num = s.menu_rows; return 1;
+    }
+    return 0;
+}
+
+static void update(void) {
+    ui_game_show("cards_duel", SDL_GetTicks() - s_at < SHOW_MS);
+}
+
+const UiAdapter UI_CARDS_DUEL = {"cards_duel", DEFS, (int)SDL_arraysize(DEFS), get, update};

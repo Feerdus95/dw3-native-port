@@ -1,0 +1,49 @@
+# Card battle in the classic-edit theme (`cards_duel`)
+
+The card battle's panels and windows (CARDGAME) drawn by the theme screen `cards_duel` (assets/ui/classic-edit/screens/cards_duel.json,
+components `cg_strip`, `cg_strip_n`, `cg_menu_row`, `cg_menu_row_n`). Theme "classic" (no screen): the game draws as before.
+
+## Hooks (patches/src/cardgame/card_battle/)
+- `screen.c`: CARDGAME_updateScreen, state 1, after its updates: `pushDuelScreen` builds a `NativeUiDuel` (include/native_ui_cards_duel.h)
+  from CardScreen (panels, message window, windows 0-5, menu) and the game's text files, calls `native_ui_cards_duel`, and marks the
+  screen's text windows and the cursor's window hidden. Window 2 alone (the name of a card being played, beside it) stays the game's.
+- `panels.c`: CARDGAME_drawPanel (keeps `blinkTime` running) and CARDGAME_drawPanelIcon skip their sprites.
+- `message_window.c`: CARDGAME_drawMessageFrame, drawMessageMark, drawMenuFrame skip their sprites.
+- `windows.c`: CARDGAME_drawWindowFrame skips (but for window 2 alone); window 4's "No cards." is marked `numbers[2] = 2` (inert: nothing
+  else reads that value) because its text id 0x2A is also a card's effect index.
+All state machines, sounds, the table's cards, blinkers, gauges and the background are untouched.
+
+## Layout
+- Two 46 px strips: the opponent's on top, the player's at the bottom (accent yellow / blue). AP / HP, deck / hand / trash with the
+  game's own icons, five colour cubes with their points, the wins bar (CARDGAME's sprites 0x11-0x16). A blinking part (CardPanel.flags)
+  gets the selection bar behind it; the Pass sign is the word (CARDGM 0x3F).
+- One top window replaces the opponent's strip while it is up: a message (1-3 lines: a phase title over its text, the score, a prize, the
+  challenger), a question (title + two answers, cursor ball, first answer grey for prompt 3), or a card's info (header, button hint,
+  name, level, small cube + points, AP / HP or the effect / "No cards.").
+- The battle menu: a 5-row list on the left; the player's strip is hidden while it is up.
+- "Choose a folder" (window 5, 0x41) is left to the folder screen (`cards_deck_folders`).
+
+## Pictures
+`disc:duel/<frames>`: frames of FILE_CARDGAME_TIMS (0x25D) sheet 2 as a strip, "a-b" or "a,b,c" (platform/ui_cards_duel_disc.c):
+`29,32,35,38,41,44` cubes (white, blue, green, red, black, brown), `30,33,...,45` the small ones, `6` deck, `9` hand, `49` trash, `17-22` wins.
+
+## Bindings (`cardgame.`)
+| binding | what |
+|---|---|
+| me.*, foe.* | shown, ap, hp, deck, hand, trash, wins (0-2), pass, points[0-4], blink[0-9] (0-4 colours, 5 trash, 6 deck, 7 hand, 8 AP, 9 HP) |
+| ap_label, hp_label, pass_label | the game's words (CARDGM 0x40, 0x3F) |
+| top | 0 none, 1 message, 2 question, 3 card info |
+| rows, line[0-2], warn1, tag2 | message lines; first line yellow (challenge title); later lines in the detail colour |
+| option[0-1], choice, grey1, place | a question's answers; `place` is the game's window place (L1/R1 move it between 0 and 2) |
+| header, hint, name, level, count_on, count, color, stats, ap, hp, text[0-1] | card info |
+| menu, menu_row, menu_item (list), menu_item[].label | battle menu |
+
+## Test (in game, theme classic-edit, 16:9 and 4:3)
+Start a card battle: both strips slide in with numbers, cubes and wins; play a round (phase titles with their text, Calumon / first turn,
+the "Use a Program Card?" question with and without playable cards, Put in Field?), look at your hand, field and trash (empty trash: "No
+cards."), the opponent's table, the battle menu and Surrender's question, the round / match results, a prize. Theme
+"classic": everything as the original.
+
+## Known gaps
+- The message window always docks at the top: L1/R1 (which moves the original between two heights) has no visible effect.
+- The prize's booster picture (sprite 0x18) is not shown.
