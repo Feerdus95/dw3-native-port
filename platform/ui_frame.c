@@ -400,6 +400,21 @@ static void draw_image(Fr *f, UiNode *n, const UiXf *xf, float w, float h) {
     }
     if (p->flip_x) SDL_memcpy(&dw, &uv[0], 4), uv[0] = uv[2], uv[2] = dw;
     if (p->flip_y) SDL_memcpy(&dh, &uv[1], 4), uv[1] = uv[3], uv[3] = dh;
+    if (p->cut > 0) { /* corners cut off the picture (cut px, "corners": "tl,tr,br,bl", all by default): it keeps inside a container with cut corners */
+        float c = SDL_min(p->cut, SDL_min(d[2], d[3]) / 2), x0 = d[0], y0 = d[1], x1 = d[0] + d[2], y1 = d[1] + d[3], pts[8][2];
+        int cr = p->corners ? p->corners : 15, np = 0;
+
+        if (cr & 1) pts[np][0] = x0, pts[np++][1] = y0 + c, pts[np][0] = x0 + c, pts[np++][1] = y0;
+        else pts[np][0] = x0, pts[np++][1] = y0;
+        if (cr & 2) pts[np][0] = x1 - c, pts[np++][1] = y0, pts[np][0] = x1, pts[np++][1] = y0 + c;
+        else pts[np][0] = x1, pts[np++][1] = y0;
+        if (cr & 4) pts[np][0] = x1, pts[np++][1] = y1 - c, pts[np][0] = x1 - c, pts[np++][1] = y1;
+        else pts[np][0] = x1, pts[np++][1] = y1;
+        if (cr & 8) pts[np][0] = x0 + c, pts[np++][1] = y1, pts[np][0] = x0, pts[np++][1] = y1 - c;
+        else pts[np][0] = x0, pts[np++][1] = y1;
+        ui_poly_tex(f->d, xf, (const float(*)[2])pts, np, d, uv, tx, p->tint);
+        return;
+    }
     ui_quad_tex(f->d, xf, d, uv, tx, p->tint);
 }
 

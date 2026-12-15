@@ -15,7 +15,7 @@
 #define UI_MAX_PTS 16
 #define UI_MAX_FRAMES 64
 #define UI_MAX_DEPTH 32
-#define UI_MAX_FPOOL 1024
+#define UI_MAX_FPOOL 4096
 #define UI_MAX_GRAD 256
 
 enum { N_GROUP, N_RECT, N_SHAPE, N_LINE, N_IMAGE, N_NINE, N_BAR, N_ARC, N_TEXT, N_NUMBER, N_COUNT };
@@ -240,6 +240,7 @@ typedef struct {
 void ui_poly_fill(UiDrawList *d, const UiXf *xf, const float (*p)[2], int n, const UiPaint *paint, const float box[4], float feather_px);
 void ui_poly_stroke(UiDrawList *d, const UiXf *xf, const float (*p)[2], int n, int closed, float width_px, uint32_t c, float feather_px);
 void ui_quad_tex(UiDrawList *d, const UiXf *xf, const float r[4], const float uv[4], UiTex *tex, uint32_t c);
+void ui_poly_tex(UiDrawList *d, const UiXf *xf, const float (*p)[2], int n, const float r[4], const float uv[4], UiTex *tex, uint32_t c);
 void ui_quad_px(UiDrawList *d, const int clip[4], float x0, float y0, float x1, float y1, const float uv[4], UiTex *tex, uint32_t c);
 int ui_round_rect(const float r[4], const float rad[4], float k, float (*out)[2], int max);
 uint32_t ui_premul(uint32_t c, float a);

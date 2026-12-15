@@ -5,6 +5,7 @@
 #include <stddef.h>
 #include "ui_game.h"
 #include "ui_int.h"
+#include "ui_cards.h"
 #include "platform.h"
 #include "../include/native_ui_field.h"
 
@@ -46,22 +47,8 @@ static UiTex *picture(void) {
 }
 
 /* The key or button that turns a page (the keyboard's Q / E, the pad's shoulders) as the prompts of the rest of the menus */
-static UiTex *s_key[2];
-static const SDL_Surface *s_key_src[2];
-
 static UiTex *key_img(int k) {
-    SDL_Surface *s;
-    unsigned *tex;
-    int i;
-
-    if (!controls_game_icon(10 + k, &s, &tex) || s == NULL || s->w != 48 || s->h != 48) return NULL;
-    if (s_key[k] == NULL && (s_key[k] = ui_tex_new(48, 48)) == NULL) return NULL;
-    if (s_key_src[k] != s) {
-        for (i = 0; i < 48; i++) SDL_memcpy(s_key[k]->px + (size_t)i * 48 * 4, (const uint8_t *)s->pixels + (size_t)i * s->pitch, 48 * 4);
-        s_key[k]->gen++, s_key[k]->dy0 = s_key[k]->h, s_key[k]->dy1 = 0;
-        s_key_src[k] = s;
-    }
-    return s_key[k];
+    return ui_prompt_tex(10 + k);
 }
 
 enum { K_NUM, K_STR, K_ROWS, K_PICTURE, K_HAS_PLACE, K_KEY0, K_KEY1, K_HAS_KEY0, K_HAS_KEY1 };

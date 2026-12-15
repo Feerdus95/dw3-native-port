@@ -240,12 +240,12 @@ static void sync_prompts(void) {
     if (changed) ui_text_flush();
 }
 
-/* a screen of the field menu is up or closing (their names start with "field_"): the 16:9 view holds until its last animation */
+/* a screen of the field menu or of the card games is up or closing (their names start with "field_" or "cards_"): the 16:9 view holds until its last animation */
 static int field_screen_up(void) {
     int i, n = ui_screen_count(s_theme);
 
     for (i = 0; i < n; i++) {
-        if (ui_screen_active(s_theme, i) && strncmp(ui_screen_name(s_theme, i), "field_", 6) == 0) return 1;
+        if (ui_screen_active(s_theme, i) && (strncmp(ui_screen_name(s_theme, i), "field_", 6) == 0 || strncmp(ui_screen_name(s_theme, i), "cards_", 6) == 0)) return 1;
     }
     return 0;
 }

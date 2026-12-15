@@ -5,6 +5,7 @@
 #include <SDL3/SDL.h>
 #include <string.h>
 #include "ui_int.h"
+#include "ui_cards.h"
 
 #define VW 1024
 #define VH 512
@@ -209,6 +210,10 @@ uint8_t *ui_disc_image(const char *spec, int *w, int *h) {
 
     if (!ready()) return NULL;
     if (strncmp(spec, "status/", 7) == 0) return ui_status_image(spec + 7, w, h);
+    if (strncmp(spec, "cards/", 6) == 0) return ui_cards_image(spec + 6, w, h); /* ui_cards.h: the card games' */
+    if (strncmp(spec, "deck/", 5) == 0) return ui_deck_image(spec + 5, w, h);
+    if (strncmp(spec, "shop/", 5) == 0) return ui_shop_image(spec + 5, w, h);
+    if (strncmp(spec, "duel/", 5) == 0) return ui_duel_image(spec + 5, w, h);
     if (strcmp(spec, "cursor") == 0 || strcmp(spec, "cursor/ball") == 0) { /* the moving square beside the picked row: 12 frames of 12x12, 16-bit */
         int ball = spec[6] == '/';
 
@@ -271,6 +276,7 @@ static int glyph_index(unsigned cp) {
     if (cp >= 'a' && cp <= 'z') return 0x28 - 4 + (int)cp - 'a';
     if (cp == '?') return 0xE6 - 4;
     if (cp == '!') return 0xE7 - 4;
+    if (cp == '~' || cp == 0x30FB) return (cp == '~' ? 0xE9 : 0xE5) - 4; /* the name entry's signs (font codes E9, E5) */
     if (cp > UI_ICON && cp <= UI_ICON + 0x3A) return 230 + (int)(cp - UI_ICON) - 1; /* the font's own icons */
     for (i = 1; i < (int)sizeof UI_DISC_P1; i++) {
         if (UI_DISC_P1[i] && (unsigned)(unsigned char)UI_DISC_P1[i] == cp) return 230 + i - 1;

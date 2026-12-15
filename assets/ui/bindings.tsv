@@ -450,3 +450,208 @@ journal.hint_select	text	0	0	The foot: select
 journal.hint_tabs	text	0	0	The foot: the tabs
 journal.hint_back	text	0	0	The foot: back
 journal.hint_map	text	0	0	The foot: the map
+deck.bg	number	0	1	1: the overlay's scrolling backdrop is drawn (the editor and the album; not in the duel)
+deck.bg_scroll	number	0	95	The backdrop's scroll, both ways
+deck.lang	number	0	7	The game's language (LANGUAGE): the frame of the keyboard's word keys
+deck.title	text	0	0	The title band
+deck.title_on	number	0	1	1: the title band is open
+deck.hint	text	0	0	The help beside the title (back)
+deck.battle	number	0	1	1: the duel's choice of a folder (no backdrop, no options)
+deck.folder	list	0	3	The three folders
+deck.folder[].name	text	0	0	A folder's name
+deck.folder[].count[]	number	0	40	How many of its cards are of a colour, 0 white .. 5 brown
+deck.folder[].open	number	0	1	1: its row is open
+deck.sel	number	-1	2	The folder under the cursor, -1 none
+deck.chosen	number	-1	2	The folder picked, -1 none
+deck.options	number	0	1	1: the options (edit, rename) are up in place of the title
+deck.option[]	text	0	0	An option, 0 edit 1 rename
+deck.option_sel	number	0	1	The option under the cursor
+deck.mode	number	0	1	The editor: 0 the deck's grid, 1 the list of the cards owned
+deck.open	number	0	1	1: the mode's panels are open
+deck.name	text	0	0	The deck's name
+deck.count[]	number	0	40	Its cards of a colour, 0 white .. 5 brown
+deck.card	list	0	40	The deck's cards laid out so far (one a frame)
+deck.card[].id	number	1	315	A card of the deck
+deck.card[].at	number	-1	4	Its sheet of "disc:deck/grid/K" (64 cards a sheet)
+deck.card[].cell	number	0	63	Its cell in that sheet
+deck.card[].sheet	number	-1	4	The same as at, -1 on the grid's corners (0, 8, 36: drawn apart, cut to the panel)
+deck.cell	number	0	39	The grid's card under the cursor (9 a row)
+deck.cursor	number	0	1	1: the grid's cursor is shown
+deck.info	number	0	1	1: the card's info panel (R1) is open
+deck.hint_info	text	0	0	R1's help without the key (shown after the key's prompt)
+deck.hint_sort	text	0	0	Circle's help: sort
+deck.hint_back	text	0	0	Triangle's help: back
+deck.has_card	number	0	1	1: the card bindings below are set
+deck.card_id	number	1	315	The card the panels show (the grid's or the list's under the cursor, the album's)
+deck.card_color	number	1	6	Its colour, 1 white .. 6 brown
+deck.card_kind	number	0	2	0 a Digimon card, 1 a program card (C), 2 the other kind (LC)
+deck.card_points	number	0	9	The points it adds to its colour (Digimon cards)
+deck.card_ap	number	0	99	Its AP
+deck.card_hp	number	0	99	Its HP
+deck.card_stats	number	0	1	1: AP and HP are shown, 0: its effect
+deck.card_name	text	0	0	Its name
+deck.card_effect1	text	0	0	Its effect, first line
+deck.card_effect2	text	0	0	Its effect, second line
+deck.copies	number	0	99	The album: how many of it the player has
+deck.x_label	text	0	0	The game's 'X' before a count
+deck.ap_label	text	0	0	The game's word for AP
+deck.hp_label	text	0	0	The game's word for HP
+deck.list	list	0	8	The list's page of the cards owned and not in the deck
+deck.list[].id	number	1	315	A row's card
+deck.list[].name	text	0	0	Its name
+deck.list[].count	number	0	99	How many are not in the deck
+deck.list[].color	number	1	6	Its colour
+deck.list[].kind	number	0	2	0 a Digimon card (a cube), else a program card
+deck.list_sel	number	0	7	The row under the cursor
+deck.list_top	number	0	300	The first row's place in the list
+deck.list_total	number	0	315	The list's length
+deck.list_scrolls	number	0	1	1: the list is longer than a page (L1 / R1 and the scroll bar)
+deck.has_up	number	0	1	1: rows above the page
+deck.has_down	number	0	1	1: rows below the page
+deck.grey	number	0	1	1: the list's cursor is frozen grey (the message is up)
+deck.message	number	0	1	1: the four copies message is up
+deck.msg1	text	0	0	The message, first line
+deck.msg2	text	0	0	Its second line
+deck.l1	text	0	0	The key or button of L1 as text (when it has no picture)
+deck.r1	text	0	0	The key or button of R1 as text
+deck.l1_img	image	0	0	L1's prompt as the rest of the menus show it
+deck.r1_img	image	0	0	R1's prompt
+deck.has_l1_img	number	0	1	1: L1's prompt has a picture (else its text)
+deck.has_r1_img	number	0	1	1: R1's prompt has a picture
+deck.slot	list	0	10	The name's characters (as many as it may have)
+deck.slot[].ch	text	0	0	A character of the name, a space when empty
+deck.name_cursor	number	0	9	The character the next key types
+deck.key_a	list	0	30	The keyboard's first block (capitals), 5 a row
+deck.key_a[].ch	text	0	0	A key
+deck.key_a[].on	number	0	1	1: there is a key there
+deck.key_b	list	0	30	The second block (small letters)
+deck.key_b[].ch	text	0	0	A key
+deck.key_b[].on	number	0	1	1: there is a key there
+deck.key_c	list	0	15	The third block (digits, signs)
+deck.key_c[].ch	text	0	0	A key
+deck.key_c[].on	number	0	1	1: there is a key there
+deck.key_sel	number	-1	79	The key under the cursor: 0..74 the blocks' keys in order, 75 delete, 76 space, 77 left, 78 right, 79 end; -1 none
+deck.keyboard	number	0	1	1: the keyboard takes input
+deck.name_error	number	0	1	1: the name can't be used (the message is up)
+deck.name_msg	text	0	0	That message
+deck.page	number	1	27	The album's page, from 1
+deck.pages	number	1	27	How many pages
+deck.has_prev	number	0	1	1: there is a page before
+deck.has_next	number	0	1	1: there is a page after
+deck.slash	text	0	0	The game's '/' between the page and the pages
+deck.tile	list	0	12	The page's slots
+deck.tile[].id	number	1	315	A slot's card
+deck.tile[].seen	number	0	1	1: the player has seen it (else its back)
+deck.tile[].sheet	number	-1	4	Its sheet of "disc:deck/tile/K", -1 not seen
+deck.tile[].cell	number	0	63	Its cell in that sheet
+deck.card_sheet	number	-1	4	The sheet of the card the panels show
+deck.card_cell	number	0	63	Its cell
+deck.slot_sel	number	-1	11	The album's slot under the cursor, -1 none
+cardshop.title	text	0	0	The shop's name
+cardshop.money_label	text	0	0	The money's word (BIT)
+cardshop.money	number	0	1e+07	The player's money
+cardshop.top	number	0	1	1: the title's and the money's panels are open
+cardshop.menu	number	0	1	1: the options' panel is open
+cardshop.option	list	0	3	The options: buy, open a pack, edit the folders
+cardshop.option[].text	text	0	0	An option's text
+cardshop.cursor	number	0	2	The option under the cursor
+cardshop.grey	number	0	1	1: the cursor waits, grey (the message is up)
+cardshop.notice	number	0	1	1: the message that the bag has no pack is up
+cardshop.notice_text	text	0	0	That message
+cardshop.help	text	0	0	The help: the button to go back
+cardshop.scroll	number	0	95	The scrolling background's offset, down and right (x_bind and y_bind of its tile)
+cardshop.info	number	0	1	Buying: 1 the card's panel is open
+cardshop.price_label	text	0	0	Buying: the price's word (BIT)
+cardshop.price	number	0	1e+07	Buying: the card's price
+cardshop.dialog	number	0	2	Buying: 0 none, 1 the price with buy / no, 2 a message (not enough money, nine of it)
+cardshop.dialog_text	text	0	0	Buying: the price, or the message
+cardshop.yes	text	0	0	Buying: the answer that buys
+cardshop.no	text	0	0	Buying: the answer that does not
+cardshop.choice	number	0	1	Buying: the answer under the cursor, 0 buy
+cardshop.buy_help	text	0	0	Buying: the help
+cardshop.page	number	1	50	The page shown, from 1 (the stock's, the bag's packs)
+cardshop.pages	number	1	50	How many pages
+cardshop.has_pages	number	0	1	1: two pages or more (the arrows show)
+cardshop.has_prev	number	0	1	1: there is a page before
+cardshop.has_next	number	0	1	1: there is a page after
+cardshop.l1	text	0	0	The key or button of the previous page (L1 on a pad)
+cardshop.r1	text	0	0	The key or button of the next page (R1 on a pad)
+cardshop.l1_img	image	0	0	The previous page's prompt as a picture, the one of the rest of the menus
+cardshop.r1_img	image	0	0	The next page's prompt as a picture
+cardshop.has_l1_img	number	0	1	1: the previous page's prompt has a picture (else its text)
+cardshop.has_r1_img	number	0	1	1: the next page's prompt has a picture (else its text)
+cardshop.card.name	text	0	0	The card under the cursor (buying, the opened pack): its name
+cardshop.card.kind	number	0	2	0 a Digimon card, 1 and 2 the other kinds
+cardshop.card.color	number	1	6	Its colour, 1..6
+cardshop.card.cube	number	0	7	Its mark, a frame of disc:shop/kinds: 0 and 1 the other kinds, 2..7 a Digimon card's colour cube
+cardshop.card.points	number	0	99	A Digimon card's points to its colour
+cardshop.card.stats	number	0	1	1: its AP and HP are shown (else its text)
+cardshop.card.ap	number	0	99	Its AP
+cardshop.card.hp	number	0	99	Its HP
+cardshop.card.ap_label	text	0	0	The game's word for AP
+cardshop.card.hp_label	text	0	0	The game's word for HP
+cardshop.card.lines	number	0	2	Its text's lines (an option card's, or a Digimon card with one)
+cardshop.card.text1	text	0	0	Its text, first line
+cardshop.card.text2	text	0	0	Its text, second line
+cardshop.card.owned	number	0	9	How many the player has
+cardshop.card.x_label	text	0	0	The game's count mark (X)
+cardshop.list	number	0	1	Packs: 1 the page of packs is open
+cardshop.pack	list	0	8	Packs: the page's packs
+cardshop.pack[].name	text	0	0	A pack's name
+cardshop.pack_sel	number	-1	7	Packs: the one under the cursor on the page, -1 none
+cardshop.chosen	number	0	1	Packs: 1 the chosen pack's panel is open
+cardshop.chosen_name	text	0	0	Packs: the pack under the cursor
+cardshop.chosen_count	number	0	999	Packs: how many of it the bag holds
+cardshop.pack_x_label	text	0	0	Packs: the count mark (X)
+cardshop.help_on	number	0	1	Packs: 1 the help's panel is open
+cardshop.help1	text	0	0	Packs: the help's first line (which pack to open, or opened)
+cardshop.help2	text	0	0	Packs: its second line (the button to go back)
+cardshop.opened	number	0	1	Packs: 1 a pack's cards are out and their panel is open
+cardshop.seen	number	0	1	Packs: 1 the card under the cursor has been seen (else nothing of it shows)
+cardgame.me.shown	number	0	1	1: the player's (bottom) panel is in, or sliding in
+cardgame.me.ap	number	0	999	Its AP total
+cardgame.me.hp	number	0	999	Its HP total
+cardgame.me.deck	number	0	99	Cards in its deck
+cardgame.me.hand	number	0	99	Cards in its hand
+cardgame.me.trash	number	0	99	Cards in its trash
+cardgame.me.wins	number	0	2	Rounds it has won
+cardgame.me.pass	number	0	1	1: its Pass sign is up
+cardgame.me.points[]	number	0	99	Its points by colour: 0 white, 1 blue, 2 green, 3 red, 4 black
+cardgame.me.blink[]	number	0	1	1: a part blinks (0-4 the colours, 5 trash, 6 deck, 7 hand, 8 AP, 9 HP)
+cardgame.foe.shown	number	0	1	1: the opponent's (top) panel is in, or sliding in
+cardgame.foe.ap	number	0	999	Its AP total
+cardgame.foe.hp	number	0	999	Its HP total
+cardgame.foe.deck	number	0	99	Cards in its deck
+cardgame.foe.hand	number	0	99	Cards in its hand
+cardgame.foe.trash	number	0	99	Cards in its trash
+cardgame.foe.wins	number	0	2	Rounds it has won
+cardgame.foe.pass	number	0	1	1: its Pass sign is up
+cardgame.foe.points[]	number	0	99	Its points by colour: 0 white, 1 blue, 2 green, 3 red, 4 black
+cardgame.foe.blink[]	number	0	1	1: a part blinks (0-4 the colours, 5 trash, 6 deck, 7 hand, 8 AP, 9 HP)
+cardgame.ap_label	text	0	0	The game's word for AP
+cardgame.hp_label	text	0	0	The game's word for HP
+cardgame.pass_label	text	0	0	The game's word for Pass
+cardgame.top	number	0	3	The top window: 0 none (the opponent's panel), 1 a message, 2 a question, 3 a card's info
+cardgame.rows	number	0	3	A message's lines
+cardgame.line[]	text	0	0	A message's line (a question: its title in line[0])
+cardgame.warn1	number	0	1	1: the first line is the challenge's title (yellow)
+cardgame.tag2	number	0	1	1: the lines after the first are details (a title's text, the score, a prize, the challenger)
+cardgame.option[]	text	0	0	A question's two answers
+cardgame.choice	number	0	1	The answer the cursor is on
+cardgame.grey1	number	0	1	1: the first answer can't be chosen (no playable cards)
+cardgame.place	number	0	3	Where the game puts its message window (L1/R1 move a question between 0 and 2)
+cardgame.header	text	0	0	The card info's title (Your Hand...); empty none
+cardgame.hint	text	0	0	The hand's button hint (prompts as icons); empty none
+cardgame.name	text	0	0	The card's name
+cardgame.level	text	0	0	Its level's word; empty none
+cardgame.count_on	number	0	1	1: its points and colour are shown
+cardgame.count	number	0	15	Its points
+cardgame.color	number	0	5	Its colour: 0 white, 1 blue, 2 green, 3 red, 4 black, 5 brown
+cardgame.stats	number	0	2	0 nothing, 1 AP and HP, 2 a text (an effect, No cards.)
+cardgame.ap	number	0	999	Its AP
+cardgame.hp	number	0	999	Its HP
+cardgame.text[]	text	0	0	Its effect, two lines
+cardgame.menu	number	0	1	1: the battle menu is up
+cardgame.menu_row	number	0	4	The menu row the cursor is on
+cardgame.menu_item	list	0	5	The menu's rows
+cardgame.menu_item[].label	text	0	0	A row: Hand, Field, Trash, Cancel, Surrender

@@ -192,6 +192,26 @@ void ui_quad_tex(UiDrawList *d, const UiXf *xf, const float r[4], const float uv
     *v++ = vx(x[0], y[0], uv[0], uv[1], c), *v++ = vx(x[2], y[2], uv[2], uv[3], c), *v++ = vx(x[3], y[3], uv[0], uv[3], c);
 }
 
+/* A convex polygon (design units) textured from the box r, whose corners take the uv rectangle: a picture with its corners cut */
+void ui_poly_tex(UiDrawList *d, const UiXf *xf, const float (*p)[2], int n, const float r[4], const float uv[4], UiTex *tex, uint32_t col) {
+    UiVtx a[16];
+    uint32_t c = ui_premul(col, xf->alpha);
+    UiVtx *v;
+    int i;
+
+    if (n < 3 || n > 16 || r[2] == 0 || r[3] == 0 || xf->alpha <= 0) return;
+    for (i = 0; i < n; i++) {
+        float x, y;
+
+        xf_pt(xf, p[i][0], p[i][1], &x, &y);
+        if (xf->m[1] == 0 && xf->m[3] == 0) x = SDL_roundf(x), y = SDL_roundf(y); /* not turned: whole pixels */
+        a[i] = vx(x, y, uv[0] + (p[i][0] - r[0]) / r[2] * (uv[2] - uv[0]), uv[1] + (p[i][1] - r[1]) / r[3] * (uv[3] - uv[1]), c);
+    }
+    v = tris(d, tex ? tex : &s_white, xf->clip, n - 2);
+    if (v == NULL) return;
+    for (i = 1; i < n - 1; i++) *v++ = a[0], *v++ = a[i], *v++ = a[i + 1];
+}
+
 void ui_quad_px(UiDrawList *d, const int clip[4], float x0, float y0, float x1, float y1, const float uv[4], UiTex *tex, uint32_t c) {
     UiVtx *v = tris(d, tex, clip, 2);
 
