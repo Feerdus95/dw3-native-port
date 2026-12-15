@@ -1,0 +1,43 @@
+{
+ "component": "cd_slot",
+ "size": [
+  13,
+  24
+ ],
+ "elements": [
+  {
+   "type": "text",
+   "id": "t299",
+   "x": 0,
+   "y": 5,
+   "w": 13,
+   "h": 14,
+   "text": "{{item}.ch}",
+   "font": "f1",
+   "size": 12,
+   "color": "$ink",
+   "overflow": "visible",
+   "align": "center"
+  },
+  {
+   "type": "rect",
+   "id": "r300",
+   "x": 0,
+   "y": 19,
+   "w": 13,
+   "h": 1,
+   "fill": "#2a3cb8",
+   "visible": "deck.name_cursor != {index}"
+  },
+  {
+   "type": "rect",
+   "id": "r301",
+   "x": 0,
+   "y": 18,
+   "w": 13,
+   "h": 2,
+   "fill": "#00c5ff",
+   "visible": "deck.name_cursor == {index}"
+  }
+ ]
+}

@@ -1,0 +1,120 @@
+--- a/src/cardgame/album/album.c
++++ b/src/cardgame/album/album.c
+@@ -1,5 +1,71 @@
+ #include "cardgame/album.h"
+ 
++#ifdef NATIVE
++static void STCRDABM_nativeText(s32 file, s32 id, char *out, s32 cap) {
++    void *texts = FILE_CACHE.load(TEXT_FILE(file));
++    char *s = texts != NULL ? getString(texts, id) : NULL;
++
++    out[0] = 0;
++    if (s != NULL) {
++        native_ui_utf8((const unsigned char *)s, out, cap);
++    }
++}
++
++/* The album as the theme's cards_deck_album shows it, worked out from its own state; the game's windows are hidden */
++static void STCRDABM_pushAlbum(CardAlbum *album) {
++    static const unsigned char *const sub[6];
++    static const int sublen[6];
++    static NativeUiDeck d;
++    void *texts;
++    char *s;
++    s32 i;
++    s32 card;
++
++    if (!native_ui_hides("cards_deck_album")) {
++        return;
++    }
++    __builtin_memset(&d, 0, sizeof d);
++    d.screen = NUD_ALBUM;
++    d.bg = 1;
++    d.bg_scroll = album->frame;
++    d.lang = LANGUAGE;
++    d.open = album->fade.level != 0;
++    STCRDABM_nativeText(TEXT_CARD_ALBUM, 1, d.title, sizeof d.title);
++    STCRDABM_nativeText(TEXT_CARD_ALBUM, 2, d.hint, sizeof d.hint);
++    STCRDABM_nativeText(TEXT_CARD_ALBUM, 5, d.slash, sizeof d.slash);
++    STCRDABM_nativeText(TEXT_CARD_ALBUM, 8, d.x_label, sizeof d.x_label);
++    STCRDABM_nativeText(TEXT_CARD_ALBUM, 6, d.ap_label, sizeof d.ap_label);
++    STCRDABM_nativeText(TEXT_CARD_ALBUM, 7, d.hp_label, sizeof d.hp_label);
++    d.page = album->page + 1;
++    d.pages = album->pageCount;
++    d.has_prev = album->page > 0;
++    d.has_next = album->page < album->pageCount - 1;
++    for (i = 0; i < ALBUM_PAGE_CARDS; i++) {
++        card = album->page * ALBUM_PAGE_CARDS + i + 1;
++        if (card >= CARD_COUNT) {
++            break;
++        }
++        d.tile_id[i] = card;
++        d.tile_seen[i] = GAME.cardsSeen[card] != 0;
++    }
++    d.tiles = d.open ? i : 0;
++    d.slot_sel = album->active && album->pageHasCards ? album->slot : -1;
++    card = album->card;
++    if (album->infoFade.level != 0 && card > 0 && card < CARD_COUNT && GAME.cardsSeen[card] != 0) {
++        d.has_card = 1;
++        d.card_id = card;
++        d.copies = GAME.cards[card];
++        STCRDABM_nativeText(TEXT_CARD_NAMES, card, d.card_name, sizeof d.card_name);
++        texts = FILE_CACHE.load(TEXT_FILE(TEXT_CARD_EFFECTS));
++        if (texts != NULL && (s = getString(texts, card)) != NULL) {
++            native_ui_field_lines((const unsigned char *)s, sub, sublen, d.card_effect[0], d.card_effect[1], sizeof d.card_effect[0]);
++        }
++    }
++    native_ui_deck(&d);
++    native_ui_field_hide_windows();
++}
++#endif
++
+ /* The cursor's CLUT row on each frame of its blink */
+ s32 STCRDABM_cursorBlink[6] = {0, 1, 2, 3, 2, 1};
+ 
+@@ -53,6 +119,11 @@
+     SpriteDrawer sprite;
+     CardDrawer icon;
+     s32 digits[5];
++#ifdef NATIVE
++    if (native_ui_hides("cards_deck_album")) {
++        return; /* the theme draws the page (deck.tile) */
++    }
++#endif
+     s32 i;
+     s32 j;
+     s32 card;
+@@ -135,6 +206,11 @@
+     s32 col;
+     s32 row;
+ 
++#ifdef NATIVE
++    if (native_ui_hides("cards_deck_album")) {
++        return;
++    }
++#endif
+     initSpriteDrawer(&sprite);
+     sprite.setLayerId(grid->layer, grid->depth - 1);
+     sprite.setTexture(0x280, 0);
+@@ -389,6 +465,11 @@
+     } else {
+         album->frameToggle = 1;
+     }
++#ifdef NATIVE
++    if (native_ui_hides("cards_deck_album")) {
++        return; /* the theme draws the backdrop, the panels and the cursor */
++    }
++#endif
+     sprite.draw(FILE_CACHE.getEntry(STCRDABM_SPRITES), 8, album->frame, album->frame);
+     sprite.setLayerId(album->layer, album->depth - 2);
+     if (album->fade.level != 0) {
+@@ -711,6 +792,9 @@
+     case TASK_RUN:
+         STCRDABM_runAlbum(album, win);
+         STCRDABM_drawAlbum(album);
++#ifdef NATIVE
++        STCRDABM_pushAlbum(album);
++#endif
+         break;
+     case TASK_DONE:
+         break;

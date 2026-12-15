@@ -1,0 +1,104 @@
+--- a/src/cardgame/deck_editor/name_entry.c
++++ b/src/cardgame/deck_editor/name_entry.c
+@@ -8,7 +8,101 @@
+ #include "shared/update_fade.inc.c"
+ #include "shared/name_entry/create_name_windows.inc.c"
+ #include "shared/name_entry/show_name_windows.inc.c"
++#ifdef NATIVE
++#define STCRDDEK_drawKeyboard STCRDDEK_drawKeyboardOriginal /* wrapped below: only STCRDDEK's copy of the name entry pushes to the theme */
++#endif
+ #include "shared/name_entry/draw_keyboard.inc.c"
++#ifdef NATIVE
++#undef STCRDDEK_drawKeyboard
++extern s32 STCRDDEK_nativeScroll;
++void STCRDDEK_nativeText(s32 file, s32 id, char *out, s32 cap);
++
++/* A key's or the name's character, a font code, as UTF-8 (the keyboard's signs native_ui_utf8 does not know written out) */
++static void STCRDDEK_nativeGlyph(u8 code, char *out, s32 cap) {
++    unsigned char raw[2] = {code, 0};
++
++    if (code == 0xE8 || code == 0xE9) {
++        out[0] = code == 0xE8 ? '-' : '~';
++        out[1] = 0;
++        return;
++    }
++    if (code == 0xE5 && cap >= 4) { /* the middle dot, U+30FB */
++        out[0] = (char)0xE3, out[1] = (char)0x83, out[2] = (char)0xBB, out[3] = 0;
++        return;
++    }
++    native_ui_utf8(raw, out, cap);
++}
++
++/* The name entry as the theme's cards_deck_name shows it; 0 (the original draws) for the Japanese keyboard and without the theme */
++static s32 STCRDDEK_pushName(NameEntry *task) {
++    static NativeUiDeck d;
++    TextTools tools;
++    KeyPage *page;
++    s32 i;
++    s32 b;
++    s32 r;
++    s32 c;
++    s32 key;
++
++    if (NAME_ENTRY_JAPANESE || !native_ui_hides("cards_deck_name") || OVL_NAME(keyboard).pages == NULL) {
++        return 0;
++    }
++    __builtin_memset(&d, 0, sizeof d);
++    d.screen = NUD_NAME;
++    d.bg = 1;
++    d.bg_scroll = STCRDDEK_nativeScroll;
++    d.lang = LANGUAGE;
++    d.open = task->keyboardScale.level != 0;
++    STCRDDEK_nativeText(TEXT_NAME_ENTRY, 1, d.title, sizeof d.title);
++    initTextTools(&tools);
++    d.name_max = task->maxLength < NUD_SLOTS ? task->maxLength : NUD_SLOTS;
++    for (i = 0; i < d.name_max; i++) {
++        u16 sjis[2] = {task->name[i], 0};
++        u8 code[4] = {0, 0, 0, 0};
++
++        if (task->name[i] != 0 && task->name[i] != SJIS_SPACE) {
++            tools.convert(code, sjis, 1);
++            STCRDDEK_nativeGlyph(code[0], d.slot[i], sizeof d.slot[0]);
++        }
++    }
++    d.name_cursor = task->cursor;
++    page = &OVL_NAME(keyboard).pages[0];
++    for (b = 0; b < 3; b++) {
++        for (r = 0; r < (b < 2 ? 6 : 3); r++) {
++            for (c = 0; c < 5; c++) {
++                if (page->cells[r][b * 5 + c].kind == 1) {
++                    STCRDDEK_nativeGlyph(page->cells[r][b * 5 + c].code, d.key[b * 30 + r * 5 + c], sizeof d.key[0]);
++                }
++            }
++        }
++    }
++    d.key_sel = -1;
++    if (task->active) {
++        for (i = 0; page->cells[task->row][task->column + i].kind != 1 && task->column + i > 0; i--) {
++        }
++        key = task->row * 15 + task->column + i;
++        c = task->column + i;
++        d.key_sel = key == NAME_KEY_DELETE ? NUD_KEY_DELETE
++                    : key == NAME_KEY_SPACE ? NUD_KEY_SPACE
++                    : key == NAME_KEY_LEFT ? NUD_KEY_LEFT
++                    : key == NAME_KEY_RIGHT ? NUD_KEY_RIGHT
++                    : key == NAME_KEY_END ? NUD_KEY_END
++                    : c < 15 ? c / 5 * 30 + task->row * 5 + c % 5 : -1;
++    }
++    d.keyboard = task->active;
++    d.name_error = task->messageScale.level != 0;
++    STCRDDEK_nativeText(TEXT_NAME_ENTRY, 0x12, d.name_msg, sizeof d.name_msg);
++    native_ui_deck(&d);
++    native_ui_field_hide_windows();
++    return 1;
++}
++
++void STCRDDEK_drawKeyboard(NameEntry *task) {
++    if (!STCRDDEK_pushName(task)) {
++        STCRDDEK_drawKeyboardOriginal(task);
++    }
++}
++#endif
+ #include "shared/name_entry/update_keyboard.inc.c"
+ #include "shared/name_entry/update_name_entry.inc.c"
+ #include "shared/name_entry/set_name_vram.inc.c"

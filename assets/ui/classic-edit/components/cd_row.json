@@ -1,0 +1,159 @@
+{
+ "component": "cd_row",
+ "size": [
+  164,
+  16
+ ],
+ "elements": [
+  {
+   "type": "nine",
+   "id": "n79",
+   "src": "frames/sel_bar.png",
+   "x": 0,
+   "y": 0,
+   "w": 164,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "deck.list_sel == {index} && deck.grey == 0"
+  },
+  {
+   "type": "nine",
+   "id": "n80",
+   "src": "frames/sel_bar_off.png",
+   "x": 0,
+   "y": 0,
+   "w": 164,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "deck.list_sel == {index} && deck.grey == 1"
+  },
+  {
+   "type": "image",
+   "id": "i81",
+   "src": "disc:cursor/ball",
+   "x": 3,
+   "y": 2,
+   "w": 12,
+   "h": 12,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     12,
+     1
+    ]
+   },
+   "frame_anim": [
+    12,
+    30
+   ],
+   "visible": "deck.list_sel == {index} && deck.grey == 0"
+  },
+  {
+   "type": "image",
+   "id": "i82",
+   "src": "disc:cursor/ball",
+   "x": 3,
+   "y": 2,
+   "w": 12,
+   "h": 12,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     12,
+     1
+    ]
+   },
+   "frame": 0,
+   "visible": "deck.list_sel == {index} && deck.grey == 1",
+   "opacity": 0.6
+  },
+  {
+   "type": "image",
+   "id": "i83",
+   "src": "disc:deck/s/76-81",
+   "x": 17,
+   "y": 2,
+   "w": 10,
+   "h": 11,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     6,
+     1
+    ]
+   },
+   "frame": "{item}.color - 1",
+   "visible": "{item}.kind == 0"
+  },
+  {
+   "type": "image",
+   "id": "i84",
+   "src": "disc:deck/s/75-75@0-5",
+   "x": 16,
+   "y": 2,
+   "w": 12,
+   "h": 12,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     6,
+     1
+    ]
+   },
+   "frame": "{item}.color - 1",
+   "visible": "{item}.kind != 0"
+  },
+  {
+   "type": "text",
+   "id": "t85",
+   "x": 31,
+   "y": 2,
+   "w": 106,
+   "h": 14,
+   "text": "{{item}.name}",
+   "font": "f1",
+   "size": 12,
+   "color": "$ink",
+   "overflow": "clip"
+  },
+  {
+   "type": "text",
+   "id": "t86",
+   "x": 141,
+   "y": 2,
+   "w": 8,
+   "h": 14,
+   "text": "{deck.x_label}",
+   "font": "f1",
+   "size": 12,
+   "color": "$tag",
+   "overflow": "visible"
+  },
+  {
+   "type": "text",
+   "id": "t87",
+   "x": 144,
+   "y": 2,
+   "w": 18,
+   "h": 14,
+   "text": "{{item}.count}",
+   "font": "f1",
+   "size": 12,
+   "color": "$ink",
+   "overflow": "visible",
+   "align": "right"
+  }
+ ]
+}

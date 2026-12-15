@@ -1,0 +1,1035 @@
+{
+ "screen": "cards_deck_name",
+ "elements": [
+  {
+   "type": "group",
+   "id": "wide",
+   "x": 0,
+   "y": 0,
+   "children": [
+    {
+     "type": "group",
+     "id": "g305",
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "type": "rect",
+       "id": "r302",
+       "x": 0,
+       "y": 0,
+       "w": 426,
+       "h": 240,
+       "fill": "#000000"
+      },
+      {
+       "type": "group",
+       "id": "g304",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "nine",
+         "id": "n303",
+         "src": "disc:deck/bg",
+         "x": -96,
+         "y": -96,
+         "w": 618,
+         "h": 336,
+         "slice": [
+          0,
+          0,
+          0,
+          0
+         ],
+         "filter": "nearest",
+         "tile": true,
+         "x_bind": "deck.bg_scroll",
+         "y_bind": "deck.bg_scroll",
+         "opacity": 0.55
+        }
+       ],
+       "w": 426,
+       "h": 240,
+       "clip": true
+      }
+     ],
+     "w": 426,
+     "h": 240,
+     "visible": "deck.bg == 1"
+    },
+    {
+     "type": "group",
+     "id": "g334",
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "type": "nine",
+       "id": "n325",
+       "src": "frames/band.png",
+       "x": 8,
+       "y": 4,
+       "w": 150,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t326",
+       "x": 19,
+       "y": 10,
+       "w": 134,
+       "h": 14,
+       "text": "{deck.title}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip"
+      },
+      {
+       "type": "nine",
+       "id": "n327",
+       "src": "frames/cd_field.png",
+       "x": 128,
+       "y": 34,
+       "w": 170,
+       "h": 24,
+       "slice": [
+        5,
+        5,
+        5,
+        5
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "repeat",
+       "id": "rep328",
+       "list": "deck.slot",
+       "component": "cd_slot",
+       "max": 10,
+       "x": 138,
+       "y": 34,
+       "layout": "row",
+       "gap": 2
+      },
+      {
+       "type": "group",
+       "id": "g329",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "nine",
+         "id": "n306",
+         "src": "frames/g2_list_items.png",
+         "x": 71,
+         "y": 66,
+         "w": 284,
+         "h": 116,
+         "slice": [
+          10,
+          10,
+          10,
+          10
+         ],
+         "filter": "nearest"
+        },
+        {
+         "type": "repeat",
+         "id": "rep307",
+         "list": "deck.key_a",
+         "component": "cd_key_a",
+         "max": 30,
+         "x": 80,
+         "y": 74,
+         "layout": "grid",
+         "cols": 5,
+         "gap": 1
+        },
+        {
+         "type": "repeat",
+         "id": "rep308",
+         "list": "deck.key_b",
+         "component": "cd_key_b",
+         "max": 30,
+         "x": 172,
+         "y": 74,
+         "layout": "grid",
+         "cols": 5,
+         "gap": 1
+        },
+        {
+         "type": "repeat",
+         "id": "rep309",
+         "list": "deck.key_c",
+         "component": "cd_key_c",
+         "max": 15,
+         "x": 264,
+         "y": 74,
+         "layout": "grid",
+         "cols": 5,
+         "gap": 1
+        },
+        {
+         "type": "image",
+         "id": "i310",
+         "src": "disc:deck/kb/60-67@4",
+         "x": 264,
+         "y": 125,
+         "w": 84,
+         "h": 16,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           1
+          ]
+         },
+         "frame": "deck.lang",
+         "fit": "contain"
+        },
+        {
+         "type": "nine",
+         "id": "n504",
+         "src": "frames/cd_ring.png",
+         "x": 263,
+         "y": 124,
+         "w": 86,
+         "h": 18,
+         "slice": [
+          6,
+          6,
+          6,
+          6
+         ],
+         "filter": "nearest",
+         "visible": "deck.key_sel == 75"
+        },
+        {
+         "type": "image",
+         "id": "i313",
+         "src": "disc:deck/kb/68-75@4",
+         "x": 264,
+         "y": 142,
+         "w": 84,
+         "h": 16,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           1
+          ]
+         },
+         "frame": "deck.lang",
+         "fit": "contain"
+        },
+        {
+         "type": "nine",
+         "id": "n505",
+         "src": "frames/cd_ring.png",
+         "x": 263,
+         "y": 141,
+         "w": 86,
+         "h": 18,
+         "slice": [
+          6,
+          6,
+          6,
+          6
+         ],
+         "filter": "nearest",
+         "visible": "deck.key_sel == 76"
+        },
+        {
+         "type": "nine",
+         "id": "n317",
+         "src": "frames/cd_key.png",
+         "x": 264,
+         "y": 159,
+         "w": 16,
+         "h": 16,
+         "slice": [
+          3,
+          3,
+          3,
+          3
+         ],
+         "filter": "nearest"
+        },
+        {
+         "type": "nine",
+         "id": "n318",
+         "src": "frames/sel_bar.png",
+         "x": 264,
+         "y": 159,
+         "w": 16,
+         "h": 16,
+         "slice": [
+          4,
+          4,
+          4,
+          4
+         ],
+         "filter": "nearest",
+         "visible": "deck.key_sel == 77"
+        },
+        {
+         "type": "image",
+         "id": "i316",
+         "src": "disc:battle/31",
+         "x": 268,
+         "y": 163,
+         "w": 8,
+         "h": 8,
+         "filter": "nearest"
+        },
+        {
+         "type": "nine",
+         "id": "n320",
+         "src": "frames/cd_key.png",
+         "x": 281,
+         "y": 159,
+         "w": 16,
+         "h": 16,
+         "slice": [
+          3,
+          3,
+          3,
+          3
+         ],
+         "filter": "nearest"
+        },
+        {
+         "type": "nine",
+         "id": "n321",
+         "src": "frames/sel_bar.png",
+         "x": 281,
+         "y": 159,
+         "w": 16,
+         "h": 16,
+         "slice": [
+          4,
+          4,
+          4,
+          4
+         ],
+         "filter": "nearest",
+         "visible": "deck.key_sel == 78"
+        },
+        {
+         "type": "image",
+         "id": "i319",
+         "src": "disc:battle/32",
+         "x": 285,
+         "y": 163,
+         "w": 8,
+         "h": 8,
+         "filter": "nearest"
+        },
+        {
+         "type": "image",
+         "id": "i322",
+         "src": "disc:deck/kb/76-83@4",
+         "x": 298,
+         "y": 159,
+         "w": 50,
+         "h": 16,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           1
+          ]
+         },
+         "frame": "deck.lang",
+         "fit": "contain"
+        },
+        {
+         "type": "nine",
+         "id": "n506",
+         "src": "frames/cd_ring.png",
+         "x": 297,
+         "y": 158,
+         "w": 52,
+         "h": 18,
+         "slice": [
+          6,
+          6,
+          6,
+          6
+         ],
+         "filter": "nearest",
+         "visible": "deck.key_sel == 79"
+        }
+       ],
+       "w": 426,
+       "h": 240,
+       "pivot": [
+        0.5,
+        0.5
+       ],
+       "anim": [
+        {
+         "on": "when",
+         "when": "deck.open == 1",
+         "loop": false,
+         "dur": 0.12,
+         "ease": "sine",
+         "keys": [
+          {
+           "t": 0,
+           "sx": 0.02,
+           "opacity": 0.3
+          },
+          {
+           "t": 1,
+           "sx": 1,
+           "opacity": 1
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "id": "g333",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "rect",
+         "id": "r330",
+         "x": 0,
+         "y": 0,
+         "w": 426,
+         "h": 240,
+         "fill": "#000000",
+         "opacity": 0.35
+        },
+        {
+         "type": "nine",
+         "id": "n331",
+         "src": "frames/band.png",
+         "x": 73,
+         "y": 96,
+         "w": 280,
+         "h": 32,
+         "slice": [
+          10,
+          10,
+          10,
+          10
+         ],
+         "filter": "nearest"
+        },
+        {
+         "type": "text",
+         "id": "t332",
+         "x": 87,
+         "y": 105,
+         "w": 256,
+         "h": 14,
+         "text": "{deck.name_msg}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip"
+        }
+       ],
+       "w": 426,
+       "h": 240,
+       "visible": "deck.name_error == 1",
+       "pivot": [
+        0.5,
+        0.5
+       ],
+       "anim": [
+        {
+         "on": "when",
+         "when": "deck.name_error == 1",
+         "loop": false,
+         "dur": 0.12,
+         "ease": "sine",
+         "keys": [
+          {
+           "t": 0,
+           "sx": 0.02,
+           "opacity": 0.3
+          },
+          {
+           "t": 1,
+           "sx": 1,
+           "opacity": 1
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "w": 426,
+     "h": 240,
+     "visible": "deck.open == 1"
+    }
+   ],
+   "anchor": "tc",
+   "w": 426,
+   "h": 240,
+   "visible": "view.wide",
+   "anim": [
+    {
+     "on": "show",
+     "dur": 0.12,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0
+      },
+      {
+       "t": 1,
+       "opacity": 1
+      }
+     ]
+    },
+    {
+     "on": "hide",
+     "dur": 0.15,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 1
+      },
+      {
+       "t": 1,
+       "opacity": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "id": "narrow",
+   "x": 0,
+   "y": 0,
+   "children": [
+    {
+     "type": "group",
+     "id": "g339",
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "type": "rect",
+       "id": "r336",
+       "x": 0,
+       "y": 0,
+       "w": 320,
+       "h": 240,
+       "fill": "#000000"
+      },
+      {
+       "type": "group",
+       "id": "g338",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "nine",
+         "id": "n337",
+         "src": "disc:deck/bg",
+         "x": -96,
+         "y": -96,
+         "w": 512,
+         "h": 336,
+         "slice": [
+          0,
+          0,
+          0,
+          0
+         ],
+         "filter": "nearest",
+         "tile": true,
+         "x_bind": "deck.bg_scroll",
+         "y_bind": "deck.bg_scroll",
+         "opacity": 0.55
+        }
+       ],
+       "w": 320,
+       "h": 240,
+       "clip": true
+      }
+     ],
+     "w": 320,
+     "h": 240,
+     "visible": "deck.bg == 1"
+    },
+    {
+     "type": "group",
+     "id": "g368",
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "type": "nine",
+       "id": "n359",
+       "src": "frames/band.png",
+       "x": 4,
+       "y": 4,
+       "w": 150,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t360",
+       "x": 15,
+       "y": 10,
+       "w": 134,
+       "h": 14,
+       "text": "{deck.title}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip"
+      },
+      {
+       "type": "nine",
+       "id": "n361",
+       "src": "frames/cd_field.png",
+       "x": 75,
+       "y": 34,
+       "w": 170,
+       "h": 24,
+       "slice": [
+        5,
+        5,
+        5,
+        5
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "repeat",
+       "id": "rep362",
+       "list": "deck.slot",
+       "component": "cd_slot",
+       "max": 10,
+       "x": 85,
+       "y": 34,
+       "layout": "row",
+       "gap": 2
+      },
+      {
+       "type": "group",
+       "id": "g363",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "nine",
+         "id": "n340",
+         "src": "frames/g2_list_items.png",
+         "x": 18,
+         "y": 66,
+         "w": 284,
+         "h": 116,
+         "slice": [
+          10,
+          10,
+          10,
+          10
+         ],
+         "filter": "nearest"
+        },
+        {
+         "type": "repeat",
+         "id": "rep341",
+         "list": "deck.key_a",
+         "component": "cd_key_a",
+         "max": 30,
+         "x": 27,
+         "y": 74,
+         "layout": "grid",
+         "cols": 5,
+         "gap": 1
+        },
+        {
+         "type": "repeat",
+         "id": "rep342",
+         "list": "deck.key_b",
+         "component": "cd_key_b",
+         "max": 30,
+         "x": 119,
+         "y": 74,
+         "layout": "grid",
+         "cols": 5,
+         "gap": 1
+        },
+        {
+         "type": "repeat",
+         "id": "rep343",
+         "list": "deck.key_c",
+         "component": "cd_key_c",
+         "max": 15,
+         "x": 211,
+         "y": 74,
+         "layout": "grid",
+         "cols": 5,
+         "gap": 1
+        },
+        {
+         "type": "image",
+         "id": "i344",
+         "src": "disc:deck/kb/60-67@4",
+         "x": 211,
+         "y": 125,
+         "w": 84,
+         "h": 16,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           1
+          ]
+         },
+         "frame": "deck.lang",
+         "fit": "contain"
+        },
+        {
+         "type": "nine",
+         "id": "n507",
+         "src": "frames/cd_ring.png",
+         "x": 210,
+         "y": 124,
+         "w": 86,
+         "h": 18,
+         "slice": [
+          6,
+          6,
+          6,
+          6
+         ],
+         "filter": "nearest",
+         "visible": "deck.key_sel == 75"
+        },
+        {
+         "type": "image",
+         "id": "i347",
+         "src": "disc:deck/kb/68-75@4",
+         "x": 211,
+         "y": 142,
+         "w": 84,
+         "h": 16,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           1
+          ]
+         },
+         "frame": "deck.lang",
+         "fit": "contain"
+        },
+        {
+         "type": "nine",
+         "id": "n508",
+         "src": "frames/cd_ring.png",
+         "x": 210,
+         "y": 141,
+         "w": 86,
+         "h": 18,
+         "slice": [
+          6,
+          6,
+          6,
+          6
+         ],
+         "filter": "nearest",
+         "visible": "deck.key_sel == 76"
+        },
+        {
+         "type": "nine",
+         "id": "n351",
+         "src": "frames/cd_key.png",
+         "x": 211,
+         "y": 159,
+         "w": 16,
+         "h": 16,
+         "slice": [
+          3,
+          3,
+          3,
+          3
+         ],
+         "filter": "nearest"
+        },
+        {
+         "type": "nine",
+         "id": "n352",
+         "src": "frames/sel_bar.png",
+         "x": 211,
+         "y": 159,
+         "w": 16,
+         "h": 16,
+         "slice": [
+          4,
+          4,
+          4,
+          4
+         ],
+         "filter": "nearest",
+         "visible": "deck.key_sel == 77"
+        },
+        {
+         "type": "image",
+         "id": "i350",
+         "src": "disc:battle/31",
+         "x": 215,
+         "y": 163,
+         "w": 8,
+         "h": 8,
+         "filter": "nearest"
+        },
+        {
+         "type": "nine",
+         "id": "n354",
+         "src": "frames/cd_key.png",
+         "x": 228,
+         "y": 159,
+         "w": 16,
+         "h": 16,
+         "slice": [
+          3,
+          3,
+          3,
+          3
+         ],
+         "filter": "nearest"
+        },
+        {
+         "type": "nine",
+         "id": "n355",
+         "src": "frames/sel_bar.png",
+         "x": 228,
+         "y": 159,
+         "w": 16,
+         "h": 16,
+         "slice": [
+          4,
+          4,
+          4,
+          4
+         ],
+         "filter": "nearest",
+         "visible": "deck.key_sel == 78"
+        },
+        {
+         "type": "image",
+         "id": "i353",
+         "src": "disc:battle/32",
+         "x": 232,
+         "y": 163,
+         "w": 8,
+         "h": 8,
+         "filter": "nearest"
+        },
+        {
+         "type": "image",
+         "id": "i356",
+         "src": "disc:deck/kb/76-83@4",
+         "x": 245,
+         "y": 159,
+         "w": 50,
+         "h": 16,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           1
+          ]
+         },
+         "frame": "deck.lang",
+         "fit": "contain"
+        },
+        {
+         "type": "nine",
+         "id": "n509",
+         "src": "frames/cd_ring.png",
+         "x": 244,
+         "y": 158,
+         "w": 52,
+         "h": 18,
+         "slice": [
+          6,
+          6,
+          6,
+          6
+         ],
+         "filter": "nearest",
+         "visible": "deck.key_sel == 79"
+        }
+       ],
+       "w": 320,
+       "h": 240,
+       "pivot": [
+        0.5,
+        0.5
+       ],
+       "anim": [
+        {
+         "on": "when",
+         "when": "deck.open == 1",
+         "loop": false,
+         "dur": 0.12,
+         "ease": "sine",
+         "keys": [
+          {
+           "t": 0,
+           "sx": 0.02,
+           "opacity": 0.3
+          },
+          {
+           "t": 1,
+           "sx": 1,
+           "opacity": 1
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "type": "group",
+       "id": "g367",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "rect",
+         "id": "r364",
+         "x": 0,
+         "y": 0,
+         "w": 320,
+         "h": 240,
+         "fill": "#000000",
+         "opacity": 0.35
+        },
+        {
+         "type": "nine",
+         "id": "n365",
+         "src": "frames/band.png",
+         "x": 10,
+         "y": 96,
+         "w": 300,
+         "h": 32,
+         "slice": [
+          10,
+          10,
+          10,
+          10
+         ],
+         "filter": "nearest"
+        },
+        {
+         "type": "text",
+         "id": "t366",
+         "x": 24,
+         "y": 105,
+         "w": 276,
+         "h": 14,
+         "text": "{deck.name_msg}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip"
+        }
+       ],
+       "w": 320,
+       "h": 240,
+       "visible": "deck.name_error == 1",
+       "pivot": [
+        0.5,
+        0.5
+       ],
+       "anim": [
+        {
+         "on": "when",
+         "when": "deck.name_error == 1",
+         "loop": false,
+         "dur": 0.12,
+         "ease": "sine",
+         "keys": [
+          {
+           "t": 0,
+           "sx": 0.02,
+           "opacity": 0.3
+          },
+          {
+           "t": 1,
+           "sx": 1,
+           "opacity": 1
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "w": 320,
+     "h": 240,
+     "visible": "deck.open == 1"
+    }
+   ],
+   "anchor": "tc",
+   "w": 320,
+   "h": 240,
+   "visible": "!view.wide",
+   "anim": [
+    {
+     "on": "show",
+     "dur": 0.12,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0
+      },
+      {
+       "t": 1,
+       "opacity": 1
+      }
+     ]
+    },
+    {
+     "on": "hide",
+     "dur": 0.15,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 1
+      },
+      {
+       "t": 1,
+       "opacity": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

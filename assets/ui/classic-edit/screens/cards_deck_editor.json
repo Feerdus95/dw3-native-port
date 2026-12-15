@@ -1,0 +1,4215 @@
+{
+ "screen": "cards_deck_editor",
+ "elements": [
+  {
+   "type": "group",
+   "id": "wide",
+   "x": 0,
+   "y": 0,
+   "children": [
+    {
+     "type": "group",
+     "id": "g91",
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "type": "rect",
+       "id": "r88",
+       "x": 0,
+       "y": 0,
+       "w": 426,
+       "h": 240,
+       "fill": "#000000"
+      },
+      {
+       "type": "group",
+       "id": "g90",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "nine",
+         "id": "n89",
+         "src": "disc:deck/bg",
+         "x": -96,
+         "y": -96,
+         "w": 618,
+         "h": 336,
+         "slice": [
+          0,
+          0,
+          0,
+          0
+         ],
+         "filter": "nearest",
+         "tile": true,
+         "x_bind": "deck.bg_scroll",
+         "y_bind": "deck.bg_scroll",
+         "opacity": 0.55
+        }
+       ],
+       "w": 426,
+       "h": 240,
+       "clip": true
+      }
+     ],
+     "w": 426,
+     "h": 240,
+     "visible": "deck.bg == 1"
+    },
+    {
+     "type": "group",
+     "id": "g115",
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "type": "nine",
+       "id": "n92",
+       "src": "frames/band.png",
+       "x": 8,
+       "y": 4,
+       "w": 112,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t93",
+       "x": 19,
+       "y": 10,
+       "w": 96,
+       "h": 14,
+       "text": "{deck.name}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip"
+      },
+      {
+       "type": "nine",
+       "id": "n94",
+       "src": "frames/band.png",
+       "x": 128,
+       "y": 4,
+       "w": 290,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i95",
+       "src": "disc:deck/s/76-81",
+       "x": 138,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 0
+      },
+      {
+       "type": "text",
+       "id": "t96",
+       "x": 150,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[0]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i97",
+       "src": "disc:deck/s/76-81",
+       "x": 184,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 1
+      },
+      {
+       "type": "text",
+       "id": "t98",
+       "x": 196,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[1]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i99",
+       "src": "disc:deck/s/76-81",
+       "x": 230,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 2
+      },
+      {
+       "type": "text",
+       "id": "t100",
+       "x": 242,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[2]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i101",
+       "src": "disc:deck/s/76-81",
+       "x": 276,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 3
+      },
+      {
+       "type": "text",
+       "id": "t102",
+       "x": 288,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[3]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i103",
+       "src": "disc:deck/s/76-81",
+       "x": 322,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 4
+      },
+      {
+       "type": "text",
+       "id": "t104",
+       "x": 334,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[4]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i105",
+       "src": "disc:deck/s/76-81",
+       "x": 368,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 5
+      },
+      {
+       "type": "text",
+       "id": "t106",
+       "x": 380,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[5]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "nine",
+       "id": "n107",
+       "src": "frames/band.png",
+       "x": 8,
+       "y": 31,
+       "w": 410,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "group",
+       "id": "g114",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "text",
+         "id": "t108",
+         "x": 19,
+         "y": 37,
+         "w": 330,
+         "h": 14,
+         "text": "{deck.card_name}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip"
+        },
+        {
+         "type": "image",
+         "id": "i109",
+         "src": "disc:deck/s/20-25",
+         "x": 358,
+         "y": 36,
+         "w": 14,
+         "h": 16,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           6,
+           1
+          ]
+         },
+         "frame": "deck.card_color - 1",
+         "visible": "deck.card_kind == 0"
+        },
+        {
+         "type": "text",
+         "id": "t110",
+         "x": 376,
+         "y": 37,
+         "w": 8,
+         "h": 14,
+         "text": "{deck.x_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$tag",
+         "overflow": "visible",
+         "visible": "deck.card_kind == 0"
+        },
+        {
+         "type": "text",
+         "id": "t111",
+         "x": 386,
+         "y": 37,
+         "w": 18,
+         "h": 14,
+         "text": "{deck.card_points}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "visible",
+         "align": "right",
+         "visible": "deck.card_kind == 0"
+        },
+        {
+         "type": "image",
+         "id": "i112",
+         "src": "disc:deck/f/18",
+         "x": 388,
+         "y": 36,
+         "w": 16,
+         "h": 16,
+         "filter": "nearest",
+         "visible": "deck.card_kind == 1"
+        },
+        {
+         "type": "image",
+         "id": "i113",
+         "src": "disc:deck/f/19",
+         "x": 370,
+         "y": 36,
+         "w": 34,
+         "h": 16,
+         "filter": "nearest",
+         "visible": "deck.card_kind == 2"
+        }
+       ],
+       "w": 426,
+       "h": 60,
+       "visible": "deck.has_card == 1"
+      }
+     ],
+     "w": 426,
+     "h": 60,
+     "visible": "deck.mode == 0 && deck.info == 0"
+    },
+    {
+     "type": "group",
+     "id": "g129",
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "type": "nine",
+       "id": "n116",
+       "src": "frames/band.png",
+       "x": 8,
+       "y": 4,
+       "w": 410,
+       "h": 52,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t117",
+       "x": 19,
+       "y": 9,
+       "w": 329,
+       "h": 14,
+       "text": "{deck.card_name}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip"
+      },
+      {
+       "type": "image",
+       "id": "i118",
+       "src": "disc:deck/s/20-25",
+       "x": 358,
+       "y": 8,
+       "w": 14,
+       "h": 16,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": "deck.card_color - 1",
+       "visible": "deck.card_kind == 0"
+      },
+      {
+       "type": "text",
+       "id": "t119",
+       "x": 376,
+       "y": 9,
+       "w": 8,
+       "h": 14,
+       "text": "{deck.x_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "overflow": "visible",
+       "visible": "deck.card_kind == 0"
+      },
+      {
+       "type": "text",
+       "id": "t120",
+       "x": 386,
+       "y": 9,
+       "w": 18,
+       "h": 14,
+       "text": "{deck.card_points}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible",
+       "align": "right",
+       "visible": "deck.card_kind == 0"
+      },
+      {
+       "type": "image",
+       "id": "i121",
+       "src": "disc:deck/f/18",
+       "x": 388,
+       "y": 8,
+       "w": 16,
+       "h": 16,
+       "filter": "nearest",
+       "visible": "deck.card_kind == 1"
+      },
+      {
+       "type": "image",
+       "id": "i122",
+       "src": "disc:deck/f/19",
+       "x": 370,
+       "y": 8,
+       "w": 34,
+       "h": 16,
+       "filter": "nearest",
+       "visible": "deck.card_kind == 2"
+      },
+      {
+       "type": "text",
+       "id": "t123",
+       "x": 19,
+       "y": 23,
+       "w": 16,
+       "h": 14,
+       "text": "{deck.ap_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "overflow": "visible",
+       "visible": "deck.card_stats == 1"
+      },
+      {
+       "type": "text",
+       "id": "t124",
+       "x": 35,
+       "y": 23,
+       "w": 18,
+       "h": 14,
+       "text": "{deck.card_ap}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip",
+       "align": "right",
+       "visible": "deck.card_stats == 1"
+      },
+      {
+       "type": "text",
+       "id": "t125",
+       "x": 63,
+       "y": 23,
+       "w": 16,
+       "h": 14,
+       "text": "{deck.hp_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "overflow": "visible",
+       "visible": "deck.card_stats == 1"
+      },
+      {
+       "type": "text",
+       "id": "t126",
+       "x": 79,
+       "y": 23,
+       "w": 18,
+       "h": 14,
+       "text": "{deck.card_hp}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip",
+       "align": "right",
+       "visible": "deck.card_stats == 1"
+      },
+      {
+       "type": "text",
+       "id": "t127",
+       "x": 19,
+       "y": 23,
+       "w": 387,
+       "h": 14,
+       "text": "{deck.card_effect1}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip",
+       "visible": "deck.card_stats == 0"
+      },
+      {
+       "type": "text",
+       "id": "t128",
+       "x": 19,
+       "y": 37,
+       "w": 387,
+       "h": 14,
+       "text": "{deck.card_effect2}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip",
+       "visible": "deck.card_stats == 0"
+      }
+     ],
+     "w": 426,
+     "h": 60,
+     "visible": "deck.mode == 0 && deck.info == 1 && deck.has_card == 1",
+     "pivot": [
+      0.5,
+      0
+     ],
+     "anim": [
+      {
+       "on": "when",
+       "when": "deck.info == 1",
+       "loop": false,
+       "dur": 0.12,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02,
+         "opacity": 0.3
+        },
+        {
+         "t": 1,
+         "sx": 1,
+         "opacity": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "g136",
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "type": "nine",
+       "id": "n130",
+       "src": "frames/g2_list_items.png",
+       "x": 8,
+       "y": 58,
+       "w": 294,
+       "h": 166,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "repeat",
+       "id": "rep131",
+       "list": "deck.card",
+       "component": "cd_cell",
+       "max": 40,
+       "x": 11,
+       "y": 61,
+       "layout": "grid",
+       "cols": 9,
+       "gap": 0
+      },
+      {
+       "type": "image",
+       "id": "i474",
+       "src": "disc:deck/grid/0",
+       "x": 11,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[0].cell",
+       "visible": "deck.card[0].at == 0 && deck.card > 0",
+       "cut": 5,
+       "corners": "tl"
+      },
+      {
+       "type": "image",
+       "id": "i475",
+       "src": "disc:deck/grid/1",
+       "x": 11,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[0].cell",
+       "visible": "deck.card[0].at == 1 && deck.card > 0",
+       "cut": 5,
+       "corners": "tl"
+      },
+      {
+       "type": "image",
+       "id": "i476",
+       "src": "disc:deck/grid/2",
+       "x": 11,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[0].cell",
+       "visible": "deck.card[0].at == 2 && deck.card > 0",
+       "cut": 5,
+       "corners": "tl"
+      },
+      {
+       "type": "image",
+       "id": "i477",
+       "src": "disc:deck/grid/3",
+       "x": 11,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[0].cell",
+       "visible": "deck.card[0].at == 3 && deck.card > 0",
+       "cut": 5,
+       "corners": "tl"
+      },
+      {
+       "type": "image",
+       "id": "i478",
+       "src": "disc:deck/grid/4",
+       "x": 11,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[0].cell",
+       "visible": "deck.card[0].at == 4 && deck.card > 0",
+       "cut": 5,
+       "corners": "tl"
+      },
+      {
+       "type": "image",
+       "id": "i479",
+       "src": "disc:deck/grid/0",
+       "x": 267,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[8].cell",
+       "visible": "deck.card[8].at == 0 && deck.card > 8",
+       "cut": 5,
+       "corners": "tr"
+      },
+      {
+       "type": "image",
+       "id": "i480",
+       "src": "disc:deck/grid/1",
+       "x": 267,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[8].cell",
+       "visible": "deck.card[8].at == 1 && deck.card > 8",
+       "cut": 5,
+       "corners": "tr"
+      },
+      {
+       "type": "image",
+       "id": "i481",
+       "src": "disc:deck/grid/2",
+       "x": 267,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[8].cell",
+       "visible": "deck.card[8].at == 2 && deck.card > 8",
+       "cut": 5,
+       "corners": "tr"
+      },
+      {
+       "type": "image",
+       "id": "i482",
+       "src": "disc:deck/grid/3",
+       "x": 267,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[8].cell",
+       "visible": "deck.card[8].at == 3 && deck.card > 8",
+       "cut": 5,
+       "corners": "tr"
+      },
+      {
+       "type": "image",
+       "id": "i483",
+       "src": "disc:deck/grid/4",
+       "x": 267,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[8].cell",
+       "visible": "deck.card[8].at == 4 && deck.card > 8",
+       "cut": 5,
+       "corners": "tr"
+      },
+      {
+       "type": "image",
+       "id": "i484",
+       "src": "disc:deck/grid/0",
+       "x": 11,
+       "y": 189,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[36].cell",
+       "visible": "deck.card[36].at == 0 && deck.card > 36",
+       "cut": 5,
+       "corners": "bl"
+      },
+      {
+       "type": "image",
+       "id": "i485",
+       "src": "disc:deck/grid/1",
+       "x": 11,
+       "y": 189,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[36].cell",
+       "visible": "deck.card[36].at == 1 && deck.card > 36",
+       "cut": 5,
+       "corners": "bl"
+      },
+      {
+       "type": "image",
+       "id": "i486",
+       "src": "disc:deck/grid/2",
+       "x": 11,
+       "y": 189,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[36].cell",
+       "visible": "deck.card[36].at == 2 && deck.card > 36",
+       "cut": 5,
+       "corners": "bl"
+      },
+      {
+       "type": "image",
+       "id": "i487",
+       "src": "disc:deck/grid/3",
+       "x": 11,
+       "y": 189,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[36].cell",
+       "visible": "deck.card[36].at == 3 && deck.card > 36",
+       "cut": 5,
+       "corners": "bl"
+      },
+      {
+       "type": "image",
+       "id": "i488",
+       "src": "disc:deck/grid/4",
+       "x": 11,
+       "y": 189,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[36].cell",
+       "visible": "deck.card[36].at == 4 && deck.card > 36",
+       "cut": 5,
+       "corners": "bl"
+      },
+      {
+       "type": "text",
+       "id": "t132",
+       "x": 142,
+       "y": 192,
+       "w": 16,
+       "h": 9,
+       "text": "{deck.r1}",
+       "font": "f3_button",
+       "size": 12,
+       "color": "#ffffff",
+       "overflow": "visible",
+       "visible": "deck.has_r1_img == 0"
+      },
+      {
+       "type": "image",
+       "id": "i133",
+       "x": 142,
+       "y": 191,
+       "w": 12,
+       "h": 12,
+       "filter": "linear",
+       "bind": "deck.r1_img",
+       "fit": "contain",
+       "visible": "deck.has_r1_img == 1"
+      },
+      {
+       "type": "text",
+       "id": "t134",
+       "x": 157,
+       "y": 191,
+       "w": 141,
+       "h": 14,
+       "text": "{deck.hint_info}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "overflow": "clip"
+      },
+      {
+       "type": "text",
+       "id": "t135",
+       "x": 142,
+       "y": 206,
+       "w": 156,
+       "h": 14,
+       "text": "{deck.hint_sort}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "overflow": "clip"
+      }
+     ],
+     "w": 426,
+     "h": 240,
+     "visible": "deck.mode == 0 && deck.open == 1",
+     "pivot": [
+      0.5,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "when",
+       "when": "deck.open == 1",
+       "loop": false,
+       "dur": 0.12,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02,
+         "opacity": 0.3
+        },
+        {
+         "t": 1,
+         "sx": 1,
+         "opacity": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "g144",
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "type": "nine",
+       "id": "n137",
+       "src": "frames/g2_list_items.png",
+       "x": 306,
+       "y": 58,
+       "w": 112,
+       "h": 166,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "group",
+       "id": "g143",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "image",
+         "id": "i138",
+         "src": "disc:deck/tile/0",
+         "x": 322,
+         "y": 95,
+         "w": 80,
+         "h": 92,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           8
+          ]
+         },
+         "frame": "deck.card_cell",
+         "visible": "deck.card_sheet == 0"
+        },
+        {
+         "type": "image",
+         "id": "i139",
+         "src": "disc:deck/tile/1",
+         "x": 322,
+         "y": 95,
+         "w": 80,
+         "h": 92,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           8
+          ]
+         },
+         "frame": "deck.card_cell",
+         "visible": "deck.card_sheet == 1"
+        },
+        {
+         "type": "image",
+         "id": "i140",
+         "src": "disc:deck/tile/2",
+         "x": 322,
+         "y": 95,
+         "w": 80,
+         "h": 92,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           8
+          ]
+         },
+         "frame": "deck.card_cell",
+         "visible": "deck.card_sheet == 2"
+        },
+        {
+         "type": "image",
+         "id": "i141",
+         "src": "disc:deck/tile/3",
+         "x": 322,
+         "y": 95,
+         "w": 80,
+         "h": 92,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           8
+          ]
+         },
+         "frame": "deck.card_cell",
+         "visible": "deck.card_sheet == 3"
+        },
+        {
+         "type": "image",
+         "id": "i142",
+         "src": "disc:deck/tile/4",
+         "x": 322,
+         "y": 95,
+         "w": 80,
+         "h": 92,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           8
+          ]
+         },
+         "frame": "deck.card_cell",
+         "visible": "deck.card_sheet == 4"
+        }
+       ],
+       "w": 426,
+       "h": 240,
+       "visible": "deck.has_card == 1"
+      }
+     ],
+     "w": 426,
+     "h": 240,
+     "visible": "deck.mode == 0 && deck.open == 1"
+    },
+    {
+     "type": "text",
+     "id": "t145",
+     "x": 258,
+     "y": 225,
+     "w": 154,
+     "h": 14,
+     "text": "{deck.hint_back}",
+     "font": "f1",
+     "size": 12,
+     "color": "$tag",
+     "overflow": "clip",
+     "align": "right",
+     "visible": "deck.mode == 0"
+    },
+    {
+     "type": "group",
+     "id": "g187",
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "type": "nine",
+       "id": "n92",
+       "src": "frames/band.png",
+       "x": 8,
+       "y": 4,
+       "w": 112,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t93",
+       "x": 19,
+       "y": 10,
+       "w": 96,
+       "h": 14,
+       "text": "{deck.name}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip"
+      },
+      {
+       "type": "nine",
+       "id": "n94",
+       "src": "frames/band.png",
+       "x": 128,
+       "y": 4,
+       "w": 290,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i95",
+       "src": "disc:deck/s/76-81",
+       "x": 138,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 0
+      },
+      {
+       "type": "text",
+       "id": "t96",
+       "x": 150,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[0]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i97",
+       "src": "disc:deck/s/76-81",
+       "x": 184,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 1
+      },
+      {
+       "type": "text",
+       "id": "t98",
+       "x": 196,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[1]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i99",
+       "src": "disc:deck/s/76-81",
+       "x": 230,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 2
+      },
+      {
+       "type": "text",
+       "id": "t100",
+       "x": 242,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[2]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i101",
+       "src": "disc:deck/s/76-81",
+       "x": 276,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 3
+      },
+      {
+       "type": "text",
+       "id": "t102",
+       "x": 288,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[3]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i103",
+       "src": "disc:deck/s/76-81",
+       "x": 322,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 4
+      },
+      {
+       "type": "text",
+       "id": "t104",
+       "x": 334,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[4]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i105",
+       "src": "disc:deck/s/76-81",
+       "x": 368,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 5
+      },
+      {
+       "type": "text",
+       "id": "t106",
+       "x": 380,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[5]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "nine",
+       "id": "n146",
+       "src": "frames/g2_list_items.png",
+       "x": 8,
+       "y": 30,
+       "w": 214,
+       "h": 150,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "repeat",
+       "id": "rep147",
+       "list": "deck.list",
+       "component": "cd_row",
+       "max": 8,
+       "x": 17,
+       "y": 41,
+       "layout": "column",
+       "gap": 0
+      },
+      {
+       "type": "group",
+       "id": "g152",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "nine",
+         "id": "n148",
+         "src": "frames/cd_track.png",
+         "x": 187,
+         "y": 45,
+         "w": 6,
+         "h": 118,
+         "slice": [
+          2,
+          2,
+          2,
+          2
+         ],
+         "filter": "nearest"
+        },
+        {
+         "type": "nine",
+         "id": "n149",
+         "src": "frames/cd_thumb.png",
+         "x": 187,
+         "y": 45,
+         "w": 6,
+         "h": 16,
+         "slice": [
+          2,
+          2,
+          2,
+          2
+         ],
+         "filter": "nearest",
+         "y_bind": "deck.list_top * 102 / (deck.list_total - 8)"
+        },
+        {
+         "type": "image",
+         "id": "i150",
+         "src": "disc:deck/f/69",
+         "x": 185,
+         "y": 37,
+         "w": 10,
+         "h": 7,
+         "filter": "nearest",
+         "visible": "deck.has_up == 1"
+        },
+        {
+         "type": "image",
+         "id": "i151",
+         "src": "disc:deck/f/70",
+         "x": 185,
+         "y": 165,
+         "w": 10,
+         "h": 7,
+         "filter": "nearest",
+         "visible": "deck.has_down == 1"
+        }
+       ],
+       "w": 426,
+       "h": 240,
+       "visible": "deck.list_scrolls == 1"
+      },
+      {
+       "type": "nine",
+       "id": "n153",
+       "src": "frames/g2_list_items.png",
+       "x": 226,
+       "y": 30,
+       "w": 192,
+       "h": 150,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "group",
+       "id": "g165",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "text",
+         "id": "t154",
+         "x": 234,
+         "y": 37,
+         "w": 178,
+         "h": 14,
+         "text": "{deck.card_name}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip"
+        },
+        {
+         "type": "image",
+         "id": "i155",
+         "src": "disc:deck/tile/0",
+         "x": 234,
+         "y": 56,
+         "w": 80,
+         "h": 92,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           8
+          ]
+         },
+         "frame": "deck.card_cell",
+         "visible": "deck.card_sheet == 0"
+        },
+        {
+         "type": "image",
+         "id": "i156",
+         "src": "disc:deck/tile/1",
+         "x": 234,
+         "y": 56,
+         "w": 80,
+         "h": 92,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           8
+          ]
+         },
+         "frame": "deck.card_cell",
+         "visible": "deck.card_sheet == 1"
+        },
+        {
+         "type": "image",
+         "id": "i157",
+         "src": "disc:deck/tile/2",
+         "x": 234,
+         "y": 56,
+         "w": 80,
+         "h": 92,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           8
+          ]
+         },
+         "frame": "deck.card_cell",
+         "visible": "deck.card_sheet == 2"
+        },
+        {
+         "type": "image",
+         "id": "i158",
+         "src": "disc:deck/tile/3",
+         "x": 234,
+         "y": 56,
+         "w": 80,
+         "h": 92,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           8
+          ]
+         },
+         "frame": "deck.card_cell",
+         "visible": "deck.card_sheet == 3"
+        },
+        {
+         "type": "image",
+         "id": "i159",
+         "src": "disc:deck/tile/4",
+         "x": 234,
+         "y": 56,
+         "w": 80,
+         "h": 92,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           8
+          ]
+         },
+         "frame": "deck.card_cell",
+         "visible": "deck.card_sheet == 4"
+        },
+        {
+         "type": "image",
+         "id": "i160",
+         "src": "disc:deck/s/20-25",
+         "x": 360,
+         "y": 57,
+         "w": 14,
+         "h": 16,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           6,
+           1
+          ]
+         },
+         "frame": "deck.card_color - 1",
+         "visible": "deck.card_kind == 0"
+        },
+        {
+         "type": "text",
+         "id": "t161",
+         "x": 378,
+         "y": 58,
+         "w": 8,
+         "h": 14,
+         "text": "{deck.x_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$tag",
+         "overflow": "visible",
+         "visible": "deck.card_kind == 0"
+        },
+        {
+         "type": "text",
+         "id": "t162",
+         "x": 388,
+         "y": 58,
+         "w": 18,
+         "h": 14,
+         "text": "{deck.card_points}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "visible",
+         "align": "right",
+         "visible": "deck.card_kind == 0"
+        },
+        {
+         "type": "image",
+         "id": "i163",
+         "src": "disc:deck/f/18",
+         "x": 390,
+         "y": 57,
+         "w": 16,
+         "h": 16,
+         "filter": "nearest",
+         "visible": "deck.card_kind == 1"
+        },
+        {
+         "type": "image",
+         "id": "i164",
+         "src": "disc:deck/f/19",
+         "x": 372,
+         "y": 57,
+         "w": 34,
+         "h": 16,
+         "filter": "nearest",
+         "visible": "deck.card_kind == 2"
+        }
+       ],
+       "w": 426,
+       "h": 240,
+       "visible": "deck.has_card == 1"
+      },
+      {
+       "type": "nine",
+       "id": "n166",
+       "src": "frames/band.png",
+       "x": 8,
+       "y": 183,
+       "w": 410,
+       "h": 55,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "group",
+       "id": "g173",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "text",
+         "id": "t167",
+         "x": 19,
+         "y": 191,
+         "w": 16,
+         "h": 14,
+         "text": "{deck.ap_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$tag",
+         "overflow": "visible",
+         "visible": "deck.card_stats == 1"
+        },
+        {
+         "type": "text",
+         "id": "t168",
+         "x": 35,
+         "y": 191,
+         "w": 18,
+         "h": 14,
+         "text": "{deck.card_ap}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip",
+         "align": "right",
+         "visible": "deck.card_stats == 1"
+        },
+        {
+         "type": "text",
+         "id": "t169",
+         "x": 19,
+         "y": 205,
+         "w": 16,
+         "h": 14,
+         "text": "{deck.hp_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$tag",
+         "overflow": "visible",
+         "visible": "deck.card_stats == 1"
+        },
+        {
+         "type": "text",
+         "id": "t170",
+         "x": 35,
+         "y": 205,
+         "w": 18,
+         "h": 14,
+         "text": "{deck.card_hp}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip",
+         "align": "right",
+         "visible": "deck.card_stats == 1"
+        },
+        {
+         "type": "text",
+         "id": "t171",
+         "x": 19,
+         "y": 191,
+         "w": 310,
+         "h": 14,
+         "text": "{deck.card_effect1}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip",
+         "visible": "deck.card_stats == 0"
+        },
+        {
+         "type": "text",
+         "id": "t172",
+         "x": 19,
+         "y": 205,
+         "w": 310,
+         "h": 14,
+         "text": "{deck.card_effect2}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip",
+         "visible": "deck.card_stats == 0"
+        }
+       ],
+       "w": 426,
+       "h": 240,
+       "visible": "deck.has_card == 1"
+      },
+      {
+       "type": "group",
+       "id": "g180",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "image",
+         "id": "i174",
+         "src": "disc:battle/31",
+         "x": 342,
+         "y": 193,
+         "w": 8,
+         "h": 8,
+         "filter": "nearest",
+         "opacity": 0.4,
+         "states": [
+          {
+           "when": "deck.has_up == 1",
+           "set": {
+            "opacity": 1
+           }
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "id": "t175",
+         "x": 352,
+         "y": 192,
+         "w": 16,
+         "h": 9,
+         "text": "{deck.l1}",
+         "font": "f3_button",
+         "size": 12,
+         "color": "#ffffff",
+         "overflow": "visible",
+         "visible": "deck.has_l1_img == 0",
+         "opacity": 0.4,
+         "states": [
+          {
+           "when": "deck.has_up == 1",
+           "set": {
+            "opacity": 1
+           }
+          }
+         ]
+        },
+        {
+         "type": "image",
+         "id": "i176",
+         "x": 352,
+         "y": 191,
+         "w": 12,
+         "h": 12,
+         "filter": "linear",
+         "bind": "deck.l1_img",
+         "fit": "contain",
+         "visible": "deck.has_l1_img == 1",
+         "opacity": 0.4,
+         "states": [
+          {
+           "when": "deck.has_up == 1",
+           "set": {
+            "opacity": 1
+           }
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "id": "t177",
+         "x": 380,
+         "y": 192,
+         "w": 16,
+         "h": 9,
+         "text": "{deck.r1}",
+         "font": "f3_button",
+         "size": 12,
+         "color": "#ffffff",
+         "overflow": "visible",
+         "visible": "deck.has_r1_img == 0",
+         "opacity": 0.4,
+         "states": [
+          {
+           "when": "deck.has_down == 1",
+           "set": {
+            "opacity": 1
+           }
+          }
+         ]
+        },
+        {
+         "type": "image",
+         "id": "i178",
+         "x": 380,
+         "y": 191,
+         "w": 12,
+         "h": 12,
+         "filter": "linear",
+         "bind": "deck.r1_img",
+         "fit": "contain",
+         "visible": "deck.has_r1_img == 1",
+         "opacity": 0.4,
+         "states": [
+          {
+           "when": "deck.has_down == 1",
+           "set": {
+            "opacity": 1
+           }
+          }
+         ]
+        },
+        {
+         "type": "image",
+         "id": "i179",
+         "src": "disc:battle/32",
+         "x": 396,
+         "y": 193,
+         "w": 8,
+         "h": 8,
+         "filter": "nearest",
+         "opacity": 0.4,
+         "states": [
+          {
+           "when": "deck.has_down == 1",
+           "set": {
+            "opacity": 1
+           }
+          }
+         ]
+        }
+       ],
+       "w": 426,
+       "h": 240,
+       "visible": "deck.list_scrolls == 1"
+      },
+      {
+       "type": "text",
+       "id": "t181",
+       "x": 258,
+       "y": 207,
+       "w": 146,
+       "h": 14,
+       "text": "{deck.hint_back}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "overflow": "clip",
+       "align": "right"
+      },
+      {
+       "type": "group",
+       "id": "g186",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "rect",
+         "id": "r182",
+         "x": 0,
+         "y": 0,
+         "w": 426,
+         "h": 240,
+         "fill": "#000000",
+         "opacity": 0.35
+        },
+        {
+         "type": "nine",
+         "id": "n183",
+         "src": "frames/band.png",
+         "x": 73,
+         "y": 84,
+         "w": 280,
+         "h": 46,
+         "slice": [
+          10,
+          10,
+          10,
+          10
+         ],
+         "filter": "nearest"
+        },
+        {
+         "type": "text",
+         "id": "t184",
+         "x": 87,
+         "y": 93,
+         "w": 256,
+         "h": 14,
+         "text": "{deck.msg1}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip"
+        },
+        {
+         "type": "text",
+         "id": "t185",
+         "x": 87,
+         "y": 107,
+         "w": 256,
+         "h": 14,
+         "text": "{deck.msg2}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip"
+        }
+       ],
+       "w": 426,
+       "h": 240,
+       "visible": "deck.message == 1",
+       "pivot": [
+        0.5,
+        0.5
+       ],
+       "anim": [
+        {
+         "on": "when",
+         "when": "deck.message == 1",
+         "loop": false,
+         "dur": 0.12,
+         "ease": "sine",
+         "keys": [
+          {
+           "t": 0,
+           "sx": 0.02,
+           "opacity": 0.3
+          },
+          {
+           "t": 1,
+           "sx": 1,
+           "opacity": 1
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "w": 426,
+     "h": 240,
+     "visible": "deck.mode == 1 && deck.open == 1",
+     "pivot": [
+      0.5,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "when",
+       "when": "deck.open == 1",
+       "loop": false,
+       "dur": 0.12,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02,
+         "opacity": 0.3
+        },
+        {
+         "t": 1,
+         "sx": 1,
+         "opacity": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "anchor": "tc",
+   "w": 426,
+   "h": 240,
+   "visible": "view.wide",
+   "anim": [
+    {
+     "on": "show",
+     "dur": 0.12,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0
+      },
+      {
+       "t": 1,
+       "opacity": 1
+      }
+     ]
+    },
+    {
+     "on": "hide",
+     "dur": 0.15,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 1
+      },
+      {
+       "t": 1,
+       "opacity": 0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "id": "narrow",
+   "x": 0,
+   "y": 0,
+   "children": [
+    {
+     "type": "group",
+     "id": "g192",
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "type": "rect",
+       "id": "r189",
+       "x": 0,
+       "y": 0,
+       "w": 320,
+       "h": 240,
+       "fill": "#000000"
+      },
+      {
+       "type": "group",
+       "id": "g191",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "nine",
+         "id": "n190",
+         "src": "disc:deck/bg",
+         "x": -96,
+         "y": -96,
+         "w": 512,
+         "h": 336,
+         "slice": [
+          0,
+          0,
+          0,
+          0
+         ],
+         "filter": "nearest",
+         "tile": true,
+         "x_bind": "deck.bg_scroll",
+         "y_bind": "deck.bg_scroll",
+         "opacity": 0.55
+        }
+       ],
+       "w": 320,
+       "h": 240,
+       "clip": true
+      }
+     ],
+     "w": 320,
+     "h": 240,
+     "visible": "deck.bg == 1"
+    },
+    {
+     "type": "group",
+     "id": "g216",
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "type": "nine",
+       "id": "n193",
+       "src": "frames/band.png",
+       "x": 4,
+       "y": 4,
+       "w": 92,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t194",
+       "x": 15,
+       "y": 10,
+       "w": 76,
+       "h": 14,
+       "text": "{deck.name}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip"
+      },
+      {
+       "type": "nine",
+       "id": "n195",
+       "src": "frames/band.png",
+       "x": 100,
+       "y": 4,
+       "w": 216,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i196",
+       "src": "disc:deck/s/76-81",
+       "x": 107,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 0
+      },
+      {
+       "type": "text",
+       "id": "t197",
+       "x": 119,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[0]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i198",
+       "src": "disc:deck/s/76-81",
+       "x": 142,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 1
+      },
+      {
+       "type": "text",
+       "id": "t199",
+       "x": 154,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[1]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i200",
+       "src": "disc:deck/s/76-81",
+       "x": 177,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 2
+      },
+      {
+       "type": "text",
+       "id": "t201",
+       "x": 189,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[2]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i202",
+       "src": "disc:deck/s/76-81",
+       "x": 212,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 3
+      },
+      {
+       "type": "text",
+       "id": "t203",
+       "x": 224,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[3]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i204",
+       "src": "disc:deck/s/76-81",
+       "x": 247,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 4
+      },
+      {
+       "type": "text",
+       "id": "t205",
+       "x": 259,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[4]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i206",
+       "src": "disc:deck/s/76-81",
+       "x": 282,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 5
+      },
+      {
+       "type": "text",
+       "id": "t207",
+       "x": 294,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[5]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "nine",
+       "id": "n208",
+       "src": "frames/band.png",
+       "x": 4,
+       "y": 31,
+       "w": 312,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "group",
+       "id": "g215",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "text",
+         "id": "t209",
+         "x": 15,
+         "y": 37,
+         "w": 232,
+         "h": 14,
+         "text": "{deck.card_name}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip"
+        },
+        {
+         "type": "image",
+         "id": "i210",
+         "src": "disc:deck/s/20-25",
+         "x": 256,
+         "y": 36,
+         "w": 14,
+         "h": 16,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           6,
+           1
+          ]
+         },
+         "frame": "deck.card_color - 1",
+         "visible": "deck.card_kind == 0"
+        },
+        {
+         "type": "text",
+         "id": "t211",
+         "x": 274,
+         "y": 37,
+         "w": 8,
+         "h": 14,
+         "text": "{deck.x_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$tag",
+         "overflow": "visible",
+         "visible": "deck.card_kind == 0"
+        },
+        {
+         "type": "text",
+         "id": "t212",
+         "x": 284,
+         "y": 37,
+         "w": 18,
+         "h": 14,
+         "text": "{deck.card_points}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "visible",
+         "align": "right",
+         "visible": "deck.card_kind == 0"
+        },
+        {
+         "type": "image",
+         "id": "i213",
+         "src": "disc:deck/f/18",
+         "x": 286,
+         "y": 36,
+         "w": 16,
+         "h": 16,
+         "filter": "nearest",
+         "visible": "deck.card_kind == 1"
+        },
+        {
+         "type": "image",
+         "id": "i214",
+         "src": "disc:deck/f/19",
+         "x": 268,
+         "y": 36,
+         "w": 34,
+         "h": 16,
+         "filter": "nearest",
+         "visible": "deck.card_kind == 2"
+        }
+       ],
+       "w": 320,
+       "h": 60,
+       "visible": "deck.has_card == 1"
+      }
+     ],
+     "w": 320,
+     "h": 60,
+     "visible": "deck.mode == 0 && deck.info == 0"
+    },
+    {
+     "type": "group",
+     "id": "g235",
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "type": "nine",
+       "id": "n217",
+       "src": "frames/band.png",
+       "x": 4,
+       "y": 4,
+       "w": 312,
+       "h": 52,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i218",
+       "src": "disc:deck/tile/0",
+       "x": 12,
+       "y": 7,
+       "w": 40,
+       "h": 46,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card_cell",
+       "visible": "deck.card_sheet == 0"
+      },
+      {
+       "type": "image",
+       "id": "i219",
+       "src": "disc:deck/tile/1",
+       "x": 12,
+       "y": 7,
+       "w": 40,
+       "h": 46,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card_cell",
+       "visible": "deck.card_sheet == 1"
+      },
+      {
+       "type": "image",
+       "id": "i220",
+       "src": "disc:deck/tile/2",
+       "x": 12,
+       "y": 7,
+       "w": 40,
+       "h": 46,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card_cell",
+       "visible": "deck.card_sheet == 2"
+      },
+      {
+       "type": "image",
+       "id": "i221",
+       "src": "disc:deck/tile/3",
+       "x": 12,
+       "y": 7,
+       "w": 40,
+       "h": 46,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card_cell",
+       "visible": "deck.card_sheet == 3"
+      },
+      {
+       "type": "image",
+       "id": "i222",
+       "src": "disc:deck/tile/4",
+       "x": 12,
+       "y": 7,
+       "w": 40,
+       "h": 46,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card_cell",
+       "visible": "deck.card_sheet == 4"
+      },
+      {
+       "type": "text",
+       "id": "t223",
+       "x": 62,
+       "y": 9,
+       "w": 184,
+       "h": 14,
+       "text": "{deck.card_name}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip"
+      },
+      {
+       "type": "image",
+       "id": "i224",
+       "src": "disc:deck/s/20-25",
+       "x": 256,
+       "y": 8,
+       "w": 14,
+       "h": 16,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": "deck.card_color - 1",
+       "visible": "deck.card_kind == 0"
+      },
+      {
+       "type": "text",
+       "id": "t225",
+       "x": 274,
+       "y": 9,
+       "w": 8,
+       "h": 14,
+       "text": "{deck.x_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "overflow": "visible",
+       "visible": "deck.card_kind == 0"
+      },
+      {
+       "type": "text",
+       "id": "t226",
+       "x": 284,
+       "y": 9,
+       "w": 18,
+       "h": 14,
+       "text": "{deck.card_points}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible",
+       "align": "right",
+       "visible": "deck.card_kind == 0"
+      },
+      {
+       "type": "image",
+       "id": "i227",
+       "src": "disc:deck/f/18",
+       "x": 286,
+       "y": 8,
+       "w": 16,
+       "h": 16,
+       "filter": "nearest",
+       "visible": "deck.card_kind == 1"
+      },
+      {
+       "type": "image",
+       "id": "i228",
+       "src": "disc:deck/f/19",
+       "x": 268,
+       "y": 8,
+       "w": 34,
+       "h": 16,
+       "filter": "nearest",
+       "visible": "deck.card_kind == 2"
+      },
+      {
+       "type": "text",
+       "id": "t229",
+       "x": 62,
+       "y": 23,
+       "w": 16,
+       "h": 14,
+       "text": "{deck.ap_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "overflow": "visible",
+       "visible": "deck.card_stats == 1"
+      },
+      {
+       "type": "text",
+       "id": "t230",
+       "x": 78,
+       "y": 23,
+       "w": 18,
+       "h": 14,
+       "text": "{deck.card_ap}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip",
+       "align": "right",
+       "visible": "deck.card_stats == 1"
+      },
+      {
+       "type": "text",
+       "id": "t231",
+       "x": 106,
+       "y": 23,
+       "w": 16,
+       "h": 14,
+       "text": "{deck.hp_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "overflow": "visible",
+       "visible": "deck.card_stats == 1"
+      },
+      {
+       "type": "text",
+       "id": "t232",
+       "x": 122,
+       "y": 23,
+       "w": 18,
+       "h": 14,
+       "text": "{deck.card_hp}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip",
+       "align": "right",
+       "visible": "deck.card_stats == 1"
+      },
+      {
+       "type": "text",
+       "id": "t233",
+       "x": 62,
+       "y": 23,
+       "w": 242,
+       "h": 14,
+       "text": "{deck.card_effect1}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip",
+       "visible": "deck.card_stats == 0"
+      },
+      {
+       "type": "text",
+       "id": "t234",
+       "x": 62,
+       "y": 37,
+       "w": 242,
+       "h": 14,
+       "text": "{deck.card_effect2}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip",
+       "visible": "deck.card_stats == 0"
+      }
+     ],
+     "w": 320,
+     "h": 60,
+     "visible": "deck.mode == 0 && deck.info == 1 && deck.has_card == 1",
+     "pivot": [
+      0.5,
+      0
+     ],
+     "anim": [
+      {
+       "on": "when",
+       "when": "deck.info == 1",
+       "loop": false,
+       "dur": 0.12,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02,
+         "opacity": 0.3
+        },
+        {
+         "t": 1,
+         "sx": 1,
+         "opacity": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "g242",
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "type": "nine",
+       "id": "n236",
+       "src": "frames/g2_list_items.png",
+       "x": 13,
+       "y": 58,
+       "w": 294,
+       "h": 166,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "repeat",
+       "id": "rep237",
+       "list": "deck.card",
+       "component": "cd_cell",
+       "max": 40,
+       "x": 16,
+       "y": 61,
+       "layout": "grid",
+       "cols": 9,
+       "gap": 0
+      },
+      {
+       "type": "image",
+       "id": "i489",
+       "src": "disc:deck/grid/0",
+       "x": 16,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[0].cell",
+       "visible": "deck.card[0].at == 0 && deck.card > 0",
+       "cut": 5,
+       "corners": "tl"
+      },
+      {
+       "type": "image",
+       "id": "i490",
+       "src": "disc:deck/grid/1",
+       "x": 16,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[0].cell",
+       "visible": "deck.card[0].at == 1 && deck.card > 0",
+       "cut": 5,
+       "corners": "tl"
+      },
+      {
+       "type": "image",
+       "id": "i491",
+       "src": "disc:deck/grid/2",
+       "x": 16,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[0].cell",
+       "visible": "deck.card[0].at == 2 && deck.card > 0",
+       "cut": 5,
+       "corners": "tl"
+      },
+      {
+       "type": "image",
+       "id": "i492",
+       "src": "disc:deck/grid/3",
+       "x": 16,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[0].cell",
+       "visible": "deck.card[0].at == 3 && deck.card > 0",
+       "cut": 5,
+       "corners": "tl"
+      },
+      {
+       "type": "image",
+       "id": "i493",
+       "src": "disc:deck/grid/4",
+       "x": 16,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[0].cell",
+       "visible": "deck.card[0].at == 4 && deck.card > 0",
+       "cut": 5,
+       "corners": "tl"
+      },
+      {
+       "type": "image",
+       "id": "i494",
+       "src": "disc:deck/grid/0",
+       "x": 272,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[8].cell",
+       "visible": "deck.card[8].at == 0 && deck.card > 8",
+       "cut": 5,
+       "corners": "tr"
+      },
+      {
+       "type": "image",
+       "id": "i495",
+       "src": "disc:deck/grid/1",
+       "x": 272,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[8].cell",
+       "visible": "deck.card[8].at == 1 && deck.card > 8",
+       "cut": 5,
+       "corners": "tr"
+      },
+      {
+       "type": "image",
+       "id": "i496",
+       "src": "disc:deck/grid/2",
+       "x": 272,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[8].cell",
+       "visible": "deck.card[8].at == 2 && deck.card > 8",
+       "cut": 5,
+       "corners": "tr"
+      },
+      {
+       "type": "image",
+       "id": "i497",
+       "src": "disc:deck/grid/3",
+       "x": 272,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[8].cell",
+       "visible": "deck.card[8].at == 3 && deck.card > 8",
+       "cut": 5,
+       "corners": "tr"
+      },
+      {
+       "type": "image",
+       "id": "i498",
+       "src": "disc:deck/grid/4",
+       "x": 272,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[8].cell",
+       "visible": "deck.card[8].at == 4 && deck.card > 8",
+       "cut": 5,
+       "corners": "tr"
+      },
+      {
+       "type": "image",
+       "id": "i499",
+       "src": "disc:deck/grid/0",
+       "x": 16,
+       "y": 189,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[36].cell",
+       "visible": "deck.card[36].at == 0 && deck.card > 36",
+       "cut": 5,
+       "corners": "bl"
+      },
+      {
+       "type": "image",
+       "id": "i500",
+       "src": "disc:deck/grid/1",
+       "x": 16,
+       "y": 189,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[36].cell",
+       "visible": "deck.card[36].at == 1 && deck.card > 36",
+       "cut": 5,
+       "corners": "bl"
+      },
+      {
+       "type": "image",
+       "id": "i501",
+       "src": "disc:deck/grid/2",
+       "x": 16,
+       "y": 189,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[36].cell",
+       "visible": "deck.card[36].at == 2 && deck.card > 36",
+       "cut": 5,
+       "corners": "bl"
+      },
+      {
+       "type": "image",
+       "id": "i502",
+       "src": "disc:deck/grid/3",
+       "x": 16,
+       "y": 189,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[36].cell",
+       "visible": "deck.card[36].at == 3 && deck.card > 36",
+       "cut": 5,
+       "corners": "bl"
+      },
+      {
+       "type": "image",
+       "id": "i503",
+       "src": "disc:deck/grid/4",
+       "x": 16,
+       "y": 189,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         8,
+         8
+        ]
+       },
+       "frame": "deck.card[36].cell",
+       "visible": "deck.card[36].at == 4 && deck.card > 36",
+       "cut": 5,
+       "corners": "bl"
+      },
+      {
+       "type": "text",
+       "id": "t238",
+       "x": 147,
+       "y": 192,
+       "w": 16,
+       "h": 9,
+       "text": "{deck.r1}",
+       "font": "f3_button",
+       "size": 12,
+       "color": "#ffffff",
+       "overflow": "visible",
+       "visible": "deck.has_r1_img == 0"
+      },
+      {
+       "type": "image",
+       "id": "i239",
+       "x": 147,
+       "y": 191,
+       "w": 12,
+       "h": 12,
+       "filter": "linear",
+       "bind": "deck.r1_img",
+       "fit": "contain",
+       "visible": "deck.has_r1_img == 1"
+      },
+      {
+       "type": "text",
+       "id": "t240",
+       "x": 162,
+       "y": 191,
+       "w": 141,
+       "h": 14,
+       "text": "{deck.hint_info}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "overflow": "clip"
+      },
+      {
+       "type": "text",
+       "id": "t241",
+       "x": 147,
+       "y": 206,
+       "w": 156,
+       "h": 14,
+       "text": "{deck.hint_sort}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "overflow": "clip"
+      }
+     ],
+     "w": 320,
+     "h": 240,
+     "visible": "deck.mode == 0 && deck.open == 1",
+     "pivot": [
+      0.5,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "when",
+       "when": "deck.open == 1",
+       "loop": false,
+       "dur": 0.12,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02,
+         "opacity": 0.3
+        },
+        {
+         "t": 1,
+         "sx": 1,
+         "opacity": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "id": "t243",
+     "x": 156,
+     "y": 225,
+     "w": 154,
+     "h": 14,
+     "text": "{deck.hint_back}",
+     "font": "f1",
+     "size": 12,
+     "color": "$tag",
+     "overflow": "clip",
+     "align": "right",
+     "visible": "deck.mode == 0"
+    },
+    {
+     "type": "group",
+     "id": "g285",
+     "x": 0,
+     "y": 0,
+     "children": [
+      {
+       "type": "nine",
+       "id": "n193",
+       "src": "frames/band.png",
+       "x": 4,
+       "y": 4,
+       "w": 92,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t194",
+       "x": 15,
+       "y": 10,
+       "w": 76,
+       "h": 14,
+       "text": "{deck.name}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip"
+      },
+      {
+       "type": "nine",
+       "id": "n195",
+       "src": "frames/band.png",
+       "x": 100,
+       "y": 4,
+       "w": 216,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i196",
+       "src": "disc:deck/s/76-81",
+       "x": 107,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 0
+      },
+      {
+       "type": "text",
+       "id": "t197",
+       "x": 119,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[0]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i198",
+       "src": "disc:deck/s/76-81",
+       "x": 142,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 1
+      },
+      {
+       "type": "text",
+       "id": "t199",
+       "x": 154,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[1]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i200",
+       "src": "disc:deck/s/76-81",
+       "x": 177,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 2
+      },
+      {
+       "type": "text",
+       "id": "t201",
+       "x": 189,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[2]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i202",
+       "src": "disc:deck/s/76-81",
+       "x": 212,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 3
+      },
+      {
+       "type": "text",
+       "id": "t203",
+       "x": 224,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[3]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i204",
+       "src": "disc:deck/s/76-81",
+       "x": 247,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 4
+      },
+      {
+       "type": "text",
+       "id": "t205",
+       "x": 259,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[4]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "image",
+       "id": "i206",
+       "src": "disc:deck/s/76-81",
+       "x": 282,
+       "y": 10,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": 5
+      },
+      {
+       "type": "text",
+       "id": "t207",
+       "x": 294,
+       "y": 9,
+       "w": 20,
+       "h": 14,
+       "text": "{deck.count[5]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "visible"
+      },
+      {
+       "type": "nine",
+       "id": "n244",
+       "src": "frames/g2_list_items.png",
+       "x": 4,
+       "y": 30,
+       "w": 194,
+       "h": 150,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "repeat",
+       "id": "rep245",
+       "list": "deck.list",
+       "component": "cd_row",
+       "max": 8,
+       "x": 13,
+       "y": 41,
+       "layout": "column",
+       "gap": 0
+      },
+      {
+       "type": "group",
+       "id": "g250",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "nine",
+         "id": "n246",
+         "src": "frames/cd_track.png",
+         "x": 183,
+         "y": 45,
+         "w": 6,
+         "h": 118,
+         "slice": [
+          2,
+          2,
+          2,
+          2
+         ],
+         "filter": "nearest"
+        },
+        {
+         "type": "nine",
+         "id": "n247",
+         "src": "frames/cd_thumb.png",
+         "x": 183,
+         "y": 45,
+         "w": 6,
+         "h": 16,
+         "slice": [
+          2,
+          2,
+          2,
+          2
+         ],
+         "filter": "nearest",
+         "y_bind": "deck.list_top * 102 / (deck.list_total - 8)"
+        },
+        {
+         "type": "image",
+         "id": "i248",
+         "src": "disc:deck/f/69",
+         "x": 181,
+         "y": 37,
+         "w": 10,
+         "h": 7,
+         "filter": "nearest",
+         "visible": "deck.has_up == 1"
+        },
+        {
+         "type": "image",
+         "id": "i249",
+         "src": "disc:deck/f/70",
+         "x": 181,
+         "y": 165,
+         "w": 10,
+         "h": 7,
+         "filter": "nearest",
+         "visible": "deck.has_down == 1"
+        }
+       ],
+       "w": 320,
+       "h": 240,
+       "visible": "deck.list_scrolls == 1"
+      },
+      {
+       "type": "nine",
+       "id": "n251",
+       "src": "frames/g2_list_items.png",
+       "x": 202,
+       "y": 30,
+       "w": 114,
+       "h": 150,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "group",
+       "id": "g263",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "text",
+         "id": "t252",
+         "x": 208,
+         "y": 37,
+         "w": 100,
+         "h": 14,
+         "text": "{deck.card_name}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip"
+        },
+        {
+         "type": "image",
+         "id": "i253",
+         "src": "disc:deck/tile/0",
+         "x": 219,
+         "y": 56,
+         "w": 80,
+         "h": 92,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           8
+          ]
+         },
+         "frame": "deck.card_cell",
+         "visible": "deck.card_sheet == 0"
+        },
+        {
+         "type": "image",
+         "id": "i254",
+         "src": "disc:deck/tile/1",
+         "x": 219,
+         "y": 56,
+         "w": 80,
+         "h": 92,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           8
+          ]
+         },
+         "frame": "deck.card_cell",
+         "visible": "deck.card_sheet == 1"
+        },
+        {
+         "type": "image",
+         "id": "i255",
+         "src": "disc:deck/tile/2",
+         "x": 219,
+         "y": 56,
+         "w": 80,
+         "h": 92,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           8
+          ]
+         },
+         "frame": "deck.card_cell",
+         "visible": "deck.card_sheet == 2"
+        },
+        {
+         "type": "image",
+         "id": "i256",
+         "src": "disc:deck/tile/3",
+         "x": 219,
+         "y": 56,
+         "w": 80,
+         "h": 92,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           8
+          ]
+         },
+         "frame": "deck.card_cell",
+         "visible": "deck.card_sheet == 3"
+        },
+        {
+         "type": "image",
+         "id": "i257",
+         "src": "disc:deck/tile/4",
+         "x": 219,
+         "y": 56,
+         "w": 80,
+         "h": 92,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           8,
+           8
+          ]
+         },
+         "frame": "deck.card_cell",
+         "visible": "deck.card_sheet == 4"
+        },
+        {
+         "type": "image",
+         "id": "i258",
+         "src": "disc:deck/s/20-25",
+         "x": 260,
+         "y": 151,
+         "w": 14,
+         "h": 16,
+         "filter": "nearest",
+         "frames": {
+          "grid": [
+           6,
+           1
+          ]
+         },
+         "frame": "deck.card_color - 1",
+         "visible": "deck.card_kind == 0"
+        },
+        {
+         "type": "text",
+         "id": "t259",
+         "x": 278,
+         "y": 152,
+         "w": 8,
+         "h": 14,
+         "text": "{deck.x_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$tag",
+         "overflow": "visible",
+         "visible": "deck.card_kind == 0"
+        },
+        {
+         "type": "text",
+         "id": "t260",
+         "x": 288,
+         "y": 152,
+         "w": 18,
+         "h": 14,
+         "text": "{deck.card_points}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "visible",
+         "align": "right",
+         "visible": "deck.card_kind == 0"
+        },
+        {
+         "type": "image",
+         "id": "i261",
+         "src": "disc:deck/f/18",
+         "x": 290,
+         "y": 151,
+         "w": 16,
+         "h": 16,
+         "filter": "nearest",
+         "visible": "deck.card_kind == 1"
+        },
+        {
+         "type": "image",
+         "id": "i262",
+         "src": "disc:deck/f/19",
+         "x": 272,
+         "y": 151,
+         "w": 34,
+         "h": 16,
+         "filter": "nearest",
+         "visible": "deck.card_kind == 2"
+        }
+       ],
+       "w": 320,
+       "h": 240,
+       "visible": "deck.has_card == 1"
+      },
+      {
+       "type": "nine",
+       "id": "n264",
+       "src": "frames/band.png",
+       "x": 4,
+       "y": 183,
+       "w": 312,
+       "h": 55,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "group",
+       "id": "g271",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "text",
+         "id": "t265",
+         "x": 15,
+         "y": 191,
+         "w": 16,
+         "h": 14,
+         "text": "{deck.ap_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$tag",
+         "overflow": "visible",
+         "visible": "deck.card_stats == 1"
+        },
+        {
+         "type": "text",
+         "id": "t266",
+         "x": 31,
+         "y": 191,
+         "w": 18,
+         "h": 14,
+         "text": "{deck.card_ap}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip",
+         "align": "right",
+         "visible": "deck.card_stats == 1"
+        },
+        {
+         "type": "text",
+         "id": "t267",
+         "x": 15,
+         "y": 205,
+         "w": 16,
+         "h": 14,
+         "text": "{deck.hp_label}",
+         "font": "f1",
+         "size": 12,
+         "color": "$tag",
+         "overflow": "visible",
+         "visible": "deck.card_stats == 1"
+        },
+        {
+         "type": "text",
+         "id": "t268",
+         "x": 31,
+         "y": 205,
+         "w": 18,
+         "h": 14,
+         "text": "{deck.card_hp}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip",
+         "align": "right",
+         "visible": "deck.card_stats == 1"
+        },
+        {
+         "type": "text",
+         "id": "t269",
+         "x": 15,
+         "y": 191,
+         "w": 212,
+         "h": 14,
+         "text": "{deck.card_effect1}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip",
+         "visible": "deck.card_stats == 0"
+        },
+        {
+         "type": "text",
+         "id": "t270",
+         "x": 15,
+         "y": 205,
+         "w": 212,
+         "h": 14,
+         "text": "{deck.card_effect2}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip",
+         "visible": "deck.card_stats == 0"
+        }
+       ],
+       "w": 320,
+       "h": 240,
+       "visible": "deck.has_card == 1"
+      },
+      {
+       "type": "group",
+       "id": "g278",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "image",
+         "id": "i272",
+         "src": "disc:battle/31",
+         "x": 240,
+         "y": 193,
+         "w": 8,
+         "h": 8,
+         "filter": "nearest",
+         "opacity": 0.4,
+         "states": [
+          {
+           "when": "deck.has_up == 1",
+           "set": {
+            "opacity": 1
+           }
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "id": "t273",
+         "x": 250,
+         "y": 192,
+         "w": 16,
+         "h": 9,
+         "text": "{deck.l1}",
+         "font": "f3_button",
+         "size": 12,
+         "color": "#ffffff",
+         "overflow": "visible",
+         "visible": "deck.has_l1_img == 0",
+         "opacity": 0.4,
+         "states": [
+          {
+           "when": "deck.has_up == 1",
+           "set": {
+            "opacity": 1
+           }
+          }
+         ]
+        },
+        {
+         "type": "image",
+         "id": "i274",
+         "x": 250,
+         "y": 191,
+         "w": 12,
+         "h": 12,
+         "filter": "linear",
+         "bind": "deck.l1_img",
+         "fit": "contain",
+         "visible": "deck.has_l1_img == 1",
+         "opacity": 0.4,
+         "states": [
+          {
+           "when": "deck.has_up == 1",
+           "set": {
+            "opacity": 1
+           }
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "id": "t275",
+         "x": 278,
+         "y": 192,
+         "w": 16,
+         "h": 9,
+         "text": "{deck.r1}",
+         "font": "f3_button",
+         "size": 12,
+         "color": "#ffffff",
+         "overflow": "visible",
+         "visible": "deck.has_r1_img == 0",
+         "opacity": 0.4,
+         "states": [
+          {
+           "when": "deck.has_down == 1",
+           "set": {
+            "opacity": 1
+           }
+          }
+         ]
+        },
+        {
+         "type": "image",
+         "id": "i276",
+         "x": 278,
+         "y": 191,
+         "w": 12,
+         "h": 12,
+         "filter": "linear",
+         "bind": "deck.r1_img",
+         "fit": "contain",
+         "visible": "deck.has_r1_img == 1",
+         "opacity": 0.4,
+         "states": [
+          {
+           "when": "deck.has_down == 1",
+           "set": {
+            "opacity": 1
+           }
+          }
+         ]
+        },
+        {
+         "type": "image",
+         "id": "i277",
+         "src": "disc:battle/32",
+         "x": 294,
+         "y": 193,
+         "w": 8,
+         "h": 8,
+         "filter": "nearest",
+         "opacity": 0.4,
+         "states": [
+          {
+           "when": "deck.has_down == 1",
+           "set": {
+            "opacity": 1
+           }
+          }
+         ]
+        }
+       ],
+       "w": 320,
+       "h": 240,
+       "visible": "deck.list_scrolls == 1"
+      },
+      {
+       "type": "text",
+       "id": "t279",
+       "x": 156,
+       "y": 207,
+       "w": 146,
+       "h": 14,
+       "text": "{deck.hint_back}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "overflow": "clip",
+       "align": "right"
+      },
+      {
+       "type": "group",
+       "id": "g284",
+       "x": 0,
+       "y": 0,
+       "children": [
+        {
+         "type": "rect",
+         "id": "r280",
+         "x": 0,
+         "y": 0,
+         "w": 320,
+         "h": 240,
+         "fill": "#000000",
+         "opacity": 0.35
+        },
+        {
+         "type": "nine",
+         "id": "n281",
+         "src": "frames/band.png",
+         "x": 12,
+         "y": 84,
+         "w": 296,
+         "h": 46,
+         "slice": [
+          10,
+          10,
+          10,
+          10
+         ],
+         "filter": "nearest"
+        },
+        {
+         "type": "text",
+         "id": "t282",
+         "x": 26,
+         "y": 93,
+         "w": 272,
+         "h": 14,
+         "text": "{deck.msg1}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip"
+        },
+        {
+         "type": "text",
+         "id": "t283",
+         "x": 26,
+         "y": 107,
+         "w": 272,
+         "h": 14,
+         "text": "{deck.msg2}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip"
+        }
+       ],
+       "w": 320,
+       "h": 240,
+       "visible": "deck.message == 1",
+       "pivot": [
+        0.5,
+        0.5
+       ],
+       "anim": [
+        {
+         "on": "when",
+         "when": "deck.message == 1",
+         "loop": false,
+         "dur": 0.12,
+         "ease": "sine",
+         "keys": [
+          {
+           "t": 0,
+           "sx": 0.02,
+           "opacity": 0.3
+          },
+          {
+           "t": 1,
+           "sx": 1,
+           "opacity": 1
+          }
+         ]
+        }
+       ]
+      }
+     ],
+     "w": 320,
+     "h": 240,
+     "visible": "deck.mode == 1 && deck.open == 1",
+     "pivot": [
+      0.5,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "when",
+       "when": "deck.open == 1",
+       "loop": false,
+       "dur": 0.12,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02,
+         "opacity": 0.3
+        },
+        {
+         "t": 1,
+         "sx": 1,
+         "opacity": 1
+        }
+       ]
+      }
+     ]
+    }
+   ],
+   "anchor": "tc",
+   "w": 320,
+   "h": 240,
+   "visible": "!view.wide",
+   "anim": [
+    {
+     "on": "show",
+     "dur": 0.12,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0
+      },
+      {
+       "t": 1,
+       "opacity": 1
+      }
+     ]
+    },
+    {
+     "on": "hide",
+     "dur": 0.15,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 1
+      },
+      {
+       "t": 1,
+       "opacity": 0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+--- a/src/cardgame/deck_editor/editor.c
++++ b/src/cardgame/deck_editor/editor.c
+@@ -3,6 +3,79 @@
+ 
+ #include "cardgame/deck_editor.h"
+ 
++#ifdef NATIVE
++extern s32 STCRDDEK_nativeScroll;
++void STCRDDEK_nativeText(s32 file, s32 id, char *out, s32 cap);
++void STCRDDEK_nativeLines(s32 file, s32 id, char *l1, char *l2, s32 cap);
++
++/* The editor as the theme's cards_deck_editor shows it, worked out from its own state; the game's windows, cursor and scroll bar are
++   hidden */
++static void STCRDDEK_pushEditor(DeckEditor *task, DeckEditorChildren *children) {
++    static NativeUiDeck d;
++    s32 sub = task->substate;
++    s32 list = (sub >= 20 && sub < 30) || sub >= 60;
++    s32 i;
++    s32 id;
++
++    if (!native_ui_hides("cards_deck_editor")) {
++        return;
++    }
++    __builtin_memset(&d, 0, sizeof d);
++    d.screen = NUD_EDITOR;
++    d.bg = 1;
++    d.bg_scroll = STCRDDEK_nativeScroll;
++    d.lang = LANGUAGE;
++    d.mode = list;
++    d.open = list ? task->panels[2].level != 0 : task->panels[0].level != 0;
++    native_ui_utf8((const unsigned char *)GAME.decks[task->deck].name, d.name, sizeof d.name);
++    for (i = 0; i < 6; i++) {
++        d.count[i] = task->screen->kinds[task->deck][i];
++    }
++    for (i = 0; i < 40; i++) {
++        d.card[i] = GAME.decks[task->deck].cards[i];
++    }
++    /* the cards task lives from substate 2 (made in 1) until 20, 30 or 50 end it */
++    d.dealt = sub >= 2 && sub < 20 ? children->cards->count : 0;
++    d.cell = task->column + task->row * 9;
++    d.cursor = task->cursorShown;
++    d.info = task->panels[1].level != 0;
++    STCRDDEK_nativeText(TEXT_CARD_SHOP, 0x1C + task->infoShown, d.hint_info, sizeof d.hint_info);
++    STCRDDEK_nativeText(TEXT_CARD_SHOP, 0x1F, d.hint_sort, sizeof d.hint_sort);
++    STCRDDEK_nativeText(TEXT_CARD_SHOP, 4, d.hint_back, sizeof d.hint_back);
++    STCRDDEK_nativeText(TEXT_CARD_SHOP, 8, d.x_label, sizeof d.x_label);
++    STCRDDEK_nativeText(TEXT_CARD_SHOP, 0x11, d.ap_label, sizeof d.ap_label);
++    STCRDDEK_nativeText(TEXT_CARD_SHOP, 0x12, d.hp_label, sizeof d.hp_label);
++    id = list ? task->list[task->listTop + task->listCursor] : GAME.decks[task->deck].cards[d.cell];
++    if (id > 0 && (list ? task->panels[3].level != 0 : d.open)) {
++        d.has_card = 1;
++        d.card_id = id;
++        STCRDDEK_nativeText(TEXT_CARD_NAMES, id, d.card_name, sizeof d.card_name);
++        STCRDDEK_nativeLines(TEXT_CARD_EFFECTS, id, d.card_effect[0], d.card_effect[1], sizeof d.card_effect[0]);
++    }
++    if (list) {
++        for (i = 0; i < 8 && task->list[task->listTop + i] != 0; i++) {
++            id = task->list[task->listTop + i];
++            d.list_id[i] = id;
++            d.list_count[i] = task->owned[id];
++            STCRDDEK_nativeText(TEXT_CARD_NAMES, id, d.list_name[i], sizeof d.list_name[0]);
++        }
++        d.list_n = task->panels[2].level != 0 ? i : 0;
++        d.list_sel = task->listCursor;
++        d.list_top = task->listTop;
++        d.list_total = task->listCount;
++        d.grey = sub >= 60;
++        d.message = task->panels[4].level != 0;
++        STCRDDEK_nativeLines(TEXT_CARD_SHOP, 0x1E, d.msg[0], d.msg[1], sizeof d.msg[0]);
++        /* the scroll bar lives from 23 on (the game itself goes on using it until 25 ends it): no width, nothing drawn */
++        if (children->scrollBar != NULL && (sub == 23 || sub == 24 || sub >= 60)) {
++            children->scrollBar->setX(children->scrollBar, 0x125, 0);
++        }
++    }
++    native_ui_deck(&d);
++    native_ui_field_hide_windows();
++}
++#endif
++
+ /* Creates the editor's windows: the title, the deck's name and counts of each
+    kind, the hint, the card under the cursor's name, numbers and text, the
+    list's lines and cursor, the same for the list's card, and the message */
+@@ -238,6 +311,11 @@
+     s32 id;
+     s32 kind;
+ 
++#ifdef NATIVE
++    if (native_ui_hides("cards_deck_editor")) {
++        return; /* the theme draws the panels, the cursor and the list */
++    }
++#endif
+     initSpriteDrawer(&sprite);
+     sprite.setTexture(0x280, 0);
+     sprite.setLayerId(task->layer, task->depth - 2);
+@@ -774,6 +852,9 @@
+     case TASK_RUN:
+         STCRDDEK_stepEditor(task, children);
+         STCRDDEK_drawEditor(task);
++#ifdef NATIVE
++        STCRDDEK_pushEditor(task, children);
++#endif
+         break;
+     case TASK_DONE:
+     case TASK_KILL:

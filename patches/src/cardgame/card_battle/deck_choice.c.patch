@@ -1,0 +1,93 @@
+--- a/src/cardgame/card_battle/deck_choice.c
++++ b/src/cardgame/card_battle/deck_choice.c
+@@ -3,12 +3,53 @@
+ 
+ #include "cardgame/card_battle.h"
+ 
++#ifdef NATIVE
++/* The choice as the theme's cards_deck_folders shows it (deck.battle): the windows fill their rows, the marker the row it is on; each
++   pushes. The game's windows (these and the title the battle opens) are hidden while it shows */
++static NativeUiDeck CARDGAME_nativeDecks;
++
++static void CARDGAME_pushDecks(void) {
++    NativeUiDeck *d = &CARDGAME_nativeDecks;
++    void *texts = FILE_CACHE.load(TEXT_FILE(TEXT_CARD_GAME));
++    char *s = texts != NULL ? getString(texts, 0x41) : NULL;
++
++    d->screen = NUD_FOLDERS_SCREEN;
++    d->battle = 1;
++    d->title_on = 1;
++    d->lang = LANGUAGE;
++    d->title[0] = 0;
++    if (s != NULL) {
++        native_ui_utf8((const unsigned char *)s, d->title, sizeof d->title);
++    }
++    native_ui_deck(d);
++    native_ui_field_hide_windows();
++}
++#endif
++
+ /* Draws the deck marker at its size, cycling its palettes (or running
+    through them once when fast) */
+ void CARDGAME_drawMarker(CardMarker *marker) {
+     SpriteDrawer drawer;
+     s32 row;
+ 
++#ifdef NATIVE
++    if (native_ui_hides("cards_deck_folders")) {
++        s32 i;
++
++        CARDGAME_nativeDecks.sel = -1;
++        for (i = 0; i < 3 && marker->scaleY != 0; i++) {
++            if (marker->y == CARDGAME_deckWindowPos[i].y) {
++                CARDGAME_nativeDecks.sel = i;
++            }
++        }
++        CARDGAME_nativeDecks.chosen = marker->fast ? CARDGAME_nativeDecks.sel : -1;
++        if (marker->scaleY != 0) { /* the marker and the windows stay as tasks once closed: only what is open shows the screen */
++            CARDGAME_pushDecks();
++        }
++        marker->time += GFX.funcs.getFrameTime();
++        return;
++    }
++#endif
+     if (marker->scaleX != 0 && marker->scaleY != 0) {
+         initSpriteDrawer(&drawer);
+         drawer.setPivot(marker->x, marker->y + 19);
+@@ -115,6 +156,23 @@
+     SpriteDrawer icon;
+     s32 i;
+ 
++#ifdef NATIVE
++    if (native_ui_hides("cards_deck_folders")) {
++        NativeUiDeck *d = &CARDGAME_nativeDecks;
++
++        if (window->deck >= 0 && window->deck < 3) {
++            native_ui_utf8((const unsigned char *)GAME.decks[window->deck].name, d->folder[window->deck], sizeof d->folder[0]);
++            for (i = 0; i < 6; i++) {
++                d->folder_count[window->deck][i] = window->counts[i];
++            }
++            d->folder_open[window->deck] = window->scaleX != 0;
++        }
++        if (window->scaleX != 0) {
++            CARDGAME_pushDecks();
++        }
++        return;
++    }
++#endif
+     if (window->scaleX != 0 && window->scaleY != 0) {
+         initSpriteDrawer(&frame);
+         frame.setPivot(window->x, window->y);
+@@ -153,6 +211,12 @@
+         window->phase = 0;
+         window->scaleY = 0x1000;
+         window->scaleX = 0;
++#ifdef NATIVE
++        if (window->deck == 0) { /* a new choice: the rows of the last one are gone */
++            __builtin_memset(&CARDGAME_nativeDecks, 0, sizeof CARDGAME_nativeDecks);
++            CARDGAME_nativeDecks.sel = CARDGAME_nativeDecks.chosen = -1;
++        }
++#endif
+         texts[0] = createTextWindow(0x100, 1, 0, 0);
+         texts[0]->setString(texts[0], GAME.decks[window->deck].name, -1);
+         texts[0]->setPos(texts[0], window->x + 5, window->y + 3);

@@ -1,0 +1,127 @@
+{
+ "component": "cd_tile",
+ "size": [
+  40,
+  46
+ ],
+ "elements": [
+  {
+   "type": "image",
+   "id": "i467",
+   "src": "disc:deck/tile/0",
+   "x": 0,
+   "y": 0,
+   "w": 40,
+   "h": 46,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     8,
+     8
+    ]
+   },
+   "frame": "{item}.cell",
+   "visible": "{item}.sheet == 0"
+  },
+  {
+   "type": "image",
+   "id": "i468",
+   "src": "disc:deck/tile/1",
+   "x": 0,
+   "y": 0,
+   "w": 40,
+   "h": 46,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     8,
+     8
+    ]
+   },
+   "frame": "{item}.cell",
+   "visible": "{item}.sheet == 1"
+  },
+  {
+   "type": "image",
+   "id": "i469",
+   "src": "disc:deck/tile/2",
+   "x": 0,
+   "y": 0,
+   "w": 40,
+   "h": 46,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     8,
+     8
+    ]
+   },
+   "frame": "{item}.cell",
+   "visible": "{item}.sheet == 2"
+  },
+  {
+   "type": "image",
+   "id": "i470",
+   "src": "disc:deck/tile/3",
+   "x": 0,
+   "y": 0,
+   "w": 40,
+   "h": 46,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     8,
+     8
+    ]
+   },
+   "frame": "{item}.cell",
+   "visible": "{item}.sheet == 3"
+  },
+  {
+   "type": "image",
+   "id": "i471",
+   "src": "disc:deck/tile/4",
+   "x": 0,
+   "y": 0,
+   "w": 40,
+   "h": 46,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     8,
+     8
+    ]
+   },
+   "frame": "{item}.cell",
+   "visible": "{item}.sheet == 4"
+  },
+  {
+   "type": "image",
+   "id": "i472",
+   "src": "disc:deck/f/6",
+   "x": 0,
+   "y": 0,
+   "w": 40,
+   "h": 46,
+   "filter": "nearest",
+   "visible": "{item}.seen == 0"
+  },
+  {
+   "type": "nine",
+   "id": "n473",
+   "src": "frames/cd_ring.png",
+   "x": -2,
+   "y": -2,
+   "w": 44,
+   "h": 50,
+   "slice": [
+    6,
+    6,
+    6,
+    6
+   ],
+   "filter": "nearest",
+   "visible": "deck.slot_sel == {index}"
+  }
+ ]
+}

@@ -1,0 +1,95 @@
+--- a/src/cardgame/deck_editor/screen.c
++++ b/src/cardgame/deck_editor/screen.c
+@@ -3,6 +3,69 @@
+ 
+ #include "cardgame/deck_editor.h"
+ 
++#ifdef NATIVE
++/* The interface theme's screens of the overlay (include/native_ui_cards_deck.h): the backdrop's scroll the editor and the name entry show
++   too, and a text of the game's files as UTF-8 */
++s32 STCRDDEK_nativeScroll;
++
++void STCRDDEK_nativeText(s32 file, s32 id, char *out, s32 cap) {
++    void *texts = FILE_CACHE.load(TEXT_FILE(file));
++    char *s = texts != NULL ? getString(texts, id) : NULL;
++
++    out[0] = 0;
++    if (s != NULL) {
++        native_ui_utf8((const unsigned char *)s, out, cap);
++    }
++}
++
++/* The same in two lines (02 01 breaks them) */
++void STCRDDEK_nativeLines(s32 file, s32 id, char *l1, char *l2, s32 cap) {
++    static const unsigned char *const sub[6];
++    static const int sublen[6];
++    void *texts = FILE_CACHE.load(TEXT_FILE(file));
++    char *s = texts != NULL ? getString(texts, id) : NULL;
++
++    l1[0] = l2[0] = 0;
++    if (s != NULL) {
++        native_ui_field_lines((const unsigned char *)s, sub, sublen, l1, l2, cap);
++    }
++}
++
++/* The folders as the theme's cards_deck_folders shows them, worked out from the screen's own state; the game's windows are hidden */
++static void STCRDDEK_pushFolders(DeckScreen *task) {
++    static NativeUiDeck d;
++    s32 i;
++    s32 j;
++
++    if (!native_ui_hides("cards_deck_folders")) {
++        return;
++    }
++    __builtin_memset(&d, 0, sizeof d);
++    d.screen = NUD_FOLDERS_SCREEN;
++    d.bg = 1;
++    d.bg_scroll = task->scroll;
++    d.lang = LANGUAGE;
++    STCRDDEK_nativeText(TEXT_CARD_SHOP, 0x19, d.title, sizeof d.title);
++    STCRDDEK_nativeText(TEXT_CARD_SHOP, 4, d.hint, sizeof d.hint);
++    d.title_on = task->panels[0].level != 0;
++    for (i = 0; i < 3; i++) {
++        native_ui_utf8((const unsigned char *)GAME.decks[i].name, d.folder[i], sizeof d.folder[i]);
++        for (j = 0; j < 6; j++) {
++            d.folder_count[i][j] = task->kinds[i][j];
++        }
++        d.folder_open[i] = task->rowPanels[i].level != 0;
++    }
++    d.sel = task->panels[2].level != 0 ? task->deck : -1;
++    d.chosen = task->chosen ? task->deck : -1;
++    d.options = task->panels[1].level != 0;
++    STCRDDEK_nativeText(TEXT_CARD_SHOP, 0x1A, d.option[0], sizeof d.option[0]);
++    STCRDDEK_nativeText(TEXT_CARD_SHOP, 0x1B, d.option[1], sizeof d.option[1]);
++    d.option_sel = task->renaming;
++    native_ui_deck(&d);
++    native_ui_field_hide_windows();
++}
++#endif
++
+ /* The title, each deck's name and six counts, the two options and the
+    cursor, then every window from the title on takes the cursor's depth */
+ void STCRDDEK_createScreenWindows(DeckScreen *task, DeckScreenChildren *children) {
+@@ -66,6 +129,12 @@
+     } else {
+         task->tick = 1;
+     }
++#ifdef NATIVE
++    STCRDDEK_nativeScroll = task->scroll;
++    if (native_ui_hides("cards_deck_folders")) {
++        return; /* the theme draws the backdrop and the panels */
++    }
++#endif
+     sprite.draw(FILE_CACHE.getEntry(STCRDDEK_SPRITES), 8, task->scroll, task->scroll);
+     sprite.setLayerId(task->layer, task->depth - 1);
+     if (task->panels[0].level != 0) {
+@@ -394,6 +463,9 @@
+     case TASK_RUN:
+         STCRDDEK_stepScreen(task, children);
+         STCRDDEK_drawScreen(task);
++#ifdef NATIVE
++        STCRDDEK_pushFolders(task);
++#endif
+         break;
+     case TASK_DONE:
+         if (task->renaming != 0) {

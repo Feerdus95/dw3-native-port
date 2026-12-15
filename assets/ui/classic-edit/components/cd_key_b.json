@@ -1,0 +1,67 @@
+{
+ "component": "cd_key_b",
+ "size": [
+  16,
+  16
+ ],
+ "elements": [
+  {
+   "type": "group",
+   "id": "g294",
+   "x": 0,
+   "y": 0,
+   "children": [
+    {
+     "type": "nine",
+     "id": "n291",
+     "src": "frames/cd_key.png",
+     "x": 0,
+     "y": 0,
+     "w": 16,
+     "h": 16,
+     "slice": [
+      3,
+      3,
+      3,
+      3
+     ],
+     "filter": "nearest"
+    },
+    {
+     "type": "nine",
+     "id": "n292",
+     "src": "frames/sel_bar.png",
+     "x": 0,
+     "y": 0,
+     "w": 16,
+     "h": 16,
+     "slice": [
+      4,
+      4,
+      4,
+      4
+     ],
+     "filter": "nearest",
+     "visible": "deck.key_sel == {index} + 30"
+    },
+    {
+     "type": "text",
+     "id": "t293",
+     "x": 0,
+     "y": 1,
+     "w": 16,
+     "h": 14,
+     "text": "{{item}.ch}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "overflow": "visible",
+     "align": "center"
+    }
+   ],
+   "w": 16,
+   "h": 16,
+   "visible": "{item}.on == 1"
+  }
+ ]
+}
