@@ -1,0 +1,14 @@
+--- a/include/cardgame/card_packs.h
++++ b/include/cardgame/card_packs.h
+@@ -283,5 +283,11 @@
+ s32 STCRDSHP_updateLerp(MenuLerp *lerp);
+ CardShopStock *STCRDSHP_getStock(s32 shop);
+ s16 STCRDSHP_getPrice(s32 card);
++#ifdef NATIVE
++/* shop.c: the interface theme's card shop (include/native_ui_cards_shop.h) */
++void STCRDSHP_nativeString(s32 file, s32 id, char *out, s32 cap);
++void STCRDSHP_nativeCard(NativeUiCardInfo *out, s32 card);
++void STCRDSHP_nativeHide(TextWindow **windows, s32 count, Cursor *cursor);
++#endif
+ 
+ #endif

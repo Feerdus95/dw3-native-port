@@ -1,6 +1,6 @@
---- a/src/cardgame/card_packs/shop.c	2026-11-16 17:32:13.245344800 -0300
-+++ b/src/cardgame/card_packs/shop.c	2026-11-16 17:32:13.249251100 -0300
-@@ -3,6 +3,20 @@
+--- a/src/cardgame/card_packs/shop.c
++++ b/src/cardgame/card_packs/shop.c
+@@ -3,6 +3,120 @@
  
  #include "cardgame/card_packs.h"
  
@@ -16,12 +16,112 @@
 +    return need < 0 ? 0 : (need > limit ? limit : need);
 +}
 +#define TITLE_W 134 /* the title panel's own width */
++
++/* The interface theme's card shop (platform/ui_cards_shop.c, screens "cards_shop", "cards_shop_buy", "cards_shop_packs"): while the theme
++   has a screen, the game's panels and text windows of it are not drawn and their contents are pushed every frame instead. The cards
++   themselves, their cursor and the scrolling background stay the game's. */
++
++/* A string of one of the shop's text files as UTF-8; "" when it is missing */
++void STCRDSHP_nativeString(s32 file, s32 id, char *out, s32 cap) {
++    TextTools tools;
++    void *texts = FILE_CACHE.load(TEXT_FILE(file));
++    char *str;
++
++    out[0] = 0;
++    if (texts == NULL) {
++        return;
++    }
++    initTextTools(&tools);
++    if ((str = tools.getString(texts, id)) != NULL) {
++        native_ui_utf8((const unsigned char *)str, out, cap);
++    }
++}
++
++/* A card as the buy screen and the opened pack show it (STCRDSHP_showBuyCard, STCRDSHP_showPackCard) */
++void STCRDSHP_nativeCard(NativeUiCardInfo *out, s32 card) {
++    const unsigned char *sub[6] = {0};
++    int sublen[6] = {0};
++    CardDrawer drawer;
++    TextTools tools;
++    void *effects;
++    char *str;
++
++    __builtin_memset(out, 0, sizeof *out);
++    if (card <= 0 || card >= CARD_PACK_IDS) {
++        return;
++    }
++    initCardDrawer(&drawer);
++    drawer.setCard(card);
++    out->id = card;
++    STCRDSHP_nativeString(TEXT_CARD_NAMES, card, out->name, sizeof out->name);
++    STCRDSHP_nativeString(TEXT_CARD_SHOP, 8, out->x_label, sizeof out->x_label);
++    STCRDSHP_nativeString(TEXT_CARD_SHOP, 0x11, out->ap_label, sizeof out->ap_label);
++    STCRDSHP_nativeString(TEXT_CARD_SHOP, 0x12, out->hp_label, sizeof out->hp_label);
++    out->kind = drawer.getKind();
++    out->color = drawer.card->color;
++    out->points = drawer.card->points;
++    out->ap = drawer.card->ap;
++    out->hp = drawer.card->hp;
++    out->owned = GAME.cards[card];
++    /* the game's rule: an option card, or one of the five Digimon cards with a text, shows its text instead of AP and HP */
++    if (out->kind != 0 || card == 0x45 || card == 0x70 || card == 0x9B || card == 0xC6 || card == 0xF1) {
++        effects = FILE_CACHE.load(TEXT_FILE(TEXT_CARD_EFFECTS));
++        initTextTools(&tools);
++        if (effects != NULL && (str = tools.getString(effects, card)) != NULL) {
++            native_ui_field_lines((const unsigned char *)str, sub, sublen, out->text[0], out->text[1], sizeof out->text[0]);
++        }
++        out->lines = out->text[1][0] != 0 ? 2 : out->text[0][0] != 0;
++    } else {
++        out->stats = 1;
++    }
++}
++
++/* Marks a screen's text windows (and its cursor's) as not drawn, every frame the theme draws the screen */
++void STCRDSHP_nativeHide(TextWindow **windows, s32 count, Cursor *cursor) {
++    TextWindow *win;
++    s32 i;
++
++    for (i = 0; i < count; i++) {
++        if (windows[i] != NULL) {
++            native_ui_hide_window(windows[i]);
++        }
++    }
++    if (cursor != NULL && (win = *(TextWindow **)cursor->children) != NULL) {
++        native_ui_hide_window(win);
++    }
++}
++
++/* The shop's part: its title, its money and the options, as STCRDSHP_runShop shows them */
++static void pushShop(CardShop *shop, CardShopWindows *win) {
++    static NativeUiCardShop s;
++    s32 sub = shop->substate;
++    s32 i;
++
++    __builtin_memset(&s, 0, sizeof s);
++    STCRDSHP_nativeString(TEXT_SHOP_NAMES, shop->title, s.title, sizeof s.title);
++    STCRDSHP_nativeString(TEXT_CARD_SHOP, 3, s.money_label, sizeof s.money_label);
++    s.money = GAME.money;
++    s.top = shop->fades[0].level == ONE && sub != 52;
++    s.menu = shop->fades[1].level == ONE && (sub == 3 || (sub >= 20 && sub <= 23));
++    for (i = 0; i < 3; i++) {
++        STCRDSHP_nativeString(TEXT_CARD_SHOP, i + 5, s.option[i], sizeof s.option[i]);
++    }
++    s.cursor = shop->cursor;
++    s.grey = sub >= 20 && sub <= 23;
++    s.notice = sub == 22;
++    STCRDSHP_nativeString(TEXT_CARD_SHOP, 0x15, s.notice_text, sizeof s.notice_text);
++    STCRDSHP_nativeString(TEXT_CARD_SHOP, 4, s.help, sizeof s.help);
++    s.leaving = win->fade != NULL;
++    s.scroll = shop->scroll;
++    native_ui_cardshop(&s);
++    STCRDSHP_nativeHide(&win->title, (s32)(__builtin_offsetof(CardShopWindows, cursor) / sizeof(TextWindow *)), win->cursor);
++}
 +#endif
 +
  /* Creates the shop's windows and its cursor */
  void STCRDSHP_createShopWindows(CardShop *shop, CardShopWindows *win) {
      TextWindow **windows;
-@@ -61,6 +75,10 @@
+@@ -61,6 +175,10 @@
  /* Draws the scrolling background and the panels as they open */
  void STCRDSHP_drawShop(CardShop *shop) {
      SpriteDrawer sprite;
@@ -32,7 +132,19 @@
  
      initSpriteDrawer(&sprite);
      sprite.setLayerId(shop->layer, 7);
-@@ -79,7 +97,19 @@
+@@ -73,13 +191,31 @@
+         shop->scrollWait = 1;
+     }
+     sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 8, shop->scroll, shop->scroll);
++#ifdef NATIVE
++    if (native_ui_hides("cards_shop")) { /* the theme draws the panels: only the background stays */
++        pushShop(shop, win);
++        return;
++    }
++#endif
+     sprite.setLayerId(shop->layer, shop->depth - 1);
+     if (shop->fades[0].level != 0) {
+         if (shop->fades[0].level != ONE) {
              sprite.setScale(shop->fades[0].level, ONE, ONE);
              sprite.setPivot(0x57, 0x1B);
          }

@@ -1,0 +1,651 @@
+{
+ "screen": "cards_shop",
+ "elements": [
+  {
+   "type": "group",
+   "id": "wide",
+   "anchor": "tc",
+   "x": 0,
+   "y": 0,
+   "w": 426,
+   "h": 240,
+   "visible": "view.wide",
+   "anim": [
+    {
+     "on": "show",
+     "dur": 0.12,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0
+      },
+      {
+       "t": 1,
+       "opacity": 1
+      }
+     ]
+    },
+    {
+     "on": "hide",
+     "dur": 0.15,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 1
+      },
+      {
+       "t": 1,
+       "opacity": 0
+      }
+     ]
+    }
+   ],
+   "children": [
+    {
+     "type": "group",
+     "id": "bg_left",
+     "x": 0,
+     "y": 0,
+     "w": 53,
+     "h": 240,
+     "clip": true,
+     "children": [
+      {
+       "type": "nine",
+       "id": "bg_left_tile",
+       "src": "disc:shop/bg",
+       "x": -139,
+       "y": -96,
+       "w": 576,
+       "h": 336,
+       "slice": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "filter": "nearest",
+       "tile": true,
+       "x_bind": "cardshop.scroll",
+       "y_bind": "cardshop.scroll"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "bg_right",
+     "x": 373,
+     "y": 0,
+     "w": 53,
+     "h": 240,
+     "clip": true,
+     "children": [
+      {
+       "type": "nine",
+       "id": "bg_right_tile",
+       "src": "disc:shop/bg",
+       "x": -128,
+       "y": -96,
+       "w": 576,
+       "h": 336,
+       "slice": [
+        0,
+        0,
+        0,
+        0
+       ],
+       "filter": "nearest",
+       "tile": true,
+       "x_bind": "cardshop.scroll",
+       "y_bind": "cardshop.scroll"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "head",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 30,
+     "visible": "cardshop.top == 1",
+     "children": [
+      {
+       "type": "nine",
+       "id": "title_band",
+       "src": "frames/band.png",
+       "x": 8,
+       "y": 4,
+       "w": 176,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "title",
+       "x": 19,
+       "y": 10,
+       "w": 156,
+       "h": 14,
+       "text": "{cardshop.title}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip"
+      },
+      {
+       "type": "nine",
+       "id": "money_band",
+       "src": "frames/band.png",
+       "x": 306,
+       "y": 4,
+       "w": 112,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "money_label",
+       "x": 318,
+       "y": 11,
+       "w": 30,
+       "h": 9,
+       "text": "{cardshop.money_label}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff"
+      },
+      {
+       "type": "text",
+       "id": "money",
+       "x": 346,
+       "y": 11,
+       "w": 60,
+       "h": 9,
+       "text": "{cardshop.money}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "menu",
+     "x": 264,
+     "y": 31,
+     "w": 154,
+     "h": 64,
+     "pivot": [
+      1,
+      0.5
+     ],
+     "visible": "cardshop.menu == 1",
+     "anim": [
+      {
+       "on": "when",
+       "when": "cardshop.menu == 1",
+       "loop": false,
+       "dur": 0.12,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02,
+         "opacity": 0.3
+        },
+        {
+         "t": 1,
+         "sx": 1,
+         "opacity": 1
+        }
+       ]
+      }
+     ],
+     "children": [
+      {
+       "type": "nine",
+       "id": "menu_frame",
+       "src": "frames/g2_list_techs.png",
+       "x": 0,
+       "y": 0,
+       "w": 154,
+       "h": 64,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "repeat",
+       "id": "options",
+       "list": "cardshop.option",
+       "component": "cs_option",
+       "max": 3,
+       "x": 4,
+       "y": 8,
+       "layout": "column",
+       "gap": 0
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "notice",
+     "x": 148,
+     "y": 118,
+     "w": 130,
+     "h": 28,
+     "pivot": [
+      0.5,
+      0.5
+     ],
+     "visible": "cardshop.notice == 1",
+     "anim": [
+      {
+       "on": "when",
+       "when": "cardshop.notice == 1",
+       "loop": false,
+       "dur": 0.12,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02,
+         "opacity": 0.3
+        },
+        {
+         "t": 1,
+         "sx": 1,
+         "opacity": 1
+        }
+       ]
+      }
+     ],
+     "children": [
+      {
+       "type": "nine",
+       "id": "notice_frame",
+       "src": "frames/g2_list_techs.png",
+       "x": 0,
+       "y": 0,
+       "w": 130,
+       "h": 28,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "notice_text",
+       "x": 12,
+       "y": 7,
+       "w": 106,
+       "h": 14,
+       "text": "{cardshop.notice_text}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "foot",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "visible": "cardshop.menu == 1",
+     "children": [
+      {
+       "type": "nine",
+       "id": "help_band",
+       "src": "frames/band.png",
+       "x": 8,
+       "y": 212,
+       "w": 410,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "help",
+       "x": 19,
+       "y": 218,
+       "w": 390,
+       "h": 14,
+       "text": "{cardshop.help}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "id": "narrow",
+   "anchor": "tc",
+   "x": 0,
+   "y": 0,
+   "w": 320,
+   "h": 240,
+   "visible": "!view.wide",
+   "anim": [
+    {
+     "on": "show",
+     "dur": 0.12,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0
+      },
+      {
+       "t": 1,
+       "opacity": 1
+      }
+     ]
+    },
+    {
+     "on": "hide",
+     "dur": 0.15,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 1
+      },
+      {
+       "t": 1,
+       "opacity": 0
+      }
+     ]
+    }
+   ],
+   "children": [
+    {
+     "type": "group",
+     "id": "head",
+     "x": 0,
+     "y": 0,
+     "w": 320,
+     "h": 30,
+     "visible": "cardshop.top == 1",
+     "children": [
+      {
+       "type": "nine",
+       "id": "title_band",
+       "src": "frames/band.png",
+       "x": 4,
+       "y": 4,
+       "w": 164,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "title",
+       "x": 15,
+       "y": 10,
+       "w": 144,
+       "h": 14,
+       "text": "{cardshop.title}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip"
+      },
+      {
+       "type": "nine",
+       "id": "money_band",
+       "src": "frames/band.png",
+       "x": 204,
+       "y": 4,
+       "w": 112,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "money_label",
+       "x": 216,
+       "y": 11,
+       "w": 30,
+       "h": 9,
+       "text": "{cardshop.money_label}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff"
+      },
+      {
+       "type": "text",
+       "id": "money",
+       "x": 244,
+       "y": 11,
+       "w": 60,
+       "h": 9,
+       "text": "{cardshop.money}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "menu",
+     "x": 170,
+     "y": 31,
+     "w": 146,
+     "h": 64,
+     "pivot": [
+      1,
+      0.5
+     ],
+     "visible": "cardshop.menu == 1",
+     "anim": [
+      {
+       "on": "when",
+       "when": "cardshop.menu == 1",
+       "loop": false,
+       "dur": 0.12,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02,
+         "opacity": 0.3
+        },
+        {
+         "t": 1,
+         "sx": 1,
+         "opacity": 1
+        }
+       ]
+      }
+     ],
+     "children": [
+      {
+       "type": "nine",
+       "id": "menu_frame",
+       "src": "frames/g2_list_techs.png",
+       "x": 0,
+       "y": 0,
+       "w": 146,
+       "h": 64,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "repeat",
+       "id": "options",
+       "list": "cardshop.option",
+       "component": "cs_option_n",
+       "max": 3,
+       "x": 4,
+       "y": 8,
+       "layout": "column",
+       "gap": 0
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "notice",
+     "x": 95,
+     "y": 118,
+     "w": 130,
+     "h": 28,
+     "pivot": [
+      0.5,
+      0.5
+     ],
+     "visible": "cardshop.notice == 1",
+     "anim": [
+      {
+       "on": "when",
+       "when": "cardshop.notice == 1",
+       "loop": false,
+       "dur": 0.12,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02,
+         "opacity": 0.3
+        },
+        {
+         "t": 1,
+         "sx": 1,
+         "opacity": 1
+        }
+       ]
+      }
+     ],
+     "children": [
+      {
+       "type": "nine",
+       "id": "notice_frame",
+       "src": "frames/g2_list_techs.png",
+       "x": 0,
+       "y": 0,
+       "w": 130,
+       "h": 28,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "notice_text",
+       "x": 12,
+       "y": 7,
+       "w": 106,
+       "h": 14,
+       "text": "{cardshop.notice_text}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "foot",
+     "x": 0,
+     "y": 0,
+     "w": 320,
+     "h": 240,
+     "visible": "cardshop.menu == 1",
+     "children": [
+      {
+       "type": "nine",
+       "id": "help_band",
+       "src": "frames/band.png",
+       "x": 4,
+       "y": 212,
+       "w": 312,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "help",
+       "x": 15,
+       "y": 218,
+       "w": 292,
+       "h": 14,
+       "text": "{cardshop.help}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "clip"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

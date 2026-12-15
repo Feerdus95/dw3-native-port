@@ -1,0 +1,90 @@
+--- a/src/cardgame/card_packs/pack_open.c
++++ b/src/cardgame/card_packs/pack_open.c
+@@ -2,6 +2,73 @@
+ 
+ #include "cardgame/card_packs.h"
+ 
++#ifdef NATIVE
++/* The pack screen's part for the interface theme's "cards_shop_packs" (shop.c, STCRDSHP_nativeCard): the page of packs, the pack under the
++   cursor, the help and the opened pack's card under the cursor, as STCRDSHP_runPackOpen shows them */
++static void pushPacks(CardPackOpen *open) {
++    static NativeUiCardPacks p;
++    CardPackOpenWindows *win = open->children;
++    s32 state = open->substate;
++    s32 index;
++    s32 pack;
++    s32 card;
++    s32 i;
++
++    __builtin_memset(&p, 0, sizeof p);
++    p.list = open->fades[0].level == ONE && state >= 2 && state <= 4;
++    for (i = 0; i < NUCS_PACKS; i++) {
++        index = open->page * 8 + i;
++        pack = open->packs[index];
++        if (index >= open->packCount || pack == 0) {
++            break;
++        }
++        STCRDSHP_nativeString(TEXT_ITEM_NAMES, pack, p.pack[i], sizeof p.pack[i]);
++    }
++    p.count = i;
++    p.sel = state >= 3 && state <= 4 ? open->cursor - open->page * 8 : -1;
++    p.page = open->page + 1;
++    p.pages = open->pages;
++    p.chosen = open->fades[1].level == ONE && state >= 3 && state <= 4;
++    if (open->packCount != 0) {
++        pack = open->packs[open->cursor];
++        STCRDSHP_nativeString(TEXT_ITEM_NAMES, pack, p.chosen_name, sizeof p.chosen_name);
++        p.chosen_count = GAME.items[pack];
++    }
++    STCRDSHP_nativeString(TEXT_CARD_SHOP, 8, p.x_label, sizeof p.x_label);
++    p.help = open->fades[2].level == ONE && ((state >= 3 && state <= 4) || (state >= 10 && state <= 13));
++    STCRDSHP_nativeString(TEXT_CARD_SHOP, state >= 10 ? 0x10 : 0xF, p.help_text[0], sizeof p.help_text[0]);
++    STCRDSHP_nativeString(TEXT_CARD_SHOP, 4, p.help_text[1], sizeof p.help_text[1]);
++    p.opened = open->fades[3].level == ONE && (state == 12 || state == 13);
++    card = open->cards[open->card];
++    p.seen = card > 0 && card < CARD_PACK_IDS && GAME.cardsSeen[card] != 0;
++    STCRDSHP_nativeCard(&p.card, card);
++    native_ui_cardshop_packs(&p);
++    STCRDSHP_nativeHide(win->packs, 8, win->cursor);
++    STCRDSHP_nativeHide(&win->name, (s32)((__builtin_offsetof(CardPackOpenWindows, grid) - __builtin_offsetof(CardPackOpenWindows, name)) / sizeof(TextWindow *)), NULL);
++}
++
++/* With the theme: the glow of the card under the cursor alone, as STCRDSHP_drawPackOpen draws it */
++static void drawPackGlow(CardPackOpen *open) {
++    SpriteDrawer sprite;
++
++    if (open->fades[3].level == 0 || open->glowShown == 0) {
++        return;
++    }
++    initSpriteDrawer(&sprite);
++    sprite.setTexture(0x280, 0);
++    sprite.setScale(open->fades[3].level, ONE, ONE);
++    if (GFX.funcs.getTime() - open->glowTime >= 5) {
++        open->glowTime = GFX.funcs.getTime();
++        if (++open->glowFrame >= 6) {
++            open->glowFrame = 0;
++        }
++    }
++    sprite.setLayerId(open->layer, open->depth - 2);
++    sprite.setClutRow(STCRDSHP_glowRows[open->glowFrame]);
++    sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 7, open->card * 0x2A + 0x24, 0x44);
++}
++#endif
++
+ /* Creates the screen's windows and cursor */
+ void STCRDSHP_createPackOpenWindows(CardPackOpen *open, CardPackOpenWindows *win) {
+     s32 i;
+@@ -169,6 +236,13 @@
+     s32 kind;
+     s32 frame;
+ 
++#ifdef NATIVE
++    if (native_ui_hides("cards_shop_packs")) { /* the theme draws the panels, the packs and the texts */
++        pushPacks(open);
++        drawPackGlow(open);
++        return;
++    }
++#endif
+     initSpriteDrawer(&sprite);
+     sprite.setTexture(0x280, 0);
+     sprite.setLayerId(open->layer, open->depth);

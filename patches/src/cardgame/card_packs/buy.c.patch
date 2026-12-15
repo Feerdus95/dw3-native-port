@@ -1,0 +1,94 @@
+--- a/src/cardgame/card_packs/buy.c
++++ b/src/cardgame/card_packs/buy.c
+@@ -2,6 +2,77 @@
+ 
+ #include "cardgame/card_packs.h"
+ 
++#ifdef NATIVE
++/* The buy screen's part for the interface theme's "cards_shop_buy" (shop.c, STCRDSHP_nativeCard): the card under the cursor, the page and
++   the price's question or message, as STCRDSHP_runBuy shows them */
++static void pushBuy(CardShopBuy *buy) {
++    static NativeUiCardBuy b;
++    CardShopBuyWindows *win = buy->children;
++    const unsigned char *sub[6] = {0};
++    int sublen[6] = {0};
++    unsigned char digits[16];
++    TextTools tools;
++    void *texts;
++    char *str;
++    s32 card = buy->stock->cards[buy->page * 6 + buy->column];
++    s32 state = buy->substate;
++    s32 i;
++
++    __builtin_memset(&b, 0, sizeof b);
++    b.info = buy->fades[0].level == ONE && state >= 1 && state < 50;
++    STCRDSHP_nativeCard(&b.card, card);
++    STCRDSHP_nativeString(TEXT_CARD_SHOP, 3, b.price_label, sizeof b.price_label);
++    b.price = STCRDSHP_funcs.getPrice(card);
++    b.page = buy->page + 1;
++    b.pages = buy->pages;
++    if (state == 7) { /* the price, with buy and no (STCRDSHP_openBuyTotal) */
++        b.dialog = 1;
++        __builtin_memset(digits, 0, sizeof digits);
++        formatNumber(digits, buy->price);
++        for (i = 0; digits[i] != 0; i++) {
++            digits[i] -= 0x2C; /* the font's digits, as textWindowSetNumber */
++        }
++        sub[1] = digits;
++        sublen[1] = i;
++        texts = FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP));
++        initTextTools(&tools);
++        if (texts != NULL && (str = tools.getString(texts, 0xC)) != NULL) {
++            native_ui_text_sub((const unsigned char *)str, sub, sublen, b.dialog_text, sizeof b.dialog_text);
++        }
++    } else if (state == 12) { /* not enough money, or nine of it already */
++        b.dialog = 2;
++        STCRDSHP_nativeString(TEXT_CARD_SHOP, buy->step, b.dialog_text, sizeof b.dialog_text);
++    }
++    STCRDSHP_nativeString(TEXT_CARD_SHOP, 0xD, b.yes, sizeof b.yes);
++    STCRDSHP_nativeString(TEXT_CARD_SHOP, 0xE, b.no, sizeof b.no);
++    b.choice = buy->choice;
++    STCRDSHP_nativeString(TEXT_CARD_SHOP, 4, b.help, sizeof b.help);
++    native_ui_cardshop_buy(&b);
++    STCRDSHP_nativeHide(&win->name, (s32)(__builtin_offsetof(CardShopBuyWindows, cursor) / sizeof(TextWindow *)), win->cursor);
++}
++
++/* With the theme: the card's cursor alone, as STCRDSHP_drawBuy draws it (the arrows are the theme's) */
++static void drawBuyCursor(CardShopBuy *buy) {
++    SpriteDrawer sprite;
++
++    if (buy->cursorShown == 0) {
++        return;
++    }
++    initSpriteDrawer(&sprite);
++    sprite.setTexture(0x280, 0);
++    sprite.setLayerId(buy->layer, buy->depth);
++    if (GFX.funcs.getTime() - buy->cursorTime >= 4) {
++        buy->cursorTime = GFX.funcs.getTime();
++        if (++buy->cursorFrame >= 6) {
++            buy->cursorFrame = 0;
++        }
++    }
++    sprite.setClutRow(STCRDSHP_cursorRows[buy->cursorFrame]);
++    sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 7, buy->column * 0x2A + 0x24, 0x44);
++    sprite.setClutRow(0);
++}
++#endif
++
+ /* Creates the screen's windows and its cursor */
+ void STCRDSHP_createBuyWindows(CardShopBuy *buy, CardShopBuyWindows *win) {
+     win->name = createTextWindow(buy->layer, 1, 0x88, 0x80);
+@@ -96,6 +167,13 @@
+     s32 kind;
+     s32 frame;
+ 
++#ifdef NATIVE
++    if (native_ui_hides("cards_shop_buy")) { /* the theme draws the panels, the arrows and the texts */
++        pushBuy(buy);
++        drawBuyCursor(buy);
++        return;
++    }
++#endif
+     initSpriteDrawer(&sprite);
+     sprite.setTexture(0x280, 0);
+     sprite.setLayerId(buy->layer, buy->depth);

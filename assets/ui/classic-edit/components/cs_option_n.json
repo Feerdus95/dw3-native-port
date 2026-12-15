@@ -1,0 +1,93 @@
+{
+ "component": "cs_option_n",
+ "size": [
+  138,
+  16
+ ],
+ "elements": [
+  {
+   "type": "nine",
+   "id": "sel",
+   "src": "frames/sel_bar.png",
+   "x": 0,
+   "y": 0,
+   "w": 138,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "cardshop.cursor == {index} && cardshop.grey == 0"
+  },
+  {
+   "type": "nine",
+   "id": "sel_off",
+   "src": "frames/sel_bar_off.png",
+   "x": 0,
+   "y": 0,
+   "w": 138,
+   "h": 16,
+   "slice": [
+    4,
+    4,
+    4,
+    4
+   ],
+   "filter": "nearest",
+   "visible": "cardshop.cursor == {index} && cardshop.grey == 1"
+  },
+  {
+   "type": "image",
+   "id": "cursor",
+   "src": "disc:cursor/ball",
+   "x": 3,
+   "y": 2,
+   "w": 12,
+   "h": 12,
+   "filter": "nearest",
+   "frames": {
+    "grid": [
+     12,
+     1
+    ]
+   },
+   "frame_anim": [
+    12,
+    30
+   ],
+   "visible": "cardshop.cursor == {index}",
+   "states": [
+    {
+     "when": "cardshop.grey == 1",
+     "set": {
+      "opacity": 0.5
+     }
+    }
+   ]
+  },
+  {
+   "type": "text",
+   "id": "label",
+   "x": 18,
+   "y": 2,
+   "w": 112,
+   "h": 14,
+   "text": "{{item}.text}",
+   "font": "f1",
+   "size": 12,
+   "color": "$ink",
+   "overflow": "clip",
+   "states": [
+    {
+     "when": "cardshop.cursor == {index} && cardshop.grey == 1",
+     "set": {
+      "font": "f1_grey"
+     }
+    }
+   ]
+  }
+ ]
+}
