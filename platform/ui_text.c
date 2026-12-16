@@ -372,3 +372,15 @@ void ui_text_frame(void) {
         }
     }
 }
+
+/* A line's width in theme units in the theme's font f1 at size 12 (an estimate before the first frame or without that font) */
+float ui_text_width_f1(UiTheme *t, const char *s) {
+    int i;
+
+    if (t->k > 0) {
+        for (i = 0; i < t->nfont; i++) {
+            if (SDL_strcmp(t->font[i].id, "f1") == 0) return ui_text_width(t, i, 12 * t->k, s, 0) / t->k;
+        }
+    }
+    return (float)SDL_strlen(s) * 6.2f;
+}

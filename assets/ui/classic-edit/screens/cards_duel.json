@@ -2008,8 +2008,8 @@
               "src": "frames/g2_list_techs.png",
               "x": 0,
               "y": 0,
-              "w": 56,
-              "h": 42,
+              "w": 24,
+              "h": 51,
               "slice": [
                 10,
                 10,
@@ -2021,79 +2021,89 @@
               "max_w": 330,
               "text": "{cardgame.wide}",
               "font": "f1",
-              "size": 12
+              "size": 12,
+              "visible": "cardgame.q_kind == 0"
+            },
+            {
+              "type": "nine",
+              "id": "frame_o",
+              "src": "frames/g2_list_techs.png",
+              "x": 0,
+              "y": 0,
+              "w": 38,
+              "h": 51,
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ],
+              "filter": "nearest",
+              "anchor": "tc",
+              "max_w": 330,
+              "text": "{cardgame.wide}",
+              "font": "f1",
+              "size": 12,
+              "visible": "cardgame.q_kind == 1"
             },
             {
               "type": "text",
               "id": "title",
               "x": 0,
-              "y": 2,
+              "y": 6,
               "w": 0,
               "h": 14,
               "text": "{cardgame.line[0]}",
               "font": "f1",
               "size": 12,
               "color": "$ink",
-              "anchor": "tc",
-              "align": "center"
+              "anchor": "tl",
+              "align": "left",
+              "x_bind": "cardgame.q_x"
             },
             {
-              "type": "nine",
-              "id": "sel0",
-              "src": "frames/sel_bar.png",
+              "type": "image",
+              "id": "cursor",
+              "src": "disc:cursor/ball",
               "x": 0,
-              "y": 15,
-              "w": 36,
-              "h": 13,
-              "slice": [
-                4,
-                4,
-                4,
-                4
-              ],
+              "y": 20,
+              "w": 12,
+              "h": 12,
+              "anchor": "tl",
+              "x_bind": "cardgame.q_x",
               "filter": "nearest",
-              "visible": "cardgame.choice == 0",
-              "anchor": "tc",
-              "max_w": 312,
-              "text": "{cardgame.wide}",
-              "font": "f1",
-              "size": 12
-            },
-            {
-              "type": "nine",
-              "id": "sel1",
-              "src": "frames/sel_bar.png",
-              "x": 0,
-              "y": 28,
-              "w": 36,
-              "h": 13,
-              "slice": [
-                4,
-                4,
-                4,
-                4
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
               ],
-              "filter": "nearest",
-              "visible": "cardgame.choice == 1",
-              "anchor": "tc",
-              "max_w": 312,
-              "text": "{cardgame.wide}",
-              "font": "f1",
-              "size": 12
+              "states": [
+                {
+                  "when": "cardgame.choice == 1",
+                  "set": {
+                    "y": 33
+                  }
+                }
+              ]
             },
             {
               "type": "text",
               "id": "opt0",
-              "x": 0,
-              "y": 14,
+              "x": 14,
+              "y": 19,
               "w": 0,
               "h": 14,
               "text": "{cardgame.option[0]}",
               "font": "f1",
               "size": 12,
               "color": "$ink",
-              "anchor": "tc",
-              "align": "center",
+              "anchor": "tl",
+              "align": "left",
               "states": [
                 {
                   "when": "cardgame.grey1 == 1",
@@ -2101,24 +2111,26 @@
                     "font": "f1_grey"
                   }
                 }
-              ]
+              ],
+              "x_bind": "cardgame.q_x"
             },
             {
               "type": "text",
               "id": "opt1",
-              "x": 0,
-              "y": 27,
+              "x": 14,
+              "y": 32,
               "w": 0,
               "h": 14,
               "text": "{cardgame.option[1]}",
               "font": "f1",
               "size": 12,
               "color": "$ink",
-              "anchor": "tc",
-              "align": "center"
+              "anchor": "tl",
+              "align": "left",
+              "x_bind": "cardgame.q_x"
             }
           ],
-          "y_bind": "cardgame.msg_y + 9"
+          "y_bind": "cardgame.msg_y + 5"
         },
         {
           "type": "group",

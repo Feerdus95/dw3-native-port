@@ -451,6 +451,12 @@ int native_ui_map_wide(void) {
     return g_widescreen && s_wide_ok && ui_game_replaces("field_map");
 }
 
+float ui_text_width_f1(UiTheme *t, const char *s); /* ui_text.c */
+
+float ui_game_text_width(const char *utf8) {
+    return s_theme != NULL ? ui_text_width_f1(s_theme, utf8) : (float)strlen(utf8) * 6.2f;
+}
+
 int ui_game_replaces(const char *screen) {
     sync_theme();
     return s_theme != NULL && ui_screen_find(s_theme, screen) >= 0;

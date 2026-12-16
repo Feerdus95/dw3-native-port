@@ -35,6 +35,8 @@ void ui_game_reload(void);
 int ui_game_dump_bindings(char *out, int n);
 /* --check-ui: loads a theme folder against the real bindings and prints its errors; returns the number of errors */
 int ui_game_check(const char *dir, void (*print)(const char *line));
+/* The width, in theme units, of a line of UTF-8 in the theme's font f1 at size 12 (an estimate without a theme), for adapters that size a window to its text */
+float ui_game_text_width(const char *utf8);
 void ui_game_shutdown(void);
 
 #endif

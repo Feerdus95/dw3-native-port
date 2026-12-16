@@ -21,7 +21,7 @@ static struct {
     Side sd[2];
     char wide[100];
     char ap_label[16], hp_label[16], pass_label[16], me_name[24], foe_name[24], tag[48];
-    int tag_on, msg_y, hint_on;
+    int tag_on, msg_y, hint_on, q_x, q_kind;
     int top, rows, warn1, tag2, choice, grey1, place;
     char line[3][100], option[2][80];
     char header[48], hint[100], name[48], level[32], text[2][100];
@@ -109,9 +109,9 @@ void native_ui_cards_duel(const NativeUiDuel *d) {
         }
         s.top = s.rows == 0 ? 0 : 1;
     } else if (d->info) s.top = 3;
-    s.wide[0] = 0; /* the longest of the message's or question's lines, for a window that fits its text */
-    for (i = 0; i < 3; i++) if (SDL_strlen(s.line[i]) > SDL_strlen(s.wide)) SDL_strlcpy(s.wide, s.line[i], sizeof s.wide);
-    for (i = 0; i < 2; i++) if (SDL_strlen(s.option[i]) + 4 > SDL_strlen(s.wide)) SDL_strlcpy(s.wide, s.option[i], sizeof s.wide);
+    s.wide[0] = 0; /* the widest of the message's or question's lines, for a window that fits its text */
+    for (i = 0; i < 3; i++) if (ui_game_text_width(s.line[i]) > ui_game_text_width(s.wide)) SDL_strlcpy(s.wide, s.line[i], sizeof s.wide);
+    for (i = 0; i < 2; i++) if (ui_game_text_width(s.option[i]) + 14 > ui_game_text_width(s.wide)) SDL_strlcpy(s.wide, s.option[i], sizeof s.wide);
     s.header[0] = s.hint[0] = s.name[0] = s.level[0] = s.text[0][0] = s.text[1][0] = 0;
     if (d->info) {
         line_of(d->header, 0, s.header, sizeof s.header), line_of(d->name, 0, s.name, sizeof s.name), line_of(d->level, 0, s.level, sizeof s.level);
@@ -121,6 +121,13 @@ void native_ui_cards_duel(const NativeUiDuel *d) {
         line_of(d->effect, 0, s.text[0], sizeof s.text[0]), line_of(d->effect, 1, s.text[1], sizeof s.text[1]);
     }
     s.hint_on = s.hint[0] != 0;
+    { /* a question's window fits its widest row (an answer has the cursor before it): its left edge for the rows and the cursor */
+        float w = ui_game_text_width(s.line[0]), o0 = ui_game_text_width(s.option[0]) + 14, o1 = ui_game_text_width(s.option[1]) + 14;
+
+        s.q_kind = o0 > w || o1 > w;
+        w = SDL_max(w, SDL_max(o0, o1));
+        s.q_x = (int)(213 - (w + 24) / 2 + 12 + 0.5f); /* the window is w + 24 wide, centred on the 426-unit view */
+    }
     s.menu = d->menu, s.menu_row = d->menu_row, s.menu_rows = 0;
     for (i = 0; i < 5; i++) {
         line_of(d->menu_text, i, s.menu_label[i], sizeof s.menu_label[0]);
@@ -161,6 +168,8 @@ enum { K_NUM, K_STR, K_ROWS };
     X("cardgame.msg_y", UI_T_NUM, 0, 240, "Where the game puts its message window (its top edge, in the 240 rows)", K_NUM, O(msg_y), 0, 0) \
     X("cardgame.wide", UI_T_STR, 0, 0, "The longest line of the message or question, to size its window", K_STR, O(wide), 0, 0) \
     X("cardgame.hint_on", UI_T_NUM, 0, 1, "1: the hand has a button hint", K_NUM, O(hint_on), 0, 0) \
+    X("cardgame.q_x", UI_T_NUM, 0, 426, "A question: where its rows start (left edge of its content)", K_NUM, O(q_x), 0, 0) \
+    X("cardgame.q_kind", UI_T_NUM, 0, 1, "A question: 1 when an answer, not its title, is the widest row", K_NUM, O(q_kind), 0, 0) \
     X("cardgame.tag_on", UI_T_NUM, 0, 2, "The name of the card being played: 0 none, 1 the opponent's (top), 2 the player's", K_NUM, O(tag_on), 0, 0) \
     X("cardgame.tag", UI_T_STR, 0, 0, "That card's name", K_STR, O(tag), 0, 0) \
     X("cardgame.top", UI_T_NUM, 0, 3, "The top window: 0 none (the opponent's panel), 1 a message, 2 a question, 3 a card's info", K_NUM, O(top), 0, 0) \
