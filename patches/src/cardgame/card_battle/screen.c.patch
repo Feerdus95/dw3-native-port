@@ -1,6 +1,6 @@
 --- a/src/cardgame/card_battle/screen.c
 +++ b/src/cardgame/card_battle/screen.c
-@@ -5,6 +5,89 @@
+@@ -5,6 +5,90 @@
  
  /* The card screen's task: makes its cursor and text windows, then each frame
     updates its blinkers, windows, sprites, gauges, background and panels */
@@ -61,6 +61,10 @@
 +    if (duelWindowUp(&w[5]) && (w[5].layout == 5 || w[5].layout == 4) && w[5].value != 0) {
 +        d.banner = w[5].layout == 5 ? 1 : 2, d.banner_id = w[5].value, d.banner_text = duelString(file, w[5].value);
 +    }
++    if (duelWindowUp(&w[2]) && w[2].value != 0 && !duelWindowUp(&w[0]) && !duelWindowUp(&w[1]) && !duelWindowUp(&w[3]) && !duelWindowUp(&w[4])) {
++        /* window 2 alone: the name of a card being played, beside it */
++        d.tag = duelString(TEXT_FILE(TEXT_CARD_NAMES), w[2].value), d.tag_foe = w[2].y < 100;
++    }
 +    d.info = duelWindowUp(&w[0]) || duelWindowUp(&w[1]) || duelWindowUp(&w[3]) || duelWindowUp(&w[4]);
 +    if (d.info) {
 +        if (duelWindowUp(&w[0]) && w[0].value != 0) d.header = duelString(file, w[0].value);
@@ -79,10 +83,7 @@
 +    native_ui_cards_duel(&d);
 +    for (i = 0; i < 3; i++) native_ui_hide_window(items->texts[i]);
 +    for (i = 0; i < 2; i++) native_ui_hide_window(items->panelTexts[i]);
-+    for (i = 0; i < 8; i++) {
-+        /* window 2 alone is the name of a card being played, by the card: the game keeps drawing it */
-+        if (i != 4 || d.info) native_ui_hide_window(items->moreTexts[i]);
-+    }
++    for (i = 0; i < 8; i++) native_ui_hide_window(items->moreTexts[i]);
 +    if (cursorText != NULL) native_ui_hide_window(cursorText);
 +}
 +#endif
@@ -90,7 +91,7 @@
  void CARDGAME_updateScreen(CardScreen *screen, CardScreenItems *items) {
      switch (screen->state) {
      case 0:
-@@ -41,6 +124,9 @@
+@@ -41,6 +125,9 @@
          CARDGAME_updateGauges(screen, items);
          CARDGAME_drawBackground(screen);
          CARDGAME_updatePanels(screen, items);

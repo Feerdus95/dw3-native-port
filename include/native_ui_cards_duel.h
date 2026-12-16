@@ -30,6 +30,9 @@ typedef struct {
     /* window 5: a title (layout 5) or the hand's hint (layout 4), while it opens or is up */
     int banner, banner_id;        /* banner: 1 a title, 2 the hint; banner_id its CARDGM string */
     const unsigned char *banner_text;
+    /* window 2 alone (no other card window): the name of the card being played, which the theme shows by the board */
+    const unsigned char *tag;
+    int tag_foe;                  /* 1: the opponent's card (top), 0 the player's */
     /* the card windows 0-4 (the hand, the piles, the table): while any of 0, 1, 3, 4 opens or is up */
     int info;
     const unsigned char *header;  /* window 0: "Your Hand"...; NULL none */

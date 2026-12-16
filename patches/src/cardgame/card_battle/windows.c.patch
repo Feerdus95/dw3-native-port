@@ -1,20 +1,16 @@
 --- a/src/cardgame/card_battle/windows.c
 +++ b/src/cardgame/card_battle/windows.c
-@@ -142,6 +142,13 @@
+@@ -142,6 +142,9 @@
  void CARDGAME_drawWindowFrame(CardScreen *screen, CardScreenItems *items, CardWindow *window) {
      s32 offset = 0;
  
 +#ifdef NATIVE
-+    /* the theme draws the windows, but for window 2 alone: the name of a card being played, beside it */
-+    if (native_ui_hides("cards_duel") && (window != &screen->windows[2] || screen->windows[0].state != 0 || screen->windows[1].state != 0 ||
-+                                          screen->windows[3].state != 0 || screen->windows[4].state != 0)) {
-+        return;
-+    }
++    if (native_ui_hides("cards_duel")) return; /* the theme draws the windows */
 +#endif
      if (window->layout == 2 && window->numbers[2] == 1) {
          offset = 0x45;
      }
-@@ -272,6 +279,9 @@
+@@ -272,6 +275,9 @@
              if (window->value == 0x1F4) {
                  if (window->numbers[2] == 0) {
                      window->value = 0x2A;

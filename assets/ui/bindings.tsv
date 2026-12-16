@@ -633,6 +633,9 @@ cardgame.hp_label	text	0	0	The game's word for HP
 cardgame.pass_label	text	0	0	The game's word for Pass
 cardgame.me.name	text	0	0	The player's block title (the port's text 254)
 cardgame.foe.name	text	0	0	The opponent's block title (the port's text 253)
+cardgame.msg_y	number	0	240	Where the game puts its message window (its top edge, in the 240 rows)
+cardgame.tag_on	number	0	2	The name of the card being played: 0 none, 1 the opponent's (top), 2 the player's
+cardgame.tag	text	0	0	That card's name
 cardgame.top	number	0	3	The top window: 0 none (the opponent's panel), 1 a message, 2 a question, 3 a card's info
 cardgame.rows	number	0	3	A message's lines
 cardgame.line[]	text	0	0	A message's line (a question: its title in line[0])

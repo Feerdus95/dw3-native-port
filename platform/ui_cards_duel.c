@@ -19,7 +19,8 @@ typedef struct {
 
 static struct {
     Side sd[2];
-    char ap_label[16], hp_label[16], pass_label[16], me_name[24], foe_name[24];
+    char ap_label[16], hp_label[16], pass_label[16], me_name[24], foe_name[24], tag[48];
+    int tag_on, msg_y;
     int top, rows, warn1, tag2, choice, grey1, place;
     char line[3][100], option[2][80];
     char header[48], hint[100], name[48], level[32], text[2][100];
@@ -74,6 +75,9 @@ void native_ui_cards_duel(const NativeUiDuel *d) {
     line_of(d->ap_hp, 0, s.ap_label, sizeof s.ap_label), line_of(d->ap_hp, 1, s.hp_label, sizeof s.hp_label);
     line_of(d->pass, 0, s.pass_label, sizeof s.pass_label);
     own_text(d->lang, 254, s.me_name, sizeof s.me_name), own_text(d->lang, 253, s.foe_name, sizeof s.foe_name);
+    s.msg_y = d->place == 0 ? 138 : d->place == 2 ? 50 : 96; /* the game's message window places (CARDGAME_messageWindowPositions) */
+    s.tag_on = d->tag == NULL ? 0 : d->tag_foe ? 1 : 2;
+    line_of(d->tag, 0, s.tag, sizeof s.tag);
     s.place = d->place, s.choice = d->choice, s.grey1 = d->prompt == 3;
     s.rows = s.warn1 = s.tag2 = s.top = 0;
     SDL_memset(s.line, 0, sizeof s.line), SDL_memset(s.option, 0, sizeof s.option);
@@ -149,6 +153,9 @@ enum { K_NUM, K_STR, K_ROWS };
     X("cardgame.pass_label", UI_T_STR, 0, 0, "The game's word for Pass", K_STR, O(pass_label), 0, 0) \
     X("cardgame.me.name", UI_T_STR, 0, 0, "The player's block title (the port's text 254)", K_STR, O(me_name), 0, 0) \
     X("cardgame.foe.name", UI_T_STR, 0, 0, "The opponent's block title (the port's text 253)", K_STR, O(foe_name), 0, 0) \
+    X("cardgame.msg_y", UI_T_NUM, 0, 240, "Where the game puts its message window (its top edge, in the 240 rows)", K_NUM, O(msg_y), 0, 0) \
+    X("cardgame.tag_on", UI_T_NUM, 0, 2, "The name of the card being played: 0 none, 1 the opponent's (top), 2 the player's", K_NUM, O(tag_on), 0, 0) \
+    X("cardgame.tag", UI_T_STR, 0, 0, "That card's name", K_STR, O(tag), 0, 0) \
     X("cardgame.top", UI_T_NUM, 0, 3, "The top window: 0 none (the opponent's panel), 1 a message, 2 a question, 3 a card's info", K_NUM, O(top), 0, 0) \
     X("cardgame.rows", UI_T_NUM, 0, 3, "A message's lines", K_NUM, O(rows), 0, 0) \
     X("cardgame.line[]", UI_T_STR, 0, 0, "A message's line (a question: its title in line[0])", K_STR, O(line), sizeof(s.line[0]), 3) \
