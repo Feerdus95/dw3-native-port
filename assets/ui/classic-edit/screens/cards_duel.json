@@ -441,7 +441,7 @@
               "type": "image",
               "id": "parl_foe",
               "src": "frames/cg_arr_l.png",
-              "x": 10,
+              "x": 4,
               "y": 60,
               "w": 7,
               "h": 11,
@@ -452,7 +452,7 @@
               "type": "image",
               "id": "parr_foe",
               "src": "frames/cg_arr_r.png",
-              "x": 51,
+              "x": 57,
               "y": 60,
               "w": 7,
               "h": 11,
@@ -1260,7 +1260,7 @@
               "type": "image",
               "id": "parl_me",
               "src": "frames/cg_arr_l.png",
-              "x": 10,
+              "x": 4,
               "y": 134,
               "w": 7,
               "h": 11,
@@ -1271,7 +1271,7 @@
               "type": "image",
               "id": "parr_me",
               "src": "frames/cg_arr_r.png",
-              "x": 51,
+              "x": 57,
               "y": 134,
               "w": 7,
               "h": 11,
@@ -1720,9 +1720,9 @@
               "type": "nine",
               "id": "tag_foe_f",
               "src": "frames/cg_red.png",
-              "x": 128,
+              "x": 0,
               "y": 56,
-              "w": 170,
+              "w": 40,
               "h": 22,
               "slice": [
                 10,
@@ -1730,20 +1730,25 @@
                 10,
                 10
               ],
-              "filter": "nearest"
+              "filter": "nearest",
+              "anchor": "tc",
+              "text": "{cardgame.tag}",
+              "font": "f1",
+              "size": 12
             },
             {
               "type": "text",
               "id": "tag_foe_t",
-              "x": 128,
+              "x": 0,
               "y": 60,
-              "w": 170,
+              "w": 0,
               "h": 14,
               "text": "{cardgame.tag}",
               "font": "f1",
               "size": 12,
               "color": "$ink",
-              "align": "center"
+              "align": "center",
+              "anchor": "tc"
             }
           ]
         },
@@ -1760,9 +1765,9 @@
               "type": "nine",
               "id": "tag_me_f",
               "src": "frames/g2_list_techs.png",
-              "x": 128,
+              "x": 0,
               "y": 166,
-              "w": 170,
+              "w": 40,
               "h": 22,
               "slice": [
                 10,
@@ -1770,20 +1775,25 @@
                 10,
                 10
               ],
-              "filter": "nearest"
+              "filter": "nearest",
+              "anchor": "tc",
+              "text": "{cardgame.tag}",
+              "font": "f1",
+              "size": 12
             },
             {
               "type": "text",
               "id": "tag_me_t",
-              "x": 128,
+              "x": 0,
               "y": 170,
-              "w": 170,
+              "w": 0,
               "h": 14,
               "text": "{cardgame.tag}",
               "font": "f1",
               "size": 12,
               "color": "$ink",
-              "align": "center"
+              "align": "center",
+              "anchor": "tc"
             }
           ]
         },
@@ -1797,32 +1807,12 @@
           "visible": "cardgame.top == 1 && cardgame.rows == 1",
           "children": [
             {
-              "type": "image",
-              "id": "i119",
-              "src": "frames/cg_arr_l.png",
-              "x": 78,
-              "y": 18,
-              "w": 7,
-              "h": 11,
-              "filter": "nearest"
-            },
-            {
-              "type": "image",
-              "id": "i120",
-              "src": "frames/cg_arr_r.png",
-              "x": 321,
-              "y": 18,
-              "w": 7,
-              "h": 11,
-              "filter": "nearest"
-            },
-            {
               "type": "nine",
               "id": "n121",
               "src": "frames/g2_list_techs.png",
-              "x": 88,
+              "x": 0,
               "y": 12,
-              "w": 230,
+              "w": 40,
               "h": 24,
               "slice": [
                 10,
@@ -1830,20 +1820,25 @@
                 10,
                 10
               ],
-              "filter": "nearest"
+              "filter": "nearest",
+              "anchor": "tc",
+              "text": "{cardgame.line[0]}",
+              "font": "f1",
+              "size": 12
             },
             {
               "type": "text",
               "id": "t122",
-              "x": 88,
+              "x": 0,
               "y": 18,
-              "w": 230,
+              "w": 0,
               "h": 14,
               "text": "{cardgame.line[0]}",
               "font": "f1",
               "size": 12,
               "color": "$ink",
-              "align": "center"
+              "align": "center",
+              "anchor": "tc"
             }
           ],
           "y_bind": "cardgame.msg_y"
@@ -1878,9 +1873,9 @@
               "type": "nine",
               "id": "frame",
               "src": "frames/g2_list_techs.png",
-              "x": 8,
+              "x": 0,
               "y": 1,
-              "w": 410,
+              "w": 24,
               "h": 30,
               "slice": [
                 10,
@@ -1889,6 +1884,8 @@
                 10
               ],
               "filter": "nearest",
+              "anchor": "tc",
+              "max_w": 340,
               "states": [
                 {
                   "when": "cardgame.rows == 2",
@@ -1902,14 +1899,17 @@
                     "h": 54
                   }
                 }
-              ]
+              ],
+              "text": "{cardgame.wide}",
+              "font": "f1",
+              "size": 12
             },
             {
               "type": "text",
               "id": "line0",
-              "x": 20,
+              "x": 0,
               "y": 8,
-              "w": 386,
+              "w": 0,
               "h": 14,
               "text": "{cardgame.line[0]}",
               "font": "f1",
@@ -1923,14 +1923,16 @@
                     "color": "$warn"
                   }
                 }
-              ]
+              ],
+              "anchor": "tc",
+              "align": "center"
             },
             {
               "type": "text",
               "id": "line1",
-              "x": 20,
+              "x": 0,
               "y": 22,
-              "w": 386,
+              "w": 0,
               "h": 14,
               "text": "{cardgame.line[1]}",
               "font": "f1",
@@ -1944,14 +1946,16 @@
                     "color": "$tag"
                   }
                 }
-              ]
+              ],
+              "anchor": "tc",
+              "align": "center"
             },
             {
               "type": "text",
               "id": "line2",
-              "x": 20,
+              "x": 0,
               "y": 36,
-              "w": 386,
+              "w": 0,
               "h": 14,
               "text": "{cardgame.line[2]}",
               "font": "f1",
@@ -1965,7 +1969,9 @@
                     "color": "$tag"
                   }
                 }
-              ]
+              ],
+              "anchor": "tc",
+              "align": "center"
             }
           ],
           "y_bind": "cardgame.msg_y"
@@ -2000,9 +2006,9 @@
               "type": "nine",
               "id": "frame",
               "src": "frames/g2_list_techs.png",
-              "x": 8,
+              "x": 76,
               "y": 1,
-              "w": 410,
+              "w": 274,
               "h": 50,
               "slice": [
                 10,
@@ -2015,9 +2021,9 @@
             {
               "type": "text",
               "id": "title",
-              "x": 20,
+              "x": 88,
               "y": 6,
-              "w": 386,
+              "w": 250,
               "h": 14,
               "text": "{cardgame.line[0]}",
               "font": "f1",
@@ -2028,9 +2034,9 @@
               "type": "nine",
               "id": "sel0",
               "src": "frames/sel_bar.png",
-              "x": 14,
+              "x": 82,
               "y": 20,
-              "w": 398,
+              "w": 262,
               "h": 14,
               "slice": [
                 4,
@@ -2045,9 +2051,9 @@
               "type": "nine",
               "id": "sel1",
               "src": "frames/sel_bar.png",
-              "x": 14,
+              "x": 82,
               "y": 34,
-              "w": 398,
+              "w": 262,
               "h": 14,
               "slice": [
                 4,
@@ -2062,7 +2068,7 @@
               "type": "image",
               "id": "cursor",
               "src": "disc:cursor/ball",
-              "x": 16,
+              "x": 84,
               "y": 21,
               "w": 12,
               "h": 12,
@@ -2089,9 +2095,9 @@
             {
               "type": "text",
               "id": "opt0",
-              "x": 30,
+              "x": 98,
               "y": 20,
-              "w": 376,
+              "w": 240,
               "h": 14,
               "text": "{cardgame.option[0]}",
               "font": "f1",
@@ -2109,9 +2115,9 @@
             {
               "type": "text",
               "id": "opt1",
-              "x": 30,
+              "x": 98,
               "y": 34,
-              "w": 376,
+              "w": 240,
               "h": 14,
               "text": "{cardgame.option[1]}",
               "font": "f1",
@@ -2153,8 +2159,24 @@
               "src": "frames/g2_list_techs.png",
               "x": 8,
               "y": 1,
-              "w": 410,
-              "h": 50,
+              "w": 180,
+              "h": 56,
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ],
+              "filter": "nearest"
+            },
+            {
+              "type": "nine",
+              "id": "frame_r",
+              "src": "frames/g2_list_techs.png",
+              "x": 192,
+              "y": 1,
+              "w": 226,
+              "h": 56,
               "slice": [
                 10,
                 10,
@@ -2168,32 +2190,29 @@
               "id": "header",
               "x": 20,
               "y": 8,
-              "w": 110,
+              "w": 156,
               "h": 14,
               "text": "{cardgame.header}",
               "font": "f1",
               "size": 12,
-              "color": "$ink"
+              "color": "$warn"
             },
             {
-              "type": "text",
-              "id": "hint",
-              "x": 281,
-              "y": 8,
-              "w": 125,
-              "h": 14,
-              "text": "{cardgame.hint}",
-              "font": "f1",
-              "size": 12,
-              "color": "$tag",
-              "align": "right"
+              "type": "rect",
+              "id": "div",
+              "x": 20,
+              "y": 23,
+              "w": 156,
+              "h": 1,
+              "fill": "$tag",
+              "opacity": 0.5
             },
             {
               "type": "text",
               "id": "name",
               "x": 20,
-              "y": 22,
-              "w": 112,
+              "y": 26,
+              "w": 156,
               "h": 14,
               "text": "{cardgame.name}",
               "font": "f1",
@@ -2204,7 +2223,7 @@
               "type": "text",
               "id": "level",
               "x": 20,
-              "y": 36,
+              "y": 40,
               "w": 62,
               "h": 14,
               "text": "{cardgame.level}",
@@ -2217,7 +2236,7 @@
               "id": "cube",
               "src": "disc:duel/30,33,36,39,42,45",
               "x": 86,
-              "y": 37,
+              "y": 41,
               "w": 10,
               "h": 11,
               "filter": "nearest",
@@ -2234,7 +2253,7 @@
               "type": "text",
               "id": "count",
               "x": 99,
-              "y": 36,
+              "y": 40,
               "w": 20,
               "h": 14,
               "text": "{cardgame.count}",
@@ -2245,62 +2264,111 @@
             },
             {
               "type": "text",
+              "id": "hint",
+              "x": 204,
+              "y": 8,
+              "w": 202,
+              "h": 14,
+              "text": "{cardgame.hint}",
+              "font": "f1",
+              "size": 12,
+              "color": "$tag",
+              "align": "right"
+            },
+            {
+              "type": "nine",
+              "id": "chip_ap",
+              "src": "frames/cg_chip.png",
+              "x": 204,
+              "y": 29,
+              "w": 96,
+              "h": 20,
+              "slice": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "filter": "nearest",
+              "visible": "cardgame.stats == 1"
+            },
+            {
+              "type": "text",
               "id": "ap_label",
-              "x": 138,
-              "y": 22,
-              "w": 20,
+              "x": 210,
+              "y": 32,
+              "w": 40,
               "h": 14,
               "text": "{cardgame.ap_label}",
               "font": "f1",
               "size": 12,
-              "color": "$ink",
+              "color": "$tag",
               "visible": "cardgame.stats == 1"
             },
             {
               "type": "text",
               "id": "ap",
-              "x": 160,
-              "y": 22,
-              "w": 40,
+              "x": 250,
+              "y": 32,
+              "w": 44,
               "h": 14,
               "text": "{cardgame.ap}",
               "font": "f1",
               "size": 12,
               "color": "$ink",
+              "align": "right",
+              "visible": "cardgame.stats == 1"
+            },
+            {
+              "type": "nine",
+              "id": "chip_hp",
+              "src": "frames/cg_chip.png",
+              "x": 310,
+              "y": 29,
+              "w": 96,
+              "h": 20,
+              "slice": [
+                3,
+                3,
+                3,
+                3
+              ],
+              "filter": "nearest",
               "visible": "cardgame.stats == 1"
             },
             {
               "type": "text",
               "id": "hp_label",
-              "x": 138,
-              "y": 36,
-              "w": 20,
+              "x": 316,
+              "y": 32,
+              "w": 40,
               "h": 14,
               "text": "{cardgame.hp_label}",
               "font": "f1",
               "size": 12,
-              "color": "$ink",
+              "color": "$tag",
               "visible": "cardgame.stats == 1"
             },
             {
               "type": "text",
               "id": "hp",
-              "x": 160,
-              "y": 36,
-              "w": 40,
+              "x": 356,
+              "y": 32,
+              "w": 44,
               "h": 14,
               "text": "{cardgame.hp}",
               "font": "f1",
               "size": 12,
               "color": "$ink",
+              "align": "right",
               "visible": "cardgame.stats == 1"
             },
             {
               "type": "text",
               "id": "text0",
-              "x": 138,
-              "y": 22,
-              "w": 170,
+              "x": 204,
+              "y": 24,
+              "w": 204,
               "h": 14,
               "text": "{cardgame.text[0]}",
               "font": "f1",
@@ -2311,9 +2379,9 @@
             {
               "type": "text",
               "id": "text1",
-              "x": 138,
-              "y": 36,
-              "w": 170,
+              "x": 204,
+              "y": 39,
+              "w": 204,
               "h": 14,
               "text": "{cardgame.text[1]}",
               "font": "f1",

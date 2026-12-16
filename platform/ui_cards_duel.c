@@ -19,6 +19,7 @@ typedef struct {
 
 static struct {
     Side sd[2];
+    char wide[100];
     char ap_label[16], hp_label[16], pass_label[16], me_name[24], foe_name[24], tag[48];
     int tag_on, msg_y;
     int top, rows, warn1, tag2, choice, grey1, place;
@@ -73,9 +74,9 @@ void native_ui_cards_duel(const NativeUiDuel *d) {
         SDL_memcpy(s.sd[i].points, p->points, sizeof p->points), SDL_memcpy(s.sd[i].blink, p->blink, sizeof p->blink);
     }
     line_of(d->ap_hp, 0, s.ap_label, sizeof s.ap_label), line_of(d->ap_hp, 1, s.hp_label, sizeof s.hp_label);
-    line_of(d->pass, 0, s.pass_label, sizeof s.pass_label);
+    own_text(d->lang, 255, s.pass_label, sizeof s.pass_label); /* the game's own "Ps." is too short to read */
     own_text(d->lang, 254, s.me_name, sizeof s.me_name), own_text(d->lang, 253, s.foe_name, sizeof s.foe_name);
-    s.msg_y = d->place == 0 ? 138 : d->place == 2 ? 50 : 96; /* the game's message window places (CARDGAME_messageWindowPositions) */
+    s.msg_y = !d->msg ? 96 : d->place == 0 ? 138 : d->place == 2 ? 50 : 96; /* the game's message window places; a phase's title (window 5) is at 110 (CARDGAME_messageWindowPositions) */
     s.tag_on = d->tag == NULL ? 0 : d->tag_foe ? 1 : 2;
     line_of(d->tag, 0, s.tag, sizeof s.tag);
     s.place = d->place, s.choice = d->choice, s.grey1 = d->prompt == 3;
@@ -108,6 +109,9 @@ void native_ui_cards_duel(const NativeUiDuel *d) {
         }
         s.top = s.rows == 0 ? 0 : 1;
     } else if (d->info) s.top = 3;
+    s.wide[0] = 0; /* the longest of the message's or question's lines, for a window that fits its text */
+    for (i = 0; i < 3; i++) if (SDL_strlen(s.line[i]) > SDL_strlen(s.wide)) SDL_strlcpy(s.wide, s.line[i], sizeof s.wide);
+    for (i = 0; i < 2; i++) if (SDL_strlen(s.option[i]) + 4 > SDL_strlen(s.wide)) SDL_strlcpy(s.wide, s.option[i], sizeof s.wide);
     s.header[0] = s.hint[0] = s.name[0] = s.level[0] = s.text[0][0] = s.text[1][0] = 0;
     if (d->info) {
         line_of(d->header, 0, s.header, sizeof s.header), line_of(d->name, 0, s.name, sizeof s.name), line_of(d->level, 0, s.level, sizeof s.level);
@@ -150,10 +154,11 @@ enum { K_NUM, K_STR, K_ROWS };
     X("cardgame.foe.blink[]", UI_T_NUM, 0, 1, "1: a part blinks (0-4 the colours, 5 trash, 6 deck, 7 hand, 8 AP, 9 HP)", K_NUM, O(sd[1].blink), sizeof(int), 10) \
     X("cardgame.ap_label", UI_T_STR, 0, 0, "The game's word for AP", K_STR, O(ap_label), 0, 0) \
     X("cardgame.hp_label", UI_T_STR, 0, 0, "The game's word for HP", K_STR, O(hp_label), 0, 0) \
-    X("cardgame.pass_label", UI_T_STR, 0, 0, "The game's word for Pass", K_STR, O(pass_label), 0, 0) \
+    X("cardgame.pass_label", UI_T_STR, 0, 0, "The word for Pass (the port's text 255)", K_STR, O(pass_label), 0, 0) \
     X("cardgame.me.name", UI_T_STR, 0, 0, "The player's block title (the port's text 254)", K_STR, O(me_name), 0, 0) \
     X("cardgame.foe.name", UI_T_STR, 0, 0, "The opponent's block title (the port's text 253)", K_STR, O(foe_name), 0, 0) \
     X("cardgame.msg_y", UI_T_NUM, 0, 240, "Where the game puts its message window (its top edge, in the 240 rows)", K_NUM, O(msg_y), 0, 0) \
+    X("cardgame.wide", UI_T_STR, 0, 0, "The longest line of the message or question, to size its window", K_STR, O(wide), 0, 0) \
     X("cardgame.tag_on", UI_T_NUM, 0, 2, "The name of the card being played: 0 none, 1 the opponent's (top), 2 the player's", K_NUM, O(tag_on), 0, 0) \
     X("cardgame.tag", UI_T_STR, 0, 0, "That card's name", K_STR, O(tag), 0, 0) \
     X("cardgame.top", UI_T_NUM, 0, 3, "The top window: 0 none (the opponent's panel), 1 a message, 2 a question, 3 a card's info", K_NUM, O(top), 0, 0) \
