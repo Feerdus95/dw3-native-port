@@ -284,14 +284,15 @@ static void ff_draw(SDL_Renderer *r) {
     }
 }
 
-/* The skip's cue, above the fast forward's chip and built like it (23 x 10: navy fall, accent rule on top): the button that skips, then the hold's
-   bar filling left to right, full and orange while it skips. The button is the pad's or key's own picture (controls_game_icon) */
+/* The skip's cue, above the fast forward's chip and in its colours (navy fall, accent rule on top), a little larger so the button reads: the button
+   that skips, then the hold's bar filling left to right, full and orange while it skips. The button is the pad's or key's own picture
+   (controls_game_icon). 30 x 14: 1 unit of air round the button and the bar */
 static void skip_draw(SDL_Renderer *r, int cue, float ring) {
     static SDL_Surface *last;
     static SDL_Texture *tex;
-    const float x = 320 - 6 - 23, y = 240 - 10 - 2 - 10;
+    const float x = 320 - 6 - 30, y = 240 - 10 - 2 - 14;
     int skipping = cue == 2, red = skipping ? 255 : 0, green = skipping ? 112 : 197, blue = skipping ? 40 : 255, i;
-    int fill = skipping ? 10 : (int)(10 * SDL_clamp(ring, 0, 1) + 0.5f);
+    int fill = skipping ? 13 : (int)(13 * SDL_clamp(ring, 0, 1) + 0.5f);
     SDL_Surface *img = NULL;
     unsigned *unused;
     int blank = native_skip_blank();
@@ -305,12 +306,12 @@ static void skip_draw(SDL_Renderer *r, int cue, float ring) {
         return;
     }
     SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_NONE);
-    ff_rect(r, x, y, 23, 10, 0, 0, 41);
-    ff_rect(r, x + 1, y + 1, 21, 8, 0, 8, 172);
-    for (i = 0; i < 7; i++) {
-        ff_rect(r, x + 2, y + 2 + i, 19, 1, 16 - 8 * i / 6, 16 - 8 * i / 6, 106 - 41 * i / 6);
+    ff_rect(r, x, y, 30, 14, 0, 0, 41);
+    ff_rect(r, x + 1, y + 1, 28, 12, 0, 8, 172);
+    for (i = 0; i < 11; i++) {
+        ff_rect(r, x + 2, y + 2 + i, 26, 1, 16 - 8 * i / 10, 16 - 8 * i / 10, 106 - 41 * i / 10);
     }
-    ff_rect(r, x + 2, y + 1, 19, 1, red, green, blue);
+    ff_rect(r, x + 2, y + 1, 26, 1, red, green, blue);
     if (controls_game_icon(15 /* square */, &img, &unused) && img != last) {
         SDL_DestroyTexture(tex);
         tex = SDL_CreateTextureFromSurface(r, img);
@@ -318,16 +319,16 @@ static void skip_draw(SDL_Renderer *r, int cue, float ring) {
         last = img;
     }
     if (tex != NULL && img != NULL) {
-        SDL_FRect d = {x + 3, y + 3, 5, 5};
+        SDL_FRect d = {x + 3, y + 4, 9, 9};
 
         SDL_RenderTexture(r, tex, NULL, &d);
     } else { /* the game's own square (PS1 icons): a pink outline */
-        ff_rect(r, x + 3, y + 3, 5, 1, 232, 160, 208), ff_rect(r, x + 3, y + 7, 5, 1, 232, 160, 208);
-        ff_rect(r, x + 3, y + 3, 1, 5, 232, 160, 208), ff_rect(r, x + 7, y + 3, 1, 5, 232, 160, 208);
+        ff_rect(r, x + 3, y + 4, 9, 1, 232, 160, 208), ff_rect(r, x + 3, y + 12, 9, 1, 232, 160, 208);
+        ff_rect(r, x + 3, y + 4, 1, 9, 232, 160, 208), ff_rect(r, x + 11, y + 4, 1, 9, 232, 160, 208);
     }
-    ff_rect(r, x + 10, y + 4, 10, 3, 50, 50, 139);
+    ff_rect(r, x + 14, y + 6, 13, 5, 50, 50, 139);
     if (fill > 0) {
-        ff_rect(r, x + 10, y + 4, (float)fill, 3, red, green, blue);
+        ff_rect(r, x + 14, y + 6, (float)fill, 5, red, green, blue);
     }
 }
 
