@@ -1,6 +1,31 @@
 --- a/src/cardgame/card_battle/windows.c
 +++ b/src/cardgame/card_battle/windows.c
-@@ -142,6 +142,9 @@
+@@ -66,12 +66,24 @@
+ void CARDGAME_drawGauge(CardScreen *screen, CardScreenItems *items, s32 index, CardGauge *p) {
+     SpriteDrawer drawer;
+ 
++#ifdef NATIVE
++    s32 dx = native_ui_duel_wide() ? 4 : 0; /* beside its card, which the 16:9 theme moves 4 right (sprites.c) */
++#endif
++
+     initSpriteDrawer(&drawer);
+     drawer.setLayerId(0x100, 1);
+     drawer.setTexture(0x340, 0);
++#ifdef NATIVE
++    drawer.setPivot(CARDGAME_gaugePositions[index].x + dx + 4, CARDGAME_gaugePositions[index].y + 23);
++#else
+     drawer.setPivot(CARDGAME_gaugePositions[index].x + 4, CARDGAME_gaugePositions[index].y + 23);
++#endif
+     drawer.setScale(0x1000, p->to, 0x1000);
++#ifdef NATIVE
++    drawer.draw(FILE_CACHE.getEntry(FILE_CARDGAME_TIMS << 16 | 3), p->value + 6, CARDGAME_gaugePositions[index].x + dx, CARDGAME_gaugePositions[index].y);
++#else
+     drawer.draw(FILE_CACHE.getEntry(FILE_CARDGAME_TIMS << 16 | 3), p->value + 6, CARDGAME_gaugePositions[index].x, CARDGAME_gaugePositions[index].y);
++#endif
+ }
+ 
+ /* Grows (state 1), holds (2) or shrinks (3) a gauge, and draws it */
+@@ -142,6 +154,9 @@
  void CARDGAME_drawWindowFrame(CardScreen *screen, CardScreenItems *items, CardWindow *window) {
      s32 offset = 0;
  
@@ -10,7 +35,7 @@
      if (window->layout == 2 && window->numbers[2] == 1) {
          offset = 0x45;
      }
-@@ -272,6 +275,9 @@
+@@ -272,6 +287,9 @@
              if (window->value == 0x1F4) {
                  if (window->numbers[2] == 0) {
                      window->value = 0x2A;

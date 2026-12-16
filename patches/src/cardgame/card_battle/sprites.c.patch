@@ -1,6 +1,6 @@
 --- a/src/cardgame/card_battle/sprites.c
 +++ b/src/cardgame/card_battle/sprites.c
-@@ -493,9 +493,46 @@
+@@ -493,9 +493,57 @@
      }
  }
  
@@ -14,10 +14,21 @@
 +    s32 hand = 0x6100;
 +    s32 foeTo = 4 << 8;
 +    s32 meTo = 192 << 8;
++    s32 reach = 0x2F00; /* a card's height: the attacks land that far from a row (startFly in CARDGAME_stepAttack), touching it */
++    s32 from[5], to[5], i;
 +
 +    if (y <= foe) return y + foeTo - foe;
-+    if (y <= hand) return foeTo + (y - foe) * ((hand - foeTo) >> 4) / ((hand - foe) >> 4);
-+    if (y <= me) return hand + (y - hand) * ((meTo - hand) >> 4) / ((me - hand) >> 4);
++    if (y > me) return y + meTo - me;
++    if (!SHIFT_PAL_SCREEN) { /* both attacks land on the hand row: nothing to keep touching */
++        if (y <= hand) return foeTo + (y - foe) * ((hand - foeTo) >> 4) / ((hand - foe) >> 4);
++        return hand + (y - hand) * ((meTo - hand) >> 4) / ((me - hand) >> 4);
++    }
++    /* the stretch lies between the attack's landing places, so an attacker keeps touching the row it hits as in the original */
++    from[0] = foe, from[1] = foe + reach, from[2] = hand, from[3] = me - reach, from[4] = me;
++    to[0] = foeTo, to[1] = foeTo + reach, to[2] = hand, to[3] = meTo - reach, to[4] = meTo;
++    for (i = 0; i < 4; i++) {
++        if (y <= from[i + 1]) return to[i] + (y - from[i]) * ((to[i + 1] - to[i]) >> 4) / ((from[i + 1] - from[i]) >> 4);
++    }
 +    return y + meTo - me;
 +}
 +
@@ -47,7 +58,7 @@
  
      if (sprite->visible != 0 && sprite->state == 11) {
          initSpriteDrawer(&drawer);
-@@ -506,6 +543,9 @@
+@@ -506,6 +554,9 @@
          drawer.setTexture(0x340, 0);
          drawer.draw(FILE_CACHE.getEntry(FILE_CARDGAME_TIMS << 16 | 3), 9, sprite->x >> 8, sprite->y >> 8);
      }
@@ -57,7 +68,7 @@
  }
  
  /* Runs a sprite's animation for its state; sets bit 0 of spriteFlags while one runs */
-@@ -563,6 +603,10 @@
+@@ -563,6 +614,10 @@
  
  /* Draws a sprite and its marks, unless it is scaled to nothing */
  void CARDGAME_drawSprite(CardScreen *screen, CardSprite *sprite) {
@@ -68,7 +79,7 @@
      if (sprite->scaleX != 0 && sprite->scaleY != 0) {
          CARDGAME_drawSpriteHighlights(screen, sprite);
          CARDGAME_drawSpriteMarks(screen, sprite);
-@@ -571,6 +615,9 @@
+@@ -571,6 +626,9 @@
          CARDGAME_drawSpriteDim(screen, sprite);
          CARDGAME_drawSpriteCard(screen, sprite);
      }
