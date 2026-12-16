@@ -238,64 +238,6 @@ static void save_screenshot(SDL_Surface *shot) {
    Spanish), in the game's font; the black over the picture while a skip runs, and its fade back */
 extern int LANGUAGE;
 
-static void skip_ring(SDL_Renderer *r, float cx, float cy, float rad, float share, SDL_FColor c) {
-    SDL_Vertex v[2 * 49];
-    int i, n = (int)(48 * share + 0.5f);
-
-    for (i = 0; i <= n; i++) {
-        float a = -SDL_PI_F / 2 + 2 * SDL_PI_F * i / 48;
-
-        v[2 * i] = (SDL_Vertex){{cx + SDL_cosf(a) * (rad - 1), cy + SDL_sinf(a) * (rad - 1)}, c, {0, 0}};
-        v[2 * i + 1] = (SDL_Vertex){{cx + SDL_cosf(a) * (rad + 1), cy + SDL_sinf(a) * (rad + 1)}, c, {0, 0}};
-    }
-    for (i = 0; i < n; i++) {
-        int idx[6] = {2 * i, 2 * i + 1, 2 * i + 2, 2 * i + 1, 2 * i + 3, 2 * i + 2};
-
-        SDL_RenderGeometry(r, NULL, v, 2 * (n + 1), idx, 6);
-    }
-}
-
-static void skip_draw(SDL_Renderer *r, int cue, float ring) {
-    static const char *const WORDS[7] = {"Skip", "Skip", "Skip", "Passer", "Salta", "Auslassen", "Saltar"};
-    static SDL_Surface *last;
-    static SDL_Texture *tex;
-    const char *word = WORDS[LANGUAGE >= 0 && LANGUAGE < 7 ? LANGUAGE : 0];
-    SDL_Surface *img = NULL;
-    unsigned *unused;
-    int blank = native_skip_blank();
-    SDL_FRect box;
-    float cx, cy;
-
-    SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
-    if (blank > 0) {
-        SDL_SetRenderDrawColor(r, 0, 0, 0, (Uint8)blank);
-        SDL_RenderFillRect(r, NULL);
-    }
-    if (cue == 0) {
-        return;
-    }
-    /* a panel of the field menu's, bottom left: the button in the hold's ring, the word in its font */
-    skin_font(1);
-    box = (SDL_FRect){6, 240 - 8 - 24, 30 + skin_text_width(word), 24};
-    skin_panel_shadow(r, &box);
-    cx = box.x + 12, cy = box.y + 12;
-    skip_ring(r, cx, cy, 9, 1, (SDL_FColor){0x32 / 255.0f, 0x32 / 255.0f, 0x8B / 255.0f, 1}); /* the panel's rule */
-    skip_ring(r, cx, cy, 9, ring, (SDL_FColor){0x34 / 255.0f, 0xC5 / 255.0f, 0xF4 / 255.0f, 1}); /* its accent */
-    if (controls_game_icon(15 /* square */, &img, &unused) && img != last) {
-        SDL_DestroyTexture(tex);
-        tex = SDL_CreateTextureFromSurface(r, img);
-        last = img;
-    }
-    if (tex != NULL && img != NULL) {
-        SDL_FRect d = {cx - 6, cy - 6, 12, 12};
-
-        SDL_RenderTexture(r, tex, NULL, &d);
-    }
-    skin_ink(r, INK_LABEL);
-    skin_text(r, box.x + 25, box.y + 6, word);
-    skin_font(0);
-}
-
 /* Fast forward's speed, bottom right, below every screen's panels (the game's menus end near y 230, its text at 213):
    a 23x10 pill in classic-edit's frame colours (dark rim, blue inner rim, navy fall, cyan top line), a chevron that
    warms with the speed (x2 cyan, x3 yellow, x5 orange) and the speed in a 3x5 font of its own, so it looks the
@@ -339,6 +281,53 @@ static void ff_draw(SDL_Renderer *r) {
                 ff_rect(r, x + 14 + col, y + 3 + row, 1, 1, 255, 255, 255);
             }
         }
+    }
+}
+
+/* The skip's cue, above the fast forward's chip and built like it (23 x 10: navy fall, accent rule on top): the button that skips, then the hold's
+   bar filling left to right, full and orange while it skips. The button is the pad's or key's own picture (controls_game_icon) */
+static void skip_draw(SDL_Renderer *r, int cue, float ring) {
+    static SDL_Surface *last;
+    static SDL_Texture *tex;
+    const float x = 320 - 6 - 23, y = 240 - 10 - 2 - 10;
+    int skipping = cue == 2, red = skipping ? 255 : 0, green = skipping ? 112 : 197, blue = skipping ? 40 : 255, i;
+    int fill = skipping ? 10 : (int)(10 * SDL_clamp(ring, 0, 1) + 0.5f);
+    SDL_Surface *img = NULL;
+    unsigned *unused;
+    int blank = native_skip_blank();
+
+    SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_BLEND);
+    if (blank > 0) {
+        SDL_SetRenderDrawColor(r, 0, 0, 0, (Uint8)blank);
+        SDL_RenderFillRect(r, NULL);
+    }
+    if (cue == 0) {
+        return;
+    }
+    SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_NONE);
+    ff_rect(r, x, y, 23, 10, 0, 0, 41);
+    ff_rect(r, x + 1, y + 1, 21, 8, 0, 8, 172);
+    for (i = 0; i < 7; i++) {
+        ff_rect(r, x + 2, y + 2 + i, 19, 1, 16 - 8 * i / 6, 16 - 8 * i / 6, 106 - 41 * i / 6);
+    }
+    ff_rect(r, x + 2, y + 1, 19, 1, red, green, blue);
+    if (controls_game_icon(15 /* square */, &img, &unused) && img != last) {
+        SDL_DestroyTexture(tex);
+        tex = SDL_CreateTextureFromSurface(r, img);
+        SDL_SetTextureScaleMode(tex, SDL_SCALEMODE_LINEAR);
+        last = img;
+    }
+    if (tex != NULL && img != NULL) {
+        SDL_FRect d = {x + 3, y + 3, 5, 5};
+
+        SDL_RenderTexture(r, tex, NULL, &d);
+    } else { /* the game's own square (PS1 icons): a pink outline */
+        ff_rect(r, x + 3, y + 3, 5, 1, 232, 160, 208), ff_rect(r, x + 3, y + 7, 5, 1, 232, 160, 208);
+        ff_rect(r, x + 3, y + 3, 1, 5, 232, 160, 208), ff_rect(r, x + 7, y + 3, 1, 5, 232, 160, 208);
+    }
+    ff_rect(r, x + 10, y + 4, 10, 3, 50, 50, 139);
+    if (fill > 0) {
+        ff_rect(r, x + 10, y + 4, (float)fill, 3, red, green, blue);
     }
 }
 
