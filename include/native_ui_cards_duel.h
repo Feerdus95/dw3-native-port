@@ -29,6 +29,7 @@ typedef struct {
     const unsigned char *option2; /* the program card's second (0x46); NULL: the second line of options */
     /* window 5: a title (layout 5) or the hand's hint (layout 4), while it opens or is up */
     int banner, banner_id;        /* banner: 1 a title, 2 the hint; banner_id its CARDGM string */
+    int banner_y;                 /* where the game puts it (window 5's y) */
     const unsigned char *banner_text;
     /* window 2 alone (no other card window): the name of the card being played, which the theme shows by the board */
     const unsigned char *tag;

@@ -59,7 +59,7 @@
 +        else if (screen->message.prompt == 2 || screen->message.prompt == 3) d.options = duelString(file, 0x45), d.option2 = duelString(file, 0x46);
 +    }
 +    if (duelWindowUp(&w[5]) && (w[5].layout == 5 || w[5].layout == 4) && w[5].value != 0) {
-+        d.banner = w[5].layout == 5 ? 1 : 2, d.banner_id = w[5].value, d.banner_text = duelString(file, w[5].value);
++        d.banner = w[5].layout == 5 ? 1 : 2, d.banner_id = w[5].value, d.banner_text = duelString(file, w[5].value), d.banner_y = w[5].y;
 +    }
 +    if (duelWindowUp(&w[2]) && w[2].value != 0 && !duelWindowUp(&w[0]) && !duelWindowUp(&w[1]) && !duelWindowUp(&w[3]) && !duelWindowUp(&w[4])) {
 +        /* window 2 alone: the name of a card being played, beside it */
