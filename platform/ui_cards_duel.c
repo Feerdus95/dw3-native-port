@@ -21,7 +21,7 @@ static struct {
     Side sd[2];
     char wide[100];
     char ap_label[16], hp_label[16], pass_label[16], me_name[24], foe_name[24], tag[48];
-    int tag_on, msg_y, hint_on, q_x, q_kind;
+    int tag_on, msg_y, hint_on, q_x, q_kind, slot_hl[12];
     int top, rows, warn1, tag2, choice, grey1, place;
     char line[3][100], option[2][80];
     char header[48], hint[100], name[48], level[32], text[2][100];
@@ -76,6 +76,7 @@ void native_ui_cards_duel(const NativeUiDuel *d) {
     line_of(d->ap_hp, 0, s.ap_label, sizeof s.ap_label), line_of(d->ap_hp, 1, s.hp_label, sizeof s.hp_label);
     own_text(d->lang, 255, s.pass_label, sizeof s.pass_label); /* the game's own "Ps." is too short to read */
     own_text(d->lang, 254, s.me_name, sizeof s.me_name), own_text(d->lang, 253, s.foe_name, sizeof s.foe_name);
+    SDL_memcpy(s.slot_hl, d->slot_hl, sizeof s.slot_hl);
     s.msg_y = !d->msg ? d->banner_y : d->place == 0 ? 138 : d->place == 2 ? 50 : 96; /* the game's message window places; a phase's title (window 5) is where the game puts it (66 or 110) (CARDGAME_messageWindowPositions) */
     s.tag_on = d->tag == NULL ? 0 : d->tag_foe ? 1 : 2;
     line_of(d->tag, 0, s.tag, sizeof s.tag);
@@ -165,6 +166,7 @@ enum { K_NUM, K_STR, K_ROWS };
     X("cardgame.pass_label", UI_T_STR, 0, 0, "The word for Pass (the port's text 255)", K_STR, O(pass_label), 0, 0) \
     X("cardgame.me.name", UI_T_STR, 0, 0, "The player's block title (the port's text 254)", K_STR, O(me_name), 0, 0) \
     X("cardgame.foe.name", UI_T_STR, 0, 0, "The opponent's block title (the port's text 253)", K_STR, O(foe_name), 0, 0) \
+    X("cardgame.slot_hl[]", UI_T_NUM, 0, 7, "A slot's card highlight: 0 none, bit 0 the cursor, 1 picked, 2 glowing (0-5 the player's, 6-11 the opponent's)", K_NUM, O(slot_hl), sizeof(int), 12) \
     X("cardgame.msg_y", UI_T_NUM, 0, 240, "Where the game puts its message window (its top edge, in the 240 rows)", K_NUM, O(msg_y), 0, 0) \
     X("cardgame.wide", UI_T_STR, 0, 0, "The longest line of the message or question, to size its window", K_STR, O(wide), 0, 0) \
     X("cardgame.hint_on", UI_T_NUM, 0, 1, "1: the hand has a button hint", K_NUM, O(hint_on), 0, 0) \

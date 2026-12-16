@@ -633,6 +633,7 @@ cardgame.hp_label	text	0	0	The game's word for HP
 cardgame.pass_label	text	0	0	The word for Pass (the port's text 255)
 cardgame.me.name	text	0	0	The player's block title (the port's text 254)
 cardgame.foe.name	text	0	0	The opponent's block title (the port's text 253)
+cardgame.slot_hl[]	number	0	7	A slot's card highlight: 0 none, bit 0 the cursor, 1 picked, 2 glowing (0-5 the player's, 6-11 the opponent's)
 cardgame.msg_y	number	0	240	Where the game puts its message window (its top edge, in the 240 rows)
 cardgame.wide	text	0	0	The longest line of the message or question, to size its window
 cardgame.hint_on	number	0	1	1: the hand has a button hint

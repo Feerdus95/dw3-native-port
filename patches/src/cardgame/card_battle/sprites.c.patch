@@ -1,6 +1,16 @@
 --- a/src/cardgame/card_battle/sprites.c
 +++ b/src/cardgame/card_battle/sprites.c
-@@ -493,9 +493,57 @@
+@@ -291,6 +291,9 @@
+ void CARDGAME_drawSpriteHighlights(CardScreen *screen, CardSprite *sprite) {
+     SpriteDrawer drawer;
+ 
++#ifdef NATIVE
++    if (native_ui_duel_wide() && sprite - screen->sprites < 12) return; /* the slots' highlight is drawn by the theme, over its frames */
++#endif
+     if (sprite->visible != 0) {
+         if (sprite->highlight & 6) {
+             initSpriteDrawer(&drawer);
+@@ -493,9 +496,58 @@
      }
  }
  
@@ -15,7 +25,8 @@
 +    s32 foeTo = 4 << 8;
 +    s32 meTo = 192 << 8;
 +    s32 reach = 0x2F00; /* a card's height: the attacks land that far from a row (startFly in CARDGAME_stepAttack), touching it */
-+    s32 from[5], to[5], i;
++    s32 lift = 0x600; /* the picked card of the hand is raised 5 (hand_pick.c): that range moves as it is, not stretched */
++    s32 from[6], to[6], i;
 +
 +    if (y <= foe) return y + foeTo - foe;
 +    if (y > me) return y + meTo - me;
@@ -24,9 +35,9 @@
 +        return hand + (y - hand) * ((meTo - hand) >> 4) / ((me - hand) >> 4);
 +    }
 +    /* the stretch lies between the attack's landing places, so an attacker keeps touching the row it hits as in the original */
-+    from[0] = foe, from[1] = foe + reach, from[2] = hand, from[3] = me - reach, from[4] = me;
-+    to[0] = foeTo, to[1] = foeTo + reach, to[2] = hand, to[3] = meTo - reach, to[4] = meTo;
-+    for (i = 0; i < 4; i++) {
++    from[0] = foe, from[1] = foe + reach, from[2] = hand - lift, from[3] = hand, from[4] = me - reach, from[5] = me;
++    to[0] = foeTo, to[1] = foeTo + reach, to[2] = hand - lift, to[3] = hand, to[4] = meTo - reach, to[5] = meTo;
++    for (i = 0; i < 5; i++) {
 +        if (y <= from[i + 1]) return to[i] + (y - from[i]) * ((to[i + 1] - to[i]) >> 4) / ((from[i + 1] - from[i]) >> 4);
 +    }
 +    return y + meTo - me;
@@ -58,7 +69,7 @@
  
      if (sprite->visible != 0 && sprite->state == 11) {
          initSpriteDrawer(&drawer);
-@@ -506,6 +554,9 @@
+@@ -506,6 +558,9 @@
          drawer.setTexture(0x340, 0);
          drawer.draw(FILE_CACHE.getEntry(FILE_CARDGAME_TIMS << 16 | 3), 9, sprite->x >> 8, sprite->y >> 8);
      }
@@ -68,7 +79,7 @@
  }
  
  /* Runs a sprite's animation for its state; sets bit 0 of spriteFlags while one runs */
-@@ -563,6 +614,10 @@
+@@ -563,6 +618,10 @@
  
  /* Draws a sprite and its marks, unless it is scaled to nothing */
  void CARDGAME_drawSprite(CardScreen *screen, CardSprite *sprite) {
@@ -79,7 +90,7 @@
      if (sprite->scaleX != 0 && sprite->scaleY != 0) {
          CARDGAME_drawSpriteHighlights(screen, sprite);
          CARDGAME_drawSpriteMarks(screen, sprite);
-@@ -571,6 +626,9 @@
+@@ -571,6 +630,9 @@
          CARDGAME_drawSpriteDim(screen, sprite);
          CARDGAME_drawSpriteCard(screen, sprite);
      }

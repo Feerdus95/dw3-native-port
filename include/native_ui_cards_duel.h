@@ -20,6 +20,7 @@ typedef struct {
     const unsigned char *ap_hp;   /* "AP" and "HP" on two lines (CARDGM 0x40) */
     const unsigned char *pass;    /* "Pass" (0x3F) */
     /* the message window (CardScreen.message), while it opens, is up or confirms */
+    int slot_hl[12];              /* CardSprite.highlight of the slots (0-5 the player's, 6-11 the opponent's), 0 when hidden: the theme draws it over its frames */
     int msg, place, prompt, choice; /* prompt: 0 none, 1 yes / no, 2 the program card's two, 3 the same with the first grey */
     int kind;                     /* 0 its text, 1 the score, 2 a prize, 3 the challenger */
     const unsigned char *text;    /* the message (CARDGM; the prize's "Got a Booster Pack") */
