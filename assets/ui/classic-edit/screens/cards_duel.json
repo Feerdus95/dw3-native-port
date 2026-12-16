@@ -20,7 +20,7 @@
       "foe": 1
      },
      "x": 8,
-     "y": 2,
+     "y": 0,
      "visible": "cardgame.foe.shown == 1 && cardgame.top == 0",
      "anim": [
       {
@@ -49,7 +49,7 @@
       "foe": 0
      },
      "x": 8,
-     "y": 192,
+     "y": 203,
      "visible": "cardgame.me.shown == 1 && cardgame.menu == 0",
      "anim": [
       {
@@ -618,7 +618,7 @@
       "foe": 1
      },
      "x": 4,
-     "y": 2,
+     "y": 0,
      "visible": "cardgame.foe.shown == 1 && cardgame.top == 0",
      "anim": [
       {
@@ -647,7 +647,7 @@
       "foe": 0
      },
      "x": 4,
-     "y": 192,
+     "y": 203,
      "visible": "cardgame.me.shown == 1 && cardgame.menu == 0",
      "anim": [
       {

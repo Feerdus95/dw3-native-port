@@ -958,6 +958,686 @@
        "corners": "bl"
       },
       {
+       "type": "nine",
+       "id": "ring0",
+       "src": "frames/cd_ring.png",
+       "x": 9,
+       "y": 59,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 0 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring1",
+       "src": "frames/cd_ring.png",
+       "x": 41,
+       "y": 59,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 1 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring2",
+       "src": "frames/cd_ring.png",
+       "x": 73,
+       "y": 59,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 2 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring3",
+       "src": "frames/cd_ring.png",
+       "x": 105,
+       "y": 59,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 3 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring4",
+       "src": "frames/cd_ring.png",
+       "x": 137,
+       "y": 59,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 4 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring5",
+       "src": "frames/cd_ring.png",
+       "x": 169,
+       "y": 59,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 5 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring6",
+       "src": "frames/cd_ring.png",
+       "x": 201,
+       "y": 59,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 6 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring7",
+       "src": "frames/cd_ring.png",
+       "x": 233,
+       "y": 59,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 7 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring8",
+       "src": "frames/cd_ring.png",
+       "x": 265,
+       "y": 59,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 8 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring9",
+       "src": "frames/cd_ring.png",
+       "x": 9,
+       "y": 91,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 9 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring10",
+       "src": "frames/cd_ring.png",
+       "x": 41,
+       "y": 91,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 10 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring11",
+       "src": "frames/cd_ring.png",
+       "x": 73,
+       "y": 91,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 11 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring12",
+       "src": "frames/cd_ring.png",
+       "x": 105,
+       "y": 91,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 12 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring13",
+       "src": "frames/cd_ring.png",
+       "x": 137,
+       "y": 91,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 13 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring14",
+       "src": "frames/cd_ring.png",
+       "x": 169,
+       "y": 91,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 14 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring15",
+       "src": "frames/cd_ring.png",
+       "x": 201,
+       "y": 91,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 15 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring16",
+       "src": "frames/cd_ring.png",
+       "x": 233,
+       "y": 91,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 16 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring17",
+       "src": "frames/cd_ring.png",
+       "x": 265,
+       "y": 91,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 17 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring18",
+       "src": "frames/cd_ring.png",
+       "x": 9,
+       "y": 123,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 18 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring19",
+       "src": "frames/cd_ring.png",
+       "x": 41,
+       "y": 123,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 19 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring20",
+       "src": "frames/cd_ring.png",
+       "x": 73,
+       "y": 123,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 20 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring21",
+       "src": "frames/cd_ring.png",
+       "x": 105,
+       "y": 123,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 21 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring22",
+       "src": "frames/cd_ring.png",
+       "x": 137,
+       "y": 123,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 22 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring23",
+       "src": "frames/cd_ring.png",
+       "x": 169,
+       "y": 123,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 23 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring24",
+       "src": "frames/cd_ring.png",
+       "x": 201,
+       "y": 123,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 24 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring25",
+       "src": "frames/cd_ring.png",
+       "x": 233,
+       "y": 123,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 25 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring26",
+       "src": "frames/cd_ring.png",
+       "x": 265,
+       "y": 123,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 26 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring27",
+       "src": "frames/cd_ring.png",
+       "x": 9,
+       "y": 155,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 27 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring28",
+       "src": "frames/cd_ring.png",
+       "x": 41,
+       "y": 155,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 28 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring29",
+       "src": "frames/cd_ring.png",
+       "x": 73,
+       "y": 155,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 29 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring30",
+       "src": "frames/cd_ring.png",
+       "x": 105,
+       "y": 155,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 30 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring31",
+       "src": "frames/cd_ring.png",
+       "x": 137,
+       "y": 155,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 31 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring32",
+       "src": "frames/cd_ring.png",
+       "x": 169,
+       "y": 155,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 32 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring33",
+       "src": "frames/cd_ring.png",
+       "x": 201,
+       "y": 155,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 33 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring34",
+       "src": "frames/cd_ring.png",
+       "x": 233,
+       "y": 155,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 34 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring35",
+       "src": "frames/cd_ring.png",
+       "x": 265,
+       "y": 155,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 35 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring36",
+       "src": "frames/cd_ring.png",
+       "x": 9,
+       "y": 187,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 36 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring37",
+       "src": "frames/cd_ring.png",
+       "x": 41,
+       "y": 187,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 37 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring38",
+       "src": "frames/cd_ring.png",
+       "x": 73,
+       "y": 187,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 38 && deck.cursor == 1"
+      },
+      {
+       "type": "nine",
+       "id": "ring39",
+       "src": "frames/cd_ring.png",
+       "x": 105,
+       "y": 187,
+       "w": 36,
+       "h": 36,
+       "slice": [
+        6,
+        6,
+        6,
+        6
+       ],
+       "filter": "nearest",
+       "visible": "deck.cell == 39 && deck.cursor == 1"
+      },
+      {
        "type": "text",
        "id": "t132",
        "x": 142,

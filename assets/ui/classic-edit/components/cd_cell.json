@@ -94,23 +94,6 @@
    },
    "frame": "{item}.cell",
    "visible": "{item}.sheet == 4"
-  },
-  {
-   "type": "nine",
-   "id": "n466",
-   "src": "frames/cd_ring.png",
-   "x": -2,
-   "y": -2,
-   "w": 36,
-   "h": 36,
-   "slice": [
-    6,
-    6,
-    6,
-    6
-   ],
-   "filter": "nearest",
-   "visible": "deck.cell == {index} && deck.cursor == 1"
   }
  ]
 }
