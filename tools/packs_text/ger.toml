@@ -252,4 +252,6 @@ strings = [
 	"Amaterasu-Server",
 	"Zurück zum Digilog",
 	"Zurück zum Menü",
+	"GEGNER",
+	"SPIELER",
 ]

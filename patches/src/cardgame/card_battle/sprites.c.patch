@@ -1,0 +1,80 @@
+--- a/src/cardgame/card_battle/sprites.c
++++ b/src/cardgame/card_battle/sprites.c
+@@ -493,9 +493,46 @@
+     }
+ }
+ 
++#ifdef NATIVE
++/* The 16:9 theme of the card battle (platform/ui_cards_duel.c) lays its slots out along the top and bottom edges and 4 px further right: the
++   rows move to y 4 and 192, the hand row (y 97) stays and what lies between is stretched. Only the drawing moves, never the sprite's own
++   position, so every slide, move and jump of the game keeps working on its own coordinates */
++static s32 duelRowY(s32 y) {
++    s32 foe = CARDGAME_slotRowPositions[SHIFT_PAL_SCREEN][3];
++    s32 me = CARDGAME_slotRowPositions[SHIFT_PAL_SCREEN][1];
++    s32 hand = 0x6100;
++    s32 foeTo = 4 << 8;
++    s32 meTo = 192 << 8;
++
++    if (y <= foe) return y + foeTo - foe;
++    if (y <= hand) return foeTo + (y - foe) * ((hand - foeTo) >> 4) / ((hand - foe) >> 4);
++    if (y <= me) return hand + (y - hand) * ((meTo - hand) >> 4) / ((me - hand) >> 4);
++    return y + meTo - me;
++}
++
++/* Moves a sprite to where the theme wants it; unduelShift puts it back */
++static void duelShift(CardSprite *sprite, s32 *x, s32 *y) {
++    *x = sprite->x;
++    *y = sprite->y;
++    if (native_ui_duel_wide()) {
++        sprite->x += 4 << 8;
++        sprite->y = duelRowY(sprite->y);
++    }
++}
++
++static void duelUnshift(CardSprite *sprite, s32 x, s32 y) {
++    sprite->x = x;
++    sprite->y = y;
++}
++#endif
++
+ /* Draws a blinking sprite's flash (state 11), its CLUT row changing */
+ void CARDGAME_drawSpriteBlink(CardScreen *screen, CardSprite *sprite) {
+     SpriteDrawer drawer;
++#ifdef NATIVE
++    s32 savedX, savedY;
++    duelShift(sprite, &savedX, &savedY);
++#endif
+ 
+     if (sprite->visible != 0 && sprite->state == 11) {
+         initSpriteDrawer(&drawer);
+@@ -506,6 +543,9 @@
+         drawer.setTexture(0x340, 0);
+         drawer.draw(FILE_CACHE.getEntry(FILE_CARDGAME_TIMS << 16 | 3), 9, sprite->x >> 8, sprite->y >> 8);
+     }
++#ifdef NATIVE
++    duelUnshift(sprite, savedX, savedY);
++#endif
+ }
+ 
+ /* Runs a sprite's animation for its state; sets bit 0 of spriteFlags while one runs */
+@@ -563,6 +603,10 @@
+ 
+ /* Draws a sprite and its marks, unless it is scaled to nothing */
+ void CARDGAME_drawSprite(CardScreen *screen, CardSprite *sprite) {
++#ifdef NATIVE
++    s32 savedX, savedY;
++    duelShift(sprite, &savedX, &savedY);
++#endif
+     if (sprite->scaleX != 0 && sprite->scaleY != 0) {
+         CARDGAME_drawSpriteHighlights(screen, sprite);
+         CARDGAME_drawSpriteMarks(screen, sprite);
+@@ -571,6 +615,9 @@
+         CARDGAME_drawSpriteDim(screen, sprite);
+         CARDGAME_drawSpriteCard(screen, sprite);
+     }
++#ifdef NATIVE
++    duelUnshift(sprite, savedX, savedY);
++#endif
+ }
+ 
+ /* Animates the sprites, then draws them: the moving ones first */

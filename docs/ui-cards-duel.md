@@ -14,13 +14,23 @@ components `cg_strip`, `cg_strip_n`, `cg_menu_row`, `cg_menu_row_n`). Theme "cla
 All state machines, sounds, the table's cards, blinkers, gauges and the background are untouched.
 
 ## Layout
-- Two 46 px strips: the opponent's on top, the player's at the bottom (accent yellow / blue). AP / HP, deck / hand / trash with the
-  game's own icons, five colour cubes with their points, the wins bar (CARDGAME's sprites 0x11-0x16). A blinking part (CardPanel.flags)
-  gets the selection bar behind it; the Pass sign is the word (CARDGM 0x3F).
+Two layouts, by the view: 16:9 (`wide` group) and 4:3 (`narrow`).
+- 16:9, side panels along a board of slots (the proposal of 2026-12-16): the left column, flush with the screen's edge, holds the opponent's
+  cubes (five colours and the hand), its block (title, PV and PA in one chip), a VS strip, the player's block and its cubes. A block's title
+  is the port's text 253 / 254 (RIVAL / PLAYER, tools/packs_text) and is replaced by the game's Pass word between arrows while that side
+  passes. The slots are twelve frames (six red along the top, six blue along the bottom, `cg_slot_*`) with the cards inside; the right
+  corners hold deck and trash, two lamps (wins 1-2, `cg_orb_*`) sit at the right edge. A blinking part gets the white-edged
+  `cg_hl` frame. The message of one line is a pill with arrows in the middle; longer messages, questions and card info keep the top window.
+  The game's own cards move: the patched `CARDGAME_drawSprite` / `drawSpriteBlink` (sprites.c) draw every card 4 px right with the rows
+  moved to y 4 and 192 (the hand row stays at 97, what is between is stretched), while `native_ui_duel_wide()` says the theme shows this layout.
+  The sprites' own coordinates never change, so every slide and move keeps working.
+- 4:3: two 46 px strips (cg_strip): the opponent's on top, the player's at the bottom (accent yellow / blue). AP / HP, deck / hand / trash
+  with the game's own icons, five colour cubes with their points, the wins bar (CARDGAME's sprites 0x11-0x16). A blinking part
+  (CardPanel.flags) gets the selection bar behind it; the Pass sign is the word (CARDGM 0x3F).
 - One top window replaces the opponent's strip while it is up: a message (1-3 lines: a phase title over its text, the score, a prize, the
   challenger), a question (title + two answers, cursor ball, first answer grey for prompt 3), or a card's info (header, button hint,
   name, level, small cube + points, AP / HP or the effect / "No cards.").
-- The battle menu: a 5-row list on the left; the player's strip is hidden while it is up.
+- The battle menu: a 5-row list on the left (16:9: beside the side column); the player's strip is hidden while it is up (4:3 only).
 - "Choose a folder" (window 5, 0x41) is left to the folder screen (`cards_deck_folders`).
 
 ## Pictures
@@ -31,6 +41,7 @@ All state machines, sounds, the table's cards, blinkers, gauges and the backgrou
 | binding | what |
 |---|---|
 | me.*, foe.* | shown, ap, hp, deck, hand, trash, wins (0-2), pass, points[0-4], blink[0-9] (0-4 colours, 5 trash, 6 deck, 7 hand, 8 AP, 9 HP) |
+| me.name, foe.name | the blocks' titles (the port's texts 254 / 253) |
 | ap_label, hp_label, pass_label | the game's words (CARDGM 0x40, 0x3F) |
 | top | 0 none, 1 message, 2 question, 3 card info |
 | rows, line[0-2], warn1, tag2 | message lines; first line yellow (challenge title); later lines in the detail colour |

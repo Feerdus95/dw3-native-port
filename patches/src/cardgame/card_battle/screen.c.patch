@@ -1,6 +1,6 @@
 --- a/src/cardgame/card_battle/screen.c
 +++ b/src/cardgame/card_battle/screen.c
-@@ -5,6 +5,88 @@
+@@ -5,6 +5,89 @@
  
  /* The card screen's task: makes its cursor and text windows, then each frame
     updates its blinkers, windows, sprites, gauges, background and panels */
@@ -39,6 +39,7 @@
 +        for (j = 0; j < 10; j++) d.side[i].blink[j] = p->flags[j] != 0;
 +        d.side[i].pass = p->scale.state == 1 || p->scale.state == 2;
 +    }
++    d.lang = LANGUAGE;
 +    d.ap_hp = duelString(file, 0x40);
 +    d.pass = duelString(file, 0x3F);
 +    if (screen->message.state == 1 || screen->message.state == 2 || screen->message.state == 4) {
@@ -89,7 +90,7 @@
  void CARDGAME_updateScreen(CardScreen *screen, CardScreenItems *items) {
      switch (screen->state) {
      case 0:
-@@ -41,6 +123,9 @@
+@@ -41,6 +124,9 @@
          CARDGAME_updateGauges(screen, items);
          CARDGAME_drawBackground(screen);
          CARDGAME_updatePanels(screen, items);

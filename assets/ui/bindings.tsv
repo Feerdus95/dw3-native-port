@@ -631,6 +631,8 @@ cardgame.foe.blink[]	number	0	1	1: a part blinks (0-4 the colours, 5 trash, 6 de
 cardgame.ap_label	text	0	0	The game's word for AP
 cardgame.hp_label	text	0	0	The game's word for HP
 cardgame.pass_label	text	0	0	The game's word for Pass
+cardgame.me.name	text	0	0	The player's block title (the port's text 254)
+cardgame.foe.name	text	0	0	The opponent's block title (the port's text 253)
 cardgame.top	number	0	3	The top window: 0 none (the opponent's panel), 1 a message, 2 a question, 3 a card's info
 cardgame.rows	number	0	3	A message's lines
 cardgame.line[]	text	0	0	A message's line (a question: its title in line[0])

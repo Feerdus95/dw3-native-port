@@ -16,6 +16,7 @@ typedef struct {
    adapter decodes them. NULL: none */
 typedef struct {
     NativeUiDuelSide side[2];     /* 0 the player's (at the bottom), 1 the opponent's */
+    int lang;                     /* LANGUAGE: the port's own labels (packs_text) */
     const unsigned char *ap_hp;   /* "AP" and "HP" on two lines (CARDGM 0x40) */
     const unsigned char *pass;    /* "Pass" (0x3F) */
     /* the message window (CardScreen.message), while it opens, is up or confirms */
@@ -43,5 +44,7 @@ typedef struct {
     const unsigned char *menu_text; /* its five rows (CARDGM 0x20) */
 } NativeUiDuel;
 void native_ui_cards_duel(const NativeUiDuel *d);
+/* 1 while the theme draws the battle in its 16:9 layout: the patched sprite drawing then moves the card rows to the theme's slots */
+int native_ui_duel_wide(void);
 
 #endif

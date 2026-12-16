@@ -443,6 +443,10 @@ void native_ui_text(const unsigned char *raw, char *out, int cap) {
     utf8(raw, out, cap, 1);
 }
 
+int native_ui_duel_wide(void) {
+    return g_widescreen && s_wide_ok && ui_game_replaces("cards_duel");
+}
+
 int native_ui_map_wide(void) {
     return g_widescreen && s_wide_ok && ui_game_replaces("field_map");
 }

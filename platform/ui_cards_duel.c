@@ -19,7 +19,7 @@ typedef struct {
 
 static struct {
     Side sd[2];
-    char ap_label[16], hp_label[16], pass_label[16];
+    char ap_label[16], hp_label[16], pass_label[16], me_name[24], foe_name[24];
     int top, rows, warn1, tag2, choice, grey1, place;
     char line[3][100], option[2][80];
     char header[48], hint[100], name[48], level[32], text[2][100];
@@ -28,6 +28,15 @@ static struct {
     char menu_label[5][32];
 } s;
 static Uint64 s_at;
+
+const void *native_packs_text(int language);
+
+/* One of the port's own texts (tools/packs_text), by language */
+static void own_text(int language, int index, char *out, int cap) {
+    const unsigned char *own = (const unsigned char *)native_packs_text(language);
+
+    native_ui_text(own + ((const uint32_t *)own)[1 + index], out, cap);
+}
 
 /* Line k of a text of the game (lines end at its code 02 01), as UTF-8; empty when it has fewer */
 static void line_of(const unsigned char *raw, int k, char *out, int cap) {
@@ -64,6 +73,7 @@ void native_ui_cards_duel(const NativeUiDuel *d) {
     }
     line_of(d->ap_hp, 0, s.ap_label, sizeof s.ap_label), line_of(d->ap_hp, 1, s.hp_label, sizeof s.hp_label);
     line_of(d->pass, 0, s.pass_label, sizeof s.pass_label);
+    own_text(d->lang, 254, s.me_name, sizeof s.me_name), own_text(d->lang, 253, s.foe_name, sizeof s.foe_name);
     s.place = d->place, s.choice = d->choice, s.grey1 = d->prompt == 3;
     s.rows = s.warn1 = s.tag2 = s.top = 0;
     SDL_memset(s.line, 0, sizeof s.line), SDL_memset(s.option, 0, sizeof s.option);
@@ -137,6 +147,8 @@ enum { K_NUM, K_STR, K_ROWS };
     X("cardgame.ap_label", UI_T_STR, 0, 0, "The game's word for AP", K_STR, O(ap_label), 0, 0) \
     X("cardgame.hp_label", UI_T_STR, 0, 0, "The game's word for HP", K_STR, O(hp_label), 0, 0) \
     X("cardgame.pass_label", UI_T_STR, 0, 0, "The game's word for Pass", K_STR, O(pass_label), 0, 0) \
+    X("cardgame.me.name", UI_T_STR, 0, 0, "The player's block title (the port's text 254)", K_STR, O(me_name), 0, 0) \
+    X("cardgame.foe.name", UI_T_STR, 0, 0, "The opponent's block title (the port's text 253)", K_STR, O(foe_name), 0, 0) \
     X("cardgame.top", UI_T_NUM, 0, 3, "The top window: 0 none (the opponent's panel), 1 a message, 2 a question, 3 a card's info", K_NUM, O(top), 0, 0) \
     X("cardgame.rows", UI_T_NUM, 0, 3, "A message's lines", K_NUM, O(rows), 0, 0) \
     X("cardgame.line[]", UI_T_STR, 0, 0, "A message's line (a question: its title in line[0])", K_STR, O(line), sizeof(s.line[0]), 3) \

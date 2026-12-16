@@ -12,60 +12,1758 @@
    "visible": "view.wide",
    "children": [
     {
-     "type": "use",
+     "type": "group",
      "id": "foe",
-     "component": "cg_strip",
-     "params": {
-      "s": "cardgame.foe",
-      "foe": 1
-     },
-     "x": 8,
+     "x": 0,
      "y": 0,
-     "visible": "cardgame.foe.shown == 1 && cardgame.top == 0",
-     "anim": [
+     "w": 426,
+     "h": 240,
+     "visible": "cardgame.foe.shown == 1",
+     "children": [
       {
-       "on": "show",
-       "dur": 0.12,
-       "ease": "linear",
-       "keys": [
-        {
-         "t": 0,
-         "opacity": 0
-        },
-        {
-         "t": 1,
-         "opacity": 1
-        }
-       ]
+       "type": "nine",
+       "id": "n1",
+       "src": "frames/cg_red.png",
+       "x": -8,
+       "y": -8,
+       "w": 80,
+       "h": 64,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n2",
+       "src": "frames/cg_chip.png",
+       "x": 4,
+       "y": 4,
+       "w": 29,
+       "h": 14,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n3",
+       "src": "frames/cg_hl.png",
+       "x": 3,
+       "y": 3,
+       "w": 31,
+       "h": 16,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.foe.blink[0] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i4",
+       "src": "disc:duel/30,33,36,39,42,45",
+       "x": 7,
+       "y": 5,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": "0"
+      },
+      {
+       "type": "text",
+       "id": "t5",
+       "x": 17,
+       "y": 7,
+       "w": 13,
+       "h": 9,
+       "text": "{cardgame.foe.points[0]}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "nine",
+       "id": "n6",
+       "src": "frames/cg_chip.png",
+       "x": 34,
+       "y": 4,
+       "w": 29,
+       "h": 14,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n7",
+       "src": "frames/cg_hl.png",
+       "x": 33,
+       "y": 3,
+       "w": 31,
+       "h": 16,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.foe.blink[1] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i8",
+       "src": "disc:duel/30,33,36,39,42,45",
+       "x": 37,
+       "y": 5,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": "1"
+      },
+      {
+       "type": "text",
+       "id": "t9",
+       "x": 47,
+       "y": 7,
+       "w": 13,
+       "h": 9,
+       "text": "{cardgame.foe.points[1]}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "nine",
+       "id": "n10",
+       "src": "frames/cg_chip.png",
+       "x": 4,
+       "y": 19,
+       "w": 29,
+       "h": 14,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n11",
+       "src": "frames/cg_hl.png",
+       "x": 3,
+       "y": 18,
+       "w": 31,
+       "h": 16,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.foe.blink[2] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i12",
+       "src": "disc:duel/30,33,36,39,42,45",
+       "x": 7,
+       "y": 20,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": "2"
+      },
+      {
+       "type": "text",
+       "id": "t13",
+       "x": 17,
+       "y": 22,
+       "w": 13,
+       "h": 9,
+       "text": "{cardgame.foe.points[2]}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "nine",
+       "id": "n14",
+       "src": "frames/cg_chip.png",
+       "x": 34,
+       "y": 19,
+       "w": 29,
+       "h": 14,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n15",
+       "src": "frames/cg_hl.png",
+       "x": 33,
+       "y": 18,
+       "w": 31,
+       "h": 16,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.foe.blink[3] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i16",
+       "src": "disc:duel/30,33,36,39,42,45",
+       "x": 37,
+       "y": 20,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": "3"
+      },
+      {
+       "type": "text",
+       "id": "t17",
+       "x": 47,
+       "y": 22,
+       "w": 13,
+       "h": 9,
+       "text": "{cardgame.foe.points[3]}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "nine",
+       "id": "n18",
+       "src": "frames/cg_chip.png",
+       "x": 4,
+       "y": 34,
+       "w": 29,
+       "h": 14,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n19",
+       "src": "frames/cg_hl.png",
+       "x": 3,
+       "y": 33,
+       "w": 31,
+       "h": 16,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.foe.blink[4] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i20",
+       "src": "disc:duel/30,33,36,39,42,45",
+       "x": 7,
+       "y": 35,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": "4"
+      },
+      {
+       "type": "text",
+       "id": "t21",
+       "x": 17,
+       "y": 37,
+       "w": 13,
+       "h": 9,
+       "text": "{cardgame.foe.points[4]}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "nine",
+       "id": "n22",
+       "src": "frames/cg_chip.png",
+       "x": 34,
+       "y": 34,
+       "w": 29,
+       "h": 14,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n23",
+       "src": "frames/cg_hl.png",
+       "x": 33,
+       "y": 33,
+       "w": 31,
+       "h": 16,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.foe.blink[7] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i24",
+       "src": "disc:duel/9",
+       "x": 37,
+       "y": 35,
+       "w": 12,
+       "h": 12,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t25",
+       "x": 47,
+       "y": 37,
+       "w": 13,
+       "h": 9,
+       "text": "{cardgame.foe.hand}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "nine",
+       "id": "n26",
+       "src": "frames/cg_red.png",
+       "x": -8,
+       "y": 53,
+       "w": 80,
+       "h": 62,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t27",
+       "x": 4,
+       "y": 58,
+       "w": 60,
+       "h": 14,
+       "text": "{cardgame.foe.name}",
+       "font": "f1",
+       "size": 12,
+       "color": "$lv_foe",
+       "align": "center",
+       "visible": "cardgame.foe.pass == 0"
+      },
+      {
+       "type": "image",
+       "id": "parl_foe",
+       "src": "frames/cg_arr_l.png",
+       "x": 10,
+       "y": 60,
+       "w": 7,
+       "h": 11,
+       "filter": "nearest",
+       "visible": "cardgame.foe.pass == 1"
+      },
+      {
+       "type": "image",
+       "id": "parr_foe",
+       "src": "frames/cg_arr_r.png",
+       "x": 51,
+       "y": 60,
+       "w": 7,
+       "h": 11,
+       "filter": "nearest",
+       "visible": "cardgame.foe.pass == 1"
+      },
+      {
+       "type": "text",
+       "id": "t29",
+       "x": 4,
+       "y": 58,
+       "w": 60,
+       "h": 14,
+       "text": "{cardgame.pass_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "$warn",
+       "visible": "cardgame.foe.pass == 1",
+       "align": "center"
+      },
+      {
+       "type": "nine",
+       "id": "n30",
+       "src": "frames/cg_chip.png",
+       "x": 4,
+       "y": 73,
+       "w": 60,
+       "h": 32,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "rect",
+       "id": "r31",
+       "x": 8,
+       "y": 89,
+       "w": 52,
+       "h": 1,
+       "fill": "#28489e"
+      },
+      {
+       "type": "nine",
+       "id": "n32",
+       "src": "frames/cg_hl.png",
+       "x": 3,
+       "y": 72,
+       "w": 62,
+       "h": 18,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.foe.blink[9] == 1"
+      },
+      {
+       "type": "text",
+       "id": "t33",
+       "x": 9,
+       "y": 75,
+       "w": 18,
+       "h": 14,
+       "text": "{cardgame.hp_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ff8a98"
+      },
+      {
+       "type": "text",
+       "id": "t34",
+       "x": 24,
+       "y": 75,
+       "w": 36,
+       "h": 14,
+       "text": "{cardgame.foe.hp}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "nine",
+       "id": "n35",
+       "src": "frames/cg_hl.png",
+       "x": 3,
+       "y": 88,
+       "w": 62,
+       "h": 18,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.foe.blink[8] == 1"
+      },
+      {
+       "type": "text",
+       "id": "t36",
+       "x": 9,
+       "y": 91,
+       "w": 18,
+       "h": 14,
+       "text": "{cardgame.ap_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ff8a98"
+      },
+      {
+       "type": "text",
+       "id": "t37",
+       "x": 24,
+       "y": 91,
+       "w": 36,
+       "h": 14,
+       "text": "{cardgame.foe.ap}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "image",
+       "id": "i38",
+       "src": "frames/cg_slot_foe.png",
+       "x": 80,
+       "y": 2,
+       "w": 42,
+       "h": 48,
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i39",
+       "src": "frames/cg_slot_foe.png",
+       "x": 121,
+       "y": 2,
+       "w": 42,
+       "h": 48,
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i40",
+       "src": "frames/cg_slot_foe.png",
+       "x": 162,
+       "y": 2,
+       "w": 42,
+       "h": 48,
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i41",
+       "src": "frames/cg_slot_foe.png",
+       "x": 203,
+       "y": 2,
+       "w": 42,
+       "h": 48,
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i42",
+       "src": "frames/cg_slot_foe.png",
+       "x": 244,
+       "y": 2,
+       "w": 42,
+       "h": 48,
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i43",
+       "src": "frames/cg_slot_foe.png",
+       "x": 285,
+       "y": 2,
+       "w": 42,
+       "h": 48,
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n44",
+       "src": "frames/cg_red.png",
+       "x": 334,
+       "y": -4,
+       "w": 110,
+       "h": 50,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n45",
+       "src": "frames/cg_chip.png",
+       "x": 348,
+       "y": 5,
+       "w": 34,
+       "h": 30,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n46",
+       "src": "frames/cg_hl.png",
+       "x": 347,
+       "y": 4,
+       "w": 36,
+       "h": 32,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.foe.blink[6] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i47",
+       "src": "disc:duel/6",
+       "x": 357,
+       "y": 8,
+       "w": 16,
+       "h": 14,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t48",
+       "x": 348,
+       "y": 23,
+       "w": 34,
+       "h": 14,
+       "text": "{cardgame.foe.deck}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "center"
+      },
+      {
+       "type": "nine",
+       "id": "n49",
+       "src": "frames/cg_chip.png",
+       "x": 388,
+       "y": 5,
+       "w": 34,
+       "h": 30,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n50",
+       "src": "frames/cg_hl.png",
+       "x": 387,
+       "y": 4,
+       "w": 36,
+       "h": 32,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.foe.blink[5] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i51",
+       "src": "disc:duel/49",
+       "x": 398,
+       "y": 8,
+       "w": 14,
+       "h": 15,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t52",
+       "x": 388,
+       "y": 23,
+       "w": 34,
+       "h": 14,
+       "text": "{cardgame.foe.trash}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "center"
+      },
+      {
+       "type": "nine",
+       "id": "n53",
+       "src": "frames/cg_red.png",
+       "x": 366,
+       "y": 80,
+       "w": 80,
+       "h": 32,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i54",
+       "src": "frames/cg_orb_off.png",
+       "x": 380,
+       "y": 89,
+       "w": 14,
+       "h": 14,
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i55",
+       "src": "frames/cg_orb_foe.png",
+       "x": 380,
+       "y": 89,
+       "w": 14,
+       "h": 14,
+       "filter": "nearest",
+       "visible": "cardgame.foe.wins >= 1"
+      },
+      {
+       "type": "image",
+       "id": "i56",
+       "src": "frames/cg_orb_off.png",
+       "x": 400,
+       "y": 89,
+       "w": 14,
+       "h": 14,
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i57",
+       "src": "frames/cg_orb_foe.png",
+       "x": 400,
+       "y": 89,
+       "w": 14,
+       "h": 14,
+       "filter": "nearest",
+       "visible": "cardgame.foe.wins >= 2"
       }
      ]
     },
     {
-     "type": "use",
+     "type": "group",
      "id": "me",
-     "component": "cg_strip",
-     "params": {
-      "s": "cardgame.me",
-      "foe": 0
-     },
-     "x": 8,
-     "y": 203,
-     "visible": "cardgame.me.shown == 1 && cardgame.menu == 0",
-     "anim": [
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "visible": "cardgame.me.shown == 1",
+     "children": [
       {
-       "on": "show",
-       "dur": 0.12,
-       "ease": "linear",
-       "keys": [
-        {
-         "t": 0,
-         "opacity": 0
-        },
-        {
-         "t": 1,
-         "opacity": 1
-        }
-       ]
+       "type": "nine",
+       "id": "n58",
+       "src": "frames/g2_list_techs.png",
+       "x": -8,
+       "y": 186,
+       "w": 80,
+       "h": 64,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n59",
+       "src": "frames/cg_chip.png",
+       "x": 4,
+       "y": 194,
+       "w": 29,
+       "h": 14,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n60",
+       "src": "frames/cg_hl.png",
+       "x": 3,
+       "y": 193,
+       "w": 31,
+       "h": 16,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.me.blink[0] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i61",
+       "src": "disc:duel/30,33,36,39,42,45",
+       "x": 7,
+       "y": 195,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": "0"
+      },
+      {
+       "type": "text",
+       "id": "t62",
+       "x": 17,
+       "y": 197,
+       "w": 13,
+       "h": 9,
+       "text": "{cardgame.me.points[0]}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "nine",
+       "id": "n63",
+       "src": "frames/cg_chip.png",
+       "x": 34,
+       "y": 194,
+       "w": 29,
+       "h": 14,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n64",
+       "src": "frames/cg_hl.png",
+       "x": 33,
+       "y": 193,
+       "w": 31,
+       "h": 16,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.me.blink[1] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i65",
+       "src": "disc:duel/30,33,36,39,42,45",
+       "x": 37,
+       "y": 195,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": "1"
+      },
+      {
+       "type": "text",
+       "id": "t66",
+       "x": 47,
+       "y": 197,
+       "w": 13,
+       "h": 9,
+       "text": "{cardgame.me.points[1]}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "nine",
+       "id": "n67",
+       "src": "frames/cg_chip.png",
+       "x": 4,
+       "y": 209,
+       "w": 29,
+       "h": 14,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n68",
+       "src": "frames/cg_hl.png",
+       "x": 3,
+       "y": 208,
+       "w": 31,
+       "h": 16,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.me.blink[2] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i69",
+       "src": "disc:duel/30,33,36,39,42,45",
+       "x": 7,
+       "y": 210,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": "2"
+      },
+      {
+       "type": "text",
+       "id": "t70",
+       "x": 17,
+       "y": 212,
+       "w": 13,
+       "h": 9,
+       "text": "{cardgame.me.points[2]}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "nine",
+       "id": "n71",
+       "src": "frames/cg_chip.png",
+       "x": 34,
+       "y": 209,
+       "w": 29,
+       "h": 14,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n72",
+       "src": "frames/cg_hl.png",
+       "x": 33,
+       "y": 208,
+       "w": 31,
+       "h": 16,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.me.blink[3] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i73",
+       "src": "disc:duel/30,33,36,39,42,45",
+       "x": 37,
+       "y": 210,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": "3"
+      },
+      {
+       "type": "text",
+       "id": "t74",
+       "x": 47,
+       "y": 212,
+       "w": 13,
+       "h": 9,
+       "text": "{cardgame.me.points[3]}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "nine",
+       "id": "n75",
+       "src": "frames/cg_chip.png",
+       "x": 4,
+       "y": 224,
+       "w": 29,
+       "h": 14,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n76",
+       "src": "frames/cg_hl.png",
+       "x": 3,
+       "y": 223,
+       "w": 31,
+       "h": 16,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.me.blink[4] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i77",
+       "src": "disc:duel/30,33,36,39,42,45",
+       "x": 7,
+       "y": 225,
+       "w": 10,
+       "h": 11,
+       "filter": "nearest",
+       "frames": {
+        "grid": [
+         6,
+         1
+        ]
+       },
+       "frame": "4"
+      },
+      {
+       "type": "text",
+       "id": "t78",
+       "x": 17,
+       "y": 227,
+       "w": 13,
+       "h": 9,
+       "text": "{cardgame.me.points[4]}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "nine",
+       "id": "n79",
+       "src": "frames/cg_chip.png",
+       "x": 34,
+       "y": 224,
+       "w": 29,
+       "h": 14,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n80",
+       "src": "frames/cg_hl.png",
+       "x": 33,
+       "y": 223,
+       "w": 31,
+       "h": 16,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.me.blink[7] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i81",
+       "src": "disc:duel/9",
+       "x": 37,
+       "y": 225,
+       "w": 12,
+       "h": 12,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t82",
+       "x": 47,
+       "y": 227,
+       "w": 13,
+       "h": 9,
+       "text": "{cardgame.me.hand}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "nine",
+       "id": "n83",
+       "src": "frames/g2_list_techs.png",
+       "x": -8,
+       "y": 127,
+       "w": 80,
+       "h": 62,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t84",
+       "x": 4,
+       "y": 132,
+       "w": 60,
+       "h": 14,
+       "text": "{cardgame.me.name}",
+       "font": "f1",
+       "size": 12,
+       "color": "$lv_ally",
+       "align": "center",
+       "visible": "cardgame.me.pass == 0"
+      },
+      {
+       "type": "image",
+       "id": "parl_me",
+       "src": "frames/cg_arr_l.png",
+       "x": 10,
+       "y": 134,
+       "w": 7,
+       "h": 11,
+       "filter": "nearest",
+       "visible": "cardgame.me.pass == 1"
+      },
+      {
+       "type": "image",
+       "id": "parr_me",
+       "src": "frames/cg_arr_r.png",
+       "x": 51,
+       "y": 134,
+       "w": 7,
+       "h": 11,
+       "filter": "nearest",
+       "visible": "cardgame.me.pass == 1"
+      },
+      {
+       "type": "text",
+       "id": "t86",
+       "x": 4,
+       "y": 132,
+       "w": 60,
+       "h": 14,
+       "text": "{cardgame.pass_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "$warn",
+       "visible": "cardgame.me.pass == 1",
+       "align": "center"
+      },
+      {
+       "type": "nine",
+       "id": "n87",
+       "src": "frames/cg_chip.png",
+       "x": 4,
+       "y": 147,
+       "w": 60,
+       "h": 32,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "rect",
+       "id": "r88",
+       "x": 8,
+       "y": 163,
+       "w": 52,
+       "h": 1,
+       "fill": "#28489e"
+      },
+      {
+       "type": "nine",
+       "id": "n89",
+       "src": "frames/cg_hl.png",
+       "x": 3,
+       "y": 146,
+       "w": 62,
+       "h": 18,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.me.blink[9] == 1"
+      },
+      {
+       "type": "text",
+       "id": "t90",
+       "x": 9,
+       "y": 149,
+       "w": 18,
+       "h": 14,
+       "text": "{cardgame.hp_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#6fd0ff"
+      },
+      {
+       "type": "text",
+       "id": "t91",
+       "x": 24,
+       "y": 149,
+       "w": 36,
+       "h": 14,
+       "text": "{cardgame.me.hp}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "nine",
+       "id": "n92",
+       "src": "frames/cg_hl.png",
+       "x": 3,
+       "y": 162,
+       "w": 62,
+       "h": 18,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.me.blink[8] == 1"
+      },
+      {
+       "type": "text",
+       "id": "t93",
+       "x": 9,
+       "y": 165,
+       "w": 18,
+       "h": 14,
+       "text": "{cardgame.ap_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#6fd0ff"
+      },
+      {
+       "type": "text",
+       "id": "t94",
+       "x": 24,
+       "y": 165,
+       "w": 36,
+       "h": 14,
+       "text": "{cardgame.me.ap}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "image",
+       "id": "i95",
+       "src": "frames/cg_slot_me.png",
+       "x": 80,
+       "y": 190,
+       "w": 42,
+       "h": 48,
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i96",
+       "src": "frames/cg_slot_me.png",
+       "x": 121,
+       "y": 190,
+       "w": 42,
+       "h": 48,
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i97",
+       "src": "frames/cg_slot_me.png",
+       "x": 162,
+       "y": 190,
+       "w": 42,
+       "h": 48,
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i98",
+       "src": "frames/cg_slot_me.png",
+       "x": 203,
+       "y": 190,
+       "w": 42,
+       "h": 48,
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i99",
+       "src": "frames/cg_slot_me.png",
+       "x": 244,
+       "y": 190,
+       "w": 42,
+       "h": 48,
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i100",
+       "src": "frames/cg_slot_me.png",
+       "x": 285,
+       "y": 190,
+       "w": 42,
+       "h": 48,
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n101",
+       "src": "frames/g2_list_techs.png",
+       "x": 334,
+       "y": 194,
+       "w": 110,
+       "h": 50,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n102",
+       "src": "frames/cg_chip.png",
+       "x": 348,
+       "y": 203,
+       "w": 34,
+       "h": 30,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n103",
+       "src": "frames/cg_hl.png",
+       "x": 347,
+       "y": 202,
+       "w": 36,
+       "h": 32,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.me.blink[6] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i104",
+       "src": "disc:duel/6",
+       "x": 357,
+       "y": 206,
+       "w": 16,
+       "h": 14,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t105",
+       "x": 348,
+       "y": 221,
+       "w": 34,
+       "h": 14,
+       "text": "{cardgame.me.deck}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "center"
+      },
+      {
+       "type": "nine",
+       "id": "n106",
+       "src": "frames/cg_chip.png",
+       "x": 388,
+       "y": 203,
+       "w": 34,
+       "h": 30,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n107",
+       "src": "frames/cg_hl.png",
+       "x": 387,
+       "y": 202,
+       "w": 36,
+       "h": 32,
+       "slice": [
+        4,
+        4,
+        4,
+        4
+       ],
+       "filter": "nearest",
+       "visible": "cardgame.me.blink[5] == 1"
+      },
+      {
+       "type": "image",
+       "id": "i108",
+       "src": "disc:duel/49",
+       "x": 398,
+       "y": 206,
+       "w": 14,
+       "h": 15,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t109",
+       "x": 388,
+       "y": 221,
+       "w": 34,
+       "h": 14,
+       "text": "{cardgame.me.trash}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "center"
+      },
+      {
+       "type": "nine",
+       "id": "n110",
+       "src": "frames/g2_list_techs.png",
+       "x": 366,
+       "y": 128,
+       "w": 80,
+       "h": 32,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i111",
+       "src": "frames/cg_orb_off.png",
+       "x": 380,
+       "y": 137,
+       "w": 14,
+       "h": 14,
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i112",
+       "src": "frames/cg_orb_me.png",
+       "x": 380,
+       "y": 137,
+       "w": 14,
+       "h": 14,
+       "filter": "nearest",
+       "visible": "cardgame.me.wins >= 1"
+      },
+      {
+       "type": "image",
+       "id": "i113",
+       "src": "frames/cg_orb_off.png",
+       "x": 400,
+       "y": 137,
+       "w": 14,
+       "h": 14,
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i114",
+       "src": "frames/cg_orb_me.png",
+       "x": 400,
+       "y": 137,
+       "w": 14,
+       "h": 14,
+       "filter": "nearest",
+       "visible": "cardgame.me.wins >= 2"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "vs",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "visible": "cardgame.foe.shown == 1 || cardgame.me.shown == 1",
+     "children": [
+      {
+       "type": "nine",
+       "id": "n115",
+       "src": "frames/cg_vs.png",
+       "x": -8,
+       "y": 112,
+       "w": 80,
+       "h": 18,
+       "slice": [
+        3,
+        3,
+        3,
+        3
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "rect",
+       "id": "r116",
+       "x": 6,
+       "y": 120,
+       "w": 18,
+       "h": 2,
+       "fill": "#e0384c"
+      },
+      {
+       "type": "rect",
+       "id": "r117",
+       "x": 44,
+       "y": 120,
+       "w": 18,
+       "h": 2,
+       "fill": "#3aa8ff"
+      },
+      {
+       "type": "text",
+       "id": "t118",
+       "x": 4,
+       "y": 116,
+       "w": 60,
+       "h": 9,
+       "text": "VS",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffae2b",
+       "align": "center"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "pill",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "visible": "cardgame.top == 1 && cardgame.rows == 1",
+     "children": [
+      {
+       "type": "image",
+       "id": "i119",
+       "src": "frames/cg_arr_l.png",
+       "x": 78,
+       "y": 114,
+       "w": 7,
+       "h": 11,
+       "filter": "nearest"
+      },
+      {
+       "type": "image",
+       "id": "i120",
+       "src": "frames/cg_arr_r.png",
+       "x": 321,
+       "y": 114,
+       "w": 7,
+       "h": 11,
+       "filter": "nearest"
+      },
+      {
+       "type": "nine",
+       "id": "n121",
+       "src": "frames/g2_list_techs.png",
+       "x": 88,
+       "y": 108,
+       "w": 230,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "t122",
+       "x": 88,
+       "y": 114,
+       "w": 230,
+       "h": 14,
+       "text": "{cardgame.line[0]}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "align": "center"
       }
      ]
     },
@@ -76,7 +1774,7 @@
      "y": 0,
      "w": 426,
      "h": 240,
-     "visible": "cardgame.top == 1",
+     "visible": "cardgame.top == 1 && cardgame.rows >= 2",
      "anim": [
       {
        "on": "show",
@@ -572,7 +2270,7 @@
        "type": "nine",
        "id": "frame",
        "src": "frames/g2_list_techs.png",
-       "x": 8,
+       "x": 84,
        "y": 56,
        "w": 150,
        "h": 92,
@@ -590,7 +2288,7 @@
        "list": "cardgame.menu_item",
        "component": "cg_menu_row",
        "max": 5,
-       "x": 12,
+       "x": 88,
        "y": 64,
        "layout": "column",
        "gap": 0
