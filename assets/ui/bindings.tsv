@@ -636,6 +636,8 @@ cardgame.foe.name	text	0	0	The opponent's block title (the port's text 253)
 cardgame.msg_y	number	0	240	Where the game puts its message window (its top edge, in the 240 rows)
 cardgame.wide	text	0	0	The longest line of the message or question, to size its window
 cardgame.hint_on	number	0	1	1: the hand has a button hint
+cardgame.q_x	number	0	426	A question: where its rows start (left edge of its content)
+cardgame.q_kind	number	0	1	A question: 1 when an answer, not its title, is the widest row
 cardgame.tag_on	number	0	2	The name of the card being played: 0 none, 1 the opponent's (top), 2 the player's
 cardgame.tag	text	0	0	That card's name
 cardgame.top	number	0	3	The top window: 0 none (the opponent's panel), 1 a message, 2 a question, 3 a card's info
