@@ -1,6 +1,6 @@
 --- a/src/cardgame/card_battle/screen.c
 +++ b/src/cardgame/card_battle/screen.c
-@@ -5,6 +5,91 @@
+@@ -5,6 +5,95 @@
  
  /* The card screen's task: makes its cursor and text windows, then each frame
     updates its blinkers, windows, sprites, gauges, background and panels */
@@ -39,7 +39,11 @@
 +        for (j = 0; j < 10; j++) d.side[i].blink[j] = p->flags[j] != 0;
 +        d.side[i].pass = p->scale.state == 1 || p->scale.state == 2;
 +    }
-+    for (i = 0; i < 12; i++) d.slot_hl[i] = screen->sprites[i].visible != 0 ? screen->sprites[i].highlight & 7 : 0;
++    for (i = 0; i < 12; i++) { /* only a card lying in its slot: the hand's cards (same sprites) are elsewhere and keep the game's highlight */
++        CardSprite *sp = &screen->sprites[i];
++
++        d.slot_hl[i] = sp->visible != 0 && (sp->y == CARDGAME_slotRowPositions[SHIFT_PAL_SCREEN][i < 6 ? 1 : 3] && sp->x == CARDGAME_slotRowPositions[SHIFT_PAL_SCREEN][i < 6 ? 0 : 2] + (i % 6) * 0x2900) ? sp->highlight & 7 : 0;
++    }
 +    d.lang = LANGUAGE;
 +    d.ap_hp = duelString(file, 0x40);
 +    d.pass = duelString(file, 0x3F);
@@ -92,7 +96,7 @@
  void CARDGAME_updateScreen(CardScreen *screen, CardScreenItems *items) {
      switch (screen->state) {
      case 0:
-@@ -41,6 +126,9 @@
+@@ -41,6 +130,9 @@
          CARDGAME_updateGauges(screen, items);
          CARDGAME_drawBackground(screen);
          CARDGAME_updatePanels(screen, items);
