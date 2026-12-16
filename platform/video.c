@@ -253,7 +253,7 @@ static void ff_draw(SDL_Renderer *r) {
     static const char *const DIGITS[10] = {"111101101101111", "010110010010111", "111001111100111", "111001111001111", "101101111001001",
                                            "111100111001111", "111100111101111", "111001001001001", "111101111101111", "111101111001111"};
     static const char CHEVRON[5] = {0, 1, 2, 1, 0}, X[] = "101101010101101";
-    const float x = 320 - 6 - 23, y = 240 - 10;
+    const float x = 320 - 6 - 30, y = 240 - 14, k = 1.5f, top = y + 3.75f; /* a glyph pixel is k units; 7.5 high, centred in the fall */
     int red = 0, green = 197, blue = 255, i, row, col;
     const char *d = DIGITS[g_ff_speed % 10];
 
@@ -263,34 +263,34 @@ static void ff_draw(SDL_Renderer *r) {
         red = 255, green = 216, blue = 74;
     }
     SDL_SetRenderDrawBlendMode(r, SDL_BLENDMODE_NONE);
-    ff_rect(r, x, y, 23, 10, 0, 0, 41);
-    ff_rect(r, x + 1, y + 1, 21, 8, 0, 8, 172);
-    for (i = 0; i < 7; i++) { /* the navy fall, a row of air above and below the glyphs (rows 3 to 7) */
-        ff_rect(r, x + 2, y + 2 + i, 19, 1, 16 - 8 * i / 6, 16 - 8 * i / 6, 106 - 41 * i / 6);
+    ff_rect(r, x, y, 30, 14, 0, 0, 41);
+    ff_rect(r, x + 1, y + 1, 28, 12, 0, 8, 172);
+    for (i = 0; i < 11; i++) { /* the navy fall */
+        ff_rect(r, x + 2, y + 2 + i, 26, 1, 16 - 8 * i / 10, 16 - 8 * i / 10, 106 - 41 * i / 10);
     }
-    ff_rect(r, x + 2, y + 1, 19, 1, 0, 197, 255);
+    ff_rect(r, x + 2, y + 1, 26, 1, 0, 197, 255);
     for (i = 0; i < 5; i++) {
-        ff_rect(r, x + 3 + CHEVRON[i], y + 3 + i, 2, 1, red, green, blue);
+        ff_rect(r, x + 5.5f + CHEVRON[i] * k, top + i * k, 2 * k, k, red, green, blue);
     }
     for (row = 0; row < 5; row++) {
         for (col = 0; col < 3; col++) {
             if (X[row * 3 + col] == '1') {
-                ff_rect(r, x + 10 + col, y + 3 + row, 1, 1, 255, 255, 255);
+                ff_rect(r, x + 13.5f + col * k, top + row * k, k, k, 255, 255, 255);
             }
             if (d[row * 3 + col] == '1') {
-                ff_rect(r, x + 14 + col, y + 3 + row, 1, 1, 255, 255, 255);
+                ff_rect(r, x + 19.5f + col * k, top + row * k, k, k, 255, 255, 255);
             }
         }
     }
 }
 
-/* The skip's cue, above the fast forward's chip and in its colours (navy fall, accent rule on top), a little larger so the button reads: the button
-   that skips, then the hold's bar filling left to right, full and orange while it skips. The button is the pad's or key's own picture
-   (controls_game_icon). 30 x 14: 1 unit of air round the button and the bar */
+/* The skip's cue, left of the fast forward's chip, the same size (30 x 14) and colours (navy fall, accent rule on top): the button that skips,
+   then the hold's bar filling left to right, full and orange while it skips. The button is the pad's or key's own picture (controls_game_icon).
+   The fall is rows 2 to 12: the button (9) and the bar (5) are centred in it */
 static void skip_draw(SDL_Renderer *r, int cue, float ring) {
     static SDL_Surface *last;
     static SDL_Texture *tex;
-    const float x = 320 - 6 - 30, y = 240 - 10 - 2 - 14;
+    const float x = 320 - 6 - 30 - 2 - 30, y = 240 - 14;
     int skipping = cue == 2, red = skipping ? 255 : 0, green = skipping ? 112 : 197, blue = skipping ? 40 : 255, i;
     int fill = skipping ? 13 : (int)(13 * SDL_clamp(ring, 0, 1) + 0.5f);
     SDL_Surface *img = NULL;
@@ -319,16 +319,16 @@ static void skip_draw(SDL_Renderer *r, int cue, float ring) {
         last = img;
     }
     if (tex != NULL && img != NULL) {
-        SDL_FRect d = {x + 3, y + 4, 9, 9};
+        SDL_FRect d = {x + 3, y + 3, 9, 9};
 
         SDL_RenderTexture(r, tex, NULL, &d);
     } else { /* the game's own square (PS1 icons): a pink outline */
-        ff_rect(r, x + 3, y + 4, 9, 1, 232, 160, 208), ff_rect(r, x + 3, y + 12, 9, 1, 232, 160, 208);
-        ff_rect(r, x + 3, y + 4, 1, 9, 232, 160, 208), ff_rect(r, x + 11, y + 4, 1, 9, 232, 160, 208);
+        ff_rect(r, x + 3, y + 3, 9, 1, 232, 160, 208), ff_rect(r, x + 3, y + 11, 9, 1, 232, 160, 208);
+        ff_rect(r, x + 3, y + 3, 1, 9, 232, 160, 208), ff_rect(r, x + 11, y + 3, 1, 9, 232, 160, 208);
     }
-    ff_rect(r, x + 14, y + 6, 13, 5, 50, 50, 139);
+    ff_rect(r, x + 14, y + 5, 13, 5, 50, 50, 139);
     if (fill > 0) {
-        ff_rect(r, x + 14, y + 6, (float)fill, 5, red, green, blue);
+        ff_rect(r, x + 14, y + 5, (float)fill, 5, red, green, blue);
     }
 }
 
