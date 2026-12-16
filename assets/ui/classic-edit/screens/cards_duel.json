@@ -590,7 +590,8 @@
               "y": 2,
               "w": 42,
               "h": 48,
-              "filter": "nearest"
+              "filter": "nearest",
+              "visible": "cardgame.slot_hl[6] == 0"
             },
             {
               "type": "image",
@@ -600,7 +601,8 @@
               "y": 2,
               "w": 42,
               "h": 48,
-              "filter": "nearest"
+              "filter": "nearest",
+              "visible": "cardgame.slot_hl[7] == 0"
             },
             {
               "type": "image",
@@ -610,7 +612,8 @@
               "y": 2,
               "w": 42,
               "h": 48,
-              "filter": "nearest"
+              "filter": "nearest",
+              "visible": "cardgame.slot_hl[8] == 0"
             },
             {
               "type": "image",
@@ -620,7 +623,8 @@
               "y": 2,
               "w": 42,
               "h": 48,
-              "filter": "nearest"
+              "filter": "nearest",
+              "visible": "cardgame.slot_hl[9] == 0"
             },
             {
               "type": "image",
@@ -630,7 +634,8 @@
               "y": 2,
               "w": 42,
               "h": 48,
-              "filter": "nearest"
+              "filter": "nearest",
+              "visible": "cardgame.slot_hl[10] == 0"
             },
             {
               "type": "image",
@@ -640,109 +645,8 @@
               "y": 2,
               "w": 42,
               "h": 48,
-              "filter": "nearest"
-            },
-            {
-              "type": "nine",
-              "id": "hl_foe0",
-              "src": "frames/cg_hl.png",
-              "x": 80,
-              "y": 2,
-              "w": 42,
-              "h": 48,
-              "slice": [
-                4,
-                4,
-                4,
-                4
-              ],
               "filter": "nearest",
-              "visible": "cardgame.slot_hl[6] > 0"
-            },
-            {
-              "type": "nine",
-              "id": "hl_foe1",
-              "src": "frames/cg_hl.png",
-              "x": 121,
-              "y": 2,
-              "w": 42,
-              "h": 48,
-              "slice": [
-                4,
-                4,
-                4,
-                4
-              ],
-              "filter": "nearest",
-              "visible": "cardgame.slot_hl[7] > 0"
-            },
-            {
-              "type": "nine",
-              "id": "hl_foe2",
-              "src": "frames/cg_hl.png",
-              "x": 162,
-              "y": 2,
-              "w": 42,
-              "h": 48,
-              "slice": [
-                4,
-                4,
-                4,
-                4
-              ],
-              "filter": "nearest",
-              "visible": "cardgame.slot_hl[8] > 0"
-            },
-            {
-              "type": "nine",
-              "id": "hl_foe3",
-              "src": "frames/cg_hl.png",
-              "x": 203,
-              "y": 2,
-              "w": 42,
-              "h": 48,
-              "slice": [
-                4,
-                4,
-                4,
-                4
-              ],
-              "filter": "nearest",
-              "visible": "cardgame.slot_hl[9] > 0"
-            },
-            {
-              "type": "nine",
-              "id": "hl_foe4",
-              "src": "frames/cg_hl.png",
-              "x": 244,
-              "y": 2,
-              "w": 42,
-              "h": 48,
-              "slice": [
-                4,
-                4,
-                4,
-                4
-              ],
-              "filter": "nearest",
-              "visible": "cardgame.slot_hl[10] > 0"
-            },
-            {
-              "type": "nine",
-              "id": "hl_foe5",
-              "src": "frames/cg_hl.png",
-              "x": 285,
-              "y": 2,
-              "w": 42,
-              "h": 48,
-              "slice": [
-                4,
-                4,
-                4,
-                4
-              ],
-              "filter": "nearest",
-              "visible": "cardgame.slot_hl[11] > 0"
+              "visible": "cardgame.slot_hl[11] == 0"
             },
             {
               "type": "nine",
@@ -1511,7 +1415,8 @@
               "y": 190,
               "w": 42,
               "h": 48,
-              "filter": "nearest"
+              "filter": "nearest",
+              "visible": "cardgame.slot_hl[0] == 0"
             },
             {
               "type": "image",
@@ -1521,7 +1426,8 @@
               "y": 190,
               "w": 42,
               "h": 48,
-              "filter": "nearest"
+              "filter": "nearest",
+              "visible": "cardgame.slot_hl[1] == 0"
             },
             {
               "type": "image",
@@ -1531,7 +1437,8 @@
               "y": 190,
               "w": 42,
               "h": 48,
-              "filter": "nearest"
+              "filter": "nearest",
+              "visible": "cardgame.slot_hl[2] == 0"
             },
             {
               "type": "image",
@@ -1541,7 +1448,8 @@
               "y": 190,
               "w": 42,
               "h": 48,
-              "filter": "nearest"
+              "filter": "nearest",
+              "visible": "cardgame.slot_hl[3] == 0"
             },
             {
               "type": "image",
@@ -1551,7 +1459,8 @@
               "y": 190,
               "w": 42,
               "h": 48,
-              "filter": "nearest"
+              "filter": "nearest",
+              "visible": "cardgame.slot_hl[4] == 0"
             },
             {
               "type": "image",
@@ -1561,109 +1470,8 @@
               "y": 190,
               "w": 42,
               "h": 48,
-              "filter": "nearest"
-            },
-            {
-              "type": "nine",
-              "id": "hl_me0",
-              "src": "frames/cg_hl.png",
-              "x": 80,
-              "y": 190,
-              "w": 42,
-              "h": 48,
-              "slice": [
-                4,
-                4,
-                4,
-                4
-              ],
               "filter": "nearest",
-              "visible": "cardgame.slot_hl[0] > 0"
-            },
-            {
-              "type": "nine",
-              "id": "hl_me1",
-              "src": "frames/cg_hl.png",
-              "x": 121,
-              "y": 190,
-              "w": 42,
-              "h": 48,
-              "slice": [
-                4,
-                4,
-                4,
-                4
-              ],
-              "filter": "nearest",
-              "visible": "cardgame.slot_hl[1] > 0"
-            },
-            {
-              "type": "nine",
-              "id": "hl_me2",
-              "src": "frames/cg_hl.png",
-              "x": 162,
-              "y": 190,
-              "w": 42,
-              "h": 48,
-              "slice": [
-                4,
-                4,
-                4,
-                4
-              ],
-              "filter": "nearest",
-              "visible": "cardgame.slot_hl[2] > 0"
-            },
-            {
-              "type": "nine",
-              "id": "hl_me3",
-              "src": "frames/cg_hl.png",
-              "x": 203,
-              "y": 190,
-              "w": 42,
-              "h": 48,
-              "slice": [
-                4,
-                4,
-                4,
-                4
-              ],
-              "filter": "nearest",
-              "visible": "cardgame.slot_hl[3] > 0"
-            },
-            {
-              "type": "nine",
-              "id": "hl_me4",
-              "src": "frames/cg_hl.png",
-              "x": 244,
-              "y": 190,
-              "w": 42,
-              "h": 48,
-              "slice": [
-                4,
-                4,
-                4,
-                4
-              ],
-              "filter": "nearest",
-              "visible": "cardgame.slot_hl[4] > 0"
-            },
-            {
-              "type": "nine",
-              "id": "hl_me5",
-              "src": "frames/cg_hl.png",
-              "x": 285,
-              "y": 190,
-              "w": 42,
-              "h": 48,
-              "slice": [
-                4,
-                4,
-                4,
-                4
-              ],
-              "filter": "nearest",
-              "visible": "cardgame.slot_hl[5] > 0"
+              "visible": "cardgame.slot_hl[5] == 0"
             },
             {
               "type": "nine",

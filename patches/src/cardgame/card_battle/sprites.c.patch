@@ -1,20 +1,6 @@
 --- a/src/cardgame/card_battle/sprites.c
 +++ b/src/cardgame/card_battle/sprites.c
-@@ -291,6 +291,13 @@
- void CARDGAME_drawSpriteHighlights(CardScreen *screen, CardSprite *sprite) {
-     SpriteDrawer drawer;
- 
-+#ifdef NATIVE
-+    if (native_ui_duel_wide()) { /* a card in its slot: its highlight is drawn by the theme, over the slot's frame */
-+        s32 i = sprite - screen->sprites;
-+
-+        if (i >= 0 && i < 12 && (sprite->y == CARDGAME_slotRowPositions[SHIFT_PAL_SCREEN][i < 6 ? 1 : 3] && sprite->x == CARDGAME_slotRowPositions[SHIFT_PAL_SCREEN][i < 6 ? 0 : 2] + (i % 6) * 0x2900)) return;
-+    }
-+#endif
-     if (sprite->visible != 0) {
-         if (sprite->highlight & 6) {
-             initSpriteDrawer(&drawer);
-@@ -493,9 +500,58 @@
+@@ -493,9 +493,58 @@
      }
  }
  
@@ -73,7 +59,7 @@
  
      if (sprite->visible != 0 && sprite->state == 11) {
          initSpriteDrawer(&drawer);
-@@ -506,6 +562,9 @@
+@@ -506,6 +555,9 @@
          drawer.setTexture(0x340, 0);
          drawer.draw(FILE_CACHE.getEntry(FILE_CARDGAME_TIMS << 16 | 3), 9, sprite->x >> 8, sprite->y >> 8);
      }
@@ -83,7 +69,7 @@
  }
  
  /* Runs a sprite's animation for its state; sets bit 0 of spriteFlags while one runs */
-@@ -563,6 +622,10 @@
+@@ -563,6 +615,10 @@
  
  /* Draws a sprite and its marks, unless it is scaled to nothing */
  void CARDGAME_drawSprite(CardScreen *screen, CardSprite *sprite) {
@@ -94,7 +80,7 @@
      if (sprite->scaleX != 0 && sprite->scaleY != 0) {
          CARDGAME_drawSpriteHighlights(screen, sprite);
          CARDGAME_drawSpriteMarks(screen, sprite);
-@@ -571,6 +634,9 @@
+@@ -571,6 +627,9 @@
          CARDGAME_drawSpriteDim(screen, sprite);
          CARDGAME_drawSpriteCard(screen, sprite);
      }
