@@ -25,7 +25,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ui_portraits as U  # noqa: E402
 
 W, H = 64, 76
-EXT = {".png", ".webp", ".jpg", ".jpeg", ".bmp"}
+EXT = {".png", ".webp", ".jpg", ".jpeg", ".jfif", ".bmp"}
 
 
 def opt(name, default, cast=float):
