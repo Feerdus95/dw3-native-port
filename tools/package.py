@@ -5,8 +5,8 @@ example native.ini, the technique visuals map, the menu's button icons. The exes
 the disc or a save got in, or if the exe has any of the game's bytes
 (asset_scan.py). Run from anywhere: python native/tools/package.py
 (--x64: build-x64/'s exe, launcher and SDL3.dll into dist/dw2003-native-x64 and its zip;
-the vendors' DLLs the launcher downloads next to them are never taken). dw3uiedit.exe comes from build-uiedit[-x64]/
-(tools/build_uiedit.py) and uses the SDL3.dll of the zip"""
+the vendors' DLLs the launcher downloads next to them are never taken). The UI Studio (dw3uiedit.exe,
+tools/build_uiedit.py) is not in the zip: it ships on its own."""
 import shutil
 import subprocess
 import sys
@@ -18,14 +18,12 @@ NATIVE = Path(__file__).resolve().parents[1]
 DIST = NATIVE / "dist"
 X64 = "--x64" in sys.argv
 BUILD = NATIVE / ("build-x64" if X64 else "build")
-UIEDIT = NATIVE / ("build-uiedit-x64" if X64 else "build-uiedit")  # python tools/build_uiedit.py [--x64]
 OUT = DIST / ("dw2003-native-x64" if X64 else "dw2003-native")
 FILES = {
     "dw2003.exe": BUILD / "dw2003.exe",
     "SDL3.dll": BUILD / "SDL3.dll",
     "dw2003.fill": BUILD / "dw2003.fill",
     "dw3launcher.exe": BUILD / "dw3launcher.exe",
-    "dw3uiedit.exe": UIEDIT / "dw3uiedit.exe",  # the UI Studio: edits the interface theme, never needed to play
     "licenses/PixelDigivolve-License.txt": NATIVE / "launcher/PixelDigivolve-License.txt",
     "README.md": NATIVE / "README.md",
     "CREDITS.md": NATIVE / "CREDITS.md",
@@ -60,7 +58,7 @@ def main():
     missing = [name for name, src in FILES.items() if not src.exists()]
     if missing:
         sys.exit(f"missing: {', '.join(missing)} (build first)")
-    for exe in "dw2003.exe", "dw3launcher.exe", "dw3uiedit.exe":
+    for exe in "dw2003.exe", "dw3launcher.exe":
         if subprocess.run([sys.executable, NATIVE / "tools/asset_scan.py", FILES[exe]]).returncode != 0:
             sys.exit(f"refused: {exe} has the game's bytes")
     if OUT.exists():
