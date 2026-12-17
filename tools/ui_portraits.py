@@ -1,10 +1,12 @@
 """The battle HUD's portraits for classic-edit: cuts the main sprite out of Digimon World DS sprite sheets (its background
 removed) into assets/ui/classic-edit/local/sprites/, lists every battle Digimon with a first framing (its upper part) in
-portraits.json, and has the UI Studio compose local/portraits0-3.png from it. portraits.json is then edited by hand in the
+portraits.json, and has the UI Studio compose portraits/portraits0-3.png from it. portraits.json is then edited by hand in the
 UI Studio (Battle portraits): entries already there are kept (--reset starts over). The pictures are not the port's to
-ship: local/ is ignored by git and left out of packages. Needs Pillow and the built UI Studio.
+ship: local/ (the sprites) is ignored by git and left out of packages; portraits/ (the composed pages, 128-colour PNGs) is the theme's.
+Needs Pillow and the built UI Studio. --pack re-indexes the pages after the Studio saved them as full RGBA.
 
     python native/tools/ui_portraits.py "path/to/NDS Sprites" [--reset]
+    python native/tools/ui_portraits.py --pack
 """
 import json
 import subprocess
@@ -160,7 +162,17 @@ def framing(sprite, face=None, mirrored=False):
     return {"x": round(x), "y": round(y), "zoom": round(k, 4), "flip": mirrored}
 
 
+def pack():
+    """the pages as 128-colour PNGs (a quarter of the size, the same picture at this scale)"""
+    for i in range(4):
+        page = THEME / f"portraits/portraits{i}.png"
+        if page.exists():
+            Image.open(page).convert("RGBA").quantize(128, Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(page, optimize=True)
+
+
 def main():
+    if "--pack" in sys.argv:
+        return pack()
     source = Path(sys.argv[1])
     listing = THEME / "portraits.json"
     old = {}
@@ -189,6 +201,7 @@ def main():
     editor = NATIVE / "build-uiedit/dw3uiedit.exe"
     if editor.exists():
         subprocess.run([str(editor), "--bake-portraits", str(THEME)], check=True)
+        pack()
     else:
         print("build the UI Studio (tools/build_uiedit.py) and open classic-edit there to make the portraits")
     if absent:

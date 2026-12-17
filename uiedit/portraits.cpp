@@ -1,4 +1,4 @@
-/* The battle portraits of a theme that has a portraits.json: one cell per nameId in local/portraits0-3.png, composed from a picture in
+/* The battle portraits of a theme that has a portraits.json: one cell per nameId in portraits/portraits0-3.png, composed from a picture in
    local/sprites/. The window frames each one by hand; the JSON is one of the project's documents (undo, Ctrl+S), the pages are made from it. */
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -143,7 +143,7 @@ struct Cell {
 static std::array<Image, PAGES> s_pages;
 static std::map<int, Cell> s_cells;
 
-static std::string page_path(const std::string &dir, int i) { return dir + "/local/portraits" + std::to_string(i) + ".png"; }
+static std::string page_path(const std::string &dir, int i) { return dir + "/portraits/portraits" + std::to_string(i) + ".png"; }
 
 static void load_pages(const std::string &dir) {
     s_dir = dir, s_cells.clear(), s_sources.clear();
@@ -184,6 +184,7 @@ static bool bake(const std::string &dir, const JV &doc) {
     bool any = false;
     for (int i = 0; i < PAGES; i++) {
         if (!dirty[i]) continue;
+        SDL_CreateDirectory((dir + "/portraits").c_str());
         std::string p = page_path(dir, i), tmp = p + ".tmp";
         if (stbi_write_png(tmp.c_str(), PAGE_W, PAGE_H, 4, s_pages[(size_t)i].px.data(), PAGE_W * 4)) any = SDL_RenamePath(tmp.c_str(), p.c_str()) || any;
     }

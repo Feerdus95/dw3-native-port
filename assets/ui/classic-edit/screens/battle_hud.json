@@ -400,7 +400,7 @@
             {
               "type": "image",
               "id": "sprite0",
-              "src": "local/portraits0.png",
+              "src": "portraits/portraits0.png",
               "x": 3,
               "y": 3,
               "w": 32,
@@ -419,7 +419,7 @@
             {
               "type": "image",
               "id": "sprite1",
-              "src": "local/portraits1.png",
+              "src": "portraits/portraits1.png",
               "x": 3,
               "y": 3,
               "w": 32,
@@ -438,7 +438,7 @@
             {
               "type": "image",
               "id": "sprite2",
-              "src": "local/portraits2.png",
+              "src": "portraits/portraits2.png",
               "x": 3,
               "y": 3,
               "w": 32,
@@ -457,7 +457,7 @@
             {
               "type": "image",
               "id": "sprite3",
-              "src": "local/portraits3.png",
+              "src": "portraits/portraits3.png",
               "x": 3,
               "y": 3,
               "w": 32,
@@ -489,7 +489,7 @@
                 ]
               },
               "frame": "enemy.element_id - 1",
-              "visible": "not ((enemy.species >= 0 && enemy.species < 64 && filled('local/portraits0.png', 8, 8, enemy.species)) || (enemy.species >= 64 && enemy.species < 128 && filled('local/portraits1.png', 8, 8, enemy.species - 64)) || (enemy.species >= 128 && enemy.species < 192 && filled('local/portraits2.png', 8, 8, enemy.species - 128)) || (enemy.species >= 192 && enemy.species < 256 && filled('local/portraits3.png', 8, 8, enemy.species - 192))) && enemy.element_id >= 1 && enemy.element_id <= 7"
+              "visible": "not ((enemy.species >= 0 && enemy.species < 64 && filled('portraits/portraits0.png', 8, 8, enemy.species)) || (enemy.species >= 64 && enemy.species < 128 && filled('portraits/portraits1.png', 8, 8, enemy.species - 64)) || (enemy.species >= 128 && enemy.species < 192 && filled('portraits/portraits2.png', 8, 8, enemy.species - 128)) || (enemy.species >= 192 && enemy.species < 256 && filled('portraits/portraits3.png', 8, 8, enemy.species - 192))) && enemy.element_id >= 1 && enemy.element_id <= 7"
             },
             {
               "type": "image",
@@ -507,7 +507,7 @@
                 ]
               },
               "frame": "enemy.element_id - 8",
-              "visible": "not ((enemy.species >= 0 && enemy.species < 64 && filled('local/portraits0.png', 8, 8, enemy.species)) || (enemy.species >= 64 && enemy.species < 128 && filled('local/portraits1.png', 8, 8, enemy.species - 64)) || (enemy.species >= 128 && enemy.species < 192 && filled('local/portraits2.png', 8, 8, enemy.species - 128)) || (enemy.species >= 192 && enemy.species < 256 && filled('local/portraits3.png', 8, 8, enemy.species - 192))) && enemy.element_id >= 8 && enemy.element_id <= 10"
+              "visible": "not ((enemy.species >= 0 && enemy.species < 64 && filled('portraits/portraits0.png', 8, 8, enemy.species)) || (enemy.species >= 64 && enemy.species < 128 && filled('portraits/portraits1.png', 8, 8, enemy.species - 64)) || (enemy.species >= 128 && enemy.species < 192 && filled('portraits/portraits2.png', 8, 8, enemy.species - 128)) || (enemy.species >= 192 && enemy.species < 256 && filled('portraits/portraits3.png', 8, 8, enemy.species - 192))) && enemy.element_id >= 8 && enemy.element_id <= 10"
             }
           ]
         },
@@ -1114,7 +1114,7 @@
             {
               "type": "image",
               "id": "sprite0",
-              "src": "local/portraits0.png",
+              "src": "portraits/portraits0.png",
               "x": 3,
               "y": 3,
               "w": 32,
@@ -1132,7 +1132,7 @@
             {
               "type": "image",
               "id": "sprite1",
-              "src": "local/portraits1.png",
+              "src": "portraits/portraits1.png",
               "x": 3,
               "y": 3,
               "w": 32,
@@ -1150,7 +1150,7 @@
             {
               "type": "image",
               "id": "sprite2",
-              "src": "local/portraits2.png",
+              "src": "portraits/portraits2.png",
               "x": 3,
               "y": 3,
               "w": 32,
@@ -1168,7 +1168,7 @@
             {
               "type": "image",
               "id": "sprite3",
-              "src": "local/portraits3.png",
+              "src": "portraits/portraits3.png",
               "x": 3,
               "y": 3,
               "w": 32,
@@ -1199,7 +1199,7 @@
                 ]
               },
               "frame": "player.element_id - 1",
-              "visible": "not ((player.species >= 0 && player.species < 64 && filled('local/portraits0.png', 8, 8, player.species)) || (player.species >= 64 && player.species < 128 && filled('local/portraits1.png', 8, 8, player.species - 64)) || (player.species >= 128 && player.species < 192 && filled('local/portraits2.png', 8, 8, player.species - 128)) || (player.species >= 192 && player.species < 256 && filled('local/portraits3.png', 8, 8, player.species - 192))) && player.element_id >= 1 && player.element_id <= 7"
+              "visible": "not ((player.species >= 0 && player.species < 64 && filled('portraits/portraits0.png', 8, 8, player.species)) || (player.species >= 64 && player.species < 128 && filled('portraits/portraits1.png', 8, 8, player.species - 64)) || (player.species >= 128 && player.species < 192 && filled('portraits/portraits2.png', 8, 8, player.species - 128)) || (player.species >= 192 && player.species < 256 && filled('portraits/portraits3.png', 8, 8, player.species - 192))) && player.element_id >= 1 && player.element_id <= 7"
             },
             {
               "type": "image",
@@ -1217,7 +1217,7 @@
                 ]
               },
               "frame": "player.element_id - 8",
-              "visible": "not ((player.species >= 0 && player.species < 64 && filled('local/portraits0.png', 8, 8, player.species)) || (player.species >= 64 && player.species < 128 && filled('local/portraits1.png', 8, 8, player.species - 64)) || (player.species >= 128 && player.species < 192 && filled('local/portraits2.png', 8, 8, player.species - 128)) || (player.species >= 192 && player.species < 256 && filled('local/portraits3.png', 8, 8, player.species - 192))) && player.element_id >= 8 && player.element_id <= 10"
+              "visible": "not ((player.species >= 0 && player.species < 64 && filled('portraits/portraits0.png', 8, 8, player.species)) || (player.species >= 64 && player.species < 128 && filled('portraits/portraits1.png', 8, 8, player.species - 64)) || (player.species >= 128 && player.species < 192 && filled('portraits/portraits2.png', 8, 8, player.species - 128)) || (player.species >= 192 && player.species < 256 && filled('portraits/portraits3.png', 8, 8, player.species - 192))) && player.element_id >= 8 && player.element_id <= 10"
             }
           ]
         },
