@@ -103,9 +103,9 @@ MODELS["DW3 Kotemon"] = dict(MERA, fid=8211, file="data/files/1056.bin", scale=1
                              mp={10: 2, 16: 3, 12: 6, 13: 7, 14: 8, 17: 10, 18: 11, 19: 12},
                              stand=dict(up=[[10, 16]], hips=[(0, (4, 7))], arms=[[12, 13, 14], [17, 18, 19]], legs=[[4, 5, 6], [7, 8, 9]], fore=12.0, level=(5, 6, 8, 9)))
 
-# Shakkoumon (Digital Card Battle only): the plain DCB conversions build/<name>-dcb.bin (tools/dcb2dw3_norms.py DIR data/files/0575.bin OUT, DIR/dw2003.txt with
+# Shakkoumon (Digital Card Battle only): the plain DCB conversions build/<name>-dcb.bin (a local, patched dcb2dw3.py: DIR data/files/0575.bin OUT, DIR/dw2003.txt with
 # template 0575.bin, pak dcb-extract/drv/F/169 or 192, height 1.12 and no tuning/shape/pose/weld files), their DCB idle (the converted motion 1) in all 64 slots
-# (Shurimon's skeleton lists a child before its parent: tools/dcb2dw3_norms.py reorders the bones parent-first)
+# (Shurimon's skeleton lists a child before its parent: that local converter reorders the bones parent-first)
 for _n, _fid, _k in (("Shakkoumon", 8225, 0.73), ("Shurimon", 8226, 0.57)):      # 2300 and 1800 tall (3151 and 3159 of their own)
     MODELS["DCB " + _n] = dict(fid=_fid, file="build/%s-dcb.bin" % _n.lower(), own=(1, 2), scale=_k, step=2, arms=[], legs=[], keep=(), leaf={})
 
