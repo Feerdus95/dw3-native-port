@@ -12,7 +12,8 @@ components `cg_strip`, `cg_strip_n`, `cg_menu_row`, `cg_menu_row_n`). Theme "cla
 - `message_window.c`: CARDGAME_drawMessageFrame, drawMessageMark, drawMenuFrame skip their sprites.
 - `windows.c`: CARDGAME_drawWindowFrame skips; window 4's "No cards." is marked `numbers[2] = 2` (inert: nothing
   else reads that value) because its text id 0x2A is also a card's effect index.
-All state machines, sounds, the table's cards, blinkers, gauges and the background are untouched.
+All state machines, sounds, the table's cards, blinkers and the background are untouched. `windows.c` also moves the played card's gauge 4 right (`CARDGAME_drawGauge`)
+with the cards.
 
 ## Layout
 Two layouts, by the view: 16:9 (`wide` group) and 4:3 (`narrow`).
@@ -28,7 +29,11 @@ Two layouts, by the view: 16:9 (`wide` group) and 4:3 (`narrow`).
   cards): title and name on the left, level and cube with PV / PA or the effect on the right; the button hint has a window of its own under them.
   The game's own cards move: the patched `CARDGAME_drawSprite` / `drawSpriteBlink` (sprites.c) draw every card 4 px right with the rows
   moved to y 4 and 192 (the hand row stays at 97, what is between is stretched), while `native_ui_duel_wide()` says the theme shows this layout.
-  The sprites' own coordinates never change, so every slide and move keeps working.
+  The sprites' own coordinates never change, so every slide and move keeps working. The stretch between the rows is piecewise (`duelRowY`): the rows and the
+  ranges the game uses to touch them (an attacker lands one card's height, 0x2F00, from the row it hits: `startFly` in `CARDGAME_stepAttack`) move as they are,
+  so the attacker still touches the card it hits, and the 6 units above the hand row, where the picked card is raised 5, are not stretched either.
+- A slot's highlight (cursor, picked, glowing) is the game's own animated one (a palette cycle): while a card lying in its slot is highlighted, the theme hides that
+  slot's frame (`cardgame.slot_hl[i] > 0`) so nothing covers it. The hand's cards reuse sprites 0-11 and are not in a slot, so they never count.
 - 4:3: two 46 px strips (cg_strip): the opponent's on top, the player's at the bottom (accent yellow / blue). AP / HP, deck / hand / trash
   with the game's own icons, five colour cubes with their points, the wins bar (CARDGAME's sprites 0x11-0x16). A blinking part
   (CardPanel.flags) gets the selection bar behind it; the Pass sign is the word (CARDGM 0x3F).
@@ -54,6 +59,7 @@ Two layouts, by the view: 16:9 (`wide` group) and 4:3 (`narrow`).
 | wide, q_x, q_kind | the widest line (for hugging windows), a question's left content edge, 1 when an answer is its widest row |
 | tag_on, tag | the name of the card being played: 0 none, 1 opponent's, 2 player's |
 | hint_on | 1 when the hand has a button hint |
+| slot_hl[0-11] | the highlight bits of the card in each slot (0-5 the player's, 6-11 the opponent's): 1 cursor, 2 picked, 4 glowing; 0 when none or the card is not in its slot |
 | rows, line[0-2], warn1, tag2 | message lines; first line yellow (challenge title); later lines in the detail colour |
 | option[0-1], choice, grey1, place | a question's answers; `place` is the game's window place (L1/R1 move it between 0 and 2) |
 | header, hint, name, level, count_on, count, color, stats, ap, hp, text[0-1] | card info |
