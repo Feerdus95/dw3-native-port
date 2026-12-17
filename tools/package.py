@@ -6,7 +6,7 @@ the disc or a save got in, or if the exe has any of the game's bytes
 (asset_scan.py). Run from anywhere: python native/tools/package.py
 (--x64: build-x64/'s exe, launcher and SDL3.dll into dist/dw2003-native-x64 and its zip;
 the vendors' DLLs the launcher downloads next to them are never taken). The UI Studio (dw3uiedit.exe,
-tools/build_uiedit.py) is not in the zip: it ships on its own."""
+tools/build_uiedit.py) is not in the zip: --studio [--x64] makes its own, dist/dw2003-studio[-x64].zip."""
 import shutil
 import subprocess
 import sys
@@ -54,7 +54,30 @@ def check(root):
     return bad
 
 
+def studio():
+    """The UI Studio on its own: dw3uiedit.exe for the zip of the same bits, to unzip next to the launcher (it uses that
+    zip's SDL3.dll and ui/). No asset scan: it links the port's interface runtime and no decomp, and the 7 runs the scan
+    finds in it are stb_image's zlib tables (constants that match the disc by chance)"""
+    exe = NATIVE / ("build-uiedit-x64" if X64 else "build-uiedit") / "dw3uiedit.exe"
+    if not exe.exists():
+        sys.exit("missing: dw3uiedit.exe (python tools/build_uiedit.py" + (" --x64" if X64 else "") + ")")
+    out = DIST / ("dw2003-studio-x64" if X64 else "dw2003-studio")
+    if out.exists():
+        shutil.rmtree(out)
+    (out / "licenses").mkdir(parents=True)
+    shutil.copy2(exe, out / "dw3uiedit.exe")
+    pe_release.finish(out / "dw3uiedit.exe")
+    shutil.copyfile(NATIVE / "uiedit/vendor/imgui/LICENSE.txt", out / "licenses/ImGui-License.txt")
+    shutil.copyfile(NATIVE / "LICENSE", out / "LICENSE")
+    (out / "README.txt").write_text(f"UI Studio for the Digimon World 2003 native port ({'64' if X64 else '32'}-bit).\n"
+                                    "Unzip it next to dw3launcher.exe, from the zip of the same bits (it uses that zip's SDL3.dll and its ui/ folder).\n"
+                                    "The launcher's UI Studio button, or ui_live in native.ini, opens it. Credits: CREDITS.md.\n", encoding="utf-8")
+    print(f"OK {out} and {shutil.make_archive(str(out), 'zip', out)}")
+
+
 def main():
+    if "--studio" in sys.argv:
+        return studio()
     missing = [name for name, src in FILES.items() if not src.exists()]
     if missing:
         sys.exit(f"missing: {', '.join(missing)} (build first)")

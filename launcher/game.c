@@ -144,7 +144,7 @@ bool game_ended(int *code)
     return true;
 }
 
-/* the UI Studio is a separate download, put next to the launcher: it edits the interface theme and is never needed to play */
+/* the UI Studio is its own zip (dw2003-studio), unzipped next to the launcher: it edits the interface theme and is never needed to play */
 void studio_open(void)
 {
     char exe[1200];
