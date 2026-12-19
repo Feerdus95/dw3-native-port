@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.1.1
 
 - **Battles at x2 no longer freeze the picture.** Fast forward drew the frame meant for one screen buffer and showed the other: at x2 that was always the same one, so the picture stood still while the fight went on. x3 and x5 showed a picture one step late. The options menu opened in fast forward also waits for a frame that was drawn.
 
