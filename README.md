@@ -238,7 +238,7 @@ button can be changed in the options menu's Input tab, **Controls**.
     fix_equip_stacking = 0 ; 1: Search and Counter Crest also work with special weapons
     custom_effects = 1   ; 0: the game's own effect images, not data/mods/effects'
     custom_sounds = 1    ; 0: no effect sounds from data/mods/effects
-                         ; F12 in game saves the picture to screenshots/ by the exe
+                         ; F12 in game saves the picture to screenshots/ by the exe, a PNG named by its date
     debug = 0            ; 1: F1 debug stage select, F3 sound test, F4 vibration test, F2 dump of the game state,
                          ;    F5 / F9 save / load a state (saves/quick.state)
     log =                ; extra logs: cd, snd, pad, mc, ovl, gpu or all (into log.txt when started from the launcher)
@@ -376,7 +376,9 @@ Then:
 
 `python build.py --x64` builds the 64-bit exe into `build-x64/` (llvm-mingw's `x86_64-w64-mingw32-clang`), with
 OpenGL and Direct3D 12 in one exe; `python tools/build_launcher.py --x64` its launcher, and
-`python tools/package.py --x64` its zip, `dist/dw2003-native-x64.zip`.
+`python tools/package.py --x64` its zip, `dist/dw2003-native-x64.zip`. The game's code is built with `-O2`;
+`--O0` builds it unoptimised, into a folder of its own (`build-o0/`, `build-x64-o0/`), to tell whether a bug is the
+optimiser's.
 
 The first build has no `data/` yet, so its exe keeps the game's tables and can read the disc into `data/`; every build
 after that takes them out (`tools/asset_scan.py`) and writes `dw2003.fill`. `python tools/smoke.py` builds and boots the
@@ -385,7 +387,9 @@ game unattended for 20 seconds; `python build.py --sanitize` builds with UBSan i
 `build.py` refuses a `dw3_decomp` that isn't at `DECOMP_COMMIT` (`--allow-decomp-mismatch` goes on anyway) and a PsyQ
 stub that `tools/stubs.baseline` doesn't list (`--update-stub-baseline` rewrites the list); `build/report.md` says what
 each build was made of. `python tools/run_tests.py` builds and runs the unit tests that need neither the game nor its
-data (GitHub Actions runs it, and the self-tests, on every push).
+data, and puts the platform layer through the compiler (GitHub Actions runs it, the launcher's build and the self-tests
+on every push); `python tools/run_tests.py --x64 renderers`, by hand as it needs a graphics card, draws the same scenes
+with OpenGL and Direct3D 12 and compares the pictures.
 
 ## Credits
 

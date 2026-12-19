@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+- **Direct3D 12 draws the stage props and the field's 3D models.** The 64-bit game's default renderer left out the billboards, meshes, particles and falling leaves of the battle stages, and the 3D Agumon and 3D NPCs of the field (they were invisible there); they are now drawn as OpenGL does, hidden by the stage, with the grass trodden down under a fighter. In OpenGL, a field's 3D models can no longer be cut by the depth the last battle left.
+- **The game's code is optimised** (`-O2`, it was `-O0`); `build.py --O0` builds it as before. The 32-bit exe has about 1.7 MB to spare below the 16 MB the GPU's tags reach.
+- **Less work in fast forward**: the battle's queued software drawing ages only with the frames that are shown, and the fast forward marker, the Skip prompt and their 5 MB texture are redrawn and sent to the card only when they change.
+- **Sound through long stops.** When the game stops for longer than the sound queued (a long load), the notes go on from the audio thread for up to a quarter of a second, fading out, instead of being cut.
+- **Textures freed**: each reload of a 3D field model left its old atlas (8 MB) on the card.
+- **`native.ini` is written whole or not at all**: the in-game options save to a temporary file first, so a crash or a full disk can't leave it cut short.
+- **Screenshots (F12) are PNG files named by date and time**; they were BMP files named by the time since the start, which a later session could overwrite.
+- **One table of options** (`platform/options_list.h`) for the game and the launcher, checked against `native.ini.example` by a test.
+- **Tests**: the platform layer and the launcher are compiled on every push, with four more unit tests (stage effects, props cache, SPU, options) and the toolchain's downloads cached and checked by hash; `tools/run_tests.py --x64 renderers` compares the two renderers' pictures.
+
 ## v1.1.0
 
 The new interface: the classic-edit theme draws the field menu, Digilog, battle HUD and menus, and the card screens and card battle, sharp at any resolution and fitted to 16:9. It is opt-in: `ui_theme = classic` (the original) stays the default; pick Classic-edit in the launcher's Interface row or set `ui_theme = classic-edit`. Also in this release: the Scan command, 3D NPCs, custom Battle Digimons, the species mod and RETRAD.
