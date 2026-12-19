@@ -4,7 +4,7 @@
 #include <string.h>
 #include <windows.h>
 /* A crash prints the faulting address and the frame-pointer chain (the game
-   is built -O0); `llvm-addr2line -fe dw2003.exe <addr>...` names them. The
+   keeps its frame pointers); `llvm-addr2line -fe dw2003.exe <addr>...` names them. The
    same goes to crash.txt next to the exe, for a bug report */
 #ifdef _WIN64
 #define CRASH_FP Rbp

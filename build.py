@@ -9,8 +9,9 @@ gets a stub that logs once and returns 0; native/build/report.md lists them.
                                            dw2003.exe is open and playing)
     python native/build.py --sanitize      bounds/null checks (UBSan) into
                                            native/build-san, logging and going on
-    python native/build.py --O2            the game optimised, into native/build-o2
-                                           (to become the default once played through)
+    python native/build.py --O0            the game's code not optimised, into native/build-o0
+                                           (build-x64-o0...: to tell an optimiser's bug
+                                           from the port's)
     python native/build.py --editor        the menu editor (a dev exe), into native/build-editor
     python native/build.py --x64           a 64-bit exe, into native/build-x64 (an experiment)
     python native/build.py --msvc          the 32-bit exe on the MSVC ABI (VC
@@ -42,11 +43,12 @@ SAN_FLAGS = ["-fsanitize=bounds,null", "-fsanitize-recover=bounds,null",
 # the checks bloat -O0 code past the 16 MB too, and -O1's exe has grown past it as well (17 MB): that build is -Os, with the
 # PSX GCC's leniency on type punning and overflow kept
 GAME_OPT = ["-Os", "-fno-strict-aliasing", "-fwrapv"] if SANITIZE else ["-O0"]
-# --O2: the PSX GCC's leniency kept (type punning, overflow, reads through
+# -O2 unless --O0: the PSX GCC's leniency kept (type punning, overflow, reads through
 # NULL), and the IR emitted unoptimised so the rewrites below see the game's
 # own operations before -O2 works on them
-O2 = "--O2" in sys.argv and not SANITIZE
-LENIENT = ["-fno-strict-aliasing", "-fwrapv", "-fno-delete-null-pointer-checks"]
+O2 = "--O0" not in sys.argv and not SANITIZE
+# (the frame pointers are for crash.c's call chain)
+LENIENT = ["-fno-strict-aliasing", "-fwrapv", "-fno-delete-null-pointer-checks", "-fno-omit-frame-pointer"]
 EMIT_OPT = ["-O0", "-Xclang", "-disable-O0-optnone", *LENIENT] if O2 else GAME_OPT
 GAME_OPT = ["-O2", *LENIENT] if O2 else GAME_OPT
 # --x64: the same game as a 64-bit exe, into native/build-x64 (an experiment: what a 64-bit port needs)
@@ -60,7 +62,7 @@ EDITOR = "--editor" in sys.argv
 MSVC = "--msvc" in sys.argv
 if MSVC and (X64 or SANITIZE or EDITOR):
     sys.exit("--msvc is for the plain 32-bit build only (no --x64, no --sanitize, no --editor)")
-OUT = NATIVE / ("build-editor" if EDITOR else "build-msvc" if MSVC else "build-x64" if X64 else "build-san" if SANITIZE else "build-o2" if O2 else "build")
+OUT = NATIVE / (("build-editor" if EDITOR else "build-msvc" if MSVC else "build-x64" if X64 else "build-san" if SANITIZE else "build") + ("" if O2 or SANITIZE else "-o0"))
 PATCHED = OUT / "patched"
 
 

@@ -8,6 +8,7 @@ third_party/
 __pycache__/
 *.tmp
 native.ini
+build*-o0/
 build-o2/
 build-editor/
 build-uiedit/
