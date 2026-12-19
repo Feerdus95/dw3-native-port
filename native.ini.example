@@ -187,6 +187,11 @@ dv_exp_share = 0
 # gauge itself carries from battle to battle and is saved with the game.
 blast_per_turn = 0
 
+# 1: the player starts the blast. A full gauge waits, through battles and
+# saves, for R2 on the battle's command menu; it doesn't use the turn, and no
+# hit starts it on its own. The Blast items and blast_per_turn fill it whole.
+blast_manual = 0
+
 # 1: player techniques with prepared scripts 9/13 use the projectile, launch,
 # impact and stage choices in technique_visuals.ini. Off uses the original
 # values. Switches in game from the Mods tab; the next technique uses the new

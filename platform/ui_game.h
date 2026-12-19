@@ -1,5 +1,5 @@
 /* The game's side of the UI themes (platform/ui.h): the theme in use, what the adapters tell it, the frame the backends draw. A theme is
-   data/ui/<name>; "classic" (the default) draws nothing of its own but the minimap, when it is on, so the game is as it always was. */
+   data/ui/<name>; "classic" (the default) draws nothing of its own but the minimap and the blast's button, when they are on, so the game is as it always was. */
 #ifndef DW3_UI_GAME_H
 #define DW3_UI_GAME_H
 

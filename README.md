@@ -188,6 +188,7 @@ button can be changed in the options menu's Input tab, **Controls**.
 | Extra starter packs | three more packs to pick in a new game: Dragon (Agumon, Guilmon, Veemon), Tactical (Kotemon, Monmon, Patamon), Mystic (Kumamon, Renamon, Veemon) |
 | BladeGarurumon | a 45th Digimon every partner can learn, with Growlmon and Grizzmon at level 40: its own model (made at start from your disc's), techniques and signature, Solar Laser. Saves stay standard memory cards: its progress sits in the card file's spare space (see *Extra Digimon and your saves*), and an older save is carried over |
 | Full EXP Share | every party partner still above 0 HP at battle end gets the full partner EXP, even if benched; its selected or used digivolutions get full Digimon EXP. Knocked-out partners get neither. Each partner gets the whole reward, not a share, so with three partners the party earns three times the EXP. Off by default |
+| Manual blast (R2) | the player chooses when a partner blasts: a full gauge waits, from battle to battle and in the saves, and R2 on the battle's command menu (or the confused one) starts the blast without using the turn; no hit starts it on its own. R2's button shows beside the full gauge. The Blast items and Blast gauge per turn fill the gauge whole. `blast_manual`, off by default |
 | Scan command | a seventh battle command, Scan, between Item and Run: the camera stays on the enemy and a panel shows its level, attribute and element, its five stats, its resistance to each element (weak ones in orange, strong ones in blue, from the game's own damage formula) and the item it can drop with its chance. It doesn't use the turn; the cancel button goes back. Needs the classic-edit interface. Off by default |
 | Tech visual upgrade | player techniques using prepared scripts 9 and 13 take their projectile, launch, impact and stage choices from `technique_visuals.ini`. Off uses the original values. Switches in game from the Mods tab for the next technique; on by default |
 | Items while confused | Wizardmon sells Sober Disk in all ten city item shops, and confused partners get a fixed Item row below the six confused commands. Reopen a shop after switching the option. Off by default |
@@ -242,6 +243,7 @@ button can be changed in the options menu's Input tab, **Controls**.
     scan_enemy = 0       ; 1: the Scan battle command (needs ui_theme = classic-edit)
     dv_exp_share = 0     ; 1: Digimon EXP for the selected digivolution of non-KO partners that did not fight
     blast_per_turn = 0   ; 1: the blast gauge charges a little each partner turn
+    blast_manual = 0     ; 1: a full blast gauge waits for R2 on the battle menu
     technique_visuals = 1 ; 0: original player technique visuals
     sober_disk_shops = 0 ; 1: Sober Disk in every city shop and Item while confused
     save_anywhere = 0    ; 1: a SAVE row in the field menu, to save anywhere

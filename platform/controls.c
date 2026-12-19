@@ -308,7 +308,7 @@ void controls_shoulder_text(int bit, char *out, int size) {
         }
     }
     if (txt[0] == 0) { /* nothing bound */
-        SDL_snprintf(txt, sizeof txt, "%s", bit == 10 ? "L1" : "R1");
+        SDL_snprintf(txt, sizeof txt, "%s", bit == 8 ? "L2" : bit == 9 ? "R2" : bit == 10 ? "L1" : "R1");
     }
     for (i = 0; txt[i] && i < 4 && o + 3 < size; i++) { /* A-Z, 0-9 (a-z in capitals); anything else is dropped */
         int c = SDL_toupper((unsigned char)txt[i]);

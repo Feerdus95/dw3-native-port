@@ -214,6 +214,7 @@ const Lang LANG_DE = {
         [O_SCAN_ENEMY] = {"Befehl Analyse", "Fügt Analyse zu den Kampfbefehlen hinzu: Werte, Element-Resistenzen und Beute des Gegners, ohne den Zug zu verbrauchen. Braucht die Oberfläche Classic-edit."},
         [O_DV_EXP_SHARE] = {"DV-EXP für die Bank", "Ein Partner, der noch steht und nicht gekämpft hat, erhält die Digimon-EXP seiner gewählten Digitation, aber keine eigene EXP. Volle EXP für alle enthält das schon."},
         [O_BLAST_PER_TURN] = {"Blast-Anzeige pro Zug", "Jeder Zug eines Partners lädt seine Blast-Anzeige etwas auf. Erst ein Treffer füllt sie ganz und löst den Blast aus, wie bei den Blast-Items."},
+        [O_BLAST_MANUAL] = {"Blast von Hand (R2)", "Die volle Blast-Anzeige wartet: R2 im Kampfmenü löst den Blast aus, ohne den Zug zu verbrauchen. Kein Treffer löst ihn aus."},
         [O_TECH_VISUALS] = {"Bessere Technik-Effekte", "Die Magie-Techniken deiner Partner nutzen neue Geschosse, Starts und Einschläge statt der gewöhnlichen Lichtkugel. Aus: die Effekte des Spiels."},
         [O_SOBER_DISK] = {"Items bei Verwirrung", "Wizardmon verkauft Sober Disk in jedem Stadtladen, und ein verwirrter Partner kann unter den sechs Befehlen Item wählen, um sich zu heilen."},
         [O_HEAL_LEVELUP] = {"Heilen bei Levelaufstieg", "Ein Partner, der im Kampf aufsteigt, erhält seine KP und MP zurück."},

@@ -10,6 +10,7 @@ player.level	number	0	99	The partner's level
 enemy.level	number	0	99	The enemy's level
 gauge	number	0	1000	The technique gauge; full at 1000
 gauge_full	number	0	1	1 when the technique gauge is full
+blast_button	number	0	2	blast_manual: 0 nothing to start, 1 the gauge is full, 2 and R2 (prompt.r2) starts the blast now
 player.name	text	0	0	The partner's name
 enemy.name	text	0	0	The enemy's name
 player.poisoned	number	0	1	1 when the partner in front is poisoned: loses HP each turn
@@ -687,3 +688,6 @@ prompt.l1_img	image	0	0	L1's prompt as a picture, as the keys or pad in use show
 prompt.r1_img	image	0	0	R1's prompt as a picture
 prompt.has_l1_img	number	0	1	1: L1's prompt has a picture (else its text)
 prompt.has_r1_img	number	0	1	1: R1's prompt has a picture (else its text)
+prompt.r2	text	0	0	The key or button of R2 as text
+prompt.r2_img	image	0	0	R2's prompt as a picture
+prompt.has_r2_img	number	0	1	1: R2's prompt has a picture (else its text)

@@ -516,22 +516,6 @@ static UiTex *image(int id) {
     return t;
 }
 
-/* L2's key or button as text, for when it has no picture (controls_shoulder_text's full-width letters as plain ones) */
-static const char *key_text(void) {
-    static char key[8];
-    char raw[16];
-    int o;
-
-    controls_shoulder_text(BIT_L2, raw, sizeof raw);
-    for (o = 0; raw[o] != 0 && raw[o + 1] != 0 && o < 14; o += 2) {
-        unsigned char c = (unsigned char)raw[o + 1];
-
-        key[o / 2] = c >= 0x60 ? (char)('A' + c - 0x60) : (char)('0' + c - 0x4F);
-    }
-    key[o / 2] = 0;
-    return key;
-}
-
 enum { B_SMOOTH, B_PIXEL, B_SMOOTH_FULL, B_PIXEL_FULL, B_WIDE, B_LEVEL, B_NAME, B_EXIT, B_PERSON, B_GOAL, B_HAS_GOAL, B_HIDE, B_HIDE_W, B_KEY, B_HAS_KEY, B_KEY_TEXT };
 static const UiBindingDef DEFS[] = { /* get() reads them by place */
     {"minimap.smooth", UI_T_IMG, 0, 0, "The map round the player, 72 x 54 units and a unit round it for the sensor's line, smooth (222 x 168 pixels)"},
@@ -572,7 +556,7 @@ static int get(int id, const int idx[2], UiValue *o) {
     case B_HIDE_W: o->num = ui_game_text_width(s_m.hide_label); return 1;
     case B_KEY: o->img = ui_prompt_tex(BIT_L2); return 1;
     case B_HAS_KEY: o->num = ui_prompt_tex(BIT_L2) != NULL; return 1;
-    case B_KEY_TEXT: o->str = key_text(); return 1;
+    case B_KEY_TEXT: o->str = ui_shoulder_text(2); return 1;
     }
     return 0;
 }

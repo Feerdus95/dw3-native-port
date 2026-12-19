@@ -214,6 +214,7 @@ const Lang LANG_EN = {
         [O_SCAN_ENEMY] = {"Scan command", "Adds Scan to the battle commands: the enemy's stats, element resistances and item drop, without using the turn. Needs the Classic-edit interface."},
         [O_DV_EXP_SHARE] = {"DV EXP for the bench", "A partner still standing that did not fight gets the Digimon EXP of its selected digivolution, but no EXP of its own. Full EXP Share already includes it."},
         [O_BLAST_PER_TURN] = {"Blast gauge per turn", "Each turn of a partner charges its blast gauge a little. Only a hit takes it to full and starts the blast, as with the Blast items."},
+        [O_BLAST_MANUAL] = {"Manual blast (R2)", "A full blast gauge waits for you: R2 on the battle menu starts the blast, without using the turn. No hit starts it on its own."},
         [O_TECH_VISUALS] = {"Tech visual upgrade", "Your partners' magic techniques use new projectile, launch and impact visuals instead of the generic light ball. Off plays the game's own."},
         [O_SOBER_DISK] = {"Items while confused", "Wizardmon sells Sober Disk in every city shop, and a confused partner can pick Item below the six confused commands to cure itself."},
         [O_HEAL_LEVELUP] = {"Heal on level up", "A partner that levels up in a battle gets its HP and MP back in full."},

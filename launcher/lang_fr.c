@@ -214,6 +214,7 @@ const Lang LANG_FR = {
         [O_SCAN_ENEMY] = {"Commande Analyse", "Ajoute Analyse aux commandes de combat : stats, résistances aux éléments et objet lâché par l'ennemi, sans utiliser le tour. Requiert l'interface Classic-edit."},
         [O_DV_EXP_SHARE] = {"EXP DV pour le banc", "Un partenaire encore debout qui n'a pas combattu reçoit l'EXP Digimon de sa digivolution choisie, sans EXP propre. EXP complète pour tous l'inclut déjà."},
         [O_BLAST_PER_TURN] = {"Jauge Blast par tour", "Chaque tour d'un partenaire charge un peu sa jauge Blast. Seul un coup la remplit et lance le Blast, comme avec les objets Blast."},
+        [O_BLAST_MANUAL] = {"Blast manuel (R2)", "La jauge Blast pleine attend : R2 dans le menu de combat lance le Blast sans utiliser le tour. Aucun coup ne le lance seul."},
         [O_TECH_VISUALS] = {"Effets de techniques améliorés", "Les techniques magiques de vos partenaires utilisent de nouveaux projectiles, lancers et impacts au lieu de la boule de lumière générique. Désactivé : ceux du jeu."},
         [O_SOBER_DISK] = {"Objets en confusion", "Wizardmon vend le Sober Disk dans chaque boutique de ville, et un partenaire confus peut choisir Objet sous ses six commandes pour se soigner."},
         [O_HEAL_LEVELUP] = {"Soin au niveau sup.", "Un partenaire qui monte de niveau en combat récupère tous ses PV et PM."},

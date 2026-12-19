@@ -1,20 +1,76 @@
---- a/src/battle/battle_mode/player_turn.c	2026-12-19 18:23:04.728031200 -0300
-+++ b/src/battle/battle_mode/player_turn.c	2026-12-19 18:23:13.437124600 -0300
-@@ -49,12 +49,108 @@
+--- a/src/battle/battle_mode/player_turn.c
++++ b/src/battle/battle_mode/player_turn.c
+@@ -2,6 +2,38 @@
+    turn's action is picked. */
+ 
+ #include "battle/battle_mode.h"
++
++#ifdef NATIVE
++/* blast_manual: whether the partner in front has its gauge full and can blast */
++static s32 blastReady(void) {
++    s32 slot = FIGHTSTG_battle.state.active[0];
++    BattleFighter *unit = &FIGHTSTG_battle.state.fighters[0][slot];
++    s32 member = GAME.funcs.getPartyMember(slot);
++
++    return g_blast_manual && member >= 0 && unit->hp > 0 && unit->temporary == 0 && BATTLE_SETUP.gauges[member] >= 1000;
++}
++
++/* R2 on the command or the confused menu starts the blast: the turn's action, after which the menu opens again (WFIGHTMN startManualBlast) */
++static s32 pickBlast(PlayerTurn *task) {
++    if (task->result != -1 || !blastReady() || !(PAD.getPressed(0) & (1 << PAD_R2))) {
++        return 0;
++    }
++    SOUND.playSound(SOUND_MENU_CONFIRM);
++    task->action = PLAYER_ACTION_BLAST;
++    task->setSubstate(task, 0);
++    return 1;
++}
++
++s32 FIGHTSTG_blastButton(void) {
++    PlayerTurn *turn;
++
++    if (!blastReady()) {
++        return 0;
++    }
++    turn = TASK_REGISTRY.funcs.find(BATTLE_TASK_PLAYER_TURN, -1, -1);
++    return turn != NULL && turn->state == TASK_RUN && ((turn->substate == 2 && turn->step == 0) || turn->substate == 3) ? 2 : 1;
++}
++#endif
+ 
+ /* Opens the command menu with the HUD, the partner view and the shot camera,
+    then goes to the menu of the command picked */
+@@ -25,6 +57,11 @@
+         task->tickCounter(task);
+         /* fallthrough */
+     case 1:
++#ifdef NATIVE
++        if (pickBlast(task)) {
++            break;
++        }
++#endif
+         if (task->result != -1) {
+             task->command = task->result;
+             switch (task->result) {
+@@ -49,11 +86,107 @@
                  task->action = 1;
                  task->setSubstate(task, 0);
                  break;
+-            }
+-        }
+-        break;
+-    }
+-}
 +#ifdef NATIVE
 +            case BATTLE_COMMAND_SCAN:
 +                task->setStep(task, 5); /* runScanPanel: the turn goes on */
 +                break;
 +#endif
-             }
-         }
-         break;
-     }
- }
- 
++            }
++        }
++        break;
++    }
++}
++
 +#ifdef NATIVE
 +/* Tells the interface theme (native_ui.h) the enemy in front, as the battle has it now: its battle table's entry, its level
 +   and strength from the encounter and its boosts (stats.c computeEnemyStats), the item it may leave and its chance
@@ -105,11 +161,10 @@
 +    }
 +}
 +#endif
-+
+ 
  /* Opens the digivolve menu for the active partner and, once a Digimon is
     picked, makes digivolving the action */
- static inline void runDigivolveMenu(PlayerTurn *task, PlayerTurnChild *children) {
-@@ -97,7 +193,12 @@
+@@ -97,7 +230,12 @@
          case -1:
              break;
          case -2:
@@ -122,7 +177,19 @@
              break;
          default:
              task->action = 3;
-@@ -209,6 +310,11 @@
+@@ -202,6 +340,11 @@
+         task->tickCounter(task);
+         /* fallthrough */
+     case 1:
++#ifdef NATIVE
++        if (pickBlast(task)) {
++            break;
++        }
++#endif
+         switch (task->result) {
+         case -1:
+             break;
+@@ -209,6 +352,11 @@
              task->action = 0;
              task->setSubstate(task, 0);
              break;
@@ -134,7 +201,7 @@
          default:
              task->action = -1;
              task->setSubstate(task, 0);
-@@ -261,8 +367,9 @@
+@@ -261,8 +409,9 @@
  
  /* The player's turn: substate 2 opens the command menu (runCommandMenu)
     and then the menu of its command (runDigivolveMenu, runItemMenu,
@@ -146,7 +213,7 @@
     and goes back to substate 0, which closes the children. The match depends on the menus'
     results being switches with case -1 first and on each of the two endings
     of the command menu's last step being written out. */
-@@ -272,6 +379,9 @@
+@@ -272,6 +421,9 @@
      switch (task->state) {
      case TASK_INIT:
      default:
@@ -156,7 +223,7 @@
          task->nextState(task);
          break;
      case TASK_RUN:
-@@ -281,7 +391,14 @@
+@@ -281,7 +433,14 @@
              switch (task->step) {
              case 0:
              default:
@@ -171,7 +238,7 @@
                  for (i = 1; i < 7; i++) {
                      if (children[i].task != NULL) {
                          children[i].task->setState(children[i].task, 3);
-@@ -317,6 +434,11 @@
+@@ -317,6 +476,11 @@
              case 4:
                  runSwitchMenu(task, children);
                  break;
@@ -183,7 +250,7 @@
              }
              break;
          case 3:
-@@ -325,6 +447,11 @@
+@@ -325,6 +489,11 @@
          case 4:
              runKnockOutSwitchMenu(task, children);
              break;

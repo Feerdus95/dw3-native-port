@@ -48,6 +48,8 @@ typedef struct {
     char hp_label[16], mp_label[16]; /* the game's own words for HP and MP (its battle menu's texts 14 and 13) */
 } NativeUiBattle;
 void native_ui_battle(const NativeUiBattle *b);
+/* The button of the player's blast by its gauge (blast_manual), every frame the HUD is up, whichever theme: 0 none, 1 the gauge is full, 2 and the button starts it now */
+void native_ui_blast(int button);
 /* Fills a side's species tags from the game's nameId, in the game's language (platform/ui_digimon.c) */
 void native_ui_species(NativeUiBattle *b, int side, int name_id, int language);
 void native_ui_matchup(NativeUiBattle *b, int name_id, int foe_id, int language);

@@ -1,5 +1,5 @@
 /* The game's side of the UI themes (ui_game.h): picks and loads the theme, merges the adapters' bindings into the one table themes are
-   checked against, and makes the frame the renderers draw. With the theme "classic" none of it runs, but for the minimap. */
+   checked against, and makes the frame the renderers draw. With the theme "classic" none of it runs, but for the minimap and the blast's button. */
 #include <SDL3/SDL.h>
 #include <string.h>
 #include <stdio.h>
@@ -61,9 +61,9 @@ static const char *wanted(void) {
     return e != NULL && e[0] ? e : g_ui_theme;
 }
 
-/* "classic" is a theme too, of the minimap alone: read only while that is on, and every other screen stays the game's own */
+/* "classic" is a theme too, of the minimap and the blast's button alone: read only while one is on, and every other screen stays the game's own */
 static int active_name(const char *n) {
-    return n[0] != 0 && (strcmp(n, "classic") != 0 || g_minimap);
+    return n[0] != 0 && (strcmp(n, "classic") != 0 || g_minimap || g_blast_manual);
 }
 
 static void drop(void) {

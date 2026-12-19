@@ -1,0 +1,61 @@
+{
+ "screen": "battle_blast",
+ "elements": [
+  {
+   "type": "group",
+   "id": "blast",
+   "x": -62,
+   "y": 60,
+   "w": 12,
+   "h": 12,
+   "anchor": "tr",
+   "children": [
+    {
+     "type": "image",
+     "id": "blast_key",
+     "bind": "prompt.r2_img",
+     "x": 0,
+     "y": 0,
+     "w": 12,
+     "h": 12,
+     "fit": "contain",
+     "filter": "linear",
+     "visible": "blast_button > 0 && prompt.has_r2_img == 1",
+     "opacity": 0.4,
+     "states": [
+      {
+       "when": "blast_button == 2",
+       "set": {
+        "opacity": 1
+       }
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "id": "blast_key_text",
+     "x": -12,
+     "y": 1.5,
+     "w": 24,
+     "h": 9,
+     "text": "{prompt.r2}",
+     "font": "f1_yellow",
+     "size": 12,
+     "color": "#ffffff",
+     "overflow": "visible",
+     "visible": "blast_button > 0 && prompt.has_r2_img == 0",
+     "opacity": 0.4,
+     "states": [
+      {
+       "when": "blast_button == 2",
+       "set": {
+        "opacity": 1
+       }
+      }
+     ],
+     "align": "right"
+    }
+   ]
+  }
+ ]
+}

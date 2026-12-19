@@ -25,11 +25,11 @@ UiTex *ui_prompt_tex(int bit) {
 
 /* controls_shoulder_text's full-width letters (82 60+ upper case, 82 4F+ digits) as plain ones */
 const char *ui_shoulder_text(int k) {
-    static char key[2][8];
+    static char key[4][8];
     char raw[16];
     int o;
 
-    controls_shoulder_text(10 + k, raw, sizeof raw);
+    controls_shoulder_text(k < 2 ? 10 + k : 6 + k, raw, sizeof raw);
     for (o = 0; raw[o] != 0 && raw[o + 1] != 0 && o < 14; o += 2) {
         unsigned char c = (unsigned char)raw[o + 1];
 
@@ -39,13 +39,16 @@ const char *ui_shoulder_text(int k) {
     return key[k];
 }
 
-static const UiBindingDef DEFS[] = { /* get() reads them by place: L1's, then R1's */
+static const UiBindingDef DEFS[] = { /* get() reads them by place: L1's, then R1's; R2's three at the end */
     {"prompt.l1", UI_T_STR, 0, 0, "The key or button of L1 as text, for when it has no picture"},
     {"prompt.r1", UI_T_STR, 0, 0, "The key or button of R1 as text"},
     {"prompt.l1_img", UI_T_IMG, 0, 0, "L1's prompt as a picture, as the keys or pad in use show it"},
     {"prompt.r1_img", UI_T_IMG, 0, 0, "R1's prompt as a picture"},
     {"prompt.has_l1_img", UI_T_NUM, 0, 1, "1: L1's prompt has a picture (else its text)"},
     {"prompt.has_r1_img", UI_T_NUM, 0, 1, "1: R1's prompt has a picture (else its text)"},
+    {"prompt.r2", UI_T_STR, 0, 0, "The key or button of R2 as text"},
+    {"prompt.r2_img", UI_T_IMG, 0, 0, "R2's prompt as a picture"},
+    {"prompt.has_r2_img", UI_T_NUM, 0, 1, "1: R2's prompt has a picture (else its text)"},
 };
 
 static int get(int id, const int idx[2], UiValue *o) {
@@ -53,7 +56,10 @@ static int get(int id, const int idx[2], UiValue *o) {
     o->type = DEFS[id].type;
     if (id < 2) o->str = ui_shoulder_text(id);
     else if (id < 4) o->img = ui_prompt_tex(10 + (id & 1));
-    else o->num = ui_prompt_tex(10 + (id & 1)) != NULL;
+    else if (id < 6) o->num = ui_prompt_tex(10 + (id & 1)) != NULL;
+    else if (id == 6) o->str = ui_shoulder_text(3);
+    else if (id == 7) o->img = ui_prompt_tex(9);
+    else o->num = ui_prompt_tex(9) != NULL;
     return 1;
 }
 

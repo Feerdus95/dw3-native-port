@@ -36,6 +36,7 @@ int g_technique_visuals = 1; /* technique_visuals = 1: use mapped player techniq
 int g_sober_disk_shops = 0; /* sober_disk_shops = 1: Sober Disk stock and item use while confused */
 int g_full_exp_eligible[3]; /* battle-end HP > 0, including partners who stayed on the bench */
 int g_blast_per_turn = 0; /* blast_per_turn = 1: each of a partner's turns charges its blast gauge (stgmenu normal_battle/menu.c) */
+int g_blast_manual = 0; /* blast_manual = 1: the full blast gauge waits for R2 in the partner's turn, no hit starts it (normal_battle/techs.c, menu.c; battle_mode/player_turn.c) */
 int g_dv_exp_share = 0; /* dv_exp_share = 1: a partner still standing that didn't fight gets its selected digivolution's Digimon EXP */
 int g_dv_share[3]; /* by party slot, for the report that is running (stfgtrep report.c, partner.c) */
 int g_full_exp_report; /* the option captured once when a reward report starts */

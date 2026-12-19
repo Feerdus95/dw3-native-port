@@ -192,6 +192,7 @@ extern int g_save_anywhere;
 extern int g_save_from_menu;
 extern int g_full_exp_eligible[3];
 extern int g_blast_per_turn;
+extern int g_blast_manual;
 extern int g_dv_exp_share;
 extern int g_dv_share[3];
 extern int g_full_exp_report;

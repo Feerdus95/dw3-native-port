@@ -1,6 +1,16 @@
 --- a/src/battle/normal_battle/techs.c
 +++ b/src/battle/normal_battle/techs.c
-@@ -163,6 +163,12 @@
+@@ -40,6 +40,9 @@
+         BATTLE_SETUP.gauges[member] += FIGHTSTG_battleFuncs.getGaugeGain(damage);
+         if (BATTLE_SETUP.gauges[member] >= 1000) {
+             BATTLE_SETUP.gauges[member] = 1000;
++#ifdef NATIVE
++            if (!g_blast_manual) /* the player starts it (player_turn.c) */
++#endif
+             FIGHTSTG_queueBlast();
+         }
+     }
+@@ -163,6 +166,12 @@
      other = FIGHTSTG_battleFuncs.computeStats(SIDE_ENEMY - actor, 0, FIGHTSTG_battle.state.active[1 - side]);
      task = FIGHTSTG_createBattleScript();
      task->enemy = actor;
@@ -13,7 +23,7 @@
      if (actor == 0) {
          choosePartnerScript(task, info, own, other);
          if (task->stage <= 0) {
-@@ -194,6 +200,9 @@
+@@ -194,6 +203,9 @@
                  }
              }
          }

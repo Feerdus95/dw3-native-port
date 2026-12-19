@@ -995,6 +995,50 @@
               ]
             },
             {
+              "type": "image",
+              "id": "blast_key",
+              "bind": "prompt.r2_img",
+              "x": 87,
+              "y": 38.5,
+              "w": 11,
+              "h": 11,
+              "fit": "contain",
+              "filter": "linear",
+              "visible": "blast_button > 0 && prompt.has_r2_img == 1",
+              "opacity": 0.4,
+              "states": [
+                {
+                  "when": "blast_button == 2",
+                  "set": {
+                    "opacity": 1
+                  }
+                }
+              ]
+            },
+            {
+              "type": "text",
+              "id": "blast_key_text",
+              "x": 87,
+              "y": 39.5,
+              "w": 18,
+              "h": 9,
+              "text": "{prompt.r2}",
+              "font": "f3_button",
+              "size": 12,
+              "color": "#ffffff",
+              "overflow": "visible",
+              "visible": "blast_button > 0 && prompt.has_r2_img == 0",
+              "opacity": 0.4,
+              "states": [
+                {
+                  "when": "blast_button == 2",
+                  "set": {
+                    "opacity": 1
+                  }
+                }
+              ]
+            },
+            {
               "type": "group",
               "id": "party",
               "x": 83,

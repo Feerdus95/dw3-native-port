@@ -75,12 +75,19 @@ void native_ui_view(void) {
 
 static Uint64 s_info_at;
 
+static int s_blast;
+static Uint64 s_blast_at; /* its button was last up */
+void native_ui_blast(int button) {
+    s_blast = button;
+    if (button) s_blast_at = SDL_GetTicks();
+}
+
 void native_ui_partner_info(const NativeUiInfo *i) {
     s_info = *i;
     s_info_at = SDL_GetTicks();
 }
 
-enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_NAME, B_FOE_NAME, B_FLAG, B_FOE_FLAG = B_FLAG + 6, B_ALLY = B_FOE_FLAG + 6, B_ALLY_STATE, B_ALLY_ACTIVE, B_PARTY, B_PARTY_HEALTH, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_FOE_PARTY, B_FOE_PARTY_HEALTH, B_TAGS, B_ATTRIBUTE, B_ELEMENT, B_WEAKS, B_WEAK, B_WEAK_LABEL, B_FOE_TAGS, B_FOE_ATTRIBUTE, B_FOE_ELEMENT, B_FOE_WEAKS, B_FOE_WEAK, B_FOE_WEAK_LABEL, B_MATCHUP, B_MATCHUP_LABEL, B_ELEMENT_ID, B_FOE_ELEMENT_ID, B_ATTRIBUTE_ID, B_FOE_ATTRIBUTE_ID, B_SPECIES, B_FOE_SPECIES, B_FOE_WEAK_ELEM, B_FOE_WEAK_ELEM_ICON, B_FOE_WEAK_ELEM_ID, B_HP_LABEL, B_MP_LABEL, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_DV_GAIN, B_REP_DV_MIXED, B_REP_DV_STYLE, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 32 };
+enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_BLAST_BUTTON, B_NAME, B_FOE_NAME, B_FLAG, B_FOE_FLAG = B_FLAG + 6, B_ALLY = B_FOE_FLAG + 6, B_ALLY_STATE, B_ALLY_ACTIVE, B_PARTY, B_PARTY_HEALTH, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_FOE_PARTY, B_FOE_PARTY_HEALTH, B_TAGS, B_ATTRIBUTE, B_ELEMENT, B_WEAKS, B_WEAK, B_WEAK_LABEL, B_FOE_TAGS, B_FOE_ATTRIBUTE, B_FOE_ELEMENT, B_FOE_WEAKS, B_FOE_WEAK, B_FOE_WEAK_LABEL, B_MATCHUP, B_MATCHUP_LABEL, B_ELEMENT_ID, B_FOE_ELEMENT_ID, B_ATTRIBUTE_ID, B_FOE_ATTRIBUTE_ID, B_SPECIES, B_FOE_SPECIES, B_FOE_WEAK_ELEM, B_FOE_WEAK_ELEM_ICON, B_FOE_WEAK_ELEM_ID, B_HP_LABEL, B_MP_LABEL, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_DV_GAIN, B_REP_DV_MIXED, B_REP_DV_STYLE, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 32 };
 /* The report's partner fields, in the order of B_REP_P + n: name, type, min, max, what it is */
 #define REP_FIELDS(X) \
     X("fade", UI_T_NUM, 0, 1000, "How far the panel is faded in; 0 it is not there") \
@@ -259,6 +266,7 @@ static const UiBindingDef DEFS[] = {
     {"enemy.level", UI_T_NUM, 0, 99, "The enemy's level"},
     {"gauge", UI_T_NUM, 0, 1000, "The technique gauge; full at 1000"},
     {"gauge_full", UI_T_NUM, 0, 1, "1 when the technique gauge is full"},
+    {"blast_button", UI_T_NUM, 0, 2, "blast_manual: 0 nothing to start, 1 the gauge is full, 2 and R2 (prompt.r2) starts the blast now"},
     {"player.name", UI_T_STR, 0, 0, "The partner's name"},
     {"enemy.name", UI_T_STR, 0, 0, "The enemy's name"},
     {"player.poisoned", UI_T_NUM, 0, 1, "1 when the partner in front is poisoned: loses HP each turn"},
@@ -490,6 +498,7 @@ static int get(int id, const int idx[2], UiValue *o) {
     case B_FOE_LEVEL: o->num = s_b.level[1]; break;
     case B_GAUGE: o->num = s_b.gauge; break;
     case B_GAUGE_FULL: o->num = s_b.gauge >= 1000; break;
+    case B_BLAST_BUTTON: o->num = s_blast; break;
     case B_NAME: o->type = UI_T_STR, o->str = s_b.name[0]; break;
     case B_FOE_NAME: o->type = UI_T_STR, o->str = s_b.name[1]; break;
     case B_FLAG: case B_FLAG + 1: case B_FLAG + 2: case B_FLAG + 3: case B_FLAG + 4: case B_FLAG + 5:
@@ -530,6 +539,7 @@ static void update(void) {
     int m;
 
     ui_game_show("battle_hud", SDL_GetTicks() - s_at < HUD_MS);
+    ui_game_show("battle_blast", s_blast && SDL_GetTicks() - s_blast_at < HUD_MS); /* the blast's button over the game's own HUD (theme "classic") */
     ui_game_show("battle_back", SDL_GetTicks() - s_rep_at < REP_MS);
     ui_game_show("battle_report", SDL_GetTicks() - s_rep_at < REP_MS);
     ui_game_show("battle_view", SDL_GetTicks() - s_view_at < HUD_MS);
