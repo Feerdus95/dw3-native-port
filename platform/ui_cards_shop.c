@@ -16,7 +16,6 @@ static NativeUiCardShop s_shop;
 static NativeUiCardBuy s_buy;
 static NativeUiCardPacks s_packs;
 static Uint64 s_shop_at, s_buy_at, s_packs_at;
-static char s_key[2][8]; /* L1 / R1 as the keys or pad in use name them (the text when there is no picture) */
 
 void native_ui_cardshop(const NativeUiCardShop *s) {
     s_shop = *s;
@@ -46,21 +45,6 @@ static const NativeUiCardInfo *card(void) {
 static int page(int pages) {
     if (fresh(s_packs_at)) return pages ? s_packs.pages : s_packs.page;
     return pages ? s_buy.pages : s_buy.page;
-}
-
-/* The game's full-width letters of controls_shoulder_text (82 60+ upper case, 82 4F+ digits) as plain ones */
-static const char *key_text(int k) {
-    char raw[16];
-    int o;
-
-    controls_shoulder_text(10 + k, raw, sizeof raw);
-    for (o = 0; raw[o] != 0 && raw[o + 1] != 0 && o < 14; o += 2) {
-        unsigned char c = (unsigned char)raw[o + 1];
-
-        s_key[k][o / 2] = c >= 0x60 ? (char)('A' + c - 0x60) : (char)('0' + c - 0x4F);
-    }
-    s_key[k][o / 2] = 0;
-    return s_key[k];
 }
 
 enum { K_NUM, K_STR, K_OPTIONS, K_PACKS, K_CARD_NUM, K_CARD_STR, K_CUBE, K_PAGE, K_PAGES, K_HAS_PAGES, K_HAS_PREV, K_HAS_NEXT, K_KEY0, K_KEY1, K_HAS_KEY0,
@@ -165,7 +149,7 @@ static int get(int id, const int idx[2], UiValue *o) {
     case K_HAS_NEXT: o->num = page(0) < page(1); return 1;
     case K_KEY0: case K_KEY1: o->img = ui_prompt_tex(10 + META[id].kind - K_KEY0); return 1;
     case K_HAS_KEY0: case K_HAS_KEY1: o->num = ui_prompt_tex(10 + META[id].kind - K_HAS_KEY0) != NULL; return 1;
-    case K_KEY_TEXT0: case K_KEY_TEXT1: o->str = key_text(META[id].kind - K_KEY_TEXT0); return 1;
+    case K_KEY_TEXT0: case K_KEY_TEXT1: o->str = ui_shoulder_text(META[id].kind - K_KEY_TEXT0); return 1;
     }
     return 0;
 }

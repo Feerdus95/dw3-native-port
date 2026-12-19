@@ -49,9 +49,9 @@
           "id": "pager",
           "component": "classic_pager",
           "x": 10,
-          "y": 172,
+          "y": 170,
           "w": 146,
-          "h": 9,
+          "h": 12,
           "params": {
             "menu": "items"
           }

@@ -22,6 +22,7 @@ int ui_card_info(int id, UiCardInfo *out); /* 0: no such card, or no disc data *
 UiTex *ui_card_art(int id);                /* its picture, 32x32, made once; NULL: none. Transparent where the game's CLUT is 0 */
 UiTex *ui_prompt_tex(int bit);             /* the prompt of a pad bit (10 L1, 11 R1, 12 triangle, 13 circle, 14 cross, 15 square) as the keys or pad
                                               in use show it, 48x48 (the same the rest of the menus draw); NULL: none, use controls_shoulder_text */
+const char *ui_shoulder_text(int k);       /* L1 (0) or R1 (1) as the keys or pad in use name it */
 
 /* "disc:<kind>/<spec>" pictures (ui_disc.c asks): cards/<id>, and the three card screens' own sprites */
 uint8_t *ui_cards_image(const char *spec, int *w, int *h); /* SDL_free it */

@@ -266,7 +266,7 @@
        "id": "prev",
        "src": "disc:battle/31",
        "x": 139,
-       "y": 180,
+       "y": 179,
        "w": 8,
        "h": 8,
        "filter": "nearest",
@@ -287,10 +287,33 @@
        "y": 179,
        "w": 16,
        "h": 9,
-       "text": "L1",
+       "text": "{prompt.l1}",
        "font": "f3_button",
        "size": 12,
        "color": "#ffffff",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "field.has_prev == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
+       ],
+       "overflow": "visible",
+       "visible": "prompt.has_l1_img == 0"
+      },
+      {
+       "type": "image",
+       "id": "l1_img",
+       "bind": "prompt.l1_img",
+       "x": 149,
+       "y": 176.5,
+       "w": 12,
+       "h": 12,
+       "fit": "contain",
+       "filter": "linear",
+       "visible": "prompt.has_l1_img == 1",
        "opacity": 0.4,
        "states": [
         {
@@ -305,7 +328,7 @@
        "type": "text",
        "id": "page",
        "x": 183,
-       "y": 177,
+       "y": 176,
        "w": 60,
        "h": 14,
        "text": "{field.page} / {field.pages}",
@@ -321,10 +344,33 @@
        "y": 179,
        "w": 16,
        "h": 9,
-       "text": "R1",
+       "text": "{prompt.r1}",
        "font": "f3_button",
        "size": 12,
        "color": "#ffffff",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "field.has_next == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
+       ],
+       "overflow": "visible",
+       "visible": "prompt.has_r1_img == 0"
+      },
+      {
+       "type": "image",
+       "id": "r1_img",
+       "bind": "prompt.r1_img",
+       "x": 265,
+       "y": 176.5,
+       "w": 12,
+       "h": 12,
+       "fit": "contain",
+       "filter": "linear",
+       "visible": "prompt.has_r1_img == 1",
        "opacity": 0.4,
        "states": [
         {
@@ -339,8 +385,8 @@
        "type": "image",
        "id": "next",
        "src": "disc:battle/32",
-       "x": 279,
-       "y": 180,
+       "x": 280,
+       "y": 179,
        "w": 8,
        "h": 8,
        "filter": "nearest",
@@ -766,7 +812,7 @@
        "id": "prev",
        "src": "disc:battle/31",
        "x": 86,
-       "y": 180,
+       "y": 179,
        "w": 8,
        "h": 8,
        "filter": "nearest",
@@ -787,10 +833,33 @@
        "y": 179,
        "w": 16,
        "h": 9,
-       "text": "L1",
+       "text": "{prompt.l1}",
        "font": "f3_button",
        "size": 12,
        "color": "#ffffff",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "field.has_prev == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
+       ],
+       "overflow": "visible",
+       "visible": "prompt.has_l1_img == 0"
+      },
+      {
+       "type": "image",
+       "id": "l1_img",
+       "bind": "prompt.l1_img",
+       "x": 96,
+       "y": 176.5,
+       "w": 12,
+       "h": 12,
+       "fit": "contain",
+       "filter": "linear",
+       "visible": "prompt.has_l1_img == 1",
        "opacity": 0.4,
        "states": [
         {
@@ -805,7 +874,7 @@
        "type": "text",
        "id": "page",
        "x": 130,
-       "y": 177,
+       "y": 176,
        "w": 60,
        "h": 14,
        "text": "{field.page} / {field.pages}",
@@ -821,10 +890,33 @@
        "y": 179,
        "w": 16,
        "h": 9,
-       "text": "R1",
+       "text": "{prompt.r1}",
        "font": "f3_button",
        "size": 12,
        "color": "#ffffff",
+       "opacity": 0.4,
+       "states": [
+        {
+         "when": "field.has_next == 1",
+         "set": {
+          "opacity": 1
+         }
+        }
+       ],
+       "overflow": "visible",
+       "visible": "prompt.has_r1_img == 0"
+      },
+      {
+       "type": "image",
+       "id": "r1_img",
+       "bind": "prompt.r1_img",
+       "x": 212,
+       "y": 176.5,
+       "w": 12,
+       "h": 12,
+       "fit": "contain",
+       "filter": "linear",
+       "visible": "prompt.has_r1_img == 1",
        "opacity": 0.4,
        "states": [
         {
@@ -839,8 +931,8 @@
        "type": "image",
        "id": "next",
        "src": "disc:battle/32",
-       "x": 226,
-       "y": 180,
+       "x": 227,
+       "y": 179,
        "w": 8,
        "h": 8,
        "filter": "nearest",

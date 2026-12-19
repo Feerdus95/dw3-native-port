@@ -543,7 +543,7 @@
           "id": "rule_bot",
           "src": "frames/rule.png",
           "x": 10,
-          "y": 200,
+          "y": 198,
           "w": 128,
           "h": 2,
           "filter": "nearest"
@@ -553,9 +553,9 @@
           "id": "pager",
           "component": "classic_pager",
           "x": 10,
-          "y": 205,
+          "y": 202,
           "w": 128,
-          "h": 9,
+          "h": 12,
           "params": {
             "menu": "partner_info"
           }
