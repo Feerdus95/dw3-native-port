@@ -1,4 +1,4 @@
-/* The battle portraits of a theme that has a portraits.json: one cell per nameId in portraits/portraits0-3.png, composed from a picture in
+/* The battle portraits of a theme that has a portraits.json: one cell per nameId in portraits/portraits0-3.uit, composed from a picture in
    local/sprites/. The window frames each one by hand; the JSON is one of the project's documents (undo, Ctrl+S), the pages are made from it. */
 #include <SDL3/SDL.h>
 #include <algorithm>
@@ -10,9 +10,9 @@
 #include <map>
 #include <vector>
 #include "app.h"
+#include "uit.h"
 extern "C" {
 #include "../platform/stb/stb_image.h"
-#include "../platform/stb/stb_image_write.h"
 }
 
 bool g_portraits;
@@ -143,17 +143,21 @@ struct Cell {
 static std::array<Image, PAGES> s_pages;
 static std::map<int, Cell> s_cells;
 
-static std::string page_path(const std::string &dir, int i) { return dir + "/portraits/portraits" + std::to_string(i) + ".png"; }
+static std::string page_path(const std::string &dir, int i) { return dir + "/portraits/portraits" + std::to_string(i) + ".uit"; }
+
+static std::string read_file(const std::string &path) {
+    size_t n = 0;
+    void *d = SDL_LoadFile(path.c_str(), &n);
+    std::string out = d ? std::string((const char *)d, n) : "";
+    SDL_free(d);
+    return out;
+}
 
 static void load_pages(const std::string &dir) {
     s_dir = dir, s_cells.clear(), s_sources.clear();
     for (int i = 0; i < PAGES; i++) {
         Image &m = s_pages[(size_t)i];
-        int w = 0, h = 0, n;
-        unsigned char *px = stbi_load(page_path(dir, i).c_str(), &w, &h, &n, 4);
-        if (px && w == PAGE_W && h == PAGE_H) m.px.assign(px, px + (size_t)w * h * 4);
-        else m.px.assign((size_t)PAGE_W * PAGE_H * 4, 0);
-        stbi_image_free(px);
+        if (!uit_decode(read_file(page_path(dir, i)), PAGE_W, PAGE_H, m.px)) m.px.assign((size_t)PAGE_W * PAGE_H * 4, 0);
         m.w = PAGE_W, m.h = PAGE_H;
     }
 }
@@ -185,8 +189,9 @@ static bool bake(const std::string &dir, const JV &doc) {
     for (int i = 0; i < PAGES; i++) {
         if (!dirty[i]) continue;
         SDL_CreateDirectory((dir + "/portraits").c_str());
-        std::string p = page_path(dir, i), tmp = p + ".tmp";
-        if (stbi_write_png(tmp.c_str(), PAGE_W, PAGE_H, 4, s_pages[(size_t)i].px.data(), PAGE_W * 4)) any = SDL_RenamePath(tmp.c_str(), p.c_str()) || any;
+        std::string p = page_path(dir, i), tmp = p + ".tmp", page = uit_encode(s_pages[(size_t)i].px.data(), PAGE_W, PAGE_H);
+        if (page == read_file(p)) continue; /* composed again (a theme just opened), the same */
+        if (SDL_SaveFile(tmp.c_str(), page.data(), page.size())) any = SDL_RenamePath(tmp.c_str(), p.c_str()) || any;
     }
     return any;
 }

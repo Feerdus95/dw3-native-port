@@ -400,7 +400,7 @@
             {
               "type": "image",
               "id": "sprite0",
-              "src": "portraits/portraits0.png",
+              "src": "portraits/portraits0.uit",
               "x": 3,
               "y": 3,
               "w": 32,
@@ -419,7 +419,7 @@
             {
               "type": "image",
               "id": "sprite1",
-              "src": "portraits/portraits1.png",
+              "src": "portraits/portraits1.uit",
               "x": 3,
               "y": 3,
               "w": 32,
@@ -438,7 +438,7 @@
             {
               "type": "image",
               "id": "sprite2",
-              "src": "portraits/portraits2.png",
+              "src": "portraits/portraits2.uit",
               "x": 3,
               "y": 3,
               "w": 32,
@@ -457,7 +457,7 @@
             {
               "type": "image",
               "id": "sprite3",
-              "src": "portraits/portraits3.png",
+              "src": "portraits/portraits3.uit",
               "x": 3,
               "y": 3,
               "w": 32,
@@ -1078,7 +1078,7 @@
             {
               "type": "image",
               "id": "sprite0",
-              "src": "portraits/portraits0.png",
+              "src": "portraits/portraits0.uit",
               "x": 3,
               "y": 3,
               "w": 32,
@@ -1096,7 +1096,7 @@
             {
               "type": "image",
               "id": "sprite1",
-              "src": "portraits/portraits1.png",
+              "src": "portraits/portraits1.uit",
               "x": 3,
               "y": 3,
               "w": 32,
@@ -1114,7 +1114,7 @@
             {
               "type": "image",
               "id": "sprite2",
-              "src": "portraits/portraits2.png",
+              "src": "portraits/portraits2.uit",
               "x": 3,
               "y": 3,
               "w": 32,
@@ -1132,7 +1132,7 @@
             {
               "type": "image",
               "id": "sprite3",
-              "src": "portraits/portraits3.png",
+              "src": "portraits/portraits3.uit",
               "x": 3,
               "y": 3,
               "w": 32,

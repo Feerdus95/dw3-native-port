@@ -299,7 +299,9 @@ void ui_expr_cells(UiTheme *t, UiErrors *err) {
 
             for (y = y0; y < y1 && !(e->cells >> k & 1); y++) {
                 for (x = x0; x < x1; x++) {
-                    if (tx->px[((size_t)y * tx->w + x) * 4 + 3] != 0) {
+                    size_t at = (size_t)y * tx->w + x;
+
+                    if (tx->ix != NULL ? tx->pal[tx->ix[at]] >> 24 != 0 : tx->px[at * 4 + 3] != 0) {
                         e->cells |= (uint64_t)1 << k;
                         break;
                     }

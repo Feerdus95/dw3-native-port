@@ -1,9 +1,9 @@
 """The battle HUD's portraits for classic-edit: cuts the main sprite out of Digimon World DS sprite sheets (its background
 removed) into assets/ui/classic-edit/local/sprites/, lists every battle Digimon with a first framing (its upper part) in
-portraits.json, and has the UI Studio compose portraits/portraits0-3.png from it. portraits.json is then edited by hand in the
+portraits.json, and has the UI Studio compose portraits/portraits0-3.uit from it. portraits.json is then edited by hand in the
 UI Studio (Battle portraits): entries already there are kept (--reset starts over). The pictures are not the port's to
-ship: local/ (the sprites) is ignored by git and left out of packages; portraits/ (the composed pages, 128-colour PNGs) is the theme's.
-Needs Pillow and the built UI Studio. --pack re-indexes the pages after the Studio saved them as full RGBA.
+ship: local/ (the sprites) is ignored by git and left out of packages; portraits/ (the composed pages, 256 colours each) is the theme's.
+Needs Pillow and the built UI Studio. --pack composes the pages again, after a change of portraits.json or of a sprite by other means.
 
     python native/tools/ui_portraits.py "path/to/NDS Sprites" [--reset]
     python native/tools/ui_portraits.py --pack
@@ -162,23 +162,12 @@ def framing(sprite, face=None, mirrored=False):
     return {"x": round(x), "y": round(y), "zoom": round(k, 4), "flip": mirrored}
 
 
-def clear(page):
-    """an indexed page whose all but transparent colours are fully so: the quantizer gives the empty cells an alpha of 1 at
-    times, and a theme's filled() takes a cell with any alpha for a picture"""
-    colours = page.getpalette("RGBA")
-    for i in range(0, len(colours), 4):
-        if colours[i + 3] < 16:
-            colours[i:i + 4] = 0, 0, 0, 0
-    page.putpalette(colours, "RGBA")
-    return page
-
-
 def pack():
-    """the pages as 128-colour PNGs (a quarter of the size, the same picture at this scale)"""
-    for i in range(4):
-        page = THEME / f"portraits/portraits{i}.png"
-        if page.exists():
-            clear(Image.open(page).convert("RGBA").quantize(128, Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)).save(page, optimize=True)
+    """the pages composed from portraits.json and local/sprites (the UI Studio writes them as .uit: platform/ui_doc.c)"""
+    editor = NATIVE / "build-uiedit/dw3uiedit.exe"
+    if not editor.exists():
+        sys.exit("build the UI Studio (tools/build_uiedit.py) to make the portraits' pages")
+    subprocess.run([str(editor), "--bake-portraits", str(THEME)], check=True)
 
 
 def main():
@@ -209,12 +198,7 @@ def main():
     tmp.write_text(json.dumps({"portraits": entries}, indent=2) + "\n", encoding="utf-8", newline="\n")
     tmp.replace(listing)
     print(f"{listing}: {len(entries)} Digimon, {len(cut)} sheets cut into {OUT}")
-    editor = NATIVE / "build-uiedit/dw3uiedit.exe"
-    if editor.exists():
-        subprocess.run([str(editor), "--bake-portraits", str(THEME)], check=True)
-        pack()
-    else:
-        print("build the UI Studio (tools/build_uiedit.py) and open classic-edit there to make the portraits")
+    pack()
     if absent:
         sys.exit(f"missing sheets: {', '.join(sorted(set(absent)))}")
 

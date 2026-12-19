@@ -970,6 +970,7 @@ static void tex_free(UiTex *tx) {
     if (tx == NULL) return;
     if (ui_tex_freed) ui_tex_freed(tx);
     SDL_free(tx->px);
+    SDL_free(tx->pal); /* (and ix) */
     SDL_free(tx);
 }
 

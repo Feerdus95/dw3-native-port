@@ -1,6 +1,6 @@
 /* The OpenGL and the Direct3D 12 renderers drawing the same scenes, their pictures compared: the stage's props (billboards,
    meshes, particles, leaves), what the stage and the fighters hide of them, the field models' triangles, an overlay kept from
-   the frame before and an image let go. Needs a graphics card, so it is run by hand:
+   the frame before, an image let go and the interface's textures (filtered, not filtered, indexed). Needs a graphics card, so it is run by hand:
        python tools/run_tests.py --x64 renderers
    Each scene's two pictures are written beside the exe when the two differ (DW3_SHOTS=folder: always, there) */
 #include <SDL3/SDL.h>
@@ -15,8 +15,8 @@ uint16_t g_vram_dirty[8];
 uint16_t g_vram_[VRAM_W * VRAM_H], *g_vram = g_vram_;
 DISPENV g_disp;
 void (*ui_tex_freed)(UiTex *t);
-void ui_gl_draw(const UiDrawList *l, int w, int h) { (void)l, (void)w, (void)h; }
-const UiDrawList *ui_game_frame(int w, int h, const int vp[4]) { (void)w, (void)h, (void)vp; return NULL; }
+static const UiDrawList *s_ui; /* the interface over this frame */
+const UiDrawList *ui_game_frame(int w, int h, const int vp[4]) { (void)w, (void)h, (void)vp; return s_ui; }
 void soft_all(void) {}
 void soft_read(int x, int y, int w, int h) { (void)x, (void)y, (void)w, (void)h; }
 void gte_motion_enable(void) {}
@@ -64,8 +64,44 @@ static void poly(const struct Gfx *g, float x0, float y0, float x1, float y1, fl
     g->triangles(v, 6, 0, 0, 319, 239, -1);
 }
 
-enum { SC_TRI, SC_INST, SC_FIXED, SC_MODEL, SC_PART, SC_LEAF, SC_HIDDEN, SC_TRODDEN, SC_FOG, SC_FIELD, SC_FREED, SC_KEPT, SC_N };
-static const char *const NAMES[SC_N] = {"triangles", "billboards", "flat", "model", "particles", "leaves", "hidden", "trodden", "fog", "field", "freed", "kept"};
+/* the same picture three times: filtered, not filtered and indexed; then a colour over it, and clear pixels */
+static const UiDrawList *ui_list(void) {
+    static UiVtx v[18];
+    static UiBatch b[3];
+    static UiTex t[3];
+    static uint32_t px[16 * 12], pal[256];
+    static uint8_t ix[16 * 12];
+    static const UiDrawList l = {.v = v, .nv = 18, .b = b, .nb = 3};
+    int i, k;
+
+    if (b[0].count != 0) {
+        return &l;
+    }
+    for (i = 0; i < 256; i++) {
+        unsigned a = i == 0 ? 0 : i % 3 ? 255 : 128;
+
+        pal[i] = (uint32_t)(i * a / 255 | (255 - i) * a / 255 << 8 | (i * 7 & 255) * a / 255 << 16 | a << 24);
+    }
+    for (i = 0; i < 16 * 12; i++) {
+        ix[i] = (uint8_t)(i % 16 < 3 ? 0 : i + 60), px[i] = pal[ix[i]];
+    }
+    for (k = 0; k < 3; k++) {
+        UiTex x = {.w = 16, .h = 12, .px = k < 2 ? (uint8_t *)px : NULL, .ix = k < 2 ? NULL : ix, .pal = k < 2 ? NULL : pal, .gen = 1, .dy0 = 12, .nearest = k > 0};
+
+        t[k] = x;
+        for (i = 0; i < 6; i++) {
+            int c = "012132"[i] - '0';
+            UiVtx p = {20.0f + k * 205 + (c & 1) * 190, 100.0f + (c >> 1) * 200, (float)(c & 1), (float)(c >> 1), c == 3 ? 0xFF8080FFu : 0xFFFFFFFFu};
+
+            v[k * 6 + i] = p;
+        }
+        b[k] = (UiBatch){k * 6, 6, &t[k], {0, 0, 640, 480}};
+    }
+    return &l;
+}
+
+enum { SC_TRI, SC_INST, SC_FIXED, SC_MODEL, SC_PART, SC_LEAF, SC_HIDDEN, SC_TRODDEN, SC_FOG, SC_FIELD, SC_FREED, SC_KEPT, SC_UI, SC_N };
+static const char *const NAMES[SC_N] = {"triangles", "billboards", "flat", "model", "particles", "leaves", "hidden", "trodden", "fog", "field", "freed", "kept", "interface"};
 
 static void scene(const struct Gfx *g, int sc) {
     static const float FOG[5] = {200, 40, 40, 1, -0.5f};
@@ -158,6 +194,7 @@ static int draw_all(const struct Gfx *g, int which) {
             while (SDL_PollEvent(&e)) {
             }
             scene(g, sc);
+            s_ui = sc == SC_UI ? ui_list() : NULL;
             g->present(sc == SC_KEPT ? s_menu : NULL, i == 0, i == 2 ? &s_shot[which][sc] : NULL);
         }
     }

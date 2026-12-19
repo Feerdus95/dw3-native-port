@@ -14,10 +14,14 @@ typedef struct {
     uint32_t c;       /* premultiplied RGBA, r in the low byte */
 } UiVtx;
 
-/* A texture: premultiplied RGBA pixels the runtime owns; id is the backend's (0 until it made one), remade when gen moves on */
+/* A texture: premultiplied RGBA pixels the runtime owns; id is the backend's (0 until it made one), remade when gen moves on.
+   An indexed one (a .uit file, ui_doc.c) has no px: a byte a pixel into 256 premultiplied colours, looked up as it is drawn, never filtered */
 typedef struct UiTex {
     int w, h;
     uint8_t *px;
+    uint8_t *ix;
+    uint32_t *pal;       /* 256 colours, r in the low byte, with ix after them in the same block */
+    unsigned pal_id;     /* the backend's texture of the colours */
     unsigned id, made_gen, dev; /* the backend's texture, the gen it holds and the device it was made on */
     unsigned gen;
     int dy0, dy1; /* rows [dy0, dy1) written since the last upload, for a texture that changes in place (a text atlas); empty: the whole one goes up */

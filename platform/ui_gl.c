@@ -35,16 +35,20 @@ static const char *VS =
 static const char *FS =
     "#version 330 core\n"
     "uniform sampler2D tex;\n"
+    "uniform sampler2D pal;\n"
+    "uniform bool indexed;\n"
     "in vec2 v_uv;\n"
     "in vec4 v_c;\n"
     "out vec4 o;\n"
     "void main() {\n"
-    "    o = texture(tex, v_uv) * v_c;\n"
+    "    vec4 t = texture(tex, v_uv);\n"
+    "    if (indexed) t = texelFetch(pal, ivec2(int(t.r * 255.0 + 0.5), 0), 0);\n"
+    "    o = t * v_c;\n"
     "}\n";
 
 enum { DEV = 1 };
 static GLuint s_prog, s_vao, s_vbo;
-static GLint s_size_loc;
+static GLint s_size_loc, s_indexed_loc;
 static int s_ok = -1;
 
 static GLuint shader(GLenum kind, const char *src) {
@@ -70,8 +74,10 @@ static void tex_freed(UiTex *t) {
         GLuint id = t->id;
 
         u_glDeleteTextures(1, &id);
+        id = t->pal_id;
+        if (id != 0) u_glDeleteTextures(1, &id);
     }
-    t->id = 0, t->made_gen = 0;
+    t->id = t->pal_id = 0, t->made_gen = 0;
 }
 
 int ui_gl_init(void) {
@@ -92,7 +98,7 @@ int ui_gl_init(void) {
     u_glDeleteShader(fs);
     u_glGetProgramiv(s_prog, GL_LINK_STATUS, &ok);
     if (!ok) return 0;
-    s_size_loc = u_glGetUniformLocation(s_prog, "size");
+    s_size_loc = u_glGetUniformLocation(s_prog, "size"), s_indexed_loc = u_glGetUniformLocation(s_prog, "indexed");
     u_glGenVertexArrays(1, &s_vao);
     u_glGenBuffers(1, &s_vbo);
     u_glBindVertexArray(s_vao);
@@ -120,10 +126,49 @@ void ui_gl_shutdown(void) {
 int ui_gl_uploads;      /* textures sent to the card since the last frame's log (ui_game.c reads and clears them) */
 long ui_gl_upload_bytes;
 
+static void one_texture(GLenum format, int w, int h, const void *px) {
+    u_glPixelStorei(GL_UNPACK_ALIGNMENT, format == GL_RED ? 1 : 4);
+    u_glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
+    u_glTexImage2D(GL_TEXTURE_2D, 0, format == GL_RED ? GL_R8 : GL_RGBA8, w, h, 0, format, GL_UNSIGNED_BYTE, px);
+    u_glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
+    u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+    u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+    ui_gl_uploads++, ui_gl_upload_bytes += (long)w * h * (format == GL_RED ? 1 : 4);
+}
+
+/* an indexed texture's pixels on unit 0 and its colours on unit 1 */
+static void bind_indexed(UiTex *t) {
+    GLuint id[2] = {t->id, t->pal_id};
+
+    if (t->dev != DEV || t->id == 0) {
+        u_glGenTextures(2, id);
+        t->id = id[0], t->pal_id = id[1], t->dev = DEV, t->made_gen = 0;
+    }
+    u_glActiveTexture(GL_TEXTURE1);
+    u_glBindTexture(GL_TEXTURE_2D, id[1]);
+    if (t->made_gen != t->gen) {
+        one_texture(GL_RGBA, 256, 1, t->pal);
+        u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    }
+    u_glActiveTexture(GL_TEXTURE0);
+    u_glBindTexture(GL_TEXTURE_2D, id[0]);
+    if (t->made_gen != t->gen) {
+        one_texture(GL_RED, t->w, t->h, t->ix);
+        u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST); /* between two indices there is no colour */
+        u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+        t->made_gen = t->gen;
+    }
+}
+
 /* the texture on the card, made or remade when its pixels changed; bound to unit 0 */
 static void bind(UiTex *t) {
     GLuint id = t->dev == DEV ? t->id : 0;
 
+    u_glUniform1i(s_indexed_loc, t->ix != NULL);
+    if (t->ix != NULL) {
+        bind_indexed(t);
+        return;
+    }
     if (id == 0) {
         u_glGenTextures(1, &id);
         t->id = id, t->dev = DEV, t->made_gen = 0;
@@ -137,12 +182,7 @@ static void bind(UiTex *t) {
         t->made_gen = t->gen, t->dy0 = t->h, t->dy1 = 0;
     }
     if (t->made_gen != t->gen) {
-        u_glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
-        u_glPixelStorei(GL_UNPACK_ROW_LENGTH, 0);
-        u_glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, t->w, t->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, t->px);
-        ui_gl_uploads++, ui_gl_upload_bytes += (long)t->w * t->h * 4;
-        u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
-        u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        one_texture(GL_RGBA, t->w, t->h, t->px);
         t->made_gen = t->gen, t->dy0 = t->h, t->dy1 = 0;
     }
     u_glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, t->nearest ? GL_NEAREST : GL_LINEAR);
@@ -162,7 +202,7 @@ void ui_gl_draw(const UiDrawList *l, int w, int h) {
 }
 
 static void gl_draw(const UiDrawList *l, int w, int h) {
-    GLint prog = 0, vao = 0, abuf = 0, tex = 0, blend, scis;
+    GLint prog = 0, vao = 0, abuf = 0, tex = 0, tex1 = 0, blend, scis;
     int i;
 
     if (l == NULL || l->nb == 0 || l->nv == 0 || w <= 0 || h <= 0 || ui_gl_init() != 1) return;
@@ -170,10 +210,13 @@ static void gl_draw(const UiDrawList *l, int w, int h) {
     u_glGetIntegerv(GL_VERTEX_ARRAY_BINDING, &vao);
     u_glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &abuf);
     u_glGetIntegerv(GL_TEXTURE_BINDING_2D, &tex);
+    u_glActiveTexture(GL_TEXTURE1);
+    u_glGetIntegerv(GL_TEXTURE_BINDING_2D, &tex1);
     blend = u_glIsEnabled(GL_BLEND), scis = u_glIsEnabled(GL_SCISSOR_TEST);
     u_glUseProgram(s_prog);
     u_glUniform2f(s_size_loc, (float)w, (float)h);
     u_glUniform1i(u_glGetUniformLocation(s_prog, "tex"), 0);
+    u_glUniform1i(u_glGetUniformLocation(s_prog, "pal"), 1);
     u_glActiveTexture(GL_TEXTURE0);
     u_glBindVertexArray(s_vao);
     u_glBindBuffer(GL_ARRAY_BUFFER, s_vbo);
@@ -191,6 +234,9 @@ static void gl_draw(const UiDrawList *l, int w, int h) {
     }
     if (!scis) u_glDisable(GL_SCISSOR_TEST);
     if (!blend) u_glDisable(GL_BLEND);
+    u_glActiveTexture(GL_TEXTURE1);
+    u_glBindTexture(GL_TEXTURE_2D, (GLuint)tex1);
+    u_glActiveTexture(GL_TEXTURE0);
     u_glBindTexture(GL_TEXTURE_2D, (GLuint)tex);
     u_glBindBuffer(GL_ARRAY_BUFFER, (GLuint)abuf);
     u_glBindVertexArray((GLuint)vao);

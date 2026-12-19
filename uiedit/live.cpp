@@ -21,7 +21,7 @@ static void copy_tree(const std::string &from, const std::string &to, int depth)
         std::string rel = l[i];
         size_t dot = rel.rfind('.');
         std::string ext = dot == std::string::npos ? "" : rel.substr(dot);
-        if (ext != ".png" && ext != ".ttf" && ext != ".otf") continue;
+        if (ext != ".png" && ext != ".uit" && ext != ".ttf" && ext != ".otf") continue;
         SDL_PathInfo pi;
         std::string dst = to + "/" + rel;
         if (SDL_GetPathInfo(dst.c_str(), &pi)) continue; /* assets are copied once; a changed one needs a new link (toggle) */

@@ -254,6 +254,36 @@ int main(void) {
         assert(load("ui/fb", &e) == NULL && has_err(&e, "64 cells"));
     }
 
+    /* a .uit: its colours looked up, a clear index and one past the colours drawn as nothing; a cut short one is refused */
+    {
+        static const uint8_t UIT[] = {'U', 'I', 'T', '1', 4, 0, 2, 0, 3, 0, 0, 0, 0, 0, 0, 0, 255, 0, 0, 255, 0, 255, 0, 128, /* pixels */ 0, 1, 1, 0, 2, 2, 9, 0};
+        static uint8_t px[320 * 240 * 4];
+        UiTheme *u;
+
+        SDL_CreateDirectory("ui/u");
+        assert(SDL_SaveFile("ui/u/p.uit", UIT, sizeof UIT));
+        put("ui/u/theme.json", "{\"schema\":1,\"id\":\"u\",\"canvas\":[320,240]}");
+        put("ui/u/screens/s.json", "{\"screen\":\"s\",\"elements\":[{\"type\":\"image\",\"id\":\"p\",\"src\":\"p.uit\",\"w\":4,\"h\":2},"
+                                   "{\"type\":\"rect\",\"id\":\"c1\",\"y\":4,\"w\":2,\"h\":2,\"fill\":\"#ffffff\",\"visible\":\"filled('p.uit', 4, 2, 1)\"},"
+                                   "{\"type\":\"rect\",\"id\":\"c0\",\"y\":4,\"w\":2,\"h\":2,\"fill\":\"#ffffff\",\"visible\":\"filled('p.uit', 4, 2, 0) || filled('p.uit', 4, 2, 6)\"}]}");
+        u = load("ui/u", &e);
+        assert(u != NULL && e.errors == 0 && e.warnings == 0);
+        ui_screen_show(u, 0, 1);
+        ui_view_from_window(320, 240, 0, 0, &v);
+        ui_frame(u, &v, 1.0f, &dl);
+        assert(ui_node_box(u, find(u, "c1"), box) && !ui_node_box(u, find(u, "c0"), box));
+        ui_rasterize(&dl, px, 320, 240);
+        assert(px[3] == 0 && px[1 * 4] == 255 && px[1 * 4 + 3] == 255);                       /* clear, red */
+        assert(px[320 * 4] == 0 && px[320 * 4 + 1] == 128 && px[320 * 4 + 3] == 128 && px[322 * 4 + 3] == 0); /* half green, past the colours */
+        ui_theme_free(u);
+        put("ui/ub/theme.json", "{\"schema\":1,\"id\":\"ub\",\"canvas\":[320,240]}");
+        assert(SDL_SaveFile("ui/ub/short.uit", UIT, sizeof UIT - 1));
+        put("ui/ub/screens/s.json", "{\"screen\":\"s\",\"elements\":[{\"type\":\"image\",\"id\":\"p\",\"src\":\"short.uit\",\"w\":4,\"h\":2}]}");
+        u = load("ui/ub", &e);
+        assert(e.errors > 0 && has_err(&e, "broken .uit"));
+        ui_theme_free(u);
+    }
+
     /* x_bind and y_bind add an expression to an element's place; layout "stack" puts every child at the group's origin */
     {
         UiTheme *b;

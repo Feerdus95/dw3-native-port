@@ -12,7 +12,7 @@ static void ui_rs_fetch(const UiTex *t, int x, int y, float out[4]) {
 
     x = x < 0 ? 0 : x >= t->w ? t->w - 1 : x;
     y = y < 0 ? 0 : y >= t->h ? t->h - 1 : y;
-    p = t->px + ((size_t)y * t->w + x) * 4;
+    p = t->ix != NULL ? (const uint8_t *)&t->pal[t->ix[(size_t)y * t->w + x]] : t->px + ((size_t)y * t->w + x) * 4;
     out[0] = p[0] / 255.0f, out[1] = p[1] / 255.0f, out[2] = p[2] / 255.0f, out[3] = p[3] / 255.0f;
 }
 
@@ -20,7 +20,7 @@ static void ui_rs_sample(const UiTex *t, float u, float v, float out[4]) {
     float fx = u * t->w - 0.5f, fy = v * t->h - 0.5f, a[4], b[4], c[4], d[4];
     int x = (int)floorf(fx), y = (int)floorf(fy), i;
 
-    if (t->nearest) {
+    if (t->nearest || t->ix != NULL) {
         ui_rs_fetch(t, (int)floorf(u * t->w), (int)floorf(v * t->h), out);
         return;
     }

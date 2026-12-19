@@ -41,7 +41,7 @@
     {
       "type": "image",
       "id": "sprite0",
-      "src": "portraits/portraits0.png",
+      "src": "portraits/portraits0.uit",
       "x": 4,
       "y": 4,
       "w": 32,
@@ -54,7 +54,7 @@
       },
       "frame": "{item}.species",
       "filter": "nearest",
-      "visible": "{item}.species >= 0 && {item}.species < 64 && filled('portraits/portraits0.png', 8, 8, {item}.species)",
+      "visible": "{item}.species >= 0 && {item}.species < 64 && filled('portraits/portraits0.uit', 8, 8, {item}.species)",
       "states": [
         {
           "when": "{item}.enabled == 0",
@@ -67,7 +67,7 @@
     {
       "type": "image",
       "id": "sprite1",
-      "src": "portraits/portraits1.png",
+      "src": "portraits/portraits1.uit",
       "x": 4,
       "y": 4,
       "w": 32,
@@ -80,7 +80,7 @@
       },
       "frame": "{item}.species - 64",
       "filter": "nearest",
-      "visible": "{item}.species >= 64 && {item}.species < 128 && filled('portraits/portraits1.png', 8, 8, {item}.species - 64)",
+      "visible": "{item}.species >= 64 && {item}.species < 128 && filled('portraits/portraits1.uit', 8, 8, {item}.species - 64)",
       "states": [
         {
           "when": "{item}.enabled == 0",
@@ -93,7 +93,7 @@
     {
       "type": "image",
       "id": "sprite2",
-      "src": "portraits/portraits2.png",
+      "src": "portraits/portraits2.uit",
       "x": 4,
       "y": 4,
       "w": 32,
@@ -106,7 +106,7 @@
       },
       "frame": "{item}.species - 128",
       "filter": "nearest",
-      "visible": "{item}.species >= 128 && {item}.species < 192 && filled('portraits/portraits2.png', 8, 8, {item}.species - 128)",
+      "visible": "{item}.species >= 128 && {item}.species < 192 && filled('portraits/portraits2.uit', 8, 8, {item}.species - 128)",
       "states": [
         {
           "when": "{item}.enabled == 0",
@@ -119,7 +119,7 @@
     {
       "type": "image",
       "id": "sprite3",
-      "src": "portraits/portraits3.png",
+      "src": "portraits/portraits3.uit",
       "x": 4,
       "y": 4,
       "w": 32,
@@ -132,7 +132,7 @@
       },
       "frame": "{item}.species - 192",
       "filter": "nearest",
-      "visible": "{item}.species >= 192 && {item}.species < 256 && filled('portraits/portraits3.png', 8, 8, {item}.species - 192)",
+      "visible": "{item}.species >= 192 && {item}.species < 256 && filled('portraits/portraits3.uit', 8, 8, {item}.species - 192)",
       "states": [
         {
           "when": "{item}.enabled == 0",
