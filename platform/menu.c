@@ -125,8 +125,22 @@ static int preset(void) {
     return PRESETS;
 }
 
+/* The rows that are a plain on / off: their variables */
+static int *const SWITCHES[ITEMS] = {
+    [SUBPIXEL] = &g_subpixel, [DEPTH] = &g_depth, [PERSPECTIVE] = &g_perspective, [SMOOTH_3D] = &g_smooth_3d, [TRUE_COLOR] = &g_true_color,
+    [DITHER] = &g_dither_on, [SOFT_SHADOWS] = &g_soft_shadows, [BATTLE_SHADOWS] = &g_battle_shadows, [BATTLE_SKY] = &g_battle_sky,
+    [BATTLE_FORM_NAME] = &g_battle_form_name, [MOVIES] = &g_smooth_movies, [VSYNC] = &g_vsync, [RUMBLE] = &g_rumble, [FAST_TEXT] = &g_fast_text,
+    [FF_MENUS] = &g_ff_menu_speed, [FAST_TRAVEL] = &g_fast_travel, [MAP_OBJECTIVE] = &g_map_objective, [JOURNAL] = &g_journal,
+    [EXTRA_PACKS] = &g_extra_packs, [BLADEGARURUMON] = &g_bladegarurumon, [FULL_EXP_SHARE] = &g_full_exp_share, [DV_EXP_SHARE] = &g_dv_exp_share,
+    [BLAST_PER_TURN] = &g_blast_per_turn, [SCAN_ENEMY] = &g_scan_enemy, [TECHNIQUE_VISUALS] = &g_technique_visuals,
+    [SOBER_DISK_SHOPS] = &g_sober_disk_shops, [HEAL_LEVELUP] = &g_heal_on_levelup, [SAVE_ANYWHERE] = &g_save_anywhere,
+    [FIX_EQUIP] = &g_fix_equip_stacking, [CUSTOM_EFFECTS] = &g_custom_effects, [CUSTOM_SOUNDS] = &g_custom_sounds,
+    [CUSTOM_SCRIPTS] = &g_custom_scripts, [FIELD_MODEL3D] = &g_field_model3d, [FIELD_NPC3D] = &g_field_npc3d, [SKIP_START] = &g_skip_press_start,
+    [SKIP_SCENES] = &g_skip_scenes, [MENU_WRAP] = &g_menu_wrap, [INTEGER_SCALE] = &g_integer_scale, [SMAA] = &g_smaa,
+};
+
 static void value(int item, char *out, size_t size) {
-    int on = 0;
+    int on = SWITCHES[item] != NULL && *SWITCHES[item];
 
     switch (item) {
     case UI_THEME: {
@@ -157,7 +171,6 @@ static void value(int item, char *out, size_t size) {
     case CONTROLS: SDL_snprintf(out, size, ">"); return;
     case SHARPEN: SDL_snprintf(out, size, g_sharpen ? "%d" : "Off", g_sharpen); return;
     case PRESET: SDL_snprintf(out, size, "%s", PRESET_NAMES[preset()]); return;
-    case SMAA: on = g_smaa; break;
     case FSR: {
         int st = gfx_fsr3_status(), sd = gfx_dlss_status();
 
@@ -175,7 +188,6 @@ static void value(int item, char *out, size_t size) {
         }
         SDL_snprintf(out, size, "%s", g_up_mode == 0 ? (g_fsr == 2 ? "Native AA" : "DLAA") : g_up_mode == 1 ? "Quality" : g_up_mode == 2 ? "Balanced" : "Performance"); return;
     case SCANLINES: SDL_snprintf(out, size, g_scanlines ? "%d" : "Off", g_scanlines); return;
-    case INTEGER_SCALE: on = g_integer_scale; break;
     case BRIGHTNESS: SDL_snprintf(out, size, g_brightness ? "%+d" : "0", g_brightness); return;
     case GAMMA: SDL_snprintf(out, size, g_gamma ? "%+d" : "0", g_gamma); return;
     case SATURATION: SDL_snprintf(out, size, g_saturation ? "%+d" : "0", g_saturation); return;
@@ -192,53 +204,16 @@ static void value(int item, char *out, size_t size) {
         }
         return;
     }
-    case DITHER: on = g_dither_on; break;
-    case SOFT_SHADOWS: on = g_soft_shadows; break;
-    case BATTLE_SHADOWS: on = g_battle_shadows; break;
-    case BATTLE_SKY: on = g_battle_sky; break;
-    case SUBPIXEL: on = g_subpixel; break;
-    case DEPTH: on = g_depth; break;
     case WIDESCREEN: on = g_widescreen; break;
-    case PERSPECTIVE: on = g_perspective; break;
-    case SMOOTH_3D: on = g_smooth_3d; break;
-    case TRUE_COLOR: on = g_true_color; break;
-    case MOVIES: on = g_smooth_movies; break;
-    case VSYNC: on = g_vsync; break;
     case FULLSCREEN: on = (SDL_GetWindowFlags(video_window()) & SDL_WINDOW_FULLSCREEN) != 0; break;
-    case RUMBLE: on = g_rumble; break;
-    case FAST_TEXT: on = g_fast_text; break;
-    case FAST_TRAVEL: on = g_fast_travel; break;
-    case MAP_OBJECTIVE: on = g_map_objective; break;
-    case JOURNAL: on = g_journal; break;
-    case EXTRA_PACKS: on = g_extra_packs; break;
-    case BLADEGARURUMON: on = g_bladegarurumon; break;
-    case FULL_EXP_SHARE: on = g_full_exp_share; break;
-    case DV_EXP_SHARE: on = g_dv_exp_share; break;
-    case BLAST_PER_TURN: on = g_blast_per_turn; break;
-    case SCAN_ENEMY: on = g_scan_enemy; break;
-    case TECHNIQUE_VISUALS: on = g_technique_visuals; break;
-    case SOBER_DISK_SHOPS: on = g_sober_disk_shops; break;
-    case HEAL_LEVELUP: on = g_heal_on_levelup; break;
-    case SKIP_START: on = g_skip_press_start; break;
-    case SKIP_SCENES: on = g_skip_scenes; break;
-    case FIELD_MODEL3D: on = g_field_model3d; break;
     case CUSTOM_DIGIMONS: on = g_custom_digimons; break;
     case CUSTOM_AGUMON: on = g_custom_agumon; break;
     case CUSTOM_VEEMON: on = g_custom_veemon; break;
-    case FIELD_NPC3D: on = g_field_npc3d; break;
     case GAME_LANGUAGE: {
         static const char *NAMES[] = {"Unset", "English", "French", "German", "Italian", "Spanish", "Japanese", "RETRAD"};
         SDL_snprintf(out, size, "%s", NAMES[g_game_language >= 0 && g_game_language <= 7 ? g_game_language : 0]);
         return;
     }
-    case FF_MENUS: on = g_ff_menu_speed; break;
-    case MENU_WRAP: on = g_menu_wrap; break;
-    case BATTLE_FORM_NAME: on = g_battle_form_name; break;
-    case SAVE_ANYWHERE: on = g_save_anywhere; break;
-    case FIX_EQUIP: on = g_fix_equip_stacking; break;
-    case CUSTOM_EFFECTS: on = g_custom_effects; break;
-    case CUSTOM_SOUNDS: on = g_custom_sounds; break;
-    case CUSTOM_SCRIPTS: on = g_custom_scripts; break;
     }
     SDL_snprintf(out, size, on ? "On" : "Off");
 }
@@ -247,6 +222,9 @@ static void value(int item, char *out, size_t size) {
 static void change(int item, int dir) {
     int scale;
 
+    if (SWITCHES[item] != NULL) {
+        *SWITCHES[item] = !*SWITCHES[item];
+    }
     switch (item) {
     case UI_THEME: {
         int n = SDL_arraysize(THEMES), i = 0, k;
@@ -267,54 +245,17 @@ static void change(int item, int dir) {
     case DV_INDICATOR: g_dv_indicator = (g_dv_indicator + (dir < 0 ? 2 : 1)) % 3; break;
     case FPS: set_fps(!NTSC_MODE); break;
     case SCALE: g_res_scale = (g_res_scale + (dir < 0 ? 6 : 0)) % 8 + 1; break; /* 1-8, round */
-    case DITHER: g_dither_on = !g_dither_on; break;
-    case SOFT_SHADOWS: g_soft_shadows = !g_soft_shadows; break;
-    case BATTLE_SHADOWS: g_battle_shadows = !g_battle_shadows; break;
-    case BATTLE_SKY: g_battle_sky = !g_battle_sky; break;
-    case SUBPIXEL: g_subpixel = !g_subpixel; break;
-    case DEPTH: g_depth = !g_depth; break;
     case WIDESCREEN: /* the window follows, unless fullscreen */
         g_widescreen = !g_widescreen;
         if (!(SDL_GetWindowFlags(video_window()) & SDL_WINDOW_FULLSCREEN)) {
             video_resize(window_scale());
         }
         break;
-    case PERSPECTIVE: g_perspective = !g_perspective; break;
-    case SMOOTH_3D: g_smooth_3d = !g_smooth_3d; break;
-    case TRUE_COLOR: g_true_color = !g_true_color; break;
-    case MOVIES: g_smooth_movies = !g_smooth_movies; break;
-    case VSYNC: g_vsync = !g_vsync; break;
     case FULLSCREEN: SDL_SetWindowFullscreen(video_window(), !(SDL_GetWindowFlags(video_window()) & SDL_WINDOW_FULLSCREEN)); break;
     case INACTIVE: g_inactive_window = (g_inactive_window + (dir < 0 ? 2 : 1)) % 3; break;
-    case RUMBLE: g_rumble = !g_rumble; break;
-    case FAST_TEXT: g_fast_text = !g_fast_text; break;
-    case FAST_TRAVEL: g_fast_travel = !g_fast_travel; break;
-    case MAP_OBJECTIVE: g_map_objective = !g_map_objective; break;
-    case JOURNAL: g_journal = !g_journal; break;
-    case EXTRA_PACKS: g_extra_packs = !g_extra_packs; break;
-    case BLADEGARURUMON: g_bladegarurumon = !g_bladegarurumon; break;
-    case FULL_EXP_SHARE: g_full_exp_share = !g_full_exp_share; break;
-    case DV_EXP_SHARE: g_dv_exp_share = !g_dv_exp_share; break;
-    case BLAST_PER_TURN: g_blast_per_turn = !g_blast_per_turn; break;
-    case SCAN_ENEMY: g_scan_enemy = !g_scan_enemy; break;
-    case TECHNIQUE_VISUALS: g_technique_visuals = !g_technique_visuals; break;
-    case SOBER_DISK_SHOPS: g_sober_disk_shops = !g_sober_disk_shops; break;
-    case HEAL_LEVELUP: g_heal_on_levelup = !g_heal_on_levelup; break;
-    case SKIP_START: g_skip_press_start = !g_skip_press_start; break;
-    case SKIP_SCENES: g_skip_scenes = !g_skip_scenes; break;
-    case FIELD_MODEL3D: g_field_model3d = !g_field_model3d; break;
     case CUSTOM_DIGIMONS: g_custom_digimons = !g_custom_digimons; native_files_changed(); break;
     case CUSTOM_AGUMON: g_custom_agumon = !g_custom_agumon; native_files_changed(); break;
     case CUSTOM_VEEMON: g_custom_veemon = !g_custom_veemon; native_files_changed(); break;
-    case FIELD_NPC3D: g_field_npc3d = !g_field_npc3d; break;
-    case FF_MENUS: g_ff_menu_speed = !g_ff_menu_speed; break;
-    case MENU_WRAP: g_menu_wrap = !g_menu_wrap; break;
-    case BATTLE_FORM_NAME: g_battle_form_name = !g_battle_form_name; break;
-    case SAVE_ANYWHERE: g_save_anywhere = !g_save_anywhere; break;
-    case FIX_EQUIP: g_fix_equip_stacking = !g_fix_equip_stacking; break;
-    case CUSTOM_EFFECTS: g_custom_effects = !g_custom_effects; break;
-    case CUSTOM_SOUNDS: g_custom_sounds = !g_custom_sounds; break;
-    case CUSTOM_SCRIPTS: g_custom_scripts = !g_custom_scripts; break;
     case SHARPEN: g_sharpen = SDL_clamp(g_sharpen + (dir < 0 ? -1 : 1), 0, 10); break;
     case PRESET: { /* from Custom: right to the first, left to the last */
         int p = preset(), i;
@@ -326,7 +267,6 @@ static void change(int item, int dir) {
         g_res_scale = preset_scale(p);
         break;
     }
-    case SMAA: g_smaa = !g_smaa; break;
     case FSR: { /* Off, FSR 1, and FSR 3.1 and DLSS where the renderer has them */
         int have[4] = {1, 1, gfx_fsr3_status() >= 0, gfx_dlss_status() >= 0}, k;
 
@@ -344,7 +284,6 @@ static void change(int item, int dir) {
         g_renderer = (g_renderer + (dir < 0 ? 2 : 1)) % 3;
         break;
     case SCANLINES: g_scanlines = SDL_clamp(g_scanlines + (dir < 0 ? -1 : 1), 0, 10); break;
-    case INTEGER_SCALE: g_integer_scale = !g_integer_scale; break;
     case BRIGHTNESS: g_brightness = SDL_clamp(g_brightness + (dir < 0 ? -1 : 1), -10, 10); break;
     case GAMMA: g_gamma = SDL_clamp(g_gamma + (dir < 0 ? -1 : 1), -10, 10); break;
     case SATURATION: g_saturation = SDL_clamp(g_saturation + (dir < 0 ? -1 : 1), -10, 10); break;
@@ -379,79 +318,25 @@ static void change(int item, int dir) {
 /* native.ini's "key = value" lines get the new values; missing keys are
    added, the bindings' only when not the default */
 static void save(void) {
-    static const char *KEYS[] = {"fps", "render_scale", "dither", "smooth_movies", "fullscreen", "scale", "rumble", "deadzone", "fast_text", "extra_packs", "bladegarurumon", "soft_shadows", "true_color", "perspective", "smooth_3d", "battle_shadows", "widescreen", "vsync", "fast_travel", "map_objective", "journal", "icons", "battle_sky", "full_exp_share", "save_anywhere", "custom_effects", "custom_sounds", "custom_scripts", "inactive_window", "heal_on_levelup", "skip_press_start", "ff_menu_speed", "menu_wrap", "battle_form_name", "fix_equip_stacking", "technique_visuals", "sharpen", "brightness", "gamma", "saturation", "scanlines", "integer_scale", "smaa", "fsr", "upscale_mode", "renderer", "sober_disk_shops", "skip_scenes", "field_model3d", "custom_digimons", "custom_agumon", "custom_veemon", "field_npc3d", "ui_theme", "dv_indicator", "scan_enemy", "game_language", "dv_exp_share", "blast_per_turn"};
-    enum { FIXED = SDL_arraysize(KEYS), ALL = FIXED + 32 };
-    char path[1100], line[1200], key[32], names[ALL][32], vals[ALL][64];
-    int done[ALL] = {0}, i, n = ALL;
+    enum { ALL = 128 }; /* options_list.h's, the four below and the bindings' 32 */
+    char path[1100], tmp[1110], line[1200], key[32], names[ALL][32], vals[ALL][64];
+    int done[ALL] = {0}, i, n = 0, ok = 0;
     size_t len = 0;
     char *out = SDL_malloc(65536);
     FILE *f;
 
-    SDL_snprintf(vals[0], 16, "%d", NTSC_MODE ? 60 : 50);
-    SDL_snprintf(vals[1], 16, "%d", g_res_scale);
-    SDL_snprintf(vals[2], 16, "%d", g_dither_on);
-    SDL_snprintf(vals[3], 16, "%d", g_smooth_movies);
-    SDL_snprintf(vals[4], 16, "%d", (SDL_GetWindowFlags(video_window()) & SDL_WINDOW_FULLSCREEN) != 0);
-    SDL_snprintf(vals[5], 16, "%d", window_scale());
-    SDL_snprintf(vals[6], 16, "%d", g_rumble);
-    SDL_snprintf(vals[7], 16, "%d", g_deadzone);
-    SDL_snprintf(vals[8], 16, "%d", g_fast_text);
-    SDL_snprintf(vals[9], 16, "%d", g_extra_packs);
-    SDL_snprintf(vals[10], 16, "%d", g_bladegarurumon);
-    SDL_snprintf(vals[11], 16, "%d", g_soft_shadows);
-    SDL_snprintf(vals[12], 16, "%d", g_true_color);
-    SDL_snprintf(vals[13], 16, "%d", g_perspective);
-    SDL_snprintf(vals[14], 16, "%d", g_smooth_3d);
-    SDL_snprintf(vals[15], 16, "%d", g_battle_shadows);
-    SDL_snprintf(vals[16], 16, "%d", g_widescreen);
-    SDL_snprintf(vals[17], 16, "%d", g_vsync);
-    SDL_snprintf(vals[18], 16, "%d", g_fast_travel);
-    SDL_snprintf(vals[19], 16, "%d", g_map_objective);
-    SDL_snprintf(vals[20], 16, "%d", g_journal);
-    SDL_snprintf(vals[21], 16, "%s", ICON_NAMES[g_icons]);
-    SDL_snprintf(vals[22], 16, "%d", g_battle_sky);
-    SDL_snprintf(vals[23], 16, "%d", g_full_exp_share);
-    SDL_snprintf(vals[24], 16, "%d", g_save_anywhere);
-    SDL_snprintf(vals[25], 16, "%d", g_custom_effects);
-    SDL_snprintf(vals[26], 16, "%d", g_custom_sounds);
-    SDL_snprintf(vals[27], 16, "%d", g_custom_scripts);
-    SDL_snprintf(vals[28], 16, "%d", g_inactive_window);
-    SDL_snprintf(vals[29], 16, "%d", g_heal_on_levelup);
-    SDL_snprintf(vals[30], 16, "%d", g_skip_press_start);
-    SDL_snprintf(vals[31], 16, "%d", g_ff_menu_speed);
-    SDL_snprintf(vals[32], 16, "%d", g_menu_wrap);
-    SDL_snprintf(vals[33], 16, "%d", g_battle_form_name);
-    SDL_snprintf(vals[34], 16, "%d", g_fix_equip_stacking);
-    SDL_snprintf(vals[35], 16, "%d", g_technique_visuals);
-    SDL_snprintf(vals[36], 16, "%d", g_sharpen);
-    SDL_snprintf(vals[37], 16, "%d", g_brightness);
-    SDL_snprintf(vals[38], 16, "%d", g_gamma);
-    SDL_snprintf(vals[39], 16, "%d", g_saturation);
-    SDL_snprintf(vals[40], 16, "%d", g_scanlines);
-    SDL_snprintf(vals[41], 16, "%d", g_integer_scale);
-    SDL_snprintf(vals[42], 16, "%d", g_smaa);
-    SDL_snprintf(vals[43], 16, "%d", g_fsr);
-    SDL_snprintf(vals[44], 16, "%d", g_up_mode);
-    SDL_snprintf(vals[45], 16, "%s", g_renderer == 1 ? "d3d12" : g_renderer == 2 ? "gl" : "auto");
-    SDL_snprintf(vals[46], 16, "%d", g_sober_disk_shops);
-    SDL_snprintf(vals[47], 16, "%d", g_skip_scenes);
-    SDL_snprintf(vals[48], 16, "%d", g_field_model3d);
-    SDL_snprintf(vals[49], 16, "%d", g_custom_digimons);
-    SDL_snprintf(vals[50], 16, "%d", g_custom_agumon);
-    SDL_snprintf(vals[51], 16, "%d", g_custom_veemon);
-    SDL_snprintf(vals[52], 16, "%d", g_field_npc3d);
-    SDL_snprintf(vals[53], 32, "%s", g_ui_theme);
-    SDL_snprintf(vals[54], 16, "%d", g_dv_indicator);
-    SDL_snprintf(vals[55], 16, "%d", g_scan_enemy);
-    SDL_snprintf(vals[56], 16, "%s", GAME_LANG_KEYS[g_game_language >= 0 && g_game_language <= 7 ? g_game_language : 0]);
-    SDL_snprintf(vals[57], 16, "%d", g_dv_exp_share);
-    SDL_snprintf(vals[58], 16, "%d", g_blast_per_turn);
-    for (i = 0; i < ALL; i++) {
-        if (i < FIXED) {
-            SDL_strlcpy(names[i], KEYS[i], sizeof names[i]);
-        } else {
-            done[i] = !pad_bind_line(i - FIXED, names[i], vals[i], sizeof vals[i]); /* the default: not added */
-        }
+    if (out == NULL) {
+        return;
+    }
+    SDL_strlcpy(names[n], "fps", 32), SDL_snprintf(vals[n++], 64, "%d", NTSC_MODE ? 60 : 50);
+    SDL_strlcpy(names[n], "fullscreen", 32), SDL_snprintf(vals[n++], 64, "%d", (SDL_GetWindowFlags(video_window()) & SDL_WINDOW_FULLSCREEN) != 0);
+    SDL_strlcpy(names[n], "scale", 32), SDL_snprintf(vals[n++], 64, "%d", window_scale());
+    SDL_strlcpy(names[n], "ui_theme", 32), SDL_strlcpy(vals[n++], g_ui_theme, 64);
+    for (i = 0; n < ALL - 32 && option_write(i, names[n], sizeof names[n], vals[n], sizeof vals[n]); i++) {
+        n++;
+    }
+    for (i = 0; i < 32; i++, n++) {
+        done[n] = !pad_bind_line(i, names[n], vals[n], sizeof vals[n]); /* the default: not added */
     }
     SDL_snprintf(path, sizeof path, "%snative.ini", SDL_GetBasePath());
     out[0] = 0;
@@ -472,11 +357,14 @@ static void save(void) {
             len += SDL_snprintf(out + len, 65536 - len, "%s = %s\n", names[i], vals[i]);
         }
     }
-    if ((f = fopen(path, "w")) != NULL) {
-        fwrite(out, 1, len, f);
-        fclose(f);
-    } else {
+    SDL_snprintf(tmp, sizeof tmp, "%s.tmp", path);
+    if ((f = fopen(tmp, "w")) != NULL) {
+        ok = fwrite(out, 1, len, f) == len;
+        ok = fclose(f) == 0 && ok;
+    }
+    if (!ok || !SDL_RenamePath(tmp, path)) { /* never a half-written file over a good one */
         LOG("menu: can't write %s", path);
+        SDL_RemovePath(tmp);
     }
     SDL_free(out);
 }

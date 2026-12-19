@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "platform.h"
+#include "options.h"
 
 int LoadImage(RECT *r, uint32_t *p); /* gpu.c */
 const void *native_cnty_bank(const void *bank);
@@ -279,7 +280,7 @@ const void *native_cnty_bank(const void *bank) {
 }
 
 int g_game_language = 0; /* 0 = unset, 1 = en, 2 = fr, 3 = de, 4 = it, 5 = es, 6 = ja, 7 = retrad */
-const char *const GAME_LANG_KEYS[8] = {"unset", "en", "fr", "de", "it", "es", "ja", "retrad"};
+const char *const GAME_LANG_KEYS[8] = {GAME_LANG_KEY_LIST};
 
 /* Maps g_game_language (0..7) to the game's LANGUAGE constant, or -1 when unset. RETRAD is Spanish with data/retrad's
    files, as the language screen's seventh row: choosing it here turns them on, as the screen does. */

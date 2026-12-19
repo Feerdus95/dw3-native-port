@@ -4,10 +4,11 @@
    tools/prompts.py), for the pad in use or the one chosen */
 #include <SDL3/SDL.h>
 #include "platform.h"
+#include "options.h"
 #include "menu_skin.h"
 
 int g_icons = ICONS_PS5; /* native.ini; the game's own buttons by default */
-const char *const ICON_NAMES[ICONS_COUNT] = {"auto", "ps1", "ps3", "ps4", "ps5", "xbox360", "xboxone", "xboxseries", "switch", "keyboard"};
+const char *const ICON_NAMES[ICONS_COUNT] = {ICON_KEY_LIST};
 
 /* the pads' icon sets, as the choices after Auto */
 enum { FAM_PS3, FAM_PS4, FAM_PS5, FAM_XBOX360, FAM_XBOXONE, FAM_XBOXSERIES, FAM_SWITCH, FAMS_COUNT };

@@ -1,73 +1,16 @@
 /* Every option native.ini saves, read from it and written back when changed. Only what changed is written. */
 #include "launcher.h"
-
-enum { K_BOOL, K_FPS, K_TIMES, K_ICONS, K_PERCENT, K_FOCUS, K_NUMBER, K_FSR, K_UPMODE, K_RENDERER, K_DVSTYLE, K_GAME_LANG, K_THEME };
+#include "options.h"
 
 static const struct { const char *key; Uint8 kind; short def, min, max, step; } DEF[O_COUNT] = {
-    [O_FPS] = {"fps", K_FPS, 50, 50, 60, 10},
-    [O_FULLSCREEN] = {"fullscreen", K_BOOL, 0},
-    [O_WINDOW] = {"scale", K_TIMES, 0, 0, 8, 1}, /* 0, Auto: no line, the biggest that fits the screen */
-    [O_WIDESCREEN] = {"widescreen", K_BOOL, 0},
-    [O_VSYNC] = {"vsync", K_BOOL, 1},
-    [O_MOVIES] = {"smooth_movies", K_BOOL, 1},
-    [O_RESOLUTION] = {"render_scale", K_TIMES, 0, 0, 8, 1}, /* 0, Auto: no line, as the window up to 4 */
-    [O_PERSPECTIVE] = {"perspective", K_BOOL, 1},
-    [O_SMOOTH_3D] = {"smooth_3d", K_BOOL, 1},
-    [O_TRUE_COLOR] = {"true_color", K_BOOL, 1},
-    [O_DITHER] = {"dither", K_BOOL, 1},
-    [O_SOFT_SHADOWS] = {"soft_shadows", K_BOOL, 0},
-    [O_BATTLE_SHADOWS] = {"battle_shadows", K_BOOL, 1},
-    [O_BATTLE_SKY] = {"battle_sky", K_BOOL, 0},
-    [O_SHARPEN] = {"sharpen", K_NUMBER, 0, 0, 10, 1},
-    [O_BRIGHTNESS] = {"brightness", K_NUMBER, 0, -10, 10, 1},
-    [O_GAMMA] = {"gamma", K_NUMBER, 0, -10, 10, 1},
-    [O_SATURATION] = {"saturation", K_NUMBER, 0, -10, 10, 1},
-    [O_SCANLINES] = {"scanlines", K_NUMBER, 0, 0, 10, 1},
-    [O_SMAA] = {"smaa", K_BOOL, 0},
-    [O_FSR] = {"fsr", K_FSR, 0, 0, 3, 1},
-    [O_UP_MODE] = {"upscale_mode", K_UPMODE, 1, 0, 3, 1},
-    [O_INTEGER] = {"integer_scale", K_BOOL, 0},
-    [O_INACTIVE] = {"inactive_window", K_FOCUS, 0, 0, 2, 1},
-    [O_RENDERER] = {"renderer", K_RENDERER, 0, 0, 2, 1}, /* auto, d3d12, gl */
-    [O_FF_MENUS] = {"ff_menu_speed", K_BOOL, 0},
-    [O_BATTLE_FORM_NAME] = {"battle_form_name", K_BOOL, 0},
-    [O_MENU_WRAP] = {"menu_wrap", K_BOOL, 0},
-    [O_SKIP_START] = {"skip_press_start", K_BOOL, 0},
-    [O_SKIP_SCENES] = {"skip_scenes", K_BOOL, 0},
-    [O_FIELD_MODEL3D] = {"field_model3d", K_BOOL, 0},
-    [O_CUSTOM_DIGIMONS] = {"custom_digimons", K_BOOL, 1},
-    [O_CUSTOM_AGUMON] = {"custom_agumon", K_BOOL, 1},
-    [O_CUSTOM_VEEMON] = {"custom_veemon", K_BOOL, 1},
-    [O_FIELD_NPC3D] = {"field_npc3d", K_BOOL, 0},
-    [O_UI_THEME] = {"ui_theme", K_THEME, 0, 0, 1, 1}, /* classic, classic-edit */
-    [O_DV_INDICATOR] = {"dv_indicator", K_DVSTYLE, 0, 0, 2, 1},
-    [O_GAME_LANG] = {"game_language", K_GAME_LANG, 0, 0, 7, 1},
-    [O_ICONS] = {"icons", K_ICONS, 4, 0, 9, 1},
-    [O_RUMBLE] = {"rumble", K_BOOL, 1},
-    [O_DEADZONE] = {"deadzone", K_PERCENT, 10, 0, 50, 5},
-    [O_FAST_TEXT] = {"fast_text", K_BOOL, 1},
-    [O_FAST_TRAVEL] = {"fast_travel", K_BOOL, 0},
-    [O_OBJECTIVE] = {"map_objective", K_BOOL, 0},
-    [O_JOURNAL] = {"journal", K_BOOL, 0},
-    [O_PACKS] = {"extra_packs", K_BOOL, 1},
-    [O_BLADEGARURUMON] = {"bladegarurumon", K_BOOL, 1},
-    [O_FULL_EXP_SHARE] = {"full_exp_share", K_BOOL, 0},
-    [O_SCAN_ENEMY] = {"scan_enemy", K_BOOL, 0},
-    [O_DV_EXP_SHARE] = {"dv_exp_share", K_BOOL, 0},
-    [O_BLAST_PER_TURN] = {"blast_per_turn", K_BOOL, 0},
-    [O_TECH_VISUALS] = {"technique_visuals", K_BOOL, 1},
-    [O_SOBER_DISK] = {"sober_disk_shops", K_BOOL, 0},
-    [O_HEAL_LEVELUP] = {"heal_on_levelup", K_BOOL, 0},
-    [O_SAVE_ANYWHERE] = {"save_anywhere", K_BOOL, 0},
-    [O_FIX_EQUIP] = {"fix_equip_stacking", K_BOOL, 0},
-    [O_CUSTOM_EFFECTS] = {"custom_effects", K_BOOL, 1},
-    [O_CUSTOM_SOUNDS] = {"custom_sounds", K_BOOL, 1},
-    [O_CUSTOM_SCRIPTS] = {"custom_scripts", K_BOOL, 1},
+#define OPTION(id, key, kind, var, def, min, max, step) {key, kind, def, min, max, step},
+#define OPTION_OWN(id, key, kind, def, min, max, step) {key, kind, def, min, max, step},
+#include "options_list.h"
 };
-static const char *const ICON_KEYS[] = {"auto", "ps1", "ps3", "ps4", "ps5", "xbox360", "xboxone", "xboxseries", "switch", "keyboard"};
-static const char *const RENDERER_KEYS[] = {"auto", "d3d12", "gl"};
+static const char *const ICON_KEYS[] = {ICON_KEY_LIST};
+static const char *const RENDERER_KEYS[] = {RENDERER_KEY_LIST};
 static const char *const THEME_KEYS[] = {"classic", "classic-edit"};
-static const char *const GAME_LANG_KEYS[] = {"unset", "en", "fr", "de", "it", "es", "ja", "retrad"};
+static const char *const GAME_LANG_KEYS[] = {GAME_LANG_KEY_LIST};
 static const char *const GAME_LANG_NAMES[] = {NULL, "English", "Français", "Deutsch", "Italiano", "Español", "Japanese", "RETRAD"};
 static const char *const ICON_NAMES[] = {NULL, "PS1", "PS3", "PS4", "PS5", "Xbox 360", "Xbox One", "Xbox Series", "Switch", NULL};
 

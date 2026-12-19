@@ -127,83 +127,18 @@ static void read_ini(int data_only) {
             s_fullscreen = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "scale") == 0 && atoi(value) >= 1) {
             s_scale = atoi(value);
-        } else if (SDL_strcasecmp(key, "dither") == 0) {
-            g_dither_on = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "true_color") == 0) {
-            g_true_color = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "vsync") == 0) {
-            g_vsync = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "renderer") == 0) {
-            g_renderer = SDL_strcasecmp(value, "d3d12") == 0 ? 1 : SDL_strcasecmp(value, "gl") == 0 ? 2 : 0;
-        } else if (SDL_strcasecmp(key, "widescreen") == 0) {
-            g_widescreen = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "battle_shadows") == 0) {
-            g_battle_shadows = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "battle_sky") == 0) {
-            g_battle_sky = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "smooth_3d") == 0) {
-            g_smooth_3d = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "perspective") == 0) {
-            g_perspective = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "soft_shadows") == 0) {
-            g_soft_shadows = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "sharpen") == 0) {
-            g_sharpen = SDL_clamp(atoi(value), 0, 10);
-        } else if (SDL_strcasecmp(key, "smaa") == 0) {
-            g_smaa = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "fsr") == 0) {
-            g_fsr = SDL_clamp(atoi(value), 0, 3);
-        } else if (SDL_strcasecmp(key, "upscale_mode") == 0) {
-            g_up_mode = SDL_clamp(atoi(value), 0, 3);
-        } else if (SDL_strcasecmp(key, "scanlines") == 0) {
-            g_scanlines = SDL_clamp(atoi(value), 0, 10);
-        } else if (SDL_strcasecmp(key, "integer_scale") == 0) {
-            g_integer_scale = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "brightness") == 0) {
-            g_brightness = SDL_clamp(atoi(value), -10, 10);
-        } else if (SDL_strcasecmp(key, "gamma") == 0) {
-            g_gamma = SDL_clamp(atoi(value), -10, 10);
-        } else if (SDL_strcasecmp(key, "saturation") == 0) {
-            g_saturation = SDL_clamp(atoi(value), -10, 10);
-        } else if (SDL_strcasecmp(key, "smooth_movies") == 0) {
-            g_smooth_movies = atoi(value) != 0;
+        } else if (SDL_strcasecmp(key, "fps") == 0) {
+            s_fps60 = atoi(value) == 60;
+        } else if (SDL_strcasecmp(key, "ui_theme") == 0) { /* the interface's theme folder in data/ui; "classic": the game's own */
+            SDL_strlcpy(theme, value, sizeof theme);
+        } else if (SDL_strcasecmp(key, "ui_live") == 0) { /* the UI Studio's live link: shows its theme, gives it the bindings' values */
+            g_ui_live = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "debug") == 0) {
             g_debug = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "perf") == 0) {
             g_perf = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "log") == 0) {
             g_log = log_bits(value);
-        } else if (SDL_strcasecmp(key, "deadzone") == 0) {
-            g_deadzone = SDL_clamp(atoi(value), 0, 32767);
-        } else if (SDL_strcasecmp(key, "rumble") == 0) {
-            g_rumble = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "render_scale") == 0) {
-            g_res_scale = SDL_clamp(atoi(value), 1, 8);
-            s_res_set = 1;
-        } else if (SDL_strcasecmp(key, "inactive_window") == 0) {
-            g_inactive_window = SDL_clamp(atoi(value), 0, 2);
-        } else if (SDL_strcasecmp(key, "fast_text") == 0) {
-            g_fast_text = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "extra_packs") == 0) {
-            g_extra_packs = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "fast_travel") == 0) {
-            g_fast_travel = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "map_objective") == 0) {
-            g_map_objective = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "journal") == 0) {
-            g_journal = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "bladegarurumon") == 0) {
-            g_bladegarurumon = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "custom_digimons") == 0) {
-            g_custom_digimons = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "custom_agumon") == 0) {
-            g_custom_agumon = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "custom_veemon") == 0) {
-            g_custom_veemon = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "field_model3d") == 0) {
-            g_field_model3d = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "field_npc3d") == 0) {
-            g_field_npc3d = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "f3d_scale") == 0) {
             g_f3d_scale = atoi(value);
         } else if (SDL_strcasecmp(key, "f3d_pitch") == 0) {
@@ -212,62 +147,8 @@ static void read_ini(int data_only) {
             g_f3d_yaw = atoi(value);
         } else if (SDL_strcasecmp(key, "f3d_ground") == 0) {
             g_f3d_ground = atoi(value);
-        } else if (SDL_strcasecmp(key, "ui_theme") == 0) { /* the interface's theme folder in data/ui; "classic": the game's own */
-            SDL_strlcpy(theme, value, sizeof theme);
-        } else if (SDL_strcasecmp(key, "dv_indicator") == 0) {
-            g_dv_indicator = SDL_clamp(atoi(value), 0, 2);
-        } else if (SDL_strcasecmp(key, "ui_live") == 0) { /* the UI Studio's live link: shows its theme, gives it the bindings' values */
-            g_ui_live = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "full_exp_share") == 0) {
-            g_full_exp_share = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "scan_enemy") == 0) {
-            g_scan_enemy = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "blast_per_turn") == 0) {
-            g_blast_per_turn = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "dv_exp_share") == 0) {
-            g_dv_exp_share = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "technique_visuals") == 0) {
-            g_technique_visuals = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "sober_disk_shops") == 0) {
-            g_sober_disk_shops = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "battle_form_name") == 0) {
-            g_battle_form_name = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "fix_equip_stacking") == 0) {
-            g_fix_equip_stacking = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "menu_wrap") == 0) {
-            g_menu_wrap = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "ff_menu_speed") == 0) {
-            g_ff_menu_speed = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "skip_press_start") == 0) {
-            g_skip_press_start = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "skip_scenes") == 0) {
-            g_skip_scenes = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "game_language") == 0) {
-            g_game_language = 0;
-            for (int i = 0; i < (int)SDL_arraysize(GAME_LANG_KEYS); i++) {
-                if (SDL_strcasecmp(value, GAME_LANG_KEYS[i]) == 0) {
-                    g_game_language = i;
-                    break;
-                }
-            }
-        } else if (SDL_strcasecmp(key, "heal_on_levelup") == 0) {
-            g_heal_on_levelup = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "save_anywhere") == 0) {
-            g_save_anywhere = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "custom_effects") == 0) {
-            g_custom_effects = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "custom_sounds") == 0) {
-            g_custom_sounds = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "custom_scripts") == 0) {
-            g_custom_scripts = atoi(value) != 0;
-        } else if (SDL_strcasecmp(key, "fps") == 0) {
-            s_fps60 = atoi(value) == 60;
-        } else if (SDL_strcasecmp(key, "icons") == 0) {
-            for (int i = 0; i < ICONS_COUNT; i++) {
-                if (SDL_strcasecmp(value, ICON_NAMES[i]) == 0) {
-                    g_icons = i;
-                }
-            }
+        } else if (option_read(key, value)) { /* the rest of the options: options.def */
+            s_res_set |= SDL_strcasecmp(key, "render_scale") == 0;
         } else {
             pad_bind_ini(key, value);
         }
@@ -413,14 +294,9 @@ int main(int argc, char **argv) {
     if (getenv("DW3_LOG") != NULL) {
         g_log = log_bits(getenv("DW3_LOG"));
     }
-#ifdef _WIN64
-    /* x64 experiment: the 64-bit image is bigger and the overlay areas land past 16 MB; they hold files' data, which
-       no ordering table points at: only the heap (the primitives) has to be reachable by a 24-bit tag */
+    /* the overlay areas may land past 16 MB: they hold files' data, which no ordering table points at. Only the heap
+       (the primitives) has to be reachable by a 24-bit tag */
     if ((uintptr_t)HEAP_BASE + NATIVE_HEAP_SIZE > 0x01000000) {
-#else
-    if ((uintptr_t)STAGE_VRAM + 512 * 1024 > 0x01000000 || (uintptr_t)OVERLAY_VRAM + 512 * 1024 > 0x01000000 ||
-        (uintptr_t)HEAP_BASE + NATIVE_HEAP_SIZE > 0x01000000) {
-#endif
         LOG("the game's memory is above 16 MB: the GPU's 24-bit tags can't reach it");
         return 1;
     }
