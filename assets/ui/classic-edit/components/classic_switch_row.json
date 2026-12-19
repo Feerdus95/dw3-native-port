@@ -144,58 +144,6 @@
     },
     {
       "type": "image",
-      "id": "noport_elem",
-      "src": "disc:menu/50-56",
-      "x": 11,
-      "y": 14,
-      "w": 18,
-      "h": 18,
-      "filter": "nearest",
-      "frames": {
-        "grid": [
-          7,
-          1
-        ]
-      },
-      "frame": "{item}.element_id - 1",
-      "visible": "not (filled('portraits/portraits0.png', 8, 8, {item}.species) || filled('portraits/portraits1.png', 8, 8, {item}.species - 64) || filled('portraits/portraits2.png', 8, 8, {item}.species - 128) || filled('portraits/portraits3.png', 8, 8, {item}.species - 192)) && {item}.element_id >= 1 && {item}.element_id <= 7",
-      "states": [
-        {
-          "when": "{item}.enabled == 0",
-          "set": {
-            "opacity": 0.4
-          }
-        }
-      ]
-    },
-    {
-      "type": "image",
-      "id": "noport_elem_x",
-      "src": "icons/elements_8-10.png",
-      "x": 11,
-      "y": 14,
-      "w": 18,
-      "h": 18,
-      "filter": "nearest",
-      "frames": {
-        "grid": [
-          3,
-          1
-        ]
-      },
-      "frame": "{item}.element_id - 8",
-      "visible": "not (filled('portraits/portraits0.png', 8, 8, {item}.species) || filled('portraits/portraits1.png', 8, 8, {item}.species - 64) || filled('portraits/portraits2.png', 8, 8, {item}.species - 128) || filled('portraits/portraits3.png', 8, 8, {item}.species - 192)) && {item}.element_id >= 8 && {item}.element_id <= 10",
-      "states": [
-        {
-          "when": "{item}.enabled == 0",
-          "set": {
-            "opacity": 0.4
-          }
-        }
-      ]
-    },
-    {
-      "type": "image",
       "id": "cursor",
       "src": "disc:cursor/ball",
       "x": 42,

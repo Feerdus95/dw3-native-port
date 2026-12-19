@@ -162,12 +162,23 @@ def framing(sprite, face=None, mirrored=False):
     return {"x": round(x), "y": round(y), "zoom": round(k, 4), "flip": mirrored}
 
 
+def clear(page):
+    """an indexed page whose all but transparent colours are fully so: the quantizer gives the empty cells an alpha of 1 at
+    times, and a theme's filled() takes a cell with any alpha for a picture"""
+    colours = page.getpalette("RGBA")
+    for i in range(0, len(colours), 4):
+        if colours[i + 3] < 16:
+            colours[i:i + 4] = 0, 0, 0, 0
+    page.putpalette(colours, "RGBA")
+    return page
+
+
 def pack():
     """the pages as 128-colour PNGs (a quarter of the size, the same picture at this scale)"""
     for i in range(4):
         page = THEME / f"portraits/portraits{i}.png"
         if page.exists():
-            Image.open(page).convert("RGBA").quantize(128, Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE).save(page, optimize=True)
+            clear(Image.open(page).convert("RGBA").quantize(128, Image.Quantize.FASTOCTREE, dither=Image.Dither.NONE)).save(page, optimize=True)
 
 
 def main():
