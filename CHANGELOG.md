@@ -1,17 +1,5 @@
 # Changelog
 
-## Unreleased
-
-- **Direct3D 12 draws the stage props and the field's 3D models.** The 64-bit game's default renderer left out the billboards, meshes, particles and falling leaves of the battle stages, and the 3D Agumon and 3D NPCs of the field (they were invisible there); they are now drawn as OpenGL does, hidden by the stage, with the grass trodden down under a fighter. In OpenGL, a field's 3D models can no longer be cut by the depth the last battle left.
-- **The game's code is optimised** (`-O2`, it was `-O0`); `build.py --O0` builds it as before. The 32-bit exe has about 1.7 MB to spare below the 16 MB the GPU's tags reach.
-- **Less work in fast forward**: the battle's queued software drawing ages only with the frames that are shown, and the fast forward marker, the Skip prompt and their 5 MB texture are redrawn and sent to the card only when they change.
-- **Sound through long stops.** When the game stops for longer than the sound queued (a long load), the notes go on from the audio thread for up to a quarter of a second, fading out, instead of being cut.
-- **Textures freed**: each reload of a 3D field model left its old atlas (8 MB) on the card.
-- **`native.ini` is written whole or not at all**: the in-game options save to a temporary file first, so a crash or a full disk can't leave it cut short.
-- **Screenshots (F12) are PNG files named by date and time**; they were BMP files named by the time since the start, which a later session could overwrite.
-- **One table of options** (`platform/options_list.h`) for the game and the launcher, checked against `native.ini.example` by a test.
-- **Tests**: the platform layer and the launcher are compiled on every push, with four more unit tests (stage effects, props cache, SPU, options) and the toolchain's downloads cached and checked by hash; `tools/run_tests.py --x64 renderers` compares the two renderers' pictures.
-
 ## v1.1.0
 
 The new interface: the classic-edit theme draws the field menu, Digilog, battle HUD and menus, and the card screens and card battle, sharp at any resolution and fitted to 16:9. It is opt-in: `ui_theme = classic` (the original) stays the default; pick Classic-edit in the launcher's Interface row or set `ui_theme = classic-edit`. Also in this release: the Scan command, 3D NPCs, custom Battle Digimons, the species mod and RETRAD.
@@ -39,6 +27,16 @@ The new interface: the classic-edit theme draws the field menu, Digilog, battle 
 - **Custom Battle Digimons** (Options, Mods, and the launcher; `custom_digimons`, with `custom_agumon` and `custom_veemon` one by one; on by default). The Cyber Sleuth Agumon and Veemon no longer replace the disc's models: they live in `data/custom/<file id>.bin` and play while their switch is on, so the original is one switch away. The field's 3D Agumon now has a file of its own (`data/custom/0499-field.bin`, the model with its field motions), so changing the battle model doesn't take its walk and run with it; without that file it uses the battle model in its idle motion.
 - **`tools/text_sheet.py`**, the game's texts in a spreadsheet for a retranslation: `export` writes every text file's lines with the Japanese beside the Spanish and an empty Corrected column (`data/retrad/retrad-es.xlsx`, 5 tabs: events, talks, cards, data, menus), and a PT-BR tab with the Japanese, the English as a reference and an empty Portuguese column, with a guide in Portuguese, to hand to a translator (on a workbook that exists, export only adds the tabs it lacks); `check` and `build` take the corrected lines into `data/retrad` as the game's files, for the RETRAD row (below), refusing a line whose tags differ from the original's, a character the font hasn't or a Spanish that changed since the export, and warning about a line wider or a page longer than any in the same file; `restore` takes them out again.
 - **RETRAD** on the language screen, a seventh row: Mexico's flag marked RETRAD. and ESPAÑOL. It is the Spanish game (saves, buttons, the port's texts) with the text files of `data/retrad` (`tools/text_sheet.py build`) read before the disc's; without them it is plain Spanish, which stays as it is. The language screen shows five rows, as the disc's, and scrolls to the highlighted one, with bobbing arrows at its right when there are more languages above or below. In RETRAD a line wider than the screen right of where it starts (or than its panel) is cut there and scrolls, held at its start and end, at the font's own size, so a retranslation longer than the original stays readable. Panels that hold a longer text grow to it (the shops' titles, hint bar and question banner, the technique menu's frame), and names that still do not fit their box are clipped to it and scroll (load and save screens, the Digilog, the technique menu).
+
+- **Direct3D 12 draws the stage props and the field's 3D models.** The 64-bit game's default renderer left out the billboards, meshes, particles and falling leaves of the battle stages, and the 3D Agumon and 3D NPCs of the field (they were invisible there); they are now drawn as OpenGL does, hidden by the stage, with the grass trodden down under a fighter. In OpenGL, a field's 3D models can no longer be cut by the depth the last battle left.
+- **The game's code is optimised** (`-O2`, it was `-O0`); `build.py --O0` builds it as before. The 32-bit exe has about 1.7 MB to spare below the 16 MB the GPU's tags reach.
+- **Less work in fast forward**: the battle's queued software drawing ages only with the frames that are shown, and the fast forward marker, the Skip prompt and their 5 MB texture are redrawn and sent to the card only when they change.
+- **Sound through long stops.** When the game stops for longer than the sound queued (a long load), the notes go on from the audio thread for up to a quarter of a second, fading out, instead of being cut.
+- **Textures freed**: each reload of a 3D field model left its old atlas (8 MB) on the card.
+- **`native.ini` is written whole or not at all**: the in-game options save to a temporary file first, so a crash or a full disk can't leave it cut short.
+- **Screenshots (F12) are PNG files named by date and time**; they were BMP files named by the time since the start, which a later session could overwrite.
+- **One table of options** (`platform/options_list.h`) for the game and the launcher, checked against `native.ini.example` by a test.
+- **Tests**: the platform layer and the launcher are compiled on every push, with four more unit tests (stage effects, props cache, SPU, options) and the toolchain's downloads cached and checked by hash; `tools/run_tests.py --x64 renderers` compares the two renderers' pictures.
 
 ## v1.0.0
 
