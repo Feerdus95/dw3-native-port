@@ -81,7 +81,7 @@
          STSTATUS_drawItemList(panel);
          break;
      case TASK_DONE:
-@@ -367,3 +422,1058 @@
+@@ -367,3 +422,1061 @@
      panel->list = list;
      return panel;
  }
@@ -322,9 +322,12 @@
 +    { 0x0E, 0, 0, 0x226, TEXT_RULE(17) }, /* the ball to Baronmon */
 +    /* Byakko City (step 0xF): the fake Leader sends the player to the room the Byakko Badge is in (WSTAG680, where the floor gives way) */
 +    { 0x0F, FLAG(0x40, 0x1E), 1, 0x25F, TEXT_RULE(52) }, /* FLAG_BYAKKO_LEADER_WIN_SEEN */
-+    /* the Staff Pass (step 0x14): Keith and Nick, then the hideout */
-+    { 0x14, FLAG(0x40, 0x03), 1, 0x255, TEXT_RULE(35) }, /* the security hole seen */
-+    { 0x14, FLAG(0x1C, 0x1C), 1, 0x241, TEXT_RULE(34) }, /* Suzaku UG Lake */
++    /* the Staff Pass (step 0x14): Asuka City is shut, Datamon's gate needs the pass, Lisa needs Keith and Nick to find it */
++    { 0x14, FLAG(0x40, 0x03), 1, 0x255, TEXT_RULE(35) }, /* Keith and Nick found: the hideout */
++    { 0x14, FLAG(0x1C, 0x1C), 1, 0x241, TEXT_RULE(34) }, /* Keith and Nick, Suzaku UG Lake */
++    { 0x14, FLAG(0x1C, 0x1B), 1, 0x255, TEXT_RULE(99) }, /* Datamon asked for the pass: Lisa, the hideout */
++    { 0x14, FLAG(0xA, 3), 1, 0x21C, TEXT_RULE(98) }, /* Datamon beaten: talk to him */
++    { 0x14, 0, 0, 0x21C, TEXT_RULE(97) }, /* Datamon, Control Room */
 +    /* the DDNA of a Digimon: the DRI agent's request comes first (flag 6, set by his talk at the right level total) */
 +    { -0x006, FLAG(6, 0), 0, 0x22B, TEXT_RULE(38) }, /* DRI Johann */
 +    { -0x022, FLAG(6, 1), 0, 0x22E, TEXT_RULE(39) }, /* DRI Jimmy */

@@ -9,6 +9,7 @@
 - **Remember battle command** (Options, Input, and the launcher; `battle_cursor_memory`, off by default): the battle's command menu opens on the command picked the turn before instead of Fight. Each battle starts on Fight.
 - **Menu cursor wraps** now covers the battle's menus: up from Fight goes to Run, and down from Run to Fight; the same in the techniques, items, digivolve, switch and confused menus.
 - **Button icons**: the shoulders and triggers of every pad are drawn anew, light and with a letter as big as the button, and so are the D-pad, Start and Select of the pads that had them dark grey: they were lost on the menus' dark panels.
+- **Digilog: the Staff Pass quest, step by step.** After the hideout it said to wait for Nick, who comes much later: it now leads to Datamon in the Asuka sewers, back to Lisa, to Keith and Nick in Suzaku's lake, to the hideout for the pass and to Datamon again, and the map and minimap point to each place. The steps around it (Lucky Mouse, Control Room, Game Master) say what they ask for too.
 - **The partners move again in the field menu** with the classic-edit theme: the party cards' sprites play the game's own idle animation, at its pace, instead of standing on its first frame. For themes: the picture `disc:status/portraits_idle`, and `frame_anim` now also runs from a `frame` that is an expression.
 
 ## v1.1.1
