@@ -1,4 +1,5 @@
-/* The SPU's Gaussian interpolation and reverb, without the game. Run from native/:
+/* The SPU's Gaussian interpolation and reverb, without the game. The reverb's settings are the disc's: without its
+   exe (tools/run_tests.py) only the first part runs. With it, from native/:
    clang -m32 -I platform tools/test_spu.c -o test_spu.exe && ./test_spu.exe data/SLES_039.36 */
 #include <stdio.h>
 #include <stdlib.h>
@@ -6,6 +7,8 @@
 #include "../platform/spu.c"
 
 void native_log(const char *fmt, ...) { (void)fmt; }
+void audio_lock(void) {}
+void audio_unlock(void) {}
 
 /* A one-shot sample: n blocks of a constant level, the last with the end flag */
 static void put_sample(uint32_t addr, int blocks, int nibble) {
@@ -38,15 +41,6 @@ int main(int argc, char **argv) {
     FILE *f = fopen(argc > 1 ? argv[1] : "data/SLES_039.36", "rb");
     int32_t dry_tail, wet_tail, wet_late;
 
-    if (f == NULL || fread(exe, 1, sizeof exe, f) < 0x800) {
-        puts("no exe");
-        return 1;
-    }
-    fclose(f);
-    memcpy(&base, exe + 0x18, 4);
-    memcpy(&start, exe + 0x800 + (0x8005C810 - base) + 3 * 4, 4);
-    memcpy(regs, exe + 0x800 + (0x8005C840 - base) + 3 * 68 + 4, sizeof regs);
-
     /* a constant through the Gaussian filter: 16384 in, 16315 out (the chip's weights
        sum to 0x7F80, not 0x8000, then the envelope and volumes take a step each) */
     put_sample(0x1000, 40, 4);
@@ -59,6 +53,19 @@ int main(int argc, char **argv) {
         puts("FAIL gauss");
         return 1;
     }
+
+    if (f == NULL) {
+        puts(argc > 1 ? "no exe" : "OK (no exe: the reverb not checked)");
+        return argc > 1;
+    }
+    if (fread(exe, 1, sizeof exe, f) < 0x800) {
+        puts("a short exe");
+        return 1;
+    }
+    fclose(f);
+    memcpy(&base, exe + 0x18, 4);
+    memcpy(&start, exe + 0x800 + (0x8005C810 - base) + 3 * 4, 4);
+    memcpy(regs, exe + 0x800 + (0x8005C840 - base) + 3 * 68 + 4, sizeof regs);
 
     /* a short burst, then the tail: silent dry, decaying wet */
     spu_set_reverb(regs, start * 8);

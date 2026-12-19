@@ -76,6 +76,9 @@ static int16_t clamp16(int32_t v) {
     return (int16_t)(v < -32768 ? -32768 : v > 32767 ? 32767 : v);
 }
 
+/* The voices and the sound RAM are the game thread's and audio.c's fill's: what moves a voice, and the mix, is done
+   inside audio_lock. A volume or a pitch is one aligned write, and isn't */
+
 /* The 28 samples of the 16-byte block at v->addr */
 static void decode_block(Voice *v) {
     const uint8_t *b = s_ram + v->addr;
@@ -164,13 +167,16 @@ static void envelope(Voice *v) {
 
 void spu_write(uint32_t addr, const void *src, uint32_t size) {
     if (addr < RAM_SIZE) {
+        audio_lock();
         memcpy(s_ram + addr, src, addr + size > RAM_SIZE ? RAM_SIZE - addr : size);
+        audio_unlock();
     }
 }
 
 void spu_key_on(int n, uint32_t addr, uint16_t adsr1, uint16_t adsr2) {
     Voice *v = &s_voice[n];
 
+    audio_lock();
     v->addr = v->loop = addr & (RAM_SIZE - 1) & ~15u;
     v->adsr1 = adsr1;
     v->adsr2 = adsr2;
@@ -181,19 +187,24 @@ void spu_key_on(int n, uint32_t addr, uint16_t adsr1, uint16_t adsr2) {
     v->env_wait = 0;
     v->phase = ENV_ATTACK;
     decode_block(v);
+    audio_unlock();
 }
 
 void spu_key_off(int n) {
+    audio_lock();
     if (s_voice[n].phase != ENV_OFF) {
         s_voice[n].phase = ENV_RELEASE;
         s_voice[n].env_wait = 0;
     }
+    audio_unlock();
 }
 
 /* At once, without a release */
 void spu_voice_stop(int n) {
+    audio_lock();
     s_voice[n].phase = ENV_OFF;
     s_voice[n].env = 0;
+    audio_unlock();
 }
 
 void spu_set_pitch(int n, uint16_t pitch) {
@@ -231,12 +242,14 @@ void spu_cd_push(const int16_t *lr, int frames) {
     if (dump != NULL) {
         fwrite(lr, 4, frames, dump);
     }
+    audio_lock();
     while (frames-- > 0 && s_cd_count < CD_FIFO) {
         int i = (s_cd_head + s_cd_count++) % CD_FIFO;
 
         s_cd[i][0] = *lr++;
         s_cd[i][1] = *lr++;
     }
+    audio_unlock();
 }
 
 int spu_cd_queued(void) {
@@ -244,7 +257,9 @@ int spu_cd_queued(void) {
 }
 
 void spu_cd_clear(void) {
+    audio_lock();
     s_cd_count = 0;
+    audio_unlock();
 }
 
 /* The voice's decoded sample k of the block, k = -3..27 (before 0: the
@@ -386,6 +401,7 @@ static void reverb(int16_t in_l, int16_t in_r, int32_t *out_l, int32_t *out_r) {
 /* A preset (libspu's register set) and its work area's start, in bytes; the
    work area is cleared, as SpuSetReverbModeParam does */
 void spu_set_reverb(const uint16_t regs[32], uint32_t base) {
+    audio_lock();
     memcpy(s_rv, regs, sizeof s_rv);
     s_rv_base = base < RAM_SIZE ? base & ~1u : RAM_SIZE;
     s_rv_addr = s_rv_base;
@@ -394,6 +410,7 @@ void spu_set_reverb(const uint16_t regs[32], uint32_t base) {
     }
     memset(s_rv_in, 0, sizeof s_rv_in);
     memset(s_rv_out, 0, sizeof s_rv_out);
+    audio_unlock();
 }
 
 void spu_set_reverb_on(int on) {
@@ -415,6 +432,7 @@ void spu_set_voice_reverb(int n, int on) {
 void spu_render(int16_t *out, int frames) {
     int f, n;
 
+    audio_lock();
     for (f = 0; f < frames; f++) {
         int32_t l = 0, r = 0, rl = 0, rr = 0;
 
@@ -460,4 +478,5 @@ void spu_render(int16_t *out, int frames) {
         out[f * 2] = clamp16(l);
         out[f * 2 + 1] = clamp16(r);
     }
+    audio_unlock();
 }

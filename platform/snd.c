@@ -621,28 +621,26 @@ void SsSetSerialAttr(char channel, char attr, char mode) {}
 #define REV_PARAMS 0x8005C840u
 
 void SsUtSetReverbType(short type) {
-    static uint8_t exe[0x800 + 0x60000];
-    static int loaded;
     uint32_t base, start;
     uint16_t regs[32];
     char path[1100];
     FILE *f;
+    int ok;
 
-    if (!loaded) {
-        loaded = -1;
-        snprintf(path, sizeof path, "%s/SLES_039.36", data_dir());
-        if ((f = fopen(path, "rb")) != NULL) {
-            loaded = fread(exe, 1, sizeof exe, f) > 0x800 ? 1 : -1;
-            fclose(f);
-        }
-    }
-    if (loaded < 0 || type < 0 || type > 9) {
+    if (type < 0 || type > 9) {
         return;
     }
-    memcpy(&base, exe + 0x18, 4); /* the PS-X EXE's load address */
-    memcpy(&start, exe + 0x800 + (REV_STARTS - base) + type * 4, 4);
-    memcpy(regs, exe + 0x800 + (REV_PARAMS - base) + type * 68 + 4, sizeof regs);
-    spu_set_reverb(regs, start * 8);
+    snprintf(path, sizeof path, "%s/SLES_039.36", data_dir());
+    if ((f = fopen(path, "rb")) == NULL) {
+        return;
+    }
+    ok = fseek(f, 0x18, SEEK_SET) == 0 && fread(&base, 4, 1, f) == 1 && /* the PS-X EXE's load address */
+         fseek(f, (long)(0x800 + (REV_STARTS - base) + type * 4), SEEK_SET) == 0 && fread(&start, 4, 1, f) == 1 &&
+         fseek(f, (long)(0x800 + (REV_PARAMS - base) + type * 68 + 4), SEEK_SET) == 0 && fread(regs, sizeof regs, 1, f) == 1;
+    fclose(f);
+    if (ok) {
+        spu_set_reverb(regs, start * 8);
+    }
 }
 
 /* 0-127, scaled as libsnd's (d * 0x7FFF / 127) */

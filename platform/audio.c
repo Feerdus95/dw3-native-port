@@ -1,6 +1,8 @@
 /* The sound output: each vsync the SPU mixes that vsync's worth of samples
    (spu.c) into an SDL audio stream. The queue is kept about three vsyncs
-   long by mixing a little more or less, so it never runs dry or lags. */
+   long by mixing a little more or less, so it never runs dry or lags. When
+   the game stops for longer than that (a load), the audio thread mixes on
+   from the same voices (fill), fading out, instead of the sound being cut. */
 #include <SDL3/SDL.h>
 #include "platform.h"
 
@@ -8,9 +10,43 @@ static SDL_AudioStream *s_stream;
 static FILE *s_dump; /* DW3_WAV=<file>: the mix as raw s16 stereo 44.1 kHz, to check by ear or by script */
 static int s_failed;
 static int s_muted; /* the window is inactive (inactive_window = 1) */
+static SDL_Mutex *s_lock; /* NULL until there is a stream: SDL takes it as nothing to lock */
+static SDL_AtomicInt s_silent, s_filled; /* what was queued last is silence; the frames filled since */
+#define FILL_MAX (AUDIO_RATE / 4) /* the notes held go on this long, the second half fading: a longer stop is a pause */
 
 void audio_mute(int on) {
     s_muted = on;
+    SDL_SetAtomicInt(&s_silent, on);
+}
+
+void audio_lock(void) {
+    SDL_LockMutex(s_lock);
+}
+
+void audio_unlock(void) {
+    SDL_UnlockMutex(s_lock);
+}
+
+/* The device wants NEED bytes more than are queued. On the audio thread, with the stream locked: the game's thread
+   never touches the stream while it holds audio_lock */
+static void SDLCALL fill(void *user, SDL_AudioStream *stream, int need, int total) {
+    static int16_t buf[1024 * 2];
+    int frames = (need + 3) / 4, i;
+
+    while (frames > 0 && !SDL_GetAtomicInt(&s_silent)) {
+        int at = SDL_GetAtomicInt(&s_filled), n = SDL_min(SDL_min(frames, 1024), FILL_MAX - at);
+
+        if (n <= 0) {
+            return;
+        }
+        spu_render(buf, n);
+        for (i = 0; i < n * 2; i++) {
+            buf[i] = (int16_t)(buf[i] * SDL_min(1.0f, (FILL_MAX - at - i / 2) * 2.0f / FILL_MAX));
+        }
+        SDL_PutAudioStreamData(stream, buf, n * 4);
+        SDL_AddAtomicInt(&s_filled, n);
+        frames -= n;
+    }
 }
 
 void audio_vblank(int rate) {
@@ -33,6 +69,10 @@ void audio_vblank(int rate) {
             LOG("no sound: %s", SDL_GetError());
             s_failed = 1;
         } else {
+            s_lock = SDL_CreateMutex();
+            if (s_lock != NULL) { /* without one, as before: a long stop is silent */
+                SDL_SetAudioStreamGetCallback(s_stream, fill, NULL);
+            }
             SDL_ResumeAudioStreamDevice(s_stream);
         }
     }
@@ -66,7 +106,9 @@ void audio_vblank(int rate) {
             LOG("voices: %d playing, %d releasing", active, rel);
         }
     }
-    if (s_muted || native_skip_blank() == 255) { /* a skip under way is silent (mods.c) */
+    SDL_SetAtomicInt(&s_silent, s_muted || native_skip_blank() == 255); /* a skip under way is silent (mods.c) */
+    SDL_SetAtomicInt(&s_filled, 0);
+    if (SDL_GetAtomicInt(&s_silent)) {
         SDL_memset(buf, 0, frames * 4);
     }
     if (s_stream != NULL) {
