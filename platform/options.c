@@ -13,13 +13,14 @@ static const struct {
 #include "options_list.h"
 };
 
-static const char *const RENDERERS[] = {RENDERER_KEY_LIST};
+static const char *const RENDERERS[] = {RENDERER_KEY_LIST}, *const DISPFPS[] = {DISPFPS_KEY_LIST};
 
 /* The words a kind is written as, NULL for a number */
 static const char *const *words(int kind, int *n) {
     switch (kind) {
     case K_ICONS: *n = ICONS_COUNT; return ICON_NAMES;
     case K_RENDERER: *n = SDL_arraysize(RENDERERS); return RENDERERS;
+    case K_DISPFPS: *n = SDL_arraysize(DISPFPS); return DISPFPS;
     case K_GAME_LANG: *n = 8; return GAME_LANG_KEYS;
     }
     return NULL;

@@ -314,3 +314,21 @@ void gl_copy_to(int sx, int sy, int w, int h, float dx, int dy, float dw) {
     GL(glBlitFramebuffer)(0, 0, w * s, h * s, (int)(dx * s + 0.5f), dy * s, (int)((dx + dw) * s + 0.5f), (dy + h) * s, GL_COLOR_BUFFER_BIT, GL_NEAREST);
     GL(glBindFramebuffer)(GL_FRAMEBUFFER, 0);
 }
+
+/* Part of the copy kept aside, in the copies' own texture (its far corner: a copy within VRAM uses the near one), or put BACK (tween.c) */
+void gl_stash(int x, int y, int w, int h, int back) {
+    int s = GLS.scale, tx = VRAM_W / 2, ty = VRAM_H / 2;
+
+    if (s == 0) {
+        return;
+    }
+    gl_flush();
+    GL(glBindFramebuffer)(GL_READ_FRAMEBUFFER, back ? GLS.tmp_fbo : GLS.fbo);
+    GL(glBindFramebuffer)(GL_DRAW_FRAMEBUFFER, back ? GLS.fbo : GLS.tmp_fbo);
+    if (back) {
+        GL(glBlitFramebuffer)(tx * s, ty * s, (tx + w) * s, (ty + h) * s, x * s, y * s, (x + w) * s, (y + h) * s, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    } else {
+        GL(glBlitFramebuffer)(x * s, y * s, (x + w) * s, (y + h) * s, tx * s, ty * s, (tx + w) * s, (ty + h) * s, GL_COLOR_BUFFER_BIT, GL_NEAREST);
+    }
+    GL(glBindFramebuffer)(GL_FRAMEBUFFER, 0);
+}

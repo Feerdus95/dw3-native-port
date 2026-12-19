@@ -33,6 +33,9 @@ void perf_reset(void) {}
 void native_effects_warm(void) {}
 void state_frame(void) {}
 void native_log(const char *fmt, ...) {}
+void tween_wait(void) {}
+void tween_vsync(uint64_t from, uint64_t until, int plain) {}
+int tween_on(void) { return 0; }
 
 static void flip(void) { s_disp = !s_disp; }
 

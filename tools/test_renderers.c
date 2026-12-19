@@ -32,6 +32,9 @@ int perf_on(void) { return 0; }
 const StageFx *stagefx_current(float *b) { *b = 1; return NULL; }
 void stagefx_frame(void) {}
 int stagefx_uses_depth(void) { return 1; }
+int g_vrr;
+int tween_on(void) { return 0; }
+float tween_step(void) { return 1; }
 
 static SDL_Surface *s_img, *s_white, *s_menu;
 

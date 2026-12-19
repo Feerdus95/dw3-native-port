@@ -361,6 +361,13 @@ int native_fighter_stage(int fighter);
 /* the layer whose ordering table is drawn (main/gfx/display.c's drawFrame),
    for widescreen battles' menus (platform/gpu_draw.c) */
 extern int g_draw_layer;
+/* display_fps (platform/tween.c), from drawFrame: the layers about to be drawn into the buffer BACK (a DISPENV) shows, with FRONT
+   on the screen; each one's id and scroll (8.8); all sent. And an actor's packets, FROM up to TO, drawn at (x, y): what they
+   move between two ticks is the actor's step */
+void native_tween_begin(const void *front, const void *back);
+void native_tween_layer(int id, int x, int y);
+void native_tween_end(void);
+void native_tween_object(const void *id, const void *from, const void *to, int x, int y);
 /* the next ordering table drawn belongs to a menu against the left (0) or
    right (320) edge, in a widescreen battle (the cursor's bar, fightstg/cursor.c) */
 void native_wide_side(int edge);

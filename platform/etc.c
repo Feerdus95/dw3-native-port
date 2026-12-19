@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "platform.h"
+#include "tween.h"
 
 extern int NTSC_MODE; /* the game's, src/main/data/eu_settings.c */
 void pad_update(void);
@@ -73,9 +74,11 @@ static void ff_stats(int speed) {
 
 /* One vsync: wait for its time, run the callback, show the frame */
 static void vblank(void) {
-    uint64_t now = SDL_GetTicksNS();
+    uint64_t now;
     int speed = native_skip_blank() == 255 ? 8 : g_ff_speed; /* a skip runs unseen at x8 (mods.c) */
 
+    tween_wait(); /* display_fps: the pictures up to this vsync */
+    now = SDL_GetTicksNS();
     s_real = speed <= 1 || movie_playing() || ++s_ff_tick >= speed;
     if (s_real || !gte_in_battle()) { /* a battle queues nothing in fast forward's unseen vsyncs (DrawOTag): what is queued only ages in those shown */
         soft_age();
@@ -112,9 +115,11 @@ static void vblank(void) {
         perf_reset();
     }
     if (s_real) {
-        perf_begin(PF_PRESENT);
-        present_frame();
-        perf_end(PF_PRESENT);
+        if (!tween_on()) {
+            perf_begin(PF_PRESENT);
+            present_frame();
+            perf_end(PF_PRESENT);
+        }
         native_effects_warm();
     }
     pad_update();
@@ -122,6 +127,12 @@ static void vblank(void) {
         s_in_cb = 1;
         s_vsync_cb();
         s_in_cb = 0;
+    }
+    if (s_real) {
+        now = SDL_GetTicksNS();
+        tween_vsync(now, s_next_ns > now ? s_next_ns : now + period_ns(), speed > 1 || movie_playing() || menu_active());
+    } else {
+        tween_vsync(now, now + period_ns(), 1);
     }
     movie_vblank(NTSC_MODE ? 60 : 50);
     if (s_real) {

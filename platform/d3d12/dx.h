@@ -7,13 +7,14 @@
 #define RECT PSX_RECT /* windows.h has its own */
 #include "../platform.h"
 #include "../gfx.h"
+#include "../tween.h"
 #undef RECT
 #define COBJMACROS
 #define WIDL_C_INLINE_WRAPPERS /* mingw's d3d12.h: the getters that return a struct */
 #include <SDL3/SDL.h>
 #include <d3d12.h>
 #include <d3dcompiler.h>
-#include <dxgi1_4.h>
+#include <dxgi1_5.h>
 #include "fsr3.h"
 #include "dlss.h"
 #include "../ui_game.h"
@@ -64,6 +65,7 @@ struct DxState {
     SDL_Window *window;
     ID3D12Device *dev;
     IDXGISwapChain3 *swap;
+    int tearing; /* the swap chain can show a picture at once, over the screen's refresh: without vsync, and for a VRR screen */
     ID3D12DescriptorHeap *rtv_heap, *srv_heap, *dsv_heap;
     ID3D12Resource *back[FRAMES], *up_pic, *up_menu, *read, *ring_res;
     Tex pic, menu, vram, rt, tmp, depth, mask, blur; /* the mask and its blur: battle shadows (R8) */

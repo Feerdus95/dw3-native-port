@@ -1,5 +1,5 @@
---- a/src/field/field_mode/actor_control.c	2026-11-19 19:36:09.576239000 -0300
-+++ b/src/field/field_mode/actor_control.c	2026-11-19 19:36:02.287931700 -0300
+--- a/src/field/field_mode/actor_control.c
++++ b/src/field/field_mode/actor_control.c
 @@ -393,6 +393,9 @@
      s32 forced;
  
@@ -300,17 +300,18 @@
          prim.any = GFX.funcs.getPrim();
          pos.y -= actor->z >> 8;
          setPolyFT4(prim.ft4);
-@@ -811,6 +1090,9 @@
+@@ -811,6 +1090,10 @@
          addPrim(ot, prim.any);
          pos.y += actor->z >> 8;
          prim.ft4++;
 +#ifdef NATIVE
++        native_tween_object(actor, prim.ft4 - 1, prim.ft4, pos.x, pos.y - (actor->z >> 8));
 +    f3dShadow:
 +#endif
          if (actor->hasShadow != 0) {
              ot = layer->getOtEntry(layer, actor->depth + 1);
              shadow = actor->fieldImage;
-@@ -823,9 +1105,14 @@
+@@ -823,9 +1106,17 @@
              prim.sprt->w = 0x20;
              prim.sprt->h = 0x10;
              prim.sprt->clut = getClut(shadow->shadow.clutX, shadow->shadow.clutY);
@@ -322,11 +323,14 @@
              addPrim(ot, prim.any);
              prim.sprt++;
 -            SetDrawTPage(prim.tpage, 0, 1, GetTPage(0, 0, shadow->shadow.x, shadow->shadow.y));
++#ifdef NATIVE
++            native_tween_object((u8 *)actor + 1, prim.sprt - 1, prim.sprt, pos.x, pos.y + (actor->climbHeight >> 8));
++#endif
 +            SetDrawTPage(prim.tpage, 0, 1, GetTPage(0, g_soft_shadows ? 2 : 0, shadow->shadow.x, shadow->shadow.y));
              addPrim(ot, prim.any);
              prim.tpage++;
          }
-@@ -874,6 +1161,9 @@
+@@ -874,6 +1165,9 @@
      s32 i;
      ActorImage *image;
  

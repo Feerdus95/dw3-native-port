@@ -484,7 +484,9 @@ void psx_gte_stsxy(uint32_t *p) {
     if (s_sxy2_ok) {
         float mv[2] = {0, 0};
 
-        motion_track((uintptr_t)p, s_sxy2[0], s_sxy2[1], s_sxy2[2], mv);
+        if (motion_track((uintptr_t)p, s_sxy2[0], s_sxy2[1], s_sxy2[2], mv) && mv[0] == 0 && mv[1] == 0) {
+            mv[0] = 1e-6f; /* it stood still, which isn't the 0 of a place not known (tween.c) */
+        }
         put(&s_by_addr, (uintptr_t)p, *p, s_sxy2[0], s_sxy2[1], s_sxy2[2], mv[0], mv[1]);
     }
 }

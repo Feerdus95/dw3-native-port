@@ -22,6 +22,7 @@ int g_depth, g_log;
 int gfx_scale(void) { return 1; }
 uint16_t g_vram_dirty[8];
 void gfx_sync(int force) {}
+void tween_packet(const void *p) {}
 void gfx_triangles(const GVtx *v, int n, int x1, int y1, int x2, int y2, int semi) {}
 void gfx_vram_dirty(int x, int y, int w, int h) {}
 void gfx_shadows_resolve(void) {}

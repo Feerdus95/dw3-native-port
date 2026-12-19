@@ -45,7 +45,9 @@ void dx_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
             }
             DXS.fog_amount = fx->fog, DXS.fog_from = fx->fog_start;
         }
-        stagefx_frame();
+        if (!tween_on()) {
+            stagefx_frame(); /* (with display_fps, once a tick: tween.c) */
+        }
     }
     DXS.frame_3d = DXS.zframe > 0;
     DXS.mv_clear = 1; /* (the motion of the next frame starts from nothing) */
@@ -66,7 +68,7 @@ void dx_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
         }
         DXS.mv_org_set = 0, DXS.mv_area = 0;
     }
-    DXS.zfar = !DXS.fog_on || DXS.zframe <= 0 ? 0 : DXS.zfar > 0 ? DXS.zfar + (DXS.zframe - DXS.zfar) * 0.2f : DXS.zframe;
+    DXS.zfar = !DXS.fog_on || DXS.zframe <= 0 ? 0 : DXS.zfar > 0 ? DXS.zfar + (DXS.zframe - DXS.zfar) * (1 - SDL_powf(0.8f, tween_step())) : DXS.zframe;
     DXS.fog_on = 0, DXS.zframe = 0;
     DXS.jit_used[0] = DXS.jit_px[0], DXS.jit_used[1] = DXS.jit_px[1];
     if (DXS.data_jitter && DXS.fsr3 && !DXS.dlss && fx_loaded()) { /* FSR 3.1's own sequence */
@@ -217,7 +219,11 @@ void dx_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
     {
         Uint64 t0 = SDL_GetTicksNS(), pr;
 
-        IDXGISwapChain3_Present(DXS.swap, g_vsync ? 1 : 0, 0);
+        if (g_vsync && !(g_vrr && DXS.tearing)) {
+            IDXGISwapChain3_Present(DXS.swap, 1, 0);
+        } else {
+            IDXGISwapChain3_Present(DXS.swap, 0, DXS.tearing ? DXGI_PRESENT_ALLOW_TEARING : 0);
+        }
         pr = SDL_GetTicksNS() - t0;
         /* (the effects' warm-up makes one image a frame, ~4.5 ms for a 1280x960 one: not a long frame) */
         if (DXS.wait_ns > 14000000 || DXS.img_ns > 8000000 || pr > 25000000) {

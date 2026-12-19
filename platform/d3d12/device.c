@@ -352,6 +352,16 @@ int dx_init(SDL_Window *window) {
     DXS.dlss = DXS.dlss && sl_factory(&fac);
     scd.Width = (UINT)DXS.w, scd.Height = (UINT)DXS.h, scd.Format = DXGI_FORMAT_R8G8B8A8_UNORM, scd.SampleDesc.Count = 1;
     scd.BufferUsage = DXGI_USAGE_RENDER_TARGET_OUTPUT, scd.BufferCount = FRAMES, scd.SwapEffect = DXGI_SWAP_EFFECT_FLIP_DISCARD;
+    {
+        IDXGIFactory5 *f5;
+        BOOL can = FALSE;
+
+        if (OK(IDXGIFactory4_QueryInterface(fac, &IID_IDXGIFactory5, (void **)&f5))) {
+            DXS.tearing = OK(IDXGIFactory5_CheckFeatureSupport(f5, DXGI_FEATURE_PRESENT_ALLOW_TEARING, &can, sizeof can)) && can;
+            IDXGIFactory5_Release(f5);
+        }
+        scd.Flags = DXS.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0;
+    }
     if (!OK(IDXGIFactory4_CreateSwapChainForHwnd(fac, (IUnknown *)s_queue, hwnd, &scd, NULL, NULL, &sc)) ||
         !OK(IDXGISwapChain1_QueryInterface(sc, &IID_IDXGISwapChain3, (void **)&DXS.swap))) {
         SDL_Log("d3d12: no swap chain");
@@ -485,7 +495,7 @@ void dx_resize(int w, int h) {
         ID3D12Resource_Release(DXS.back[i]);
     }
     DXS.w = w, DXS.h = h;
-    IDXGISwapChain3_ResizeBuffers(DXS.swap, FRAMES, (UINT)w, (UINT)h, DXGI_FORMAT_R8G8B8A8_UNORM, 0);
+    IDXGISwapChain3_ResizeBuffers(DXS.swap, FRAMES, (UINT)w, (UINT)h, DXGI_FORMAT_R8G8B8A8_UNORM, DXS.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0);
     backbuffers();
 }
 

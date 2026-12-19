@@ -35,6 +35,7 @@ TESTS = {
     "dw3x": ["platform/forms.c"],
     "gte": [],
     "ff": [],  # the test includes platform/etc.c
+    "tween": [],  # the test includes platform/tween.c, on a clock of its own
     "softvram": ["platform/gpu_draw.c", "platform/gpu.c"],
     "technique_visuals": ["platform/technique_visuals.c"],
     "stagefx": ["platform/stagefx.c", "platform/json.c"],

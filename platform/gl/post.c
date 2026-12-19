@@ -440,9 +440,11 @@ void gl_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
             }
             GLS.fog_amount = fx->fog, GLS.fog_from = fx->fog_start;
         }
-        stagefx_frame();
+        if (!tween_on()) {
+            stagefx_frame(); /* (with display_fps, once a tick: tween.c) */
+        }
     }
-    GLS.zfar = !GLS.fog_on || GLS.zframe <= 0 ? 0 : GLS.zfar > 0 ? GLS.zfar + (GLS.zframe - GLS.zfar) * 0.2f : GLS.zframe;
+    GLS.zfar = !GLS.fog_on || GLS.zframe <= 0 ? 0 : GLS.zfar > 0 ? GLS.zfar + (GLS.zframe - GLS.zfar) * (1 - SDL_powf(0.8f, tween_step())) : GLS.zframe;
     GLS.frame_3d = GLS.zframe > 0;
     GLS.fog_on = 0, GLS.zframe = 0;
     if (GLS.data_jitter) { /* the next frame's: Halton (2, 3), 8 of them, centred on the pixel */

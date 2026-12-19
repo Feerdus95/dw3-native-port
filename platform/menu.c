@@ -7,12 +7,13 @@
 #include "platform.h"
 #include "menu_skin.h"
 #include "ui_game.h"
+#include "tween.h"
 #include "../include/native_ui_minimap.h"
 
 extern int NTSC_MODE; /* the game's: 60 Hz (its NTSC mode) rather than 50 */
 void SsSetTickMode(long mode);
 
-enum { FPS, SCALE, SUBPIXEL, DEPTH, WIDESCREEN, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, MOVIES, VSYNC, FULLSCREEN, WINDOW, INACTIVE, RUMBLE, DEADZONE, FAST_TEXT, FAST_FORWARD, FF_MENUS, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, EXTRA_PACKS, BLADEGARURUMON, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, SCAN_ENEMY, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, CUSTOM_EFFECTS, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, ICONS, CONTROLS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, BATTLE_CURSOR, QUIT_GAME, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, INTEGER_SCALE, SMAA, FSR, PRESET, UP_MODE, RENDERER, UI_THEME, DV_INDICATOR, ITEMS };
+enum { FPS, SCALE, SUBPIXEL, DEPTH, WIDESCREEN, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, MOVIES, VSYNC, FULLSCREEN, WINDOW, INACTIVE, RUMBLE, DEADZONE, FAST_TEXT, FAST_FORWARD, FF_MENUS, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, EXTRA_PACKS, BLADEGARURUMON, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, SCAN_ENEMY, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, CUSTOM_EFFECTS, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, ICONS, CONTROLS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, BATTLE_CURSOR, QUIT_GAME, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, INTEGER_SCALE, SMAA, FSR, PRESET, UP_MODE, RENDERER, UI_THEME, DV_INDICATOR, DISPLAY_FPS, VRR, ITEMS };
 
 /* the interfaces the menu offers, those whose folder is there; "classic" is the game's own */
 static const char *const THEMES[] = {"classic", "classic-edit"};
@@ -22,7 +23,7 @@ static const char *LABELS[ITEMS] = {
     "Frame rate", "Resolution", "Sub-pixel 3D", "Depth buffer", "Widescreen battles", "Perspective 3D", "Smooth 3D textures", "True colour", "Dithering", "Soft shadows", "Battle shadows", "Battle sky and fog", "Form name in battle", "Smooth movies", "VSync", "Fullscreen", "Window size", "Inactive window", "Vibration", "Stick deadzone",
     "Fast text (hold X)", "Fast forward (Tab/R3)", "Menus in fast forward", "Fast travel (map, X)", "Objective on map", "Digilog (field menu)", "Minimap (L2)", "  Encounter sensor", "Extra starter packs", "BladeGarurumon", "Full EXP Share", "DV EXP for the bench", "Blast gauge per turn", "Scan command", "Tech visual upgrade", "Items while confused", "Heal on level up", "Save anywhere", "Crest fix", "Custom effects", "Custom sounds", "Custom scripts", "3D Agumon (field)", "Custom Battle Digimons", "  Custom Agumon", "  Custom Veemon", "3D NPCs (field)",
     "Button icons", "Controls", "Skip PRESS START", "Skip scenes (hold Sq)", "Game language", "Menu cursor wraps", "Remember battle command", "Quit game",
-    "Sharpen", "Brightness", "Gamma", "Saturation", "Scanlines", "Integer scaling", "SMAA anti-aliasing", "Upscaling", "Preset", "Upscaler mode", "Renderer", "Interface", "DV EXP display",
+    "Sharpen", "Brightness", "Gamma", "Saturation", "Scanlines", "Integer scaling", "SMAA anti-aliasing", "Upscaling", "Preset", "Upscaler mode", "Renderer", "Interface", "DV EXP display", "Picture frame rate", "VRR (G-Sync / FreeSync)",
 };
 
 /* the tabs and their options, each list ending with -1 */
@@ -32,10 +33,10 @@ static const char *LABELS[ITEMS] = {
 static const char *TAB_NAMES[TABS] = {"Display", "Graphics", "Input", "Mods"};
 static const int TAB_ITEMS[TABS][MAX_ITEMS + 1] = {
 #ifdef _WIN64 /* the 32-bit build has OpenGL alone: no Renderer, no Upscaler mode (FSR 3.1 and DLSS are Direct3D 12's) */
-    {FPS, RENDERER, FULLSCREEN, WINDOW, INTEGER_SCALE, WIDESCREEN, UI_THEME, DV_INDICATOR, VSYNC, MOVIES, INACTIVE, QUIT_GAME, -1},
+    {FPS, DISPLAY_FPS, VRR, RENDERER, FULLSCREEN, WINDOW, INTEGER_SCALE, WIDESCREEN, UI_THEME, DV_INDICATOR, VSYNC, MOVIES, INACTIVE, QUIT_GAME, -1},
     {PRESET, SCALE, SUBPIXEL, DEPTH, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, SMAA, FSR, UP_MODE, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, -1},
 #else
-    {FPS, FULLSCREEN, WINDOW, INTEGER_SCALE, WIDESCREEN, UI_THEME, DV_INDICATOR, VSYNC, MOVIES, INACTIVE, QUIT_GAME, -1},
+    {FPS, DISPLAY_FPS, VRR, FULLSCREEN, WINDOW, INTEGER_SCALE, WIDESCREEN, UI_THEME, DV_INDICATOR, VSYNC, MOVIES, INACTIVE, QUIT_GAME, -1},
     {PRESET, SCALE, SUBPIXEL, DEPTH, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, SMAA, FSR, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, -1},
 #endif
     {ICONS, CONTROLS, FAST_FORWARD, FF_MENUS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, BATTLE_CURSOR, RUMBLE, DEADZONE, -1},
@@ -141,7 +142,7 @@ static int *const SWITCHES[ITEMS] = {
     [SOBER_DISK_SHOPS] = &g_sober_disk_shops, [HEAL_LEVELUP] = &g_heal_on_levelup, [SAVE_ANYWHERE] = &g_save_anywhere,
     [FIX_EQUIP] = &g_fix_equip_stacking, [CUSTOM_EFFECTS] = &g_custom_effects, [CUSTOM_SOUNDS] = &g_custom_sounds,
     [CUSTOM_SCRIPTS] = &g_custom_scripts, [FIELD_MODEL3D] = &g_field_model3d, [FIELD_NPC3D] = &g_field_npc3d, [SKIP_START] = &g_skip_press_start,
-    [SKIP_SCENES] = &g_skip_scenes, [MENU_WRAP] = &g_menu_wrap, [BATTLE_CURSOR] = &g_battle_cursor_memory, [INTEGER_SCALE] = &g_integer_scale, [SMAA] = &g_smaa,
+    [SKIP_SCENES] = &g_skip_scenes, [MENU_WRAP] = &g_menu_wrap, [BATTLE_CURSOR] = &g_battle_cursor_memory, [VRR] = &g_vrr, [INTEGER_SCALE] = &g_integer_scale, [SMAA] = &g_smaa,
 };
 
 static void value(int item, char *out, size_t size) {
@@ -162,6 +163,18 @@ static void value(int item, char *out, size_t size) {
     }
     case DV_INDICATOR: SDL_snprintf(out, size, "%s", g_dv_indicator == 2 ? "Number" : g_dv_indicator == 1 ? "Bar" : "Number + bar"); return;
     case FPS: SDL_snprintf(out, size, NTSC_MODE ? "60 Hz" : "50 Hz (original)"); return;
+    case DISPLAY_FPS: { /* and what the screen takes of it */
+        int locked, want = (int)(tween_rate(tween_screen_hz(), &locked) + 0.5);
+
+        if (g_display_fps == 0) {
+            SDL_snprintf(out, size, "Original");
+        } else if (g_display_fps == 1) {
+            SDL_snprintf(out, size, "Screen (%d)", want);
+        } else {
+            SDL_snprintf(out, size, want < tween_asked() ? "%d (here %d)" : "%d", tween_asked(), want);
+        }
+        return;
+    }
     case SCALE: if (gfx_scale_tied()) { SDL_snprintf(out, size, "%dx%d (mode)", 320 * gfx_scale(), 240 * gfx_scale()); return; } SDL_snprintf(out, size, g_res_scale > 1 ? "%dx%d" : "%dx%d (original)", 320 * g_res_scale, 240 * g_res_scale); return;
     case WINDOW: SDL_snprintf(out, size, "%dx%d", video_window_width(window_scale()), 240 * window_scale()); return;
     case DEADZONE: SDL_snprintf(out, size, "%d%%", (g_deadzone * 100 + 16383) / 32767); return;
@@ -249,6 +262,7 @@ static void change(int item, int dir) {
     }
     case DV_INDICATOR: g_dv_indicator = (g_dv_indicator + (dir < 0 ? 2 : 1)) % 3; break;
     case FPS: set_fps(!NTSC_MODE); break;
+    case DISPLAY_FPS: g_display_fps = (g_display_fps + (dir < 0 ? 4 : 1)) % 5; break;
     case SCALE: g_res_scale = (g_res_scale + (dir < 0 ? 6 : 0)) % 8 + 1; break; /* 1-8, round */
     case WIDESCREEN: /* the window follows, unless fullscreen */
         g_widescreen = !g_widescreen;

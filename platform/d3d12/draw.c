@@ -365,3 +365,27 @@ static void copy_to(int sx, int sy, int w, int h, float dx, int dy, float dw) {
         dx_quad(S_TMP, vp, uv, DXS.pso_copyn);
     }
 }
+
+/* Part of the copy kept aside, in the copies' own texture (its far corner: a copy within VRAM uses the near one), or put BACK (tween.c) */
+void dx_stash(int x, int y, int w, int h, int back) {
+    int s = DXS.scale, fx = back ? VRAM_W / 2 : x, fy = back ? VRAM_H / 2 : y, prev;
+    Tex *from = back ? &DXS.tmp : &DXS.rt, *to = back ? &DXS.rt : &DXS.tmp;
+    D3D12_TEXTURE_COPY_LOCATION dst = {0}, src = {0};
+    D3D12_BOX box = {(UINT)(fx * s), (UINT)(fy * s), 0, (UINT)((fx + w) * s), (UINT)((fy + h) * s), 1};
+
+    if (s == 0) {
+        return;
+    }
+    prev = dx_mark(C_COPY);
+    dx_flush();
+    dx_list();
+    dx_trans(from, D3D12_RESOURCE_STATE_COPY_SOURCE);
+    dx_trans(to, D3D12_RESOURCE_STATE_COPY_DEST);
+    dst.pResource = to->r, dst.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+    src.pResource = from->r, src.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+    ID3D12GraphicsCommandList_CopyTextureRegion(DXS.list, &dst, (UINT)((back ? x : VRAM_W / 2) * s), (UINT)((back ? y : VRAM_H / 2) * s), 0, &src, &box);
+    if (!back) { /* what is drawn next is a picture of its own: its motion starts from nothing */
+        DXS.mv_clear = 1, DXS.mv_org_set = 0, DXS.mv_area = 0;
+    }
+    dx_mark(prev);
+}

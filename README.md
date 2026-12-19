@@ -162,6 +162,8 @@ button can be changed in the options menu's Input tab, **Controls**.
 | Upscaler mode | with FSR 3.1 or DLSS: DLAA, Quality, Balanced or Performance, which sets the render size instead of Resolution |
 | Smooth movies | the movies smoothed when scaled up, or with sharp pixels |
 | VSync | each frame shown whole, at the screen's refresh: no tearing |
+| Picture frame rate | Original (the game's 50 or 60), Screen (as many as the screen's), 90, 120 or 144: the pictures between two of the game's are drawn with everything on its way from one to the other, in the fields, battles and menus. The game's speed, controls and sound stay as they are; movies and fast forward keep the game's own pictures. With VSync, never more than the screen has |
+| VRR | for a G-Sync or FreeSync screen (on in Windows too, in full screen): each picture shown when it is ready, a little under the screen's most |
 | Renderer | x64 build: Auto (Direct3D 12 where the card has it, else OpenGL), Direct3D 12 or OpenGL; OpenGL takes over if Direct3D 12 fails. Needs a restart |
 | Inactive window | what the game does while its window is not in front (minimised, or another window has the focus): nothing, mute the sound, or pause everything until it is back |
 | Fullscreen, Window size | the window fits the screen it is on, centred |
@@ -222,6 +224,8 @@ button can be changed in the options menu's Input tab, **Controls**.
     battle_cursor_memory = 0 ; 1: the battle's menu opens on the last turn's command
     soft_shadows = 0     ; 1: the field's shadows see-through and smooth
     vsync = 1            ; 0: frames shown at once, which can tear
+    display_fps = original ; screen, 90, 120 or 144: pictures drawn between the game's own
+    vrr = 0              ; 1: for a G-Sync or FreeSync screen
     renderer = auto      ; x64 build: auto, d3d12 or gl (OpenGL takes over if Direct3D 12 fails)
     smooth_movies = 1    ; 0 shows the movies with sharp pixels
     deadzone = 3277      ; how far the sticks and triggers move before they count (0-32767)

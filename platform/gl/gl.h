@@ -8,6 +8,7 @@
 #define RECT PSX_RECT /* windows.h, through SDL_opengl.h, has its own */
 #include "../platform.h"
 #include "../gfx.h"
+#include "../tween.h"
 #undef RECT
 #define GL_GLEXT_PROTOTYPES
 #include <SDL3/SDL.h>

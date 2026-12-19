@@ -9,6 +9,7 @@ static const struct { const char *key; Uint8 kind; short def, min, max, step; } 
 };
 static const char *const ICON_KEYS[] = {ICON_KEY_LIST};
 static const char *const RENDERER_KEYS[] = {RENDERER_KEY_LIST};
+static const char *const DISPFPS_KEYS[] = {DISPFPS_KEY_LIST};
 static const char *const THEME_KEYS[] = {"classic", "classic-edit"};
 static const char *const GAME_LANG_KEYS[] = {GAME_LANG_KEY_LIST};
 static const char *const GAME_LANG_NAMES[] = {NULL, "English", "Français", "Deutsch", "Italiano", "Español", "Japanese", "RETRAD"};
@@ -35,6 +36,13 @@ void options_load(void)
         case K_UPMODE: case K_FSR: s_value[o] = (short)SDL_clamp(SDL_atoi(v), 0, 3); break;
         case K_THEME: s_value[o] = !SDL_strcasecmp(v, "classic-edit"); break;
         case K_RENDERER: s_value[o] = !SDL_strcasecmp(v, "d3d12") ? 1 : !SDL_strcasecmp(v, "gl") ? 2 : 0; break;
+        case K_DISPFPS:
+            for (int i = 0; i < (int)SDL_arraysize(DISPFPS_KEYS); i++) {
+                if (!SDL_strcasecmp(v, DISPFPS_KEYS[i])) {
+                    s_value[o] = (short)i;
+                }
+            }
+            break;
         case K_GAME_LANG:
             for (int i = 0; i < (int)SDL_arraysize(GAME_LANG_KEYS); i++) {
                 if (!SDL_strcasecmp(v, GAME_LANG_KEYS[i])) {
@@ -82,6 +90,8 @@ bool options_save(void)
                 value = THEME_KEYS[v];
             } else if (DEF[o].kind == K_RENDERER) {
                 value = RENDERER_KEYS[v];
+            } else if (DEF[o].kind == K_DISPFPS) {
+                value = DISPFPS_KEYS[v];
             } else if (DEF[o].kind == K_GAME_LANG) {
                 value = GAME_LANG_KEYS[v];
             } else if (DEF[o].kind == K_TIMES && v == 0) {
@@ -141,6 +151,7 @@ void option_value(int o, const Lang *l, char *out, int size)
     case K_UPMODE: SDL_snprintf(out, size, "%s", v == 0 ? "DLAA" : v == 1 ? "Quality" : v == 2 ? "Balanced" : "Performance"); break;
     case K_THEME: SDL_snprintf(out, size, "%s", v == 1 ? "Classic-edit" : "Original"); break;
     case K_RENDERER: SDL_snprintf(out, size, "%s", v == 1 ? "Direct3D 12" : v == 2 ? "OpenGL" : l->s[S_AUTO]); break;
+    case K_DISPFPS: SDL_snprintf(out, size, "%s", v == 0 ? "Original" : v == 1 ? l->s[S_SCREEN] : DISPFPS_KEYS[v]); break;
     case K_GAME_LANG: SDL_snprintf(out, size, "%s", v == 0 ? l->s[S_UNSET] : GAME_LANG_NAMES[v]); break;
     case K_FSR: SDL_snprintf(out, size, "%s", v == 3 ? "DLSS" : v == 2 ? "FSR 3.1" : v == 1 ? "FSR 1" : l->s[S_OFF]); break;
     case K_NUMBER: /* from 0: off or a level; around 0: signed */

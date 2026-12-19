@@ -170,6 +170,7 @@ int gte_widescreen(void);    /* this frame is (gte.c) */
 int gte_in_battle(void);     /* this frame is a battle's (gte.c) */
 int video_window_width(int scale); /* 320 * scale, or 16:9 with widescreen (video.c) */
 void video_resize(int scale);      /* the window, windowed, fitting the screen (video.c) */
+extern int g_display_fps, g_vrr;   /* display_fps, vrr (tween.c) */
 extern int g_vsync;                /* vsync = 0: frames shown at once, torn (gl.c) */
 extern int g_soft_shadows;
 extern int g_battle_sky; /* battle_sky = 1: a sky behind the battles and fog over the stage's far side (gl.c, gpu_draw.c) */

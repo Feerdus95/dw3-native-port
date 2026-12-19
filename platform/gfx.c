@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 #include "platform.h"
 #include "gfx.h"
+#include "tween.h"
 
 int g_renderer;  /* renderer = auto (Direct3D 12 where it can be made, else OpenGL), d3d12, gl */
 int g_res_scale = 1; /* native.ini, the menu */
@@ -42,6 +43,10 @@ int gfx_fallback(void) {
     return 1;
 }
 
+const struct Gfx *gfx_now(void) {
+    return s_gfx;
+}
+
 const char *gfx_name(void) {
     return s_gfx->name;
 }
@@ -51,6 +56,9 @@ int gfx_init(SDL_Window *window) {
 }
 
 void gfx_sync(int force) {
+    if (force) {
+        tween_reset();
+    }
     s_gfx->sync(force);
 }
 
@@ -71,6 +79,7 @@ int gfx_fsr3_status(void) {
 }
 
 void gfx_triangles(const GVtx *v, int n, int x1, int y1, int x2, int y2, int semi) {
+    tween_rec_triangles(v, n, x1, y1, x2, y2, semi);
     s_gfx->triangles(v, n, x1, y1, x2, y2, semi);
 }
 
@@ -79,22 +88,27 @@ void gfx_vram_dirty(int x, int y, int w, int h) {
 }
 
 void gfx_shadows_resolve(void) {
+    tween_rec_shadows();
     s_gfx->shadows_resolve();
 }
 
 void gfx_depth_clear(void) {
+    tween_rec_depth_clear();
     s_gfx->depth_clear();
 }
 
 void gfx_refresh(int x, int y, int w, int h) {
+    tween_rec_refresh(x, y, w, h);
     s_gfx->refresh(x, y, w, h);
 }
 
 void gfx_copy(int sx, int sy, int w, int h, int dx, int dy) {
+    tween_rec_copy(sx, sy, w, h, (float)dx, dy, (float)w);
     s_gfx->copy(sx, sy, w, h, dx, dy);
 }
 
 void gfx_copy_to(int sx, int sy, int w, int h, float dx, int dy, float dw) {
+    tween_rec_copy(sx, sy, w, h, dx, dy, dw);
     s_gfx->copy_to(sx, sy, w, h, dx, dy, dw);
 }
 
@@ -103,6 +117,7 @@ void gfx_mesh_make(GMesh *g, const float *v, int n) {
 }
 
 void gfx_props_model(const SDL_Surface *img, unsigned *tex, const GMesh *g, float miny, float h, unsigned inst, int first, int n, const PCam *cam, int x1, int y1, int x2, int y2, const float *fogo) {
+    tween_rec_model(img, tex, g, miny, h, inst, first, n, cam, x1, y1, x2, y2, fogo);
     s_gfx->props_model(img, tex, g, miny, h, inst, first, n, cam, x1, y1, x2, y2, fogo);
 }
 
@@ -115,30 +130,37 @@ unsigned gfx_buf_make(const void *p, unsigned long bytes) {
 }
 
 void gfx_inst_free(unsigned b) {
+    tween_gone(NULL, b);
     s_gfx->inst_free(b);
 }
 
 void gfx_props_inst(const SDL_Surface *img, unsigned *tex, unsigned b, int first, int n, const PCam *cam, int x1, int y1, int x2, int y2, const float *fogo) {
+    tween_rec_inst(img, tex, b, first, n, cam, x1, y1, x2, y2, fogo);
     s_gfx->props_inst(img, tex, b, first, n, cam, x1, y1, x2, y2, fogo);
 }
 
 void gfx_props_part(const SDL_Surface *img, unsigned *tex, const PPart *p, const PCam *cam, int x1, int y1, int x2, int y2, const float *fogo) {
+    tween_rec_part(img, tex, p, cam, x1, y1, x2, y2, fogo);
     s_gfx->props_part(img, tex, p, cam, x1, y1, x2, y2, fogo);
 }
 
 void gfx_depth_save(void) {
+    tween_rec_depth_save();
     s_gfx->depth_save();
 }
 
 void gfx_depth_models(void) {
+    tween_rec_depth_models();
     s_gfx->depth_models();
 }
 
 void gfx_props(const SDL_Surface *img, unsigned *tex, const PropVtx *v, int n, int x1, int y1, int x2, int y2, const float *fogo) {
+    tween_rec_props(img, tex, v, n, x1, y1, x2, y2, fogo);
     s_gfx->props(img, tex, v, n, x1, y1, x2, y2, fogo);
 }
 
 void gfx_image(const SDL_Surface *img, unsigned *tex, float x0, float y0, float x1, float y1, int add, int cx1, int cy1, int cx2, int cy2) {
+    tween_rec_image(img, tex, x0, y0, x1, y1, add, cx1, cy1, cx2, cy2);
     s_gfx->image(img, tex, x0, y0, x1, y1, add, cx1, cy1, cx2, cy2);
 }
 
@@ -147,10 +169,12 @@ int gfx_image_prepare(const SDL_Surface *img, unsigned *tex) {
 }
 
 int gfx_props_pixel(const SDL_Surface *img, unsigned *tex, int dirty, const PropVtx *v, int n, int x1, int y1, int x2, int y2) {
+    tween_rec_pixel(img, tex, v, n, x1, y1, x2, y2);
     return s_gfx->props_pixel(img, tex, dirty, v, n, x1, y1, x2, y2);
 }
 
 void gfx_image_free(unsigned *tex) {
+    tween_gone(tex, 0);
     s_gfx->image_free(tex);
 }
 
@@ -159,5 +183,6 @@ void gfx_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
 }
 
 void gfx_battle_fog(int r, int g, int b) {
+    tween_rec_fog(r, g, b);
     s_gfx->battle_fog(r, g, b);
 }

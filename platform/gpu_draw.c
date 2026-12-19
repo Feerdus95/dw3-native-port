@@ -9,6 +9,7 @@
 #include <SDL3/SDL_stdinc.h>
 #include "../include/native_ui.h"
 #include "platform.h"
+#include "tween.h"
 
 /* Drawing state (GP0 E1-E6) */
 typedef struct {
@@ -1470,6 +1471,7 @@ void DrawOTag(uint32_t *p) {
                 s_map_a = s_wide[k].a, s_map_s = s_wide[k].s;
                 k++;
             }
+            tween_packet(p + 1);
             gpu_packet(p + 1, n);
             drawn++;
         }

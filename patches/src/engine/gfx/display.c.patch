@@ -11,7 +11,7 @@
      SsSeqCalledTbyT();
      FLIP_PENDING = 0;
  }
-@@ -71,10 +75,17 @@
+@@ -71,13 +75,27 @@
      DrawSync(0);
      FLIP_PENDING = 1;
      while (*(volatile s32 *)&FLIP_PENDING != 0) {
@@ -21,15 +21,25 @@
 +#endif
      }
      if (GFX.prim != NULL) {
++#ifdef NATIVE
++        native_tween_begin(&GFX.disp[GFX.dispBuffer], &GFX.disp[!GFX.dispBuffer]);
++#endif
          for (i = 0; i < LAYER_COUNT; i++) {
              if (GFX.layers[i] != NULL) {
 +#ifdef NATIVE
 +                g_draw_layer = GFX.layerIds[i];
++                native_tween_layer(GFX.layerIds[i], GFX.layers[i]->scrollX, GFX.layers[i]->scrollY);
 +#endif
                  GFX.layers[i]->draw(GFX.layers[i]);
              }
          }
-@@ -130,7 +141,12 @@
++#ifdef NATIVE
++        native_tween_end();
++#endif
+     }
+     GFX.buffer = GFX.buffer == 0;
+ #if PAL_VIDEO
+@@ -130,7 +148,12 @@
                  i--;
              }
          }
