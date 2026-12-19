@@ -1,8 +1,6 @@
 /* The baked props list (platform/stagefx.c): props.json read, the cache written, then read back from the cache,
    the two compared. Run from a scratch folder:
-   i686-w64-mingw32-clang -I<SDL>/include -I../platform ../tools/test_propcache.c -L<SDL>/lib -lSDL3 -o test_propcache.exe
-   with json_excerpt.inc made by: sed -n 34,150p ../platform/stagemods.c > json_excerpt.inc  (-I. for it)
-   (it includes stagefx.c and that JSON reader, with stubs for the card and the game) */
+   tools/run_tests.py propcache (it includes stagefx.c, with stubs for the card and the game) */
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -22,15 +20,15 @@ void gfx_inst_free(unsigned b) {}
 void gfx_props_inst(const SDL_Surface *i, unsigned *t, unsigned b, int f, int n, const PCam *c, int x1, int y1, int x2, int y2, const float *fo) {}
 void gfx_props_part(const SDL_Surface *i, unsigned *t, const PPart *p, const PCam *c, int x1, int y1, int x2, int y2, const float *fo) {}
 void gfx_props(const SDL_Surface *i, unsigned *t, const PropVtx *v, int n, int x1, int y1, int x2, int y2, const float *fo) {}
+void gfx_mesh_make(GMesh *g, const float *v, int n) {}
+unsigned gfx_buf_make(const void *p, unsigned long bytes) { return 0; }
+void gfx_props_model(const SDL_Surface *i, unsigned *t, const GMesh *g, float y, float h, unsigned b, int f, int n, const PCam *c, int x1, int y1, int x2, int y2, const float *fo) {}
 int perf_on(void) { return 0; }
 void perf_begin(int s) {}
 void perf_end(int s) {}
 void perf_gpu(int s, double ms) {}
 static char s_data[1024];
 const char *data_dir(void) { return s_data; }
-
-/* the JSON reader, lines 34-150 of stagemods.c */
-#include "json_excerpt.inc"
 
 #include "stagefx.c"
 

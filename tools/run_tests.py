@@ -4,12 +4,14 @@
 
 Each test is compiled with llvm-mingw (build.toolchain) and SDL (third_party), into a scratch folder with SDL3.dll beside it, and
 run there, so nothing of the tree or of the player's is touched. The exit code is the number of tests that failed (CI runs this).
-The tests that read the disc or the exe (test_movies, test_spu, test_extract) and the ones that need the game's code
-are run by hand, as their own headers say."""
+"sources" is no program: the platform layer (and --x64's Direct3D 12 renderer) goes through the compiler, warnings as errors,
+as the whole build needs dw3_decomp. The tests that read the disc or the exe (test_movies, test_extract) and the ones that need the game's code
+are run by hand, as their own headers say; "renderers" (OpenGL against Direct3D 12) runs when named, with --x64."""
 import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 NATIVE = Path(__file__).resolve().parents[1]
@@ -34,19 +36,39 @@ TESTS = {
     "gte": [],
     "softvram": ["platform/gpu_draw.c", "platform/gpu.c"],
     "technique_visuals": ["platform/technique_visuals.c"],
+    "stagefx": ["platform/stagefx.c", "platform/json.c"],
+    "propcache": ["platform/json.c"],  # the test includes platform/stagefx.c
+    "spu": [],  # the test includes platform/spu.c; the reverb's part needs the disc's exe, and is run by hand
+    "options": ["platform/options.c"],
+    "sources": None,
+    "renderers": [f"platform/{d}/{p.name}" for d in ("gl", "d3d12") for p in sorted((NATIVE / "platform" / d).glob("*.c"))],
     "launch_slots": [],  # the test includes platform/launch_slots.c, to reach its static editor
 }
+BY_HAND = {"renderers"}  # needs a graphics card, and --x64
+
+
+def check_sources(work):
+    """Every file of the platform layer through the compiler, as build.py compiles it."""
+    dirs = ("", "gl", "d3d12") if build.X64 else ("", "gl")
+    srcs = [p for d in dirs for p in sorted((NATIVE / "platform" / d).glob("*.c"))]
+    flags = [f for f in build.PLATFORM_CFLAGS if f != "-c"]
+    with ThreadPoolExecutor(4) as ex:
+        out = list(ex.map(lambda s: build.run([*build.CC, *flags, "-Werror", "-fsyntax-only", "-I", work, s]), srcs))
+    bad = [f"{s.relative_to(NATIVE)}\n{r.stderr[-800:]}" for s, r in zip(srcs, out) if r.returncode]
+    return not bad, "\n".join(bad)
 
 
 def run_one(name, work):
     exe = work / f"test_{name}.exe"
-    if name == "launch_slots":  # the manifest the build makes, found by the -I work below
+    if name in ("launch_slots", "sources"):  # the manifest the build makes, found by the -I work below
         r = build.run([sys.executable, NATIVE / "tools/generate_launch_manifest.py", work / "launch_manifest.h"])
         if r.returncode != 0:
             return False, "no manifest:\n" +r.stderr[-1500:]
+    if name == "sources":
+        return check_sources(work)
     cmd = [*build.CC, "-std=gnu11", "-Wno-everything", "-I", NATIVE / "platform", "-I", NATIVE / "include", f'-DNATIVE_DIR="{NATIVE.as_posix()}"', "-I", build.SDL / "include",
            "-include", "stdint.h", "-I", work, NATIVE / f"tools/test_{name}.c", *(NATIVE / s for s in TESTS[name]),
-           f"-L{build.SDL / 'lib'}", "-lSDL3", "-lbcrypt", "-o", exe]
+           f"-L{build.SDL / 'lib'}", "-lSDL3", "-lbcrypt", *(["-ldxguid"] if build.X64 else []), "-o", exe]
     r = build.run(cmd)
     if r.returncode != 0:
         return False, "does not build:\n" + r.stderr[-1500:]
@@ -56,7 +78,7 @@ def run_one(name, work):
 
 
 def main():
-    names = argv or list(TESTS)
+    names = argv or [n for n in TESTS if n not in BY_HAND]
     for n in names:
         if n not in TESTS:
             sys.exit(f"no test {n}; they are: {', '.join(TESTS)}")
@@ -65,6 +87,7 @@ def main():
         work = Path(tmp)
         shutil.copy2(build.SDL / "bin/SDL3.dll", work)
         shutil.copy2(NATIVE / "config/technique_visuals.ini", work / "shipped_technique_visuals.ini")
+        shutil.copy2(NATIVE / "assets/stages.ini", work)
         for n in names:
             ok, what = run_one(n, work)
             failed += not ok

@@ -1,7 +1,5 @@
 /* stages.ini read as the profiles say (platform/stagefx.c), from the exe's
-   folder. Run from build/ with stages.ini copied there:
-   i686-w64-mingw32-clang -I<SDL>/include -I../platform ../tools/test_stagefx.c ../platform/stagefx.c -L<SDL>/lib -lSDL3 -o test_stagefx.exe
-   cp ../assets/stages.ini . && ./test_stagefx.exe */
+   folder. Run by tools/run_tests.py, which copies assets/stages.ini there */
 #include <assert.h>
 #include <stdio.h>
 #include <SDL3/SDL.h>
@@ -19,6 +17,14 @@ void gfx_inst_free(unsigned b) {}
 void gfx_props_inst(const SDL_Surface *i, unsigned *t, unsigned b, int f, int n, const PCam *c, int x1, int y1, int x2, int y2, const float *fo) {}
 void gfx_props_part(const SDL_Surface *i, unsigned *t, const PPart *p, const PCam *c, int x1, int y1, int x2, int y2, const float *fo) {}
 void gfx_props(const SDL_Surface *i, unsigned *t, const PropVtx *v, int n, int x1, int y1, int x2, int y2, const float *fo) {}
+void gfx_mesh_make(GMesh *g, const float *v, int n) {}
+unsigned gfx_buf_make(const void *p, unsigned long bytes) { return 0; }
+void gfx_props_model(const SDL_Surface *i, unsigned *t, const GMesh *g, float y, float h, unsigned b, int f, int n, const PCam *c, int x1, int y1, int x2, int y2, const float *fo) {}
+int perf_on(void) { return 0; }
+void perf_begin(int s) {}
+void perf_end(int s) {}
+void perf_gpu(int s, double ms) {}
+const char *data_dir(void) { return "."; }
 void native_stage_shown(int id, int bright);
 
 static const StageFx *at(int stage) {
