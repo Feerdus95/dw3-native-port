@@ -4,6 +4,7 @@
 
 - **Minimap** (Options, Mods tab, and the launcher; `minimap`, off by default): a map of the field in the top right corner, with the player, the exits open now, the people and, with Objective on map, the exit that leads to the story's next step (at the map's side when it is out of it). L2 shows the whole map, then hides it. It is drawn from the game's own walking map, so it covers every field, those of the field editor too. The original interface draws it as the Tree Boots' radar, with that radar's own rings; classic-edit has its own look, the same in 4:3 and 16:9.
 - **Encounter sensor** (`encounter_sensor`, on with the minimap): rings on the minimap that pulse faster as the next battle comes nearer. The Tree Boots' hint shows on the minimap too, from the tree kicked; without the minimap it is the game's own panel, as before.
+- **Button icons**: the shoulders and triggers of every pad are drawn anew, light and with a letter as big as the button, and so are the D-pad, Start and Select of the pads that had them dark grey: they were lost on the menus' dark panels.
 - **The partners move again in the field menu** with the classic-edit theme: the party cards' sprites play the game's own idle animation, at its pace, instead of standing on its first frame. For themes: the picture `disc:status/portraits_idle`, and `frame_anim` now also runs from a `frame` that is an expression.
 
 ## v1.1.1

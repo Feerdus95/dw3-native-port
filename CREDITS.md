@@ -23,7 +23,8 @@ The native port of Digimon World 2003 builds on the work of others:
   and `stb_image_write`, in `platform/stb/`: the JPEG of the Digilog's pictures of the fields.
 - **[Xelu's free controller prompts](https://thoseawesomeguys.com/prompts/)** (CC0, by Nicolae "Xelu" Berbece, in
   the SVG edition by [haaldor](https://github.com/haaldor/Xelu_prompts_SVG)). The button and key icons of the options
-  menu and of the game's texts, scaled down by `tools/prompts.py`, in `prompts/` by the exe with their license.
+  menu and of the game's texts, scaled down by `tools/prompts.py` (which draws the shoulders, the triggers and the dark
+  pads' d-pad, start and back itself, lighter), in `prompts/` by the exe with their license.
 - **[psx-spx](https://psx-spx.consoledev.net)** (the PlayStation specifications, after Martin Korth's nocash docs).
   The hardware behaviour the platform layer reproduces, including two data tables of the chips: the SPU's Gaussian
   interpolation weights and its reverb resampling filter.
