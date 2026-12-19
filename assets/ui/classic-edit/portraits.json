@@ -402,7 +402,11 @@
     },
     "54": {
       "name": "BladeGarurumon",
-      "src": ""
+      "src": "054_BladeGarurumon.png",
+      "x": 0,
+      "y": 0,
+      "zoom": 2.0,
+      "flip": false
     },
     "55": {
       "name": "AncientGreymon",
