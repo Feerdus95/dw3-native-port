@@ -6,7 +6,7 @@
 #include "ui_int.h"
 
 static uint8_t s_white_px[4] = {255, 255, 255, 255};
-static UiTex s_white = {1, 1, s_white_px, 0, 0, 0, 1, 0};
+static UiTex s_white = {.w = 1, .h = 1, .px = s_white_px, .gen = 1};
 
 UiTex *ui_white(void) {
     return &s_white;

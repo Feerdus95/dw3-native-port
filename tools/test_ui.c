@@ -254,6 +254,10 @@ int main(void) {
         assert(load("ui/fb", &e) == NULL && has_err(&e, "64 cells"));
     }
 
+    /* the texture of every plain colour: whole, and to be made by the backend the first time */
+    assert(ui_white()->px != NULL && ui_white()->ix == NULL && ui_white()->w == 1 && ui_white()->h == 1);
+    assert(ui_white()->id == 0 && ui_white()->gen != ui_white()->made_gen);
+
     /* a .uit: its colours looked up, a clear index and one past the colours drawn as nothing; a cut short one is refused */
     {
         static const uint8_t UIT[] = {'U', 'I', 'T', '1', 4, 0, 2, 0, 3, 0, 0, 0, 0, 0, 0, 0, 255, 0, 0, 255, 0, 255, 0, 128, /* pixels */ 0, 1, 1, 0, 2, 2, 9, 0};
