@@ -1,5 +1,5 @@
---- a/src/battle/battle_mode/cursor.c	2026-11-21 19:29:52.998281400 -0300
-+++ b/src/battle/battle_mode/cursor.c	2026-11-21 19:29:51.260474200 -0300
+--- a/src/battle/battle_mode/cursor.c	2026-12-19 18:23:04.628745500 -0300
++++ b/src/battle/battle_mode/cursor.c	2026-12-19 18:23:08.535207800 -0300
 @@ -21,7 +21,12 @@
              task->frame = 0;
          }
@@ -34,3 +34,27 @@
          drawer.draw(sheet, task->params.sprite, task->params.spriteX, y);
          y += task->params.spriteStep;
      }
+@@ -114,11 +126,23 @@
+                         task->sel--;
+                         SOUND.playSound(SOUND_MENU_MOVE);
+                     }
++#ifdef NATIVE
++                    else if (native_wrap_list(0, 0, -1, task->params.count - 1) != 0) { /* menu_wrap: to the last line */
++                        task->sel = task->params.count - 1;
++                        SOUND.playSound(SOUND_MENU_MOVE);
++                    }
++#endif
+                 } else if (pressed & (1 << PAD_DOWN)) {
+                     if (task->sel != task->params.count - 1) {
+                         task->sel++;
+                         SOUND.playSound(SOUND_MENU_MOVE);
+                     }
++#ifdef NATIVE
++                    else if (native_wrap_list(task->sel, task->sel, 1, task->sel) != task->sel) { /* and back to the first */
++                        task->sel = 0;
++                        SOUND.playSound(SOUND_MENU_MOVE);
++                    }
++#endif
+                 }
+             }
+             break;

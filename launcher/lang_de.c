@@ -195,7 +195,8 @@ const Lang LANG_DE = {
 
         [O_FIELD_NPC3D] = {"3D-NPCs im Feld", "Experimentell. Zeichnet einige NPC-Digimon im Feld als 3D-Modelle aus data/custom (mit tools/dw2_npc.py erstellt) statt Sprites."},
         [O_GAME_LANG] = {"Spielsprache", "Wähle eine Sprache, um beim Start die Sprachauswahl des Spiels zu überspringen (nach Neustart)."},
-        [O_MENU_WRAP] = {"Cursor springt rundum", "Nach oben von der ersten Zeile zur letzten, nach unten von der letzten zur ersten: Feldmenü, Itemlisten, Läden, Techniken."},
+        [O_MENU_WRAP] = {"Cursor springt rundum", "Nach oben von der ersten Zeile zur letzten, nach unten von der letzten zur ersten: Feldmenü, Itemlisten, Läden, Techniken, Kämpfe."},
+        [O_BATTLE_CURSOR] = {"Kampfbefehl merken", "Im Kampf öffnet sich das Menü beim Befehl der letzten Runde statt beim ersten. Jeder Kampf beginnt beim ersten."},
         [O_UI_THEME] = {"Oberfläche", "Original: Menüs und HUD des Spiels. Classic-edit: derselbe Stil, scharf bei jeder Auflösung, an 16:9 angepasst, mit mehr Infos im Kampf."},
         [O_DV_INDICATOR] = {"DV-EXP-Anzeige", "Die DV-EXP im Kampfbericht der Oberfläche Classic-edit: die bis zum Level fehlende Zahl, ein Balken mit dem Gewinn des Kampfs, oder beides."},
         [O_FAST_TEXT] = {"Schneller Text (X halten)", "X halten lässt Dialoge weiterlaufen, ohne bei jeder Zeile zu drücken, außer in Kämpfen und Kartenspielen, wo X Befehle bestätigt. Nach Dmw2003FastText von markisha64."},

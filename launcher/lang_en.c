@@ -195,7 +195,8 @@ const Lang LANG_EN = {
 
         [O_FIELD_NPC3D] = {"3D NPCs on the field", "Experimental. Draws some NPC Digimon on the field as 3D models from data/custom (made with tools/dw2_npc.py) instead of sprites."},
         [O_GAME_LANG] = {"Game language", "Pick a language to skip the game's language screen at startup (takes effect on restart)."},
-        [O_MENU_WRAP] = {"Menu cursor wraps", "Up from the first row goes to the last and down from the last to the first, in the field menu, item lists, shops and techniques."},
+        [O_MENU_WRAP] = {"Menu cursor wraps", "Up from the first row goes to the last and down from the last to the first, in the field menu, item lists, shops, techniques and battles."},
+        [O_BATTLE_CURSOR] = {"Remember battle command", "In battle, the menu opens on the command you picked the turn before instead of Fight. Each battle starts on Fight."},
         [O_UI_THEME] = {"Interface", "Original: the game's own menus and HUD. Classic-edit: the same look, redrawn sharp at any resolution, fitted to 16:9, with more in battle."},
         [O_DV_INDICATOR] = {"DV EXP display", "The battle report's DV EXP, in the Classic-edit interface: the number left to the next level, a bar showing what the battle adds, or number and bar."},
         [O_FAST_TEXT] = {"Fast text (hold X)", "Holding X advances the dialogue instead of pressing it for each line, outside battles and card games, where X confirms commands. After Dmw2003FastText, by markisha64."},

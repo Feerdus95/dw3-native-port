@@ -195,7 +195,8 @@ const Lang LANG_ES = {
 
         [O_FIELD_NPC3D] = {"NPCs 3D en el campo", "Experimental. Dibuja algunos NPC Digimon del campo como modelos 3D de data/custom (hechos con tools/dw2_npc.py) en lugar de sprites."},
         [O_GAME_LANG] = {"Idioma del juego", "Elige un idioma para saltar la pantalla de idioma del juego al iniciar (al reiniciar)."},
-        [O_MENU_WRAP] = {"El cursor da la vuelta", "Arriba desde la primera fila va a la última y abajo desde la última a la primera: menú de campo, listas de objetos, tiendas y técnicas."},
+        [O_MENU_WRAP] = {"El cursor da la vuelta", "Arriba desde la primera fila va a la última y abajo desde la última a la primera: menú de campo, listas de objetos, tiendas, técnicas y combates."},
+        [O_BATTLE_CURSOR] = {"Recordar el comando", "En combate, el menú se abre en el comando elegido el turno anterior y no en Pelear. Cada combate empieza en Pelear."},
         [O_UI_THEME] = {"Interfaz", "Original: los menús y el HUD del juego. Classic-edit: el mismo estilo, nítido a cualquier resolución, adaptado a 16:9 y con más datos en batalla."},
         [O_DV_INDICATOR] = {"Indicador de DV EXP", "La DV EXP del informe de batalla, en la interfaz Classic-edit: el número que falta para subir, una barra con lo que suma el combate, o número y barra."},
         [O_FAST_TEXT] = {"Texto rápido (mantén X)", "Mantener X avanza los diálogos sin pulsar en cada línea, fuera de combates y juegos de cartas, donde X confirma órdenes. Basado en Dmw2003FastText, de markisha64."},

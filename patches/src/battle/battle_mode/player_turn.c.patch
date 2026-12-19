@@ -1,6 +1,6 @@
---- a/src/battle/battle_mode/player_turn.c
-+++ b/src/battle/battle_mode/player_turn.c
-@@ -49,11 +49,107 @@
+--- a/src/battle/battle_mode/player_turn.c	2026-12-19 18:23:04.728031200 -0300
++++ b/src/battle/battle_mode/player_turn.c	2026-12-19 18:23:13.437124600 -0300
+@@ -49,12 +49,108 @@
                  task->action = 1;
                  task->setSubstate(task, 0);
                  break;
@@ -9,12 +9,12 @@
 +                task->setStep(task, 5); /* runScanPanel: the turn goes on */
 +                break;
 +#endif
-+            }
-+        }
-+        break;
-+    }
-+}
-+
+             }
+         }
+         break;
+     }
+ }
+ 
 +#ifdef NATIVE
 +/* Tells the interface theme (native_ui.h) the enemy in front, as the battle has it now: its battle table's entry, its level
 +   and strength from the encounter and its boosts (stats.c computeEnemyStats), the item it may leave and its chance
@@ -98,16 +98,17 @@
 +            if (children[6].task != NULL && children[6].task->state == TASK_DONE) {
 +                children[6].shotCamera->time = 0; /* its next shot, which shows both models again */
 +                children[6].task->state = TASK_RUN;
-             }
++            }
 +            task->setSubstate(task, 2); /* the command menu, with the cursor on Scan (task->command) */
-         }
-         break;
-     }
- }
++        }
++        break;
++    }
++}
 +#endif
- 
++
  /* Opens the digivolve menu for the active partner and, once a Digimon is
     picked, makes digivolving the action */
+ static inline void runDigivolveMenu(PlayerTurn *task, PlayerTurnChild *children) {
 @@ -97,7 +193,12 @@
          case -1:
              break;
@@ -145,7 +146,32 @@
     and goes back to substate 0, which closes the children. The match depends on the menus'
     results being switches with case -1 first and on each of the two endings
     of the command menu's last step being written out. */
-@@ -317,6 +424,11 @@
+@@ -272,6 +379,9 @@
+     switch (task->state) {
+     case TASK_INIT:
+     default:
++#ifdef NATIVE
++        task->command = BATTLE_COMMAND_ATTACK;
++#endif
+         task->nextState(task);
+         break;
+     case TASK_RUN:
+@@ -281,7 +391,14 @@
+             switch (task->step) {
+             case 0:
+             default:
++#ifdef NATIVE
++                /* battle_cursor_memory: the command menu opens on the last turn's command; a battle's first, on attack */
++                if (!g_battle_cursor_memory) {
++                    task->command = BATTLE_COMMAND_ATTACK;
++                }
++#else
+                 task->command = BATTLE_COMMAND_ATTACK;
++#endif
+                 for (i = 1; i < 7; i++) {
+                     if (children[i].task != NULL) {
+                         children[i].task->setState(children[i].task, 3);
+@@ -317,6 +434,11 @@
              case 4:
                  runSwitchMenu(task, children);
                  break;
@@ -157,7 +183,7 @@
              }
              break;
          case 3:
-@@ -325,6 +437,11 @@
+@@ -325,6 +447,11 @@
          case 4:
              runKnockOutSwitchMenu(task, children);
              break;

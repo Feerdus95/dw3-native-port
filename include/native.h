@@ -35,6 +35,7 @@ extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter C
 extern int g_technique_visuals; /* technique_visuals = 1: mapped player technique effects (mods.c; WFIGHTMN techs.c patch) */
 extern int g_sober_disk_shops; /* sober_disk_shops = 1: Wizardmon sells Sober Disk and confused partners can use items */
 extern int g_battle_form_name; /* battle_form_name = 1: the battle HUD names the partner's current form (mods.c; STFIGHT hud.c patch) */
+extern int g_battle_cursor_memory; /* battle_cursor_memory = 1: the command menu opens on the last turn's command (mods.c; FIGHTSTG player_turn.c patch) */
 extern int g_menu_wrap; /* menu_wrap = 1: a menu's cursor goes round at its ends (mods.c; the menus' patches) */
 /* A list's cursor that went nowhere at its first or last row (old == now: the game's clamp held it)
    goes to the other end. dir: -1 up, 1 down; last: the last row */

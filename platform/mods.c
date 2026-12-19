@@ -21,6 +21,7 @@ int g_save_from_menu = 0; /* the memory card screen was opened from that row: it
 int g_fix_equip_stacking = 0; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (patches: battle/battle_mode/stats.c) */
 int g_battle_form_name = 0; /* battle_form_name = 1: the HUD names the partner's current form (patches: battle/battle_mode/hud.c) */
 int g_menu_wrap = 0; /* menu_wrap = 1: a menu's cursor goes round at its ends (patches: native.h helpers) */
+int g_battle_cursor_memory = 0; /* battle_cursor_memory = 1: the battle's command menu opens on the last turn's command (patches: battle/battle_mode/player_turn.c) */
 int g_ff_menu_speed = 0; /* ff_menu_speed = 1: menus repeat at their normal pace in fast forward (patches: main/pad/port.c) */
 int g_skip_press_start = 0; /* skip_press_start = 1: the title shows its two options, not PRESS START (patches: stdwtitl/menu.c) */
 int g_skip_scenes = 0; /* skip_scenes = 1: square held skips an event's script (patches: field_mode/event.c, player_name/welcome.c) */

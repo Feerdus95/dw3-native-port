@@ -195,7 +195,8 @@ const Lang LANG_IT = {
 
         [O_FIELD_NPC3D] = {"NPC 3D sul campo", "Sperimentale. Disegna alcuni NPC Digimon sul campo come modelli 3D da data/custom (creati con tools/dw2_npc.py) invece degli sprite."},
         [O_GAME_LANG] = {"Lingua del gioco", "Scegli una lingua per saltare la schermata della lingua all'avvio (al riavvio)."},
-        [O_MENU_WRAP] = {"Cursore a giro", "Su dalla prima riga porta all'ultima e giù dall'ultima alla prima: menu, liste oggetti, negozi e tecniche."},
+        [O_MENU_WRAP] = {"Cursore a giro", "Su dalla prima riga porta all'ultima e giù dall'ultima alla prima: menu, liste oggetti, negozi, tecniche e lotte."},
+        [O_BATTLE_CURSOR] = {"Ricorda il comando", "In lotta il menu si apre sul comando scelto nel turno prima e non sul primo. Ogni lotta comincia dal primo."},
         [O_UI_THEME] = {"Interfaccia", "Original: i menu e l'HUD del gioco. Classic-edit: lo stesso stile, nitido a ogni risoluzione, adattato al 16:9, con più dati in battaglia."},
         [O_DV_INDICATOR] = {"Indicatore DV EXP", "La DV EXP nel resoconto di battaglia, con l'interfaccia Classic-edit: il numero che manca al livello, una barra con il guadagno della lotta, o entrambi."},
         [O_FAST_TEXT] = {"Testo rapido (tieni X)", "Tenere premuto X fa avanzare i dialoghi senza premere a ogni riga, fuori da battaglie e giochi di carte, dove X conferma i comandi. Da Dmw2003FastText di markisha64."},
