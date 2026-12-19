@@ -99,6 +99,50 @@ SHEETS = """
 """
 
 
+# Where the sheet's background is a colour of the Digimon too, and went with it: the colour to put back, the box of the cut sprite
+# whose enclosed gaps it fills, and a point in each gap there that is one. MetalSeadramon's outlines are the black of its sheet:
+# only what is wide enough is a gap
+MEND = {"313_Omegamon": ((255, 255, 255), (0, 0, 114, 154), ((35, 31), (78, 30), (80, 31))),
+        "332_Armagemon": ((255, 255, 255), (24, 92, 56, 128), ((35, 115),)),
+        "315_ImperialdramonFighter": ((240, 248, 248), (33, 58, 48, 76), ()),
+        "359_MetalSeadramon": ((0, 0, 0), None, ())}
+
+
+def mend(sprite, name):
+    if name not in MEND:
+        return sprite
+    colour, box, gaps = MEND[name]
+    px, (w, h) = sprite.load(), sprite.size
+    clear = {(x, y) for y in range(-2, h + 2) for x in range(-2, w + 2) if not (0 <= x < w and 0 <= y < h and px[x, y][3] >= 128)}
+    if box is None:
+        wide = set()
+        for x, y in clear:
+            block = {(x + i, y + j) for i in range(3) for j in range(3)}
+            if block <= clear:
+                wide |= block
+        fill = clear - wide
+    else:
+        fill, seen = set(), set()
+        for start in clear:
+            if start in seen:
+                continue
+            seen.add(start)
+            region, todo = {start}, [start]
+            while todo:
+                x, y = todo.pop()
+                for p in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+                    if p in clear and p not in seen:
+                        seen.add(p)
+                        region.add(p)
+                        todo.append(p)
+            if all(box[0] <= x < box[2] and box[1] <= y < box[3] for x, y in region) and not region.intersection(gaps):
+                fill |= region
+    for x, y in fill:
+        if 0 <= x < w and 0 <= y < h:
+            px[x, y] = (*colour, 255)
+    return sprite
+
+
 def main_sprite(path):
     """The top left of the large frames, with whatever detached pieces lie within its box"""
     im = Image.open(path).convert("RGBA")
@@ -186,7 +230,7 @@ def main():
             if not (source / f"{name}.png").exists():
                 absent.append(name)
                 continue
-            cut[name] = main_sprite(source / f"{name}.png")
+            cut[name] = mend(main_sprite(source / f"{name}.png"), name)
             cut[name].save(OUT / f"{name}.png")
         shown = name.split("_", 1)[-1].replace("-1", "")
         entries[number] = {"name": NAMES.get(number, shown), "src": f"{name}.png", **framing(cut[name], FACE.get(name), name in RIGHT)}
