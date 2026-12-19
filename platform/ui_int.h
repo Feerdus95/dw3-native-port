@@ -13,7 +13,7 @@
 #define UI_MAX_FONTS 16
 #define UI_MAX_TEX 512
 #define UI_MAX_PTS 16
-#define UI_MAX_FRAMES 64
+#define UI_MAX_FRAMES 128
 #define UI_MAX_DEPTH 32
 #define UI_MAX_FPOOL 4096
 #define UI_MAX_GRAD 256

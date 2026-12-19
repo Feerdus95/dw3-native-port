@@ -50,18 +50,22 @@
     {
      "type": "image",
      "id": "portrait",
-     "src": "disc:status/portraits",
+     "src": "disc:status/portraits_idle",
      "x": 4,
      "y": 8,
      "w": 34,
      "h": 38,
      "frames": {
       "grid": [
-       8,
-       1
+       12,
+       8
       ]
      },
-     "frame": "{item}.partner",
+     "frame": "{item}.partner * 12",
+     "frame_anim": [
+      12,
+      4.615
+     ],
      "filter": "nearest"
     },
     {

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **The partners move again in the field menu** with the classic-edit theme: the party cards' sprites play the game's own idle animation, at its pace, instead of standing on its first frame. For themes: the picture `disc:status/portraits_idle`, and `frame_anim` now also runs from a `frame` that is an expression.
+
 ## v1.1.1
 
 - **Battles at x2 no longer freeze the picture.** Fast forward drew the frame meant for one screen buffer and showed the other: at x2 that was always the same one, so the picture stood still while the fight went on. x3 and x5 showed a picture one step late. The options menu opened in fast forward also waits for a frame that was drawn.

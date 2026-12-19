@@ -218,6 +218,24 @@ int main(void) {
         ui_rasterize(&dl, px, 640, 480);
         assert((pix(px, 640, 1, 1) & 0xFFFFFF) == 0x00FF00 && (pix(px, 640, 40, 20) & 0xFFFFFF) == 0x00FF00 && (pix(px, 640, 78, 38) & 0xFFFFFF) == 0x00FF00);
         ui_theme_free(n);
+
+        /* frame_anim runs on from a frame that is an expression (the field menu's partners): both cells are shown in turn */
+        put("ui/n/screens/s.json", "{\"screen\":\"s\",\"elements\":[{\"type\":\"image\",\"id\":\"b\",\"src\":\"two.png\",\"w\":40,\"h\":20,"
+                                   "\"frames\":{\"grid\":[2,1]},\"frame\":\"player.hp * 0\",\"frame_anim\":[2,2],\"filter\":\"nearest\"}]}");
+        n = load("ui/n", &e);
+        assert(n != NULL && e.errors == 0);
+        ui_screen_show(n, 0, 1);
+        {
+            int red = 0, green = 0, k;
+
+            for (k = 0; k < 20; k++) {
+                ui_frame(n, &v, 0.1f, &dl);
+                ui_rasterize(&dl, px, 640, 480);
+                red += (pix(px, 640, 40, 20) & 0xFFFFFF) == 0x0000FF, green += (pix(px, 640, 40, 20) & 0xFFFFFF) == 0x00FF00;
+            }
+            assert(red >= 5 && green >= 5);
+        }
+        ui_theme_free(n);
     }
 
     /* filled(): a cell of an image with anything drawn in it; a missing local/ picture has none, an image no element shows is named */
@@ -349,7 +367,7 @@ int main(void) {
     }
     /* the game's own pictures, when the disc's data is here (CI has none) */
     {
-        static const struct { const char *spec; int w, h; } PICS[] = {{"status/portraits", 272, 38}, {"status/portrait/2", 34, 38}, {"status/bg", 96, 96},
+        static const struct { const char *spec; int w, h; } PICS[] = {{"status/portraits", 272, 38}, {"status/portraits_idle", 408, 304}, {"status/portrait/2", 34, 38}, {"status/bg", 96, 96},
             {"status/bg/426x240", 426, 240}, {"status/map", 392, 352}, {"status/spots", 950, 25}, {"status/cursor", 117, 31}, {"status/pointer", 39, 21}};
         int w, h, n;
         uint8_t *img;
@@ -366,6 +384,36 @@ int main(void) {
             for (n = 0; n < 34 * 38 * 8 && (img[n * 4 + 3] == 0); n++) {}
             assert(n < 34 * 38 * 8); /* something is drawn */
             SDL_free(img);
+            { /* the idle round: no step is cut by its cell (as many pixels as the sheet's frame), and the second one moves */
+                static const int SECOND[8] = {8, 15, 12, 4, 26, 1, 18, 22}, THIRD[8] = {9, 16, 13, 5, 27, 2, 19, 23};
+                uint8_t *idle = ui_disc_image("status/portraits_idle", &w, &h);
+                int p, s, x, y;
+
+                for (p = 0; p < 8; p++) {
+                    int moved = 0;
+
+                    for (s = 1; s <= 2; s++) {
+                        char spec[32];
+                        int fw, fh, want = 0, have = 0;
+
+                        SDL_snprintf(spec, sizeof spec, "status/frame/%d", s == 1 ? SECOND[p] : THIRD[p]);
+                        img = ui_disc_image(spec, &fw, &fh);
+                        for (n = 0; n < fw * fh; n++) want += img[n * 4 + 3] != 0;
+                        SDL_free(img);
+                        for (y = 0; y < 38; y++) {
+                            for (x = 0; x < 34; x++) {
+                                const uint8_t *q = idle + ((p * 38 + y) * 408 + s * 34 + x) * 4;
+
+                                have += q[3] != 0, moved |= SDL_memcmp(q, q - s * 34 * 4, 4) != 0;
+                            }
+                        }
+                        if (have != want) printf("partner %d step %d: %d of %d pixels\n", p, s, have, want);
+                        assert(have == want);
+                    }
+                    assert(moved);
+                }
+                SDL_free(idle);
+            }
         } else puts("ui: no disc data, pictures not checked");
     }
 

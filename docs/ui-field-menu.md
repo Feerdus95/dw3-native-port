@@ -16,6 +16,7 @@ A "strip" is cells side by side of one size: use `"frames": {"grid": [cells, 1]}
 | source | picture | use |
 |---|---|---|
 | `portraits` | strip of 8 cells of 34x38 (272x38), cell = PARTNER index 0..7 (STSTATUS_partnerAnims order), frame 0 of each, centred by its drawn box, feet kept | `frames: {grid: [8, 1]}`, `frame: "<partner>"` |
+| `portraits_idle` | the same cells moving, 408x304: a row per partner, 12 steps of its idle round (STSTATUS_partnerAnims, a step every 13 ticks; rounds of 4 and 6 steps, both whole in 12) | `frames: {grid: [12, 8]}`, `frame: "<partner> * 12"`, `frame_anim: [12, 4.615]` |
 | `portrait/N` | one cell (34x38), partner N | |
 | `bg` | the backdrop's tile, 96x96, opaque (status sprite 0x1D: two crates and a gap, period 96 both ways) | a `nine` with `slice: [0,0,0,0]`, `tile: true`, any size (fills 4:3 and 16:9) |
 | `bg/WxH` | the same tiled to W x H (at most 1024x1024; costs W*H*4 bytes) | a plain `image` |
@@ -95,7 +96,7 @@ is the item list. Texts are the game's own (TEXT_STATUS, item and skill names); 
 | `field.panel` | beside the cards: 0 nothing, 1 rows (menu, item kinds, quit), 2 techniques, 3 the item in use, 4 a two-way choice |
 | `field.title`, `.title_band` | the title band's text; 0 none, 1 short, 2 long (over 22 letters: the band widens) |
 | `field.help_lines`, `.help1`, `.help2`, `.note` | the help band: lines (0 none), the two lines, the right of line 2 (a technique's MP) |
-| `field.card` (list) `[].on` `.name` `.partner` `.species` `.level` `.hp` `.max_hp` `.mp` `.max_mp` `.element_id` `.attribute_id` `.health` | the party's cards; `partner` is the portrait: `disc:status/portraits` frame `{item}.partner` |
+| `field.card` (list) `[].on` `.name` `.partner` `.species` `.level` `.hp` `.max_hp` `.mp` `.max_mp` `.element_id` `.attribute_id` `.health` | the party's cards; `partner` is the portrait: `disc:status/portraits_idle` from frame `{item}.partner * 12` |
 | `field.sel`, `field.first`, `field.arrow` | the card under the cursor (-1 none), the card picked first on the order screen (-1), the swap arrow: 0 none, 1 cards 1-2, 2 cards 2-3, 3 cards 1-3 |
 | `field.row` (list) `[].label` `.enabled` `.cost` `.icon`, `field.row_sel`, `.row_locked`, `.row_title` | the panel's rows, the one under the cursor, a pick made (cursor stops), the heading of techniques and the choice |
 | `field.money`, `.money_on`, `.money_label` | BIT and its panel |

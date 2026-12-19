@@ -154,7 +154,7 @@ static void frame_rect(Fr *f, UiNode *n, UiTex *tx, float r[4]) {
     int idx = p->frame;
 
     if (n->frame_expr >= 0) idx = (int)ui_expr_num(f->t, n->frame_expr);
-    else if (p->frame_fps > 0 && p->frame_count > 0) idx += (int)(f->t->time * p->frame_fps) % p->frame_count;
+    if (p->frame_fps > 0 && p->frame_count > 0) idx += (int)(f->t->time * p->frame_fps) % p->frame_count;
     if (p->nframes > 0 && p->frames != NULL) {
         idx %= p->nframes;
         if (idx < 0) idx += p->nframes;

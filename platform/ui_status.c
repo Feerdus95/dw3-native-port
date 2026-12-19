@@ -9,7 +9,14 @@
 enum { F_MENU_TEXTURES = 647, F_STATUS_SPRITES = 1028, F_STATUS_BG = 0x799 };
 enum { SHEET_STATUS, SHEET_MAP, SHEET_TOWNS, SHEET_SPOTS };
 
-static const uint8_t PARTNER_FRAME[8] = {7, 14, 11, 3, 25, 0, 17, 21}; /* STSTATUS_partnerAnims[p].frames[0] */
+/* STSTATUS_partnerAnims[p].frames, the rounds of 4 and of 6 repeated up to IDLE_STEPS */
+#define IDLE_STEPS 12
+static const uint8_t PARTNER_FRAMES[8][6] = {{7, 8, 9, 10, 9, 8}, {14, 15, 16, 15}, {11, 12, 13, 12}, {3, 4, 5, 6, 5, 4},
+                                             {25, 26, 27, 28, 27, 26}, {0, 1, 2, 1}, {17, 18, 19, 20, 19, 18}, {21, 22, 23, 24, 23, 22}};
+
+static int idle_frame(int p, int step) {
+    return PARTNER_FRAMES[p][step % (PARTNER_FRAMES[p][4] ? 6 : 4)];
+}
 
 static uint32_t u32le(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 
@@ -118,21 +125,26 @@ static uint8_t *cropped(Disc *d, int sheet, int frame, int *w, int *h) {
     return (uint8_t *)px;
 }
 
-/* a partner's portrait into a 34x38 cell: the drawn pixels' box centred across, its top where the frame puts it (the origin is 1 down) */
-static void portrait(Disc *d, int p, uint32_t *cell, int stride) {
+/* a step of a partner's idle round into a 34x38 cell: the first step's drawn pixels' box centred across, its top where the frame puts it (the
+   origin is 1 down); the others keep its place, so they move as the game's do */
+static void portrait(Disc *d, int p, int step, uint32_t *cell, int stride) {
     uint32_t scratch[96 * 96];
     int x0 = 96, y0 = 96, x1 = 0, y1 = 0, x, y;
 
     SDL_memset(scratch, 0, sizeof scratch);
-    draw(d, SHEET_STATUS, PARTNER_FRAME[p], NULL, scratch, 96, 96, 48, 48);
+    draw(d, SHEET_STATUS, idle_frame(p, 0), NULL, scratch, 96, 96, 48, 48);
     for (y = 0; y < 96; y++) {
         for (x = 0; x < 96; x++) {
             if (scratch[y * 96 + x] >> 24 == 0) continue;
             x0 = SDL_min(x0, x), y0 = SDL_min(y0, y), x1 = SDL_max(x1, x + 1), y1 = SDL_max(y1, y + 1);
         }
     }
-    for (y = y0; y < y1; y++) {
-        for (x = x0; x < x1; x++) {
+    if (step != 0) {
+        SDL_memset(scratch, 0, sizeof scratch);
+        draw(d, SHEET_STATUS, idle_frame(p, step), NULL, scratch, 96, 96, 48, 48);
+    }
+    for (y = 0; y < 96; y++) {
+        for (x = 0; x < 96; x++) {
             int dx = (34 - (x1 - x0)) / 2 + x - x0, dy = SDL_max(0, y0 - 47) + y - y0;
 
             if (dx >= 0 && dx < 34 && dy >= 0 && dy < 38) cell[dy * stride + dx] = scratch[y * 96 + x];
@@ -153,7 +165,7 @@ static uint32_t *bg_tile(Disc *d) {
     return t;
 }
 
-/* "portraits", "portrait/3", "bg", "bg/426x240", "map@1", "spot/5", "town/9", "frame/40": see docs/ui-field-menu.md */
+/* "portraits", "portraits_idle", "portrait/3", "bg", "bg/426x240", "map@1", "spot/5", "town/9", "frame/40": see docs/ui-field-menu.md */
 uint8_t *ui_status_image(const char *spec, int *w, int *h) {
     char name[24];
     const char *arg = strchr(spec, '/'), *at = strchr(spec, '@');
@@ -170,12 +182,17 @@ uint8_t *ui_status_image(const char *spec, int *w, int *h) {
     if (strcmp(name, "portraits") == 0 && !arg) {
         uint32_t *px = new_px(34 * 8, 38);
 
-        for (i = 0; px && i < 8; i++) portrait(&d, i, px + i * 34, 34 * 8);
+        for (i = 0; px && i < 8; i++) portrait(&d, i, 0, px + i * 34, 34 * 8);
         *w = 34 * 8, *h = 38, out = (uint8_t *)px;
+    } else if (strcmp(name, "portraits_idle") == 0 && !arg) {
+        uint32_t *px = new_px(34 * IDLE_STEPS, 38 * 8);
+
+        for (i = 0; px && i < 8 * IDLE_STEPS; i++) portrait(&d, i / IDLE_STEPS, i % IDLE_STEPS, px + i / IDLE_STEPS * 38 * 34 * IDLE_STEPS + i % IDLE_STEPS * 34, 34 * IDLE_STEPS);
+        *w = 34 * IDLE_STEPS, *h = 38 * 8, out = (uint8_t *)px;
     } else if (strcmp(name, "portrait") == 0 && arg && n >= 0 && n < 8) {
         uint32_t *px = new_px(34, 38);
 
-        if (px) portrait(&d, n, px, 34);
+        if (px) portrait(&d, n, 0, px, 34);
         *w = 34, *h = 38, out = (uint8_t *)px;
     } else if (strcmp(name, "bg") == 0) {
         uint32_t *t = bg_tile(&d);
