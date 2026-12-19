@@ -1,0 +1,68 @@
+{
+ "screen": "field_minimap",
+ "elements": [
+  {
+   "type": "group",
+   "id": "map",
+   "x": -8,
+   "y": 8,
+   "w": 80,
+   "h": 62,
+   "anchor": "tr",
+   "anim": [
+    {
+     "on": "show",
+     "dur": 0.15,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0
+      },
+      {
+       "t": 0.15,
+       "opacity": 1
+      }
+     ]
+    },
+    {
+     "on": "hide",
+     "dur": 0.1,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 1
+      },
+      {
+       "t": 0.1,
+       "opacity": 0
+      }
+     ]
+    }
+   ],
+   "children": [
+    {
+     "type": "image",
+     "id": "ring",
+     "src": "frames/mm_ring.png",
+     "x": 0,
+     "y": 0,
+     "w": 82,
+     "h": 64,
+     "filter": "nearest"
+    },
+    {
+     "type": "image",
+     "id": "map",
+     "bind": "minimap.smooth",
+     "x": 3,
+     "y": 3,
+     "w": 74,
+     "h": 56,
+     "filter": "linear"
+    }
+   ]
+  }
+ ]
+}

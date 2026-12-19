@@ -12,6 +12,7 @@ And the port's other texts: 14 fast travel's question, 15 DIGILOG's name (the
 journal), 16-17 its tabs (active, done), 18-109 each story step's title and
 text (GAME.progress 0 to 0x2D), 110-112 the bar's kinds (main, side, done),
 then from 113 each side quest's text (ststatus/item_list.c's SIDE_QUESTS).
+The last ones, 256-259, are the minimap's: exit, person, objective, hide.
 lat.toml is RETRAD's: only the indices whose text differs from spn.toml's.
 """
 import json

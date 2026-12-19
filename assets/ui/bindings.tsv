@@ -665,6 +665,22 @@ cardgame.menu	number	0	1	1: the battle menu is up
 cardgame.menu_row	number	0	4	The menu row the cursor is on
 cardgame.menu_item	list	0	5	The menu's rows
 cardgame.menu_item[].label	text	0	0	A row: Hand, Field, Trash, Cancel, Surrender
+minimap.smooth	image	0	0	The map round the player, 72 x 54 units and a unit round it for the sensor's line, smooth (222 x 168 pixels)
+minimap.pixel	image	0	0	The map round the player in the Tree Boots' radar's look, 70 x 56 units, a pixel each
+minimap.smooth_full	image	0	0	The whole map, smooth: 168 units high, 214 wide (280 when minimap.wide), and a unit round it
+minimap.pixel_full	image	0	0	The whole map in the radar's look: 214 x 168 units (280 wide when minimap.wide)
+minimap.wide	number	0	1	1: the whole map takes the wide window
+minimap.level	number	0	3	The encounter sensor: 0 nothing here or off, 1 far, 2 near, 3 at hand
+minimap.name	text	0	0	The place's name
+minimap.exit_label	text	0	0	The legend's word for an exit
+minimap.person_label	text	0	0	The legend's word for a person
+minimap.goal_label	text	0	0	The legend's word for the exit to the story's next step
+minimap.has_goal	number	0	1	1: an exit of this map leads to the story's next step
+minimap.hide_label	text	0	0	What L2 does in the whole map: hides it
+minimap.hide_w	number	0	120	That label's width in units
+minimap.key	image	0	0	L2's prompt as a picture, as the keys or pad in use show it
+minimap.has_key	number	0	1	1: L2's prompt has a picture (else its text)
+minimap.key_text	text	0	0	L2's key or button as text
 prompt.l1	text	0	0	The key or button of L1 as text, for when it has no picture
 prompt.r1	text	0	0	The key or button of R1 as text
 prompt.l1_img	image	0	0	L1's prompt as a picture, as the keys or pad in use show it

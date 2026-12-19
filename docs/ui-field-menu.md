@@ -169,3 +169,17 @@ picture 192 x 50, 136 x 50 in 4:3, cover-fitted, with the place as a caption and
 | `journal.help1`, `.help2`, `.can_map`, `.hint_select` `_tabs` `_back` `_map` | the entry's text (two lines), cross shows its area, the foot's keys |
 
 Components `dl_row` / `dl_row_n`; frames `dl_*.png` (tools/ui_frames.py, `digilog()`). The selected row's title scrolls (marquee); the others are cut.
+
+## Minimap (`field_minimap`, `field_minimap_full`)
+
+Adapter `platform/ui_minimap.c`, fed by the patched field (`field.c`, `include/native_ui_minimap.h`). The map itself is an image value the adapter draws; the screen gives its frame, place and words. The original interface has its own theme folder, `assets/ui/classic`, with these two screens alone, read only while the option is on.
+
+| binding | meaning |
+|---|---|
+| `minimap.smooth`, `.pixel` | the corner's map, in classic-edit's look (72 x 54 units and 1 more round it, which the sensor colours) or the Tree Boots' radar's (70 x 56, a pixel a unit: `"filter": "nearest"`) |
+| `minimap.smooth_full`, `.pixel_full`, `.wide` | the whole map, 168 high and 214 wide, or 280 when `wide` is 1 |
+| `minimap.level` | the sensor: 0 off or nothing here, 1 far, 2 near, 3 at hand |
+| `minimap.name`, `.exit_label`, `.person_label`, `.goal_label`, `.has_goal` | the place's name and the legend; 1 when an exit leads to the objective |
+| `minimap.hide_label`, `.hide_w`, `.key`, `.has_key`, `.key_text` | what L2 does, that text's width, and L2's prompt (its text when it has no picture) |
+
+Frames `mm_*.png` (tools/ui_frames.py, `minimap()`).

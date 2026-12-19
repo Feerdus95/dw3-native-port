@@ -1,0 +1,37 @@
+/* Native port: the field's minimap (minimap, encounter_sensor: the options menu). What the patched field (patches/src/field/field_mode/field.c)
+   tells platform/ui_minimap.c, which draws the map for the interface themes (screens "field_minimap" and "field_minimap_full").
+   Plain types only. Included by native.h. Places are the field's pixels. */
+#ifndef NATIVE_UI_MINIMAP_H
+#define NATIVE_UI_MINIMAP_H
+
+#define NUI_MM_EXITS 32  /* a trigger's slot is 5 bits */
+#define NUI_MM_PEOPLE 15 /* FieldChildren.npcs */
+
+typedef struct {
+    int size;       /* 0 the corner's, 1 the whole map (L2 goes round: small, large, hidden) */
+    int x, y, dir;  /* the player; 0 down, then clockwise: 2 left, 4 up, 6 right */
+    int level;      /* the encounter sensor: 0 nothing to find here (or off), 1 far, 2 near, 3 at hand */
+    int nexits, npeople;
+    struct {
+        int x, y;
+        int goal;   /* it leads to the story's next step (map_objective) */
+    } exit[NUI_MM_EXITS];
+    struct {
+        int x, y;
+    } person[NUI_MM_PEOPLE];
+    char name[48];  /* the place's, UTF-8 */
+    char exit_label[24], person_label[24], goal_label[24], hide_label[24];
+} NativeUiMinimap;
+
+extern int g_minimap;          /* minimap = 1 (mods.c) */
+extern int g_encounter_sensor; /* encounter_sensor = 0: the minimap without the pulse (mods.c) */
+
+/* Every frame the player has the field */
+void native_ui_minimap(const NativeUiMinimap *m);
+/* A new field or floor: the ground, w x h bytes to fill, one for each 2 x 2 pixels (1: walkable); NULL without memory */
+unsigned char *native_minimap_ground(int w, int h);
+/* The Tree Boots' hint (level 0 far, 1 near, 2 close) of the tree searched at x, y, every frame of it: 1 when the minimap is
+   up and shows it, and the game's own panel is left out */
+int native_minimap_hint(int level, int x, int y);
+
+#endif

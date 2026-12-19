@@ -13,6 +13,7 @@ The pieces, each writing <name> and giving back its rows (lists of RGBA tuples):
   rule(name, w, colors)             a divider, a row per colour; stretched in x
   strip(name, frames)               frames of one size side by side ("frames": {"grid": [N, 1]})
   digilog()                         the Digilog's badges, tag, boxes, picture frame and tick
+  minimap()                         the field map's frames, panels and signs (the original theme's signs too)
 """
 import struct
 import sys
@@ -361,6 +362,42 @@ def digilog():
     png("dl_tick.png", [[rgba(DONE_RIM_HI) if c == "g" else CLEAR for c in row] for row in tick])
 
 
+
+def minimap():
+    """the minimap's: its frames (the window is the map: 72 x 54, and the whole map's 214 and 280 x 168), the whole map's panels and the legend's
+    signs; the original theme's signs (assets/ui/classic) are the glyphs platform/ui_minimap.c draws on its map"""
+    ring("mm_ring.png", 72, 54)
+    for name, w in (("mm_full", 214), ("mm_wide", 280)):
+        ring(f"{name}_ring.png", w, 168)
+        panel(f"{name}_panel.png", w + 20, 224, 7)
+
+    def sign(name, parts, size=8, k=6):
+        """parts: (kind, reach in units, colour), one over the other, k pixels a unit, edges smoothed"""
+        def at(x, y):
+            out, alpha = (0, 0, 0), 0
+            for kind, reach, c in parts:
+                n = 0
+                for j in range(4):
+                    for i in range(4):
+                        dx, dy = (x + (i + 0.5) / 4) / k - size / 2, (y + (j + 0.5) / 4) / k - size / 2
+                        n += (abs(dx) + abs(dy) if kind == "diamond" else (dx * dx + dy * dy) ** 0.5) <= reach
+                if n:
+                    out, alpha = (lerp(out, rgba(c)[:3], n / 16) if alpha else rgba(c)[:3]), max(alpha, n * 255 // 16)
+            return (*out, alpha)
+
+        png(name, [[at(x, y) for x in range(size * k)] for y in range(size * k)])
+
+    sign("mm_exit.png", [("diamond", 3.5, RULE_DARK), ("diamond", 2.5, 0xFFD84A)])
+    sign("mm_person.png", [("disc", 2.2, RULE_DARK), ("disc", 1.5, 0xFFFFFF)])
+    sign("mm_goal.png", [("disc", 3.7, RULE_DARK), ("disc", 3, 0xFF7028), ("disc", 1.4, 0xFFFFFF)])
+
+    ink = {"k": rgba(0x180839), "y": rgba(0xFFDE00), "r": rgba(0xDE0000), "w": rgba(0xFFFFFF), ".": CLEAR}
+    for name, rows in (("exit", ["..k..", ".kyk.", "kyyyk", ".kyk.", "..k.."]), ("person", ["kkkk", "kwwk", "kwwk", "kkkk"]),
+                       ("goal", ["..kkk..", ".krrrk.", "krwwwrk", "krwwwrk", "krwwwrk", ".krrrk.", "..kkk.."])):
+        (OUT.parents[1] / "classic/frames").mkdir(parents=True, exist_ok=True)
+        png(f"../../classic/frames/mm_{name}.png", [[ink[c] for c in row] for row in rows])
+
+
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     hud()
@@ -370,3 +407,4 @@ if __name__ == "__main__":
     partners()
     report_scan()
     digilog()
+    minimap()

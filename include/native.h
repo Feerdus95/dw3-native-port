@@ -389,6 +389,7 @@ int native_visual_archive_enabled(int archive); /* selected archive contains pre
 #include "native_ui.h"
 #include "native_ui_map.h"
 #include "native_ui_field.h"
+#include "native_ui_minimap.h"
 #include "native_ui_cards_deck.h"
 #include "native_ui_cards_shop.h"
 #include "native_ui_cards_duel.h"

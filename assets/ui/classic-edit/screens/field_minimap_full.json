@@ -1,0 +1,471 @@
+{
+ "screen": "field_minimap_full",
+ "elements": [
+  {
+   "type": "group",
+   "id": "n",
+   "x": 0,
+   "y": 8,
+   "w": 234,
+   "h": 224,
+   "anchor": "tc",
+   "visible": "minimap.wide == 0",
+   "anim": [
+    {
+     "on": "show",
+     "dur": 0.15,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0
+      },
+      {
+       "t": 0.15,
+       "opacity": 1
+      }
+     ]
+    },
+    {
+     "on": "hide",
+     "dur": 0.1,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 1
+      },
+      {
+       "t": 0.1,
+       "opacity": 0
+      }
+     ]
+    }
+   ],
+   "children": [
+    {
+     "type": "image",
+     "id": "panel",
+     "src": "frames/mm_full_panel.png",
+     "x": 0,
+     "y": 0,
+     "w": 236,
+     "h": 226,
+     "filter": "nearest",
+     "opacity": 0.92
+    },
+    {
+     "type": "image",
+     "id": "ring",
+     "src": "frames/mm_full_ring.png",
+     "x": 6,
+     "y": 20,
+     "w": 224,
+     "h": 178,
+     "filter": "nearest"
+    },
+    {
+     "type": "image",
+     "id": "map",
+     "bind": "minimap.smooth_full",
+     "x": 9,
+     "y": 23,
+     "w": 216,
+     "h": 170,
+     "filter": "linear"
+    },
+    {
+     "type": "text",
+     "id": "name",
+     "x": 12,
+     "y": 7,
+     "w": 130,
+     "h": 14,
+     "text": "{minimap.name}",
+     "font": "f1_yellow",
+     "size": 12,
+     "color": "#ffffff"
+    },
+    {
+     "type": "group",
+     "id": "hide",
+     "x": 0,
+     "y": 0,
+     "w": 234,
+     "h": 22,
+     "x_bind": "0 - minimap.hide_w",
+     "children": [
+      {
+       "type": "image",
+       "id": "l2",
+       "bind": "minimap.key",
+       "x": 207,
+       "y": 6,
+       "w": 12,
+       "h": 12,
+       "filter": "linear",
+       "visible": "minimap.has_key == 1"
+      },
+      {
+       "type": "text",
+       "id": "l2_text",
+       "x": 189,
+       "y": 7,
+       "w": 30,
+       "h": 14,
+       "text": "{minimap.key_text}",
+       "font": "f1_yellow",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right",
+       "visible": "minimap.has_key == 0"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "id": "hide_label",
+     "x": 122,
+     "y": 7,
+     "w": 100,
+     "h": 14,
+     "text": "{minimap.hide_label}",
+     "font": "f1",
+     "size": 12,
+     "color": "#ffffff",
+     "align": "right"
+    },
+    {
+     "type": "group",
+     "id": "key_exit",
+     "x": 12,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_exit.png",
+       "x": 0,
+       "y": 3,
+       "w": 8,
+       "h": 8,
+       "filter": "linear"
+      },
+      {
+       "type": "text",
+       "id": "exit",
+       "x": 10,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.exit_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "key_person",
+     "x": 78,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_person.png",
+       "x": 0,
+       "y": 3,
+       "w": 8,
+       "h": 8,
+       "filter": "linear"
+      },
+      {
+       "type": "text",
+       "id": "person",
+       "x": 10,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.person_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "key_goal",
+     "x": 144,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "visible": "minimap.has_goal == 1",
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_goal.png",
+       "x": 0,
+       "y": 3,
+       "w": 8,
+       "h": 8,
+       "filter": "linear"
+      },
+      {
+       "type": "text",
+       "id": "goal",
+       "x": 10,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.goal_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "id": "w",
+   "x": 0,
+   "y": 8,
+   "w": 300,
+   "h": 224,
+   "anchor": "tc",
+   "visible": "minimap.wide == 1",
+   "anim": [
+    {
+     "on": "show",
+     "dur": 0.15,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0
+      },
+      {
+       "t": 0.15,
+       "opacity": 1
+      }
+     ]
+    },
+    {
+     "on": "hide",
+     "dur": 0.1,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 1
+      },
+      {
+       "t": 0.1,
+       "opacity": 0
+      }
+     ]
+    }
+   ],
+   "children": [
+    {
+     "type": "image",
+     "id": "panel",
+     "src": "frames/mm_wide_panel.png",
+     "x": 0,
+     "y": 0,
+     "w": 302,
+     "h": 226,
+     "filter": "nearest",
+     "opacity": 0.92
+    },
+    {
+     "type": "image",
+     "id": "ring",
+     "src": "frames/mm_wide_ring.png",
+     "x": 6,
+     "y": 20,
+     "w": 290,
+     "h": 178,
+     "filter": "nearest"
+    },
+    {
+     "type": "image",
+     "id": "map",
+     "bind": "minimap.smooth_full",
+     "x": 9,
+     "y": 23,
+     "w": 282,
+     "h": 170,
+     "filter": "linear"
+    },
+    {
+     "type": "text",
+     "id": "name",
+     "x": 12,
+     "y": 7,
+     "w": 130,
+     "h": 14,
+     "text": "{minimap.name}",
+     "font": "f1_yellow",
+     "size": 12,
+     "color": "#ffffff"
+    },
+    {
+     "type": "group",
+     "id": "hide",
+     "x": 0,
+     "y": 0,
+     "w": 300,
+     "h": 22,
+     "x_bind": "0 - minimap.hide_w",
+     "children": [
+      {
+       "type": "image",
+       "id": "l2",
+       "bind": "minimap.key",
+       "x": 273,
+       "y": 6,
+       "w": 12,
+       "h": 12,
+       "filter": "linear",
+       "visible": "minimap.has_key == 1"
+      },
+      {
+       "type": "text",
+       "id": "l2_text",
+       "x": 255,
+       "y": 7,
+       "w": 30,
+       "h": 14,
+       "text": "{minimap.key_text}",
+       "font": "f1_yellow",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right",
+       "visible": "minimap.has_key == 0"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "id": "hide_label",
+     "x": 188,
+     "y": 7,
+     "w": 100,
+     "h": 14,
+     "text": "{minimap.hide_label}",
+     "font": "f1",
+     "size": 12,
+     "color": "#ffffff",
+     "align": "right"
+    },
+    {
+     "type": "group",
+     "id": "key_exit",
+     "x": 12,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_exit.png",
+       "x": 0,
+       "y": 3,
+       "w": 8,
+       "h": 8,
+       "filter": "linear"
+      },
+      {
+       "type": "text",
+       "id": "exit",
+       "x": 10,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.exit_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "key_person",
+     "x": 78,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_person.png",
+       "x": 0,
+       "y": 3,
+       "w": 8,
+       "h": 8,
+       "filter": "linear"
+      },
+      {
+       "type": "text",
+       "id": "person",
+       "x": 10,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.person_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "key_goal",
+     "x": 144,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "visible": "minimap.has_goal == 1",
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_goal.png",
+       "x": 0,
+       "y": 3,
+       "w": 8,
+       "h": 8,
+       "filter": "linear"
+      },
+      {
+       "type": "text",
+       "id": "goal",
+       "x": 10,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.goal_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

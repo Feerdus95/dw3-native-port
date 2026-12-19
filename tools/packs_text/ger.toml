@@ -255,4 +255,8 @@ strings = [
 	"GEGNER",
 	"SPIELER",
 	"PASSEN",
+	"Ausgang",
+	"Person",
+	"Ziel",
+	"Verbergen",
 ]

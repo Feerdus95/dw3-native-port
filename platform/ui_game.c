@@ -1,5 +1,5 @@
 /* The game's side of the UI themes (ui_game.h): picks and loads the theme, merges the adapters' bindings into the one table themes are
-   checked against, and makes the frame the renderers draw. With the theme "classic" none of it runs. */
+   checked against, and makes the frame the renderers draw. With the theme "classic" none of it runs, but for the minimap. */
 #include <SDL3/SDL.h>
 #include <string.h>
 #include <stdio.h>
@@ -8,6 +8,7 @@
 #include "ui_game.h"
 #include "../include/native_ui.h"
 #include "../include/native_ui_field.h"
+#include "../include/native_ui_minimap.h"
 
 #define MAX_ADAPTERS 16
 #define MAX_DEFS 1024 /* the battle's, the field menu's, the status screens' and the map's */
@@ -60,8 +61,9 @@ static const char *wanted(void) {
     return e != NULL && e[0] ? e : g_ui_theme;
 }
 
+/* "classic" is a theme too, of the minimap alone: read only while that is on, and every other screen stays the game's own */
 static int active_name(const char *n) {
-    return n[0] != 0 && strcmp(n, "classic") != 0;
+    return n[0] != 0 && (strcmp(n, "classic") != 0 || g_minimap);
 }
 
 static void drop(void) {
@@ -128,7 +130,7 @@ static void sync_theme(void) {
     const char *w = wanted();
 
     if (ui_live_changed()) s_reload = 1;
-    if (s_reload || (s_theme != NULL && strcmp(s_loaded, w) != 0)) {
+    if (s_reload || (s_theme != NULL && (strcmp(s_loaded, w) != 0 || !active_name(w)))) {
         drop();
         s_failed = 0, s_reload = 0;
     }

@@ -129,6 +129,12 @@ map_objective = 0
 # 1: a journal row in the field menu (work in progress)
 journal = 0
 
+# 1: a map of the field in the corner; L2 shows the whole map, then hides it
+minimap = 0
+
+# 0: the minimap without the pulse that tells how near the next battle is
+encounter_sensor = 1
+
 # 1: three more starter packs to choose from in a new game (Dragon, Tactical,
 # Mystic)
 extra_packs = 1

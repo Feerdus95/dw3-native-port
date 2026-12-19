@@ -1,0 +1,76 @@
+{
+ "screen": "field_minimap",
+ "elements": [
+  {
+   "type": "group",
+   "id": "map",
+   "x": -8,
+   "y": 8,
+   "w": 74,
+   "h": 60,
+   "anchor": "tr",
+   "anim": [
+    {
+     "on": "show",
+     "dur": 0.15,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0
+      },
+      {
+       "t": 0.15,
+       "opacity": 1
+      }
+     ]
+    },
+    {
+     "on": "hide",
+     "dur": 0.1,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 1
+      },
+      {
+       "t": 0.1,
+       "opacity": 0
+      }
+     ]
+    }
+   ],
+   "children": [
+    {
+     "type": "rect",
+     "id": "border_a",
+     "x": 1,
+     "y": 0,
+     "w": 72,
+     "h": 60,
+     "fill": "$border"
+    },
+    {
+     "type": "rect",
+     "id": "border_b",
+     "x": 0,
+     "y": 1,
+     "w": 74,
+     "h": 58,
+     "fill": "$border"
+    },
+    {
+     "type": "image",
+     "id": "map",
+     "bind": "minimap.pixel",
+     "x": 2,
+     "y": 2,
+     "w": 70,
+     "h": 56,
+     "filter": "nearest"
+    }
+   ]
+  }
+ ]
+}

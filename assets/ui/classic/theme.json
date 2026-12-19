@@ -1,0 +1,18 @@
+{
+ "schema": 1,
+ "id": "classic",
+ "canvas": [
+  320,
+  240
+ ],
+ "safe": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "fonts": {
+  "f1": "disc:font/1",
+  "f1_yellow": "disc:font/1@3"
+ }
+}

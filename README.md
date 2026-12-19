@@ -178,6 +178,8 @@ button can be changed in the options menu's Input tab, **Controls**.
 | Fast travel | on the map screen (the field menu's Map), X on a visited area asks, and Yes takes you there at once, through one of the game's own doors into it that is open at that point of the story. It only works from where you could walk out to another area at that moment (not from a room only an event lets you leave). Once you have been to Amaterasu, Square switches between the two servers' maps. Off by default. After [Flawe's Mod](https://www.romhacking.net/hacks/9376/), by Flawe |
 | Objective on map | the map screen blinks the area where the story's next step happens (visited or not); on the other server's map when the step is there. Off by default |
 | Digilog | a last row of the field menu, DIGILOG: a journal in the item list's own panels, two tabs turned with left / right. Active: the story's current step and the side quests found (8 DDNA bosses, the old weapons, the dungeons' knights and masters, the Black Kings, the Undersea Base's two (while the story is there) and a few errands, each titled with its reward's name); Done: what is behind. Each with the place it happens at and what to do; L1 / R1 turn the pages, X shows the place on the map. Off by default |
+| Minimap | `minimap = 1`: a map of the field in the top right corner, drawn from the game's own walking map: the player, the exits open now, the people and, with Objective on map, the exit toward the story's next step. L2 shows the whole map, then hides it, then brings the small one back. Chests are left out. Two looks: the original interface's is the Tree Boots' radar, classic-edit's is its own. Off by default |
+| Encounter sensor | with the minimap: rings round the player that pulse faster as the next battle comes nearer (far, about 6 seconds' run, about 2), where there are battles. The Tree Boots' hint shows in the map too, from the tree kicked, in place of its own panel. `encounter_sensor = 0` turns the pulse off |
 | Interface | `ui_theme = classic-edit` (launcher: Interface) redraws the field menu, Digilog, battle HUD and menus, and the card screens and card battle, sharp at any resolution and fitted to 16:9; the original look stays the default |
 | Fast forward | x2, x3 or x5 (Tab or R3 while playing); the music keeps its speed. Not saved |
 | Extra starter packs | three more packs to pick in a new game: Dragon (Agumon, Guilmon, Veemon), Tactical (Kotemon, Monmon, Patamon), Mystic (Kumamon, Renamon, Veemon) |
@@ -226,6 +228,8 @@ button can be changed in the options menu's Input tab, **Controls**.
     fast_travel = 0      ; 1: X on the map screen travels to the area
     map_objective = 0    ; 1: the map screen blinks the story's next area
     journal = 0          ; 1: the field menu's journal row
+    minimap = 0          ; 1: a map of the field in the corner (L2: whole, hidden)
+    encounter_sensor = 1 ; 0: the minimap without the pulse of the next battle
     extra_packs = 1      ; 0: only the game's three starter packs
     bladegarurumon = 1   ; 0: partners don't learn BladeGarurumon
     full_exp_share = 0   ; 1: full EXP and Digimon EXP for non-KO party members

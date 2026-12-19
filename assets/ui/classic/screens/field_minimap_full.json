@@ -1,0 +1,501 @@
+{
+ "screen": "field_minimap_full",
+ "elements": [
+  {
+   "type": "group",
+   "id": "n",
+   "x": 0,
+   "y": 8,
+   "w": 234,
+   "h": 224,
+   "anchor": "tc",
+   "visible": "minimap.wide == 0",
+   "anim": [
+    {
+     "on": "show",
+     "dur": 0.15,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0
+      },
+      {
+       "t": 0.15,
+       "opacity": 1
+      }
+     ]
+    },
+    {
+     "on": "hide",
+     "dur": 0.1,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 1
+      },
+      {
+       "t": 0.1,
+       "opacity": 0
+      }
+     ]
+    }
+   ],
+   "children": [
+    {
+     "type": "rect",
+     "id": "border_a",
+     "x": 1,
+     "y": 0,
+     "w": 232,
+     "h": 224,
+     "fill": "$border"
+    },
+    {
+     "type": "rect",
+     "id": "border_b",
+     "x": 0,
+     "y": 1,
+     "w": 234,
+     "h": 222,
+     "fill": "$border"
+    },
+    {
+     "type": "rect",
+     "id": "fill",
+     "x": 2,
+     "y": 2,
+     "w": 230,
+     "h": 220,
+     "fill": "$panel"
+    },
+    {
+     "type": "rect",
+     "id": "rim",
+     "x": 8,
+     "y": 22,
+     "w": 218,
+     "h": 172,
+     "fill": "$border"
+    },
+    {
+     "type": "image",
+     "id": "map",
+     "bind": "minimap.pixel_full",
+     "x": 10,
+     "y": 24,
+     "w": 214,
+     "h": 168,
+     "filter": "nearest"
+    },
+    {
+     "type": "text",
+     "id": "name",
+     "x": 12,
+     "y": 7,
+     "w": 130,
+     "h": 14,
+     "text": "{minimap.name}",
+     "font": "f1_yellow",
+     "size": 12,
+     "color": "#ffffff"
+    },
+    {
+     "type": "group",
+     "id": "hide",
+     "x": 0,
+     "y": 0,
+     "w": 234,
+     "h": 22,
+     "x_bind": "0 - minimap.hide_w",
+     "children": [
+      {
+       "type": "image",
+       "id": "l2",
+       "bind": "minimap.key",
+       "x": 207,
+       "y": 6,
+       "w": 12,
+       "h": 12,
+       "filter": "linear",
+       "visible": "minimap.has_key == 1"
+      },
+      {
+       "type": "text",
+       "id": "l2_text",
+       "x": 189,
+       "y": 7,
+       "w": 30,
+       "h": 14,
+       "text": "{minimap.key_text}",
+       "font": "f1_yellow",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right",
+       "visible": "minimap.has_key == 0"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "id": "hide_label",
+     "x": 122,
+     "y": 7,
+     "w": 100,
+     "h": 14,
+     "text": "{minimap.hide_label}",
+     "font": "f1",
+     "size": 12,
+     "color": "#ffffff",
+     "align": "right"
+    },
+    {
+     "type": "group",
+     "id": "key_exit",
+     "x": 12,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_exit.png",
+       "x": 1,
+       "y": 5,
+       "w": 5,
+       "h": 5,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "exit",
+       "x": 10,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.exit_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "key_person",
+     "x": 78,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_person.png",
+       "x": 2,
+       "y": 5,
+       "w": 4,
+       "h": 4,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "person",
+       "x": 10,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.person_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "key_goal",
+     "x": 144,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "visible": "minimap.has_goal == 1",
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_goal.png",
+       "x": 0,
+       "y": 4,
+       "w": 7,
+       "h": 7,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "goal",
+       "x": 10,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.goal_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "id": "w",
+   "x": 0,
+   "y": 8,
+   "w": 300,
+   "h": 224,
+   "anchor": "tc",
+   "visible": "minimap.wide == 1",
+   "anim": [
+    {
+     "on": "show",
+     "dur": 0.15,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 0
+      },
+      {
+       "t": 0.15,
+       "opacity": 1
+      }
+     ]
+    },
+    {
+     "on": "hide",
+     "dur": 0.1,
+     "ease": "linear",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 1
+      },
+      {
+       "t": 0.1,
+       "opacity": 0
+      }
+     ]
+    }
+   ],
+   "children": [
+    {
+     "type": "rect",
+     "id": "border_a",
+     "x": 1,
+     "y": 0,
+     "w": 298,
+     "h": 224,
+     "fill": "$border"
+    },
+    {
+     "type": "rect",
+     "id": "border_b",
+     "x": 0,
+     "y": 1,
+     "w": 300,
+     "h": 222,
+     "fill": "$border"
+    },
+    {
+     "type": "rect",
+     "id": "fill",
+     "x": 2,
+     "y": 2,
+     "w": 296,
+     "h": 220,
+     "fill": "$panel"
+    },
+    {
+     "type": "rect",
+     "id": "rim",
+     "x": 8,
+     "y": 22,
+     "w": 284,
+     "h": 172,
+     "fill": "$border"
+    },
+    {
+     "type": "image",
+     "id": "map",
+     "bind": "minimap.pixel_full",
+     "x": 10,
+     "y": 24,
+     "w": 280,
+     "h": 168,
+     "filter": "nearest"
+    },
+    {
+     "type": "text",
+     "id": "name",
+     "x": 12,
+     "y": 7,
+     "w": 130,
+     "h": 14,
+     "text": "{minimap.name}",
+     "font": "f1_yellow",
+     "size": 12,
+     "color": "#ffffff"
+    },
+    {
+     "type": "group",
+     "id": "hide",
+     "x": 0,
+     "y": 0,
+     "w": 300,
+     "h": 22,
+     "x_bind": "0 - minimap.hide_w",
+     "children": [
+      {
+       "type": "image",
+       "id": "l2",
+       "bind": "minimap.key",
+       "x": 273,
+       "y": 6,
+       "w": 12,
+       "h": 12,
+       "filter": "linear",
+       "visible": "minimap.has_key == 1"
+      },
+      {
+       "type": "text",
+       "id": "l2_text",
+       "x": 255,
+       "y": 7,
+       "w": 30,
+       "h": 14,
+       "text": "{minimap.key_text}",
+       "font": "f1_yellow",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right",
+       "visible": "minimap.has_key == 0"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "id": "hide_label",
+     "x": 188,
+     "y": 7,
+     "w": 100,
+     "h": 14,
+     "text": "{minimap.hide_label}",
+     "font": "f1",
+     "size": 12,
+     "color": "#ffffff",
+     "align": "right"
+    },
+    {
+     "type": "group",
+     "id": "key_exit",
+     "x": 12,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_exit.png",
+       "x": 1,
+       "y": 5,
+       "w": 5,
+       "h": 5,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "exit",
+       "x": 10,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.exit_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "key_person",
+     "x": 78,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_person.png",
+       "x": 2,
+       "y": 5,
+       "w": 4,
+       "h": 4,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "person",
+       "x": 10,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.person_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "key_goal",
+     "x": 144,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "visible": "minimap.has_goal == 1",
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_goal.png",
+       "x": 0,
+       "y": 4,
+       "w": 7,
+       "h": 7,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "goal",
+       "x": 10,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.goal_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

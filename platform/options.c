@@ -1,6 +1,7 @@
 /* native.ini's options that are a variable (options_list.h): read into it, and written from it */
 #include <SDL3/SDL.h>
 #include "platform.h"
+#include "../include/native_ui_minimap.h"
 #include "options.h"
 
 static const struct {
