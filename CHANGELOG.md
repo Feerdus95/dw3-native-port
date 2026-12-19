@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Battles at x2 no longer freeze the picture.** Fast forward drew the frame meant for one screen buffer and showed the other: at x2 that was always the same one, so the picture stood still while the fight went on. x3 and x5 showed a picture one step late. The options menu opened in fast forward also waits for a frame that was drawn.
+
 ## v1.1.0
 
 The new interface: the classic-edit theme draws the field menu, Digilog, battle HUD and menus, and the card screens and card battle, sharp at any resolution and fitted to 16:9. It is opt-in: `ui_theme = classic` (the original) stays the default; pick Classic-edit in the launcher's Interface row or set `ui_theme = classic-edit`. Also in this release: the Scan command, 3D NPCs, custom Battle Digimons, the species mod and RETRAD.

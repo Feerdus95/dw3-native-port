@@ -34,12 +34,12 @@ int native_real_vsync(void) {
     return s_real;
 }
 
-/* Whether the vsync after the one the game just waited for is shown: what the game draws now is what that one shows,
-   the frames in between are never seen (x2 to x5 draw one in g_ff_speed) */
+/* Whether what the game draws now will be shown. vblank() shows the picture before its callback flips the buffers, so that
+   is two vsyncs on, not one (tools/test_ff.c); the other frames are never seen (x2 to x5 draw one in g_ff_speed) */
 int native_next_real(void) {
     int speed = native_skip_blank() == 255 ? 8 : g_ff_speed;
 
-    return speed <= 1 || movie_playing() || s_ff_tick + 1 >= speed;
+    return speed <= 1 || movie_playing() || (s_ff_tick + 2) % speed == 0;
 }
 
 unsigned native_frame(void) {
@@ -102,7 +102,7 @@ static void vblank(void) {
     if (!pump_events()) {
         exit(0);
     }
-    while (menu_active()) { /* the game waits for the options menu */
+    while (s_real && menu_active()) { /* the game waits for the options menu (over a frame that was drawn: not in an unseen vsync) */
         present_frame();
         SDL_Delay(16);
         if (!pump_events()) {
