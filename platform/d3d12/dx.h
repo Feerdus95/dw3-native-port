@@ -134,6 +134,7 @@ void dx_upload(int x, int y, int w, int h);
 void dx_upload_blocks(const uint16_t need[8]);
 void dx_need_rect(uint16_t need[8], int x, int y, int w, int h);
 void dx_flush(void);
+int dx_image_tex(const SDL_Surface *img, unsigned *tex);
 void dx_quad(int slot, const int vp[4], const float uv[4], ID3D12PipelineState *pso);
 void dx_post_init(void);
 void dx_ui_draw(const UiDrawList *l, int w, int h, D3D12_CPU_DESCRIPTOR_HANDLE rtv);

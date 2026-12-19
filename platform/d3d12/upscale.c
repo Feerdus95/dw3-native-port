@@ -13,14 +13,14 @@ void dx_f3_size(int pw, int ph, const int vp[4], int *w, int *h) {
     }
 }
 
-/* The depth buffer as a table left it, kept (a viewport of its drawing area, so only that is read): the stage's after its table, before the
+/* The depth buffer as a table left it, kept for the upscalers and the props (a viewport of its drawing area, so only that is read): the stage's after its table, before the
    models' table empties the buffer, and the fighters' after theirs */
 static void depth_keep(Tex *to, int rtv, int *valid, int org[2]) {
     int s = DXS.scale, box[4] = {DXS.clip[0] * s, DXS.clip[1] * s, (DXS.clip[2] - DXS.clip[0] + 1) * s, (DXS.clip[3] - DXS.clip[1] + 1) * s}, prev;
     const float k[12] = {0, 0, 1, 1};
 
     *valid = 0;
-    if (!DXS.data_depth || s == 0 || to->r == NULL || !g_depth || DXS.pso_dkeep == NULL || box[2] <= 0 || box[3] <= 0) {
+    if ((!DXS.data_depth && !stagefx_uses_depth()) || s == 0 || to->r == NULL || !g_depth || DXS.pso_dkeep == NULL || box[2] <= 0 || box[3] <= 0) {
         return;
     }
     dx_flush();

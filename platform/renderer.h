@@ -89,7 +89,8 @@ int gfx_image_prepare(const struct SDL_Surface *img, unsigned *tex);
 /* A hi-res skin's triangles (f3d.c): its atlas point sampled with no mip chain, uploaded again into the same texture
    when DIRTY; colours as the game's (128: the texel as it is). 0 when nothing could be drawn */
 int gfx_props_pixel(const struct SDL_Surface *img, unsigned *tex, int dirty, const PropVtx *v, int n, int x1, int y1, int x2, int y2);
-void gfx_present(const struct SDL_Surface *menu, struct SDL_Surface **shot);
+void gfx_image_free(unsigned *tex); /* the texture of an image that goes, let go; *tex back to 0 */
+void gfx_present(const struct SDL_Surface *menu, int fresh, struct SDL_Surface **shot); /* FRESH 0: MENU as it was the last time given */
 void gfx_battle_fog(int r, int g, int b); /* a battle's sky drawn, its horizon's colour (gl.c) */
 
 #endif

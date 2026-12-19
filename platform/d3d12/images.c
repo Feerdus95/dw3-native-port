@@ -1,29 +1,29 @@
-/* The Direct3D 12 renderer's images of the port's own (icons, effects); of the props, only the hi-res skins' are drawn here */
+/* The Direct3D 12 renderer's images of the port's own (icons, effects), and the hi-res skins' triangles (the other props: props.c) */
 #include "dx.h"
-
-/* what the card does not draw yet: props, images */
 
 static Tex s_imgs[MAX_IMG];
 
-static int s_nimg;
+static int s_nimg; /* the places of s_imgs used so far; one let go (dx_image_free) is taken again first */
 
 /* An image's texture, made on first use (*tex is its number + 1): premultiplied, so that filtering doesn't bleed the transparent
    texels' colour into the edges, and mipmapped (a box filter), so that a big image shrunk to the picture keeps its detail */
-static int image_tex(const SDL_Surface *img, unsigned *tex) {
+int dx_image_tex(const SDL_Surface *img, unsigned *tex) {
     D3D12_HEAP_PROPERTIES hp = {D3D12_HEAP_TYPE_DEFAULT, D3D12_CPU_PAGE_PROPERTY_UNKNOWN, D3D12_MEMORY_POOL_UNKNOWN, 1, 1};
     D3D12_RESOURCE_DESC rd = {D3D12_RESOURCE_DIMENSION_TEXTURE2D, 0, 0, 0, 1, 1, DXGI_FORMAT_R8G8B8A8_UNORM, {1, 0}, D3D12_TEXTURE_LAYOUT_UNKNOWN, 0};
     D3D12_SHADER_RESOURCE_VIEW_DESC sd = {0};
     D3D12_CPU_DESCRIPTOR_HANDLE h;
     Tex t = {NULL, D3D12_RESOURCE_STATE_COPY_DEST};
     uint8_t *cur;
-    int w = img->w, h2 = img->h, levels = 1, lv, i;
+    int w = img->w, h2 = img->h, levels = 1, lv, i, n;
 
     Uint64 t0 = SDL_GetTicksNS();
 
     if (*tex != 0) {
         return 1;
     }
-    if (s_nimg >= MAX_IMG) {
+    for (n = 0; n < s_nimg && s_imgs[n].r != NULL; n++) {
+    }
+    if (n >= MAX_IMG) {
         return 0;
     }
     for (i = SDL_max(w, h2); i > 1; i >>= 1) {
@@ -71,20 +71,29 @@ static int image_tex(const SDL_Surface *img, unsigned *tex) {
         cur = nxt, w = nw, h2 = nh;
     }
     dx_trans(&t, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-    s_imgs[s_nimg] = t;
+    s_imgs[n] = t, s_nimg = SDL_max(s_nimg, n + 1);
     sd.Format = DXGI_FORMAT_R8G8B8A8_UNORM, sd.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
     sd.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING, sd.Texture2D.MipLevels = (UINT)levels;
     h = ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(DXS.srv_heap);
-    h.ptr += (SIZE_T)(S_COUNT + s_nimg) * DXS.srv_inc;
+    h.ptr += (SIZE_T)(S_COUNT + n) * DXS.srv_inc;
     ID3D12Device_CreateShaderResourceView(DXS.dev, t.r, &sd, h);
-    *tex = (unsigned)++s_nimg;
+    *tex = (unsigned)n + 1;
     DXS.img_ns += SDL_GetTicksNS() - t0, DXS.nimg_made++;
     return 1;
 }
 
+void dx_image_free(unsigned *tex) {
+    if (*tex != 0) {
+        dx_submit(); /* nothing in flight reads it any more */
+        ID3D12Resource_Release(s_imgs[*tex - 1].r);
+        s_imgs[*tex - 1].r = NULL;
+        *tex = 0;
+    }
+}
+
 /* An image's texture made ahead of its first use (effects.c's warm-up), not in the frame it first shows */
 int dx_image_prepare(const SDL_Surface *img, unsigned *tex) {
-    return DXS.scale != 0 && img != NULL && image_tex(img, tex); /* 0: the card isn't up yet */
+    return DXS.scale != 0 && img != NULL && dx_image_tex(img, tex); /* 0: the card isn't up yet */
 }
 
 /* An image of the port's own over the copy (platform.h): premultiplied over, or added; cut to the drawing area */
@@ -109,7 +118,7 @@ static void image_draw(const SDL_Surface *img, unsigned *tex, float x0, float y0
         return;
     }
     dx_flush();
-    if (!image_tex(img, tex)) {
+    if (!dx_image_tex(img, tex)) {
         return;
     }
     dx_list();
@@ -127,11 +136,7 @@ static void image_draw(const SDL_Surface *img, unsigned *tex, float x0, float y0
     ID3D12GraphicsCommandList_DrawInstanced(DXS.list, 4, 1, 0, 0);
 }
 
-void dx_props(const SDL_Surface *img, unsigned *tex, const PropVtx *v, int n, int x1, int y1, int x2, int y2, const float *fogo) {
-    (void)img, (void)tex, (void)v, (void)n, (void)x1, (void)y1, (void)x2, (void)y2, (void)fogo;
-}
-
-/* --- a hi-res skin's triangles (renderer.h), the one kind of props drawn here: the OpenGL renderer's gl_props_pixel --- */
+/* --- a hi-res skin's triangles (renderer.h): the OpenGL renderer's gl_props_pixel --- */
 
 static const char *PIXEL_HLSL =
     "Texture2D tx : register(t0);\n"
@@ -287,24 +292,4 @@ int dx_props_pixel(const SDL_Surface *img, unsigned *tex, int dirty, const PropV
     DXS.depth_used |= g_depth != 0;
     dx_mark(prev);
     return 1;
-}
-
-unsigned dx_inst_make(const PInst *v, int n) { (void)v, (void)n; return 0; }
-
-void dx_inst_free(unsigned b) { (void)b; }
-
-unsigned dx_buf_make(const void *p, unsigned long bytes) { (void)p, (void)bytes; return 0; }
-
-void dx_mesh_make(GMesh *g, const float *v, int n) { (void)v, (void)n; g->n = 0; }
-
-void dx_props_model(const SDL_Surface *img, unsigned *tex, const GMesh *g, float miny, float h, unsigned inst, int first, int n, const PCam *cam, int x1, int y1, int x2, int y2, const float *fogo) {
-    (void)img, (void)tex, (void)g, (void)miny, (void)h, (void)inst, (void)first, (void)n, (void)cam, (void)x1, (void)y1, (void)x2, (void)y2, (void)fogo;
-}
-
-void dx_props_inst(const SDL_Surface *img, unsigned *tex, unsigned b, int first, int n, const PCam *cam, int x1, int y1, int x2, int y2, const float *fogo) {
-    (void)img, (void)tex, (void)b, (void)first, (void)n, (void)cam, (void)x1, (void)y1, (void)x2, (void)y2, (void)fogo;
-}
-
-void dx_props_part(const SDL_Surface *img, unsigned *tex, const PPart *p, const PCam *cam, int x1, int y1, int x2, int y2, const float *fogo) {
-    (void)img, (void)tex, (void)p, (void)cam, (void)x1, (void)y1, (void)x2, (void)y2, (void)fogo;
 }

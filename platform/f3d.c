@@ -165,7 +165,8 @@ static int slot_for(int tp, int clut) {
             memcpy(img->pixels, s_at[a].img->pixels, (size_t)256 * 256 * 4 * s_at[a].n);
             SDL_DestroySurface(s_at[a].img);
         }
-        s_at[a].img = img, s_at[a].tex = 0, s_at[a].gen = s_gen[a];
+        gfx_image_free(&s_at[a].tex);
+        s_at[a].img = img, s_at[a].gen = s_gen[a];
     }
     s_at[a].tp[s_at[a].n] = tp & 0x9F, s_at[a].clut[s_at[a].n] = clut;
     decode(a, s_at[a].n, tp, clut);

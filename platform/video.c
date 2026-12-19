@@ -220,15 +220,22 @@ static void dump_vram(int n, SDL_Surface *shot) {
     }
 }
 
-/* The frame as drawn, the options menu aside, to screenshots/shot_<time>.bmp */
+/* The frame as drawn, the options menu aside, to screenshots/shot_<date>_<time>.png */
 static void save_screenshot(SDL_Surface *shot) {
     char path[1200];
+    SDL_Time now = 0;
+    SDL_DateTime d = {0};
 
+    SDL_GetCurrentTime(&now);
+    SDL_TimeToDateTime(now, &d, true);
     SDL_snprintf(path, sizeof path, "%sscreenshots", SDL_GetBasePath());
     SDL_CreateDirectory(path);
-    SDL_snprintf(path, sizeof path, "%sscreenshots/shot_%llu.bmp", SDL_GetBasePath(), (unsigned long long)SDL_GetTicks());
-    if (SDL_SaveBMP(shot, path)) {
+    SDL_snprintf(path, sizeof path, "%sscreenshots/shot_%04d-%02d-%02d_%02d-%02d-%02d-%03d.png", SDL_GetBasePath(), d.year, d.month, d.day,
+                 d.hour, d.minute, d.second, d.nanosecond / 1000000);
+    if (SDL_SavePNG(shot, path)) {
         LOG("screenshot: %s", path);
+    } else {
+        LOG("screenshot: %s: %s", path, SDL_GetError());
     }
     SDL_DestroySurface(shot);
 }
@@ -345,9 +352,24 @@ void present_frame(void) {
         return;
     }
     s_boot_shown = 0;
-    int ed = menuedit_on();
+    int ed = menuedit_on(), over = menu_active() || ff || pf || sk || ed, fresh = 0;
 
-    if (menu_active() || ff || pf || sk || ed) {
+    if (over) { /* the corner's chips stay the same for many frames: drawn, and sent to the card, when they change */
+        static struct {
+            int ff, cue, fill, blank;
+            void *icon;
+        } was, is;
+        static int kept; /* s_menu holds was's chips, and nothing else */
+        SDL_Surface *icon = NULL;
+        unsigned *unused;
+
+        is.ff = ff ? g_ff_speed : 0, is.cue = cue, is.fill = cue ? (int)(13 * SDL_clamp(ring, 0, 1) + 0.5f) : 0, is.blank = sk ? native_skip_blank() : 0;
+        is.icon = cue && controls_game_icon(15 /* square */, &icon, &unused) ? icon : NULL;
+        fresh = menu_active() || pf || ed || !kept || SDL_memcmp(&is, &was, sizeof is) != 0;
+        kept = !menu_active() && !pf && !ed;
+        was = is;
+    }
+    if (fresh) {
         SDL_SetRenderDrawColor(s_menu_renderer, 0, 0, 0, 0);
         SDL_RenderClear(s_menu_renderer);
         menu_draw(s_menu_renderer);
@@ -369,13 +391,13 @@ void present_frame(void) {
     }
     if (screenshot) {
         s_screenshot = 0;
-        gfx_present(NULL, &shot); /* without the fast forward's corner */
+        gfx_present(NULL, 0, &shot); /* without the fast forward's corner */
         if (shot != NULL) {
             save_screenshot(shot);
         }
         shot = NULL;
     }
-    gfx_present(menu_active() || ff || pf || sk || ed ? s_menu : NULL, n ? &shot : NULL);
+    gfx_present(over ? s_menu : NULL, fresh, n ? &shot : NULL);
     if (n) {
         dump_vram(n, shot);
     }

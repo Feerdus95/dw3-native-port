@@ -158,7 +158,7 @@ static const char *SMAA_GLUE =
     "}\n"
     "float4 sps2(SO i) : SV_Target { return SMAANeighborhoodBlendingPS(i.t, i.o0, t0, t1); }\n";
 
-/* The 3D's depth for the upscalers (the game's: depth = 1 - 64 / z, a standard projection with near 64 and no far plane; 1 where
+/* The 3D's depth for the upscalers and the props (the game's: depth = 1 - 64 / z, a standard projection with near 64 and no far plane; 1 where
    nothing 3D was drawn). dkeep: the copy of the depth buffer, for the rectangle the viewport is (a table of the stage, or of the
    fighters, drawn); dout: the two joined, the fighters' over the stage's (a: the corner of each in its texture, b.xy: which there
    is); dview: the depth in grey, near bright, to look at (a.xy: the picture's texels to one of the window's, b.xy: its corner) */
@@ -255,11 +255,13 @@ void dx_post_init(void) {
     DXS.data_depth = DXS.fsr3 || (e != NULL && (SDL_strstr(e, "depth") != NULL || SDL_strstr(e, "view") != NULL));
     DXS.data_view = e != NULL && SDL_strstr(e, "view") != NULL;
     make_root3();
-    if (DXS.data_depth && dx_compile(DEPTH_HLSL, "vs", "vs_5_0", &vs)) {
+    if (dx_compile(DEPTH_HLSL, "vs", "vs_5_0", &vs)) {
         ID3DBlob *pk = NULL, *po = NULL, *pv = NULL;
 
-        if (dx_compile(DEPTH_HLSL, "dkeep", "ps_5_0", &pk) && dx_compile(DEPTH_HLSL, "dout", "ps_5_0", &po) && dx_compile(DEPTH_HLSL, "dview", "ps_5_0", &pv)) {
+        if (dx_compile(DEPTH_HLSL, "dkeep", "ps_5_0", &pk)) {
             DXS.pso_dkeep = blit_pso(vs, pk, 1, DXGI_FORMAT_R32_FLOAT);
+        }
+        if (DXS.data_depth && dx_compile(DEPTH_HLSL, "dout", "ps_5_0", &po) && dx_compile(DEPTH_HLSL, "dview", "ps_5_0", &pv)) {
             DXS.pso_dout = dx_blit_pso_on(DXS.smaa_root, vs, po, 1, DXGI_FORMAT_R32_FLOAT);
             DXS.pso_dview = blit_pso(vs, pv, 0, DXGI_FORMAT_R8G8B8A8_UNORM);
         }

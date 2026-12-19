@@ -43,7 +43,6 @@ GL_FUNCS(X)
     "#define SMAA_INCLUDE_VS " #vs "\n#define SMAA_INCLUDE_PS " #ps "\n"
 /* A fighter treads the grass under it: a blade whose foot is this close (the game's units, in depth) to the fighter's
    surface is flattened, fully by 40% of it */
-#define PROP_CLEAR 600.0f
 /* The card's own times (the battle's performance meter, perf.c): a timer query around each batch and each props draw,
    read back a few frames later so nothing waits for them */
 #define QSLOTS 4

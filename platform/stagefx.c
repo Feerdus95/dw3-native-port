@@ -1132,6 +1132,10 @@ static void props_draw(int ox, int oy, int x1, int y1, int x2, int y2) {
     models_draw(s_bright / 128.0f, ox, oy, x1, y1, x2, y2);
 }
 
+int stagefx_uses_depth(void) {
+    return s_leaf_count > 0 || ((s_nbb != 0 || s_nem != 0 || s_nmd != 0) && s_props_stage == s_shown);
+}
+
 /* After the fighters' table (gpu_draw.c), once a frame */
 void stagefx_draw(int ox, int oy, int x1, int y1, int x2, int y2) {
     float bright, lwind = 1;

@@ -19,7 +19,7 @@ static void movie_rgba(const PSX_RECT *d) {
 }
 
 /* The frame: the display area of the copy (or the 1x VRAM's 24-bit movie) letterboxed to 4:3, then the menu (a 1280x960 RGBA surface, or NULL) */
-void dx_present(const SDL_Surface *menu, SDL_Surface **shot) {
+void dx_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
     PSX_RECT d = g_disp.disp;
     int w, h, vp[4], menu_vp[4], game, movie, i, slot = S_RT;
     float puv[4] = {0, 0, 1, 1};
@@ -111,7 +111,7 @@ void dx_present(const SDL_Surface *menu, SDL_Surface **shot) {
         dx_post_prepare(&d, vp);
     }
     dx_list();
-    if (movie || menu != NULL) { /* their upload buffers are written now: the last frame's copy from them must be done */
+    if (movie || (menu != NULL && fresh)) { /* their upload buffers are written now: the last frame's copy from them must be done */
         dx_wait_slot((DXS.slot + FIF - 1) % FIF);
     }
     dx_mark(C_PRESENT);
@@ -119,7 +119,7 @@ void dx_present(const SDL_Surface *menu, SDL_Surface **shot) {
         movie_rgba(&d);
         dx_upload_tex(&DXS.pic, DXS.up_pic, d.w, d.h);
     }
-    if (menu != NULL) {
+    if (menu != NULL && fresh) {
         for (i = 0; i < MENU_H; i++) {
             SDL_memcpy(DXS.up_menu_ptr + (size_t)i * ((MENU_W * 4 + 255) & ~255), (const uint8_t *)menu->pixels + (size_t)i * menu->pitch, MENU_W * 4);
         }

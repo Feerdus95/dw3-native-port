@@ -164,7 +164,7 @@ void dx_sync(int force) {
 
             ID3D12Device_CreateDepthStencilView(DXS.dev, DXS.depth.r, &dv, ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(DXS.dsv_heap));
         }
-        if (DXS.data_depth) { /* what the upscalers are given: the buffer's depth read, kept per table */
+        { /* what the upscalers are given, and what the props are hidden by: the buffer's depth read, kept per table */
             D3D12_CLEAR_VALUE cf = {DXGI_FORMAT_R32_FLOAT, {{1, 0, 0, 0}}};
 
             DXS.sd = dx_texture(VRAM_W * want, VRAM_H * want, DXGI_FORMAT_R32_FLOAT, D3D12_RESOURCE_FLAG_ALLOW_RENDER_TARGET, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE, &cf);
@@ -172,13 +172,18 @@ void dx_sync(int force) {
             if (DXS.sd.r != NULL && DXS.fd.r != NULL) {
                 ID3D12Device_CreateRenderTargetView(DXS.dev, DXS.sd.r, NULL, dx_rtv_at(R_SD));
                 ID3D12Device_CreateRenderTargetView(DXS.dev, DXS.fd.r, NULL, dx_rtv_at(R_FD));
-                dx_srv(&DXS.sd, S_SD, DXGI_FORMAT_R32_FLOAT);
-                dx_srv(&DXS.fd, S_FD, DXGI_FORMAT_R32_FLOAT);
-                dx_srv(&DXS.sd, S_TD, DXGI_FORMAT_R32_FLOAT);
-                dx_srv(&DXS.fd, S_TD + 1, DXGI_FORMAT_R32_FLOAT);
-                dx_srv(&DXS.fd, S_TD + 2, DXGI_FORMAT_R32_FLOAT);
-                dx_srv(&DXS.depth, S_DSRC, DXGI_FORMAT_R32_FLOAT);
+            } else {
+                SDL_Log("d3d12: the kept depths at scale %d", want); /* the props are then not hidden by the stage */
+                if (DXS.sd.r != NULL) ID3D12Resource_Release(DXS.sd.r);
+                if (DXS.fd.r != NULL) ID3D12Resource_Release(DXS.fd.r);
+                DXS.sd.r = DXS.fd.r = NULL;
             }
+            dx_srv(&DXS.sd, S_SD, DXGI_FORMAT_R32_FLOAT); /* (views of nothing without them, which read 0) */
+            dx_srv(&DXS.fd, S_FD, DXGI_FORMAT_R32_FLOAT);
+            dx_srv(&DXS.sd, S_TD, DXGI_FORMAT_R32_FLOAT);
+            dx_srv(&DXS.fd, S_TD + 1, DXGI_FORMAT_R32_FLOAT);
+            dx_srv(&DXS.fd, S_TD + 2, DXGI_FORMAT_R32_FLOAT);
+            dx_srv(&DXS.depth, S_DSRC, DXGI_FORMAT_R32_FLOAT);
         }
         DXS.sd_valid = DXS.fd_valid = 0;
         dx_srv(&DXS.rt, S_RT, DXGI_FORMAT_R8G8B8A8_UNORM);

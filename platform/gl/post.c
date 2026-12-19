@@ -416,7 +416,7 @@ static GLuint picture(const PSX_RECT *d, int w, int h, float uv[4]) {
 
 /* The frame: the display area of the copy (or the 1x VRAM's 24-bit movie)
    letterboxed to 4:3, then the menu (a 1280x960 RGBA surface, or NULL) */
-void gl_present(const SDL_Surface *menu, SDL_Surface **shot) {
+void gl_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
     PSX_RECT d = g_disp.disp;
     int w, h, vp[4], menu_vp[4], game;
     GLuint tex = 0;
@@ -523,11 +523,13 @@ void gl_present(const SDL_Surface *menu, SDL_Surface **shot) {
         }
     }
     if (menu != NULL) {
-        GL(glBindTexture)(GL_TEXTURE_2D, GLS.menu_tex);
-        GL(glPixelStorei)(GL_UNPACK_ALIGNMENT, 4);
-        GL(glPixelStorei)(GL_UNPACK_ROW_LENGTH, menu->pitch / 4);
-        GL(glTexSubImage2D)(GL_TEXTURE_2D, 0, 0, 0, 1280, 960, GL_RGBA, GL_UNSIGNED_BYTE, menu->pixels);
-        GL(glPixelStorei)(GL_UNPACK_ROW_LENGTH, 0);
+        if (fresh) {
+            GL(glBindTexture)(GL_TEXTURE_2D, GLS.menu_tex);
+            GL(glPixelStorei)(GL_UNPACK_ALIGNMENT, 4);
+            GL(glPixelStorei)(GL_UNPACK_ROW_LENGTH, menu->pitch / 4);
+            GL(glTexSubImage2D)(GL_TEXTURE_2D, 0, 0, 0, 1280, 960, GL_RGBA, GL_UNSIGNED_BYTE, menu->pixels);
+            GL(glPixelStorei)(GL_UNPACK_ROW_LENGTH, 0);
+        }
         GL(glEnable)(GL_BLEND);
         GL(glBlendFuncSeparate)(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA, GL_ONE, GL_ZERO);
         quad(GLS.menu_tex, menu_vp, 0, 0, 1, 1, 0, 0);

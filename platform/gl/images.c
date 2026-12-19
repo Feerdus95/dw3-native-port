@@ -24,6 +24,13 @@ static int image_tex(const SDL_Surface *img, unsigned *tex) {
     return 1;
 }
 
+void gl_image_free(unsigned *tex) {
+    if (*tex != 0) {
+        GL(glDeleteTextures)(1, tex);
+        *tex = 0;
+    }
+}
+
 /* An image's texture made ahead of its first use (effects.c's warm-up), not in the frame it first shows */
 int gl_image_prepare(const SDL_Surface *img, unsigned *tex) {
     return GLS.scale != 0 && img != NULL && image_tex(img, tex); /* 0: the card isn't up yet */
@@ -129,8 +136,8 @@ static int props_begin(GLuint prog, const SDL_Surface *img, unsigned *tex, int x
     GL(glBindTexture)(GL_TEXTURE_2D, GLS.fd_tex);
     GL(glActiveTexture)(GL_TEXTURE0);
     GL(glBindTexture)(GL_TEXTURE_2D, *tex);
-    GL(glUniform1i)(GL(glGetUniformLocation)(prog, "usedepth"), g_depth && GLS.sd_valid);
-    GL(glUniform1i)(GL(glGetUniformLocation)(prog, "usefd"), g_depth && GLS.fd_valid);
+    GL(glUniform1i)(GL(glGetUniformLocation)(prog, "usedepth"), g_depth && GLS.sd_valid && gte_in_battle()); /* (a field's models: not by the last battle's) */
+    GL(glUniform1i)(GL(glGetUniformLocation)(prog, "usefd"), g_depth && GLS.fd_valid && gte_in_battle());
     GL(glUniform1f)(GL(glGetUniformLocation)(prog, "clearz"), PROP_CLEAR);
     if (fogo != NULL) { /* the list's own fog: colour 0-255, how much, where it starts (0-1 of the far side) */
         GL(glUniform4f)(GL(glGetUniformLocation)(prog, "fog"), fogo[0] / 255.0f * 31.0f, fogo[1] / 255.0f * 31.0f, fogo[2] / 255.0f * 31.0f, fogo[3]);

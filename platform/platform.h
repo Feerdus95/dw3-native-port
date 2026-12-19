@@ -126,6 +126,8 @@ void spu_cd_clear(void);
 void spu_render(int16_t *out, int frames);
 void audio_vblank(int rate); /* mixes and queues one vsync of sound */
 void audio_mute(int on);     /* silence, while the window is inactive */
+void audio_lock(void);       /* the SPU's state, held while the audio thread may mix from it (audio.c's fill) */
+void audio_unlock(void);
 extern int g_inactive_window; /* inactive_window: 0 nothing, 1 mute, 2 pause the game (mods.c) */
 void movie_vblank(int rate); /* platform/movie.c: the CD streams on */
 
@@ -138,6 +140,11 @@ void log_once(const char *what);
 enum { LOG_GPU = 1, LOG_CD = 2, LOG_SND = 4, LOG_PAD = 8, LOG_MC = 16, LOG_OVL = 32 };
 extern int g_log;
 #define LOGC(cat, ...) do { if (g_log & (cat)) LOG(__VA_ARGS__); } while (0)
+
+/* native.ini's options (options_list.h): a line's value into its variable, 0 when KEY isn't one of them; and the Ith as a
+   line, 0 past the last */
+int option_read(const char *key, const char *value);
+int option_write(int i, char *key, size_t ksize, char *value, size_t vsize);
 
 /* native.ini switches (main.c) */
 extern int g_debug;         /* debug = 1: the debug keys (state.c) */
@@ -185,6 +192,7 @@ float gte_camera_scale(float z);
 int gte_camera_wide(void);
 const StageFx *stagefx_current(float *bright); /* the stage shown's, NULL for none (stagefx.c) */
 void stagefx_stage_drawn(int polygons);       /* the stage layer's ordering table drew this many (stagefx.c) */
+int stagefx_uses_depth(void);                 /* the stage has props or leaves, which its depth and the fighters' hide */
 void stagefx_frame(void);                     /* a frame drawn */
 extern int g_battle_shadows; /* battle_shadows = 0: the fighters cast none (gl.c, native.h) */  /* soft_shadows = 1: the field's shadows see-through and smooth (gl.c, native.h) */
 extern int g_smooth_movies; /* smooth_movies = 0: movies scaled by nearest pixel (video.c) */

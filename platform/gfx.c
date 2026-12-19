@@ -150,8 +150,12 @@ int gfx_props_pixel(const SDL_Surface *img, unsigned *tex, int dirty, const Prop
     return s_gfx->props_pixel(img, tex, dirty, v, n, x1, y1, x2, y2);
 }
 
-void gfx_present(const SDL_Surface *menu, SDL_Surface **shot) {
-    s_gfx->present(menu, shot);
+void gfx_image_free(unsigned *tex) {
+    s_gfx->image_free(tex);
+}
+
+void gfx_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
+    s_gfx->present(menu, fresh, shot);
 }
 
 void gfx_battle_fog(int r, int g, int b) {
