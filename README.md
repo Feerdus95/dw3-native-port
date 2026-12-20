@@ -196,7 +196,7 @@ button can be changed in the options menu's Input tab, **Controls**.
 | Heal on level up | a partner that levels up in a battle (not its Digimon) gets its HP and MP back in full, so grinding needs no trips to an inn |
 | Save anywhere | a SAVE row in the field menu (before QUIT): save wherever you stand, not only at save points, and loading puts you back in the same spot. It uses the game's own memory card screen and the same save format, so the save also loads with the option off. |
 | Custom effects | on by default: the battle effects' own images (`data/mods/effects/`, see below) play instead of the game's. Off plays the game's own; it switches in game, from the Mods tab, and shows at the next effect |
-| Dynamic impacts | the hit that every attack plays, Fight's included, and the Fire techniques' impacts, yours and the enemies', are put together as they play from a few drawn pieces, so they change with the attack: bigger and wider from rookie to mega, a moment's pause and shards on a critical hit, a second golden flash or a column of flames from the ground with the advantage, dull and short against a resistance. Under a Fire technique the hit takes its colours. The other elements keep the game's effects over the new hit. `effect_recipes`, off by default; it switches in game, from the Mods tab |
+| Dynamic impacts | the hit that every attack plays, Fight's included, and the Fire techniques' impacts, yours and the enemies', are put together as they play from a few drawn pieces, so they change with the attack: bigger and wider from rookie to mega, a moment's pause and shards on a critical hit, a second golden flash or a column of flames from the ground with the advantage, more pillars in the strongest ones, dull and short against a resistance. Under a Fire technique the hit takes its colours. The other elements keep the game's effects over the new hit. `effect_recipes`, off by default; it switches in game, from the Mods tab |
 | Custom sounds | on by default: the sound an effect's `effect.json` gives (see below) plays instead of the game's hit sound (an effect without one keeps the game's), and so do the sounds of the sound library that replace one of the game's. It switches in game, from the Mods tab |
 | Custom scripts | on by default: the battle scripts of `data/mods/scripts/` (see below) play instead of the game's for the fighters that have one. Off plays the game's own; it switches in game, from the Mods tab |
 
@@ -322,7 +322,8 @@ PNGs, plays them, sets the levels and writes the folder's `effect.json`:
 any text editor (it is read the first time an impact plays): the 7 colours of each case from dark to bright, where the bursts go off
 (`layouts`, in pixels of the 320x240 screen from the effect's point), and for each stage how big they are, how many, and their flames,
 sparks, rings and smoke. `levels` says which Digimon is what. The pieces are the grey PNGs beside it. The hit
-(`"kind": "hit"`) has rays, waves and its own length per stage instead. With the option on, a recipe goes before a folder of
+(`"kind": "hit"`) has rays, waves and its own length per stage instead; the pillars of fire (`"kind": "pillar"`) have how many
+(`bursts`) and where each stands (`layouts`). With the option on, a recipe goes before a folder of
 `data/mods/effects`; off, the folder plays.
 
 **The sound library.** `data/mods/sounds/sounds.json` names WAVs of its folder and says which of the game's battle sounds each

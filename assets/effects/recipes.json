@@ -26,6 +26,26 @@
       "column": 1.0
     },
     {
+      "name": "fire pillars",
+      "kind": "pillar",
+      "effects": [{"id": 3, "size": 1.0, "ticks": 60, "stage": "mega"}],
+      "colors": {
+        "normal": ["a32412", "ff3110", "ff6020", "ff944a", "ffc050", "ffff90", "ffffff"],
+        "advantage": ["c81400", "ff3a00", "ff7a00", "ffb000", "ffe23c", "fffbb0", "ffffff"],
+        "disadvantage": ["300c0e", "5c1612", "8c2412", "b83c16", "d8601e", "ec8636", "f6ae62"],
+        "smoke": ["3a3c4a", "4a4c5a", "5c5e6c", "70727e", "84868f", "989aa2", "a8aab0"]
+      },
+      "layouts": {
+        "sides": [[0, 0], [72, -6], [-72, -9], [124, -14], [-124, -16]]
+      },
+      "stages": {
+        "rookie": {"size": 0.8, "layout": "sides", "bursts": 1, "sparks": 8, "smoke": 1},
+        "champion": {"size": 1.0, "layout": "sides", "spread": 0.8, "bursts": 2, "sparks": 12, "smoke": 2},
+        "ultimate": {"size": 1.25, "layout": "sides", "bursts": 3, "sparks": 18, "smoke": 3},
+        "mega": {"size": 1.5, "layout": "sides", "spread": 1.05, "bursts": 5, "sparks": 28, "smoke": 4}
+      }
+    },
+    {
       "name": "hit",
       "kind": "hit",
       "effects": [{"id": 2, "stage": "champion"}],

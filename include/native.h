@@ -345,8 +345,9 @@ int native_effect_images(int effect, int critical, int stage, int *ticks);
    without one. WITH is the technique's effect that plays beside it (the hit, 2, takes its colours), 0 none; FIGHTER the attacker's, EDGE 1
    with the advantage over its target, -1 against it, 0 even */
 int native_effect_recipe(int effect, int with, int fighter, int critical, int edge, int *ticks);
-/* How far BELOW its middle, in screen pixels, the ground under that one is, as the camera has it now: its column stands there */
-void native_effect_ground(int set, int below);
+/* How far BELOW its middle, in screen pixels, the ground under its target is, as the camera has it now: its fire stands there; ABOVE: how
+   far over the middle a target that flies is, 0 one that stands */
+void native_effect_ground(int set, int below, int above);
 /* --render-sounds (platform/soundrender.c), run by main.c's boot after it starts the sound: the battle sound index I of
    the list or -1, a sound's capture (begin, a frame of the SPU's mix at a time while 1, end writes its WAV) and done exits */
 extern int g_render_sounds;

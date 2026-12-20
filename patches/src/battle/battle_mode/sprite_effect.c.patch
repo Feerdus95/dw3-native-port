@@ -1,6 +1,6 @@
 --- a/src/battle/battle_mode/sprite_effect.c
 +++ b/src/battle/battle_mode/sprite_effect.c
-@@ -436,6 +436,52 @@
+@@ -436,6 +436,63 @@
      return 0;
  }
  
@@ -30,17 +30,28 @@
 +        return;
 +    }
 +    if (task->pos.vz != 0x7FFF && task->pos.vz != -1) {
-+        SVECTOR ground = task->pos;
-+        ShortVec3 foot;
-+
 +        FIGHTSTG_battle.project(layer, &task->pos, &screen);
-+        ground.vy = 0;
-+        FIGHTSTG_battle.project(layer, &ground, &foot);
-+        native_effect_ground(task->nativeImages, foot.y - screen.y);
 +    } else {
 +        screen.x = task->pos.vx;
 +        screen.y = task->pos.vy;
 +        screen.z = task->pos.vz != 0x7FFF ? 0xFFF : 0;
++    }
++    if (task->nativeTarget >= 0) { /* most are placed on the screen, not in the stage: the ground is the target's */
++        Models *models = TASK_REGISTRY.funcs.find(BATTLE_TASK_MODELS, -1, -1);
++        ModelControl *target = models != NULL ? models->get(models, task->nativeTarget) : NULL;
++
++        if (target != NULL) {
++            SVECTOR at;
++            ShortVec3 foot, body;
++
++            at.vx = target->homePos.x, at.vy = 0, at.vz = target->homePos.z, at.pad = 0;
++            FIGHTSTG_battle.project(layer, &at, &foot);
++            at.vy = target->homePos.y; /* 0, or as high as it flies */
++            FIGHTSTG_battle.project(layer, &at, &body);
++            if (foot.z > 0) {
++                native_effect_ground(task->nativeImages, foot.y - screen.y, at.vy < 0 ? screen.y - body.y : 0);
++            }
++        }
 +    }
 +    p = packets[buf][used[buf]++];
 +    p[0] = 2 << 24;
@@ -53,7 +64,7 @@
  /* A 2D effect's task: starts a sprite animation for each entry of its
     archive (up to 30), on BATTLE_LAYER_FRONT for effects 1000 to 1002 and
     1007, else on BATTLE_LAYER_MODELS, and ends once they all have */
-@@ -460,6 +506,24 @@
+@@ -460,6 +517,24 @@
          if (task->effect == 1007) {
              layerId = BATTLE_LAYER_FRONT;
          }
@@ -78,7 +89,7 @@
          for (count = 0; count < 30; count++) {
              if (archive[count] == 0) {
                  break;
-@@ -473,6 +537,21 @@
+@@ -473,6 +548,21 @@
          task->nextState(task);
          break;
      case TASK_RUN:
@@ -100,7 +111,7 @@
          done = 1;
          for (j = 0; j < task->count; j++) {
              if (children[j] != NULL) {
-@@ -497,6 +576,15 @@
+@@ -497,6 +587,16 @@
      SpriteEffectEntry *entry;
  
      task->effect = -1;
@@ -112,6 +123,7 @@
 +    task->nativeWith = 0;
 +    task->nativeFighter = 0;
 +    task->nativeEdge = 0;
++    task->nativeTarget = -1;
 +#endif
      for (entry = FIGHTSTG_spriteEffects; entry->id != -1; entry++) {
          if (entry->id == effect) {

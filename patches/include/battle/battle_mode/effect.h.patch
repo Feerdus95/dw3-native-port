@@ -1,6 +1,6 @@
 --- a/include/battle/battle_mode/effect.h
 +++ b/include/battle/battle_mode/effect.h
-@@ -56,6 +56,17 @@
+@@ -56,6 +56,18 @@
      /* 0x58 */ s32 file;
      /* 0x5C */ SVECTOR pos;
      /* 0x64 */ s32 count;
@@ -14,11 +14,12 @@
 +    s32 nativeWith; /* for a recipe (native_effect_recipe): the technique's effect it plays beside, 0 none, its fighter and edge */
 +    s32 nativeFighter;
 +    s32 nativeEdge;
++    s32 nativeTarget; /* the model it lands on (Models.get's id), for the ground under it; -1: none */
 +#endif
  } SpriteEffect;
  
  /* One animation of a 2D effect (FIGHTSTG_createSpriteAnim), drawn by a layer
-@@ -164,8 +175,23 @@
+@@ -164,8 +176,23 @@
      /* 0xA4 */ s32 effectImages; /* FIGHTSTG_findEffectSheet's */
      /* 0xA8 */ s32 effectSheet;
      /* 0xAC */ Vec2 effectTexPos;
