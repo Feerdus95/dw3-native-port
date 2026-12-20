@@ -4,6 +4,8 @@
 
 - **Dynamic impacts** (Mods tab and the launcher; `effect_recipes`, off by default): the hit that every attack plays and the impacts of every element's techniques, the player's and the enemies', are drawn from a few pieces that the port moves and colours as they play, so one recipe shows the attacker's level (rookie to mega), a critical hit, the advantage and the disadvantage. Under a technique the hit takes its colours and the impact grows out of it. The recipes (`effects/recipes.json`) and their pieces (PNGs) can be edited.
 - **No more crackles in loud moments.** The battle music and the hits add up to more than the sound can hold, and what didn't fit was cut off. Those peaks are now turned down for an instant; everything else sounds as before.
+- **The area name banner fills the 16:9 window**: its bands stopped at the edges of the 4:3 picture. The thin line down its right side no longer runs through long place names.
+- The map's Travel hint keeps its distance from the end of its frame (classic-edit).
 - The fighters' shadows no longer darken the effects in front of them.
 - **Digilog: the Staff Pass quest no longer gives itself away.** After the hideout it said that Asuka City was shut, and how to get in, before the player had been there. It now says to go to Asuka City; that it is shut, and to try the sewers, once its door has been tried; and the pass, in the quest's title too, when Datamon asks for it. The map and minimap follow.
 

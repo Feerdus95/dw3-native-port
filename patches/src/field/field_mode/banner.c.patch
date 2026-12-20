@@ -36,7 +36,24 @@
          if (task->key1 != 0) {
              s32 j;
  
-@@ -190,6 +212,23 @@
+@@ -143,6 +165,16 @@
+                 task->boxes[j] = FIELDSTG_bannerBoxes[j];
+             }
+             FIELDSTG_showAreaName(task, windows);
++#ifdef NATIVE
++            /* the line down the right goes past the place's name, longer than the Japanese it was drawn for */
++            if (windows->place != NULL) {
++                s32 right = 0x28 + native_text_width(windows->place) + 6;
++
++                if (right > task->boxes[4].pos.vx) {
++                    task->boxes[4].pos.vx = right < 312 ? right : 312;
++                }
++            }
++#endif
+             task->nextState(task);
+         } else {
+             task->setState(task, TASK_DONE);
+@@ -190,6 +222,23 @@
          break;
      case TASK_DONE:
          layer = GFX.funcs.getLayer(FIELD_LAYER_BANNER);
@@ -60,3 +77,29 @@
          /* the match depends on the empty case 0 */
          switch (task->substate) {
          case 0:
+@@ -233,6 +282,26 @@
+                 FIELDSTG_drawBannerBox(task, ot, task->boxes[i].pos, task->boxes[i].size, task->boxes[i].color);
+             }
+         }
++#ifdef NATIVE
++        {
++            static const s32 BANDS[3] = { 1, 6, 9 };
++            NativeUiBanner b;
++            s32 closing = task->state == TASK_DONE && task->substate == 3;
++            s32 clipTop = closing ? task->clip.y : 0;
++            s32 clipBottom = closing ? task->clip.y + task->clip.h : 240;
++
++            for (i = 0; i < 3; i++) {
++                BannerBox *box = &task->boxes[BANDS[i]];
++                s32 boxTop = box->pos.vy > clipTop ? box->pos.vy : clipTop;
++                s32 boxBottom = box->pos.vy + box->size.vy < clipBottom ? box->pos.vy + box->size.vy : clipBottom;
++
++                b.up[i] = box->visible && boxTop < 87 ? 87 - boxTop : 0;
++                b.down[i] = box->visible && boxBottom > 87 && clipTop <= 87 ? boxBottom - 87 : 0;
++            }
++            b.thin = task->boxes[5].visible && clipTop <= 40;
++            native_ui_banner(&b);
++        }
++#endif
+     }
+ }

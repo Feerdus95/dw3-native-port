@@ -22,6 +22,13 @@ void native_ui_text(const unsigned char *raw, char *out, int cap);
 /* The same with the text buffers a window fills in (control code 02 05 nn): sub[n] and its length, n = 0..5 */
 void native_ui_text_sub(const unsigned char *raw, const unsigned char *const sub[6], const int sublen[6], char *out, int cap);
 
+/* The area name banner (FIELDSTG_updateBanner), every frame it draws: how far its three bands reach over and under y 87, where they open from
+   ([0] the bright line, [1] the lighter band, [2] the dark one), and its thin line's 1 or 0. For the sides of the 16:9 window (platform/ui_banner.c) */
+typedef struct {
+    int up[3], down[3], thin;
+} NativeUiBanner;
+void native_ui_banner(const NativeUiBanner *b);
+
 /* The battle HUD (FIGHTSTG_drawHud, every frame it draws) */
 typedef struct {
     int hp[2], hp_max[2];       /* [0] the partner's, [1] the enemy's; hp is the eased value on screen */
