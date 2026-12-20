@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Ladders and ledges on the minimap**: the foot of each ladder (a triangle up) and its top (a triangle down), and the ledges the player can jump down from (a violet triangle), in both looks of the minimap and in the whole map's legend. Only those open now are shown. Kulon mountain is full of them.
+- **Ladders and ledges on the minimap**: each ladder, drawn as a ladder from its foot to its top, and the ledges the player can jump down from (a violet triangle), in both looks of the minimap and in the whole map's legend. Only those open now are shown. Kulon mountain is full of them.
 
 ## v1.3.0
 

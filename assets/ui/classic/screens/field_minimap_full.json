@@ -335,9 +335,9 @@
        "id": "sign",
        "src": "frames/mm_climb.png",
        "x": 1,
-       "y": 5,
+       "y": 4,
        "w": 5,
-       "h": 4,
+       "h": 7,
        "filter": "nearest"
       },
       {
@@ -728,9 +728,9 @@
        "id": "sign",
        "src": "frames/mm_climb.png",
        "x": 1,
-       "y": 5,
+       "y": 4,
        "w": 5,
-       "h": 4,
+       "h": 7,
        "filter": "nearest"
       },
       {

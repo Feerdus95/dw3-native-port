@@ -6,10 +6,10 @@
 
 #define NUI_MM_EXITS 32  /* a trigger's slot is 5 bits */
 #define NUI_MM_PEOPLE 15 /* FieldChildren.npcs */
-#define NUI_MM_STEPS 64  /* the places of the climbs and drops of a map */
+#define NUI_MM_STEPS 64  /* the ladders and ledges of a map */
 #define NUI_MM_ZONE 128  /* the radius of Cardmon's zone: the Tree Boots' hint is at its nearest in it */
 
-enum { NUI_MM_CLIMB_UP, NUI_MM_CLIMB_DOWN, NUI_MM_DROP };
+enum { NUI_MM_LADDER, NUI_MM_DROP };
 
 typedef struct {
     int size;       /* 0 the corner's, 1 the whole map (L2 goes round: small, large, hidden) */
@@ -27,8 +27,9 @@ typedef struct {
     } person[NUI_MM_PEOPLE];
     int nsteps;
     struct {
-        int x, y;
-        int kind;   /* NUI_MM_CLIMB_UP: a ladder's foot, NUI_MM_CLIMB_DOWN: its top, NUI_MM_DROP: a ledge to jump down from */
+        int x, y;   /* NUI_MM_LADDER: its foot; NUI_MM_DROP: the middle of a ledge's stretch */
+        int h;      /* a ladder's height: its top is h above */
+        int kind;   /* NUI_MM_LADDER or NUI_MM_DROP, a ledge to jump down from */
     } step[NUI_MM_STEPS];
     char name[48];  /* the place's, UTF-8 */
     char exit_label[24], person_label[24], goal_label[24], hide_label[24], climb_label[24], drop_label[24];

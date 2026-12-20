@@ -335,16 +335,31 @@ static void smooth_arrow(const View *v, float X, float Y, int dir, float tip, fl
     shape(v, TRIS, X, Y, SDL_max(tip, wing) + 0.5f, t, 2, c);
 }
 
-/* a climb's or drop's sign: a triangle, up at a ladder's foot and down at its top or at a ledge */
-static void smooth_step(const View *v, float X, float Y, int kind) {
-    float s = kind == NUI_MM_CLIMB_UP ? -1 : 1, t[6];
-    int j;
+static void smooth_box(const View *v, float x0, float y0, float x1, float y1, Col c) {
+    float t[12] = {x0, y0, x1, y0, x1, y1, x0, y0, x1, y1, x0, y1};
 
-    for (j = 0; j < 2; j++) {
-        float r = j ? 2.5f : 3.6f;
+    shape(v, TRIS, (x0 + x1) / 2, (y0 + y1) / 2, SDL_max(x1 - x0, y1 - y0) / 2 + 0.5f, t, 2, c);
+}
 
-        t[0] = X, t[1] = Y + s * r, t[2] = X - r, t[3] = Y - s * r * 0.75f, t[4] = X + r, t[5] = Y - s * r * 0.75f;
-        shape(v, TRIS, X, Y, r + 0.5f, t, 1, j ? (kind == NUI_MM_DROP ? DROP : CLIMB) : DARK);
+/* a ladder from its foot (X, Y) up h units (no shorter than a sign), or a ledge's triangle down */
+static void smooth_step(const View *v, float X, float Y, float h, int kind) {
+    if (kind == NUI_MM_LADDER) {
+        float L = SDL_max(h, 4.5f), y0 = Y - (h + L) / 2, y1 = y0 + L;
+        int n = SDL_max(2, (int)(L / 1.5f + 0.5f)), j;
+
+        smooth_box(v, X - 2.5f, y0 - 0.7f, X + 2.5f, y1 + 0.7f, DARK);
+        smooth_box(v, X - 1.8f, y0, X - 0.95f, y1, CLIMB), smooth_box(v, X + 0.95f, y0, X + 1.8f, y1, CLIMB);
+        for (j = 0; j < n; j++) smooth_box(v, X - 1.8f, y0 + (j + 0.5f) * L / n - 0.35f, X + 1.8f, y0 + (j + 0.5f) * L / n + 0.35f, CLIMB);
+    } else {
+        float t[6];
+        int j;
+
+        for (j = 0; j < 2; j++) {
+            float r = j ? 2.5f : 3.6f;
+
+            t[0] = X, t[1] = Y + r, t[2] = X - r, t[3] = Y - r * 0.75f, t[4] = X + r, t[5] = Y - r * 0.75f;
+            shape(v, TRIS, X, Y, r + 0.5f, t, 1, j ? DROP : DARK);
+        }
     }
 }
 
@@ -352,7 +367,7 @@ static void smooth_signs(const View *v, const NativeUiMinimap *m) {
     float X, Y, b = 0.5f + 0.5f * SDL_sinf((float)(SDL_GetTicks() % 1000) / 1000.0f * 2 * SDL_PI_F);
     int i;
 
-    for (i = 0; i < m->nsteps; i++) smooth_step(v, unit_x(v, m->step[i].x), unit_y(v, m->step[i].y), m->step[i].kind);
+    for (i = 0; i < m->nsteps; i++) smooth_step(v, unit_x(v, m->step[i].x), unit_y(v, m->step[i].y), m->step[i].h / v->f, m->step[i].kind);
 
     for (i = 0; i < m->npeople; i++) {
         X = unit_x(v, m->person[i].x), Y = unit_y(v, m->person[i].y);
@@ -440,8 +455,7 @@ static const char *const G_GOAL[2][7] = {{"..kkk..", ".krrrk.", "krwwwrk", "krww
                                          {".......", "..kkk..", ".krrrk.", ".krwrk.", ".krrrk.", "..kkk..", "......."}};
 
 static const char *const G_CARD[] = {".kkkkk.", ".kwwwk.", ".kwbwk.", ".kbbbk.", ".kwbwk.", ".kwwwk.", ".kkkkk."};
-static const char *const G_STEP[3][5] = {{"..k..", ".kgk.", "kgggk", "kkkkk", "....."}, {".....", "kkkkk", "kgggk", ".kgk.", "..k.."},
-                                         {".....", "kkkkk", "kvvvk", ".kvk.", "..k.."}}; /* by NUI_MM_CLIMB_UP, _DOWN, _DROP */
+static const char *const G_DROP[] = {".....", "kkkkk", "kvvvk", ".kvk.", "..k.."};
 
 static void dot(const View *v, int x, int y, char c) {
     static const Col INK = {24, 8, 57}, CYAN = {90, 255, 255}, YELLOW = {255, 222, 0}, RED = {222, 0, 0}, BLUE = {0, 148, 206}, GREEN = {0, 230, 160},
@@ -533,11 +547,24 @@ static void pixel_zone(const View *v, const NativeUiMinimap *m) {
     }
 }
 
+/* a ladder from its foot up h pixels (5 at least): rails and a rung every other row, in ink */
+static void pixel_ladder(const View *v, float X, float Y, float h) {
+    int L = SDL_max(5, (int)(h + 0.5f)), x0 = (int)SDL_floorf(X + 0.5f), y0 = (int)SDL_floorf(Y - (h + L) / 2 + 0.5f), x, y;
+
+    for (y = -1; y <= L; y++) {
+        for (x = -2; x <= 2; x++) dot(v, x0 + x, y0 + y, y < 0 || y == L || x == -2 || x == 2 || (x == 0 && y % 2 == 0) ? 'k' : 'g');
+    }
+}
+
 static void pixel_signs(const View *v, const NativeUiMinimap *m) {
     float X, Y;
     int i;
 
-    for (i = 0; i < m->nsteps; i++) glyph(v, unit_x(v, m->step[i].x), unit_y(v, m->step[i].y), G_STEP[SDL_clamp(m->step[i].kind, 0, 2)], 5);
+    for (i = 0; i < m->nsteps; i++) {
+        X = unit_x(v, m->step[i].x), Y = unit_y(v, m->step[i].y);
+        if (m->step[i].kind == NUI_MM_LADDER) pixel_ladder(v, X, Y, m->step[i].h / v->f);
+        else glyph(v, X, Y, G_DROP, 5);
+    }
     for (i = 0; i < m->npeople; i++) glyph(v, unit_x(v, m->person[i].x), unit_y(v, m->person[i].y), G_PERSON, 4);
     for (i = 0; i < m->nexits; i++) {
         if (!m->exit[i].goal) glyph(v, unit_x(v, m->exit[i].x), unit_y(v, m->exit[i].y), G_EXIT, 5);
@@ -647,7 +674,7 @@ static int has_goal(void) {
     return 0;
 }
 
-static int has_step(int drop) {
+static int has_step(int drop) { /* 0 a ladder, 1 a ledge */
     int i;
 
     for (i = 0; i < s_m.nsteps; i++) {
