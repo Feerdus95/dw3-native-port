@@ -58,6 +58,7 @@ typedef struct {
     const Recipe *r, *with; /* with: the technique's, a hit's colours; NULL its own */
     int stage, critical, edge, ticks, step, under; /* step: the picture in img, -1 for none; under: a hit under a technique's effect */
     float size;
+    float ground; /* how far under the middle the ground is, in screen pixels (native_effect_ground) */
     Uint32 seed;
     SDL_Surface *img;
     unsigned tex;
@@ -363,12 +364,20 @@ static void paint(Run *run, int f) {
     }
     u = (t - 3) / (end - 7);
     if (good && run->r->column > 0 && u > 0 && u < 1) { /* the column, from the ground up behind the bursts */
-        float big = k * run->r->column, up = 1 - powf(1 - SDL_min(1.0f, u * 3.4f), 3), phase = rnd();
+        const float big = k * run->r->column, up = 1 - powf(1 - SDL_min(1.0f, u * 3.4f), 3), phase = (float)(run->seed >> 24) / 256;
+        const float base = cy + SDL_clamp(run->ground, 24.0f, H / 2 / Z - 12.0f * big), tall = base - cy + 62 * big;
 
         wear = SDL_max(0.0f, u - 0.5f) * 2;
-        flame(px, cx - 11 * big, cy + 38 * big, 13 * big, 62 * big * up, t, phase + 0.37f, 0.8f, 0.08f + wear, ramp);
-        flame(px, cx + 12 * big, cy + 39 * big, 12 * big, 52 * big * up, t, phase + 0.71f, 0.8f, 0.08f + wear, ramp);
-        flame(px, cx, cy + 43 * big, 19 * big, 104 * big * up, t, phase, 1, wear * wear, ramp);
+        for (i = 0; i < 11; i++) { /* a ring of low flames on the ground, from its far side to the near one, the column in its middle */
+            const float s = (float)i / 5 - 1, side = (i & 1 ? 1 : -1) * sqrtf(1 - s * s), h = (float)(i * 5 % 11) / 11;
+
+            if (i == 5) {
+                flame(px, cx - 10 * big, base - 1 * big, 13 * big, tall * 0.62f * up, t, phase + 0.37f, 0.66f, 0.08f + wear, ramp);
+                flame(px, cx + 11 * big, base, 12 * big, tall * 0.5f * up, t, phase + 0.71f, 0.66f, 0.08f + wear, ramp);
+                flame(px, cx, base + 2 * big, 19 * big, tall * up, t, phase, 0.7f, wear * wear, ramp);
+            }
+            flame(px, cx + (side * (9 + 14 * up) + 9 * sinf(phase * 40 + (float)i * 2.4f)) * big, base + (2 + 6 * s) * big, (4 + 5 * h) * big, (9 + 30 * h * h) * big * up, t, phase + h, 0.72f, SDL_max(0.0f, u - 0.4f) * (1.1f + 0.5f * h), ramp);
+        }
     }
     for (i = 0; !bad && i < st->flames; i++) {
         float s = b[i % n].at + 2 + rnd() * 2, h = rnd(), side = (float)(i / n + i % 2) * 1.2f - 0.6f, phase = rnd();
@@ -585,6 +594,7 @@ int native_effect_recipe(int effect, int with, int fighter, int critical, int ed
     run->critical = critical != 0, run->edge = edge;
     run->size = r->effect[k].size * (row ? 0.8f : 1);
     run->ticks = r->hit ? r->stage[run->stage].ticks * (row ? 2 : 3) / 3 : r->effect[k].ticks; /* and shorter: the next is 20 ticks away */
+    run->ground = 43 * r->stage[run->stage].size;
     run->under = r->hit && with > 0 && with != effect;
     run->with = run->under ? find(with, &other) : NULL;
     run->seed = run->seed * 1664525 + 1013904223u + (Uint32)s_next * 7919;
@@ -593,6 +603,12 @@ int native_effect_recipe(int effect, int with, int fighter, int critical, int ed
     *ticks = run->ticks;
     s_next = (s_next + 1) % RUNS;
     return FIRST_RUN + (int)(run - s_run);
+}
+
+void native_effect_ground(int set, int below) {
+    if (set >= FIRST_RUN && set < FIRST_RUN + RUNS) {
+        s_run[set & (RUNS - 1)].ground = (float)below;
+    }
 }
 
 /* Effects.c's native_effect_draw for a set that is a run: 0 for any other */

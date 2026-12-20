@@ -1,6 +1,6 @@
 --- a/src/battle/battle_mode/sprite_effect.c
 +++ b/src/battle/battle_mode/sprite_effect.c
-@@ -436,6 +436,46 @@
+@@ -436,6 +436,52 @@
      return 0;
  }
  
@@ -30,7 +30,13 @@
 +        return;
 +    }
 +    if (task->pos.vz != 0x7FFF && task->pos.vz != -1) {
++        SVECTOR ground = task->pos;
++        ShortVec3 foot;
++
 +        FIGHTSTG_battle.project(layer, &task->pos, &screen);
++        ground.vy = 0;
++        FIGHTSTG_battle.project(layer, &ground, &foot);
++        native_effect_ground(task->nativeImages, foot.y - screen.y);
 +    } else {
 +        screen.x = task->pos.vx;
 +        screen.y = task->pos.vy;
@@ -47,7 +53,7 @@
  /* A 2D effect's task: starts a sprite animation for each entry of its
     archive (up to 30), on BATTLE_LAYER_FRONT for effects 1000 to 1002 and
     1007, else on BATTLE_LAYER_MODELS, and ends once they all have */
-@@ -460,6 +500,24 @@
+@@ -460,6 +506,24 @@
          if (task->effect == 1007) {
              layerId = BATTLE_LAYER_FRONT;
          }
@@ -72,7 +78,7 @@
          for (count = 0; count < 30; count++) {
              if (archive[count] == 0) {
                  break;
-@@ -473,6 +531,21 @@
+@@ -473,6 +537,21 @@
          task->nextState(task);
          break;
      case TASK_RUN:
@@ -94,7 +100,7 @@
          done = 1;
          for (j = 0; j < task->count; j++) {
              if (children[j] != NULL) {
-@@ -497,6 +570,15 @@
+@@ -497,6 +576,15 @@
      SpriteEffectEntry *entry;
  
      task->effect = -1;

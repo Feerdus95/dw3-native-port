@@ -8,6 +8,7 @@
 #include "platform.h"
 
 int native_effect_recipe(int effect, int with, int fighter, int critical, int edge, int *ticks);
+void native_effect_ground(int set, int below);
 static const SDL_Surface *s_drawn;
 static unsigned s_frame = 1000;
 static int s_updates;
@@ -48,7 +49,7 @@ int main(int argc, char **argv) {
     static const int FIGHTER[4] = {3, 5, 12, 213}; /* Agumon, Greymon, MetalGreymon, WarGreymon */
     static const struct { const char *name; int critical, edge; } CASES[4] = {{"normal", 0, 0}, {"critical", 1, 0}, {"good", 0, 1}, {"bad", 0, -1}};
     static Uint32 keep[4][800 * 576];
-    int ticks = 0, set, i, j, k, t, last = 0, kind;
+    int ticks = 0, set, i, j, k, t, n, last = 0, kind;
     Uint64 t0, worst = 0;
 
     assert(native_effect_recipe(5, 0, 5, 0, 0, &ticks) == -1); /* off */
@@ -67,6 +68,7 @@ int main(int argc, char **argv) {
             s_frame += 1000;
             set = native_effect_recipe(kind ? 2 : i < 2 ? 4 : 5, kind != 1 ? 5 : 2, FIGHTER[i], CASES[k].critical, CASES[k].edge, &ticks);
             assert(set >= 0xF00 && set < 0x1000 && ticks == (kind ? HIT[i] : i < 2 ? 54 : 62));
+            native_effect_ground(set, i < 2 ? 45 : 88);
             if (argc > 2) {
                 for (t = 0; t < 32; t++) {
                     char path[1000];
@@ -91,6 +93,19 @@ int main(int argc, char **argv) {
         assert(peak[2] > peak[0] && peak[3] < peak[0]);
         assert(peak[0] > last); /* each stage over the one before */
         last = peak[0];
+    }
+    /* the advantage's column stands on the ground, as far down as it is */
+    for (i = 30; i <= 90; i += 30) {
+        s_frame += 1000;
+        set = native_effect_recipe(5, 0, 5, 0, 1, &ticks);
+        native_effect_ground(set, i);
+        draw(set, 14);
+        for (t = s_drawn->h / 2 + (i - 6) * 2, n = 0; t < s_drawn->h / 2 + (i + 2) * 2; t++) {
+            for (k = s_drawn->w / 2 - 40; k < s_drawn->w / 2 + 40; k++) {
+                n += ((const Uint32 *)((const Uint8 *)s_drawn->pixels + t * s_drawn->pitch))[k] != 0;
+            }
+        }
+        assert(n > 400);
     }
     /* the same picture isn't made twice */
     s_frame += 1000;
