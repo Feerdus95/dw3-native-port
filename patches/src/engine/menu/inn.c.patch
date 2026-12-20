@@ -1,0 +1,67 @@
+--- a/src/engine/menu/inn.c
++++ b/src/engine/menu/inn.c
+@@ -262,6 +262,52 @@
+     }
+ }
+ 
++#ifdef NATIVE
++#include "native_field_ui.h"
++
++/* The interface theme's "field_inn" screen draws the inn (native_ui_field.h): the party's cards, the money, the question with its price, the
++   "not enough money" message. The game's panels, windows and cursor are not drawn. 1 when it does */
++static s32 pushInn(Inn *task, InnChildren *data) {
++    static NativeUiField f;
++    s32 step = task->substate;
++    s32 i;
++
++    if (!nufBegin(&f, NUF_INN)) {
++        return 0;
++    }
++    data->cursor->setVisible(data->cursor, 0);
++    native_ui_field_hide_windows();
++    /* leaving, or asleep: no more pushes, the screen closes */
++    if (step == INN_WAIT_NAME_CLOSED || (step >= INN_PAY && step < INN_NO_MONEY)
++        || (task->step == 0 && (step == INN_CLOSE_QUESTION || step == INN_WAIT_QUESTION_CLOSED))) {
++        return 1;
++    }
++    for (i = 0; i < PARTY_SIZE; i++) {
++        nufCard(&f, i, NULL);
++        f.card[i].on = 1;
++    }
++    nufString(TEXT_INN_NAMES, INNS[task->inn].string, f.title, sizeof f.title);
++    nufMoney(&f, NULL);
++    f.money_on = 1;
++    f.price = INNS[task->inn].price;
++    nufString(TEXT_INN_NAMES, 0x11, f.price_label, sizeof f.price_label);
++    if (step <= INN_CHOOSE || step == INN_NO_MONEY_CLOSE) {
++        f.panel = NUF_PANEL_CHOICE;
++        for (i = 0; i < 2; i++) {
++            nufString(TEXT_INN_NAMES, 0x12 + i, f.row[i], sizeof f.row[i]);
++            f.row_enabled[i] = 1;
++        }
++        f.nrows = 2;
++        f.row_sel = task->choice;
++    } else if (step == INN_NO_MONEY || step == INN_NO_MONEY_WAIT) {
++        nufString(TEXT_INN_NAMES, 0x14, f.help[0], sizeof f.help[0]);
++        f.help_lines = 1;
++    }
++    nufEnd(&f);
++    return 1;
++}
++#endif
++
+ /* The inn task: creates its windows, then runs the menu and draws the panels at their levels */
+ void updateInn(Inn *task, InnChildren *data) {
+     SpriteDrawer obj;
+@@ -299,6 +345,11 @@
+         break;
+     case TASK_RUN:
+         updateInnMenu(task, data);
++#ifdef NATIVE
++        if (pushInn(task, data)) {
++            break;
++        }
++#endif
+         initSpriteDrawer(&obj);
+         obj.setTexture(0x140, 0);
+         obj.setLayerId(task->layerId, task->depth);

@@ -10,14 +10,14 @@
 #define NUF_PAGE 16  /* the item list's page: 8 rows of two */
 
 /* Which theme screen takes the place of the game's drawing: "field_menu" (cards and a panel beside them, the title and help bands),
-   "field_list" (the item list's panel and its band) */
-enum { NUF_NONE, NUF_MENU, NUF_LIST, NUF_KINDS };
+   "field_list" (the item list's panel and its band), "field_inn" (the inn: the cards, the money, the question and its price) */
+enum { NUF_NONE, NUF_MENU, NUF_LIST, NUF_INN, NUF_KINDS };
 
 /* What stands beside the cards (NUF_MENU) */
 enum { NUF_PANEL_NONE, NUF_PANEL_ROWS, NUF_PANEL_TECHS, NUF_PANEL_ITEM, NUF_PANEL_CHOICE };
 
 typedef struct {
-    int kind;                      /* NUF_MENU or NUF_LIST */
+    int kind;                      /* NUF_MENU, NUF_LIST or NUF_INN */
     int panel;                     /* NUF_PANEL_*: rows (the field menu, the item lists, the quit question), techniques, the item in use, a two-way choice */
     char title[64];                /* the title band: UTF-8, the game's text */
     char help[2][160];             /* the help band's lines */
@@ -59,6 +59,8 @@ typedef struct {
     int chosen_icon, equipped, owned; /* its category icon and how many are equipped and owned */
     char equipped_label[16], owned_label[16];
     int ask;                       /* the list's band asks a question (the answers are the rows) */
+    int price;                     /* the inn: a night for each Digimon */
+    char price_label[40];          /* its words */
 } NativeUiField;
 
 void native_ui_field(const NativeUiField *f);

@@ -1,0 +1,1727 @@
+{
+ "screen": "field_inn",
+ "elements": [
+  {
+   "type": "group",
+   "id": "wide",
+   "x": 0,
+   "y": 0,
+   "w": 426,
+   "h": 240,
+   "anchor": "tc",
+   "visible": "view.wide",
+   "children": [
+    {
+     "type": "nine",
+     "id": "band",
+     "src": "frames/band.png",
+     "x": 8,
+     "y": 4,
+     "w": 176,
+     "h": 24,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest",
+     "visible": "field.title_band > 0",
+     "pivot": [
+      0,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.19999999999999998,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8333333333333334,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.41666666666666663,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "id": "title_a",
+     "x": 19,
+     "y": 10,
+     "w": 154,
+     "h": 14,
+     "text": "{field.title}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "visible": "field.title_band > 0",
+     "overflow": "marquee",
+     "pivot": [
+      0,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.19999999999999998,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8333333333333334,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.41666666666666663,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "repeat",
+     "id": "cards",
+     "list": "field.card",
+     "component": "fm_card",
+     "max": 3,
+     "x": 8,
+     "y": 31,
+     "layout": "column",
+     "gap": 2,
+     "pivot": [
+      0,
+      0
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.3333333333333333,
+         "opacity": 0
+        },
+        {
+         "t": 0.4666666666666666,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 0.3333333333333333,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sy": 0.4
+        },
+        {
+         "t": 0.3333333333333333,
+         "sy": 0.4
+        },
+        {
+         "t": 1,
+         "sy": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.7777777777777778,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.2222222222222222,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "money",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "visible": "field.money_on == 1",
+     "pivot": [
+      0.9812206572769953,
+      0.0667
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.3333333333333333,
+         "opacity": 0
+        },
+        {
+         "t": 0.4666666666666666,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 0.3333333333333333,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.7777777777777778,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.2222222222222222,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ],
+     "children": [
+      {
+       "type": "nine",
+       "id": "frame",
+       "src": "frames/band.png",
+       "x": 260,
+       "y": 4,
+       "w": 158,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "label",
+       "x": 271,
+       "y": 12,
+       "w": 40,
+       "h": 9,
+       "text": "{field.money_label}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff"
+      },
+      {
+       "type": "text",
+       "id": "amount",
+       "x": 307,
+       "y": 12,
+       "w": 100,
+       "h": 9,
+       "text": "{field.money}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "choice",
+     "x": 0,
+     "y": 0,
+     "w": 426,
+     "h": 240,
+     "children": [
+      {
+       "type": "nine",
+       "id": "frame",
+       "src": "frames/fm_list_items.png",
+       "x": 260,
+       "y": 31,
+       "w": 158,
+       "h": 84,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "per",
+       "x": 271,
+       "y": 38,
+       "w": 106,
+       "h": 14,
+       "text": "{field.price_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "marquee"
+      },
+      {
+       "type": "text",
+       "id": "price",
+       "x": 377,
+       "y": 40,
+       "w": 30,
+       "h": 9,
+       "text": "{field.price}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "text",
+       "id": "times",
+       "x": 271,
+       "y": 52,
+       "w": 50,
+       "h": 14,
+       "text": "x {field.card}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag"
+      },
+      {
+       "type": "text",
+       "id": "total",
+       "x": 327,
+       "y": 54,
+       "w": 80,
+       "h": 9,
+       "text": "{field.total} {field.money_label}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "rect",
+       "id": "rule",
+       "x": 270,
+       "y": 68,
+       "w": 138,
+       "h": 1,
+       "fill": "$rule_hi"
+      },
+      {
+       "type": "repeat",
+       "id": "row",
+       "list": "field.row",
+       "component": "fm_choice",
+       "max": 2,
+       "x": 266,
+       "y": 74,
+       "layout": "column",
+       "gap": 0
+      }
+     ],
+     "visible": "field.panel == 4",
+     "pivot": [
+      0.9812206572769953,
+      0.3
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.3333333333333333,
+         "opacity": 0
+        },
+        {
+         "t": 0.4666666666666666,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 0.3333333333333333,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "change",
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.19999999999999998,
+         "opacity": 1
+        }
+       ],
+       "change": "field.panel"
+      },
+      {
+       "on": "change",
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ],
+       "change": "field.panel"
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.7777777777777778,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.2222222222222222,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "nine",
+     "id": "help",
+     "src": "frames/band.png",
+     "x": 8,
+     "y": 199,
+     "w": 410,
+     "h": 24,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest",
+     "visible": "field.help_lines == 1",
+     "pivot": [
+      0.02,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "hide",
+       "dur": 0.14,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.7142857142857143,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.14,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      },
+      {
+       "on": "change",
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.19999999999999998,
+         "opacity": 1
+        }
+       ],
+       "change": "field.help_lines"
+      },
+      {
+       "on": "change",
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ],
+       "change": "field.help_lines"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "id": "h1_one",
+     "x": 19,
+     "y": 205,
+     "w": 388,
+     "h": 14,
+     "text": "{field.help1}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "visible": "field.help_lines == 1",
+     "pivot": [
+      0.02,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "hide",
+       "dur": 0.14,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.7142857142857143,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.14,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      },
+      {
+       "on": "change",
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.19999999999999998,
+         "opacity": 1
+        }
+       ],
+       "change": "field.help_lines"
+      },
+      {
+       "on": "change",
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ],
+       "change": "field.help_lines"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "type": "group",
+   "id": "narrow",
+   "x": 0,
+   "y": 0,
+   "w": 320,
+   "h": 240,
+   "anchor": "tc",
+   "visible": "!view.wide",
+   "children": [
+    {
+     "type": "nine",
+     "id": "band",
+     "src": "frames/band.png",
+     "x": 4,
+     "y": 4,
+     "w": 162,
+     "h": 24,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest",
+     "visible": "field.title_band > 0",
+     "pivot": [
+      0,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.19999999999999998,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8333333333333334,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.41666666666666663,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "id": "title_a",
+     "x": 15,
+     "y": 10,
+     "w": 140,
+     "h": 14,
+     "text": "{field.title}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "visible": "field.title_band > 0",
+     "overflow": "marquee",
+     "pivot": [
+      0,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.19999999999999998,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8333333333333334,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.24000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.41666666666666663,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "repeat",
+     "id": "cards",
+     "list": "field.card",
+     "component": "fm_card_n",
+     "max": 3,
+     "x": 4,
+     "y": 31,
+     "layout": "column",
+     "gap": 2,
+     "pivot": [
+      0,
+      0
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.3333333333333333,
+         "opacity": 0
+        },
+        {
+         "t": 0.4666666666666666,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 0.3333333333333333,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sy": 0.4
+        },
+        {
+         "t": 0.3333333333333333,
+         "sy": 0.4
+        },
+        {
+         "t": 1,
+         "sy": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.7777777777777778,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.2222222222222222,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "money",
+     "x": 0,
+     "y": 0,
+     "w": 320,
+     "h": 240,
+     "visible": "field.money_on == 1",
+     "pivot": [
+      0.9875,
+      0.0667
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.3333333333333333,
+         "opacity": 0
+        },
+        {
+         "t": 0.4666666666666666,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 0.3333333333333333,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.7777777777777778,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.2222222222222222,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ],
+     "children": [
+      {
+       "type": "nine",
+       "id": "frame",
+       "src": "frames/band.png",
+       "x": 170,
+       "y": 4,
+       "w": 146,
+       "h": 24,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "label",
+       "x": 181,
+       "y": 12,
+       "w": 40,
+       "h": 9,
+       "text": "{field.money_label}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff"
+      },
+      {
+       "type": "text",
+       "id": "amount",
+       "x": 205,
+       "y": 12,
+       "w": 100,
+       "h": 9,
+       "text": "{field.money}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      }
+     ]
+    },
+    {
+     "type": "group",
+     "id": "choice",
+     "x": 0,
+     "y": 0,
+     "w": 320,
+     "h": 240,
+     "children": [
+      {
+       "type": "nine",
+       "id": "frame",
+       "src": "frames/fm_list_items.png",
+       "x": 170,
+       "y": 31,
+       "w": 146,
+       "h": 84,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "per",
+       "x": 181,
+       "y": 38,
+       "w": 94,
+       "h": 14,
+       "text": "{field.price_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "$ink",
+       "overflow": "marquee"
+      },
+      {
+       "type": "text",
+       "id": "price",
+       "x": 275,
+       "y": 40,
+       "w": 30,
+       "h": 9,
+       "text": "{field.price}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "text",
+       "id": "times",
+       "x": 181,
+       "y": 52,
+       "w": 50,
+       "h": 14,
+       "text": "x {field.card}",
+       "font": "f1",
+       "size": 12,
+       "color": "$tag"
+      },
+      {
+       "type": "text",
+       "id": "total",
+       "x": 225,
+       "y": 54,
+       "w": 80,
+       "h": 9,
+       "text": "{field.total} {field.money_label}",
+       "font": "f3",
+       "size": 12,
+       "color": "#ffffff",
+       "align": "right"
+      },
+      {
+       "type": "rect",
+       "id": "rule",
+       "x": 180,
+       "y": 68,
+       "w": 126,
+       "h": 1,
+       "fill": "$rule_hi"
+      },
+      {
+       "type": "repeat",
+       "id": "row",
+       "list": "field.row",
+       "component": "fm_choice_n",
+       "max": 2,
+       "x": 176,
+       "y": 74,
+       "layout": "column",
+       "gap": 0
+      }
+     ],
+     "visible": "field.panel == 4",
+     "pivot": [
+      0.9875,
+      0.3
+     ],
+     "anim": [
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.3333333333333333,
+         "opacity": 0
+        },
+        {
+         "t": 0.4666666666666666,
+         "opacity": 1
+        }
+       ]
+      },
+      {
+       "on": "show",
+       "dur": 0.30000000000000004,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 0.3333333333333333,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ]
+      },
+      {
+       "on": "change",
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.19999999999999998,
+         "opacity": 1
+        }
+       ],
+       "change": "field.panel"
+      },
+      {
+       "on": "change",
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ],
+       "change": "field.panel"
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.7777777777777778,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.18000000000000002,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 0.2222222222222222,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.8,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "when",
+       "when": "field.panel_closing == 1",
+       "loop": false,
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "nine",
+     "id": "help",
+     "src": "frames/band.png",
+     "x": 4,
+     "y": 199,
+     "w": 312,
+     "h": 24,
+     "slice": [
+      10,
+      10,
+      10,
+      10
+     ],
+     "filter": "nearest",
+     "visible": "field.help_lines == 1",
+     "pivot": [
+      0.02,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "hide",
+       "dur": 0.14,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.7142857142857143,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.14,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      },
+      {
+       "on": "change",
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.19999999999999998,
+         "opacity": 1
+        }
+       ],
+       "change": "field.help_lines"
+      },
+      {
+       "on": "change",
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ],
+       "change": "field.help_lines"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "id": "h1_one",
+     "x": 15,
+     "y": 205,
+     "w": 290,
+     "h": 14,
+     "text": "{field.help1}",
+     "font": "f1",
+     "size": 12,
+     "color": "$ink",
+     "visible": "field.help_lines == 1",
+     "pivot": [
+      0.02,
+      0.5
+     ],
+     "anim": [
+      {
+       "on": "hide",
+       "dur": 0.14,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 1
+        },
+        {
+         "t": 0.7142857142857143,
+         "opacity": 1
+        },
+        {
+         "t": 1,
+         "opacity": 0
+        }
+       ]
+      },
+      {
+       "on": "hide",
+       "dur": 0.14,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 1
+        },
+        {
+         "t": 1,
+         "sx": 0.02
+        }
+       ]
+      },
+      {
+       "on": "change",
+       "dur": 0.2,
+       "ease": "linear",
+       "keys": [
+        {
+         "t": 0,
+         "opacity": 0
+        },
+        {
+         "t": 0.19999999999999998,
+         "opacity": 1
+        }
+       ],
+       "change": "field.help_lines"
+      },
+      {
+       "on": "change",
+       "dur": 0.2,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "sx": 0.02
+        },
+        {
+         "t": 1,
+         "sx": 1
+        }
+       ],
+       "change": "field.help_lines"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

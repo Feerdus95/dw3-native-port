@@ -1,5 +1,5 @@
 /* UI theme adapter: the field menu's screens (themes' "field_menu": the party's cards with a panel beside them, the title and help bands;
-   "field_list": the item list). The patched screens (engine/menu/field_menu.c and the menus/field_menu screens) push a NativeUiField every frame they
+   "field_list": the item list; "field_inn": the inn). The patched screens (engine/menu/field_menu.c, inn.c and the menus/field_menu screens) push a NativeUiField every frame they
    are up (include/native_ui_field.h); a screen shows while the values keep coming, and the game's own text windows, sprites and
    cursors are not drawn. Bindings: docs/ui-field-menu.md. */
 #include <SDL3/SDL.h>
@@ -42,7 +42,7 @@ void native_ui_field(const NativeUiField *f) {
     if (f->hp_label[0]) SDL_memcpy(s_word[0], f->hp_label, sizeof s_word[0]);
     if (f->mp_label[0]) SDL_memcpy(s_word[1], f->mp_label, sizeof s_word[1]);
     if (f->level_label[0]) SDL_memcpy(s_word[2], f->level_label, sizeof s_word[2]);
-    if (f->kind == NUF_MENU) {
+    if (f->kind != NUF_LIST) {
         if (f->panel != 0) {
             s_keep = *f, s_keep_at = now, s_close_at = 0;
         } else if (s_keep.panel != 0 && (s_close_at != 0 || now - s_keep_at <= SHOW_MS + 40)) { /* the game took the panel away: it closes, as a panel does */
@@ -105,7 +105,8 @@ enum {
     B_ROW, B_ROW_LABEL, B_ROW_ENABLED, B_ROW_COST, B_ROW_ICON, B_ROW_SEL, B_ROW_LOCKED, B_ROW_TITLE,
     B_MONEY, B_MONEY_ON, B_MONEY_LABEL, B_HP_LABEL, B_MP_LABEL, B_LEVEL_LABEL,
     B_ITEM, B_ITEM_NAME, B_ITEM_ICON, B_ITEM_COUNT, B_ITEM_SEL, B_PAGE, B_PAGES, B_HAS_PREV, B_HAS_NEXT,
-    B_CHOSEN, B_CHOSEN_ICON, B_EQUIPPED, B_OWNED, B_EQUIPPED_LABEL, B_OWNED_LABEL, B_ASK, B_TITLE_BAND, B_BG, B_BG_SCROLL, B_PANEL_CLOSING
+    B_CHOSEN, B_CHOSEN_ICON, B_EQUIPPED, B_OWNED, B_EQUIPPED_LABEL, B_OWNED_LABEL, B_ASK, B_TITLE_BAND, B_BG, B_BG_SCROLL, B_PANEL_CLOSING,
+    B_PRICE, B_PRICE_LABEL, B_TOTAL
 };
 
 static const UiBindingDef DEFS[] = {
@@ -165,9 +166,12 @@ static const UiBindingDef DEFS[] = {
     {"field.bg", UI_T_NUM, 0, 1, "1: the status mode's scrolling backdrop is up (after an option of the field menu; the menu's first opening, over the field, has none)"},
     {"field.bg_scroll", UI_T_NUM, 0, 95, "The backdrop's scroll in pixels, down and right, one every other frame (x_bind and y_bind of the tile)"},
     {"field.panel_closing", UI_T_NUM, 0, 1, "1: the game took the panel away and it is still shown for a moment: its closing animation runs (field.panel is the panel's)"},
+    {"field.price", UI_T_NUM, 0, 99, "The inn: a night's price for each Digimon"},
+    {"field.price_label", UI_T_STR, 0, 0, "Its words (Each Digimon)"},
+    {"field.total", UI_T_NUM, 0, 297, "The price for the whole party"},
 };
 
-_Static_assert(SDL_arraysize(DEFS) == B_PANEL_CLOSING + 1, "a binding per enum");
+_Static_assert(SDL_arraysize(DEFS) == B_TOTAL + 1, "a binding per enum");
 
 static int get(int id, const int idx[2], UiValue *o) {
     const NativeUiField *f = &s_f;
@@ -178,7 +182,10 @@ static int get(int id, const int idx[2], UiValue *o) {
     switch (id) {
     case B_BG: o->num = SDL_GetTicks() - s_bg_at <= SHOW_MS + HIDE_MS; break;
     case B_BG_SCROLL: o->num = s_bg_scroll; break;
-    case B_PANEL_CLOSING: o->num = f != &NONE && s_close_at != 0 && s_keep.panel != 0 && f->panel == s_keep.panel && f->kind == NUF_MENU; break;
+    case B_PANEL_CLOSING: o->num = f != &NONE && s_close_at != 0 && s_keep.panel != 0 && f->panel == s_keep.panel && f->kind != NUF_LIST; break;
+    case B_PRICE: o->num = f->price; break;
+    case B_PRICE_LABEL: o->type = UI_T_STR, o->str = f->price_label; break;
+    case B_TOTAL: o->num = f->price * f->ncards; break;
     case B_PANEL: o->num = f->panel; break;
     case B_HELP_LINES: o->num = f->help_lines; break;
     case B_SEL: o->num = f->sel; break;
@@ -250,6 +257,7 @@ static void update(void) {
 
     ui_game_show("field_menu", menu);
     ui_game_show("field_list", list);
+    ui_game_show("field_inn", now - s_at[NUF_INN] < SHOW_MS);
     if (list && !menu) ui_game_cut("field_menu"); /* the list takes the menu's place: no closing animation in between */
     if (menu && !list) ui_game_cut("field_list");
 }

@@ -111,9 +111,13 @@ is the item list. Texts are the game's own (TEXT_STATUS, item and skill names); 
 | `field.page`, `.pages`, `.has_prev`, `.has_next` | the list's pager |
 | `field.chosen`, `.chosen_icon`, `.equipped`, `.owned`, `.equipped_label`, `.owned_label` | the item in use / under the cursor |
 | `field.bg`, `.bg_scroll` | the status mode's scrolling backdrop is up (the menu's first opening has none), its scroll 0..95: `x_bind`/`y_bind` of the tile |
+| `field.price`, `.price_label`, `.total` | the inn: a night for each Digimon, its words, the price for the party |
 | `field.panel_closing` | 1: the game took the panel away and it stays 240 ms, closing (`field.panel` is still the panel's); the panel groups' `when` animation stretches it out |
 
 The member choice of Status ("Elige un Digimon.") is drawn by this screen too (`status_screen.c`, `nativeMembers`).
+
+Screen "field_inn" is the inn (`patches/src/engine/menu/inn.c`, kind `NUF_INN`): the cards, the inn's name in `field.title`, the money, the
+question (`field.panel` 4) and, without enough BIT, the message in `field.help1` while the question is away.
 
 ### View, animations
 

@@ -38,24 +38,29 @@ static inline void nufLines(TextWindow *w, char *l1, char *l2, s32 cap) {
     native_ui_field_lines(w->text[0].data + w->start, sub, sublen, l1, l2, cap);
 }
 
-/* A string of the menu's text file (TEXT_STATUS) as UTF-8 */
-static inline void nufLabel(s32 id, char *out, s32 cap) {
+/* String ID of text file FILE as UTF-8, up to its first control code */
+static inline void nufString(s32 file, s32 id, char *out, s32 cap) {
     TextTools tools;
     char *text;
     char *str;
 
     out[0] = 0;
     initTextTools(&tools);
-    text = FILE_CACHE.load(TEXT_FILE(TEXT_STATUS));
+    text = FILE_CACHE.load(TEXT_FILE(file));
     if (text != NULL && (str = tools.getString(text, id)) != NULL) {
         native_ui_utf8((const u8 *)str, out, cap);
     }
 }
 
-/* Starts a push: 0 when the theme does not draw the screen (kind NUF_MENU: "field_menu", NUF_LIST: "field_list"); else f is cleared and
-   given the game's words */
+/* A string of the menu's text file */
+static inline void nufLabel(s32 id, char *out, s32 cap) {
+    nufString(TEXT_STATUS, id, out, cap);
+}
+
+/* Starts a push: 0 when the theme does not draw the screen (kind NUF_MENU: "field_menu", NUF_LIST: "field_list", NUF_INN: "field_inn");
+   else f is cleared and given the game's words */
 static inline s32 nufBegin(NativeUiField *f, s32 kind) {
-    if (!native_ui_hides(kind == NUF_LIST ? "field_list" : "field_menu")) {
+    if (!native_ui_hides(kind == NUF_LIST ? "field_list" : kind == NUF_INN ? "field_inn" : "field_menu")) {
         return 0;
     }
     __builtin_memset(f, 0, sizeof *f);
