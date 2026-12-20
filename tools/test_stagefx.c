@@ -38,7 +38,7 @@ int main(void) {
     const StageFx *fx;
     float b;
 
-    fx = at(13); /* open air */
+    fx = at(5); /* open air */
     assert(fx && fx->sky && fx->fog == 0.6f && fx->horizon == 20000 && fx->fog_color[0] == -1);
     fx = at(14); /* open air, its own fog colour */
     assert(fx && fx->sky && fx->fog_color[0] == 200 && fx->fog_color[2] == 230);

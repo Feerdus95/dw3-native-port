@@ -17,6 +17,7 @@
 - **The Digimon's eyes follow the fight in fast forward.** From x2 on, a change of the eyes that fell on a tick not shown was lost: a Digimon left weak by a hit could stay with its eyes shut, and blinks got stuck half way.
 - **The partners move again in the field menu** with the classic-edit theme: the party cards' sprites play the game's own idle animation, at its pace, instead of standing on its first frame. For themes: the picture `disc:status/portraits_idle`, and `frame_anim` now also runs from a `frame` that is an expression.
 - **Fast forward no longer makes repeated sounds louder.** At x2, x3 and x5 a sound played on every tick, as the card battle's count, started two, three or five times at once, and was that much louder. It now starts once for each time the sound goes out, as at normal speed.
+- **Battle sky and fog: the forests.** The fog looked pasted on the trees, which stand at the stage's far side against a clear horizon: in the two forest stages it is lighter and takes the colours behind them, and the forest clearing's pale sky no longer turns grey at the top.
 
 ## v1.1.1
 
