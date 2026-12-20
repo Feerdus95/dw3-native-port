@@ -13,8 +13,11 @@ The pieces, each writing <name> and giving back its rows (lists of RGBA tuples):
   rule(name, w, colors)             a divider, a row per colour; stretched in x
   strip(name, frames)               frames of one size side by side ("frames": {"grid": [N, 1]})
   digilog()                         the Digilog's badges, tag, boxes, picture frame and tick
+  blast()                           the blast gauge's sparks and bolts, and its button's
   minimap()                         the field map's frames, panels and signs (the original theme's signs too)
 """
+import math
+import random
 import struct
 import sys
 import zlib
@@ -400,6 +403,106 @@ def minimap():
         (OUT.parents[1] / "classic/frames").mkdir(parents=True, exist_ok=True)
         png(f"../../classic/frames/mm_{name}.png", [[ink[c] for c in row] for row in rows])
 
+def blast():
+    """the blast gauge, after the original's (disc:battle/51-58: sparks while it charges, orange and white bolts once full): a texel a unit,
+    each strip a loop. blast_charge.png 8 x (50 x 6), over the bar; blast_bolts.png 16 x (66 x 20), the bar at (8, 8); blast_key.png
+    16 x (31 x 23), the button's middle at (17.5, 13.5): its light and the bolt that reaches it from the bar, and blast_key_sparks.png, what goes over it"""
+    rnd = random.Random(2003)
+    white, pale, orange, dark = 0xFFFFFF, 0xFFE0B0, 0xFFA030, 0x9A4A00
+    heat = [white, 0xFFF6A0, 0xFFD040, 0xFF9020, 0xD04800]  # a spark from its birth to its end
+
+    def dot(img, x, y, c, a=255):
+        x, y = math.floor(x), math.floor(y)
+        if 0 <= y < len(img) and 0 <= x < len(img[0]):
+            img[y][x] = (*rgba(c)[:3], a)
+
+    def bolt(img, pts, shade=True):
+        """a broken line through pts, its colour changing along it, with a dark pixel under it here and there"""
+        n = 0
+        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+            steps = max(1, round(max(abs(x1 - x0), abs(y1 - y0))))
+            c = rnd.choice((white, white, pale, orange))
+            for i in range(steps):
+                x, y = x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps
+                if shade and n % 3 == 0 and 0 <= round(y) + 1 < len(img) and img[round(y) + 1][round(x)][3] == 0:
+                    dot(img, round(x), round(y) + 1, dark)
+                dot(img, round(x), round(y), orange if (n // 4) % 4 == 3 else c)
+                n += 1
+
+    def sparks(frames, born):
+        """born: (frame, x, y, dx, dy, life): they fly, cool down and fall a little; the loop closes on itself"""
+        n = len(frames)
+        for at, x, y, dx, dy, life in born:
+            for i in range(life):
+                f, u = frames[(at + i) % n], i / life
+                px, py, c = x + dx * i, y + dy * i + 0.02 * i * i, heat[int(u * len(heat))]
+                dot(f, px, py, c, 255 if u < 0.7 else 170)
+                if i == 1:  # a star as it leaves, as the original's
+                    for ex, ey in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                        dot(f, px + ex, py + ey, 0xFFD040)
+
+    def blank(w, h, n):
+        return [[[CLEAR] * w for _ in range(h)] for _ in range(n)]
+
+    frames = blank(50, 6, 8)
+    for _ in range(26):
+        at, x, y, c = rnd.randrange(8), rnd.randrange(1, 46), rnd.randrange(1, 5), rnd.choice((white, 0xFFFFA0, 0xFFFF50))
+        star = rnd.random() < 0.35
+        for i in range(4):
+            f = frames[(at + i) % 8]
+            dot(f, x + i, y, c, 255 if i < 3 else 150)
+            if star and i in (1, 2):
+                for ex, ey in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                    dot(f, x + i + ex, y + ey, 0xE0D040)
+    strip("blast_charge.png", frames)
+
+    frames = blank(66, 20, 16)
+    for k, f in enumerate(frames):
+        for s in range(3):
+            pts, x = [], 8
+            while x < 57:
+                swing = math.sin(x / 6.5 + s * 2.1 + k * math.pi / 4) * (2.6 if s < 2 else 1.4)
+                pts.append((x, 10.5 + swing + rnd.uniform(-1.2, 1.2)))
+                x += rnd.randrange(3, 7)
+            pts.append((57, 10.5))
+            bolt(f, pts)
+        if k % 3 != 2:  # one that leaps out of the bar and back
+            x, side = rnd.randrange(10, 44), rnd.choice((-1, 1))
+            base, top = 10.5 + 2.5 * side, 10.5 + side * rnd.uniform(5, 6.5)
+            bolt(f, [(x, base), (x + 2, (base + top) / 2), (x + 4, top), (x + 8, top - side), (x + 10, base)], shade=False)
+    sparks(frames, [(rnd.randrange(16), rnd.uniform(9, 56), 8 if up else 13, rnd.uniform(-0.5, 0.5), rnd.uniform(-0.75, -0.35) if up else rnd.uniform(0.2, 0.45),
+                     rnd.randrange(7, 12)) for up in [True] * 20 + [False] * 8])
+    strip("blast_bolts.png", frames)
+
+    light, over = blank(31, 23, 16), blank(31, 23, 16)
+    for k in range(16):
+        beat = 0.5 + 0.5 * math.cos(k * math.pi / 8)
+        for y in range(23):
+            for x in range(31):
+                d = max(abs(x - 17), abs(y - 13)) * 0.6 + math.hypot(x - 17, y - 13) * 0.4
+                r = 5.4 + 0.8 * beat
+                if d <= r:
+                    light[k][y][x] = (*rgba(0xFFF0A0 if d > r - 1 else 0xFF8A10)[:3], 235)
+                elif d <= r + 1.2:
+                    light[k][y][x] = (*rgba(0xFF6A00)[:3], 110)
+        bolt(light[k], [(0, 11), (3, 11 + rnd.uniform(-3, 3)), (7, 12 + rnd.uniform(-3, 3)), (11, 13)])  # from the bar to the button
+        if k % 2:
+            bolt(light[k], [(0, 12), (5, 12 + rnd.uniform(-3, 3)), (11, 14)])
+        a0 = rnd.uniform(0, 6.28)  # bolts round the button's edge
+        for part in range(2):
+            a = [a0 + part * math.pi + i * 0.42 for i in range(5)]
+            bolt(over[k], [(17 + math.cos(v) * rnd.uniform(5.6, 7.4), 13 + math.sin(v) * rnd.uniform(5.4, 6.4)) for v in a], shade=False)
+    born = []
+    for i in range(30):
+        a = rnd.uniform(-0.9, 4.04)  # to the sides and down: the numbers are above
+        born.append((rnd.randrange(16), 17 + math.cos(a) * 6, 13 + math.sin(a) * 5, math.cos(a) * 0.65, math.sin(a) * 0.35 - 0.05, rnd.randrange(6, 11)))
+    sparks(over, born)
+    for f in light + over:
+        f[:7] = [[CLEAR] * 31 for _ in range(7)]
+    for name, f in (("blast_key", light), ("blast_key_sparks", over)):
+        strip(name + ".png", f)
+        strip(f"../../classic/frames/{name}.png", f)
+
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
@@ -411,3 +514,4 @@ if __name__ == "__main__":
     report_scan()
     digilog()
     minimap()
+    blast()

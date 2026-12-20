@@ -12,12 +12,35 @@
    "children": [
     {
      "type": "image",
+     "id": "blast_key_light",
+     "src": "frames/blast_key.png",
+     "x": -7.5,
+     "y": -7.5,
+     "w": 31,
+     "h": 23,
+     "filter": "nearest",
+     "frames": {
+      "grid": [
+       16,
+       1
+      ]
+     },
+     "frame": "0",
+     "frame_anim": [
+      16,
+      15
+     ],
+     "visible": "blast_button == 2 && prompt.has_r2_img == 1",
+     "flip": "x"
+    },
+    {
+     "type": "image",
      "id": "blast_key",
      "bind": "prompt.r2_img",
-     "x": 0,
-     "y": 0,
-     "w": 12,
-     "h": 12,
+     "x": 1,
+     "y": 1,
+     "w": 10,
+     "h": 10,
      "fit": "contain",
      "filter": "linear",
      "visible": "blast_button > 0 && prompt.has_r2_img == 1",
@@ -28,6 +51,28 @@
        "set": {
         "opacity": 1
        }
+      }
+     ],
+     "anim": [
+      {
+       "on": "when",
+       "when": "blast_button == 2",
+       "dur": 0.53,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "scale": 1
+        },
+        {
+         "t": 0.5,
+         "scale": 1.22
+        },
+        {
+         "t": 1,
+         "scale": 1
+        }
+       ]
       }
      ]
     },
@@ -53,7 +98,52 @@
        }
       }
      ],
-     "align": "right"
+     "align": "right",
+     "anim": [
+      {
+       "on": "when",
+       "when": "blast_button == 2",
+       "dur": 0.53,
+       "ease": "sine",
+       "keys": [
+        {
+         "t": 0,
+         "scale": 1
+        },
+        {
+         "t": 0.5,
+         "scale": 1.22
+        },
+        {
+         "t": 1,
+         "scale": 1
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "type": "image",
+     "id": "blast_key_sparks",
+     "src": "frames/blast_key_sparks.png",
+     "x": -7.5,
+     "y": -7.5,
+     "w": 31,
+     "h": 23,
+     "filter": "nearest",
+     "frames": {
+      "grid": [
+       16,
+       1
+      ]
+     },
+     "frame": "0",
+     "frame_anim": [
+      16,
+      15
+     ],
+     "visible": "blast_button == 2",
+     "flip": "x"
     }
    ]
   }
