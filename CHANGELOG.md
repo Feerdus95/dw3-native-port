@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.2.0
 
 - **90, 120 and 144 pictures a second** (Options and the launcher; `display_fps`, Original by default): the pictures between two of the game's are drawn with everything on its way from one to the other, in the fields, battles and menus, on Direct3D 12 and OpenGL. Screen gives as many as the screen has, so the 50 of the PAL game are even on a 60 Hz one too. The game's speed, controls and sound stay as they are; movies and fast forward keep the game's own pictures.
 - **VRR** (`vrr`, off by default): for G-Sync and FreeSync screens, each picture shown when it is ready, a little under the screen's most. Not yet tried on such a screen.
