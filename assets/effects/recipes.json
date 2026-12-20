@@ -18,12 +18,12 @@
         "wide": [[-24, 3], [-104, -60], [72, 66], [-94, 76], [88, -62], [6, -74], [118, 8], [-4, 84]]
       },
       "stages": {
-        "rookie": {"size": 0.9, "layout": "near", "spread": 0.8, "bursts": 3, "tongues": 0, "sparks": 6, "rings": 0, "smoke": 1},
-        "champion": {"size": 1.2, "layout": "near", "spread": 1.15, "bursts": 4, "tongues": 3, "sparks": 10, "rings": 0, "smoke": 2},
-        "ultimate": {"size": 1.5, "layout": "wide", "spread": 0.72, "bursts": 5, "tongues": 6, "sparks": 16, "rings": 1, "smoke": 3},
-        "mega": {"size": 1.8, "layout": "wide", "spread": 1.0, "bursts": 8, "tongues": 9, "sparks": 26, "rings": 2, "smoke": 5}
+        "rookie": {"size": 0.9, "layout": "near", "spread": 0.8, "bursts": 3, "flames": 0, "sparks": 6, "rings": 0, "smoke": 1},
+        "champion": {"size": 1.2, "layout": "near", "spread": 1.15, "bursts": 4, "flames": 3, "sparks": 10, "rings": 0, "smoke": 2},
+        "ultimate": {"size": 1.5, "layout": "wide", "spread": 0.72, "bursts": 5, "flames": 6, "sparks": 16, "rings": 1, "smoke": 3},
+        "mega": {"size": 1.8, "layout": "wide", "spread": 1.0, "bursts": 8, "flames": 9, "sparks": 26, "rings": 2, "smoke": 5}
       },
-      "column": 6
+      "column": 1.0
     }
   ],
   "levels": {

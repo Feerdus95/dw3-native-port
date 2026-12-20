@@ -1461,9 +1461,33 @@ static void copies_only(const uint32_t *p) {
     }
 }
 
+/* The battle shadows of a table (GP0 1C) before anything else of it: the ground is the stage's, already drawn, so the fighters and
+   the effects go over them (they come last in the table, and darkened an effect's flames). 1 if it has any */
+static int shadows_first(const uint32_t *p) {
+    int guard = 0, any = 0;
+
+    while (p != NULL && guard++ < 1000000) {
+        uint32_t tag = *p;
+
+        if (tag >> 24 && p[1] >> 24 == 0x1C) {
+            tween_packet(p + 1);
+            gpu_packet(p + 1, tag >> 24);
+            any = 1;
+        }
+        if ((tag & 0xFFFFFF) == 0xFFFFFF) {
+            break;
+        }
+        p = (const uint32_t *)(uintptr_t)(tag & 0xFFFFFF);
+    }
+    if (any) {
+        gfx_shadows_resolve();
+    }
+    return any;
+}
+
 /* Walks an ordering table: each tag is {next address: 24, words: 8}, then the words */
 void DrawOTag(uint32_t *p) {
-    int guard = 0, wide = gte_widescreen() && g_draw_layer == WIDE_MENUS_LAYER, k = 0, drawn = 0;
+    int guard = 0, wide = gte_widescreen() && g_draw_layer == WIDE_MENUS_LAYER, k = 0, drawn = 0, shadows;
 
     if (g_ff_speed > 1 && gte_in_battle() && !native_next_real()) {
         copies_only(p);
@@ -1483,11 +1507,12 @@ void DrawOTag(uint32_t *p) {
         s_map_d = (320 - 0x102) * 0.25f;
         s_clip_a = 320, s_clip_s = 0.75f;
     }
+    shadows = gte_in_battle() && g_draw_layer == 0x1004 && shadows_first(p); /* BATTLE_LAYER_MODELS */
     while (p != NULL && guard++ < 1000000) {
         uint32_t tag = *p;
         int n = tag >> 24;
 
-        if (n) {
+        if (n && !(shadows && p[1] >> 24 == 0x1C)) {
             if (wide && k < s_wide_n) {
                 s_map_a = s_wide[k].a, s_map_s = s_wide[k].s;
                 k++;
@@ -1504,7 +1529,6 @@ void DrawOTag(uint32_t *p) {
     f3d_flush(); /* field_model3d's last polygons (f3d.c) */
     s_map_a = 0, s_map_s = 1, s_map_d = 0;
     s_clip_a = 0, s_clip_s = 1;
-    gfx_shadows_resolve();
     if (gte_in_battle() && g_draw_layer == 0x1002) { /* BATTLE_LAYER_STAGE: its depth, for the props (stagefx.c) */
         stagefx_stage_drawn(drawn);
         gfx_depth_save();

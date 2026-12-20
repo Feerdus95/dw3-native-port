@@ -21,7 +21,7 @@ static int lit(void) {
     int i, n = 0;
 
     for (i = 0; i < s_drawn->w * s_drawn->h; i++) {
-        assert(p[i] == 0 || p[i] >> 24 == 255); /* drawn or not: nothing blends */
+        assert(p[i] == 0 || p[i] >> 24 == 255 || p[i] >> 24 == 112); /* drawn or not; the smoke is see-through */
         n += p[i] != 0;
     }
     return n;

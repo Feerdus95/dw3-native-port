@@ -181,7 +181,7 @@ static void scene(const struct Gfx *g, int sc) {
 
             for (k = 0; k < 2; k++) {
                 for (p = 0; p < 20; p++) {
-                    ((Uint32 *)pic->pixels)[p] = (p + k) % 3 == 0 ? 0 : k ? 0xFF20C0FF : 0xFFFF8040;
+                    ((Uint32 *)pic->pixels)[p] = (p + k) % 3 == 0 ? 0 : p % 5 == 0 ? 0x70A0A0A0 : k ? 0xFF20C0FF : 0xFFFF8040; /* none, see-through, solid */
                 }
                 if (!g->image_update(pic, &tex3)) {
                     printf("%s: image_update failed\n", g->name);

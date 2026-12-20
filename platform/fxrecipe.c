@@ -1,13 +1,15 @@
 /* Effects made by recipe (effect_recipes, native.h): a battle's 2D impact effect drawn from a few grey pieces (the PNGs of effects, by the exe,
-   or of assets/effects in the tree: a puff, a tongue of flame, a ring, a star, a shard) that the code moves, turns, grows, colours and wears
+   or of assets/effects in the tree: a puff, noise for the flames, a ring, a star, a shard) that the code moves, turns, grows, colours and wears
    away, as effects/recipes.json says, instead of the game's fixed frames. So one recipe is every case of the effect:
      the attacker's stage ("levels": which fighter is what) its size, how many bursts and how far apart they go off;
      a critical hit           a star, a moment standing still, shards thrown out;
-     the advantage            brighter colours, a ring more, twice the sparks and a column of flames ("column": its tongues);
+     the advantage            brighter colours, twice the sparks and a column of fire ("column": its size, 0 none);
      the disadvantage         dull colours, smaller, over sooner, sparks that fall and bounce.
    It lasts what the game's own does ("ticks"), so the attack's script runs as ever.
    A picture is worked out here, 30 a second as the game's effects, at twice the game's screen, and uploaded: the same in every
-   renderer. Colours are ramps of 7, dark to bright, and fading is a dither, not a blend: the game's own look. */
+   renderer. Colours are ramps of 7, dark to bright; nothing fades, it wears away to pieces, and only the smoke is see-through.
+   Every attack's script plays the hit (effect 2, with the user's images or the game's) at the same moment and place as the technique's
+   effect, so a recipe leaves it the first instants: the fire grows out of the hit as it opens. */
 #include <math.h>
 #include <string.h>
 #include <SDL3/SDL.h>
@@ -28,19 +30,20 @@
 #define LEVELS 1024
 #define FIRST_RUN 0xF00 /* a run's number among effects.c's sets */
 
-enum { PUFF, TONGUE = 4, RING = 7, STAR, SHARD, PIECES };
-static const char *const FILES[PIECES] = {"puff0", "puff1", "puff2", "puff3", "tongue0", "tongue1", "tongue2", "ring0", "star0", "shard0"};
+enum { PUFF, NOISE = 4, RING, STAR, SHARD, PIECES };
+static const char *const FILES[PIECES] = {"puff0", "puff1", "puff2", "puff3", "noise0", "ring0", "star0", "shard0"};
 static const char *const STAGES[] = {"", "rookie", "champion", "ultimate", "mega"};
 enum { NORMAL, ADVANTAGE, DISADVANTAGE, SMOKE, RAMPS };
 static const char *const RAMP_NAMES[RAMPS] = {"normal", "advantage", "disadvantage", "smoke"};
 
 typedef struct {
     float size, at[BURSTS][2];
-    int bursts, tongues, sparks, rings, smoke;
+    int bursts, flames, sparks, rings, smoke;
 } Stage;
 
 typedef struct {
-    int effects, column;
+    int effects;
+    float column;
     struct {
         int id, ticks, stage;
         float size;
@@ -129,7 +132,7 @@ static int read_recipe(Json *j, Recipe *r) {
         spread = num(e, "spread", 0, 3, 1);
         s->size = num(e, "size", 0.1f, 4, 1);
         s->bursts = (int)num(e, "bursts", 1, (float)SDL_min(BURSTS, json_len(v)), 1);
-        s->tongues = (int)num(e, "tongues", 0, 24, 0);
+        s->flames = (int)num(e, "flames", 0, 24, 0);
         s->sparks = (int)num(e, "sparks", 0, 60, 0);
         s->rings = (int)num(e, "rings", 0, 4, 0);
         s->smoke = (int)num(e, "smoke", 0, 12, 0);
@@ -138,7 +141,7 @@ static int read_recipe(Json *j, Recipe *r) {
             s->at[k][1] = (float)json_int(json_at(json_at(v, k), 1)) * spread;
         }
     }
-    r->column = (int)num(j, "column", 0, 16, 0);
+    r->column = num(j, "column", 0, 3, 0);
     return r->effects > 0;
 }
 
@@ -223,43 +226,76 @@ static float rnd(void) {
     return (float)(s_rng >> 8) / 16777216.0f;
 }
 
-static const Uint8 BAYER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
-
 /* One piece at (cx, cy): SIZE its half side, TALL how much higher than wide, turned by ROT. Its grey, brighter by HEAT, picks the
-   ramp's colour; what is darker than CUT isn't drawn, which is how it wears away, and HOLE opens it from the middle; ALPHA is the dither */
-static void piece(Uint32 *px, int which, float cx, float cy, float size, float tall, float rot, float heat, float cut, float hole, const Uint32 *ramp, float alpha) {
+   ramp's colour; what is darker than CUT isn't drawn, which is how it wears away, and HOLE opens it from the middle; ALPHA, 0 to 255 */
+static void piece(Uint32 *px, int which, float cx, float cy, float size, float tall, float rot, float heat, float cut, float hole, const Uint32 *ramp, int alpha) {
     const float c = cosf(rot), s = sinf(rot), half = size * Z, scale = N * 65536.0f / (2 * half);
     const float rx = half * (fabsf(c) + tall * fabsf(s)), ry = half * (fabsf(s) + tall * fabsf(c)); /* the turned box's */
     const int x0 = SDL_max(0, (int)(cx * Z - rx)), x1 = SDL_min(W, (int)(cx * Z + rx) + 1), y0 = SDL_max(0, (int)(cy * Z - ry)), y1 = SDL_min(H, (int)(cy * Z + ry) + 1);
-    const int dux = (int)(c * scale), dvx = (int)(-s * scale / tall), holed = (int)(SDL_max(hole, 0.0f) * 1.6f * 256), shown = (int)ceilf(alpha * 16 - 0.5f);
+    const int dux = (int)(c * scale), dvx = (int)(-s * scale / tall), holed = (int)(SDL_max(hole, 0.0f) * 1.6f * 256);
     const Uint8 *grey = s_piece[which], *mid = s_piece[PIECES];
     Uint32 color[256]; /* by the grey left, 0 for what isn't drawn */
     int x, y, i;
 
-    if (size < 0.5f || alpha <= 0) {
+    if (size < 0.5f) {
         return;
     }
     for (i = 0; i < 256; i++) {
         float q = (float)i / 255;
 
-        color[i] = q > cut ? ramp[SDL_clamp((int)((q - cut) / (1 - cut) * heat * 7), 0, 6)] : 0;
+        color[i] = q > cut ? (ramp[SDL_clamp((int)((q - cut) / (1 - cut) * heat * 7), 0, 6)] & 0xFFFFFF) | (Uint32)alpha << 24 : 0;
     }
     for (y = y0; y < y1; y++) {
         const float dx = (float)x0 + 0.5f - cx * Z, dy = (float)y + 0.5f - cy * Z;
-        const Uint8 *dither = BAYER[y & 3];
         Uint32 *to = px + y * W;
         unsigned u = (unsigned)(int)((dx * c + dy * s) * scale + N * 32768.0f), v = (unsigned)(int)((dy * c - dx * s) * scale / tall + N * 32768.0f); /* 16.16 texels */
 
         for (x = x0; x < x1; x++, u += (unsigned)dux, v += (unsigned)dvx) {
             int at, q;
 
-            if (u >= N << 16 || v >= N << 16 || dither[x & 3] >= shown) {
+            if (u >= N << 16 || v >= N << 16) {
                 continue;
             }
             at = (int)(v >> 16) * N + (int)(u >> 16);
             q = grey[at] - (holed * mid[at] >> 8);
             if (q > 0 && color[q] != 0) {
                 to[x] = color[q];
+            }
+        }
+    }
+}
+
+/* A flame standing on (cx, base), WIDE its half width and TALL its height there: noise that rises through it (T, the picture), from RUN_U
+   of the noise's own so no two are the same, broken the more the higher; WEAR takes it to pieces, 0 whole to 1 gone */
+static void flame(Uint32 *px, float cx, float base, float wide, float tall, float t, float run_u, float heat, float wear, const Uint32 *ramp) {
+    const Uint8 *noise = s_piece[NOISE];
+    const int y0 = SDL_max(0, (int)((base - tall) * Z)), y1 = SDL_min(H, (int)(base * Z) + 1), off = (int)(run_u * N);
+    const float texel = 34 / wide / Z, foot = 0.5f * wide / tall; /* the noise's features go with the flame's width */
+    int x, y;
+
+    if (wide < 1 || tall < 2 || wear >= 1) {
+        return;
+    }
+    for (y = y0; y < y1; y++) {
+        const float h = (base - (float)y / Z) / tall; /* 0 the ground, 1 the top */
+        const float v = -h * tall * Z * texel * 0.62f - t * 5.5f;
+        const float sway = ((float)noise[(((int)(v * 0.5f) & (N - 1)) * N) + off % N] / 255 - 0.5f) * wide * 1.1f * h;
+        const float half = wide * (1 - 0.62f * h + 0.45f * expf(-h * 14)), rough = 0.75f + 1.5f * h, lose = 0.75f * h + SDL_max(0.0f, h - 0.6f) * 3 + wear * 1.5f;
+        const int x0 = SDL_max(0, (int)((cx + sway - half) * Z)), x1 = SDL_min(W, (int)((cx + sway + half) * Z) + 1);
+        const int v1 = ((int)v & (N - 1)) * N, v2 = ((int)(v * 2.1f) + 40 & (N - 1)) * N;
+        Uint32 *to = px + y * W;
+
+        for (x = x0; x < x1; x++) {
+            const float dx = ((float)x + 0.5f) / Z - cx - sway, a = fabsf(dx) / half;
+            const int u = (int)(dx * Z * texel + 64) + off;
+            const float n = (0.64f * (float)noise[v1 + (u & (N - 1))] + 0.36f * (float)noise[v2 + (u * 2 & (N - 1))]) / 255 - 0.5f;
+            float q = 1.3f * (1 - a * a) + n * rough - lose;
+
+            if (h < foot) { /* a round foot, on the ground seen from above */
+                q -= SDL_max(0.0f, foot * (a * a + 0.25f + n) - h) * 14 / foot;
+            }
+            if (q > 0.16f) {
+                to[x] = ramp[SDL_clamp((int)((q - 0.1f) * heat * 7), 0, 6)];
             }
         }
     }
@@ -288,7 +324,7 @@ static void paint(Run *run, int f) {
     struct {
         float x, y, size, at;
     } b[BURSTS];
-    float t = (float)f, u;
+    float t = (float)f, u, wear;
     Uint32 *px = run->img->pixels;
     Uint32 white[7];
     int i, n = st->bursts;
@@ -302,43 +338,44 @@ static void paint(Run *run, int f) {
         b[i].x = cx + st->at[i][0] * spread + rnd() * 10 - 5;
         b[i].y = cy + st->at[i][1] * spread + rnd() * 8 - 4;
         b[i].size = 0.8f + 0.2f * rnd();
-        b[i].at = (float)i * (end - life - 3) / (float)SDL_max(1, n - 1);
+        b[i].at = 2 + (float)i * (end - life - 4) / (float)SDL_max(1, n - 1);
     }
     for (i = 0; i < st->smoke + (bad ? 4 : 0); i++) {
         float turn = rnd() * 6.28f, s = b[i % n].at + 7;
 
         u = (t - s) / (end - s + 3);
         if (u > 0 && u < 1) {
-            piece(px, PUFF + i % 4, b[i % n].x, b[i % n].y - u * 22 * k, (10 + 12 * u) * k, 1, turn, 0.55f, 0.3f + 0.35f * u, 0.5f * u, smoke, 0.62f * (1 - u));
+            piece(px, PUFF + i % 4, b[i % n].x, b[i % n].y - u * 22 * k, (10 + 12 * u) * k, 1, turn, 0.6f, 0.22f + 0.6f * u, 0.5f * u, smoke, 112);
         }
     }
-    for (i = 0; good && i < run->r->column; i++) { /* the column, from the ground up behind the bursts */
-        float side = (i & 1 ? 1.0f : -1.0f) * (3 + 6 * rnd());
+    u = (t - 2) / (end - 6);
+    if (good && run->r->column > 0 && u > 0 && u < 1) { /* the column, from the ground up behind the bursts */
+        float big = k * run->r->column, up = 1 - powf(1 - SDL_min(1.0f, u * 3.4f), 3), phase = rnd();
 
-        u = (t - 4 - (float)i * 2.2f) / 12;
-        if (u > 0 && u < 1) {
-            piece(px, TONGUE + (i + (int)(t / 2)) % 3, cx + side * k, cy + (34 - 84 * u) * k, (21 - 9 * u) * k, 1.5f, side * 0.012f, 0.95f - 0.45f * u, 0.1f + 0.5f * u * u, 0, ramp, 1.35f - 0.7f * u);
-        }
+        wear = SDL_max(0.0f, u - 0.5f) * 2;
+        flame(px, cx - 11 * big, cy + 38 * big, 13 * big, 62 * big * up, t, phase + 0.37f, 0.8f, 0.08f + wear, ramp);
+        flame(px, cx + 12 * big, cy + 39 * big, 12 * big, 52 * big * up, t, phase + 0.71f, 0.8f, 0.08f + wear, ramp);
+        flame(px, cx, cy + 43 * big, 19 * big, 104 * big * up, t, phase, 1, wear * wear, ramp);
     }
-    for (i = 0; !bad && i < st->tongues; i++) {
-        float s = b[i % n].at + 2 + rnd() * 2, h = rnd(), side = (float)(i / n + i % 2) * 1.2f - 0.6f;
+    for (i = 0; !bad && i < st->flames; i++) {
+        float s = b[i % n].at + 2 + rnd() * 2, h = rnd(), side = (float)(i / n + i % 2) * 1.2f - 0.6f, phase = rnd();
 
-        u = (t - s) / 11;
+        u = (t - s) / 12;
         if (u > 0 && u < 1) {
-            piece(px, TONGUE + (i + (int)(t / 2)) % 3, b[i % n].x + side * 14 * k, b[i % n].y + 4 * k - u * (16 + 16 * h) * k, (13 + 7 * h) * k * (1 - 0.35f * u), 1.45f, side * 0.3f, 0.95f - 0.5f * u, 0.12f + 0.5f * u, 0, ramp, 1.1f - 0.6f * u);
+            flame(px, b[i % n].x + side * 14 * k, b[i % n].y + (12 - 14 * u) * k, (7 + 3 * h) * k, (30 + 16 * h) * k * SDL_min(1.0f, 0.4f + u * 2), t, phase, 0.9f, SDL_max(0.0f, u - 0.35f) * 1.1f, ramp);
         }
     }
     for (i = 0; i < n; i++) {
         u = (t - b[i].at) / life;
         if (u >= 0 && u < 1) {
             piece(px, PUFF + i % 4, b[i].x, b[i].y - u * 3, 24 * k * b[i].size * (0.42f + 0.58f * SDL_min(1.0f, u * 3.2f)) * (1 + 0.12f * u), 1, (float)i * 1.7f,
-                  u < 0.3f ? 0.8f + 1.1f * u : 1.13f - 0.75f * (u - 0.3f), 0.1f + 0.42f * SDL_max(0.0f, u - 0.35f), SDL_max(0.0f, u - 0.28f) * 1.15f, ramp, 1.25f - SDL_max(0.0f, u - 0.5f) * 1.7f);
+                  u < 0.3f ? 0.8f + 1.1f * u : 1.13f - 0.75f * (u - 0.3f), 0.1f + 0.75f * SDL_max(0.0f, u - 0.35f), SDL_max(0.0f, u - 0.28f) * 1.3f, ramp, 255);
         }
     }
-    for (i = 0; i < st->rings + good; i++) {
-        u = (t - 2 - (float)i * 5) / 11;
+    for (i = 0; i < st->rings; i++) {
+        u = (t - 7 - (float)i * 5) / 11; /* as the hit's own opens */
         if (u > 0 && u < 1) {
-            piece(px, RING, cx, cy + 4 * k, (14 + 46 * powf(u, 0.7f)) * k, 0.62f, 0, 1.15f - 0.75f * u, 0.15f + 0.5f * u, 0, ramp, 1.1f - 0.8f * u);
+            piece(px, RING, cx, cy + 4 * k, (14 + 46 * powf(u, 0.7f)) * k, 0.62f, 0, 0.8f - 0.2f * u, 0.12f + 0.75f * u, 0, ramp, 255);
         }
     }
     for (i = 0; i < st->sparks * (good ? 2 : 1); i++) {
@@ -359,19 +396,19 @@ static void paint(Run *run, int f) {
             for (i = 0; i < 7; i++) {
                 white[i] = ramp[SDL_min(i + 2, 6)];
             }
-            piece(px, STAR, cx, cy, 39 * k * FLASH[f] + 8, 1, 0, 1.6f, 0.08f, 0, white, 1.2f);
+            piece(px, STAR, cx, cy, 39 * k * FLASH[f] + 8, 1, 0, 1.6f, 0.08f, 0, white, 255);
             if (f < 2) {
                 for (i = 0; i < 7; i++) {
                     white[i] = 0xFFFFFFFF;
                 }
-                piece(px, PUFF, cx, cy, (7.5f + 3.3f * (float)f) * k, 1, 0, 1, 0.1f, 0, white, 1.2f);
+                piece(px, PUFF, cx, cy, (7.5f + 3.3f * (float)f) * k, 1, 0, 1, 0.1f, 0, white, 255);
             }
         }
         for (i = 0; i < 7 + (int)(4.7f * k); i++) {
             float a = (float)i * 2.399f + 0.4f, v = (3.2f + 2.6f * rnd()) * (0.65f + 0.3f * k), size = (3.4f + 3 * rnd()) * (0.7f + 0.27f * k), q = (float)f - 6;
 
             if (q > 0 && q < 17) {
-                piece(px, SHARD, cx + cosf(a) * v * q, cy + sinf(a) * v * q * 0.8f + 0.11f * q * q, size * (1 - q / 26), 1.7f, a + q * 0.5f, 1.1f - 0.04f * q, 0.05f, 0, ramp, 1.3f - q / 20);
+                piece(px, SHARD, cx + cosf(a) * v * q, cy + sinf(a) * v * q * 0.8f + 0.11f * q * q, size * (1 - q / 26), 1.7f, a + q * 0.5f, 1.1f - 0.04f * q, 0.05f, 0, ramp, 255);
             }
         }
     }

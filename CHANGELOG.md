@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- **Dynamic impacts** (Mods tab and the launcher; `effect_recipes`, off by default): the Fire techniques' impacts, the player's and the enemies', are drawn from a few pieces that the port moves and colours as they play, so one recipe shows the attacker's level (rookie to mega), a critical hit, the advantage and the disadvantage. They last as long as the originals. The recipe (`effects/recipes.json`) and its pieces (PNGs) can be edited. They are drawn at twice the game's resolution. The other elements keep the game's effects for now.
+- **Dynamic impacts** (Mods tab and the launcher; `effect_recipes`, off by default): the Fire techniques' impacts, the player's and the enemies', are drawn from a few pieces that the port moves and colours as they play, so one recipe shows the attacker's level (rookie to mega), a critical hit, the advantage and the disadvantage. They last as long as the originals. The recipe (`effects/recipes.json`) and its pieces (PNGs) can be edited. They are drawn at twice the game's resolution and grow out of the hit every attack plays, with the user's own images of it too. The other elements keep the game's effects for now.
+- The fighters' shadows no longer darken the effects in front of them.
 
 ## v1.2.0
 
