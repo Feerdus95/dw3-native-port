@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.3.0
+
 - **Dynamic impacts** (Mods tab and the launcher; `effect_recipes`, off by default): the hit that every attack plays and the impacts of every element's techniques, the player's and the enemies', are drawn from a few pieces that the port moves and colours as they play, so one recipe shows the attacker's level (rookie to mega), a critical hit, the advantage and the disadvantage. Under a technique the hit takes its colours and the impact grows out of it. The recipes (`effects/recipes.json`) and their pieces (PNGs) can be edited.
 - **No more crackles in loud moments.** The battle music and the hits add up to more than the sound can hold, and what didn't fit was cut off. Those peaks are now turned down for an instant; everything else sounds as before.
 - **The area name banner fills the 16:9 window**: its bands stopped at the edges of the 4:3 picture. The thin line down its right side no longer runs through long place names.
