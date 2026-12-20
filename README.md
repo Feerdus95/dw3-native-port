@@ -323,7 +323,7 @@ any text editor (it is read the first time an impact plays): the 7 colours of ea
 (`layouts`, in pixels of the 320x240 screen from the effect's point), and for each stage how big they are, how many, and their flames,
 sparks, rings and smoke. `levels` says which Digimon is what. The pieces are the grey PNGs beside it. The hit
 (`"kind": "hit"`) has rays, waves and its own length per stage instead; the pillars of fire (`"kind": "pillar"`) have how many
-(`bursts`) and where each stands (`layouts`). The other elements' have a `kind` for each effect (`rain`, `spires`, `frost`, `whirls`,
+(`bursts`) and where each stands (`layouts`). The other elements' have a `kind` for each effect (`splash`, `spires`, `frost`, `whirls`,
 `blades`, `strikes`, `orbs`, `blasts`, `scrap`, `dark`, `needles`, `beams`) with a size and how many of it per stage, and their
 `colors` is the name of one of the `palettes`, whose `accent` is the second colour and `burnt` the darkest one. With the option on, a recipe goes before a folder of
 `data/mods/effects`; off, the folder plays.

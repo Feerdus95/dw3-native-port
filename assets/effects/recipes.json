@@ -114,15 +114,15 @@
       }
     },
     {
-      "name": "water rain",
-      "kind": "rain",
+      "name": "water bursts",
+      "kind": "splash",
       "effects": [{"id": 8, "ticks": 60, "stage": "champion"}],
       "colors": "water",
       "stages": {
-        "rookie": {"size": 0.8, "bursts": 44},
-        "champion": {"size": 1.05, "bursts": 72},
-        "ultimate": {"size": 1.3, "bursts": 104},
-        "mega": {"size": 1.55, "bursts": 140}
+        "rookie": {"size": 0.8, "bursts": 2},
+        "champion": {"size": 1.05, "bursts": 3},
+        "ultimate": {"size": 1.3, "bursts": 5},
+        "mega": {"size": 1.55, "bursts": 8}
       }
     },
     {

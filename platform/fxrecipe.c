@@ -37,8 +37,8 @@ static const char *const FILES[PIECES] = {"puff0", "puff1", "puff2", "puff3", "n
 static const char *const STAGES[] = {"", "rookie", "champion", "ultimate", "mega"};
 enum { NORMAL, ADVANTAGE, DISADVANTAGE, SMOKE, ACCENT, BURNT, RAMPS }; /* ACCENT: the hit's and the elements'; BURNT: the elements' */
 static const char *const RAMP_NAMES[RAMPS] = {"normal", "advantage", "disadvantage", "smoke", "accent", "burnt"};
-enum { FIRE, HIT, PILLAR, RAIN, SPIRES, FROST, WHIRLS, BLADES, STRIKES, ORBS, BLASTS, SCRAP, DARK, NEEDLES, BEAMS, KINDS }; /* from RAIN on, fxelements.h */
-static const char *const KIND_NAMES[KINDS] = {"fire", "hit", "pillar", "rain", "spires", "frost", "whirls", "blades", "strikes", "orbs", "blasts", "scrap", "dark", "needles", "beams"};
+enum { FIRE, HIT, PILLAR, SPLASH, SPIRES, FROST, WHIRLS, BLADES, STRIKES, ORBS, BLASTS, SCRAP, DARK, NEEDLES, BEAMS, KINDS }; /* from SPLASH on, fxelements.h */
+static const char *const KIND_NAMES[KINDS] = {"fire", "hit", "pillar", "splash", "spires", "frost", "whirls", "blades", "strikes", "orbs", "blasts", "scrap", "dark", "needles", "beams"};
 
 typedef struct {
     float size, at[BURSTS][2];
@@ -122,7 +122,7 @@ static int read_recipe(Json *j, Json *palettes, Recipe *r) {
     }
     for (i = 0; i < RAMPS; i++) {
         v = json_get(colors, RAMP_NAMES[i]);
-        if ((i == ACCENT && r->kind != HIT && r->kind < RAIN) || (i == BURNT && r->kind < RAIN)) {
+        if ((i == ACCENT && r->kind != HIT && r->kind < SPLASH) || (i == BURNT && r->kind < SPLASH)) {
             break;
         }
         if (json_len(v) != 7) {
@@ -152,7 +152,7 @@ static int read_recipe(Json *j, Json *palettes, Recipe *r) {
             s->smoke = (int)num(e, "smoke", 0, 12, 0);
             continue;
         }
-        if (r->kind >= RAIN && e != NULL) {
+        if (r->kind >= SPLASH && e != NULL) {
             s->size = num(e, "size", 0.1f, 4, 1);
             s->bursts = (int)num(e, "bursts", 1, 300, 3);
             continue;

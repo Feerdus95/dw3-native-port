@@ -64,7 +64,7 @@ int main(int argc, char **argv) {
     assert(native_effect_recipe(12, 0, 5, 0, 0, &ticks) == -1 && native_effect_recipe(-1, 0, 5, 0, 0, &ticks) == -1); /* no recipe: the game's */
     assert(!native_recipe_draw(3, 0, 0, 0, 1, 0, 0, 1, 1)); /* a set of PNGs isn't one */
     for (j = 0; j < 4 * TESTED; j++) { /* the fire, the hit alone, the hit under the fire, the pillars, the other elements': their four stages */
-        static const char *const KIND[TESTED] = {"fire", "hit", "under", "pillar", "rain", "spires", "frost", "whirls", "blades", "strikes", "orbs", "blasts", "scrap", "dark", "needles", "beams"};
+        static const char *const KIND[TESTED] = {"fire", "hit", "under", "pillar", "splash", "spires", "frost", "whirls", "blades", "strikes", "orbs", "blasts", "scrap", "dark", "needles", "beams"};
         static const struct { int id, ticks; } ELEMENT[TESTED] = {[4] = {8, 60}, {10, 60}, {11, 60}, {13, 60}, {14, 60}, {15, 60}, {16, 58}, {18, 60}, {17, 60}, {6, 54}, {62, 60}, {63, 60}};
         static const int HIT[4] = {18, 22, 26, 30};
         int peak[4];

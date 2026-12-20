@@ -1,4 +1,4 @@
-/* The elements' effects, each by a function of its own (fxrecipe.c includes this): water's rain, ice's crystals and frost, wind's whirls and
+/* The elements' effects, each by a function of its own (fxrecipe.c includes this): water's bursts, ice's crystals and frost, wind's whirls and
    blades, thunder's strikes and orbs, the machine's blasts and scrap, the dark's bursts, needles and beams. Lengths are in screen pixels, a
    picture's number is its time, and every chance comes out of hsh, which the run's seed changes. */
 typedef const Uint32 *Ramp;
@@ -297,29 +297,6 @@ static void beam(float x0, float b, float half, float tt, float ph, float open, 
     }
 }
 
-/* water: a wave that runs out both ways from the middle, its crest C from it, TALL there; it is banded along its surface, and foams on top */
-static void surge(float b, float c, float tall, float w, float tt, float low, float wear, Ramp r) {
-    for (int x = 0; x < W; x++) {
-        float X = (x + 0.5f) / Z - cx, a = fabsf(X), sg = X < 0 ? -1 : 1, q = (a - c) / (a > c ? w * 0.42f : w * 0.95f),
-              n = 0.5f + 0.28f * sinf(a * 0.13f - tt * 0.9f) + 0.22f * sinf(a * 0.31f - tt * 1.5f + sg),
-              h = (tall * expf(-q * q) + (a < c ? low : low * expf(-(a - c) * (a - c) / 200))) * (0.82f + 0.36f * n) * (1 - wear) - 0.8f,
-              front = a > c - w * 0.2f ? 1 : 0;
-        if (h < 1) {
-            continue;
-        }
-        float foot = b + 2 + 2.5f * nz((int)(X * 0.8f), 9),
-              curl = 1.5f + (2.2f + 3.5f * front) * SDL_min(1.0f, h / 22) * (0.6f + 0.8f * nz((int)(X * 2.3f) + (int)(sg * tt * -4), (int)(tt * 3)));
-        int y0 = (int)((foot - h) * Z), y1 = (int)(foot * Z);
-        for (int y = SDL_max(0, y0); y < SDL_min(H, y1); y++) {
-            float d = (float)(y - y0) / Z, u = d / h, f = nz((int)(a * 0.75f - tt * 5), (int)(d * 3.2f + a * 0.22f)), v = 3.3f - 2.6f * u + (f - 0.5f) * 3.2f;
-            if (wear > 0 && nz((int)(X * 2), (int)(d * 2)) < wear * 0.9f) {
-                continue;
-            }
-            px[y * W + x] = r[d < curl ? (d < curl * 0.6f ? 6 : 5) : f > 0.74f && u < 0.75f ? 5 : SDL_clamp((int)v, 0, 4)];
-        }
-    }
-}
-
 static void jet(float x0, float b, float half, float tall, float tt, float ph, float wear, Ramp r) { /* a geyser */
     int o = (int)(ph * 97);
     if (tall < 3) {
@@ -420,66 +397,84 @@ static void puffs(int n, float x0, float y0, float sx, float up, float s0, float
 static const float NEAR_AT[4][2] = {{-38, -30}, {39, -15}, {-18, 30}, {30, 34}},
                    WIDE_AT[8][2] = {{-24, 3}, {-104, -60}, {72, 52}, {-94, 50}, {88, -62}, {6, -74}, {118, 8}, {-4, 60}};
 
-/* water (8): rain that beats the ground, and what the stage adds: a swell, then a wave; the advantage, a geyser */
-static void fx_rain(void) {
-    int n = bad ? many / 3 : many * (good ? 5 : 4) / 4, i;
-    float in = smo(t / 4) * smo((end - t) / 6);
-    float wv = (J < 1 ? 0.32f : J < 2 ? 0.6f : J < 3 ? 1.0f : 1.5f) * (bad ? 0.45f : 1), u = sat((t - 6) / (end - 9));
-    for (i = 0; i < 3 + J * 2; i++) {
-        float x = cx + (hsh(i, 5) * 2 - 1) * (60 + 36 * J), s = (hsh(i, 6) * 22 - 6); /* pools */
-        float q = sat((t - 2) / 8) * smo((end - t) / 5);
-        ringl(x, base + s, (8 + 9 * hsh(i, 7) + fmodf(t * 1.3f + i * 3, 11)) * q * k, (2 + fmodf(t * 0.35f + i, 3)) * q * k, 0.6f, 0.45f, i, 0.7f, ramp);
+/* Water bursting at (x0, y0), S its reach, at U of 1: foam that opens, and streams thrown out of it in arcs, white inside, that thin and break into drops */
+static void splash(float x0, float y0, float s, float u, int seed, Ramp r) {
+    const float q = u * 16, g = 1 - (1 - u) * (1 - u) * (1 - u), fall = s * 0.0105f, w = s * 0.088f * (1 - 0.6f * u) + 0.4f;
+    const int n = bad ? 9 : 18;
+    int i, m, pass;
+    if (u <= 0 || u >= 1) {
+        return;
+    }
+    for (pass = 0; pass < 3; pass++) {
+        for (i = 0; i < n; i++) {
+            const float a = (i + 0.8f * hsh(seed, i + 30)) * 6.2832f / n, v = s * (0.07f + 0.1f * hsh(seed, i + 50)), vx = cosf(a) * v,
+                        vy = sinf(a) * v * 0.85f - s * 0.045f;
+            const float tail = SDL_min(q, 5.5f - 2 * u), W1 = w * (0.6f + 0.8f * hsh(seed, i + 70));
+            float ox = 0, oy = 0;
+            for (m = 0; m <= 6; m++) { /* from its tail to its head */
+                const float z = q - tail + tail * m / 6, d = 7 * (1 - expf(-z / 7)), X = x0 + vx * (d + 1), Y = y0 + vy * (d + 1) + fall * z * z * 0.5f,
+                            wide = W1 * (0.25f + 0.75f * m / 6);
+                if (m > 0 && !(u > 0.6f && hsh(seed + i, m + 90) < (u - 0.6f) * 2.2f)) {
+                    line(ox, oy, X, Y, pass == 0 ? wide + 0.8f : pass == 1 ? wide : wide * 0.42f, r[pass == 0 ? 0 : pass == 1 ? 2 + (m > 3) : 5 + (m > 4)]);
+                }
+                ox = X, oy = Y;
+            }
+        }
+        if (pass == 1 && u < 0.85f) { /* the foam, over their roots and under their light */
+            for (m = 0; m < 6; m++) {
+                const float a = m * 1.257f + seed, d = m == 5 ? 0 : s * 0.44f * g;
+                piece(px, PUFF + (m + seed) % 4, x0 + cosf(a) * d, y0 + sinf(a) * d * 0.85f + fall * q * q * 0.3f, s * (m == 5 ? 0.6f : 0.5f) * (0.35f + 0.75f * g), 1,
+                      a + u, bad ? 1.1f : 1.75f - 1.25f * u, 0.14f + 0.6f * u, 1.5f * SDL_max(0.0f, u - 0.22f), r, 255);
+            }
+        }
+    }
+    for (i = 0; i < (bad ? 6 : 16); i++) { /* spray */
+        const float a = i * 2.399f + seed, v = s * (0.1f + 0.1f * hsh(seed + i, 83)), z = q - 1, d = 8 * (1 - expf(-z / 8));
+        if (z > 0) {
+            drop(x0 + cosf(a) * v * d, y0 + sinf(a) * v * d * 0.85f - s * 0.05f * d + fall * z * z * 0.5f, cosf(a) * v, sinf(a) * v * 0.85f - s * 0.05f + fall * z,
+                 (0.8f + 1.1f * hsh(seed + i, 84)) * (1 - u * 0.7f), r);
+        }
+    }
+}
+
+/* water (8): it bursts on the target, over the original's rain; a geyser with the advantage */
+static void fx_splash(void) {
+    const int n = bad ? SDL_max(1, many - 1) : many, drops = bad ? 8 : 14 + 9 * J;
+    const float life = bad ? 13 : 17, in = smo(t / 4) * smo((end - t) / 6);
+    int i;
+    for (i = 0; i < 3 + J * 2; i++) { /* pools */
+        const float x = cx + (hsh(i, 5) * 2 - 1) * (50 + 30 * J), s = hsh(i, 6) * 16 - 4, q = sat((t - 5) / 8) * smo((end - t) / 5);
+        ringl(x, base + s, (8 + 9 * hsh(i, 7) + fmodf(t * 1.3f + i * 3, 11)) * q * k, (2 + fmodf(t * 0.35f + i, 3)) * q * k, 0.7f, 0.35f, i, 0.8f, ramp);
+    }
+    for (i = 0; i < drops; i++) {
+        const float per = 6 + 2 * hsh(i, 11), ph = hsh(i, 12) * per, c = fmodf(t + ph, per) / per, run = floorf((t + ph) / per), len = 22 + 20 * hsh(i, 15);
+        const float gx = cx + (hsh(i + (int)run * 131, 13) * 2 - 1) * (70 + 35 * J), gy = base - 8 + 26 * hsh(i + (int)run * 77, 14),
+                    y = -10 + (gy + 10 + len) * c * 1.18f, x = gx + (gy - y) * 0.12f;
+        if (hsh(i, 16) > in) {
+            continue;
+        }
+        if (y < gy) {
+            stroke(x, y, x + len * 0.12f, y - len, bad ? 0.5f : 0.9f, 0.25f, bad ? 0.6f : 0.9f, ramp);
+        } else {
+            ringl(gx, gy, 9 * (y - gy) / len + 1.2f, 2.6f * (y - gy) / len + 0.6f, 0.5f, 0.2f, i, 0.9f, ramp);
+        }
     }
     if (good) {
-        float g = smo((t - 5) / 5) * smo((end - t) / 7), tall = (84 + 28 * J) * g * reach;
+        const float g = smo((t - 5) / 5) * smo((end - t) / 7), tall = (84 + 28 * J) * g * reach;
         jet(cx, base + 3, (13 + 4 * J) * (0.6f + 0.4f * g), tall, t, 0.3f, SDL_max(0.0f, (t - end + 9) / 9) * 0.6f, ramp);
         for (i = 0; i < 10 + 6 * J; i++) {
-            float s = 8 + hsh(i, 71) * 14, q = t - s, vx = (hsh(i, 72) * 2 - 1) * 3.4f, vy = -1.8f - 2.2f * hsh(i, 73);
+            const float s = 8 + hsh(i, 71) * 14, q = t - s, vx = (hsh(i, 72) * 2 - 1) * 3.4f, vy = -1.8f - 2.2f * hsh(i, 73);
             if (q > 0 && q < 13) {
                 drop(cx + vx * q, base - tall * 0.86f + vy * q + 0.24f * q * q, vx, vy + 0.48f * q, 1.1f + 0.8f * hsh(i, 74), ramp);
             }
         }
     }
-    if (wv > 0) {
-        float tall = 46 * wv * smo((t - 4) / 7) * (1 - 0.55f * u);
-        surge(base + 6, 30 + 6 * J + (128 - 4 * J) * u * u * (0.5f + 0.5f * u) + 14 * u, tall, 24 + 11 * wv, t, 11 * wv * smo((t - 3) / 5), smo((t - end + 8) / 8), ramp);
+    for (i = n - 1; i >= 0; i--) {
+        const float *p = J < 2 ? NEAR_AT[i] : WIDE_AT[i], sc = (J < 2 ? 0.95f : J < 3 ? 0.7f : 0.92f) * (bad ? 0.8f : 1);
+        splash(cx + (p[0] + hsh(i, 981) * 12 - 6) * sc * side, cy + p[1] * sc * 0.92f, (52 - 2.5f * J) * k * (i ? 0.9f : 1.08f),
+               (t - i * (end - life) / SDL_max(1, n - 1)) / life, i + 1, ramp);
     }
-    for (i = 0; i < n; i++) {
-        float per = 5.5f + 2 * hsh(i, 11), ph = hsh(i, 12) * per, c = fmodf(t + ph, per) / per, run = floorf((t + ph) / per),
-              gx = cx + (hsh(i + (int)run * 131, 13) * 2 - 1) * 175, gy = base - 8 + 30 * hsh(i + (int)run * 77, 14), len = (bad ? 18 : 30) + 26 * hsh(i, 15);
-        if (hsh(i, 16) > in) {
-            continue;
-        }
-        float y = -10 + (gy + 10 + len) * c * 1.18f, x = gx + (gy - y) * 0.12f;
-        if (y < gy) {
-            int nr = i % 3 == 0;
-            stroke(x, y, x + len * 0.12f, y - len, bad ? 0.4f : nr ? 1.25f : 0.7f, 0.25f, bad ? 0.6f : nr ? 1.15f : 0.55f + 0.3f * (i & 1), ramp);
-        } else {
-            float q = (y - gy) / len;
-            for (int m = -1; m < 2; m++) {
-                dot(px, (int)((gx + m * (1 + 6 * q)) * Z), (int)((gy - (m ? 4 : 7) * q * (1.3f - q) * 2) * Z), 2, ramp[q < 0.5f ? 6 : 4]);
-            }
-        }
-    }
-    for (i = 0; i < (bad ? 3 : 7 + 5 * J); i++) {
-        float s = 2 + hsh(i, 81) * (end - 9), q = t - s, a = hsh(i, 82) * 6.28f;
-        if (q > 0 && q < 8) { /* splashes on the target */
-            float X = cx + cosf(a) * 24 * k, Y = cy + sinf(a) * 22 * k;
-            for (int m = 0; m < 5; m++) {
-                float b = -2.6f + m * 0.52f, v = 2.1f + hsh(i * 5 + m, 83) * 1.6f;
-                drop(X + cosf(b) * v * q, Y + sinf(b) * v * q + 0.22f * q * q, cosf(b) * v, sinf(b) * v + 0.44f * q, (0.9f + 0.12f * J) * (1 - q / 10), ramp);
-            }
-        }
-    }
-    critical(cx, cy, ramp, ramp);
-    if (crit && F > 6 && F < 22) {
-        float q = F - 7;
-        for (i = 0; i < 22; i++) {
-            float a = i * 6.283f / 22, v = 4.6f + hsh(i, 91);
-            drop(cx + cosf(a) * v * q * k, base + sinf(a) * v * q * 0.26f * k - (5.2f * q - 0.42f * q * q) * (0.7f + 0.2f * k), cosf(a) * v,
-                 sinf(a) * v * 0.3f - 5.2f + 0.84f * q, 1.9f * k * (1 - q / 18), ramp);
-        }
-    }
+    critical(cx, cy, ramp, alt);
 }
 
 /* ice (10): crystals that shoot up one after another, stand, and shatter */
@@ -954,7 +949,8 @@ static void scrap(int n, float x, float y, float s, float t0, float v0, Ramp r, 
                 Y = G;
             }
         }
-        gear(X, Y, (6 + 6.5f * hsh(seed + i, 206)) * s * (1 - 0.85f * smo((t - end + 6 + 4 * hsh(seed + i, 205)) / 7)), q * 0.35f * (i & 1 ? 1 : -1) * (q < fall + 6) + i, 0.62f + 0.38f * fabsf(cosf(q * 0.3f + i)), i % 4, r);
+        gear(X, Y, (6 + 6.5f * hsh(seed + i, 206)) * s * (1 - 0.85f * smo((t - end + 6 + 4 * hsh(seed + i, 205)) / 7)), q * 0.35f * (i & 1 ? 1 : -1) * (q < fall + 6) + i,
+             0.62f + 0.38f * fabsf(cosf(q * 0.3f + i)), i % 4, r);
     }
 }
 
@@ -1229,20 +1225,21 @@ static void fx_beams(void) {
 }
 
 static void (*const ELEMENTS[KINDS])(void) = {
-    [RAIN] = fx_rain, [SPIRES] = fx_spires, [FROST] = fx_frost, [WHIRLS] = fx_whirls, [BLADES] = fx_blades, [STRIKES] = fx_strikes,
-    [ORBS] = fx_orbs, [BLASTS] = fx_blasts, [SCRAP] = fx_scrap, [DARK] = fx_dark, [NEEDLES] = fx_needles, [BEAMS] = fx_beams,
+    [SPLASH] = fx_splash, [SPIRES] = fx_spires, [FROST] = fx_frost, [WHIRLS] = fx_whirls, [BLADES] = fx_blades,   [STRIKES] = fx_strikes,
+    [ORBS] = fx_orbs,     [BLASTS] = fx_blasts, [SCRAP] = fx_scrap, [DARK] = fx_dark,     [NEEDLES] = fx_needles, [BEAMS] = fx_beams,
 };
 
 /* The picture number F_ of an element's effect */
 static void paint_element(Run *run, int f_) {
     /* what each has places or time for */
-    static const int MOST[KINDS] = {[RAIN] = 300, [SPIRES] = 7, [FROST] = 8, [WHIRLS] = 4, [BLADES] = 40, [STRIKES] = 7, [ORBS] = 8, [BLASTS] = 8, [SCRAP] = 80, [DARK] = 8, [NEEDLES] = 80, [BEAMS] = 5};
+    static const int MOST[KINDS] = {[SPLASH] = 8, [SPIRES] = 7, [FROST] = 8,  [WHIRLS] = 4, [BLADES] = 40,  [STRIKES] = 7,
+                                    [ORBS] = 8,   [BLASTS] = 8, [SCRAP] = 80, [DARK] = 8,   [NEEDLES] = 80, [BEAMS] = 5};
     const Stage *st = &run->r->stage[run->stage];
     const Uint32(*ramps)[7] = run->r->ramp;
     const int kind = run->r->kind;
     px = run->img->pixels, J = run->stage - 1, F = f_, good = run->edge > 0, bad = run->edge < 0, crit = run->critical;
     many = SDL_clamp(st->bursts, 1, MOST[kind]);
-    if (J < 2 && (kind == FROST || kind == ORBS || kind == BLASTS || kind == DARK)) {
+    if (J < 2 && (kind == SPLASH || kind == FROST || kind == ORBS || kind == BLASTS || kind == DARK)) {
         many = SDL_min(many, 4);
     }
     if (kind == WHIRLS) {
