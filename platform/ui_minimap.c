@@ -1,7 +1,8 @@
 /* UI theme adapter: the field's minimap (theme screens "field_minimap", the corner's, and "field_minimap_full"). The patched field pushes a
    NativeUiMinimap every frame the player has the controls (include/native_ui_minimap.h) and the ground of each new map; the map is drawn
    here, as image values of two looks a theme chooses from: minimap.pixel, the original's (a pixel a unit, the colours and the rings of the
-   Tree Boots' radar), and minimap.smooth (three pixels a unit, smooth edges). The encounter sensor's pulse and the boots' hint are rings in it. */
+   Tree Boots' radar), and minimap.smooth (three pixels a unit, smooth edges). The encounter sensor's pulse and the boots' hint are rings in it.
+   Cardmon's zone is a disc with a card on its rim, or the card alone at the side while the zone is out of the corner's map. */
 #include <SDL3/SDL.h>
 #include <stddef.h>
 #include "ui_game.h"
@@ -178,8 +179,8 @@ static int in_tri(const float *t, float x, float y) {
     return (a >= 0 && b >= 0 && c >= 0) || (a <= 0 && b <= 0 && c <= 0);
 }
 
-enum { DISC, DIAMOND, TRIS };
-/* A shape round X, Y (units from the map's corner), r its reach; TRIS: n triangles of 6 numbers each in tri, units too */
+enum { DISC, DIAMOND, CARD, TRIS };
+/* A shape round X, Y (units from the map's corner), r its reach (CARD: its half height); TRIS: n triangles of 6 numbers each in tri, units too */
 static void shape(const View *v, int kind, float X, float Y, float r, const float *tri, int n, Col c) {
     int x0 = (int)SDL_floorf((X - r) * v->k) + v->lip, x1 = (int)SDL_ceilf((X + r) * v->k) + v->lip, y0 = (int)SDL_floorf((Y - r) * v->k) + v->lip,
         y1 = (int)SDL_ceilf((Y + r) * v->k) + v->lip, x, y, i, t;
@@ -193,6 +194,7 @@ static void shape(const View *v, int kind, float X, float Y, float r, const floa
 
                 if (kind == DISC) in += dx * dx + dy * dy <= r * r;
                 else if (kind == DIAMOND) in += SDL_fabsf(dx) + SDL_fabsf(dy) <= r;
+                else if (kind == CARD) in += SDL_fabsf(dx) <= r * 0.775f && SDL_fabsf(dy) <= r && SDL_fabsf(dx) + SDL_fabsf(dy) <= r * 1.65f;
                 else for (t = 0; t < n; t++) {
                     if (in_tri(tri + t * 6, ux, uy)) {
                         in++;
@@ -228,6 +230,18 @@ static int inside(int x, int y, int w, int h, int cut) {
     return x >= 0 && y >= 0 && x < w && y < h && SDL_min(x, w - 1 - x) + SDL_min(y, h - 1 - y) >= cut;
 }
 
+/* Cardmon's card: on top of its zone, or at the side (m from it) while that is out of the window. 1: the zone's middle, Zx Zy, is in sight */
+static int card_at(const View *v, const NativeUiMinimap *m, float margin, float out, float *X, float *Y, float *Zx, float *Zy) {
+    float x, y;
+    int in;
+
+    x = *Zx = unit_x(v, m->cardmon_x), y = *Zy = unit_y(v, m->cardmon_y);
+    in = clamp_to(v, &x, &y, 0);
+    *X = *Zx, *Y = in ? *Zy - NUI_MM_ZONE / v->f : *Zy;
+    clamp_to(v, X, Y, in ? margin : out);
+    return in;
+}
+
 /* what pulses: the boots' tree or the sensor, 0 for nothing. level 0-2, phase 0-1 and the place */
 static int pulse(const NativeUiMinimap *m, int *level, float *phase, int *x, int *y) {
     if (hinting()) {
@@ -242,7 +256,7 @@ static int pulse(const NativeUiMinimap *m, int *level, float *phase, int *x, int
 }
 
 /* --- the smooth look --- */
-static const Col NIGHT = {8, 10, 48}, RIM = {142, 214, 255}, DARK = {0, 0, 41}, WHITE = {255, 255, 255}, GOLD = {255, 216, 74}, GOAL = {255, 112, 40};
+static const Col NIGHT = {8, 10, 48}, RIM = {142, 214, 255}, DARK = {0, 0, 41}, WHITE = {255, 255, 255}, GOLD = {255, 216, 74}, GOAL = {255, 112, 40}, CARDMON = {255, 118, 222}, CARD_MARK = {226, 62, 180};
 static const Col SENSOR[3] = {{52, 240, 168}, {255, 216, 74}, {255, 55, 13}};
 
 static void smooth_ground(const View *v, const Raster *r, int ox, int oy) {
@@ -286,6 +300,20 @@ static void smooth_rings(const View *v, float X, float Y, int level, float phase
             int d = (int)(SDL_sqrtf((float)((x - cx) * (x - cx) + (y - cy) * (y - cy))) + 0.5f);
 
             if (d <= R && al[d]) blend(v->px + ((size_t)y * v->w + x) * 4, SENSOR[level], al[d]);
+        }
+    }
+}
+
+static void smooth_zone(const View *v, const NativeUiMinimap *m) {
+    float R = NUI_MM_ZONE / v->f * v->k, X = unit_x(v, m->cardmon_x) * v->k + v->lip, Y = unit_y(v, m->cardmon_y) * v->k + v->lip;
+    int x, y;
+
+    for (y = SDL_max((int)(Y - R) - 2, v->lip); y < SDL_min((int)(Y + R) + 3, v->h - v->lip); y++) {
+        for (x = SDL_max((int)(X - R) - 2, v->lip); x < SDL_min((int)(X + R) + 3, v->w - v->lip); x++) {
+            float dx = x + 0.5f - X, dy = y + 0.5f - Y, d = SDL_sqrtf(dx * dx + dy * dy), q = d / R,
+                  rim = SDL_clamp(1.6f - SDL_fabsf(d - R), 0, 1) * 0.95f, a = SDL_max(rim, d < R ? 0.2f + 0.16f * q * q : 0);
+
+            if (a > 0) blend(v->px + ((size_t)y * v->w + x) * 4, CARDMON, (int)(a * 255));
         }
     }
 }
@@ -335,6 +363,24 @@ static void smooth_signs(const View *v, const NativeUiMinimap *m) {
         }
         shape(v, DISC, X, Y, 3.7f, NULL, 0, DARK), shape(v, DISC, X, Y, 3, NULL, 0, GOAL), shape(v, DISC, X, Y, 1.1f + 0.5f * b, NULL, 0, WHITE);
     }
+    if (m->cardmon) {
+        float Zx, Zy;
+
+        if (!card_at(v, m, 5.5f, 8, &X, &Y, &Zx, &Zy)) { /* a tip toward it, clear of the card's corners */
+            float a = SDL_atan2f(Zy - Y, Zx - X), c = SDL_cosf(a), s = SDL_sinf(a), t[6];
+            static const float TIP[2][3] = {{7.8f, 3, 4.2f}, {6.9f, 3, 2.9f}}; /* its point, its foot and half the foot's width */
+            int j;
+
+            for (j = 0; j < 2; j++) {
+                const float *q = TIP[j];
+
+                t[0] = X + c * q[0], t[1] = Y + s * q[0], t[2] = X + c * q[1] - s * q[2], t[3] = Y + s * q[1] + c * q[2];
+                t[4] = X + c * q[1] + s * q[2], t[5] = Y + s * q[1] - c * q[2];
+                shape(v, TRIS, X, Y, 8, t, 1, j ? CARDMON : DARK);
+            }
+        }
+        shape(v, CARD, X, Y, 4, NULL, 0, DARK), shape(v, CARD, X, Y, 3.25f, NULL, 0, WHITE), shape(v, DIAMOND, X, Y, 1.8f, NULL, 0, CARD_MARK);
+    }
     X = unit_x(v, m->x), Y = unit_y(v, m->y);
     smooth_arrow(v, X, Y, m->dir, 5.4f, 4.7f, 1.7f, DARK), smooth_arrow(v, X, Y, m->dir, 4.1f, 3.4f, 1, WHITE);
 }
@@ -377,11 +423,13 @@ static const char *const G_EXIT[] = {"..k..", ".kyk.", "kyyyk", ".kyk.", "..k.."
 static const char *const G_GOAL[2][7] = {{"..kkk..", ".krrrk.", "krwwwrk", "krwwwrk", "krwwwrk", ".krrrk.", "..kkk.."},
                                          {".......", "..kkk..", ".krrrk.", ".krwrk.", ".krrrk.", "..kkk..", "......."}};
 
+static const char *const G_CARD[] = {".kkkkk.", ".kwwwk.", ".kwbwk.", ".kbbbk.", ".kwbwk.", ".kwwwk.", ".kkkkk."};
+
 static void dot(const View *v, int x, int y, char c) {
-    static const Col INK = {24, 8, 57}, CYAN = {90, 255, 255}, YELLOW = {255, 222, 0}, RED = {222, 0, 0};
+    static const Col INK = {24, 8, 57}, CYAN = {90, 255, 255}, YELLOW = {255, 222, 0}, RED = {222, 0, 0}, BLUE = {0, 148, 206};
 
     if (c == '.' || x < 0 || y < 0 || x >= v->w || y >= v->h) return;
-    blend(v->px + ((size_t)y * v->w + x) * 4, c == 'c' ? CYAN : c == 'w' ? WHITE : c == 'y' ? YELLOW : c == 'r' ? RED : INK, 255);
+    blend(v->px + ((size_t)y * v->w + x) * 4, c == 'c' ? CYAN : c == 'w' ? WHITE : c == 'y' ? YELLOW : c == 'r' ? RED : c == 'b' ? BLUE : INK, 255);
 }
 
 static void glyph(const View *v, float X, float Y, const char *const *rows, int n) {
@@ -450,6 +498,22 @@ static void pixel_rings(const View *v, float X, float Y, int level, float phase)
     }
 }
 
+/* Cardmon's: a rim, and a chequer that moves with the map */
+static void pixel_zone(const View *v, const NativeUiMinimap *m) {
+    static const Col CYAN = {90, 255, 255};
+    float R = NUI_MM_ZONE / v->f;
+    int X = (int)SDL_floorf(unit_x(v, m->cardmon_x) + 0.5f), Y = (int)SDL_floorf(unit_y(v, m->cardmon_y) + 0.5f), n = (int)R + 1, i, j;
+
+    for (j = SDL_max(-n, -Y); j <= SDL_min(n, v->h - 1 - Y); j++) {
+        for (i = SDL_max(-n, -X); i <= SDL_min(n, v->w - 1 - X); i++) {
+            float d = SDL_sqrtf((float)(i * i + j * j));
+
+            if (d > R || (d <= R - 1.15f && (i + j) & 1)) continue;
+            blend(v->px + ((size_t)(Y + j) * v->w + X + i) * 4, CYAN, d > R - 1.15f ? 255 : 140);
+        }
+    }
+}
+
 static void pixel_signs(const View *v, const NativeUiMinimap *m) {
     float X, Y;
     int i;
@@ -463,6 +527,12 @@ static void pixel_signs(const View *v, const NativeUiMinimap *m) {
         X = unit_x(v, m->exit[i].x), Y = unit_y(v, m->exit[i].y);
         clamp_to(v, &X, &Y, 5);
         glyph(v, X, Y, G_GOAL[SDL_GetTicks() / 500 % 2], 7);
+    }
+    if (m->cardmon) {
+        float Zx, Zy;
+
+        card_at(v, m, 5, 5, &X, &Y, &Zx, &Zy);
+        glyph(v, X, Y, G_CARD, 7);
     }
     pixel_arrow(v, unit_x(v, m->x), unit_y(v, m->y), m->dir);
 }
@@ -509,6 +579,7 @@ static UiTex *image(int id) {
     }
     what = pulse(&s_m, &level, &phase, &x, &y);
     if (what) (pixel ? pixel_rings : smooth_rings)(&v, unit_x(&v, x), unit_y(&v, y), level, phase);
+    if (s_m.cardmon) (pixel ? pixel_zone : smooth_zone)(&v, &s_m);
     (pixel ? pixel_signs : smooth_signs)(&v, &s_m);
     if (!pixel) smooth_finish(&v, what == 1, level, phase);
     t->gen++, t->dy0 = 0, t->dy1 = t->h;
@@ -516,7 +587,7 @@ static UiTex *image(int id) {
     return t;
 }
 
-enum { B_SMOOTH, B_PIXEL, B_SMOOTH_FULL, B_PIXEL_FULL, B_WIDE, B_LEVEL, B_NAME, B_EXIT, B_PERSON, B_GOAL, B_HAS_GOAL, B_HIDE, B_HIDE_W, B_KEY, B_HAS_KEY, B_KEY_TEXT };
+enum { B_SMOOTH, B_PIXEL, B_SMOOTH_FULL, B_PIXEL_FULL, B_WIDE, B_LEVEL, B_NAME, B_EXIT, B_PERSON, B_GOAL, B_HAS_GOAL, B_HIDE, B_HIDE_W, B_KEY, B_HAS_KEY, B_KEY_TEXT, B_HAS_CARDMON, B_CARDMON, B_LEGEND_X };
 static const UiBindingDef DEFS[] = { /* get() reads them by place */
     {"minimap.smooth", UI_T_IMG, 0, 0, "The map round the player, 72 x 54 units and a unit round it for the sensor's line, smooth (222 x 168 pixels)"},
     {"minimap.pixel", UI_T_IMG, 0, 0, "The map round the player in the Tree Boots' radar's look, 70 x 56 units, a pixel each"},
@@ -534,12 +605,39 @@ static const UiBindingDef DEFS[] = { /* get() reads them by place */
     {"minimap.key", UI_T_IMG, 0, 0, "L2's prompt as a picture, as the keys or pad in use show it"},
     {"minimap.has_key", UI_T_NUM, 0, 1, "1: L2's prompt has a picture (else its text)"},
     {"minimap.key_text", UI_T_STR, 0, 0, "L2's key or button as text"},
+    {"minimap.has_cardmon", UI_T_NUM, 0, 1, "1: Cardmon is in a tree of this map, and the player has the Tree Boots"},
+    {"minimap.cardmon_label", UI_T_STR, 0, 0, "The legend's word for Cardmon's zone"},
+    {"minimap.legend_x[]", UI_T_NUM, 0, 290, "Where the legend's entries start, by their words: 0 exit, 1 person, 2 objective, 3 Cardmon"},
 };
 
-static int get(int id, const int idx[2], UiValue *o) {
+#define CARDMON_LABEL "Cardmon" /* the game's name for it, in every language a theme can show */
+
+static int has_goal(void) {
     int i;
 
-    (void)idx;
+    for (i = 0; i < s_m.nexits; i++) {
+        if (s_m.exit[i].goal) return 1;
+    }
+    return 0;
+}
+
+/* The legend's entry n (a sign of 9 and its word): at fixed places, but by their words with Cardmon, for the four to fit the narrow window */
+static int legend_x(int n) {
+    const char *word[4] = {s_m.exit_label, s_m.person_label, has_goal() ? s_m.goal_label : NULL, CARDMON_LABEL};
+    int room = (s_ground != NULL && full_wide() ? FULL_WIDE : FULL_W) + 20 - 2 * 8, w = 0, count = 0, i, gap;
+
+    if (!s_m.cardmon) return 12 + 66 * n;
+    for (i = 0; i < 4; i++) {
+        if (word[i] != NULL) w += 9 + ui_game_text_width(word[i]), count++;
+    }
+    gap = SDL_clamp((room - w) / (count - 1), 2, 14);
+    for (i = 0, w = 8 + SDL_clamp((room - w - gap * (count - 1)) / 2, 0, 4); i < n; i++) {
+        if (word[i] != NULL) w += 9 + ui_game_text_width(word[i]) + gap;
+    }
+    return w;
+}
+
+static int get(int id, const int idx[2], UiValue *o) {
     o->type = DEFS[id].type;
     switch (id) {
     case B_SMOOTH: case B_PIXEL: case B_SMOOTH_FULL: case B_PIXEL_FULL: o->img = image(id - B_SMOOTH); return 1;
@@ -549,9 +647,10 @@ static int get(int id, const int idx[2], UiValue *o) {
     case B_EXIT: o->str = s_m.exit_label; return 1;
     case B_PERSON: o->str = s_m.person_label; return 1;
     case B_GOAL: o->str = s_m.goal_label; return 1;
-    case B_HAS_GOAL:
-        for (i = 0, o->num = 0; i < s_m.nexits; i++) o->num = o->num || s_m.exit[i].goal;
-        return 1;
+    case B_HAS_GOAL: o->num = has_goal(); return 1;
+    case B_HAS_CARDMON: o->num = s_m.cardmon; return 1;
+    case B_CARDMON: o->str = CARDMON_LABEL; return 1;
+    case B_LEGEND_X: o->num = legend_x(SDL_clamp(idx[0], 0, 3)); return 1;
     case B_HIDE: o->str = s_m.hide_label; return 1;
     case B_HIDE_W: o->num = ui_game_text_width(s_m.hide_label); return 1;
     case B_KEY: o->img = ui_prompt_tex(BIT_L2); return 1;

@@ -1,5 +1,5 @@
---- a/src/field/field_mode/field.c	2026-12-19 17:24:31.238735900 -0300
-+++ b/src/field/field_mode/field.c	2026-12-19 17:25:11.990618200 -0300
+--- a/src/field/field_mode/field.c
++++ b/src/field/field_mode/field.c
 @@ -280,8 +280,17 @@
          if (task->width > SCREEN_WIDTH / 2) {
              GAME.funcs.requestMode(task->nextMode, task->nextModeArg);
@@ -58,10 +58,11 @@
      FLAGS_00.applyAction(FIELD_VISITED_FLAG(GAME.funcs.getMode()), 1);
      mode = GAME.funcs.getPrevMode();
      /* from other than a field (0x2xx, 0x3xx), STDWTITL,
-@@ -559,6 +584,233 @@
+@@ -558,6 +583,256 @@
+         task->nextState(task);
      }
  }
- 
++
 +#ifdef NATIVE
 +/* The minimap (native_ui_minimap.h): what platform/ui_minimap.c draws of the field, pushed each frame the player has it */
 +static NativeUiMinimap minimap;
@@ -216,6 +217,23 @@
 +    return steps <= MINIMAP_AT_HAND ? 3 : steps <= MINIMAP_NEAR ? 2 : 1;
 +}
 +
++/* The tree a kick finds Cardmon at, for a player with the Tree Boots; NULL without them, trees or a Cardmon in them now (the map's battles change
++   with the story). One kick in five there is another Digimon's battle (FIELDSTG_updateHiddenSpots) */
++static const Vec2 *minimapCardmon(void) {
++    HiddenSpots *spots;
++    s32 fighter;
++
++    if (!g_cardmon_zone || FIELDSTG_state.battles == NULL || FLAGS_00.checkCondition(FIELD_SEARCH_ITEM, 1) == 0) {
++        return NULL;
++    }
++    spots = TASK_REGISTRY.funcs.find(FIELD_TASK_HIDDEN_SPOTS, -1, -1);
++    if (spots == NULL || spots->count == 0) {
++        return NULL;
++    }
++    fighter = FIELDSTG_encounters[FIELDSTG_state.battles->battles[3]->battles[3]->encounter].enemies[0]->fighter;
++    return fighter >= FIELD_PRIZE_FIGHTERS && fighter < FIELD_PRIZE_FIGHTERS + FIELD_PRIZE_FIGHTER_COUNT ? &spots->pos : NULL;
++}
++
 +/* The characters that are things (chests, blocks, eggs, effects): not shown, a chest would give its place away */
 +static s32 minimapThing(s32 id) {
 +    static const s16 THINGS[][2] = {{33, 33}, {40, 40}, {77, 87}, {130, 131}, {153, 156}, {287, 292}, {316, 316}, {319, 319}, {328, 328},
@@ -237,6 +255,7 @@
 +    static s32 size; /* 0 small, 1 large, 2 hidden */
 +    Actor *player = TASK_REGISTRY.funcs.find(FIELD_TASK_ACTOR, -1, 0);
 +    StageSlot *slot = FIELDSTG_state.slots;
++    const Vec2 *cardmon;
 +    s32 mode = GAME.funcs.getMode();
 +    s32 i;
 +
@@ -267,6 +286,11 @@
 +    minimap.y = player->tile.y;
 +    minimap.dir = player->dir;
 +    minimap.level = minimapLevel(player);
++    cardmon = minimapCardmon();
++    minimap.cardmon = cardmon != NULL;
++    if (cardmon != NULL) {
++        native_minimap_zone(cardmon->x, cardmon->y, &minimap.cardmon_x, &minimap.cardmon_y);
++    }
 +    minimap.nexits = 0;
 +    for (i = 0; slot != NULL && i < NUI_MM_EXITS && slot->type != 0; i++, slot++) {
 +        if (minimapSlots[i].count != 0 && minimapOpen(slot->conditions) &&
@@ -288,11 +312,10 @@
 +    native_ui_minimap(&minimap);
 +}
 +#endif
-+
+ 
  /*
   * The field's update: sets up the stage, creates the characters and the
-  * NPCs, then runs the field and opens its menu. The match depends on two
-@@ -635,7 +887,17 @@
+@@ -635,7 +910,17 @@
          switch (task->substate) {
          case 0:
          default:
@@ -310,7 +333,7 @@
              break;
          case 1:
              if (children->menu == NULL) {
-@@ -974,6 +1236,9 @@
+@@ -974,6 +1259,9 @@
      if (task != NULL) {
          FIELDSTG_state.busy = 1;
          FIELDSTG_state.battleStarting = 1;
@@ -320,7 +343,7 @@
          next = MODE_BATTLE_MOVIE;
          if (GAME.progress != STORY_MOVIE_BATTLES) {
              next = MODE_BATTLE;
-@@ -1020,7 +1285,12 @@
+@@ -1020,7 +1308,12 @@
      FieldTask *field = TASK_REGISTRY.funcs.find(FIELD_TASK_FIELD, -1, -1);
      FieldChildren *children = field->children;
  

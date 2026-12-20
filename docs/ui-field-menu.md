@@ -180,6 +180,7 @@ Adapter `platform/ui_minimap.c`, fed by the patched field (`field.c`, `include/n
 | `minimap.smooth_full`, `.pixel_full`, `.wide` | the whole map, 168 high and 214 wide, or 280 when `wide` is 1 |
 | `minimap.level` | the sensor: 0 off or nothing here, 1 far, 2 near, 3 at hand |
 | `minimap.name`, `.exit_label`, `.person_label`, `.goal_label`, `.has_goal` | the place's name and the legend; 1 when an exit leads to the objective |
+| `minimap.has_cardmon`, `.cardmon_label`, `.legend_x[n]` | 1 when Cardmon's zone is in the map (`cardmon_zone`); its word; where the legend's entry n starts (0 exit, 1 person, 2 objective, 3 Cardmon): closer together when the four are there |
 | `minimap.hide_label`, `.hide_w`, `.key`, `.has_key`, `.key_text` | what L2 does, that text's width, and L2's prompt (its text when it has no picture) |
 
 Frames `mm_*.png` (tools/ui_frames.py, `minimap()`).

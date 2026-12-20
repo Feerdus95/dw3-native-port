@@ -1,4 +1,4 @@
-/* Native port: the field's minimap (minimap, encounter_sensor: the options menu). What the patched field (patches/src/field/field_mode/field.c)
+/* Native port: the field's minimap (minimap, encounter_sensor, cardmon_zone: the options menu). What the patched field (patches/src/field/field_mode/field.c)
    tells platform/ui_minimap.c, which draws the map for the interface themes (screens "field_minimap" and "field_minimap_full").
    Plain types only. Included by native.h. Places are the field's pixels. */
 #ifndef NATIVE_UI_MINIMAP_H
@@ -6,11 +6,14 @@
 
 #define NUI_MM_EXITS 32  /* a trigger's slot is 5 bits */
 #define NUI_MM_PEOPLE 15 /* FieldChildren.npcs */
+#define NUI_MM_ZONE 128  /* the radius of Cardmon's zone: the Tree Boots' hint is at its nearest in it */
 
 typedef struct {
     int size;       /* 0 the corner's, 1 the whole map (L2 goes round: small, large, hidden) */
     int x, y, dir;  /* the player; 0 down, then clockwise: 2 left, 4 up, 6 right */
     int level;      /* the encounter sensor: 0 nothing to find here (or off), 1 far, 2 near, 3 at hand */
+    int cardmon;    /* Cardmon is in a tree of this map (the player has the Tree Boots): somewhere in the zone round the place below */
+    int cardmon_x, cardmon_y;
     int nexits, npeople;
     struct {
         int x, y;
@@ -25,6 +28,16 @@ typedef struct {
 
 extern int g_minimap;          /* minimap = 1 (mods.c) */
 extern int g_encounter_sensor; /* encounter_sensor = 0: the minimap without the pulse (mods.c) */
+
+extern int g_cardmon_zone;     /* cardmon_zone = 0: the minimap without Cardmon's zone (mods.c) */
+
+/* The middle of the zone for the tree at x, y: off the tree, so that it isn't given away, and always the same for it */
+static inline void native_minimap_zone(int x, int y, int *zx, int *zy) {
+    unsigned h = ((unsigned)x * 73856093u ^ (unsigned)y * 19349663u) * 2654435761u;
+
+    *zx = x + (h >> 31 ? 1 : -1) * (int)(26 + (h >> 8 & 0x3F) * 5 / 8);
+    *zy = y + (h >> 30 & 1 ? 1 : -1) * (int)(26 + (h >> 16 & 0x3F) * 5 / 8);
+}
 
 /* Every frame the player has the field */
 void native_ui_minimap(const NativeUiMinimap *m);

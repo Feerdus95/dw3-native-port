@@ -380,7 +380,8 @@ def minimap():
                 for j in range(4):
                     for i in range(4):
                         dx, dy = (x + (i + 0.5) / 4) / k - size / 2, (y + (j + 0.5) / 4) / k - size / 2
-                        n += (abs(dx) + abs(dy) if kind == "diamond" else (dx * dx + dy * dy) ** 0.5) <= reach
+                        n += (max(abs(dx) / 0.775, abs(dy), (abs(dx) + abs(dy)) / 1.65) if kind == "card" else
+                              abs(dx) + abs(dy) if kind == "diamond" else (dx * dx + dy * dy) ** 0.5) <= reach
                 if n:
                     out, alpha = (lerp(out, rgba(c)[:3], n / 16) if alpha else rgba(c)[:3]), max(alpha, n * 255 // 16)
             return (*out, alpha)
@@ -390,10 +391,12 @@ def minimap():
     sign("mm_exit.png", [("diamond", 3.5, RULE_DARK), ("diamond", 2.5, 0xFFD84A)])
     sign("mm_person.png", [("disc", 2.2, RULE_DARK), ("disc", 1.5, 0xFFFFFF)])
     sign("mm_goal.png", [("disc", 3.7, RULE_DARK), ("disc", 3, 0xFF7028), ("disc", 1.4, 0xFFFFFF)])
+    sign("mm_cardmon.png", [("card", 4, RULE_DARK), ("card", 3.25, 0xFFFFFF), ("diamond", 1.8, 0xE23EB4)])
 
-    ink = {"k": rgba(0x180839), "y": rgba(0xFFDE00), "r": rgba(0xDE0000), "w": rgba(0xFFFFFF), ".": CLEAR}
+    ink = {"k": rgba(0x180839), "y": rgba(0xFFDE00), "r": rgba(0xDE0000), "w": rgba(0xFFFFFF), "b": rgba(0x0094CE), ".": CLEAR}
     for name, rows in (("exit", ["..k..", ".kyk.", "kyyyk", ".kyk.", "..k.."]), ("person", ["kkkk", "kwwk", "kwwk", "kkkk"]),
-                       ("goal", ["..kkk..", ".krrrk.", "krwwwrk", "krwwwrk", "krwwwrk", ".krrrk.", "..kkk.."])):
+                       ("goal", ["..kkk..", ".krrrk.", "krwwwrk", "krwwwrk", "krwwwrk", ".krrrk.", "..kkk.."]),
+                       ("cardmon", ["kkkkk", "kwwwk", "kwbwk", "kbbbk", "kwbwk", "kwwwk", "kkkkk"])):
         (OUT.parents[1] / "classic/frames").mkdir(parents=True, exist_ok=True)
         png(f"../../classic/frames/mm_{name}.png", [[ink[c] for c in row] for row in rows])
 

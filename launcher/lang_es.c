@@ -208,6 +208,7 @@ const Lang LANG_ES = {
         [O_JOURNAL] = {"Digilog (menú de campo)", "Añade DIGILOG al menú de campo: un diario con el paso actual de la historia y las misiones secundarias encontradas (jefes DDNA, armas antiguas, caballeros...), con lo terminado aparte."},
         [O_MINIMAP] = {"Minimapa (L2)", "Un mapa del lugar en una esquina: salidas, personajes y, con Objetivo en el mapa, el camino al siguiente paso. L2 muestra el mapa entero y luego lo oculta."},
         [O_ENCOUNTER_SENSOR] = {"Sensor de encuentros", "El minimapa pulsa según el próximo combate: lento si está lejos, más rápido si está cerca y muy rápido cuando está por empezar."},
+        [O_CARDMON_ZONE] = {"Zona de Cardmon", "Con las botas para patear árboles, el minimapa marca la zona del árbol donde está Cardmon. La pista de las botas lleva al árbol."},
         [O_PACKS] = {"Packs iniciales extra", "Tres packs más para elegir en partida nueva: Dragon (Agumon, Guilmon, Veemon), Tactical (Kotemon, Monmon, Patamon) y Mystic (Kumamon, Renamon, Veemon)."},
         [O_BLADEGARURUMON] = {"BladeGarurumon", "Un Digimon nº 45 que todo compañero puede aprender, desde Growlmon y Grizzmon a nivel 40, con modelo propio (creado desde tu disco), técnicas y firma, Solar Laser. Las partidas siguen siendo tarjetas estándar."},
         [O_FULL_EXP_SHARE] = {"EXP completa para todos", "Cada compañero que siga en pie al acabar un combate recibe la EXP completa, aunque no haya peleado, y sus digievoluciones elegidas o usadas, la EXP de Digimon completa. Los derrotados no reciben nada."},

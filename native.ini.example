@@ -146,6 +146,9 @@ minimap = 0
 # 0: the minimap without the pulse that tells how near the next battle is
 encounter_sensor = 1
 
+# 0: the minimap without the zone of the tree Cardmon is in (with the Tree Boots)
+cardmon_zone = 1
+
 # 1: three more starter packs to choose from in a new game (Dragon, Tactical,
 # Mystic)
 extra_packs = 1

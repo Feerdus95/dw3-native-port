@@ -682,6 +682,9 @@ minimap.hide_w	number	0	120	That label's width in units
 minimap.key	image	0	0	L2's prompt as a picture, as the keys or pad in use show it
 minimap.has_key	number	0	1	1: L2's prompt has a picture (else its text)
 minimap.key_text	text	0	0	L2's key or button as text
+minimap.has_cardmon	number	0	1	1: Cardmon is in a tree of this map, and the player has the Tree Boots
+minimap.cardmon_label	text	0	0	The legend's word for Cardmon's zone
+minimap.legend_x[]	number	0	290	Where the legend's entries start, by their words: 0 exit, 1 person, 2 objective, 3 Cardmon
 prompt.l1	text	0	0	The key or button of L1 as text, for when it has no picture
 prompt.r1	text	0	0	The key or button of R1 as text
 prompt.l1_img	image	0	0	L1's prompt as a picture, as the keys or pad in use show it

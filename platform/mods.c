@@ -11,6 +11,7 @@ int g_map_objective = 0; /* map_objective = 1: the map blinks the story's next a
 int g_journal = 0; /* journal = 1: the field menu's journal row (ststatus/item_list.c) */
 int g_minimap = 0; /* minimap = 1: the field's map in a corner, L2 for the whole of it (ui_minimap.c; patches: field_mode/field.c) */
 int g_encounter_sensor = 1; /* encounter_sensor = 0: that map without the pulse that tells how near a battle is */
+int g_cardmon_zone = 1; /* cardmon_zone = 0: that map without the zone of the tree Cardmon is in */
 int g_ff_speed = 1;  /* fast forward: the game's ticks a frame shown (etc.c); not saved */
 int g_inactive_window = 0; /* inactive_window: 0 nothing, 1 mute, 2 pause the game (video.c) */
 int g_give_form; /* --give ID (main.c) */

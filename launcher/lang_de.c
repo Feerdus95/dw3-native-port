@@ -208,6 +208,7 @@ const Lang LANG_DE = {
         [O_JOURNAL] = {"Digilog (Feldmenü)", "Fügt dem Feldmenü DIGILOG hinzu: ein Tagebuch des aktuellen Story-Schritts und der gefundenen Nebenaufgaben (DDNA-Bosse, alte Waffen, Ritter...), Erledigtes getrennt."},
         [O_MINIMAP] = {"Minikarte (L2)", "Eine Karte des Ortes in der Ecke: Ausgänge, Personen und mit Ziel auf der Karte der Weg zum nächsten Schritt. L2 zeigt die ganze Karte und blendet sie dann aus."},
         [O_ENCOUNTER_SENSOR] = {"Kampfsensor", "Die Minikarte pulsiert je nach nächstem Kampf: langsam, wenn er fern ist, schneller, wenn er nah ist, und sehr schnell kurz davor."},
+        [O_CARDMON_ZONE] = {"Cardmon-Zone", "Mit den Stiefeln für Bäume zeigt die Minikarte die Zone des Baums, in dem Cardmon ist. Der Hinweis der Stiefel führt zum Baum."},
         [O_PACKS] = {"Extra-Starterpacks", "Drei weitere Pakete für ein neues Spiel: Dragon (Agumon, Guilmon, Veemon), Tactical (Kotemon, Monmon, Patamon) und Mystic (Kumamon, Renamon, Veemon)."},
         [O_BLADEGARURUMON] = {"BladeGarurumon", "Ein 45. Digimon, das jeder Partner lernen kann, ab Growlmon und Grizzmon auf Level 40, mit eigenem Modell (aus deiner Disc), Techniken und Signatur, Solar Laser. Spielstände bleiben normale Memory Cards."},
         [O_FULL_EXP_SHARE] = {"Volle EXP für alle", "Jeder Partner, der nach einem Kampf noch steht, erhält die volle EXP, auch ohne gekämpft zu haben, und seine gewählten oder benutzten Digitationen die volle Digimon-EXP. Besiegte Partner erhalten nichts."},
