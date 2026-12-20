@@ -90,6 +90,9 @@ void audio_vblank(int rate) {
         frames += (target - queued) / 8;
         frames = frames < base / 2 ? base / 2 : frames > base * 2 ? base * 2 : frames;
     }
+    if (s_stream != NULL) {
+        SDL_LockAudioStream(s_stream); /* fill must not put in what comes after this before this is in: the two would play the wrong way round */
+    }
     spu_render(buf, frames);
     snd_heard();
     native_sfx_mix(buf, frames);
@@ -108,12 +111,16 @@ void audio_vblank(int rate) {
         }
     }
     SDL_SetAtomicInt(&s_silent, s_muted || native_skip_blank() == 255); /* a skip under way is silent (mods.c) */
+    if ((g_log & LOG_SND) && SDL_GetAtomicInt(&s_filled) > 0) {
+        LOG("sound: the game was late, %d frames mixed without it", SDL_GetAtomicInt(&s_filled));
+    }
     SDL_SetAtomicInt(&s_filled, 0);
     if (SDL_GetAtomicInt(&s_silent)) {
         SDL_memset(buf, 0, frames * 4);
     }
     if (s_stream != NULL) {
         SDL_PutAudioStreamData(s_stream, buf, frames * 4);
+        SDL_UnlockAudioStream(s_stream);
     }
     if (s_dump != NULL) {
         fwrite(buf, 4, frames, s_dump);

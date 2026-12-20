@@ -427,6 +427,33 @@ void spu_set_voice_reverb(int n, int on) {
     s_voice[n].reverb = on;
 }
 
+/* The limiter: the music alone fills the 16 bits, and a hit over it goes to 180%. The chip cuts what doesn't fit, which crackles.
+   Here the mix goes out LOOK samples late (1.5 ms), so it is already turned down when a peak comes, and back up over some 70 ms after it.
+   What fits goes out as it is */
+#define LOOK 64
+#define CEILING 32000
+#define UNITY 65536
+
+static void limit(int32_t *l, int32_t *r) {
+    static int32_t s_late[LOOK][2], s_gain[LOOK]; /* s_gain: what was taken off UNITY, so zeros are none */
+    static int32_t s_less, s_hold, s_sum, s_at;
+    int32_t peak = abs(*l) > abs(*r) ? abs(*l) : abs(*r), less = peak > CEILING ? UNITY - (int32_t)((int64_t)CEILING * UNITY / peak) : 0;
+
+    if (less >= s_less) {
+        s_less = less, s_hold = LOOK;
+    } else if (s_hold > 0) {
+        s_hold--;
+    } else {
+        s_less -= s_less / 3000 + 1;
+    }
+    s_sum += s_less - s_gain[s_at]; /* the mean over LOOK: no step in the volume, and all of it by the time the peak goes out */
+    s_gain[s_at] = s_less;
+    s_late[s_at][0] = *l, s_late[s_at][1] = *r;
+    s_at = (s_at + 1) % LOOK;
+    *l = (int32_t)((int64_t)s_late[s_at][0] * (UNITY * LOOK - s_sum) / (UNITY * LOOK));
+    *r = (int32_t)((int64_t)s_late[s_at][1] * (UNITY * LOOK - s_sum) / (UNITY * LOOK));
+}
+
 /* `frames` stereo samples at 44.1 kHz: the voices through the chip's
    Gaussian interpolation, the reverb unit on those that feed it, and the CD */
 void spu_render(int16_t *out, int frames) {
@@ -475,6 +502,7 @@ void spu_render(int16_t *out, int frames) {
             s_cd_head = (s_cd_head + 1) % CD_FIFO;
             s_cd_count--;
         }
+        limit(&l, &r);
         out[f * 2] = clamp16(l);
         out[f * 2 + 1] = clamp16(r);
     }

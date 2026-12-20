@@ -40,6 +40,7 @@ int main(int argc, char **argv) {
     uint16_t regs[32];
     FILE *f = fopen(argc > 1 ? argv[1] : "data/SLES_039.36", "rb");
     int32_t dry_tail, wet_tail, wet_late;
+    int i;
 
     /* a constant through the Gaussian filter: 16384 in, 16315 out (the chip's weights
        sum to 0x7F80, not 0x8000, then the envelope and volumes take a step each) */
@@ -51,6 +52,27 @@ int main(int argc, char **argv) {
     printf("constant: %d %d (16384 in)\n", out[500 * 2], out[600 * 2]);
     if (abs(out[500 * 2] - out[600 * 2]) > 4 || abs(out[500 * 2] - 16315) > 16) {
         puts("FAIL gauss");
+        return 1;
+    }
+
+    /* three loud voices don't fit in 16 bits: turned down together, not cut at the top, and back to the full volume after */
+    for (i = 0; i < 3; i++) {
+        put_sample(0x3000, 200, 7);
+        spu_set_pitch(i, 0x1000);
+        spu_set_volume(i, 0x3FFF, 0x3FFF);
+        spu_key_on(i, 0x3000, 0x00FF, 0x0000);
+    }
+    spu_render(out, 5000);
+    printf("three voices: %d, the most %d\n", out[4000 * 2], peak(out, 5000));
+    if (abs(out[4000 * 2] - 32000) > 100 || peak(out, 5000) >= 32767) {
+        puts("FAIL limiter");
+        return 1;
+    }
+    spu_render(out, 44100);
+    spu_key_on(0, 0x1000, 0x00FF, 0x0000);
+    spu_render(out, 1000);
+    if (abs(out[500 * 2] - 16315) > 16) {
+        puts("FAIL limiter's end");
         return 1;
     }
 
