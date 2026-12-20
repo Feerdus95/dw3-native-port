@@ -23,7 +23,13 @@ int gfx_scale(void) { return 1; }
 uint16_t g_vram_dirty[8];
 void gfx_sync(int force) {}
 void tween_packet(const void *p) {}
-void gfx_triangles(const GVtx *v, int n, int x1, int y1, int x2, int y2, int semi) {}
+static int s_tri_n, s_shadow_at, s_shadow_x2; /* what test_shadows sees */
+void gfx_triangles(const GVtx *v, int n, int x1, int y1, int x2, int y2, int semi) {
+    s_tri_n++;
+    if (semi == 5) {
+        s_shadow_at = s_tri_n, s_shadow_x2 = x2;
+    }
+}
 void gfx_vram_dirty(int x, int y, int w, int h) {}
 void gfx_shadows_resolve(void) {}
 void gfx_depth_clear(void) {}
@@ -47,12 +53,16 @@ void f3d_add16(int id, int nv, const float *x, const float *y, const float *z, c
     s_hi_n++, s_hi_slot = id, s_hi_u = uv[0][0], s_hi_v = uv[2][1], s_hi_x = x[0];
 }
 void postcard_draw(int mode, float x, float y, float w, float h, int cx1, int cy1, int cx2, int cy2) {}
-int gte_precise(const uint32_t *word, float *x, float *y, float *z) { return 0; }
+static int s_fight; /* test_shadows' */
+int gte_precise(const uint32_t *word, float *x, float *y, float *z) {
+    *x = *y = 10, *z = 100;
+    return s_fight;
+}
 int gte_precise_motion(const uint32_t *word, float *mx, float *my) { return 0; }
 int gte_motion_on(void) { return 0; }
 int gte_widescreen(void) { return s_widescreen; }
 static int s_unseen; /* a fight's tick in fast forward that no vsync will show */
-int gte_in_battle(void) { return s_unseen; }
+int gte_in_battle(void) { return s_unseen || s_fight; }
 int g_ff_speed = 1;
 int native_next_real(void) { return !s_unseen; }
 void perf_begin(int s) {}
@@ -308,6 +318,24 @@ static void test_unseen(void) {
     assert(g_vram[60 * VRAM_W + 30] == 0 && g_vram[10 * VRAM_W + 10] == 0);
 }
 
+/* A battle's shadows come before the rest of the fighters' table but in its own drawing area: the table before it (the
+   wireframes') keeps an empty one after a Digimon change, and they were lost */
+static void test_shadows(void) {
+    static uint32_t env[4], poly[8], shadow[5];
+
+    if ((uintptr_t)shadow > 0xFFFF00 || (uintptr_t)poly > 0xFFFF00 || (uintptr_t)env > 0xFFFF00) {
+        return; /* x64's test isn't in the low 16 MB a link reaches */
+    }
+    gpu_gp0((uint32_t[]){0xE3000000u | 240 << 10}, 1), gpu_gp0((uint32_t[]){0xE4000000u | 240 << 10}, 1);
+    env[0] = 3u << 24 | (uint32_t)(uintptr_t)poly, env[1] = 0xE3000000u, env[2] = 0xE4000000u | 239 << 10 | 319, env[3] = 0xE5000000u;
+    poly[0] = 4u << 24 | (uint32_t)(uintptr_t)shadow, poly[1] = 0x200000FFu, poly[3] = 8, poly[4] = 8u << 16;
+    shadow[0] = 4u << 24 | 0xFFFFFF, shadow[1] = 0x1C000000u;
+    s_fight = g_depth = 1, g_draw_layer = 0x1004, s_tri_n = s_shadow_at = 0;
+    DrawOTag(env);
+    assert(s_shadow_at == 1 && s_tri_n == 2 && s_shadow_x2 >= 319);
+    s_fight = g_depth = g_draw_layer = 0;
+}
+
 int main(int argc, char **argv) {
     static uint16_t eager[VRAM_W * VRAM_H], queued[VRAM_W * VRAM_H];
     int i, diff = 0;
@@ -317,6 +345,7 @@ int main(int argc, char **argv) {
     test_hires();
     ResetGraph(0);
     test_unseen();
+    test_shadows();
     ResetGraph(0);
     s_eager = 1, run(eager);
     printf("drawn at once: %.0f primitives\n", s_drawn);

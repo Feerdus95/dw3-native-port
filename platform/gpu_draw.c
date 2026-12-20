@@ -1507,11 +1507,14 @@ void DrawOTag(uint32_t *p) {
         s_map_d = (320 - 0x102) * 0.25f;
         s_clip_a = 320, s_clip_s = 0.75f;
     }
-    shadows = gte_in_battle() && g_draw_layer == 0x1004 && shadows_first(p); /* BATTLE_LAYER_MODELS */
+    shadows = gte_in_battle() && g_draw_layer == 0x1004 ? -1 : 0; /* BATTLE_LAYER_MODELS: -1, its shadows not drawn yet */
     while (p != NULL && guard++ < 1000000) {
         uint32_t tag = *p;
         int n = tag >> 24;
 
+        if (shadows < 0 && n && p[1] >> 24 != 0xE3) { /* after the table's own drawing area (SetDrawEnv), its first packet */
+            shadows = shadows_first(p);
+        }
         if (n && !(shadows && p[1] >> 24 == 0x1C)) {
             if (wide && k < s_wide_n) {
                 s_map_a = s_wide[k].a, s_map_s = s_wide[k].s;
