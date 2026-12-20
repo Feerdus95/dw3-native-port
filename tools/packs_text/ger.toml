@@ -259,8 +259,8 @@ strings = [
 	"Person",
 	"Ziel",
 	"Verbergen",
-	"Asuka City ist zu. Tauch an der Asuka-\nBrücke ab und besiege hier Datamon.",
-	"Asuka City ist zu. Bitte Datamon, das\nTor im Keller zu öffnen.",
+	"Geh nach Asuka City, rette Teddy und\nbesiege den Gamemaster.",
+	"Asuka City ist zu. Such einen anderen\nWeg durch die Kanalisation.",
 	"Datamon will einen Personalausweis.\nFrag Lisa und Kail im Versteck.",
 	"Zanbamon versperrt noch den Weg. Nutze,\nwas Sepikmon dir gegeben hat.",
 	"Du bist in eine Höhle unter Byakko City\ngefallen. Such einen Ausgang.",
@@ -271,4 +271,5 @@ strings = [
 	"Destromon steht still. Sieh hier nach,\nob alle wieder normal sind.",
 	"Alle sind noch Oinkmon. Frag Keith in\ndiesem Turm nach einem Heilmittel.",
 	"Keiths Maschine fehlt Energie. Weck das\nAirdramon, das in diesem Turm schläft.",
+	"Asuka City",
 ]

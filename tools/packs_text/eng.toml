@@ -259,8 +259,8 @@ strings = [
 	"Person",
 	"Objective",
 	"Hide",
-	"Asuka City is shut. Dive at Asuka Bridge\nto the sewers and beat Datamon here.",
-	"Asuka City is shut. Ask Datamon, in the\nsewers, to open the basement gate.",
+	"Go to Asuka City to rescue Teddy and\nbeat the Game Master.",
+	"Asuka City is shut. Look for another\nway in through the sewers.",
 	"Datamon wants a Staff Pass. Go back to\nthe hideout and ask Lisa and Kail.",
 	"Zanbamon still blocks the way. Use what\nSepikmon gave you on him.",
 	"You fell into a cave under Byakko City.\nFind a way out.",
@@ -271,4 +271,5 @@ strings = [
 	"Destromon has stopped. See if everyone\nis back to normal here.",
 	"Everyone is still an Oinkmon. Ask Keith\nin this tower about a cure.",
 	"Keith's machine lacks energy. Wake the\nAirdramon that sleeps in this tower.",
+	"Asuka City",
 ]

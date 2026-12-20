@@ -259,8 +259,8 @@ strings = [
 	"Persona",
 	"Obiettivo",
 	"Nascondi",
-	"Asuka è chiusa. Tuffati al Ponte di\nAsuka e sconfiggi qui Datamon.",
-	"Asuka è chiusa. Chiedi a Datamon di\naprire la porta del seminterrato.",
+	"Vai ad Asuka per salvare Teddy e\nsconfiggere la Signora del Gioco.",
+	"Asuka è chiusa. Cerca un'altra entrata\npassando dalle fogne.",
 	"Datamon vuole un pass del personale.\nTorna al nascondiglio da Lisa.",
 	"Zanbamon blocca ancora la strada. Usa\nciò che ti ha dato Sepikmon.",
 	"Sei caduto in una caverna sotto Byakko.\nTrova un'uscita.",
@@ -271,4 +271,5 @@ strings = [
 	"Destromon si è fermato. Vedi qui se\ntutti sono tornati normali.",
 	"Sono ancora tutti Oinkmon. Chiedi una\ncura a Keith, in questa torre.",
 	"Alla macchina di Keith manca energia.\nSveglia l'Airdramon di questa torre.",
+	"Città di Asuka",
 ]

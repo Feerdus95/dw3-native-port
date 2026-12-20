@@ -81,7 +81,7 @@
          STSTATUS_drawItemList(panel);
          break;
      case TASK_DONE:
-@@ -367,3 +422,1082 @@
+@@ -367,3 +422,1114 @@
      panel->list = list;
      return panel;
  }
@@ -267,6 +267,12 @@
 +    u16 text;
 +} JournalRule;
 +#define TEXT_RULE(n) (163 + (n))
++#define RULE_HERE 0xFFFE /* codes of the port's own: the player is in the field `value`, */
++#define RULE_ASUKA_SHUT 0xFFFD /* or has found Asuka City's door shut */
++
++/* Asuka City's door was tried at step 0x14 (FIELDSTG_offerTrigger). The game has no flag for it, so it isn't saved: after a load the journal sends to
++   the door again, which is on the way */
++s32 STSTATUS_asukaShut;
 +
 +static const JournalRule JOURNAL_RULES[] = {
 +    /* the Tree Boots: Hide's card, Debbie, then Veemon's hide and seek (given up, back to Debbie) */
@@ -323,12 +329,15 @@
 +    { 0x0E, 0, 0, 0x226, TEXT_RULE(17) }, /* the ball to Baronmon */
 +    /* Byakko City (step 0xF): the fake Leader sends the player to the room the Byakko Badge is in (WSTAG680, where the floor gives way) */
 +    { 0x0F, FLAG(0x40, 0x1E), 1, 0x25F, TEXT_RULE(52) }, /* FLAG_BYAKKO_LEADER_WIN_SEEN */
-+    /* the Staff Pass (step 0x14): Asuka City is shut, Datamon's gate needs the pass, Lisa needs Keith and Nick to find it */
++    /* the Staff Pass (step 0x14): the player sets out for Asuka City, finds it shut, Datamon's gate needs the pass, Lisa needs Keith and Nick to find
++       it. Nothing is told before the player learns it, the pass of the step's title neither (journalTitle) */
 +    { 0x14, FLAG(0x40, 0x03), 1, 0x255, TEXT_RULE(35) }, /* Keith and Nick found: the hideout */
 +    { 0x14, FLAG(0x1C, 0x1C), 1, 0x241, TEXT_RULE(34) }, /* Keith and Nick, Suzaku UG Lake */
 +    { 0x14, FLAG(0x1C, 0x1B), 1, 0x255, TEXT_RULE(99) }, /* Datamon asked for the pass: Lisa, the hideout */
-+    { 0x14, FLAG(0xA, 3), 1, 0x21C, TEXT_RULE(98) }, /* Datamon beaten: talk to him */
-+    { 0x14, 0, 0, 0x21C, TEXT_RULE(97) }, /* Datamon, Control Room */
++    { 0x14, RULE_HERE, 0x21C, 0x21C, TEXT_RULE(98) }, /* Datamon's room */
++    { 0x14, RULE_HERE, 0x21B, 0x21B, TEXT_RULE(98) }, /* the sewers, by a way that missed the door */
++    { 0x14, RULE_ASUKA_SHUT, 0, 0x21B, TEXT_RULE(98) }, /* another way in: the sewers */
++    { 0x14, 0, 0, 0x202, TEXT_RULE(97) }, /* Asuka City, by its bridge */
 +    /* Zanbamon in the Jungle Grave (step 0xA), until he smells the herb */
 +    { 0x0A, FLAG(0x1C, 9), 0, 0x23A, TEXT_RULE(100) },
 +    /* under Byakko City (step 0x10), until Numemon opens the way out */
@@ -359,6 +368,21 @@
 +
 +static s32 sideQuestDone(s32 quest);
 +
++static s32 journalCondition(const JournalRule *rule) {
++    s32 mode;
++
++    switch (rule->code) {
++    case 0:
++        return 1;
++    case RULE_HERE:
++        mode = GAME.funcs.getMode();
++        return (mode >= 0x200 && mode < 0x400 ? mode : GAME.fieldMode) == rule->value; /* the field's own mode, or the menus' way back to it */
++    case RULE_ASUKA_SHUT:
++        return STSTATUS_asukaShut;
++    }
++    return FLAGS_00.checkCondition(rule->code, rule->value) != 0;
++}
++
 +/* An entry's rule now, or NULL: none, or one without a text (the entry's own) */
 +static const JournalRule *journalRule(s32 entry) {
 +    s32 key = entry >= 0 ? entry : -SIDE_QUESTS[-1 - entry].item;
@@ -370,11 +394,19 @@
 +    for (i = 0; i < (s32)(sizeof JOURNAL_RULES / sizeof JOURNAL_RULES[0]); i++) {
 +        const JournalRule *rule = &JOURNAL_RULES[i];
 +
-+        if (rule->entry == key && (rule->code == 0 || FLAGS_00.checkCondition(rule->code, rule->value) != 0)) {
++        if (rule->entry == key && journalCondition(rule)) {
 +            return rule->text != 0 ? rule : NULL;
 +        }
 +    }
 +    return NULL;
++}
++
++/* A story step's title. The Staff Pass's is "Asuka City" until Datamon asks for the pass */
++static s32 journalTitle(s32 step) {
++    if (step == 0x14 && step == GAME.progress && FLAGS_00.checkCondition(FLAG(0x1C, 0x1B), 1) == 0) {
++        return TEXT_RULE(109);
++    }
++    return TEXT_STEP(step);
 +}
 +#define JOURNAL_MAX (JOURNAL_LAST_STEP + 1 + SIDE_QUEST_COUNT)
 +
@@ -613,7 +645,7 @@
 +        windows->area->setRightAlign(windows->area, 0);
 +    }
 +    if (entry >= 0) {
-+        windows->questTitle->setString(windows->questTitle, journalTexts(), TEXT_STEP(entry));
++        windows->questTitle->setString(windows->questTitle, journalTexts(), journalTitle(entry));
 +    } else {
 +        windows->questTitle->setString(windows->questTitle, items, journalReward(entry));
 +    }
@@ -657,7 +689,7 @@
 +        if (n >= journal->count) {
 +            window->setVisible(window, 0);
 +        } else if (journal->entries[n] >= 0) {
-+            window->setString(window, journalTexts(), TEXT_STEP(journal->entries[n]));
++            window->setString(window, journalTexts(), journalTitle(journal->entries[n]));
 +            window->setPalette(window, journal->tab == TAB_ACTIVE ? PALETTE_BLUE : PALETTE_WHITE);
 +        } else {
 +            window->setString(window, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_NAMES)), journalReward(journal->entries[n]));
@@ -1028,7 +1060,7 @@
 +            break;
 +        }
 +        if (journal->entries[n] >= 0) {
-+            journalString(journalTexts(), TEXT_STEP(journal->entries[n]), j.row[i], sizeof j.row[0]);
++            journalString(journalTexts(), journalTitle(journal->entries[n]), j.row[i], sizeof j.row[0]);
 +            j.row_main[i] = journal->tab == TAB_ACTIVE;
 +        } else {
 +            journalString(items, journalReward(journal->entries[n]), j.row[i], sizeof j.row[0]);
@@ -1046,7 +1078,7 @@
 +        j.kind = done ? 2 : entry >= 0 ? 0 : 1;
 +        journalString(journalTexts(), done ? TEXT_DONE : entry >= 0 ? TEXT_MAIN : TEXT_SIDE, j.kind_label, sizeof j.kind_label);
 +        if (entry >= 0) {
-+            journalString(journalTexts(), TEXT_STEP(entry), j.name, sizeof j.name);
++            journalString(journalTexts(), journalTitle(entry), j.name, sizeof j.name);
 +        } else {
 +            journalString(items, reward, j.name, sizeof j.name);
 +        }

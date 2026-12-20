@@ -1,0 +1,25 @@
+--- a/src/field/field_mode/trigger.c
++++ b/src/field/field_mode/trigger.c
+@@ -36,6 +36,10 @@
+     return FIELDSTG_nearDirs[task->dir][actor->dir] != 0;
+ }
+ 
++#ifdef NATIVE
++extern s32 STSTATUS_asukaShut; /* the journal's (menus/field_menu/item_list.c) */
++#endif
++
+ /* Acts at once on a slot that does (SLOT_DEPTH...), or shows the balloon of
+    one that waits for a button and returns 1; returns 0 when its conditions
+    don't hold */
+@@ -46,6 +50,11 @@
+ 
+     if (task->entry->conditions[0][0] != 0xFFFF
+         && FLAGS_00.checkCondition(task->entry->conditions[0][0], task->entry->conditions[0][1]) == 0) {
++#ifdef NATIVE
++        if (GAME.progress == 0x14 && task->entry->type == SLOT_EXIT && task->entry->arg == 0x200) { /* Asuka City's door, shut */
++            STSTATUS_asukaShut = 1;
++        }
++#endif
+         return 0;
+     }
+     if (task->entry->conditions[1][0] != 0xFFFF

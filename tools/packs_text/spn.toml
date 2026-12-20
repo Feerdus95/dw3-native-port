@@ -259,8 +259,8 @@ strings = [
 	"Persona",
 	"Objetivo",
 	"Ocultar",
-	"Ciudad Asuka está cerrada. Bucea en el\nPuente Asuka y vence aquí a Datamon.",
-	"Ciudad Asuka está cerrada. Pide a\nDatamon que abra la puerta del sótano.",
+	"Ve a Ciudad Asuka a rescatar a Teddy y\nvencer a la Maestro de Juego.",
+	"Ciudad Asuka está cerrada. Busca otra\nentrada por las alcantarillas.",
 	"Datamon pide un Pase de Personal.\nVuelve al escondite y habla con Lisa.",
 	"Zanbamon aún bloquea el paso. Usa con\nél lo que te dio Sepikmon.",
 	"Caíste en una cueva bajo Ciudad Byakko.\nBusca una salida.",
@@ -271,4 +271,5 @@ strings = [
 	"Destromon se detuvo. Mira aquí si todos\nvolvieron a la normalidad.",
 	"Todos siguen siendo Oinkmon. Pregunta a\nKeith, en esta torre, por una cura.",
 	"A la máquina de Keith le falta energía.\nDespierta al Airdramon de esta torre.",
+	"Ciudad Asuka",
 ]

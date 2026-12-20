@@ -1,10 +1,18 @@
 --- a/src/engine/game/state.c
 +++ b/src/engine/game/state.c
-@@ -4,6 +4,9 @@
+@@ -1,9 +1,17 @@
+ #include "engine/game.h"
+ #include "field/field_map.h"
+ 
++#ifdef NATIVE
++extern s32 STSTATUS_asukaShut; /* the journal's (menus/field_menu/item_list.c) */
++#endif
++
  /* Clears the save data and sets up a new game */
  void newGame(void) {
      HEAP.zero(&GAME, GAME_SAVE_SIZE);
 +#ifdef NATIVE
++    STSTATUS_asukaShut = 0; /* the title calls this before a load too */
 +    native_forms_reset(); /* the port's extra forms (platform/forms.c) */
 +#endif
  #if VERSION_US || VERSION_JP
