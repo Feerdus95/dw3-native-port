@@ -51,9 +51,10 @@ int gte_precise(const uint32_t *word, float *x, float *y, float *z) { return 0; 
 int gte_precise_motion(const uint32_t *word, float *mx, float *my) { return 0; }
 int gte_motion_on(void) { return 0; }
 int gte_widescreen(void) { return s_widescreen; }
-int gte_in_battle(void) { return 0; }
+static int s_unseen; /* a fight's tick in fast forward that no vsync will show */
+int gte_in_battle(void) { return s_unseen; }
 int g_ff_speed = 1;
-int native_next_real(void) { return 1; }
+int native_next_real(void) { return !s_unseen; }
 void perf_begin(int s) {}
 void perf_end(int s) {}
 int perf_on(void) { return 0; }
@@ -288,6 +289,25 @@ static void test_hires(void) {
     gpu_hires_close(slot);
 }
 
+/* Fast forward in a fight: a tick that isn't shown draws nothing, but the eyes' copy (face.c sends it once, when they
+   change) is done: a fighter's eyes stayed shut. The cursor's bar, onto the screen's buffers, is drawn each tick: not then */
+static void test_unseen(void) {
+    static uint32_t tile[4], eyes[6], bar[6];
+    RECT r = {700, 300, 9, 24}, b = {0, 244, 12, 12};
+
+    g_vram[300 * VRAM_W + 700] = 0x1234, g_vram[323 * VRAM_W + 708] = 0x2345, g_vram[244 * VRAM_W] = 0x3456;
+    g_vram[330 * VRAM_W + 640] = g_vram[353 * VRAM_W + 648] = g_vram[60 * VRAM_W + 30] = g_vram[10 * VRAM_W + 10] = 0;
+    SetDrawMove(eyes, &r, 640, 330), SetDrawMove(bar, &b, 30, 60);
+    tile[0] = 3u << 24, tile[1] = 0x600000FFu, tile[2] = 10u << 16 | 10, tile[3] = 4u << 16 | 4;
+    tile[0] |= 0xFFFFFF, bar[0] |= 0xFFFFFF, eyes[0] |= 0xFFFFFF; /* a table each: x64's test isn't in the low 16 MB a link reaches */
+    s_unseen = 1, g_ff_speed = 2;
+    DrawOTag(tile), DrawOTag(bar), DrawOTag(eyes);
+    s_unseen = 0, g_ff_speed = 1;
+    soft_all();
+    assert(g_vram[330 * VRAM_W + 640] == 0x1234 && g_vram[353 * VRAM_W + 648] == 0x2345);
+    assert(g_vram[60 * VRAM_W + 30] == 0 && g_vram[10 * VRAM_W + 10] == 0);
+}
+
 int main(int argc, char **argv) {
     static uint16_t eager[VRAM_W * VRAM_H], queued[VRAM_W * VRAM_H];
     int i, diff = 0;
@@ -295,6 +315,8 @@ int main(int argc, char **argv) {
 
     setvbuf(stdout, NULL, _IONBF, 0);
     test_hires();
+    ResetGraph(0);
+    test_unseen();
     ResetGraph(0);
     s_eager = 1, run(eager);
     printf("drawn at once: %.0f primitives\n", s_drawn);

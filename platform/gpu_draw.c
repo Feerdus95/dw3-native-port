@@ -1441,11 +1441,32 @@ static void wide_plan(uint32_t *p) {
     }
 }
 
+/* The copies from texture to texture (a DR_MOVE) of a table that isn't drawn: a face sends its eyes' only when they change
+   (face.c), so one left out kept them shut or open until the next. Those onto the screen's buffers (the cursor's bar, x below
+   320) are drawn again each tick */
+static void copies_only(const uint32_t *p) {
+    int guard = 0;
+
+    while (p != NULL && guard++ < 1000000) {
+        uint32_t tag = *p;
+
+        if (tag >> 24 == 5 && p[1] == 0x01000000 && p[2] >> 24 == 0x80 && (p[4] & 1023) >= 320) {
+            gfx_sync(0);
+            gpu_packet(p + 1, 5);
+        }
+        if ((tag & 0xFFFFFF) == 0xFFFFFF) {
+            break;
+        }
+        p = (const uint32_t *)(uintptr_t)(tag & 0xFFFFFF);
+    }
+}
+
 /* Walks an ordering table: each tag is {next address: 24, words: 8}, then the words */
 void DrawOTag(uint32_t *p) {
     int guard = 0, wide = gte_widescreen() && g_draw_layer == WIDE_MENUS_LAYER, k = 0, drawn = 0;
 
     if (g_ff_speed > 1 && gte_in_battle() && !native_next_real()) {
+        copies_only(p);
         return; /* fast forward in a fight: a frame no vsync will show isn't drawn (every layer is redrawn each frame there) */
     }
     perf_begin(PF_DRAW);
