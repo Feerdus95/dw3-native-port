@@ -35,6 +35,7 @@ struct Gfx {
     void (*props)(const struct SDL_Surface *img, unsigned *tex, const PropVtx *v, int n, int x1, int y1, int x2, int y2, const float *fogo);
     void (*image)(const struct SDL_Surface *img, unsigned *tex, float x0, float y0, float x1, float y1, int add, int cx1, int cy1, int cx2, int cy2);
     int (*image_prepare)(const struct SDL_Surface *img, unsigned *tex);
+    int (*image_update)(const struct SDL_Surface *img, unsigned *tex);
     int (*props_pixel)(const struct SDL_Surface *img, unsigned *tex, int dirty, const PropVtx *v, int n, int x1, int y1, int x2, int y2);
     void (*image_free)(unsigned *tex);
     void (*present)(const struct SDL_Surface *menu, int fresh, struct SDL_Surface **shot);
@@ -75,6 +76,7 @@ struct Gfx {
     void P##_image(const struct SDL_Surface *img, unsigned *tex, float x0, float y0, float x1, float y1, int add,         \
                    int cx1, int cy1, int cx2, int cy2);                                                                   \
     int P##_image_prepare(const struct SDL_Surface *img, unsigned *tex);                                                  \
+    int P##_image_update(const struct SDL_Surface *img, unsigned *tex);                                                   \
     int P##_props_pixel(const struct SDL_Surface *img, unsigned *tex, int dirty, const PropVtx *v, int n, int x1, int y1, \
                         int x2, int y2);                                                                                  \
     void P##_image_free(unsigned *tex);                                                                                   \
@@ -90,7 +92,7 @@ struct Gfx {
      .mesh_make = P##_mesh_make, .props_model = P##_props_model, .inst_make = P##_inst_make, .buf_make = P##_buf_make,  \
      .inst_free = P##_inst_free, .props_inst = P##_props_inst, .props_part = P##_props_part,                            \
      .depth_save = P##_depth_save, .depth_models = P##_depth_models, .props = P##_props, .image = P##_image,            \
-     .image_prepare = P##_image_prepare, .props_pixel = P##_props_pixel, .image_free = P##_image_free, .present = P##_present, .battle_fog = P##_battle_fog, .stash = P##_stash}
+     .image_prepare = P##_image_prepare, .image_update = P##_image_update, .props_pixel = P##_props_pixel, .image_free = P##_image_free, .present = P##_present, .battle_fog = P##_battle_fog, .stash = P##_stash}
 
 extern const struct Gfx GFX_GL, GFX_D3D12;
 const struct Gfx *gfx_now(void); /* the one running (tween.c draws with it: gfx_* would write it down again) */

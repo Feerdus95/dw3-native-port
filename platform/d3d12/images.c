@@ -3,6 +3,8 @@
 
 static Tex s_imgs[MAX_IMG];
 
+static char s_point[MAX_IMG]; /* its pixels change as it shows: point sampled (dx_image_update) */
+
 static int s_nimg; /* the places of s_imgs used so far; one let go (dx_image_free) is taken again first */
 
 /* An image's texture, made on first use (*tex is its number + 1): premultiplied, so that filtering doesn't bleed the transparent
@@ -71,7 +73,7 @@ int dx_image_tex(const SDL_Surface *img, unsigned *tex) {
         cur = nxt, w = nw, h2 = nh;
     }
     dx_trans(&t, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
-    s_imgs[n] = t, s_nimg = SDL_max(s_nimg, n + 1);
+    s_imgs[n] = t, s_point[n] = 0, s_nimg = SDL_max(s_nimg, n + 1);
     sd.Format = DXGI_FORMAT_R8G8B8A8_UNORM, sd.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
     sd.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING, sd.Texture2D.MipLevels = (UINT)levels;
     h = ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(DXS.srv_heap);
@@ -94,6 +96,46 @@ void dx_image_free(unsigned *tex) {
 /* An image's texture made ahead of its first use (effects.c's warm-up), not in the frame it first shows */
 int dx_image_prepare(const SDL_Surface *img, unsigned *tex) {
     return DXS.scale != 0 && img != NULL && dx_image_tex(img, tex); /* 0: the card isn't up yet */
+}
+
+/* A picture that changes as it shows (renderer.h): copied in the frame's own list, so nothing is waited for */
+int dx_image_update(const SDL_Surface *img, unsigned *tex) {
+    D3D12_TEXTURE_COPY_LOCATION dst = {0}, src = {0};
+    UINT pitch = (UINT)((img->w * 4 + 255) & ~255), off;
+    UINT8 *p;
+    int n = (int)*tex - 1, y;
+
+    if (DXS.scale == 0) {
+        return 0;
+    }
+    dx_flush(); /* what was drawn with the picture before */
+    if (n < 0) {
+        for (n = 0; n < s_nimg && s_imgs[n].r != NULL; n++) {
+        }
+        if (n >= MAX_IMG) {
+            return 0;
+        }
+        s_imgs[n] = dx_texture(img->w, img->h, DXGI_FORMAT_R8G8B8A8_UNORM, 0, D3D12_RESOURCE_STATE_COPY_DEST, NULL);
+        if (s_imgs[n].r == NULL) {
+            return 0;
+        }
+        s_point[n] = 1, s_nimg = SDL_max(s_nimg, n + 1);
+        dx_srv(&s_imgs[n], S_COUNT + n, DXGI_FORMAT_R8G8B8A8_UNORM);
+        *tex = (unsigned)n + 1;
+    }
+    dx_list();
+    p = dx_ring_alloc(pitch * (UINT)img->h, &off);
+    for (y = 0; y < img->h; y++) {
+        SDL_memcpy(p + (size_t)y * pitch, (const UINT8 *)img->pixels + (size_t)y * img->pitch, (size_t)img->w * 4);
+    }
+    dx_trans(&s_imgs[n], D3D12_RESOURCE_STATE_COPY_DEST);
+    dst.pResource = s_imgs[n].r, dst.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;
+    src.pResource = DXS.ring_res, src.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT, src.PlacedFootprint.Offset = off;
+    src.PlacedFootprint.Footprint.Format = DXGI_FORMAT_R8G8B8A8_UNORM, src.PlacedFootprint.Footprint.Width = (UINT)img->w;
+    src.PlacedFootprint.Footprint.Height = (UINT)img->h, src.PlacedFootprint.Footprint.Depth = 1, src.PlacedFootprint.Footprint.RowPitch = pitch;
+    ID3D12GraphicsCommandList_CopyTextureRegion(DXS.list, &dst, 0, 0, 0, &src, NULL);
+    dx_trans(&s_imgs[n], D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    return 1;
 }
 
 /* An image of the port's own over the copy (platform.h): premultiplied over, or added; cut to the drawing area */
@@ -127,7 +169,7 @@ static void image_draw(const SDL_Surface *img, unsigned *tex, float x0, float y0
     g.ptr += (UINT64)(S_COUNT + (int)*tex - 1) * DXS.srv_inc;
     ID3D12GraphicsCommandList_OMSetRenderTargets(DXS.list, 1, &rtv, FALSE, NULL);
     ID3D12GraphicsCommandList_SetGraphicsRootSignature(DXS.list, DXS.blit_root);
-    ID3D12GraphicsCommandList_SetPipelineState(DXS.list, add ? DXS.pso_add : DXS.pso_img);
+    ID3D12GraphicsCommandList_SetPipelineState(DXS.list, add ? DXS.pso_add : s_point[*tex - 1] ? DXS.pso_imgn : DXS.pso_img);
     ID3D12GraphicsCommandList_RSSetViewports(DXS.list, 1, &v);
     ID3D12GraphicsCommandList_RSSetScissorRects(DXS.list, 1, &sc);
     ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable(DXS.list, 0, g);

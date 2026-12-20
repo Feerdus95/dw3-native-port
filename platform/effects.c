@@ -316,16 +316,16 @@ void native_effect_draw(unsigned key, float x, float y, float xs, int cx1, int c
     SDL_Surface *img;
     float w, h;
 
-    if (set >= s_count || s_sets[set].frames == 0) {
+    if (gte_widescreen() && xs == 1) {
+        xs = 0.75f; /* the 16:9 picture stretches the 2D: narrowed like the 3D, they keep their shape */
+    }
+    if (native_recipe_draw(set, tick, x, y, xs, cx1, cy1, cx2, cy2) || set >= s_count || s_sets[set].frames == 0) {
         return;
     }
     while (f < s_sets[set].frames - 1 && tick >= s_sets[set].end[f]) {
         f++;
     }
     img = s_sets[set].img[s_sets[set].image[f]];
-    if (gte_widescreen() && xs == 1) {
-        xs = 0.75f; /* the 16:9 picture stretches the 2D: narrowed like the 3D, they keep their shape */
-    }
     h = 240.0f * s_sets[set].scale;
     w = h * img->w / img->h * xs;
     x += s_sets[set].x * xs;

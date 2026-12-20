@@ -88,7 +88,7 @@ struct DxState {
     int p_w, p_h, fsr_w, fsr_h, smaa_tried, frame_3d; /* DXS.frame_3d: this frame has 3D in it */
     ID3D12GraphicsCommandList *list;
     ID3D12RootSignature *main_root, *blit_root;
-    ID3D12PipelineState *pso_present, *pso_copy, *pso_copyn, *pso_over, *pso_blur, *pso_dark, *pso_img, *pso_add, *pso_mask[2]; /* the mask's: without and with the depth test */
+    ID3D12PipelineState *pso_present, *pso_copy, *pso_copyn, *pso_over, *pso_blur, *pso_dark, *pso_img, *pso_imgn, *pso_add, *pso_mask[2]; /* the mask's: without and with the depth test */
     ID3D12PipelineState *pso_main[6 * 3]; /* made on first use: (blend + 1) * 3 + depth mode */
     ID3DBlob *main_vs, *main_ps, *main_psm;
     D3D12_INPUT_ELEMENT_DESC layout[9];

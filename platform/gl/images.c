@@ -36,6 +36,21 @@ int gl_image_prepare(const SDL_Surface *img, unsigned *tex) {
     return GLS.scale != 0 && img != NULL && image_tex(img, tex); /* 0: the card isn't up yet */
 }
 
+/* A picture that changes as it shows (renderer.h) */
+int gl_image_update(const SDL_Surface *img, unsigned *tex) {
+    if (GLS.scale == 0) {
+        return 0;
+    }
+    gl_flush();
+    if (*tex == 0) {
+        *tex = gl_texture(GL_RGBA8, img->w, img->h, GL_RGBA, GL_UNSIGNED_BYTE, GL_NEAREST);
+    }
+    GL(glActiveTexture)(GL_TEXTURE0);
+    GL(glBindTexture)(GL_TEXTURE_2D, *tex);
+    GL(glTexSubImage2D)(GL_TEXTURE_2D, 0, 0, 0, img->w, img->h, GL_RGBA, GL_UNSIGNED_BYTE, img->pixels);
+    return 1;
+}
+
 /* An image of the port's own over the copy (platform.h) */
 void gl_image(const SDL_Surface *img, unsigned *tex, float x0, float y0, float x1, float y1, int add, int cx1, int cy1, int cx2, int cy2) {
     int s = GLS.scale;

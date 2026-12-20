@@ -12,7 +12,7 @@
      initSpriteDrawer(&drawer);
      drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
      drawer.setTexture(0x140, 0);
-@@ -250,6 +255,169 @@
+@@ -250,6 +255,178 @@
      SOUND.playSound(SOUND_MENU_MOVE);
  }
  
@@ -96,6 +96,15 @@
 +        return FIGHTSTG_battle.state.kind == BATTLE_KIND_UNK2 ? 0 : hitShare(tech, 0, user, target);
 +    }
 +    return hitShare(tech, tech->icon == TECH_MAGIC, user, target);
++}
++
++/* How a technique's impact shows (native_effect_recipe), either side's: 1 with the advantage, -1 against it, 0 even or no damage. An
++   element only ever adds to a physical hit, so there it takes a good part more (a family, a low resistance) to be one */
++s32 FIGHTSTG_nativeEdge(s32 id, BattleStats *user, BattleStats *target) {
++    s32 share = techShare(id, user, target);
++    s32 physical = id > 0 && TECHS[id - 1].icon == TECH_PHYSICAL;
++
++    return share == 0 ? 0 : share > (physical ? 12500 : 10000) ? 1 : share < 10000 ? -1 : 0;
 +}
 +
 +/* Tells the interface theme (native_ui.h) the page's techniques; with a theme drawing them, the original's windows and cursor are hidden */
@@ -182,7 +191,7 @@
  /* The battle's technique menu: the active fighter's techniques (a Digimon of
     a partner's slots has its entry's, its signature one and the ones the other
     entries can pass on), six a page. L1 and R1 turn the pages, cross picks
-@@ -280,9 +448,15 @@
+@@ -280,9 +457,15 @@
          children[0].cursor = FIGHTSTG_createCursor(&FIGHTSTG_techCursor);
          FIGHTSTG_createTechWindows(task, children);
          FIGHTSTG_showTechPage(task, children);

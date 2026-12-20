@@ -168,6 +168,10 @@ int gfx_image_prepare(const SDL_Surface *img, unsigned *tex) {
     return s_gfx->image_prepare(img, tex);
 }
 
+int gfx_image_update(const SDL_Surface *img, unsigned *tex) {
+    return s_gfx->image_update(img, tex);
+}
+
 int gfx_props_pixel(const SDL_Surface *img, unsigned *tex, int dirty, const PropVtx *v, int n, int x1, int y1, int x2, int y2) {
     tween_rec_pixel(img, tex, v, n, x1, y1, x2, y2);
     return s_gfx->props_pixel(img, tex, dirty, v, n, x1, y1, x2, y2);

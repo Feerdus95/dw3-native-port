@@ -174,6 +174,23 @@ static void scene(const struct Gfx *g, int sc) {
         g->props_inst(s_img, &tex, buf, 0, 5, &cam, 0, 0, 319, 239, sc == SC_FOG ? FOG : NULL);
         g->props_inst(s_img, &tex, buf, 5, 7, &cam, 0, 0, 319, 239, sc == SC_FOG ? FOG : NULL);
         g->image(s_white, &tex2, 280, 10, 310, 40, 0, 0, 0, 319, 239);
+        if (sc == SC_FREED) { /* a picture that changes as it shows: each draw has the pixels it was given last */
+            SDL_Surface *pic = SDL_CreateSurface(5, 4, SDL_PIXELFORMAT_RGBA32);
+            unsigned tex3 = 0;
+            int k, p;
+
+            for (k = 0; k < 2; k++) {
+                for (p = 0; p < 20; p++) {
+                    ((Uint32 *)pic->pixels)[p] = (p + k) % 3 == 0 ? 0 : k ? 0xFF20C0FF : 0xFFFF8040;
+                }
+                if (!g->image_update(pic, &tex3)) {
+                    printf("%s: image_update failed\n", g->name);
+                }
+                g->image(pic, &tex3, 20 + k * 60, 150, 70 + k * 60, 190, 0, 0, 0, 319, 239);
+            }
+            g->image_free(&tex3);
+            SDL_DestroySurface(pic);
+        }
         g->inst_free(buf);
     }
     g->image_free(&tex), g->image_free(&tex2);

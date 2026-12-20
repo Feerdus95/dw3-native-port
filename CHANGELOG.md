@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **Dynamic impacts** (Mods tab and the launcher; `effect_recipes`, off by default): the Fire techniques' impacts, the player's and the enemies', are drawn from a few pieces that the port moves and colours as they play, so one recipe shows the attacker's level (rookie to mega), a critical hit, the advantage and the disadvantage. They last as long as the originals. The recipe (`effects/recipes.json`) and its pieces (PNGs) can be edited. The other elements keep the game's effects for now.
+
 ## v1.2.0
 
 - **90, 120 and 144 pictures a second** (Options and the launcher; `display_fps`, Original by default): the pictures between two of the game's are drawn with everything on its way from one to the other, in the fields, battles and menus, on Direct3D 12 and OpenGL. Screen gives as many as the screen has, so the 50 of the PAL game are even on a 60 Hz one too. The game's speed, controls and sound stay as they are; movies and fast forward keep the game's own pictures.

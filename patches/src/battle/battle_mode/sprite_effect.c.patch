@@ -47,13 +47,16 @@
  /* A 2D effect's task: starts a sprite animation for each entry of its
     archive (up to 30), on BATTLE_LAYER_FRONT for effects 1000 to 1002 and
     1007, else on BATTLE_LAYER_MODELS, and ends once they all have */
-@@ -460,6 +500,16 @@
+@@ -460,6 +500,19 @@
          if (task->effect == 1007) {
              layerId = BATTLE_LAYER_FRONT;
          }
 +#ifdef NATIVE
 +        /* its own images instead */
 +        task->nativeImages = native_effect_images(task->effect, task->nativeCritical, task->nativeStage, &task->nativeTicks);
++        if (task->nativeImages < 0 && task->nativeImpact) {
++            task->nativeImages = native_effect_recipe(task->effect, task->nativeFighter, task->nativeCritical, task->nativeEdge, &task->nativeTicks);
++        }
 +        if (task->nativeImages >= 0) {
 +            task->nativeLayer = layerId;
 +            task->count = 0;
@@ -64,7 +67,7 @@
          for (count = 0; count < 30; count++) {
              if (archive[count] == 0) {
                  break;
-@@ -473,6 +523,21 @@
+@@ -473,6 +526,21 @@
          task->nextState(task);
          break;
      case TASK_RUN:
@@ -86,7 +89,7 @@
          done = 1;
          for (j = 0; j < task->count; j++) {
              if (children[j] != NULL) {
-@@ -497,6 +562,12 @@
+@@ -497,6 +565,15 @@
      SpriteEffectEntry *entry;
  
      task->effect = -1;
@@ -95,6 +98,9 @@
 +    task->nativeTime = 0;
 +    task->nativeCritical = 0;
 +    task->nativeStage = 0;
++    task->nativeImpact = 0;
++    task->nativeFighter = 0;
++    task->nativeEdge = 0;
 +#endif
      for (entry = FIGHTSTG_spriteEffects; entry->id != -1; entry++) {
          if (entry->id == effect) {

@@ -24,7 +24,8 @@ import build  # noqa: E402
 TESTS = {
     "json": ["platform/json.c"],
     "mods": ["platform/digimon_mods.c", "platform/json.c"],
-    "effect_stages": ["platform/effects.c", "platform/clips.c", "platform/soundlib.c", "platform/scriptmod.c", "platform/json.c"],
+    "effect_stages": ["platform/effects.c", "platform/fxrecipe.c", "platform/clips.c", "platform/soundlib.c", "platform/scriptmod.c", "platform/json.c"],
+    "fxrecipe": ["platform/fxrecipe.c", "platform/json.c"],
     "scriptmod": ["platform/scriptmod.c", "platform/json.c"],
     "species": ["platform/ui_digimon.c", "platform/json.c"],
     "forms": ["platform/forms.c"],
@@ -91,6 +92,7 @@ def main():
         shutil.copy2(build.SDL / "bin/SDL3.dll", work)
         shutil.copy2(NATIVE / "config/technique_visuals.ini", work / "shipped_technique_visuals.ini")
         shutil.copy2(NATIVE / "assets/stages.ini", work)
+        shutil.copytree(NATIVE / "assets/effects", work / "effects")
         for n in names:
             ok, what = run_one(n, work)
             failed += not ok

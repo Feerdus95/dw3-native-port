@@ -94,6 +94,7 @@ def main():
         pe_release.finish(OUT / exe)  # no debug info, a true checksum (#28)
     shutil.copytree(NATIVE / "assets/prompts", OUT / "prompts")  # the menu's button icons (CC0)
     shutil.copytree(NATIVE / "assets/ui", OUT / "ui", ignore=shutil.ignore_patterns("local"))  # the shipped classic-edit theme
+    shutil.copytree(NATIVE / "assets/effects", OUT / "effects")  # the impacts made by recipe
     shutil.copyfile(NATIVE / "assets/stages.ini", OUT / "stages.ini")  # the battle sky and fog's stage profiles
     for src in sorted((NATIVE / "assets/mods/species").glob("*/species.json")):  # the species mod, never a player's data/mods
         dst = OUT / SHIPPED_MODS / src.parent.name / "species.json"
