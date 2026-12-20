@@ -173,7 +173,7 @@ extern int g_field_model3d, g_f3d_scale, g_f3d_pitch, g_f3d_yaw, g_f3d_ground; /
 #define NATIVE_F3D_FID 8300       /* the field model's own file: data/custom/0499-field.bin (custom_models.c) */
 extern int g_field_npc3d;         /* npc3d: NPCs drawn as the player's own 3D models (data/custom/8180.bin on, tools/dw2_npc.py) */
 int native_npc3d_fid(int key1);   /* the file of the model of a field character, or 0: none, or the option is off */
-int native_f3d_fid(int *own);     /* the file the field's 3D Agumon is made from; *own: it has the field motions */
+int native_f3d_fid(void);         /* the file the field's 3D Agumon is made from, or 0: the player has none */
 extern int g_skip_press_start; /* skip_press_start = 1: the title has no PRESS START (STDWTITL menu.c) */
 /* skip_scenes = 1: square held about two thirds of a second skips an event's script to its end
    (FIELDSTG event.c) and the welcome before the name (STPLNMET welcome.c) */

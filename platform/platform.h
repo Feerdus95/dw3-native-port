@@ -280,6 +280,7 @@ extern int g_scan_enemy;     /* scan_enemy = 1: the battle's Scan command (mods.
 extern int g_field_model3d, g_f3d_scale, g_f3d_pitch, g_f3d_yaw, g_f3d_ground; /* field_model3d and its view (mods.c) */
 extern int g_field_npc3d;
 extern int g_custom_digimons, g_custom_agumon, g_custom_veemon; /* custom_digimons (the master) and one per model: data/custom/<fid>.bin instead of the disc's (custom_models.c) */
+int custom_have(int fid); /* custom_models.c: the player has that model in data/custom; 0: any field NPC's */
 const char *custom_model_path(int fid, char *buf, size_t size); /* custom_models.c: the file standing for FID, or NULL */
 void native_files_changed(void); /* files.c: a file option changed, sizes are asked again */
 extern int g_technique_visuals; /* technique_visuals = 1: mapped player technique effects (mods.c) */

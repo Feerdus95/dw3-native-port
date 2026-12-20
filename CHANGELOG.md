@@ -18,6 +18,7 @@
 - **The partners move again in the field menu** with the classic-edit theme: the party cards' sprites play the game's own idle animation, at its pace, instead of standing on its first frame. For themes: the picture `disc:status/portraits_idle`, and `frame_anim` now also runs from a `frame` that is an expression.
 - **Fast forward no longer makes repeated sounds louder.** At x2, x3 and x5 a sound played on every tick, as the card battle's count, started two, three or five times at once, and was that much louder. It now starts once for each time the sound goes out, as at normal speed.
 - **Battle sky and fog: the forests.** The fog looked pasted on the trees, which stand at the stage's far side against a clear horizon: in the two forest stages it is lighter and takes the colours behind them, and the forest clearing's pale sky no longer turns grey at the top.
+- **The options of the player's own 3D models show only with their files.** Custom Battle Digimons, Custom Agumon, Custom Veemon, 3D Agumon and 3D NPCs do nothing without models in `data/custom`, which aren't shipped: without them they are now out of the options and the launcher. The 3D Agumon of the field needs its own file, and no longer slides about in the battle model's idle pose without it.
 
 ## v1.1.1
 

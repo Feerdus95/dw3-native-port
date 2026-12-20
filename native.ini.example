@@ -171,8 +171,8 @@ full_exp_share = 0
 # resistances and item drop, and does not use the turn (Triangle goes back).
 scan_enemy = 0
 
-# Experimental: 1 draws the partner Agumon on the field as its 3D battle model
-# (idle pose only). f3d_scale is the size in percent, f3d_pitch the view's tilt
+# Experimental: 1 draws the partner Agumon on the field as a 3D model, the player's own
+# data/custom/0499-field.bin (none is shipped: without it, nothing changes). f3d_scale is the size in percent, f3d_pitch the view's tilt
 # and f3d_yaw the model's turn, both in degrees, f3d_ground moves the feet in pixels.
 field_model3d = 0
 f3d_scale = 60
@@ -264,6 +264,7 @@ custom_sounds = 1
 # out and the game's own run. Switches in game, from the Mods tab.
 custom_scripts = 1
 
+# None of these models is shipped: each option shows in the menus only with its file.
 # 1: the battle models in data/custom/<file id>.bin (Agumon 499, Veemon 526) are read instead of the disc's; 0 plays the game's own.
 # custom_digimons is the master, custom_agumon and custom_veemon one per Digimon. Switches in game from the Mods tab; a model shows at the next battle.
 custom_digimons = 1

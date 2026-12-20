@@ -55,6 +55,23 @@ SDL_Rect update_button(int tool)
     return (SDL_Rect){a.x + a.w - 6 - w, 0, w, ROW_H - 2};
 }
 
+/* The options of the 3D models a player makes for data/custom (none is shipped): shown with the file that makes them do something */
+static bool model_missing(int option)
+{
+    static int npc = -1; /* not looked for yet; then whether any is there */
+    if (option == O_FIELD_NPC3D) {
+        for (int fid = npc < 0 ? 8180 : 8227; fid <= 8226 && npc <= 0; fid++) {
+            char name[32];
+            SDL_snprintf(name, sizeof name, "custom/%d.bin", fid);
+            npc = data_has_file(name);
+        }
+        return !npc;
+    }
+    const bool agumon = data_has_file("custom/0499.bin"), veemon = data_has_file("custom/0526.bin");
+    return (option == O_FIELD_MODEL3D && !data_has_file("custom/0499-field.bin")) || (option == O_CUSTOM_DIGIMONS && !agumon && !veemon) ||
+           (option == O_CUSTOM_AGUMON && !agumon) || (option == O_CUSTOM_VEEMON && !veemon);
+}
+
 /* The 32-bit game has OpenGL alone: no renderer to pick, nor Direct3D 12's upscalers and DirectStorage.
    Upscaler mode shows only with FSR 3.1 or DLSS picked, the two it sets */
 static const Row *for_this_game(const Row *r)
@@ -64,7 +81,7 @@ static const Row *for_this_game(const Row *r)
     int n = 0;
     for (; r->kind != R_END; r++) {
         const bool opt = r->kind == R_OPTION, act = r->kind == R_ACTION;
-        if ((opt && r->id == O_UP_MODE && (!x64 || option_int(O_FSR) < 2)) ||
+        if ((opt && model_missing(r->id)) || (opt && r->id == O_UP_MODE && (!x64 || option_int(O_FSR) < 2)) ||
             (!x64 && ((opt && r->id == O_RENDERER) || (act && (r->id == S_FSR_DLL || r->id == S_DS_DLL || r->id == S_DLSS_DLL))))) {
             continue;
         }

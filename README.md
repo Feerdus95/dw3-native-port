@@ -198,8 +198,12 @@ button can be changed in the options menu's Input tab, **Controls**.
 | Custom effects | on by default: the battle effects' own images (`data/mods/effects/`, see below) play instead of the game's. Off plays the game's own; it switches in game, from the Mods tab, and shows at the next effect |
 | Custom sounds | on by default: the sound an effect's `effect.json` gives (see below) plays instead of the game's hit sound (an effect without one keeps the game's), and so do the sounds of the sound library that replace one of the game's. It switches in game, from the Mods tab |
 | Custom scripts | on by default: the battle scripts of `data/mods/scripts/` (see below) play instead of the game's for the fighters that have one. Off plays the game's own; it switches in game, from the Mods tab |
-| Custom Battle Digimons | on by default: the battle models of `data/custom/<file id>.bin` (Agumon 499, Veemon 526) play instead of the disc's, which stays untouched. Off plays the game's own; one switch for all (`custom_digimons`) and one per Digimon (`custom_agumon`, `custom_veemon`), from the Mods tab; a model shows at the next battle. A file in `data/mods/` still wins. The field's 3D Agumon has its own file, `data/custom/0499-field.bin` (without it, it uses the battle model in its idle motion) |
-| 3D NPCs (field) | off by default (`field_npc3d`, Mods tab and launcher): 22 NPC Digimon (Wizardmon, Gatomon, Gomamon, Piximon, Agumon, Veemon, Gabumon, Biyomon, Patamon, Numemon, Leomon, Guardromon, Etemon, MetalEtemon, MetalGreymon, MagnaAngemon, Garudamon, Togemon, Flamedramon, WaruMonzaemon, Datamon) are drawn as 3D models in their idle loop instead of sprites, and the sleeping Airdramon (Gale Tower) and the sleeping Gabumon and Biyomon (Asuka inn) as their Digimon World models asleep. The models are `data/custom/8180.bin` to `8201.bin`, made by `tools/dw2_npc.py` from the player's own Digimon World 2 extraction, and `8202.bin` (and Gabumon and Biyomon, 8186 and 8187), made by `tools/dw1_npc.py` from the player's own Digimon World disc; they are never shipped, and without them the sprites stay. Experimental |
+
+**3D models of your own.** None is shipped, and their options show in the Mods tab (and the launcher) only with the files in
+`data/custom/` that make them do something, looked for when the game starts: `<file id>.bin`, battle models that play instead of the disc's
+(Agumon 499, Veemon 526; `custom_digimons`, `custom_agumon`, `custom_veemon`); `0499-field.bin`, the partner Agumon in 3D on the field
+(`field_model3d`); and `8180.bin` on, NPC Digimon in 3D on the field (`field_npc3d`), which `tools/dw2_npc.py` and `tools/dw1_npc.py` make from your
+own Digimon World 2 and Digimon World discs. A file in `data/mods/` still wins. Experimental.
 
 `native.ini` can also be written by hand (see `native.ini.example`); every line is optional:
 

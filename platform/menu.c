@@ -9,6 +9,7 @@
 #include "ui_game.h"
 #include "tween.h"
 #include "../include/native_ui_minimap.h"
+#include "../include/native.h"
 
 extern int NTSC_MODE; /* the game's: 60 Hz (its NTSC mode) rather than 50 */
 void SsSetTickMode(long mode);
@@ -49,13 +50,20 @@ static int s_renderer_was = -1;      /* native.ini's renderer at start, once the
 
 static void save(void);
 
-/* Upscaler mode sets FSR 3.1's and DLSS's render size alone: hidden with the others; so are the custom Digimons' rows and the minimap's with their master off */
+/* Upscaler mode sets FSR 3.1's and DLSS's render size alone: hidden with the others; so are the custom Digimons' rows and the minimap's with their master off,
+   and the rows of the models the player doesn't have (custom_models.c) */
 static int shown(int item) {
     if (item == ENCOUNTER_SENSOR || item == CARDMON_ZONE) {
         return g_minimap;
     }
     if (item == CUSTOM_AGUMON || item == CUSTOM_VEEMON) {
-        return g_custom_digimons;
+        return g_custom_digimons && custom_have(item == CUSTOM_AGUMON ? 499 : 526);
+    }
+    if (item == CUSTOM_DIGIMONS) {
+        return custom_have(499) || custom_have(526);
+    }
+    if (item == FIELD_MODEL3D || item == FIELD_NPC3D) {
+        return custom_have(item == FIELD_MODEL3D ? NATIVE_F3D_FID : 0);
     }
     return item != UP_MODE || g_fsr >= 2;
 }

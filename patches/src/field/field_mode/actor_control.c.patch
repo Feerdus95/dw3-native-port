@@ -10,7 +10,7 @@
          pad = (PAD.getHeld(0) >> PAD_UP) & 0xF;
          pressed = (PAD.getPressed(0) & (1 << PAD_CROSS)) != 0;
          forced = FLAGS_00.checkCondition(FIELD_FLAG_TALK_AHEAD, 1);
-@@ -752,6 +755,273 @@
+@@ -752,6 +755,269 @@
      return actor->animDone;
  }
  
@@ -21,21 +21,21 @@
 +long lroundf(float);
 +extern int g_f3d_tag, g_f3d_capture, g_field_model3d, g_field_npc3d;
 +int native_npc3d_fid(int key1);
-+int native_f3d_fid(int *own);
++int native_f3d_fid(void);
 +s32 native_skin_draw(Model *model, Layer *layer);
 +void gte_push(void);
 +void gte_pop(void);
 +
-+/* field_model3d = 1: the partner Agumon is drawn as its battle model (the
++/* field_model3d = 1: the partner Agumon is drawn as a battle model (the
 +   game's Model and Mesh, posed by its own task), projected by a fixed oblique
 +   view onto the actor's foot, instead of its sprite. The polygons go into the
 +   actor's own slot of the map layer's ordering table, so the order against the
-+   map and the other actors is the sprite's. Proof of concept: idle only. */
++   map and the other actors is the sprite's. */
 +#define F3D_BONES 20     /* its bone list entry, and the motions' entry 0 (0460.bin) */
 +#define F3D_KEY (FIELD_CHARACTER_PARTNERS + PARTNER_AGUMON)
 +#define F3D_Z 24000.0f   /* the view's distance: weak perspective */
 +/* the field motions of the model's own file (data/custom/0499-field.bin, slots 53 to 56): idle, walk, run, stop, as long as the sprite's sets.
-+   Without that file the model is the battle one's and keeps its idle motion (1) */
++   Without that file there is no model, and the sprite stays */
 +#define F3D_MOT_IDLE 53
 +#define F3D_MOT_WALK 54
 +#define F3D_MOT_RUN 55
@@ -48,7 +48,6 @@
 +    ModelControl control;
 +    void *data; /* the file's data when the model was made */
 +    s32 fid; /* the file the model was made from */
-+    s32 own; /* it carries the field motions */
 +    s32 want; /* the motion asked for */
 +    u32 cost; /* the most packet bytes one draw has taken: the field's buffer is small (0x6400) and a model that finds no room is left out */
 +} F3dSlot;
@@ -127,18 +126,19 @@
 +    s32 want;
 +    s32 fid;
 +    s32 bones;
-+    int own;
 +
 +    s = f3dSlotOf(actor, 1); /* with its option off a model is kept, not run nor drawn, for when it is on again */
 +    if (s == NULL || (s == &f3dSlots[0] && !g_field_model3d)) {
 +        return;
 +    }
 +    if (s == &f3dSlots[0]) {
-+        fid = native_f3d_fid(&own);
++        fid = native_f3d_fid();
++        if (fid == 0) {
++            return;
++        }
 +        bones = F3D_BONES;
 +    } else {
 +        fid = native_npc3d_fid(actor->key1);
-+        own = 1;
 +        bones = F3D_NPC_BONES;
 +        tex.x = 64 * (s - f3dSlots);
 +    }
@@ -155,7 +155,6 @@
 +    }
 +    if (s->model == NULL && isFileLoading(fid) == 0) {
 +        s->fid = fid;
-+        s->own = own;
 +        s->data = findFileSlot(fid)->data;
 +        HEAP.zero(&s->control, sizeof s->control);
 +        s->control.active = 1;
@@ -171,7 +170,7 @@
 +        g_f3d_capture = 0;
 +        if (s->model != NULL && s->model->state == TASK_RUN) {
 +            /* the motion follows the sprite's set: the same moments, the same frames' lengths (an NPC's one loop is every motion's) */
-+            switch (s != &f3dSlots[0] ? -2 : s->own ? actor->animSet : -1) {
++            switch (s != &f3dSlots[0] ? -1 : actor->animSet) {
 +            case ACTOR_ANIM_WALK:
 +                want = F3D_MOT_WALK;
 +                break;
@@ -180,9 +179,6 @@
 +                break;
 +            case ACTOR_ANIM_STOP:
 +                want = F3D_MOT_STOP;
-+                break;
-+            case -1:
-+                want = 1; /* the battle model's idle */
 +                break;
 +            default:
 +                want = F3D_MOT_IDLE;
@@ -284,7 +280,7 @@
  /* The layer's sorted callback that draws an actor: its frame from its image,
   * mirrored for the directions 5 and up, and, when it has one, its shadow, a
   * sprite with its own texture page. The match depends on the shadow's y offset
-@@ -773,6 +1043,15 @@
+@@ -773,6 +1039,15 @@
          layer->getScroll(layer, &scroll);
          pos.x -= scroll.x;
          pos.y -= scroll.y;
@@ -300,7 +296,7 @@
          prim.any = GFX.funcs.getPrim();
          pos.y -= actor->z >> 8;
          setPolyFT4(prim.ft4);
-@@ -811,6 +1090,10 @@
+@@ -811,6 +1086,10 @@
          addPrim(ot, prim.any);
          pos.y += actor->z >> 8;
          prim.ft4++;
@@ -311,7 +307,7 @@
          if (actor->hasShadow != 0) {
              ot = layer->getOtEntry(layer, actor->depth + 1);
              shadow = actor->fieldImage;
-@@ -823,9 +1106,17 @@
+@@ -823,9 +1102,17 @@
              prim.sprt->w = 0x20;
              prim.sprt->h = 0x10;
              prim.sprt->clut = getClut(shadow->shadow.clutX, shadow->shadow.clutY);
@@ -330,7 +326,7 @@
              addPrim(ot, prim.any);
              prim.tpage++;
          }
-@@ -874,6 +1165,9 @@
+@@ -874,6 +1161,9 @@
      s32 i;
      ActorImage *image;
  
