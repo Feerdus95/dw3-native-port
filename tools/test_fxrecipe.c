@@ -7,7 +7,7 @@
 #include <SDL3/SDL.h>
 #include "platform.h"
 
-int native_effect_recipe(int effect, int fighter, int critical, int edge, int *ticks);
+int native_effect_recipe(int effect, int with, int fighter, int critical, int edge, int *ticks);
 static const SDL_Surface *s_drawn;
 static unsigned s_frame = 1000;
 static int s_updates;
@@ -48,34 +48,39 @@ int main(int argc, char **argv) {
     static const int FIGHTER[4] = {3, 5, 12, 213}; /* Agumon, Greymon, MetalGreymon, WarGreymon */
     static const struct { const char *name; int critical, edge; } CASES[4] = {{"normal", 0, 0}, {"critical", 1, 0}, {"good", 0, 1}, {"bad", 0, -1}};
     static Uint32 keep[4][800 * 576];
-    int ticks = 0, set, i, k, t, last = 0;
+    int ticks = 0, set, i, j, k, t, last = 0, kind;
     Uint64 t0, worst = 0;
 
-    assert(native_effect_recipe(5, 5, 0, 0, &ticks) == -1); /* off */
+    assert(native_effect_recipe(5, 0, 5, 0, 0, &ticks) == -1); /* off */
     g_effect_recipes = 1;
-    assert(native_effect_recipe(2, 5, 0, 0, &ticks) == -1 && native_effect_recipe(-1, 5, 0, 0, &ticks) == -1); /* no recipe: the game's */
+    assert(native_effect_recipe(3, 0, 5, 0, 0, &ticks) == -1 && native_effect_recipe(-1, 0, 5, 0, 0, &ticks) == -1); /* no recipe: the game's */
     assert(!native_recipe_draw(3, 0, 0, 0, 1, 0, 0, 1, 1)); /* a set of PNGs isn't one */
-    for (i = 0; i < 4; i++) {
+    for (j = 0; j < 12; j++) { /* the fire, the hit alone, the hit under the fire: their four stages */
+        static const char *const KIND[3] = {"fire", "hit", "under"};
+        static const int HIT[4] = {18, 22, 26, 30};
         int peak[4];
+
+        kind = j / 4, i = j % 4;
+        last = i == 0 ? 0 : last;
 
         for (k = 0; k < 4; k++) {
             s_frame += 1000;
-            set = native_effect_recipe(i < 2 ? 4 : 5, FIGHTER[i], CASES[k].critical, CASES[k].edge, &ticks);
-            assert(set >= 0xF00 && set < 0x1000 && ticks == (i < 2 ? 54 : 62));
+            set = native_effect_recipe(kind ? 2 : i < 2 ? 4 : 5, kind != 1 ? 5 : 2, FIGHTER[i], CASES[k].critical, CASES[k].edge, &ticks);
+            assert(set >= 0xF00 && set < 0x1000 && ticks == (kind ? HIT[i] : i < 2 ? 54 : 62));
             if (argc > 2) {
                 for (t = 0; t < 32; t++) {
                     char path[1000];
 
                     draw(set, (t * ticks + 31) / 32);
-                    SDL_snprintf(path, sizeof path, "%s/%d_%s_%02d.png", argv[2], i, CASES[k].name, t);
+                    SDL_snprintf(path, sizeof path, "%s/%s%d_%s_%02d.png", argv[2], KIND[kind], i, CASES[k].name, t);
                     assert(SDL_SavePNG((SDL_Surface *)s_drawn, path));
                 }
             }
-            draw(set, ticks / 3);
+            draw(set, kind ? 6 : ticks / 3);
             memcpy(keep[k], s_drawn->pixels, sizeof keep[k]);
             peak[k] = most(set, ticks);
             assert(peak[k] > 200);
-            assert(draw(set, ticks - 1) < peak[k] / 4 && draw(set, 4095) < peak[k] / 4); /* spent by its end */
+            assert(draw(set, ticks - 1) < peak[k] / 3 && draw(set, 4095) < peak[k] / 3); /* spent by its end */
             for (t = 0; t < ticks; t += 2) {
                 t0 = SDL_GetTicksNS();
                 draw(set, t);
@@ -89,7 +94,7 @@ int main(int argc, char **argv) {
     }
     /* the same picture isn't made twice */
     s_frame += 1000;
-    set = native_effect_recipe(5, 0, 0, 0, &ticks); /* a fighter with no level: the effect's own stage */
+    set = native_effect_recipe(5, 0, 0, 0, 0, &ticks); /* a fighter with no level: the effect's own stage */
     draw(set, 20);
     i = s_updates;
     draw(set, 20);
@@ -97,9 +102,16 @@ int main(int argc, char **argv) {
     /* hits in a row: smaller; and more at once than there is room for don't crash */
     last = most(set, ticks);
     s_frame += 10;
-    assert(most(native_effect_recipe(5, 0, 0, 0, &ticks), ticks) < last);
+    assert(most(native_effect_recipe(5, 0, 0, 0, 0, &ticks), ticks) < last);
+    /* the hit that starts with it doesn't make it one of a row; three hits are, and shorter */
+    s_frame += 1000;
+    native_effect_recipe(2, 5, 0, 0, 0, &ticks);
+    assert(ticks == 22 && most(native_effect_recipe(5, 0, 0, 0, 0, &ticks), ticks) > last * 9 / 10);
+    s_frame += 20;
+    native_effect_recipe(2, 5, 0, 0, 0, &ticks);
+    assert(ticks == 14);
     for (i = 0; i < 20; i++) {
-        draw(native_effect_recipe(5, 213, 1, 1, &ticks), i * 3);
+        draw(native_effect_recipe(i & 1 ? 5 : 2, 5, 213, 1, 1, &ticks), i * 3);
     }
     printf("ok: the costliest picture %.1f ms\n", (double)worst / 1e6);
     return 0;

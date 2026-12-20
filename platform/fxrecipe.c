@@ -2,14 +2,14 @@
    or of assets/effects in the tree: a puff, noise for the flames, a ring, a star, a shard) that the code moves, turns, grows, colours and wears
    away, as effects/recipes.json says, instead of the game's fixed frames. So one recipe is every case of the effect:
      the attacker's stage ("levels": which fighter is what) its size, how many bursts and how far apart they go off;
-     a critical hit           a star, a moment standing still, shards thrown out;
+     a critical hit           a moment standing still, shards thrown out, and the hit's star;
      the advantage            brighter colours, twice the sparks and a column of fire ("column": its size, 0 none);
      the disadvantage         dull colours, smaller, over sooner, sparks that fall and bounce.
    It lasts what the game's own does ("ticks"), so the attack's script runs as ever.
    A picture is worked out here, 30 a second as the game's effects, at twice the game's screen, and uploaded: the same in every
    renderer. Colours are ramps of 7, dark to bright; nothing fades, it wears away to pieces, and only the smoke is see-through.
-   Every attack's script plays the hit (effect 2, with the user's images or the game's) at the same moment and place as the technique's
-   effect, so a recipe leaves it the first instants: the fire grows out of the hit as it opens. */
+   Every attack's script plays the hit (effect 2) at the same moment and place as the technique's effect, so they are made as one: the hit
+   ("kind": "hit", paint_hit) takes the colours of the technique's recipe and is smaller under it, and the fire grows out of it as it opens. */
 #include <math.h>
 #include <string.h>
 #include <SDL3/SDL.h>
@@ -33,17 +33,19 @@
 enum { PUFF, NOISE = 4, RING, STAR, SHARD, PIECES };
 static const char *const FILES[PIECES] = {"puff0", "puff1", "puff2", "puff3", "noise0", "ring0", "star0", "shard0"};
 static const char *const STAGES[] = {"", "rookie", "champion", "ultimate", "mega"};
-enum { NORMAL, ADVANTAGE, DISADVANTAGE, SMOKE, RAMPS };
-static const char *const RAMP_NAMES[RAMPS] = {"normal", "advantage", "disadvantage", "smoke"};
+enum { NORMAL, ADVANTAGE, DISADVANTAGE, SMOKE, ACCENT, RAMPS }; /* a hit's advantage is its accent then */
+static const char *const RAMP_NAMES[RAMPS] = {"normal", "advantage", "disadvantage", "smoke", "accent"};
 
 typedef struct {
     float size, at[BURSTS][2];
     int bursts, flames, sparks, rings, smoke;
+    int rays, waves, ticks; /* a hit's */
 } Stage;
 
 typedef struct {
-    int effects;
+    int effects, hit;
     float column;
+    unsigned last; /* the frame it last started, for those that come in a row */
     struct {
         int id, ticks, stage;
         float size;
@@ -53,8 +55,8 @@ typedef struct {
 } Recipe;
 
 typedef struct {
-    const Recipe *r;
-    int stage, critical, edge, ticks, step; /* step: the picture in img, -1 for none */
+    const Recipe *r, *with; /* with: the technique's, a hit's colours; NULL its own */
+    int stage, critical, edge, ticks, step, under; /* step: the picture in img, -1 for none; under: a hit under a technique's effect */
     float size;
     Uint32 seed;
     SDL_Surface *img;
@@ -68,7 +70,6 @@ static Uint8 (*s_piece)[N * N]; /* and a last one, how near its middle each texe
 static Uint8 s_level[LEVELS];
 static Run s_run[RUNS];
 static int s_next;
-static unsigned s_last; /* the frame the last one started, for those that come in a row */
 
 static float num(Json *o, const char *key, float lo, float hi, float without) {
     Json *v = json_get(o, key);
@@ -91,6 +92,8 @@ static int read_recipe(Json *j, Recipe *r) {
     Json *v, *e;
     int i, k;
 
+    v = json_get(j, "kind");
+    r->hit = v != NULL && v->type == 's' && strcmp(v->str, "hit") == 0;
     v = json_get(j, "effects");
     for (i = 0; i < json_len(v) && r->effects < EFFECTS; i++) {
         e = json_at(v, i);
@@ -105,6 +108,9 @@ static int read_recipe(Json *j, Recipe *r) {
     }
     for (i = 0; i < RAMPS; i++) {
         v = json_get(json_get(j, "colors"), RAMP_NAMES[i]);
+        if (i == ACCENT && !r->hit) {
+            break;
+        }
         if (json_len(v) != 7) {
             LOG("effects: recipes.json: colors.%s needs 7 colours, dark to bright", RAMP_NAMES[i]);
             return 0;
@@ -123,6 +129,15 @@ static int read_recipe(Json *j, Recipe *r) {
         float spread;
 
         e = json_get(json_get(j, "stages"), STAGES[i]);
+        if (r->hit && e != NULL) {
+            s->size = num(e, "size", 0.1f, 4, 1);
+            s->ticks = (int)num(e, "ticks", 4, 120, 24);
+            s->rays = (int)num(e, "rays", 0, 40, 8);
+            s->waves = (int)num(e, "waves", 0, 4, 1);
+            s->sparks = (int)num(e, "sparks", 0, 60, 0);
+            s->smoke = (int)num(e, "smoke", 0, 12, 0);
+            continue;
+        }
         v = json_get(e, "layout");
         v = v != NULL && v->type == 's' ? json_get(json_get(j, "layouts"), v->str) : NULL;
         if (e == NULL || json_len(v) == 0) {
@@ -315,7 +330,6 @@ static void dot(Uint32 *px, int x, int y, int n, Uint32 color) {
 
 /* The run's picture number F of STEPS */
 static void paint(Run *run, int f) {
-    static const float FLASH[8] = {1, 1.25f, 1.15f, 1.1f, 1, 0.9f, 0.7f, 0.4f};
     const Stage *st = &run->r->stage[run->stage];
     const int good = run->edge > 0, bad = run->edge < 0;
     const Uint32 *ramp = run->r->ramp[good ? ADVANTAGE : bad ? DISADVANTAGE : NORMAL], *smoke = run->r->ramp[SMOKE];
@@ -326,19 +340,18 @@ static void paint(Run *run, int f) {
     } b[BURSTS];
     float t = (float)f, u, wear;
     Uint32 *px = run->img->pixels;
-    Uint32 white[7];
     int i, n = st->bursts;
 
     memset(px, 0, W * H * 4);
     s_rng = run->seed;
     if (run->critical) { /* it stands still a moment, then catches up: over when it always was */
-        t = f < 8 ? (float)SDL_min(f, 3) : 3 + (float)(f - 7) * (STEPS - 3) / (STEPS - 7);
+        t = f < 6 ? (float)SDL_min(f, 3) : 3 + (float)(f - 5) * (STEPS - 3) / (STEPS - 5);
     }
     for (i = 0; i < n; i++) {
         b[i].x = cx + st->at[i][0] * spread + rnd() * 10 - 5;
         b[i].y = cy + st->at[i][1] * spread + rnd() * 8 - 4;
         b[i].size = 0.8f + 0.2f * rnd();
-        b[i].at = 2 + (float)i * (end - life - 4) / (float)SDL_max(1, n - 1);
+        b[i].at = 4 + (float)i * (end - life - 6) / (float)SDL_max(1, n - 1);
     }
     for (i = 0; i < st->smoke + (bad ? 4 : 0); i++) {
         float turn = rnd() * 6.28f, s = b[i % n].at + 7;
@@ -348,7 +361,7 @@ static void paint(Run *run, int f) {
             piece(px, PUFF + i % 4, b[i % n].x, b[i % n].y - u * 22 * k, (10 + 12 * u) * k, 1, turn, 0.6f, 0.22f + 0.6f * u, 0.5f * u, smoke, 112);
         }
     }
-    u = (t - 2) / (end - 6);
+    u = (t - 3) / (end - 7);
     if (good && run->r->column > 0 && u > 0 && u < 1) { /* the column, from the ground up behind the bursts */
         float big = k * run->r->column, up = 1 - powf(1 - SDL_min(1.0f, u * 3.4f), 3), phase = rnd();
 
@@ -392,18 +405,6 @@ static void paint(Run *run, int f) {
         }
     }
     if (run->critical) {
-        if (f < 8) {
-            for (i = 0; i < 7; i++) {
-                white[i] = ramp[SDL_min(i + 2, 6)];
-            }
-            piece(px, STAR, cx, cy, 39 * k * FLASH[f] + 8, 1, 0, 1.6f, 0.08f, 0, white, 255);
-            if (f < 2) {
-                for (i = 0; i < 7; i++) {
-                    white[i] = 0xFFFFFFFF;
-                }
-                piece(px, PUFF, cx, cy, (7.5f + 3.3f * (float)f) * k, 1, 0, 1, 0.1f, 0, white, 255);
-            }
-        }
         for (i = 0; i < 7 + (int)(4.7f * k); i++) {
             float a = (float)i * 2.399f + 0.4f, v = (3.2f + 2.6f * rnd()) * (0.65f + 0.3f * k), size = (3.4f + 3 * rnd()) * (0.7f + 0.27f * k), q = (float)f - 6;
 
@@ -414,38 +415,184 @@ static void paint(Run *run, int f) {
     }
 }
 
-int native_effect_recipe(int effect, int fighter, int critical, int edge, int *ticks) {
+/* A spike along ANG from R0 to R1 of (cx, cy), WIDE its half width near its root */
+static void spike(Uint32 *px, float cx, float cy, float ang, float r0, float r1, float wide, float heat, const Uint32 *ramp) {
+    const float c = cosf(ang), s = sinf(ang), len = (r1 - r0) * Z, w = wide * Z;
+    const float ax = (cx + c * r0) * Z, ay = (cy + s * r0) * Z, bx = (cx + c * r1) * Z, by = (cy + s * r1) * Z;
+    const int x0 = SDL_max(0, (int)(SDL_min(ax, bx) - w)), x1 = SDL_min(W, (int)(SDL_max(ax, bx) + w) + 1);
+    const int y0 = SDL_max(0, (int)(SDL_min(ay, by) - w)), y1 = SDL_min(H, (int)(SDL_max(ay, by) + w) + 1);
+    int x, y;
+
+    if (len < Z || wide < 0.2f) {
+        return;
+    }
+    for (y = y0; y < y1; y++) {
+        for (x = x0; x < x1; x++) {
+            const float dx = (float)x + 0.5f - ax, dy = (float)y + 0.5f - ay, u = (dx * c + dy * s) / len, v = fabsf(dy * c - dx * s);
+            float half;
+
+            if (u < 0 || u > 1) {
+                continue;
+            }
+            half = SDL_max(w * (u < 0.22f ? u / 0.22f : (1 - u) / 0.78f), u < 0.9f ? 0.5f : 0);
+            if (v <= half) {
+                px[y * W + x] = ramp[SDL_clamp((int)(((1 - v / (half + 0.5f)) * heat + 0.25f * (1 - u)) * 7), 1, 6)];
+            }
+        }
+    }
+}
+
+/* A wave at R of (cx, cy), of torn teeth about TALL long: the noise round it says how long each is, how far out, and where it is broken;
+   WEAR leaves fewer */
+static void wave(Uint32 *px, float cx, float cy, float r, float tall, float wear, float turn, float heat, const Uint32 *ramp) {
+    const Uint8 *noise = s_piece[NOISE];
+    const int n = SDL_clamp((int)(r * 0.62f), 16, 44), row = (int)(turn * 37) & (N - 1);
+    int i;
+
+    for (i = 0; i < n; i++) {
+        const float a = ((float)i + 1.1f * ((float)noise[((row + 9) & (N - 1)) * N + (i * 37 & (N - 1))] / 127.5f - 1)) * 6.2832f / (float)n + turn;
+        const float seg = (float)noise[row * N + i * N / n] / 255, fine = (float)noise[((row + 31) & (N - 1)) * N + (i * 53 & (N - 1))] / 255;
+        const float l = SDL_min((seg - 0.3f - wear * 0.75f) * 2.4f * (0.1f + 1.9f * fine * fine), 1.25f), root = r * (0.93f + 0.16f * seg) - tall * 0.35f * l;
+
+        if (l > 0.06f) {
+            spike(px, cx, cy, a, root, root + tall * l, SDL_max(1.0f, r * 4.6f / (float)n * (1 - 0.75f * wear)), heat, ramp);
+        }
+    }
+}
+
+/* The hit's picture number F: a white core, rays with the original's cross of long ones, a torn wave, sparks. The advantage comes in twice
+   (a second flash and wave, in its colours), the disadvantage is dull and its sparks fall and bounce */
+static void paint_hit(Run *run, int f) {
+    static const float CROSS[4] = {0.56f, 2.58f, 3.70f, 5.72f};
+    const Stage *st = &run->r->stage[run->stage];
+    const int good = run->edge > 0, bad = run->edge < 0, crit = run->critical;
+    const Uint32(*own)[7] = run->with != NULL ? run->with->ramp : run->r->ramp;
+    const Uint32 *ramp = own[bad ? DISADVANTAGE : good && run->with != NULL ? ADVANTAGE : NORMAL];
+    const Uint32 *accent = run->with != NULL || bad ? ramp : own[good ? ADVANTAGE : ACCENT];
+    const float k = SDL_max(st->size * run->size * (run->under ? 0.82f : 1) * (good ? 1.18f : bad ? 0.88f : 1) * (crit ? 1.2f : 1), 0.5f);
+    const float cx = W / 2 / Z, cy = H / 2 / Z;
+    const int rays = (bad ? st->rays / 2 : st->rays + (good ? 3 : 0) + (crit ? 4 : 0)), waves = st->waves + (crit != 0) + good;
+    Uint32 *px = run->img->pixels;
+    float t = (float)f, turn, u, e;
+    int i;
+
+    memset(px, 0, W * H * 4);
+    s_rng = run->seed;
+    if (crit) { /* it grows, and stands still a moment */
+        t = f < 9 ? SDL_min((float)f * 1.6f, 6.0f) : 6 + (float)(f - 8) * 25 / 23;
+    }
+    turn = rnd() * 6.28f;
+    for (i = 0; !run->under && i < st->smoke + (bad ? 3 : 0); i++) {
+        float a = turn + (float)i * 6.28f / (float)(st->smoke + (bad ? 3 : 0));
+
+        u = (t - (bad ? 3 : 7)) / 24;
+        if (u > 0 && u < 1) {
+            piece(px, PUFF + i % 4, cx + cosf(a) * (24 + 30 * u) * k, cy + sinf(a) * (20 + 22 * u) * k - 8 * u, (9 + 9 * u) * k, 1, a, 0.6f, 0.25f + 0.6f * u, 0.5f * u, run->r->ramp[SMOKE], 112);
+        }
+    }
+    for (i = 0; i < waves; i++) {
+        const int second = good && i == waves - 1; /* late and as wide as the first */
+        const float less = second ? 0 : (float)i;
+
+        u = (t - 1 - (second ? 8 : (float)i * 4)) / (bad ? 14 : 21);
+        if (u > 0 && u < 1) {
+            e = 1 - powf(1 - u, 2.4f);
+            wave(px, cx, cy, (10 + 58 * e) * k * (1 - 0.3f * less), (27 - 6 * u) * k * (1 - 0.25f * less), u * 0.8f, turn + (float)i * 0.9f, 1.25f - 0.75f * u, second || i & 1 ? accent : ramp);
+        }
+    }
+    for (i = 0; i < rays + 4; i++) {
+        const int cross = i >= rays; /* over the others */
+        const float a = cross ? CROSS[i - rays] + 0.16f * rnd() - 0.08f : turn + ((float)i + 0.6f * rnd() - 0.3f) * 6.2832f / (float)SDL_max(rays, 1);
+        const float l = cross ? 1.2f + 0.2f * rnd() : 0.42f + 0.36f * rnd();
+
+        u = t / (cross ? 17 : 12 + 6 * rnd());
+        if (u < 1) {
+            float out;
+
+            u = 0.22f + 0.78f * u;
+            e = 1 - powf(1 - u, 3);
+            out = SDL_max(0.0f, u - 0.3f) / 0.7f;
+            spike(px, cx, cy, a, (62 * l * out * out * 0.95f + 1.5f) * k, 72 * l * e * k, (cross ? 4.0f : 5.6f) * k * (1 - 0.7f * u), 1.15f - 0.7f * u, cross ? accent : ramp);
+        }
+    }
+    for (i = 0; i < 1 + good; i++) { /* the core, and the advantage's second */
+        const float s = i == 0 ? t : t - 8, size = k * (i == 0 ? 1 : 0.8f) * (s < 2 ? 0.65f + 0.175f * s : 1 - 0.8f * (s / 9) * (s / 9));
+
+        if (s >= 0 && s < 9) {
+            if (!bad) {
+                piece(px, STAR, cx, cy, (crit ? 64 : 44) * size, 1, crit ? 0 : 0.35f, 1.7f, 0.08f, 0, i == 0 ? ramp : accent, 255);
+            }
+            if (crit) {
+                piece(px, STAR, cx, cy, 34 * size, 1, 0.785f, 1.7f, 0.08f, 0, accent, 255);
+            }
+            piece(px, PUFF + 1, cx, cy, (bad ? 20 : 17) * size, 1, turn, bad ? 1.3f : 2.2f, 0.15f, 0, i == 0 ? ramp : accent, 255);
+        }
+    }
+    for (i = 0; i < st->sparks * (crit ? 3 : 2) / 2; i++) {
+        const float a = rnd() * 6.28f, v = (2.6f + 3.4f * rnd()) * (0.55f + 0.4f * k), last = 10 + rnd() * 12, q = t - 1 - rnd() * 2;
+
+        if (q > 0 && q < last) {
+            const float r = 6 * k + v * last * 0.45f * (1 - powf(1 - q / last, 2.2f)), x = cx + cosf(a) * r;
+
+            if (bad) {
+                dot(px, (int)(x * Z), (int)((cy + 14 * k + 8 - fabsf(sinf(q * 0.45f)) * 14 * expf(-q / 8) + fabsf(sinf(a)) * 5) * Z), q < last * 0.5f ? 3 : 2, ramp[q < last * 0.5f ? 5 : 3]);
+            } else {
+                spike(px, x, cy + sinf(a) * r * 0.92f + 0.03f * q * q, a, 0, (5 + 4 * k) * (1 - q / last) + 1, 0.9f * (0.6f + 0.4f * k), 1.3f - 0.6f * q / last, i % 3 ? ramp : accent);
+            }
+        }
+    }
+    for (i = 0; crit && i < 8 + (int)(4 * k); i++) {
+        const float a = (float)i * 2.399f + turn, v = (3.4f + 2.8f * rnd()) * (0.5f + 0.45f * k), size = (3.2f + 2.6f * rnd()) * k, q = t - 7;
+
+        if (q > 0 && q < 19) {
+            piece(px, SHARD, cx + cosf(a) * v * q, cy + sinf(a) * v * q * 0.85f + 0.09f * q * q, size * (1 - q / 24), 1.8f, a + q * 0.45f, 1.5f - 0.04f * q, 0.05f, 0, i & 1 ? accent : ramp, 255);
+        }
+    }
+}
+
+/* The recipe of EFFECT and, in *AT, which of its effects it is; NULL: none */
+static Recipe *find(int effect, int *at) {
     int i, k;
+
+    for (i = 0; i < s_count; i++) {
+        for (k = 0; k < s_recipes[i].effects; k++) {
+            if (s_recipes[i].effect[k].id == effect) {
+                *at = k;
+                return &s_recipes[i];
+            }
+        }
+    }
+    return NULL;
+}
+
+int native_effect_recipe(int effect, int with, int fighter, int critical, int edge, int *ticks) {
+    Run *run = &s_run[s_next];
+    Recipe *r;
+    int k, other, row, level;
 
     if (!g_effect_recipes) {
         return -1;
     }
     load();
-    for (i = 0; i < s_count; i++) {
-        for (k = 0; k < s_recipes[i].effects; k++) {
-            Run *run = &s_run[s_next];
-            int level = fighter > 0 && fighter < LEVELS ? s_level[fighter] : 0;
-
-            if (s_recipes[i].effect[k].id != effect) {
-                continue;
-            }
-            if (run->img == NULL && (run->img = SDL_CreateSurface(W, H, SDL_PIXELFORMAT_RGBA32)) == NULL) {
-                return -1;
-            }
-            run->r = &s_recipes[i];
-            run->stage = level != 0 ? level : s_recipes[i].effect[k].stage;
-            run->critical = critical != 0, run->edge = edge;
-            run->size = s_recipes[i].effect[k].size * (s_last != 0 && native_frame() - s_last < 40 ? 0.8f : 1); /* hits in a row: smaller, not one blot */
-            run->ticks = *ticks = s_recipes[i].effect[k].ticks;
-            run->seed = run->seed * 1664525 + 1013904223u + (Uint32)s_next * 7919;
-            run->seed += run->seed == 0;
-            run->step = -1;
-            s_last = native_frame();
-            s_next = (s_next + 1) % RUNS;
-            return FIRST_RUN + (int)(run - s_run);
-        }
+    level = fighter > 0 && fighter < LEVELS ? s_level[fighter] : 0;
+    if ((r = find(effect, &k)) == NULL || (run->img == NULL && (run->img = SDL_CreateSurface(W, H, SDL_PIXELFORMAT_RGBA32)) == NULL)) {
+        return -1;
     }
-    return -1;
+    row = r->last != 0 && native_frame() - r->last < 40; /* hits in a row: smaller, not one blot */
+    r->last = native_frame();
+    run->r = r;
+    run->stage = level != 0 ? level : r->effect[k].stage;
+    run->critical = critical != 0, run->edge = edge;
+    run->size = r->effect[k].size * (row ? 0.8f : 1);
+    run->ticks = r->hit ? r->stage[run->stage].ticks * (row ? 2 : 3) / 3 : r->effect[k].ticks; /* and shorter: the next is 20 ticks away */
+    run->under = r->hit && with > 0 && with != effect;
+    run->with = run->under ? find(with, &other) : NULL;
+    run->seed = run->seed * 1664525 + 1013904223u + (Uint32)s_next * 7919;
+    run->seed += run->seed == 0;
+    run->step = -1;
+    *ticks = run->ticks;
+    s_next = (s_next + 1) % RUNS;
+    return FIRST_RUN + (int)(run - s_run);
 }
 
 /* Effects.c's native_effect_draw for a set that is a run: 0 for any other */
@@ -459,9 +606,9 @@ int native_recipe_draw(int set, int tick, float x, float y, float xs, int cx1, i
     if (set >= FIRST_RUN + RUNS || run->img == NULL) {
         return 1;
     }
-    step = SDL_clamp(tick * STEPS / run->ticks, 0, STEPS - 1);
+    step = SDL_clamp((tick & ~1) * STEPS / run->ticks, 0, STEPS - 1); /* 30 pictures a second */
     if (step != run->step) {
-        paint(run, step);
+        (run->r->hit ? paint_hit : paint)(run, step);
         run->step = step;
         if (!gfx_image_update(run->img, &run->tex)) {
             run->step = -1;

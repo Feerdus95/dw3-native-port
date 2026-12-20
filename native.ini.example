@@ -256,10 +256,10 @@ fix_equip_stacking = 0
 # out and the game's play. Switches in game, from the Mods tab.
 custom_effects = 1
 
-# 1: the Fire techniques' impacts are drawn by recipe (effects/recipes.json):
-# they change with the attacker's level (rookie to mega), a critical hit and
-# the advantage over the target. An effect with images of its own in
-# data/mods/effects keeps them. Switches in game, from the Mods tab.
+# 1: the hit of every attack and the Fire techniques' impacts are drawn by
+# recipe (effects/recipes.json): they change with the attacker's level (rookie
+# to mega), a critical hit and the advantage over the target. They go before
+# the images of data/mods/effects. Switches in game, from the Mods tab.
 effect_recipes = 0
 
 # 0: the effects' own sounds (the "sound" of data/mods/effects/<id>/effect.json)

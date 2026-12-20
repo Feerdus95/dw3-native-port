@@ -196,7 +196,7 @@ button can be changed in the options menu's Input tab, **Controls**.
 | Heal on level up | a partner that levels up in a battle (not its Digimon) gets its HP and MP back in full, so grinding needs no trips to an inn |
 | Save anywhere | a SAVE row in the field menu (before QUIT): save wherever you stand, not only at save points, and loading puts you back in the same spot. It uses the game's own memory card screen and the same save format, so the save also loads with the option off. |
 | Custom effects | on by default: the battle effects' own images (`data/mods/effects/`, see below) play instead of the game's. Off plays the game's own; it switches in game, from the Mods tab, and shows at the next effect |
-| Dynamic impacts | the Fire techniques' impacts, yours and the enemies', are put together as they play from a few drawn pieces, so they change with the hit: bigger and wider from rookie to mega, a flash and shards on a critical hit, a column of flames with the advantage, dull and short against a resistance. They last as long as the originals; the other elements keep the game's. `effect_recipes`, off by default; it switches in game, from the Mods tab |
+| Dynamic impacts | the hit that every attack plays, Fight's included, and the Fire techniques' impacts, yours and the enemies', are put together as they play from a few drawn pieces, so they change with the attack: bigger and wider from rookie to mega, a moment's pause and shards on a critical hit, a second golden flash or a column of flames with the advantage, dull and short against a resistance. Under a Fire technique the hit takes its colours. The other elements keep the game's effects over the new hit. `effect_recipes`, off by default; it switches in game, from the Mods tab |
 | Custom sounds | on by default: the sound an effect's `effect.json` gives (see below) plays instead of the game's hit sound (an effect without one keeps the game's), and so do the sounds of the sound library that replace one of the game's. It switches in game, from the Mods tab |
 | Custom scripts | on by default: the battle scripts of `data/mods/scripts/` (see below) play instead of the game's for the fighters that have one. Off plays the game's own; it switches in game, from the Mods tab |
 
@@ -256,7 +256,7 @@ own Digimon World 2 and Digimon World discs. A file in `data/mods/` still wins. 
     save_anywhere = 0    ; 1: a SAVE row in the field menu, to save anywhere
     fix_equip_stacking = 0 ; 1: Search and Counter Crest also work with special weapons
     custom_effects = 1   ; 0: the game's own effect images, not data/mods/effects'
-    effect_recipes = 0   ; 1: Fire impacts that change with level, critical hits and advantage
+    effect_recipes = 0   ; 1: hits and Fire impacts that change with level, critical hits and advantage
     custom_sounds = 1    ; 0: no effect sounds from data/mods/effects
                          ; F12 in game saves the picture to screenshots/ by the exe, a PNG named by its date
     debug = 0            ; 1: F1 debug stage select, F3 sound test, F4 vibration test, F2 dump of the game state,
@@ -321,8 +321,9 @@ PNGs, plays them, sets the levels and writes the folder's `effect.json`:
 **Impacts made by recipe.** `effects/recipes.json`, by the exe, says how Dynamic impacts draws each effect, and can be edited with
 any text editor (it is read the first time an impact plays): the 7 colours of each case from dark to bright, where the bursts go off
 (`layouts`, in pixels of the 320x240 screen from the effect's point), and for each stage how big they are, how many, and their flames,
-sparks, rings and smoke. `levels` says which Digimon is what. The pieces are the grey PNGs beside it. An effect with a folder in
-`data/mods/effects` plays that instead.
+sparks, rings and smoke. `levels` says which Digimon is what. The pieces are the grey PNGs beside it. The hit
+(`"kind": "hit"`) has rays, waves and its own length per stage instead. With the option on, a recipe goes before a folder of
+`data/mods/effects`; off, the folder plays.
 
 **The sound library.** `data/mods/sounds/sounds.json` names WAVs of its folder and says which of the game's battle sounds each
 replaces (the numbers the model viewer's Effects tab shows beside "Original"), wherever the game plays them:

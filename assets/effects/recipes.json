@@ -24,6 +24,24 @@
         "mega": {"size": 1.8, "layout": "wide", "spread": 1.0, "bursts": 8, "flames": 9, "sparks": 26, "rings": 2, "smoke": 5}
       },
       "column": 1.0
+    },
+    {
+      "name": "hit",
+      "kind": "hit",
+      "effects": [{"id": 2, "stage": "champion"}],
+      "colors": {
+        "normal": ["0e3cb4", "1a6cf0", "4aa0ff", "9cd0ff", "e0f2ff", "ffffff", "ffffff"],
+        "accent": ["8c1450", "e0286c", "ff6488", "ffa0b0", "ffdce0", "ffffff", "ffffff"],
+        "advantage": ["c06400", "ff9c08", "ffc828", "ffe868", "fff8c0", "ffffff", "ffffff"],
+        "disadvantage": ["34364a", "4c5066", "6a6e86", "888ca2", "a6aabc", "c4c8d4", "dcdee6"],
+        "smoke": ["3a3c4a", "4a4c5a", "5c5e6c", "70727e", "84868f", "989aa2", "a8aab0"]
+      },
+      "stages": {
+        "rookie": {"size": 0.72, "ticks": 18, "rays": 7, "waves": 1, "sparks": 7, "smoke": 0},
+        "champion": {"size": 0.98, "ticks": 22, "rays": 9, "waves": 1, "sparks": 11, "smoke": 2},
+        "ultimate": {"size": 1.26, "ticks": 26, "rays": 12, "waves": 1, "sparks": 16, "smoke": 3},
+        "mega": {"size": 1.55, "ticks": 30, "rays": 15, "waves": 2, "sparks": 24, "smoke": 5}
+      }
     }
   ],
   "levels": {
