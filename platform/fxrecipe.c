@@ -6,7 +6,7 @@
      the advantage            brighter colours, a ring more, twice the sparks and a column of flames ("column": its tongues);
      the disadvantage         dull colours, smaller, over sooner, sparks that fall and bounce.
    It lasts what the game's own does ("ticks"), so the attack's script runs as ever.
-   A picture is worked out here, 30 a second as the game's effects, in pixels of the game's screen, and uploaded: the same in every
+   A picture is worked out here, 30 a second as the game's effects, at twice the game's screen, and uploaded: the same in every
    renderer. Colours are ramps of 7, dark to bright, and fading is a dither, not a blend: the game's own look. */
 #include <math.h>
 #include <string.h>
@@ -16,9 +16,10 @@
 #include "json.h"
 #include "../include/native.h"
 
-#define W 400 /* the picture, its middle at the effect's point: past the screen's 320x240 on every side */
-#define H 288
-#define N 64 /* a piece's side */
+#define Z 2 /* the picture's pixels to one of the game's screen, which everything below is counted in */
+#define W (400 * Z) /* the picture, its middle at the effect's point: past the screen's 320x240 on every side */
+#define H (288 * Z)
+#define N 128 /* a piece's side */
 #define STEPS 32 /* the pictures of an effect, whatever it lasts */
 #define RUNS 8 /* as many as a script plays at once */
 #define RECIPES 8
@@ -60,7 +61,7 @@ typedef struct {
 int g_effect_recipes; /* effect_recipes = 1 (options_list.h) */
 static Recipe *s_recipes;
 static int s_count;
-static Uint8 (*s_piece)[N][N];
+static Uint8 (*s_piece)[N * N]; /* and a last one, how near its middle each texel is: the hole's shape */
 static Uint8 s_level[LEVELS];
 static Run s_run[RUNS];
 static int s_next;
@@ -163,7 +164,7 @@ static void load(void) {
         LOG("effects: %s: %s (line %d)", path, ji.msg, ji.line);
         return;
     }
-    s_piece = SDL_calloc(PIECES, sizeof *s_piece);
+    s_piece = SDL_calloc(PIECES + 1, sizeof *s_piece);
     recipes = SDL_calloc(RECIPES, sizeof *recipes);
     if (s_piece == NULL || recipes == NULL) {
         json_free(root);
@@ -183,10 +184,18 @@ static void load(void) {
         }
         for (y = 0; y < N; y++) { /* of any size */
             for (x = 0; x < N; x++) {
-                s_piece[i][y][x] = ((Uint8 *)img->pixels)[(size_t)(y * img->h / N) * img->pitch + (size_t)(x * img->w / N) * 4];
+                s_piece[i][y * N + x] = ((Uint8 *)img->pixels)[(size_t)(y * img->h / N) * img->pitch + (size_t)(x * img->w / N) * 4];
             }
         }
         SDL_DestroySurface(img);
+    }
+    for (y = 0; y < N; y++) {
+        for (x = 0; x < N; x++) {
+            float dx = ((float)x + 0.5f) * 2 / N - 1, dy = ((float)y + 0.5f) * 2 / N - 1;
+
+            /* torn by another piece's grey, turned: a plain round one shows as a target in the middle */
+            s_piece[PIECES][y * N + x] = (Uint8)SDL_min(255.0f, SDL_max(0.0f, 1 - sqrtf(dx * dx + dy * dy)) * (90 + 1.1f * (float)s_piece[PUFF + 2][x * N + N - 1 - y]));
+        }
     }
     list = json_get(root, "recipes");
     for (i = 0; i < json_len(list) && s_count < RECIPES; i++) {
@@ -219,29 +228,38 @@ static const Uint8 BAYER[4][4] = {{0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, 
 /* One piece at (cx, cy): SIZE its half side, TALL how much higher than wide, turned by ROT. Its grey, brighter by HEAT, picks the
    ramp's colour; what is darker than CUT isn't drawn, which is how it wears away, and HOLE opens it from the middle; ALPHA is the dither */
 static void piece(Uint32 *px, int which, float cx, float cy, float size, float tall, float rot, float heat, float cut, float hole, const Uint32 *ramp, float alpha) {
-    float r = size * sqrtf(1 + tall * tall), c = cosf(rot), s = sinf(rot), scale = (float)(N / 2) / size;
-    int x0 = SDL_max(0, (int)(cx - r)), x1 = SDL_min(W, (int)(cx + r) + 1), y0 = SDL_max(0, (int)(cy - r)), y1 = SDL_min(H, (int)(cy + r) + 1);
-    int x, y;
+    const float c = cosf(rot), s = sinf(rot), half = size * Z, scale = N * 65536.0f / (2 * half);
+    const float rx = half * (fabsf(c) + tall * fabsf(s)), ry = half * (fabsf(s) + tall * fabsf(c)); /* the turned box's */
+    const int x0 = SDL_max(0, (int)(cx * Z - rx)), x1 = SDL_min(W, (int)(cx * Z + rx) + 1), y0 = SDL_max(0, (int)(cy * Z - ry)), y1 = SDL_min(H, (int)(cy * Z + ry) + 1);
+    const int dux = (int)(c * scale), dvx = (int)(-s * scale / tall), holed = (int)(SDL_max(hole, 0.0f) * 1.6f * 256), shown = (int)ceilf(alpha * 16 - 0.5f);
+    const Uint8 *grey = s_piece[which], *mid = s_piece[PIECES];
+    Uint32 color[256]; /* by the grey left, 0 for what isn't drawn */
+    int x, y, i;
 
     if (size < 0.5f || alpha <= 0) {
         return;
     }
+    for (i = 0; i < 256; i++) {
+        float q = (float)i / 255;
+
+        color[i] = q > cut ? ramp[SDL_clamp((int)((q - cut) / (1 - cut) * heat * 7), 0, 6)] : 0;
+    }
     for (y = y0; y < y1; y++) {
-        float dy = (float)y + 0.5f - cy;
+        const float dx = (float)x0 + 0.5f - cx * Z, dy = (float)y + 0.5f - cy * Z;
+        const Uint8 *dither = BAYER[y & 3];
+        Uint32 *to = px + y * W;
+        unsigned u = (unsigned)(int)((dx * c + dy * s) * scale + N * 32768.0f), v = (unsigned)(int)((dy * c - dx * s) * scale / tall + N * 32768.0f); /* 16.16 texels */
 
-        for (x = x0; x < x1; x++) {
-            float dx = (float)x + 0.5f - cx;
-            float u = (dx * c + dy * s) * scale, v = (dy * c - dx * s) * scale / tall, q;
+        for (x = x0; x < x1; x++, u += (unsigned)dux, v += (unsigned)dvx) {
+            int at, q;
 
-            if (u <= -N / 2 || u >= N / 2 || v <= -N / 2 || v >= N / 2 || ((float)BAYER[y & 3][x & 3] + 0.5f) / 16 >= alpha) {
+            if (u >= N << 16 || v >= N << 16 || dither[x & 3] >= shown) {
                 continue;
             }
-            q = (float)s_piece[which][(int)(v + N / 2)][(int)(u + N / 2)] / 255;
-            if (hole > 0) {
-                q -= hole * 1.6f * SDL_max(0.0f, 1 - sqrtf(u * u + v * v) / (N / 2));
-            }
-            if (q > cut) {
-                px[y * W + x] = ramp[SDL_clamp((int)((q - cut) / (1 - cut) * heat * 7), 0, 6)];
+            at = (int)(v >> 16) * N + (int)(u >> 16);
+            q = grey[at] - (holed * mid[at] >> 8);
+            if (q > 0 && color[q] != 0) {
+                to[x] = color[q];
             }
         }
     }
@@ -265,8 +283,8 @@ static void paint(Run *run, int f) {
     const Stage *st = &run->r->stage[run->stage];
     const int good = run->edge > 0, bad = run->edge < 0;
     const Uint32 *ramp = run->r->ramp[good ? ADVANTAGE : bad ? DISADVANTAGE : NORMAL], *smoke = run->r->ramp[SMOKE];
-    const float k = st->size * run->size * (good ? 1.12f : bad ? 0.82f : 1), spread = run->size * (bad ? 0.8f : 1), cx = W / 2, cy = H / 2;
-    const float end = STEPS * (bad ? 0.68f : 1), life = bad ? 10 : 13;
+    const float k = st->size * run->size * (good ? 1.12f : bad ? 0.82f : 1), spread = run->size * (bad ? 0.8f : 1), cx = W / 2 / Z, cy = H / 2 / Z;
+    const float end = STEPS * (bad ? 0.8f : 1), life = bad ? 11 : 13;
     struct {
         float x, y, size, at;
     } b[BURSTS];
@@ -286,7 +304,7 @@ static void paint(Run *run, int f) {
         b[i].size = 0.8f + 0.2f * rnd();
         b[i].at = (float)i * (end - life - 3) / (float)SDL_max(1, n - 1);
     }
-    for (i = 0; i < st->smoke + (bad ? 2 : 0); i++) {
+    for (i = 0; i < st->smoke + (bad ? 4 : 0); i++) {
         float turn = rnd() * 6.28f, s = b[i % n].at + 7;
 
         u = (t - s) / (end - s + 3);
@@ -333,7 +351,7 @@ static void paint(Run *run, int f) {
             } else {
                 y = cy + sinf(a) * (4 * k + v * q) * 0.8f - 0.35f * q + 0.05f * q * q;
             }
-            dot(px, (int)x, (int)y, i % 3 == 0 && q < last * 0.6f ? 2 : 1, ramp[q < last * 0.4f ? 5 : q < last * 0.75f ? 3 : 1]);
+            dot(px, (int)(x * Z), (int)(y * Z), i % 3 == 0 && q < last * 0.6f ? 3 : 2, ramp[q < last * 0.4f ? 5 : q < last * 0.75f ? 3 : 1]);
         }
     }
     if (run->critical) {
@@ -413,6 +431,6 @@ int native_recipe_draw(int set, int tick, float x, float y, float xs, int cx1, i
             return 1;
         }
     }
-    gfx_image(run->img, &run->tex, x - W / 2 * xs, y - H / 2, x + W / 2 * xs, y + H / 2, 0, cx1, cy1, cx2, cy2);
+    gfx_image(run->img, &run->tex, x - W / 2 / Z * xs, y - H / 2 / Z, x + W / 2 / Z * xs, y + H / 2 / Z, 0, cx1, cy1, cx2, cy2);
     return 1;
 }

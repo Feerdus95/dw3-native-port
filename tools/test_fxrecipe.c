@@ -47,7 +47,7 @@ static int most(int set, int ticks) {
 int main(int argc, char **argv) {
     static const int FIGHTER[4] = {3, 5, 12, 213}; /* Agumon, Greymon, MetalGreymon, WarGreymon */
     static const struct { const char *name; int critical, edge; } CASES[4] = {{"normal", 0, 0}, {"critical", 1, 0}, {"good", 0, 1}, {"bad", 0, -1}};
-    static Uint32 keep[4][400 * 288];
+    static Uint32 keep[4][800 * 576];
     int ticks = 0, set, i, k, t, last = 0;
     Uint64 t0, worst = 0;
 
