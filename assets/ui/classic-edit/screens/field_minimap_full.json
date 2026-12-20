@@ -52,7 +52,20 @@
      "w": 236,
      "h": 226,
      "filter": "nearest",
-     "opacity": 0.92
+     "opacity": 0.92,
+     "visible": "minimap.legend_rows == 1"
+    },
+    {
+     "type": "image",
+     "id": "panel2",
+     "src": "frames/mm_full_panel2.png",
+     "x": 0,
+     "y": 0,
+     "w": 236,
+     "h": 236,
+     "filter": "nearest",
+     "opacity": 0.92,
+     "visible": "minimap.legend_rows == 2"
     },
     {
      "type": "image",
@@ -166,7 +179,8 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[0]"
+     "x_bind": "minimap.legend_x[0]",
+     "y_bind": "minimap.legend_y[0]"
     },
     {
      "type": "group",
@@ -199,7 +213,8 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[1]"
+     "x_bind": "minimap.legend_x[1]",
+     "y_bind": "minimap.legend_y[1]"
     },
     {
      "type": "group",
@@ -233,7 +248,8 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[2]"
+     "x_bind": "minimap.legend_x[2]",
+     "y_bind": "minimap.legend_y[2]"
     },
     {
      "type": "group",
@@ -267,9 +283,81 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[3]"
+     "x_bind": "minimap.legend_x[3]",
+     "y_bind": "minimap.legend_y[3]"
+    },
+    {
+     "type": "group",
+     "id": "key_climb",
+     "x": 0,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "visible": "minimap.has_climb == 1",
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_climb.png",
+       "x": 0,
+       "y": 3,
+       "w": 8,
+       "h": 8,
+       "filter": "linear"
+      },
+      {
+       "type": "text",
+       "id": "climb",
+       "x": 9,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.climb_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ],
+     "x_bind": "minimap.legend_x[4]",
+     "y_bind": "minimap.legend_y[4]"
+    },
+    {
+     "type": "group",
+     "id": "key_drop",
+     "x": 0,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "visible": "minimap.has_drop == 1",
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_drop.png",
+       "x": 0,
+       "y": 3,
+       "w": 8,
+       "h": 8,
+       "filter": "linear"
+      },
+      {
+       "type": "text",
+       "id": "drop",
+       "x": 9,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.drop_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ],
+     "x_bind": "minimap.legend_x[5]",
+     "y_bind": "minimap.legend_y[5]"
     }
-   ]
+   ],
+   "y_bind": "0 - minimap.legend_rows * 5 + 5"
   },
   {
    "type": "group",
@@ -322,7 +410,20 @@
      "w": 302,
      "h": 226,
      "filter": "nearest",
-     "opacity": 0.92
+     "opacity": 0.92,
+     "visible": "minimap.legend_rows == 1"
+    },
+    {
+     "type": "image",
+     "id": "panel2",
+     "src": "frames/mm_wide_panel2.png",
+     "x": 0,
+     "y": 0,
+     "w": 302,
+     "h": 236,
+     "filter": "nearest",
+     "opacity": 0.92,
+     "visible": "minimap.legend_rows == 2"
     },
     {
      "type": "image",
@@ -436,7 +537,8 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[0]"
+     "x_bind": "minimap.legend_x[0]",
+     "y_bind": "minimap.legend_y[0]"
     },
     {
      "type": "group",
@@ -469,7 +571,8 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[1]"
+     "x_bind": "minimap.legend_x[1]",
+     "y_bind": "minimap.legend_y[1]"
     },
     {
      "type": "group",
@@ -503,7 +606,8 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[2]"
+     "x_bind": "minimap.legend_x[2]",
+     "y_bind": "minimap.legend_y[2]"
     },
     {
      "type": "group",
@@ -537,9 +641,81 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[3]"
+     "x_bind": "minimap.legend_x[3]",
+     "y_bind": "minimap.legend_y[3]"
+    },
+    {
+     "type": "group",
+     "id": "key_climb",
+     "x": 0,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "visible": "minimap.has_climb == 1",
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_climb.png",
+       "x": 0,
+       "y": 3,
+       "w": 8,
+       "h": 8,
+       "filter": "linear"
+      },
+      {
+       "type": "text",
+       "id": "climb",
+       "x": 9,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.climb_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ],
+     "x_bind": "minimap.legend_x[4]",
+     "y_bind": "minimap.legend_y[4]"
+    },
+    {
+     "type": "group",
+     "id": "key_drop",
+     "x": 0,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "visible": "minimap.has_drop == 1",
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_drop.png",
+       "x": 0,
+       "y": 3,
+       "w": 8,
+       "h": 8,
+       "filter": "linear"
+      },
+      {
+       "type": "text",
+       "id": "drop",
+       "x": 9,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.drop_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ],
+     "x_bind": "minimap.legend_x[5]",
+     "y_bind": "minimap.legend_y[5]"
     }
-   ]
+   ],
+   "y_bind": "0 - minimap.legend_rows * 5 + 5"
   }
  ]
 }

@@ -50,7 +50,18 @@
      "y": 0,
      "w": 232,
      "h": 224,
-     "fill": "$border"
+     "fill": "$border",
+     "visible": "minimap.legend_rows == 1"
+    },
+    {
+     "type": "rect",
+     "id": "border_a2",
+     "x": 1,
+     "y": 0,
+     "w": 232,
+     "h": 234,
+     "fill": "$border",
+     "visible": "minimap.legend_rows == 2"
     },
     {
      "type": "rect",
@@ -59,7 +70,18 @@
      "y": 1,
      "w": 234,
      "h": 222,
-     "fill": "$border"
+     "fill": "$border",
+     "visible": "minimap.legend_rows == 1"
+    },
+    {
+     "type": "rect",
+     "id": "border_b2",
+     "x": 0,
+     "y": 1,
+     "w": 234,
+     "h": 232,
+     "fill": "$border",
+     "visible": "minimap.legend_rows == 2"
     },
     {
      "type": "rect",
@@ -68,7 +90,18 @@
      "y": 2,
      "w": 230,
      "h": 220,
-     "fill": "$panel"
+     "fill": "$panel",
+     "visible": "minimap.legend_rows == 1"
+    },
+    {
+     "type": "rect",
+     "id": "fill2",
+     "x": 2,
+     "y": 2,
+     "w": 230,
+     "h": 230,
+     "fill": "$panel",
+     "visible": "minimap.legend_rows == 2"
     },
     {
      "type": "rect",
@@ -181,7 +214,8 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[0]"
+     "x_bind": "minimap.legend_x[0]",
+     "y_bind": "minimap.legend_y[0]"
     },
     {
      "type": "group",
@@ -214,7 +248,8 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[1]"
+     "x_bind": "minimap.legend_x[1]",
+     "y_bind": "minimap.legend_y[1]"
     },
     {
      "type": "group",
@@ -248,7 +283,8 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[2]"
+     "x_bind": "minimap.legend_x[2]",
+     "y_bind": "minimap.legend_y[2]"
     },
     {
      "type": "group",
@@ -282,9 +318,81 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[3]"
+     "x_bind": "minimap.legend_x[3]",
+     "y_bind": "minimap.legend_y[3]"
+    },
+    {
+     "type": "group",
+     "id": "key_climb",
+     "x": 0,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "visible": "minimap.has_climb == 1",
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_climb.png",
+       "x": 1,
+       "y": 5,
+       "w": 5,
+       "h": 4,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "climb",
+       "x": 9,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.climb_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ],
+     "x_bind": "minimap.legend_x[4]",
+     "y_bind": "minimap.legend_y[4]"
+    },
+    {
+     "type": "group",
+     "id": "key_drop",
+     "x": 0,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "visible": "minimap.has_drop == 1",
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_drop.png",
+       "x": 1,
+       "y": 5,
+       "w": 5,
+       "h": 4,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "drop",
+       "x": 9,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.drop_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ],
+     "x_bind": "minimap.legend_x[5]",
+     "y_bind": "minimap.legend_y[5]"
     }
-   ]
+   ],
+   "y_bind": "0 - minimap.legend_rows * 5 + 5"
   },
   {
    "type": "group",
@@ -335,7 +443,18 @@
      "y": 0,
      "w": 298,
      "h": 224,
-     "fill": "$border"
+     "fill": "$border",
+     "visible": "minimap.legend_rows == 1"
+    },
+    {
+     "type": "rect",
+     "id": "border_a2",
+     "x": 1,
+     "y": 0,
+     "w": 298,
+     "h": 234,
+     "fill": "$border",
+     "visible": "minimap.legend_rows == 2"
     },
     {
      "type": "rect",
@@ -344,7 +463,18 @@
      "y": 1,
      "w": 300,
      "h": 222,
-     "fill": "$border"
+     "fill": "$border",
+     "visible": "minimap.legend_rows == 1"
+    },
+    {
+     "type": "rect",
+     "id": "border_b2",
+     "x": 0,
+     "y": 1,
+     "w": 300,
+     "h": 232,
+     "fill": "$border",
+     "visible": "minimap.legend_rows == 2"
     },
     {
      "type": "rect",
@@ -353,7 +483,18 @@
      "y": 2,
      "w": 296,
      "h": 220,
-     "fill": "$panel"
+     "fill": "$panel",
+     "visible": "minimap.legend_rows == 1"
+    },
+    {
+     "type": "rect",
+     "id": "fill2",
+     "x": 2,
+     "y": 2,
+     "w": 296,
+     "h": 230,
+     "fill": "$panel",
+     "visible": "minimap.legend_rows == 2"
     },
     {
      "type": "rect",
@@ -466,7 +607,8 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[0]"
+     "x_bind": "minimap.legend_x[0]",
+     "y_bind": "minimap.legend_y[0]"
     },
     {
      "type": "group",
@@ -499,7 +641,8 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[1]"
+     "x_bind": "minimap.legend_x[1]",
+     "y_bind": "minimap.legend_y[1]"
     },
     {
      "type": "group",
@@ -533,7 +676,8 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[2]"
+     "x_bind": "minimap.legend_x[2]",
+     "y_bind": "minimap.legend_y[2]"
     },
     {
      "type": "group",
@@ -567,9 +711,81 @@
        "color": "#ffffff"
       }
      ],
-     "x_bind": "minimap.legend_x[3]"
+     "x_bind": "minimap.legend_x[3]",
+     "y_bind": "minimap.legend_y[3]"
+    },
+    {
+     "type": "group",
+     "id": "key_climb",
+     "x": 0,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "visible": "minimap.has_climb == 1",
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_climb.png",
+       "x": 1,
+       "y": 5,
+       "w": 5,
+       "h": 4,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "climb",
+       "x": 9,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.climb_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ],
+     "x_bind": "minimap.legend_x[4]",
+     "y_bind": "minimap.legend_y[4]"
+    },
+    {
+     "type": "group",
+     "id": "key_drop",
+     "x": 0,
+     "y": 203,
+     "w": 64,
+     "h": 14,
+     "visible": "minimap.has_drop == 1",
+     "children": [
+      {
+       "type": "image",
+       "id": "sign",
+       "src": "frames/mm_drop.png",
+       "x": 1,
+       "y": 5,
+       "w": 5,
+       "h": 4,
+       "filter": "nearest"
+      },
+      {
+       "type": "text",
+       "id": "drop",
+       "x": 9,
+       "y": 0,
+       "w": 60,
+       "h": 14,
+       "text": "{minimap.drop_label}",
+       "font": "f1",
+       "size": 12,
+       "color": "#ffffff"
+      }
+     ],
+     "x_bind": "minimap.legend_x[5]",
+     "y_bind": "minimap.legend_y[5]"
     }
-   ]
+   ],
+   "y_bind": "0 - minimap.legend_rows * 5 + 5"
   }
  ]
 }

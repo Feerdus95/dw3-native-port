@@ -373,6 +373,7 @@ def minimap():
     for name, w in (("mm_full", 214), ("mm_wide", 280)):
         ring(f"{name}_ring.png", w, 168)
         panel(f"{name}_panel.png", w + 20, 224, 7)
+        panel(f"{name}_panel2.png", w + 20, 234, 7)  # with the legend in two rows
 
     def sign(name, parts, size=8, k=6):
         """parts: (kind, reach in units, colour), one over the other, k pixels a unit, edges smoothed"""
@@ -384,7 +385,9 @@ def minimap():
                     for i in range(4):
                         dx, dy = (x + (i + 0.5) / 4) / k - size / 2, (y + (j + 0.5) / 4) / k - size / 2
                         n += (max(abs(dx) / 0.775, abs(dy), (abs(dx) + abs(dy)) / 1.65) if kind == "card" else
-                              abs(dx) + abs(dy) if kind == "diamond" else (dx * dx + dy * dy) ** 0.5) <= reach
+                              abs(dx) + abs(dy) if kind == "diamond" else
+                              max((dy if kind == "up" else -dy) / 0.75, abs(dx) * 1.75 - (dy if kind == "up" else -dy)) if kind in ("up", "down") else
+                              (dx * dx + dy * dy) ** 0.5) <= reach
                 if n:
                     out, alpha = (lerp(out, rgba(c)[:3], n / 16) if alpha else rgba(c)[:3]), max(alpha, n * 255 // 16)
             return (*out, alpha)
@@ -395,11 +398,14 @@ def minimap():
     sign("mm_person.png", [("disc", 2.2, RULE_DARK), ("disc", 1.5, 0xFFFFFF)])
     sign("mm_goal.png", [("disc", 3.7, RULE_DARK), ("disc", 3, 0xFF7028), ("disc", 1.4, 0xFFFFFF)])
     sign("mm_cardmon.png", [("card", 4, RULE_DARK), ("card", 3.25, 0xFFFFFF), ("diamond", 1.8, 0xE23EB4)])
+    sign("mm_climb.png", [("up", 3.6, RULE_DARK), ("up", 2.5, 0x40E2C4)])  # as platform/ui_minimap.c's smooth_step
+    sign("mm_drop.png", [("down", 3.6, RULE_DARK), ("down", 2.5, 0xBA8CFF)])
 
-    ink = {"k": rgba(0x180839), "y": rgba(0xFFDE00), "r": rgba(0xDE0000), "w": rgba(0xFFFFFF), "b": rgba(0x0094CE), ".": CLEAR}
+    ink = {"k": rgba(0x180839), "y": rgba(0xFFDE00), "r": rgba(0xDE0000), "w": rgba(0xFFFFFF), "b": rgba(0x0094CE), "g": rgba(0x00E6A0), "v": rgba(0xBE78FF), ".": CLEAR}
     for name, rows in (("exit", ["..k..", ".kyk.", "kyyyk", ".kyk.", "..k.."]), ("person", ["kkkk", "kwwk", "kwwk", "kkkk"]),
                        ("goal", ["..kkk..", ".krrrk.", "krwwwrk", "krwwwrk", "krwwwrk", ".krrrk.", "..kkk.."]),
-                       ("cardmon", ["kkkkk", "kwwwk", "kwbwk", "kbbbk", "kwbwk", "kwwwk", "kkkkk"])):
+                       ("cardmon", ["kkkkk", "kwwwk", "kwbwk", "kbbbk", "kwbwk", "kwwwk", "kkkkk"]),
+                       ("climb", ["..k..", ".kgk.", "kgggk", "kkkkk"]), ("drop", ["kkkkk", "kvvvk", ".kvk.", "..k.."])):
         (OUT.parents[1] / "classic/frames").mkdir(parents=True, exist_ok=True)
         png(f"../../classic/frames/mm_{name}.png", [[ink[c] for c in row] for row in rows])
 

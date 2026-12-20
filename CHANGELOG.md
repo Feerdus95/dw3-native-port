@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Ladders and ledges on the minimap**: the foot of each ladder (a triangle up) and its top (a triangle down), and the ledges the player can jump down from (a violet triangle), in both looks of the minimap and in the whole map's legend. Only those open now are shown. Kulon mountain is full of them.
+
 ## v1.3.0
 
 - **Dynamic impacts** (Mods tab and the launcher; `effect_recipes`, off by default): the hit that every attack plays and the impacts of every element's techniques, the player's and the enemies', are drawn from a few pieces that the port moves and colours as they play, so one recipe shows the attacker's level (rookie to mega), a critical hit, the advantage and the disadvantage. Under a technique the hit takes its colours and the impact grows out of it. The recipes (`effects/recipes.json`) and their pieces (PNGs) can be edited.

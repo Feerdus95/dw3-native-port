@@ -258,6 +258,7 @@ static int pulse(const NativeUiMinimap *m, int *level, float *phase, int *x, int
 /* --- the smooth look --- */
 static const Col NIGHT = {8, 10, 48}, RIM = {142, 214, 255}, DARK = {0, 0, 41}, WHITE = {255, 255, 255}, GOLD = {255, 216, 74}, GOAL = {255, 112, 40}, CARDMON = {255, 118, 222}, CARD_MARK = {226, 62, 180};
 static const Col SENSOR[3] = {{52, 240, 168}, {255, 216, 74}, {255, 55, 13}};
+static const Col CLIMB = {64, 226, 196}, DROP = {186, 140, 255};
 
 static void smooth_ground(const View *v, const Raster *r, int ox, int oy) {
     int x, y;
@@ -334,9 +335,24 @@ static void smooth_arrow(const View *v, float X, float Y, int dir, float tip, fl
     shape(v, TRIS, X, Y, SDL_max(tip, wing) + 0.5f, t, 2, c);
 }
 
+/* a climb's or drop's sign: a triangle, up at a ladder's foot and down at its top or at a ledge */
+static void smooth_step(const View *v, float X, float Y, int kind) {
+    float s = kind == NUI_MM_CLIMB_UP ? -1 : 1, t[6];
+    int j;
+
+    for (j = 0; j < 2; j++) {
+        float r = j ? 2.5f : 3.6f;
+
+        t[0] = X, t[1] = Y + s * r, t[2] = X - r, t[3] = Y - s * r * 0.75f, t[4] = X + r, t[5] = Y - s * r * 0.75f;
+        shape(v, TRIS, X, Y, r + 0.5f, t, 1, j ? (kind == NUI_MM_DROP ? DROP : CLIMB) : DARK);
+    }
+}
+
 static void smooth_signs(const View *v, const NativeUiMinimap *m) {
     float X, Y, b = 0.5f + 0.5f * SDL_sinf((float)(SDL_GetTicks() % 1000) / 1000.0f * 2 * SDL_PI_F);
     int i;
+
+    for (i = 0; i < m->nsteps; i++) smooth_step(v, unit_x(v, m->step[i].x), unit_y(v, m->step[i].y), m->step[i].kind);
 
     for (i = 0; i < m->npeople; i++) {
         X = unit_x(v, m->person[i].x), Y = unit_y(v, m->person[i].y);
@@ -424,12 +440,15 @@ static const char *const G_GOAL[2][7] = {{"..kkk..", ".krrrk.", "krwwwrk", "krww
                                          {".......", "..kkk..", ".krrrk.", ".krwrk.", ".krrrk.", "..kkk..", "......."}};
 
 static const char *const G_CARD[] = {".kkkkk.", ".kwwwk.", ".kwbwk.", ".kbbbk.", ".kwbwk.", ".kwwwk.", ".kkkkk."};
+static const char *const G_STEP[3][5] = {{"..k..", ".kgk.", "kgggk", "kkkkk", "....."}, {".....", "kkkkk", "kgggk", ".kgk.", "..k.."},
+                                         {".....", "kkkkk", "kvvvk", ".kvk.", "..k.."}}; /* by NUI_MM_CLIMB_UP, _DOWN, _DROP */
 
 static void dot(const View *v, int x, int y, char c) {
-    static const Col INK = {24, 8, 57}, CYAN = {90, 255, 255}, YELLOW = {255, 222, 0}, RED = {222, 0, 0}, BLUE = {0, 148, 206};
+    static const Col INK = {24, 8, 57}, CYAN = {90, 255, 255}, YELLOW = {255, 222, 0}, RED = {222, 0, 0}, BLUE = {0, 148, 206}, GREEN = {0, 230, 160},
+                     VIOLET = {190, 120, 255};
 
     if (c == '.' || x < 0 || y < 0 || x >= v->w || y >= v->h) return;
-    blend(v->px + ((size_t)y * v->w + x) * 4, c == 'c' ? CYAN : c == 'w' ? WHITE : c == 'y' ? YELLOW : c == 'r' ? RED : c == 'b' ? BLUE : INK, 255);
+    blend(v->px + ((size_t)y * v->w + x) * 4, c == 'c' ? CYAN : c == 'w' ? WHITE : c == 'y' ? YELLOW : c == 'r' ? RED : c == 'b' ? BLUE : c == 'g' ? GREEN : c == 'v' ? VIOLET : INK, 255);
 }
 
 static void glyph(const View *v, float X, float Y, const char *const *rows, int n) {
@@ -518,6 +537,7 @@ static void pixel_signs(const View *v, const NativeUiMinimap *m) {
     float X, Y;
     int i;
 
+    for (i = 0; i < m->nsteps; i++) glyph(v, unit_x(v, m->step[i].x), unit_y(v, m->step[i].y), G_STEP[SDL_clamp(m->step[i].kind, 0, 2)], 5);
     for (i = 0; i < m->npeople; i++) glyph(v, unit_x(v, m->person[i].x), unit_y(v, m->person[i].y), G_PERSON, 4);
     for (i = 0; i < m->nexits; i++) {
         if (!m->exit[i].goal) glyph(v, unit_x(v, m->exit[i].x), unit_y(v, m->exit[i].y), G_EXIT, 5);
@@ -587,7 +607,7 @@ static UiTex *image(int id) {
     return t;
 }
 
-enum { B_SMOOTH, B_PIXEL, B_SMOOTH_FULL, B_PIXEL_FULL, B_WIDE, B_LEVEL, B_NAME, B_EXIT, B_PERSON, B_GOAL, B_HAS_GOAL, B_HIDE, B_HIDE_W, B_KEY, B_HAS_KEY, B_KEY_TEXT, B_HAS_CARDMON, B_CARDMON, B_LEGEND_X };
+enum { B_SMOOTH, B_PIXEL, B_SMOOTH_FULL, B_PIXEL_FULL, B_WIDE, B_LEVEL, B_NAME, B_EXIT, B_PERSON, B_GOAL, B_HAS_GOAL, B_HIDE, B_HIDE_W, B_KEY, B_HAS_KEY, B_KEY_TEXT, B_HAS_CARDMON, B_CARDMON, B_LEGEND_X, B_LEGEND_Y, B_LEGEND_ROWS, B_HAS_CLIMB, B_CLIMB, B_HAS_DROP, B_DROP };
 static const UiBindingDef DEFS[] = { /* get() reads them by place */
     {"minimap.smooth", UI_T_IMG, 0, 0, "The map round the player, 72 x 54 units and a unit round it for the sensor's line, smooth (222 x 168 pixels)"},
     {"minimap.pixel", UI_T_IMG, 0, 0, "The map round the player in the Tree Boots' radar's look, 70 x 56 units, a pixel each"},
@@ -607,7 +627,13 @@ static const UiBindingDef DEFS[] = { /* get() reads them by place */
     {"minimap.key_text", UI_T_STR, 0, 0, "L2's key or button as text"},
     {"minimap.has_cardmon", UI_T_NUM, 0, 1, "1: Cardmon is in a tree of this map, and the player has the Tree Boots"},
     {"minimap.cardmon_label", UI_T_STR, 0, 0, "The legend's word for Cardmon's zone"},
-    {"minimap.legend_x[]", UI_T_NUM, 0, 290, "Where the legend's entries start, by their words: 0 exit, 1 person, 2 objective, 3 Cardmon"},
+    {"minimap.legend_x[]", UI_T_NUM, 0, 290, "Where the legend's entries start, by their words: 0 exit, 1 person, 2 objective, 3 Cardmon, 4 ladder, 5 drop"},
+    {"minimap.legend_y[]", UI_T_NUM, -4, 11, "How far the entry is moved down: 0 in one row; -4 and 11 for the first and second of two, when they don't fit in one"},
+    {"minimap.legend_rows", UI_T_NUM, 1, 2, "The legend's rows: 2 when its entries don't fit in one (the panel is 10 units taller, 5 higher)"},
+    {"minimap.has_climb", UI_T_NUM, 0, 1, "1: the map has ladders (a foot: a triangle up, a top: a triangle down)"},
+    {"minimap.climb_label", UI_T_STR, 0, 0, "The legend's word for a ladder"},
+    {"minimap.has_drop", UI_T_NUM, 0, 1, "1: the map has ledges to jump down from"},
+    {"minimap.drop_label", UI_T_STR, 0, 0, "The legend's word for a ledge to jump down from"},
 };
 
 #define CARDMON_LABEL "Cardmon" /* the game's name for it, in every language a theme can show */
@@ -621,20 +647,41 @@ static int has_goal(void) {
     return 0;
 }
 
-/* The legend's entry n (a sign of 9 and its word): at fixed places, but by their words with Cardmon, for the four to fit the narrow window */
-static int legend_x(int n) {
-    const char *word[4] = {s_m.exit_label, s_m.person_label, has_goal() ? s_m.goal_label : NULL, CARDMON_LABEL};
-    int room = (s_ground != NULL && full_wide() ? FULL_WIDE : FULL_W) + 20 - 2 * 8, w = 0, count = 0, i, gap;
+static int has_step(int drop) {
+    int i;
 
-    if (!s_m.cardmon) return 12 + 66 * n;
-    for (i = 0; i < 4; i++) {
-        if (word[i] != NULL) w += 9 + ui_game_text_width(word[i]), count++;
+    for (i = 0; i < s_m.nsteps; i++) {
+        if ((s_m.step[i].kind == NUI_MM_DROP) == drop) return 1;
     }
-    gap = SDL_clamp((room - w) / (count - 1), 2, 14);
-    for (i = 0, w = 8 + SDL_clamp((room - w - gap * (count - 1)) / 2, 0, 4); i < n; i++) {
-        if (word[i] != NULL) w += 9 + ui_game_text_width(word[i]) + gap;
+    return 0;
+}
+
+/* The legend's entry n (a sign of 9 and its word): at fixed places with the first three alone; by their words with more, for them to fit
+   the narrow window; in two rows when they don't fit in one. *row: 0, or -1 and 1 for the rows of two */
+static int legend_at(int n, int *row) {
+    const char *word[6] = {s_m.exit_label, s_m.person_label, has_goal() ? s_m.goal_label : NULL, s_m.cardmon ? CARDMON_LABEL : NULL,
+                           has_step(0) ? s_m.climb_label : NULL, has_step(1) ? s_m.drop_label : NULL};
+    int room = (s_ground != NULL && full_wide() ? FULL_WIDE : FULL_W) + 20 - 2 * 8, w = 0, count = 0, i, gap, x;
+
+    *row = 0;
+    if (word[3] == NULL && word[4] == NULL && word[5] == NULL) return 12 + 66 * n;
+    for (i = 0; i < 6; i++) {
+        if (word[i] != NULL) w += 9 + (int)ui_game_text_width(word[i]), count++;
     }
-    return w;
+    if (room - w >= 6 * (count - 1)) {
+        gap = SDL_min((room - w) / (count - 1), 14);
+        for (i = 0, x = 8 + SDL_clamp((room - w - gap * (count - 1)) / 2, 0, 4); i < n; i++) {
+            if (word[i] != NULL) x += 9 + (int)ui_game_text_width(word[i]) + gap;
+        }
+        return x;
+    }
+    for (i = 0, x = 12, *row = -1; i <= n; i++) { /* two rows: as many as fit in the first */
+        int e = word[i] != NULL ? 9 + (int)ui_game_text_width(word[i]) : 0;
+
+        if (e && *row < 0 && x + e > room + 8) x = 12, *row = 1;
+        if (i < n && e) x += e + 10;
+    }
+    return x;
 }
 
 static int get(int id, const int idx[2], UiValue *o) {
@@ -650,7 +697,23 @@ static int get(int id, const int idx[2], UiValue *o) {
     case B_HAS_GOAL: o->num = has_goal(); return 1;
     case B_HAS_CARDMON: o->num = s_m.cardmon; return 1;
     case B_CARDMON: o->str = CARDMON_LABEL; return 1;
-    case B_LEGEND_X: o->num = legend_x(SDL_clamp(idx[0], 0, 3)); return 1;
+    case B_LEGEND_X: case B_LEGEND_Y: {
+        int row, x = legend_at(SDL_clamp(idx[0], 0, 5), &row);
+
+        o->num = id == B_LEGEND_X ? x : row < 0 ? -4 : row > 0 ? 11 : 0;
+        return 1;
+    }
+    case B_LEGEND_ROWS: {
+        int row;
+
+        legend_at(5, &row);
+        o->num = row != 0 ? 2 : 1;
+        return 1;
+    }
+    case B_HAS_CLIMB: o->num = has_step(0); return 1;
+    case B_CLIMB: o->str = s_m.climb_label; return 1;
+    case B_HAS_DROP: o->num = has_step(1); return 1;
+    case B_DROP: o->str = s_m.drop_label; return 1;
     case B_HIDE: o->str = s_m.hide_label; return 1;
     case B_HIDE_W: o->num = ui_game_text_width(s_m.hide_label); return 1;
     case B_KEY: o->img = ui_prompt_tex(BIT_L2); return 1;

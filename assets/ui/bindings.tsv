@@ -687,7 +687,13 @@ minimap.has_key	number	0	1	1: L2's prompt has a picture (else its text)
 minimap.key_text	text	0	0	L2's key or button as text
 minimap.has_cardmon	number	0	1	1: Cardmon is in a tree of this map, and the player has the Tree Boots
 minimap.cardmon_label	text	0	0	The legend's word for Cardmon's zone
-minimap.legend_x[]	number	0	290	Where the legend's entries start, by their words: 0 exit, 1 person, 2 objective, 3 Cardmon
+minimap.legend_x[]	number	0	290	Where the legend's entries start, by their words: 0 exit, 1 person, 2 objective, 3 Cardmon, 4 ladder, 5 drop
+minimap.legend_y[]	number	-4	11	How far the entry is moved down: 0 in one row; -4 and 11 for the first and second of two, when they don't fit in one
+minimap.legend_rows	number	1	2	The legend's rows: 2 when its entries don't fit in one (the panel is 10 units taller, 5 higher)
+minimap.has_climb	number	0	1	1: the map has ladders (a foot: a triangle up, a top: a triangle down)
+minimap.climb_label	text	0	0	The legend's word for a ladder
+minimap.has_drop	number	0	1	1: the map has ledges to jump down from
+minimap.drop_label	text	0	0	The legend's word for a ledge to jump down from
 field.banner.dark_up	number	0	21	The area name banner's wide band, the darkest: its height now over y 87, where it opens from
 field.banner.dark_down	number	0	10	Its height under y 87
 field.banner.light_up	number	0	6	The lighter band in it: its height over y 87
