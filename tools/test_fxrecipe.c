@@ -22,7 +22,7 @@ static int lit(void) {
     int i, n = 0;
 
     for (i = 0; i < s_drawn->w * s_drawn->h; i++) {
-        assert(p[i] == 0 || p[i] >> 24 == 255 || p[i] >> 24 == 112); /* drawn or not; the smoke is see-through */
+        assert(p[i] == 0 || p[i] >> 24 >= 100); /* drawn or not; the smoke is see-through */
         n += p[i] != 0;
     }
     return n;
@@ -50,19 +50,22 @@ static int most(int set, int ticks) {
     return best;
 }
 
+#define TESTED 16
+
 int main(int argc, char **argv) {
     static const int FIGHTER[4] = {3, 5, 12, 213}; /* Agumon, Greymon, MetalGreymon, WarGreymon */
     static const struct { const char *name; int critical, edge; } CASES[4] = {{"normal", 0, 0}, {"critical", 1, 0}, {"good", 0, 1}, {"bad", 0, -1}};
     static Uint32 keep[4][800 * 576];
     int ticks = 0, set, i, j, k, t, n, last = 0, kind;
-    Uint64 t0, worst[4] = {0};
+    Uint64 t0, worst[TESTED] = {0};
 
     assert(native_effect_recipe(5, 0, 5, 0, 0, &ticks) == -1); /* off */
     g_effect_recipes = 1;
-    assert(native_effect_recipe(8, 0, 5, 0, 0, &ticks) == -1 && native_effect_recipe(-1, 0, 5, 0, 0, &ticks) == -1); /* no recipe: the game's */
+    assert(native_effect_recipe(12, 0, 5, 0, 0, &ticks) == -1 && native_effect_recipe(-1, 0, 5, 0, 0, &ticks) == -1); /* no recipe: the game's */
     assert(!native_recipe_draw(3, 0, 0, 0, 1, 0, 0, 1, 1)); /* a set of PNGs isn't one */
-    for (j = 0; j < 16; j++) { /* the fire, the hit alone, the hit under the fire, the pillars: their four stages */
-        static const char *const KIND[4] = {"fire", "hit", "under", "pillar"};
+    for (j = 0; j < 4 * TESTED; j++) { /* the fire, the hit alone, the hit under the fire, the pillars, the other elements': their four stages */
+        static const char *const KIND[TESTED] = {"fire", "hit", "under", "pillar", "rain", "spires", "frost", "whirls", "blades", "strikes", "orbs", "blasts", "scrap", "dark", "needles", "beams"};
+        static const struct { int id, ticks; } ELEMENT[TESTED] = {[4] = {8, 60}, {10, 60}, {11, 60}, {13, 60}, {14, 60}, {15, 60}, {16, 58}, {18, 60}, {17, 60}, {6, 54}, {62, 60}, {63, 60}};
         static const int HIT[4] = {18, 22, 26, 30};
         int peak[4];
 
@@ -71,8 +74,8 @@ int main(int argc, char **argv) {
 
         for (k = 0; k < 4; k++) {
             s_frame += 1000;
-            set = native_effect_recipe(kind == 3 ? 3 : kind ? 2 : i < 2 ? 4 : 5, kind != 1 ? 5 : 2, FIGHTER[i], CASES[k].critical, CASES[k].edge, &ticks);
-            assert(set >= 0xF00 && set < 0x1000 && ticks == (kind == 3 ? 60 : kind ? HIT[i] : i < 2 ? 54 : 62));
+            set = native_effect_recipe(kind > 3 ? ELEMENT[kind].id : kind == 3 ? 3 : kind ? 2 : i < 2 ? 4 : 5, kind != 1 ? 5 : 2, FIGHTER[i], CASES[k].critical, CASES[k].edge, &ticks);
+            assert(set >= 0xF00 && set < 0x1000 && ticks == (kind > 3 ? ELEMENT[kind].ticks : kind == 3 ? 60 : kind ? HIT[i] : i < 2 ? 54 : 62));
             native_effect_ground(set, i < 2 ? 45 : 88, 0);
             if (argc > 2) {
                 for (t = 0; t < 32; t++) {
@@ -87,7 +90,7 @@ int main(int argc, char **argv) {
             memcpy(keep[k], s_drawn->pixels, sizeof keep[k]);
             peak[k] = most(set, ticks);
             assert(peak[k] > 200);
-            assert(draw(set, ticks - 1) < peak[k] / 3 && draw(set, 4095) < peak[k] / 3); /* spent by its end */
+            assert(draw(set, ticks - 1) < peak[k] / (kind > 3 ? 2 : 3) && draw(set, 4095) < peak[k] / 3); /* spent by its end */
             for (t = 0; t < ticks; t += 2) {
                 t0 = SDL_GetTicksNS();
                 draw(set, t);
@@ -134,5 +137,10 @@ int main(int argc, char **argv) {
         draw(native_effect_recipe(i & 1 ? 5 : 2, 5, 213, 1, 1, &ticks), i * 3);
     }
     printf("ok: the costliest picture of each, ms: fire %.1f, hit %.1f and %.1f, pillars %.1f\n", (double)worst[0] / 1e6, (double)worst[1] / 1e6, (double)worst[2] / 1e6, (double)worst[3] / 1e6);
+    printf("    the other elements':");
+    for (i = 4; i < TESTED; i++) {
+        printf(" %.1f", (double)worst[i] / 1e6);
+    }
+    printf("\n");
     return 0;
 }

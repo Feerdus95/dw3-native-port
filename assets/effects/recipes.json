@@ -1,5 +1,55 @@
 {
   "schema_version": 1,
+  "palettes": {
+    "water": {
+      "normal": ["143c9c", "1f62dc", "3c92ff", "6cc0ff", "a4e4ff", "dcf8ff", "ffffff"],
+      "advantage": ["0048c0", "0080f4", "10b4ff", "4ce4ff", "98fcff", "dcffff", "ffffff"],
+      "disadvantage": ["1c2840", "2c4060", "44607f", "5f7f9a", "7f9db2", "a3bac8", "c4d4dc"],
+      "smoke": ["4a6088", "5f78a0", "7690b4", "8ca6c6", "a4bcd8", "bcd0e8", "d4e4f4"],
+      "accent": ["007860", "00b090", "20e0b8", "70ffdc", "b0fff0", "e4fffa", "ffffff"],
+      "burnt": ["1c2840", "2c4060", "44607f", "5f7f9a", "7f9db2", "a3bac8", "c4d4dc"]
+    },
+    "ice": {
+      "normal": ["3058b0", "5488d8", "84b8f0", "acd8ff", "d4eeff", "f0fcff", "ffffff"],
+      "advantage": ["1c60e8", "349cff", "68d0ff", "9cf0ff", "ccfcff", "f0ffff", "ffffff"],
+      "disadvantage": ["343e54", "4a586e", "647488", "7f90a2", "9cacba", "bac8d2", "d6e0e6"],
+      "smoke": ["8098c0", "94acd0", "a8c0e0", "bcd2ec", "d0e2f4", "e2f0fa", "f4fbff"],
+      "accent": ["5038b8", "7864e8", "a094ff", "c4c0ff", "e0e0ff", "f6f6ff", "ffffff"],
+      "burnt": ["343e54", "4a586e", "647488", "7f90a2", "9cacba", "bac8d2", "d6e0e6"]
+    },
+    "wind": {
+      "normal": ["14584c", "209074", "40c4a0", "74ecc8", "acfce4", "dcfff4", "ffffff"],
+      "advantage": ["0c7044", "10b45c", "38ec78", "84ffa0", "bcffc8", "e8ffec", "ffffff"],
+      "disadvantage": ["343c38", "4a5650", "64726a", "808e84", "9eaaa0", "bcc6bc", "d8e0d6"],
+      "smoke": ["5c7068", "70857c", "869a92", "9cb0a8", "b2c4bc", "c8d8d0", "deeae4"],
+      "accent": ["5c7c10", "90b818", "c4e838", "e4ff74", "f4ffac", "fcffdc", "ffffff"],
+      "burnt": ["343c38", "4a5650", "64726a", "808e84", "9eaaa0", "bcc6bc", "d8e0d6"]
+    },
+    "thunder": {
+      "normal": ["1c2cc0", "2c58ff", "4c94ff", "80ccff", "b4f4ff", "f0ffff", "ffffff"],
+      "advantage": ["1830e0", "3068ff", "58b0ff", "90e8ff", "c8ffff", "f8ffff", "ffffff"],
+      "disadvantage": ["24284c", "343c6c", "4a588c", "667aa8", "869cc0", "a8bcd4", "ccdae4"],
+      "smoke": ["30343f", "3c414d", "4a505c", "5a606c", "6a707c", "7c828c", "8e949c"],
+      "accent": ["b05800", "f08c00", "ffc010", "ffe44c", "fff898", "ffffdc", "ffffff"],
+      "burnt": ["04060e", "080a16", "0c1022", "12182e", "182038", "202a46", "2a3654"]
+    },
+    "machine": {
+      "normal": ["680010", "b81018", "f02814", "ff7c08", "ffc81c", "fff47c", "ffffff"],
+      "advantage": ["900018", "e01818", "ff5010", "ff9c00", "ffdc30", "fffca0", "ffffff"],
+      "disadvantage": ["241416", "44201c", "6c3020", "984c28", "bc7438", "d49c58", "e8c488"],
+      "smoke": ["18161c", "24222a", "32303a", "42404a", "54525c", "68666e", "7c7a82"],
+      "accent": ["0c6474", "10a0b0", "20dce0", "70fff4", "b4fffa", "e8ffff", "ffffff"],
+      "burnt": ["24242c", "40424e", "646876", "8c92a0", "b4bac4", "dce0e6", "ffffff"]
+    },
+    "dark": {
+      "normal": ["280c90", "4c1cf0", "8848ff", "c07cff", "ecb4ff", "fff0f0", "ffffff"],
+      "advantage": ["50008c", "9c08e0", "dc2cff", "ff70f8", "ffb0fc", "ffe8ff", "ffffff"],
+      "disadvantage": ["1c1830", "302a4c", "4a4268", "665e84", "847c9e", "a49eb8", "c4c0d2"],
+      "smoke": ["201c34", "2e2848", "3e365c", "4e4670", "605884", "746c98", "8a82ac"],
+      "accent": ["0c3c20", "186c34", "30a044", "68d850", "acf868", "e0ffa8", "ffffe0"],
+      "burnt": ["06040e", "100a20", "1c1236", "2a1c50", "3a2868", "4c3680", "604898"]
+    }
+  },
   "recipes": [
     {
       "name": "fire",
@@ -61,6 +111,150 @@
         "champion": {"size": 0.98, "ticks": 22, "rays": 9, "waves": 1, "sparks": 11, "smoke": 2},
         "ultimate": {"size": 1.26, "ticks": 26, "rays": 12, "waves": 1, "sparks": 16, "smoke": 3},
         "mega": {"size": 1.55, "ticks": 30, "rays": 15, "waves": 2, "sparks": 24, "smoke": 5}
+      }
+    },
+    {
+      "name": "water rain",
+      "kind": "rain",
+      "effects": [{"id": 8, "ticks": 60, "stage": "champion"}],
+      "colors": "water",
+      "stages": {
+        "rookie": {"size": 0.8, "bursts": 44},
+        "champion": {"size": 1.05, "bursts": 72},
+        "ultimate": {"size": 1.3, "bursts": 104},
+        "mega": {"size": 1.55, "bursts": 140}
+      }
+    },
+    {
+      "name": "ice crystals",
+      "kind": "spires",
+      "effects": [{"id": 10, "ticks": 60, "stage": "champion"}],
+      "colors": "ice",
+      "stages": {
+        "rookie": {"size": 0.8, "bursts": 2},
+        "champion": {"size": 1.05, "bursts": 3},
+        "ultimate": {"size": 1.3, "bursts": 5},
+        "mega": {"size": 1.55, "bursts": 7}
+      }
+    },
+    {
+      "name": "ice frost",
+      "kind": "frost",
+      "effects": [{"id": 11, "ticks": 60, "stage": "champion"}],
+      "colors": "ice",
+      "stages": {
+        "rookie": {"size": 0.8, "bursts": 2},
+        "champion": {"size": 1.05, "bursts": 3},
+        "ultimate": {"size": 1.3, "bursts": 5},
+        "mega": {"size": 1.55, "bursts": 7}
+      }
+    },
+    {
+      "name": "wind whirls",
+      "kind": "whirls",
+      "effects": [{"id": 13, "ticks": 60, "stage": "champion"}],
+      "colors": "wind",
+      "stages": {
+        "rookie": {"size": 0.8, "bursts": 1},
+        "champion": {"size": 1.05, "bursts": 2},
+        "ultimate": {"size": 1.3, "bursts": 3},
+        "mega": {"size": 1.55, "bursts": 4}
+      }
+    },
+    {
+      "name": "wind blades",
+      "kind": "blades",
+      "effects": [{"id": 14, "ticks": 60, "stage": "champion"}],
+      "colors": "wind",
+      "stages": {
+        "rookie": {"size": 0.8, "bursts": 4},
+        "champion": {"size": 1.05, "bursts": 7},
+        "ultimate": {"size": 1.3, "bursts": 11},
+        "mega": {"size": 1.55, "bursts": 16}
+      }
+    },
+    {
+      "name": "thunder strikes",
+      "kind": "strikes",
+      "effects": [{"id": 15, "ticks": 60, "stage": "champion"}],
+      "colors": "thunder",
+      "stages": {
+        "rookie": {"size": 0.8, "bursts": 1},
+        "champion": {"size": 1.05, "bursts": 2},
+        "ultimate": {"size": 1.3, "bursts": 4},
+        "mega": {"size": 1.55, "bursts": 6}
+      }
+    },
+    {
+      "name": "thunder orbs",
+      "kind": "orbs",
+      "effects": [{"id": 64, "ticks": 58, "stage": "champion"}, {"id": 16, "ticks": 58, "stage": "ultimate"}],
+      "colors": "thunder",
+      "stages": {
+        "rookie": {"size": 0.8, "bursts": 2},
+        "champion": {"size": 1.05, "bursts": 3},
+        "ultimate": {"size": 1.3, "bursts": 5},
+        "mega": {"size": 1.55, "bursts": 7}
+      }
+    },
+    {
+      "name": "machine blasts",
+      "kind": "blasts",
+      "effects": [{"id": 18, "ticks": 60, "stage": "champion"}, {"id": 65, "ticks": 60, "stage": "ultimate"}],
+      "colors": "machine",
+      "stages": {
+        "rookie": {"size": 0.8, "bursts": 2},
+        "champion": {"size": 1.05, "bursts": 3},
+        "ultimate": {"size": 1.3, "bursts": 5},
+        "mega": {"size": 1.55, "bursts": 8}
+      }
+    },
+    {
+      "name": "machine scrap",
+      "kind": "scrap",
+      "effects": [{"id": 17, "ticks": 60, "stage": "ultimate"}],
+      "colors": "machine",
+      "stages": {
+        "rookie": {"size": 0.8, "bursts": 7},
+        "champion": {"size": 1.05, "bursts": 12},
+        "ultimate": {"size": 1.3, "bursts": 20},
+        "mega": {"size": 1.55, "bursts": 32}
+      }
+    },
+    {
+      "name": "dark bursts",
+      "kind": "dark",
+      "effects": [{"id": 6, "ticks": 54, "stage": "champion"}, {"id": 7, "ticks": 62, "stage": "ultimate"}],
+      "colors": "dark",
+      "stages": {
+        "rookie": {"size": 0.8, "bursts": 2},
+        "champion": {"size": 1.05, "bursts": 3},
+        "ultimate": {"size": 1.3, "bursts": 5},
+        "mega": {"size": 1.55, "bursts": 8}
+      }
+    },
+    {
+      "name": "dark needles",
+      "kind": "needles",
+      "effects": [{"id": 62, "ticks": 60, "stage": "ultimate"}],
+      "colors": "dark",
+      "stages": {
+        "rookie": {"size": 0.8, "bursts": 7},
+        "champion": {"size": 1.05, "bursts": 12},
+        "ultimate": {"size": 1.3, "bursts": 19},
+        "mega": {"size": 1.55, "bursts": 28}
+      }
+    },
+    {
+      "name": "dark beams",
+      "kind": "beams",
+      "effects": [{"id": 63, "ticks": 60, "stage": "ultimate"}],
+      "colors": "dark",
+      "stages": {
+        "rookie": {"size": 0.8, "bursts": 1},
+        "champion": {"size": 1.05, "bursts": 2},
+        "ultimate": {"size": 1.3, "bursts": 3},
+        "mega": {"size": 1.55, "bursts": 5}
       }
     }
   ],

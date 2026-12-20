@@ -10,7 +10,8 @@
    renderer. Colours are ramps of 7, dark to bright; nothing fades, it wears away to pieces, and only the smoke is see-through.
    Every attack's script plays the hit (effect 2) at the same moment and place as the technique's effect, so they are made as one: the hit
    ("kind": "hit", paint_hit) takes the colours of the technique's recipe and is smaller under it, and the fire grows out of it as it opens.
-   The strongest ones' pillars are a third kind ("pillar", paint_pillar): the stage is how many and how wide. */
+   The strongest ones' pillars are a third kind ("pillar", paint_pillar): the stage is how many and how wide.
+   The other elements' have a kind for each effect (fxelements.h), and their colours are one of "palettes", by name. */
 #include <math.h>
 #include <string.h>
 #include <SDL3/SDL.h>
@@ -25,7 +26,7 @@
 #define N 128 /* a piece's side */
 #define STEPS 32 /* the pictures of an effect, whatever it lasts */
 #define RUNS 8 /* as many as a script plays at once */
-#define RECIPES 8
+#define RECIPES 16
 #define EFFECTS 8
 #define BURSTS 12
 #define LEVELS 1024
@@ -34,8 +35,10 @@
 enum { PUFF, NOISE = 4, RING, STAR, SHARD, PIECES };
 static const char *const FILES[PIECES] = {"puff0", "puff1", "puff2", "puff3", "noise0", "ring0", "star0", "shard0"};
 static const char *const STAGES[] = {"", "rookie", "champion", "ultimate", "mega"};
-enum { NORMAL, ADVANTAGE, DISADVANTAGE, SMOKE, ACCENT, RAMPS }; /* a hit's advantage is its accent then */
-static const char *const RAMP_NAMES[RAMPS] = {"normal", "advantage", "disadvantage", "smoke", "accent"};
+enum { NORMAL, ADVANTAGE, DISADVANTAGE, SMOKE, ACCENT, BURNT, RAMPS }; /* ACCENT: the hit's and the elements'; BURNT: the elements' */
+static const char *const RAMP_NAMES[RAMPS] = {"normal", "advantage", "disadvantage", "smoke", "accent", "burnt"};
+enum { FIRE, HIT, PILLAR, RAIN, SPIRES, FROST, WHIRLS, BLADES, STRIKES, ORBS, BLASTS, SCRAP, DARK, NEEDLES, BEAMS, KINDS }; /* from RAIN on, fxelements.h */
+static const char *const KIND_NAMES[KINDS] = {"fire", "hit", "pillar", "rain", "spires", "frost", "whirls", "blades", "strikes", "orbs", "blasts", "scrap", "dark", "needles", "beams"};
 
 typedef struct {
     float size, at[BURSTS][2];
@@ -44,7 +47,7 @@ typedef struct {
 } Stage;
 
 typedef struct {
-    int effects, hit, pillar; /* hit, pillar: its kind, neither the fire's bursts */
+    int effects, kind;
     float column;
     unsigned last; /* the frame it last started, for those that come in a row */
     struct {
@@ -91,13 +94,17 @@ static int stage_named(Json *v) {
     return 0;
 }
 
-static int read_recipe(Json *j, Recipe *r) {
-    Json *v, *e;
+static int read_recipe(Json *j, Json *palettes, Recipe *r) {
+    Json *v, *e, *colors = json_get(j, "colors");
     int i, k;
 
     v = json_get(j, "kind");
-    r->hit = v != NULL && v->type == 's' && strcmp(v->str, "hit") == 0;
-    r->pillar = v != NULL && v->type == 's' && strcmp(v->str, "pillar") == 0;
+    while (v != NULL && (v->type != 's' || strcmp(v->str, KIND_NAMES[r->kind]) != 0)) {
+        if (++r->kind == KINDS) {
+            LOG("effects: recipes.json: no such kind");
+            return 0;
+        }
+    }
     v = json_get(j, "effects");
     for (i = 0; i < json_len(v) && r->effects < EFFECTS; i++) {
         e = json_at(v, i);
@@ -110,9 +117,12 @@ static int read_recipe(Json *j, Recipe *r) {
         }
         r->effects++;
     }
+    if (colors != NULL && colors->type == 's') {
+        colors = json_get(palettes, colors->str);
+    }
     for (i = 0; i < RAMPS; i++) {
-        v = json_get(json_get(j, "colors"), RAMP_NAMES[i]);
-        if (i == ACCENT && !r->hit) {
+        v = json_get(colors, RAMP_NAMES[i]);
+        if ((i == ACCENT && r->kind != HIT && r->kind < RAIN) || (i == BURNT && r->kind < RAIN)) {
             break;
         }
         if (json_len(v) != 7) {
@@ -133,13 +143,18 @@ static int read_recipe(Json *j, Recipe *r) {
         float spread;
 
         e = json_get(json_get(j, "stages"), STAGES[i]);
-        if (r->hit && e != NULL) {
+        if (r->kind == HIT && e != NULL) {
             s->size = num(e, "size", 0.1f, 4, 1);
             s->ticks = (int)num(e, "ticks", 4, 120, 24);
             s->rays = (int)num(e, "rays", 0, 40, 8);
             s->waves = (int)num(e, "waves", 0, 4, 1);
             s->sparks = (int)num(e, "sparks", 0, 60, 0);
             s->smoke = (int)num(e, "smoke", 0, 12, 0);
+            continue;
+        }
+        if (r->kind >= RAIN && e != NULL) {
+            s->size = num(e, "size", 0.1f, 4, 1);
+            s->bursts = (int)num(e, "bursts", 1, 300, 3);
             continue;
         }
         v = json_get(e, "layout");
@@ -222,7 +237,7 @@ static void load(void) {
     list = json_get(root, "recipes");
     for (i = 0; i < json_len(list) && s_count < RECIPES; i++) {
         SDL_zero(recipes[s_count]);
-        s_count += read_recipe(json_at(list, i), &recipes[s_count]);
+        s_count += read_recipe(json_at(list, i), json_get(root, "palettes"), &recipes[s_count]);
     }
     s_recipes = recipes;
     for (i = 1; i < 5; i++) {
@@ -683,6 +698,8 @@ static void paint_hit(Run *run, int f) {
     }
 }
 
+#include "fxelements.h"
+
 /* The recipe of EFFECT and, in *AT, which of its effects it is; NULL: none */
 static Recipe *find(int effect, int *at) {
     int i, k;
@@ -717,9 +734,9 @@ int native_effect_recipe(int effect, int with, int fighter, int critical, int ed
     run->stage = level != 0 ? level : r->effect[k].stage;
     run->critical = critical != 0, run->edge = edge;
     run->size = r->effect[k].size * (row ? 0.8f : 1);
-    run->ticks = r->hit ? r->stage[run->stage].ticks * (row ? 2 : 3) / 3 : r->effect[k].ticks; /* and shorter: the next is 20 ticks away */
+    run->ticks = r->kind == HIT ? r->stage[run->stage].ticks * (row ? 2 : 3) / 3 : r->effect[k].ticks; /* and shorter: the next is 20 ticks away */
     run->ground = 43 * r->stage[run->stage].size, run->above = 0, run->row = row;
-    run->under = r->hit && with > 0 && with != effect;
+    run->under = r->kind == HIT && with > 0 && with != effect;
     run->with = run->under ? find(with, &other) : NULL;
     run->seed = run->seed * 1664525 + 1013904223u + (Uint32)s_next * 7919;
     run->seed ^= native_frame() * 2654435761u; /* not the same ones each time the game is opened */
@@ -754,7 +771,7 @@ int native_recipe_draw(int set, int tick, float x, float y, float xs, int cx1, i
     }
     if (step != run->step && (run->step < 0 || s_painted[1] < 2)) { /* two in a frame: hits in a row would all fall in the same one */
         s_painted[1]++;
-        (run->r->hit ? paint_hit : run->r->pillar ? paint_pillar : paint)(run, step);
+        (run->r->kind == HIT ? paint_hit : run->r->kind == PILLAR ? paint_pillar : run->r->kind == FIRE ? paint : paint_element)(run, step);
         run->step = step;
         if (!gfx_image_update(run->img, &run->tex)) {
             run->step = -1;

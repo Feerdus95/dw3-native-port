@@ -222,7 +222,7 @@ const Lang LANG_FR = {
         [O_FIX_EQUIP] = {"Correctif emblèmes", "Les emblèmes de Recherche et de Contre-attaque restent actifs avec une arme qui empoisonne, paralyse, rend confus, met K.O. ou draine (Recherche pas avec une arme critique). Le Triple ne change pas."},
         [O_SAVE_ANYWHERE] = {"Sauvegarde partout", "Ajoute une ligne SAUVER au menu du terrain pour sauvegarder où vous êtes, pas seulement aux points de sauvegarde. Le chargement vous y ramène."},
         [O_CUSTOM_EFFECTS] = {"Effets perso", "Utilise les images propres des effets 2D de combat (data/mods/effects) au lieu de celles du jeu. Se change en jeu."},
-        [O_EFFECT_RECIPES] = {"Impacts dynamiques", "Les coups et le Feu changent selon le niveau de l'attaquant, les coups critiques et l'avantage. Se change en jeu."},
+        [O_EFFECT_RECIPES] = {"Impacts dynamiques", "Les coups et techniques changent selon le niveau de l'attaquant, les coups critiques et l'avantage. Se change en jeu."},
         [O_CUSTOM_SOUNDS] = {"Sons perso", "Joue les sons de coup que les mods donnent aux effets de combat, à la place de ceux du jeu. Se change en jeu."},
         [O_CUSTOM_SCRIPTS] = {"Scripts perso", "Joue les scripts de combat que les mods donnent à un Digimon, à la place de ceux du jeu. Se change en jeu."},
     },
