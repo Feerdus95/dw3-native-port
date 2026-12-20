@@ -16,6 +16,7 @@
 - **Digilog: the whole story checked against the game's events.** Fourteen steps asked for the wrong thing or named the wrong foe or place (Zanbamon, Vemmon, the General, Bulbmon, Qing Long City, the chiefs of Zhu Que, Bai Hu and Xuen Wu, the Genbu Leader, the Juggernaut...), and six now go moment by moment, with the map and minimap: Zanbamon in the Jungle Grave, the cave under Byakko City, the Suzaku Leader in the Catacomb, the Resistance, Amaterasu City and the cure for the Oinkmon. The Rusty Katana's quest is also found and completed in the Catacomb of later in the story, where it used to stay open for good.
 - **The Digimon's eyes follow the fight in fast forward.** From x2 on, a change of the eyes that fell on a tick not shown was lost: a Digimon left weak by a hit could stay with its eyes shut, and blinks got stuck half way.
 - **The partners move again in the field menu** with the classic-edit theme: the party cards' sprites play the game's own idle animation, at its pace, instead of standing on its first frame. For themes: the picture `disc:status/portraits_idle`, and `frame_anim` now also runs from a `frame` that is an expression.
+- **Fast forward no longer makes repeated sounds louder.** At x2, x3 and x5 a sound played on every tick, as the card battle's count, started two, three or five times at once, and was that much louder. It now starts once for each time the sound goes out, as at normal speed.
 
 ## v1.1.1
 

@@ -85,6 +85,7 @@ SAVED static Vab s_vab[MAX_VABS];
 SAVED static Sep s_sep[MAX_SEPS];
 SAVED static VoiceOwner s_owner[SPU_VOICES];
 SAVED static uint32_t s_age;
+static uint32_t s_heard; /* s_age when the mix last went out */
 SAVED static int s_tick_rate = 60;
 
 static uint32_t be(const uint8_t *p, int n) {
@@ -256,11 +257,33 @@ void SsVabClose(short id) {
 
 /* --- the game's own notes --- */
 
+void snd_heard(void) {
+    s_heard = s_age;
+}
+
+/* Fast forward runs several vsyncs for each one heard: a sound played in each (the card battle's count) would start that many
+   times at once, and be that many times as loud. The voice that began the same one since the last mix, or -1 */
+static int unheard_twin(int vab, int prog, int tone, int note) {
+    int n;
+
+    for (n = 0; g_ff_speed > 1 && n < SPU_VOICES; n++) {
+        VoiceOwner *o = &s_owner[n];
+
+        if (o->seq == NULL && (int32_t)(o->age - s_heard) >= 0 && o->vab == vab && o->prog == prog && o->tone == tone && o->note == note && playing(n)) {
+            return n;
+        }
+    }
+    return -1;
+}
+
 short SsUtKeyOn(short vab, short prog, short tone, short note, short fine, short voll, short volr) {
+    int twin;
+
     if (vab < 0 || vab >= MAX_VABS || !s_vab[vab].open || tone >= s_vab[vab].progs[prog & 127].tones) {
         return -1;
     }
-    return (short)start_voice(NULL, 0, vab, prog & 127, tone, note, voll, volr);
+    twin = unheard_twin(vab, prog & 127, tone, note);
+    return (short)(twin >= 0 ? twin : start_voice(NULL, 0, vab, prog & 127, tone, note, voll, volr));
 }
 
 short SsUtKeyOff(short voice, short vab, short prog, short tone, short note) {

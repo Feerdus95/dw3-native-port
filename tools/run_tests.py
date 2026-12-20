@@ -41,6 +41,7 @@ TESTS = {
     "stagefx": ["platform/stagefx.c", "platform/json.c"],
     "propcache": ["platform/json.c"],  # the test includes platform/stagefx.c
     "spu": [],  # the test includes platform/spu.c; the reverb's part needs the disc's exe, and is run by hand
+    "snd": [],  # the test includes platform/snd.c
     "options": ["platform/options.c"],
     "sources": None,
     "renderers": ["platform/ui_gl.c"] + [f"platform/{d}/{p.name}" for d in ("gl", "d3d12") for p in sorted((NATIVE / "platform" / d).glob("*.c"))],

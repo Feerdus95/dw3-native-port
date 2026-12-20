@@ -91,6 +91,7 @@ void audio_vblank(int rate) {
         frames = frames < base / 2 ? base / 2 : frames > base * 2 ? base * 2 : frames;
     }
     spu_render(buf, frames);
+    snd_heard();
     native_sfx_mix(buf, frames);
     if (g_log & LOG_SND) {
         static int count;

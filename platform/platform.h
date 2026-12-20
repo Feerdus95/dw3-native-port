@@ -125,6 +125,7 @@ int spu_cd_queued(void);
 void spu_cd_clear(void);
 void spu_render(int16_t *out, int frames);
 void audio_vblank(int rate); /* mixes and queues one vsync of sound */
+void snd_heard(void);        /* the mix went out: what starts from here on is heard in the next (snd.c) */
 void audio_mute(int on);     /* silence, while the window is inactive */
 void audio_lock(void);       /* the SPU's state, held while the audio thread may mix from it (audio.c's fill) */
 void audio_unlock(void);
