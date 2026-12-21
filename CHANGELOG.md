@@ -2,9 +2,10 @@
 
 ## Unreleased
 
+## v1.4.0
+
 - **Steal pity** (Mods tab and the launcher; `steal_pity`, off by default): each failed steal (Picking Claw, Snapping Claw) against a kind of enemy adds 1% to the next try against it, until a steal works. It is kept in memory only, so saves are untouched and closing the game starts it again.
 - **Scan tells the real chances.** The drop is shared among the enemies holding items (the game draws one of them), and a tree's prize, which always replaces it, shows at 100%. With Picking or Snapping Claw, a new row gives the chance a landed hit steals, with the steal pity bonus in green.
-
 - **Ladders and ledges on the minimap**: each ladder, drawn as a ladder from its foot to its top, and the ledges the player can jump down from (a violet triangle), in both looks of the minimap and in the whole map's legend. Only those open now are shown. Kulon mountain is full of them.
 
 ## v1.3.0
