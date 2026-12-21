@@ -32,6 +32,9 @@ int native_real_vsync(void);
 int native_next_real(void); /* what the game draws now will be shown (fast forward draws only that; etc.c) */
 int native_real_time(void); /* the vsyncs shown, as the game counts time (etc.c) */
 extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (mods.c; FIGHTSTG stats.c patch) */
+extern int g_steal_pity; /* steal_pity = 1: each failed steal against a species adds 1% to the next against it (mods.c; FIGHTSTG rolls.c patch) */
+#define NATIVE_STEAL_IDS 512 /* the battle table's ids are under it */
+extern unsigned short g_steal_misses[NATIVE_STEAL_IDS];
 extern int g_technique_visuals; /* technique_visuals = 1: mapped player technique effects (mods.c; WFIGHTMN techs.c patch) */
 extern int g_sober_disk_shops; /* sober_disk_shops = 1: Wizardmon sells Sober Disk and confused partners can use items */
 extern int g_battle_form_name; /* battle_form_name = 1: the battle HUD names the partner's current form (mods.c; STFIGHT hud.c patch) */

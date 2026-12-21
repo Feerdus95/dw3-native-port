@@ -220,6 +220,7 @@ const Lang LANG_FR = {
         [O_SOBER_DISK] = {"Objets en confusion", "Wizardmon vend le Sober Disk dans chaque boutique de ville, et un partenaire confus peut choisir Objet sous ses six commandes pour se soigner."},
         [O_HEAL_LEVELUP] = {"Soin au niveau sup.", "Un partenaire qui monte de niveau en combat récupère tous ses PV et PM."},
         [O_FIX_EQUIP] = {"Correctif emblèmes", "Les emblèmes de Recherche et de Contre-attaque restent actifs avec une arme qui empoisonne, paralyse, rend confus, met K.O. ou draine (Recherche pas avec une arme critique). Le Triple ne change pas."},
+        [O_STEAL_PITY] = {"Vol cumulatif", "Chaque vol raté contre un type d'ennemi ajoute 1 % au prochain essai contre lui, jusqu'au vol (ou à la fermeture du jeu)."},
         [O_SAVE_ANYWHERE] = {"Sauvegarde partout", "Ajoute une ligne SAUVER au menu du terrain pour sauvegarder où vous êtes, pas seulement aux points de sauvegarde. Le chargement vous y ramène."},
         [O_CUSTOM_EFFECTS] = {"Effets perso", "Utilise les images propres des effets 2D de combat (data/mods/effects) au lieu de celles du jeu. Se change en jeu."},
         [O_EFFECT_RECIPES] = {"Impacts dynamiques", "Les coups et techniques changent selon le niveau de l'attaquant, les coups critiques et l'avantage. Se change en jeu."},

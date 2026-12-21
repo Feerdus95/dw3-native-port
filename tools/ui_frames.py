@@ -329,6 +329,7 @@ def report_scan():
     strip("g4_rp_rowcur.png", [cursor_ring(c, 16, 5) for c in (0xFFFFFF, 0xBDF4FF, 0x00E6FF, 0xBDF4FF)])
     panel("g4_scan_body.png", 166, 137, 7)
     panel("g4_scan_body_c.png", 166, 110, 7)
+    panel("g4_scan_body_c2.png", 166, 124, 7)  # with the steal row
     panel("g4_rp_header.png", 126, 21, 5)
     panel("g4_rp_header_one.png", 94, 21, 5)
     panel("g4_rp_header_solo.png", 58, 21, 5)

@@ -230,7 +230,7 @@ void native_ui_who(int who[7], int name_id, int level, int state) {
     who[6] = state >= 0 && state < 3 ? state : 0; /* the HP alone; with a status (3) the caller knows better */
 }
 
-/* The Scan panel's tags and labels (243-247 the port's scan labels, 237 "Weak") */
+/* The Scan panel's tags and labels (243-247 and 275 the port's scan labels, 237 "Weak") */
 void native_ui_scan_tags(NativeUiScan *s, int name_id, int language) {
     int weak;
 
@@ -244,6 +244,7 @@ void native_ui_scan_tags(NativeUiScan *s, int name_id, int language) {
     own_text(language, 245, s->resist_label, sizeof s->resist_label);
     own_text(language, 246, s->drop_label, sizeof s->drop_label);
     own_text(language, 247, s->back_label, sizeof s->back_label);
+    own_text(language, 275, s->steal_label, sizeof s->steal_label);
 }
 
 /* The partner against the enemy, by the elements: it has the advantage when its element is one the enemy is weak to, the

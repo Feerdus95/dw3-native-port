@@ -255,6 +255,7 @@ own Digimon World 2 and Digimon World discs. A file in `data/mods/` still wins. 
     sober_disk_shops = 0 ; 1: Sober Disk in every city shop and Item while confused
     save_anywhere = 0    ; 1: a SAVE row in the field menu, to save anywhere
     fix_equip_stacking = 0 ; 1: Search and Counter Crest also work with special weapons
+    steal_pity = 0       ; 1: each failed steal against a kind of enemy adds 1% to the next try
     custom_effects = 1   ; 0: the game's own effect images, not data/mods/effects'
     effect_recipes = 0   ; 1: hits and techniques' impacts that change with level, critical hits and advantage
     custom_sounds = 1    ; 0: no effect sounds from data/mods/effects

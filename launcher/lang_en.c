@@ -220,6 +220,7 @@ const Lang LANG_EN = {
         [O_SOBER_DISK] = {"Items while confused", "Wizardmon sells Sober Disk in every city shop, and a confused partner can pick Item below the six confused commands to cure itself."},
         [O_HEAL_LEVELUP] = {"Heal on level up", "A partner that levels up in a battle gets its HP and MP back in full."},
         [O_FIX_EQUIP] = {"Crest fix", "Search and Counter Crest keep working with a weapon that poisons, paralyses, confuses, knocks out or drains (Search not with a critical weapon). Triple Crest is unchanged."},
+        [O_STEAL_PITY] = {"Steal pity", "Every failed steal against a kind of enemy adds 1% to the next try against it, until you steal (or close the game)."},
         [O_SAVE_ANYWHERE] = {"Save anywhere", "Adds a SAVE row to the field menu so you can save wherever you stand, not only at save points. Loading puts you back in the same spot."},
         [O_CUSTOM_EFFECTS] = {"Custom effects", "Plays the 2D battle effects' own images (data/mods/effects) instead of the game's. Switches in game."},
         [O_EFFECT_RECIPES] = {"Dynamic impacts", "Hits and impacts change with the attacker's level, critical hits and the element's advantage. Switches in game."},

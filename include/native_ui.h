@@ -143,9 +143,12 @@ typedef struct {
     int resists;                   /* the rows of resist */
     int resist_icon[NUI_SCAN_RESISTS], resist_element[NUI_SCAN_RESISTS], resist[NUI_SCAN_RESISTS]; /* icon 0: none */
     int has_drop;
-    int drop_chance;               /* the battle table's itemChance: in 1024ths, less one */
+    int drop_odds;                 /* the chance it leaves the item when the battle is won, in 10000ths: one roll a battle among the enemies
+                                      holding items; 10000 for a tree's prize, which takes its place */
     char drop[48];                 /* the item's name */
-    char stats_label[24], elements_label[24], weak_label[24], resist_label[24], drop_label[24], back_label[24];
+    int has_steal;                 /* the partner has a technique that steals (Picking or Snapping Claw) and there is something to steal */
+    int steal_odds, steal_bonus;   /* the chance a landed hit of the best of them steals, in 10000ths; steal_bonus: steal_pity's part of it */
+    char stats_label[24], elements_label[24], weak_label[24], resist_label[24], drop_label[24], back_label[24], steal_label[24];
 } NativeUiScan;
 void native_ui_scan(const NativeUiScan *s);
 /* Fills the attribute, the element and the labels in the game's language from the game's nameId (platform/ui_digimon.c) */

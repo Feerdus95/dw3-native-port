@@ -1,10 +1,9 @@
 --- a/src/battle/battle_mode/player_turn.c
 +++ b/src/battle/battle_mode/player_turn.c
-@@ -2,6 +2,38 @@
-    turn's action is picked. */
+@@ -3,6 +3,38 @@
  
  #include "battle/battle_mode.h"
-+
+ 
 +#ifdef NATIVE
 +/* blast_manual: whether the partner in front has its gauge full and can blast */
 +static s32 blastReady(void) {
@@ -36,9 +35,10 @@
 +    return turn != NULL && turn->state == TASK_RUN && ((turn->substate == 2 && turn->step == 0) || turn->substate == 3) ? 2 : 1;
 +}
 +#endif
- 
++
  /* Opens the command menu with the HUD, the partner view and the shot camera,
     then goes to the menu of the command picked */
+ static inline void runCommandMenu(PlayerTurn *task, PlayerTurnChild *children) {
 @@ -25,6 +57,11 @@
          task->tickCounter(task);
          /* fallthrough */
@@ -51,30 +51,67 @@
          if (task->result != -1) {
              task->command = task->result;
              switch (task->result) {
-@@ -49,11 +86,107 @@
+@@ -49,12 +86,186 @@
                  task->action = 1;
                  task->setSubstate(task, 0);
                  break;
--            }
--        }
--        break;
--    }
--}
 +#ifdef NATIVE
 +            case BATTLE_COMMAND_SCAN:
 +                task->setStep(task, 5); /* runScanPanel: the turn goes on */
 +                break;
 +#endif
-+            }
-+        }
-+        break;
+             }
+         }
+         break;
+     }
+ }
+ 
++#ifdef NATIVE
++/* The partner's best technique that steals (TECH_EFFECT_STEAL), of those its technique menu lists (tech_menu.c listSlotTechs): its entry's,
++   the signature one of a temporary Digimon, the ones the other entries pass on; 0 none */
++static s32 betterSteal(s32 best, s32 skill) {
++    s32 tech = skill & SKILL_ID;
++
++    if (tech == 0 || tech > (s32)(sizeof TECHS / sizeof TECHS[0]) || TECHS[tech - 1].effect != TECH_EFFECT_STEAL) {
++        return best;
 +    }
++    return best == 0 || TECHS[tech - 1].effectChance > TECHS[best - 1].effectChance ? tech : best;
 +}
 +
-+#ifdef NATIVE
++static s32 scanStealTech(void) {
++    s32 member = GAME.funcs.getPartyMember(FIGHTSTG_battle.state.active[0]);
++    BattleFighter *fighter = &FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]];
++    PartnerEntry entry;
++    s16 slots[4];
++    s32 best = 0;
++    s32 count;
++    s32 i;
++    s32 j;
++
++    if (member < 0) {
++        return 0;
++    }
++    if (fighter->id == DIGIMON_DATA[member].id) {
++        return betterSteal(0, DIGIMON_DATA[member].skills[6]);
++    }
++    if (fighter->temporary != 0) {
++        best = betterSteal(best, GET_DIGIMON(fighter->id)->skills[6]);
++    }
++    count = GAME.funcs.getPartnerSlots(member, slots);
++    for (i = 0; i < count && i < 3; i++) {
++        GAME.funcs.getPartnerEntry(member, slots[i], &entry);
++        for (j = 0; j < 6; j++) {
++            if (entry.id == fighter->id || (entry.skills[j] & SKILL_MARKED)) {
++                best = betterSteal(best, entry.skills[j]);
++            }
++        }
++    }
++    return best;
++}
++
 +/* Tells the interface theme (native_ui.h) the enemy in front, as the battle has it now: its battle table's entry, its level
-+   and strength from the encounter and its boosts (stats.c computeEnemyStats), the item it may leave and its chance
-+   (WFIGHTMN_endBattle: none when the item is 0 or less) */
++   and strength from the encounter and its boosts (stats.c computeEnemyStats), the item it may leave at the end, its chance
++   and the chance to steal it */
 +static void pushScan(void) {
 +    static NativeUiScan scan;
 +    s32 index = FIGHTSTG_battle.state.active[1];
@@ -82,6 +119,9 @@
 +    BattleTableEntry *entry = FIGHTSTG_battleTableFunc(fighter->id);
 +    TextTools tools;
 +    char *str;
++    s32 holders = 0;
++    s32 item;
++    s32 tech;
 +    s32 i;
 +
 +    __builtin_memset(&scan, 0, sizeof scan);
@@ -109,13 +149,46 @@
 +        scan.resist_element[i] = i + 1;
 +        scan.resist[i] = entry->resist[i];
 +    }
-+    if (fighter->item > 0) {
-+        str = tools.getString(FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_NAMES)), fighter->item);
++    /* the drop at the end (WFIGHTMN_endBattle): one roll a battle, for the enemy in the place drawn among those holding an item
++       (the count of them, from 0): a place without an item leaves nothing. A tree's prize replaces it */
++    for (i = 0; i < 3; i++) {
++        if (FIGHTSTG_battle.state.fighters[1][i].id != 0 && FIGHTSTG_battle.state.fighters[1][i].item != 0) {
++            holders++;
++        }
++    }
++    item = BATTLE_SETUP.hasPrize == 1 ? BATTLE_SETUP.prize : fighter->item;
++    if (item > 0) {
++        str = tools.getString(FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_NAMES)), item);
 +        if (str != NULL) {
 +            native_ui_utf8((const u8 *)str, scan.drop, sizeof scan.drop);
 +        }
 +        scan.has_drop = 1;
-+        scan.drop_chance = entry->itemChance;
++        scan.drop_odds = BATTLE_SETUP.hasPrize == 1 ? 10000 : index < holders ? (entry->itemChance + 1) * 10000 / 1024 / holders : 0;
++    }
++    /* stealing it (rolls.c FIGHTSTG_rollSteal, steal_pity's bonus in), for a landed hit of the partner's best technique that steals */
++    tech = BATTLE_SETUP.blocks[BATTLE_BLOCK_STEAL] || fighter->item <= 0 ? 0 : scanStealTech();
++    if (tech != 0) {
++        BattleStats saved[2];
++        s32 ratio;
++        s32 chance;
++        s32 bonus = 0;
++
++        __builtin_memcpy(saved, FIGHTSTG_battleFuncs.stats, sizeof saved);
++        FIGHTSTG_computeStats(SIDE_PLAYER, 1, FIGHTSTG_battle.state.active[0]);
++        FIGHTSTG_computeStats(SIDE_ENEMY, 0, FIGHTSTG_battle.state.active[1]);
++        ratio = FIGHTSTG_battleFuncs.stats[1].stats[BATTLE_STAT_SPEED] > 0
++                    ? FIGHTSTG_battleFuncs.stats[0].stats[BATTLE_STAT_SPEED] * 100 / FIGHTSTG_battleFuncs.stats[1].stats[BATTLE_STAT_SPEED] : 200;
++        if (ratio > 200) {
++            ratio = 200;
++        }
++        chance = entry->itemChance * ratio * ((TECHS[tech - 1].effectChance + FIGHTSTG_battleFuncs.stats[0].stealBonus) * 100 / 64) / 10000;
++        __builtin_memcpy(FIGHTSTG_battleFuncs.stats, saved, sizeof saved);
++        if (g_steal_pity && (u32)fighter->id < NATIVE_STEAL_IDS) {
++            bonus = g_steal_misses[fighter->id] * 1024 / 100;
++        }
++        scan.has_steal = 1;
++        scan.steal_odds = (chance + bonus < 1024 ? chance + bonus : 1024) * 10000 / 1024;
++        scan.steal_bonus = bonus * 10000 / 1024;
 +    }
 +    native_ui_scan(&scan);
 +}
@@ -161,10 +234,11 @@
 +    }
 +}
 +#endif
- 
++
  /* Opens the digivolve menu for the active partner and, once a Digimon is
     picked, makes digivolving the action */
-@@ -97,7 +230,12 @@
+ static inline void runDigivolveMenu(PlayerTurn *task, PlayerTurnChild *children) {
+@@ -97,7 +308,12 @@
          case -1:
              break;
          case -2:
@@ -177,7 +251,7 @@
              break;
          default:
              task->action = 3;
-@@ -202,6 +340,11 @@
+@@ -202,6 +418,11 @@
          task->tickCounter(task);
          /* fallthrough */
      case 1:
@@ -189,7 +263,7 @@
          switch (task->result) {
          case -1:
              break;
-@@ -209,6 +352,11 @@
+@@ -209,6 +430,11 @@
              task->action = 0;
              task->setSubstate(task, 0);
              break;
@@ -201,7 +275,7 @@
          default:
              task->action = -1;
              task->setSubstate(task, 0);
-@@ -261,8 +409,9 @@
+@@ -261,8 +487,9 @@
  
  /* The player's turn: substate 2 opens the command menu (runCommandMenu)
     and then the menu of its command (runDigivolveMenu, runItemMenu,
@@ -213,7 +287,7 @@
     and goes back to substate 0, which closes the children. The match depends on the menus'
     results being switches with case -1 first and on each of the two endings
     of the command menu's last step being written out. */
-@@ -272,6 +421,9 @@
+@@ -272,6 +499,9 @@
      switch (task->state) {
      case TASK_INIT:
      default:
@@ -223,7 +297,7 @@
          task->nextState(task);
          break;
      case TASK_RUN:
-@@ -281,7 +433,14 @@
+@@ -281,7 +511,14 @@
              switch (task->step) {
              case 0:
              default:
@@ -238,7 +312,7 @@
                  for (i = 1; i < 7; i++) {
                      if (children[i].task != NULL) {
                          children[i].task->setState(children[i].task, 3);
-@@ -317,6 +476,11 @@
+@@ -317,6 +554,11 @@
              case 4:
                  runSwitchMenu(task, children);
                  break;
@@ -250,7 +324,7 @@
              }
              break;
          case 3:
-@@ -325,6 +489,11 @@
+@@ -325,6 +567,11 @@
          case 4:
              runKnockOutSwitchMenu(task, children);
              break;

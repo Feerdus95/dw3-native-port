@@ -252,6 +252,11 @@ save_anywhere = 0
 # Crest is unchanged: a triple hit skips the weapon's effect.
 fix_equip_stacking = 0
 
+# 1: every failed steal (Picking Claw, Snapping Claw) against a kind of enemy
+# adds 1% to the next try against it, until a steal works. Kept in memory only:
+# closing the game starts it again. Scan shows the chance with the bonus.
+steal_pity = 0
+
 # 0: the battle effects' own images (data/mods/effects/<id>/*.png) are left
 # out and the game's play. Switches in game, from the Mods tab.
 custom_effects = 1

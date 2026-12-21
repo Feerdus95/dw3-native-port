@@ -14,7 +14,7 @@
 extern int NTSC_MODE; /* the game's: 60 Hz (its NTSC mode) rather than 50 */
 void SsSetTickMode(long mode);
 
-enum { FPS, SCALE, SUBPIXEL, DEPTH, WIDESCREEN, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, MOVIES, VSYNC, FULLSCREEN, WINDOW, INACTIVE, RUMBLE, DEADZONE, FAST_TEXT, FAST_FORWARD, FF_MENUS, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, CARDMON_ZONE, EXTRA_PACKS, BLADEGARURUMON, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, BLAST_MANUAL, SCAN_ENEMY, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, CUSTOM_EFFECTS, EFFECT_RECIPES, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, ICONS, CONTROLS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, BATTLE_CURSOR, QUIT_GAME, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, INTEGER_SCALE, SMAA, FSR, PRESET, UP_MODE, RENDERER, UI_THEME, DV_INDICATOR, DISPLAY_FPS, VRR, ITEMS };
+enum { FPS, SCALE, SUBPIXEL, DEPTH, WIDESCREEN, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, MOVIES, VSYNC, FULLSCREEN, WINDOW, INACTIVE, RUMBLE, DEADZONE, FAST_TEXT, FAST_FORWARD, FF_MENUS, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, CARDMON_ZONE, EXTRA_PACKS, BLADEGARURUMON, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, BLAST_MANUAL, SCAN_ENEMY, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, STEAL_PITY, CUSTOM_EFFECTS, EFFECT_RECIPES, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, ICONS, CONTROLS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, BATTLE_CURSOR, QUIT_GAME, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, INTEGER_SCALE, SMAA, FSR, PRESET, UP_MODE, RENDERER, UI_THEME, DV_INDICATOR, DISPLAY_FPS, VRR, ITEMS };
 
 /* the interfaces the menu offers, those whose folder is there; "classic" is the game's own */
 static const char *const THEMES[] = {"classic", "classic-edit"};
@@ -22,7 +22,7 @@ static const char *const THEME_NAMES[] = {"Original", "Classic-edit"};
 
 static const char *LABELS[ITEMS] = {
     "Frame rate", "Resolution", "Sub-pixel 3D", "Depth buffer", "Widescreen battles", "Perspective 3D", "Smooth 3D textures", "True colour", "Dithering", "Soft shadows", "Battle shadows", "Battle sky and fog", "Form name in battle", "Smooth movies", "VSync", "Fullscreen", "Window size", "Inactive window", "Vibration", "Stick deadzone",
-    "Fast text (hold X)", "Fast forward (Tab/R3)", "Menus in fast forward", "Fast travel (map, X)", "Objective on map", "Digilog (field menu)", "Minimap (L2)", "  Encounter sensor", "  Cardmon zone", "Extra starter packs", "BladeGarurumon", "Full EXP Share", "DV EXP for the bench", "Blast gauge per turn", "Manual blast (R2)", "Scan command", "Tech visual upgrade", "Items while confused", "Heal on level up", "Save anywhere", "Crest fix", "Custom effects", "Dynamic impacts", "Custom sounds", "Custom scripts", "3D Agumon (field)", "Custom Battle Digimons", "  Custom Agumon", "  Custom Veemon", "3D NPCs (field)",
+    "Fast text (hold X)", "Fast forward (Tab/R3)", "Menus in fast forward", "Fast travel (map, X)", "Objective on map", "Digilog (field menu)", "Minimap (L2)", "  Encounter sensor", "  Cardmon zone", "Extra starter packs", "BladeGarurumon", "Full EXP Share", "DV EXP for the bench", "Blast gauge per turn", "Manual blast (R2)", "Scan command", "Tech visual upgrade", "Items while confused", "Heal on level up", "Save anywhere", "Crest fix", "Steal pity", "Custom effects", "Dynamic impacts", "Custom sounds", "Custom scripts", "3D Agumon (field)", "Custom Battle Digimons", "  Custom Agumon", "  Custom Veemon", "3D NPCs (field)",
     "Button icons", "Controls", "Skip PRESS START", "Skip scenes (hold Sq)", "Game language", "Menu cursor wraps", "Remember battle command", "Quit game",
     "Sharpen", "Brightness", "Gamma", "Saturation", "Scanlines", "Integer scaling", "SMAA anti-aliasing", "Upscaling", "Preset", "Upscaler mode", "Renderer", "Interface", "DV EXP display", "Picture frame rate", "VRR (G-Sync / FreeSync)",
 };
@@ -30,7 +30,7 @@ static const char *LABELS[ITEMS] = {
 /* the tabs and their options, each list ending with -1 */
 #define TABS 4
 #define ROWS 12 /* the rows shown: the box stays the same size, a longer tab scrolls */
-#define MAX_ITEMS 28
+#define MAX_ITEMS 29
 static const char *TAB_NAMES[TABS] = {"Display", "Graphics", "Input", "Mods"};
 static const int TAB_ITEMS[TABS][MAX_ITEMS + 1] = {
 #ifdef _WIN64 /* the 32-bit build has OpenGL alone: no Renderer, no Upscaler mode (FSR 3.1 and DLSS are Direct3D 12's) */
@@ -41,7 +41,7 @@ static const int TAB_ITEMS[TABS][MAX_ITEMS + 1] = {
     {PRESET, SCALE, SUBPIXEL, DEPTH, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, SMAA, FSR, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, -1},
 #endif
     {ICONS, CONTROLS, FAST_FORWARD, FF_MENUS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, BATTLE_CURSOR, RUMBLE, DEADZONE, -1},
-    {FAST_TEXT, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, CARDMON_ZONE, EXTRA_PACKS, BLADEGARURUMON, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, BLAST_MANUAL, SCAN_ENEMY, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, CUSTOM_EFFECTS, EFFECT_RECIPES, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, -1},
+    {FAST_TEXT, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, CARDMON_ZONE, EXTRA_PACKS, BLADEGARURUMON, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, BLAST_MANUAL, SCAN_ENEMY, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, STEAL_PITY, CUSTOM_EFFECTS, EFFECT_RECIPES, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, -1},
 };
 
 static int s_open, s_tab, s_cursor[TABS], s_top[TABS], s_changed; /* s_top: the first row shown */
@@ -148,7 +148,7 @@ static int *const SWITCHES[ITEMS] = {
     [EXTRA_PACKS] = &g_extra_packs, [BLADEGARURUMON] = &g_bladegarurumon, [FULL_EXP_SHARE] = &g_full_exp_share, [DV_EXP_SHARE] = &g_dv_exp_share,
     [BLAST_PER_TURN] = &g_blast_per_turn, [BLAST_MANUAL] = &g_blast_manual, [SCAN_ENEMY] = &g_scan_enemy, [TECHNIQUE_VISUALS] = &g_technique_visuals,
     [SOBER_DISK_SHOPS] = &g_sober_disk_shops, [HEAL_LEVELUP] = &g_heal_on_levelup, [SAVE_ANYWHERE] = &g_save_anywhere,
-    [FIX_EQUIP] = &g_fix_equip_stacking, [CUSTOM_EFFECTS] = &g_custom_effects, [EFFECT_RECIPES] = &g_effect_recipes, [CUSTOM_SOUNDS] = &g_custom_sounds,
+    [FIX_EQUIP] = &g_fix_equip_stacking, [STEAL_PITY] = &g_steal_pity, [CUSTOM_EFFECTS] = &g_custom_effects, [EFFECT_RECIPES] = &g_effect_recipes, [CUSTOM_SOUNDS] = &g_custom_sounds,
     [CUSTOM_SCRIPTS] = &g_custom_scripts, [FIELD_MODEL3D] = &g_field_model3d, [FIELD_NPC3D] = &g_field_npc3d, [SKIP_START] = &g_skip_press_start,
     [SKIP_SCENES] = &g_skip_scenes, [MENU_WRAP] = &g_menu_wrap, [BATTLE_CURSOR] = &g_battle_cursor_memory, [VRR] = &g_vrr, [INTEGER_SCALE] = &g_integer_scale, [SMAA] = &g_smaa,
 };

@@ -18,7 +18,19 @@
           "y": 0,
           "w": 168,
           "h": 112,
-          "filter": "nearest"
+          "filter": "nearest",
+          "visible": "scan.has_steal == 0"
+        },
+        {
+          "type": "image",
+          "id": "frame2",
+          "src": "frames/g4_scan_body_c2.png",
+          "x": 0,
+          "y": 0,
+          "w": 168,
+          "h": 126,
+          "filter": "nearest",
+          "visible": "scan.has_steal == 1"
         },
         {
           "type": "text",
@@ -179,6 +191,47 @@
           "color": "$warn",
           "align": "right",
           "visible": "scan.has_drop == 1"
+        },
+        {
+          "type": "text",
+          "id": "steal_label",
+          "x": 8,
+          "y": 110,
+          "w": 30,
+          "h": 9,
+          "text": "{scan.steal_label}",
+          "font": "f1",
+          "size": 7.5,
+          "color": "$tag",
+          "visible": "scan.has_steal == 1"
+        },
+        {
+          "type": "text",
+          "id": "steal_bonus",
+          "x": 84,
+          "y": 109,
+          "w": 36,
+          "h": 10,
+          "text": "{scan.steal_bonus}",
+          "font": "f1",
+          "size": 8.5,
+          "color": "#9cf0b0",
+          "align": "right",
+          "visible": "scan.has_steal_bonus == 1"
+        },
+        {
+          "type": "text",
+          "id": "steal_pct",
+          "x": 122,
+          "y": 109,
+          "w": 36,
+          "h": 10,
+          "text": "{scan.steal_pct}",
+          "font": "f1",
+          "size": 8.5,
+          "color": "$warn",
+          "align": "right",
+          "visible": "scan.has_steal == 1"
         }
       ]
     },

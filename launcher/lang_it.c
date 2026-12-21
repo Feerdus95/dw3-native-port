@@ -220,6 +220,7 @@ const Lang LANG_IT = {
         [O_SOBER_DISK] = {"Oggetti in confusione", "Wizardmon vende il Sober Disk in ogni negozio di città, e un partner confuso può scegliere Oggetto sotto i sei comandi per curarsi."},
         [O_HEAL_LEVELUP] = {"Cura al livello su", "Un partner che sale di livello in battaglia recupera tutti i PS e PM."},
         [O_FIX_EQUIP] = {"Fix emblemi", "Gli emblemi Ricerca e Contrattacco continuano a funzionare con un'arma che avvelena, paralizza, confonde, mette K.O. o assorbe (Ricerca non con un'arma critica). Il Triplo non cambia."},
+        [O_STEAL_PITY] = {"Furto cumulativo", "Ogni furto fallito contro un tipo di nemico aggiunge 1% al prossimo tentativo contro di lui, finché non rubi (o chiudi il gioco)."},
         [O_SAVE_ANYWHERE] = {"Salva ovunque", "Aggiunge una riga SALVA al menu del campo per salvare dove ti trovi, non solo ai punti di salvataggio. Caricando torni nello stesso punto."},
         [O_CUSTOM_EFFECTS] = {"Effetti propri", "Usa le immagini proprie degli effetti 2D di battaglia (data/mods/effects) al posto di quelle del gioco. Si cambia in gioco."},
         [O_EFFECT_RECIPES] = {"Impatti dinamici", "I colpi e le tecniche cambiano con il livello dell'attaccante, i critici e il vantaggio. Si cambia in gioco."},

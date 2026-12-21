@@ -1,0 +1,40 @@
+--- a/src/battle/battle_mode/rolls.c
++++ b/src/battle/battle_mode/rolls.c
+@@ -330,6 +330,9 @@
+     s32 chance;
+     s32 power;
+     s32 roll;
++#ifdef NATIVE
++    s32 enemy;
++#endif
+ 
+     if (side == 0) {
+         if (BATTLE_SETUP.blocks[BATTLE_BLOCK_STEAL]) {
+@@ -354,10 +357,27 @@
+         }
+         power = (entry->effectChance + atk->stealBonus) * 100 / 64;
+         chance = FIGHTSTG_battleTableFunc(FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]].id)->itemChance * ratio * power / 10000;
++#ifdef NATIVE
++        /* steal_pity: each failed steal against this kind of enemy since the last steal adds 1% (memory only, mods.c) */
++        enemy = FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]].id;
++        if (g_steal_pity && (u32)enemy < NATIVE_STEAL_IDS) {
++            chance += g_steal_misses[enemy] * 1024 / 100;
++        }
++#endif
+         roll = RANDOM.next() % 1024;
+         if (roll < chance) {
++#ifdef NATIVE
++            if ((u32)enemy < NATIVE_STEAL_IDS) {
++                g_steal_misses[enemy] = 0;
++            }
++#endif
+             return 1;
+         }
++#ifdef NATIVE
++        if (g_steal_pity && (u32)enemy < NATIVE_STEAL_IDS && g_steal_misses[enemy] < 100) {
++            g_steal_misses[enemy]++;
++        }
++#endif
+     }
+     return 0;
+ }

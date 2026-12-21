@@ -20,6 +20,8 @@ int g_bladegarurumon = 1; /* bladegarurumon = 0: partners don't learn it (stfgtr
 int g_save_anywhere = 0; /* save_anywhere = 1: a SAVE row in the field menu (patches: main/menu/field_menu.c) */
 int g_save_from_menu = 0; /* the memory card screen was opened from that row: it goes back to the field */
 int g_fix_equip_stacking = 0; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (patches: battle/battle_mode/stats.c) */
+int g_steal_pity = 0; /* steal_pity = 1: each failed steal against a species adds 1% to the next try against it (patches: battle/battle_mode/rolls.c) */
+unsigned short g_steal_misses[NATIVE_STEAL_IDS]; /* steal_pity: the failed steals by the enemy's battle id since the last steal; memory only, never saved */
 int g_battle_form_name = 0; /* battle_form_name = 1: the HUD names the partner's current form (patches: battle/battle_mode/hud.c) */
 int g_menu_wrap = 0; /* menu_wrap = 1: a menu's cursor goes round at its ends (patches: native.h helpers) */
 int g_battle_cursor_memory = 0; /* battle_cursor_memory = 1: the battle's command menu opens on the last turn's command (patches: battle/battle_mode/player_turn.c) */

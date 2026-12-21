@@ -243,7 +243,12 @@ scan.resist[].value	number	0	9999	The resistance, the battle table's number
 scan.resist[].grade	number	-3	3	Magic of that element: -3..-1 weak (x2, x1.5, over x1), 0 neutral, 1..3 resisted (under x1, x0.75, x0.5)
 scan.has_drop	number	0	1	1: it may leave an item
 scan.drop	text	0	0	The item's name
-scan.drop_pct	text	0	0	The chance it leaves it ("1.6%")
+scan.drop_pct	text	0	0	The chance it leaves it when the battle is won ("1.7%"): shared among the enemies holding items; 100% for a tree's prize
+scan.has_steal	number	0	1	1: the partner has a technique that steals, and the enemy holds an item
+scan.steal_pct	text	0	0	The chance a landed hit of the partner's best stealing technique takes the item ("3.9%"), steal_pity's bonus in
+scan.has_steal_bonus	number	0	1	1: steal_pity has added to that chance
+scan.steal_bonus	text	0	0	steal_pity's part of it ("+4%")
+scan.steal_label	text	0	0	The word for stealing
 scan.stats_label	text	0	0	The word for stats
 scan.elements_label	text	0	0	The word for elements
 scan.weak_label	text	0	0	The word for weak

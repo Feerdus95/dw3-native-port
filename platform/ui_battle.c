@@ -45,7 +45,7 @@ void native_ui_report_partner(int index, const NativeUiReportPartner *p) {
 static NativeUiScan s_scan;
 static Uint64 s_scan_at;
 static int s_scan_grade[NUI_SCAN_RESISTS];
-static char s_scan_pct[16];
+static char s_scan_pct[16], s_steal_pct[16], s_steal_bonus[16];
 
 /* A resistance's grade by the share of a magic hit it lets through (dw3_decomp damage.c, FIGHTSTG_computeMagicDamage):
    -3..-1 weak (x2, x1.5, over x1), 0 neutral, 1..3 resists (under x1, x0.75, x0.5) */
@@ -61,9 +61,12 @@ void native_ui_scan(const NativeUiScan *s) {
     s_scan = *s;
     s_scan.resists = SDL_clamp(s_scan.resists, 0, NUI_SCAN_RESISTS);
     for (i = 0; i < s_scan.resists; i++) s_scan_grade[i] = scan_grade(s_scan.resist[i]);
-    tenths = ((s_scan.drop_chance + 1) * 1000 + 512) / 1024; /* in 1024ths less one: (chance + 1) / 1024 */
-    s_scan_pct[0] = 0;
+    tenths = (s_scan.drop_odds + 5) / 10;
+    s_scan_pct[0] = s_steal_pct[0] = s_steal_bonus[0] = 0;
     if (s_scan.has_drop) SDL_snprintf(s_scan_pct, sizeof s_scan_pct, "%d.%d%%", tenths / 10, tenths % 10);
+    tenths = (s_scan.steal_odds + 5) / 10;
+    if (s_scan.has_steal) SDL_snprintf(s_steal_pct, sizeof s_steal_pct, "%d.%d%%", tenths / 10, tenths % 10);
+    if (s_scan.has_steal && s_scan.steal_bonus > 0) SDL_snprintf(s_steal_bonus, sizeof s_steal_bonus, "+%d%%", (s_scan.steal_bonus + 50) / 100);
     s_scan_at = SDL_GetTicks();
 }
 
@@ -236,7 +239,12 @@ enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_
     X(SC_RESIST_GRADE, "scan.resist[].grade", UI_T_NUM, -3, 3, "Magic of that element: -3..-1 weak (x2, x1.5, over x1), 0 neutral, 1..3 resisted (under x1, x0.75, x0.5)") \
     X(SC_HAS_DROP, "scan.has_drop", UI_T_NUM, 0, 1, "1: it may leave an item") \
     X(SC_DROP, "scan.drop", UI_T_STR, 0, 0, "The item's name") \
-    X(SC_DROP_PCT, "scan.drop_pct", UI_T_STR, 0, 0, "The chance it leaves it (\"1.6%\")") \
+    X(SC_DROP_PCT, "scan.drop_pct", UI_T_STR, 0, 0, "The chance it leaves it when the battle is won (\"1.7%\"): shared among the enemies holding items; 100% for a tree's prize") \
+    X(SC_HAS_STEAL, "scan.has_steal", UI_T_NUM, 0, 1, "1: the partner has a technique that steals, and the enemy holds an item") \
+    X(SC_STEAL_PCT, "scan.steal_pct", UI_T_STR, 0, 0, "The chance a landed hit of the partner's best stealing technique takes the item (\"3.9%\"), steal_pity's bonus in") \
+    X(SC_HAS_BONUS, "scan.has_steal_bonus", UI_T_NUM, 0, 1, "1: steal_pity has added to that chance") \
+    X(SC_STEAL_BONUS, "scan.steal_bonus", UI_T_STR, 0, 0, "steal_pity's part of it (\"+4%\")") \
+    X(SC_STEAL_LABEL, "scan.steal_label", UI_T_STR, 0, 0, "The word for stealing") \
     X(SC_STATS_LABEL, "scan.stats_label", UI_T_STR, 0, 0, "The word for stats") \
     X(SC_ELEMENTS_LABEL, "scan.elements_label", UI_T_STR, 0, 0, "The word for elements") \
     X(SC_WEAK_LABEL, "scan.weak_label", UI_T_STR, 0, 0, "The word for weak") \
@@ -437,6 +445,9 @@ static int get(int id, const int idx[2], UiValue *o) {
         case SC_ELEMENT: o->str = s_scan.element; break;
         case SC_DROP: o->str = s_scan.has_drop ? s_scan.drop : ""; break;
         case SC_DROP_PCT: o->str = s_scan_pct; break;
+        case SC_STEAL_PCT: o->str = s_steal_pct; break;
+        case SC_STEAL_BONUS: o->str = s_steal_bonus; break;
+        case SC_STEAL_LABEL: o->str = s_scan.steal_label; break;
         case SC_STATS_LABEL: o->str = s_scan.stats_label; break;
         case SC_ELEMENTS_LABEL: o->str = s_scan.elements_label; break;
         case SC_WEAK_LABEL: o->str = s_scan.weak_label; break;
@@ -458,6 +469,8 @@ static int get(int id, const int idx[2], UiValue *o) {
             case SC_RESIST_VALUE: o->num = s_scan.resist[k]; break;
             case SC_RESIST_GRADE: o->num = s_scan_grade[k]; break;
             case SC_HAS_DROP: o->num = s_scan.has_drop; break;
+            case SC_HAS_STEAL: o->num = s_scan.has_steal; break;
+            case SC_HAS_BONUS: o->num = s_scan.has_steal && s_scan.steal_bonus > 0; break;
             default: return 0;
             }
         }
