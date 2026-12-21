@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.5.1
+
 - The Scan's Steal row shows again: it never came up, as no technique was taken for one that steals.
 
 ## v1.5.0
