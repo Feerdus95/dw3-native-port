@@ -72,7 +72,7 @@
 +static s32 betterSteal(s32 best, s32 skill) {
 +    s32 tech = skill & SKILL_ID;
 +
-+    if (tech == 0 || tech > (s32)(sizeof TECHS / sizeof TECHS[0]) || TECHS[tech - 1].effect != TECH_EFFECT_STEAL) {
++    if (tech == 0 || TECHS[tech - 1].effect != TECH_EFFECT_STEAL) {
 +        return best;
 +    }
 +    return best == 0 || TECHS[tech - 1].effectChance > TECHS[best - 1].effectChance ? tech : best;

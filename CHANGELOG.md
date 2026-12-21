@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Scan's Steal row shows again: it never came up, as no technique was taken for one that steals.
+
 ## v1.5.0
 
 - **Train Chip V can be stolen** from the Scorpiomon that carries it (Lv 54): the original blocks stealing in that battle, so the chip could only drop (1.7%). The Scan shows its Steal row there too.
