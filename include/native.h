@@ -34,6 +34,7 @@ int native_real_time(void); /* the vsyncs shown, as the game counts time (etc.c)
 extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (mods.c; FIGHTSTG stats.c patch) */
 extern int g_steal_pity; /* steal_pity = 1: each failed steal against a species adds 1% to the next against it (mods.c; FIGHTSTG rolls.c patch) */
 #define NATIVE_STEAL_IDS 512 /* the battle table's ids are under it */
+#define NATIVE_STEAL_UNBLOCKED 65 /* Train Chip V: stealable even in the battles that block stealing (rolls.c, the Scan) */
 extern unsigned short g_steal_misses[NATIVE_STEAL_IDS];
 extern int g_technique_visuals; /* technique_visuals = 1: mapped player technique effects (mods.c; WFIGHTMN techs.c patch) */
 extern int g_sober_disk_shops; /* sober_disk_shops = 1: Wizardmon sells Sober Disk and confused partners can use items */

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Train Chip V can be stolen** from the Scorpiomon that carries it (Lv 54): the original blocks stealing in that battle, so the chip could only drop (1.7%). The Scan shows its Steal row there too.
+
 ## v1.4.0
 
 - **Steal pity** (Mods tab and the launcher; `steal_pity`, off by default): each failed steal (Picking Claw, Snapping Claw) against a kind of enemy adds 1% to the next try against it, until a steal works. It is kept in memory only, so saves are untouched and closing the game starts it again.

@@ -1,6 +1,6 @@
 --- a/src/battle/battle_mode/rolls.c
 +++ b/src/battle/battle_mode/rolls.c
-@@ -330,6 +330,9 @@
+@@ -330,9 +330,16 @@
      s32 chance;
      s32 power;
      s32 roll;
@@ -9,8 +9,15 @@
 +#endif
  
      if (side == 0) {
++#ifdef NATIVE
++        if (BATTLE_SETUP.blocks[BATTLE_BLOCK_STEAL] && FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]].item != NATIVE_STEAL_UNBLOCKED) {
++#else
          if (BATTLE_SETUP.blocks[BATTLE_BLOCK_STEAL]) {
-@@ -354,10 +357,27 @@
++#endif
+             return 0;
+         }
+         if (FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]].item <= 0) {
+@@ -354,10 +361,27 @@
          }
          power = (entry->effectChance + atk->stealBonus) * 100 / 64;
          chance = FIGHTSTG_battleTableFunc(FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]].id)->itemChance * ratio * power / 10000;

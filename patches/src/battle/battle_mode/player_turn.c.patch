@@ -166,7 +166,7 @@
 +        scan.drop_odds = BATTLE_SETUP.hasPrize == 1 ? 10000 : index < holders ? (entry->itemChance + 1) * 10000 / 1024 / holders : 0;
 +    }
 +    /* stealing it (rolls.c FIGHTSTG_rollSteal, steal_pity's bonus in), for a landed hit of the partner's best technique that steals */
-+    tech = BATTLE_SETUP.blocks[BATTLE_BLOCK_STEAL] || fighter->item <= 0 ? 0 : scanStealTech();
++    tech = (BATTLE_SETUP.blocks[BATTLE_BLOCK_STEAL] && fighter->item != NATIVE_STEAL_UNBLOCKED) || fighter->item <= 0 ? 0 : scanStealTech();
 +    if (tech != 0) {
 +        BattleStats saved[2];
 +        s32 ratio;
