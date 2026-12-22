@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+- **Difficulty tab** in the in-game menu (Esc / Select) and the launcher, after j0an2's suggestions (#26; the DV EXP cap and multiplier ideas come from the Harmony mod) and mdshot10's request for EXP multipliers (#32). Everything starts at the original:
+  - **Random battles** at 0, 50, 100, 250 or 500%. At 0 only random battles stop; the story's and events' still come. The minimap's encounter sensor follows.
+  - **Always drop items**: every defeated enemy holding an item drops it, one after the other in the report, and Scan shows 100%.
+  - **Gym always works**: every training try, the bonus one too, even one that repeats the last bonus. The other stat's loss is still drawn.
+  - **No DV EXP cap**: a digivolution keeps the whole Digimon EXP of a battle, not 10 at most (50 past its EXP level), and can gain several levels at once.
+  - **EXP multiplier** (EXP and Digimon EXP) and **BIT multiplier**, apart: x1, x1.2, x2, x5 or x20. Any EXP multiplier lifts the DV EXP cap too.
+  - **Proxy cuts in %**: the HP Proxy and MP Proxy cut 10%, their Mega versions 20%, of the damage or MP cost, instead of a fixed 10 / 20 damage and 5 / 10 MP.
+
 ## v1.7.0
 
 - **Digilog: the Epic Weapons.** Each of the five (Invincible, Eternally, Super Nova, Punishment, Muramasa) is a side quest from its first piece on. It names the next step and its place: the part to buy and where (shown as needed), the smith for the partner in the party (on the Seabed, the pier to call Submarimon from), MetalEtemon last, and his order (the weapon to forge first). In the post-game it points to the underground smiths where the story's are gone.

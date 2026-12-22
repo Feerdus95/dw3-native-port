@@ -1,0 +1,12 @@
+--- a/src/field/field_mode/battle.c
++++ b/src/field/field_mode/battle.c
+@@ -46,6 +46,9 @@
+         if (area != 0) {
+             area--;
+             rate = FIELDSTG_battleRates[FIELDSTG_state.battles->battles[area]->count];
++#ifdef NATIVE
++            rate = native_encounter_step(rate); /* encounter_rate: 0 at 0%, so no random battle (an event's never comes here) */
++#endif
+             GAME.battleSteps -= rate;
+             if (GAME.battleSteps <= 0) {
+                 if (BATTLE_SETUP.randomBattles != 0) {

@@ -20,6 +20,28 @@ int g_bladegarurumon = 1; /* bladegarurumon = 0: partners don't learn it (stfgtr
 int g_save_anywhere = 0; /* save_anywhere = 1: a SAVE row in the field menu (patches: main/menu/field_menu.c) */
 int g_save_from_menu = 0; /* the memory card screen was opened from that row: it goes back to the field */
 int g_fix_equip_stacking = 0; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (patches: battle/battle_mode/stats.c) */
+int g_encounter_rate = 100; /* encounter_rate: the random battles' rate in % (0, 50, 100, 250, 500); patches: field/field_mode/battle.c */
+int g_always_drop = 0; /* always_drop = 1: every enemy holding an item drops it (battle/normal_battle/menu.c, report.c) */
+int g_gym_always_works = 0; /* gym_always_works = 1: every gym try works (menus/gym/actor.c) */
+int g_dv_exp_uncapped = 0; /* dv_exp_uncapped = 1: no cap of 10 / 50 on a battle's DV EXP (battle/report/growth.c); so with exp_rate */
+int g_exp_rate = 100, g_bit_rate = 100; /* exp_rate, bit_rate: the EXP and DV EXP, and the BIT, a battle gives, in % (report) */
+int g_proxy_percent = 0; /* proxy_percent = 1: the HP and MP (Mega) Proxy cut 10 / 20% (battle_mode/damage.c, boosts.c) */
+int g_drop_more[2]; /* always_drop: the items after BATTLE_RESULT.item, given one after the other by the report */
+static int s_step_rest; /* encounter_rate: the hundredths of a step not counted yet */
+
+/* A reward times a rate in %, from the 32-bit value (the game caps it after) */
+int native_rate(int value, int rate) {
+    return (int)((long long)value * rate / 100);
+}
+
+/* What a random battle's step takes off GAME.battleSteps (FIELDSTG_countBattleSteps) at encounter_rate; 0 at 0% */
+int native_encounter_step(int rate) {
+    s_step_rest += rate * g_encounter_rate;
+    rate = s_step_rest / 100;
+    s_step_rest %= 100;
+    return rate;
+}
+
 int g_steal_pity = 0; /* steal_pity = 1: each failed steal against a species adds 1% to the next try against it (patches: battle/battle_mode/rolls.c) */
 unsigned short g_steal_misses[NATIVE_STEAL_IDS]; /* steal_pity: the failed steals by the enemy's battle id since the last steal; memory only, never saved */
 int g_battle_form_name = 0; /* battle_form_name = 1: the HUD names the partner's current form (patches: battle/battle_mode/hud.c) */

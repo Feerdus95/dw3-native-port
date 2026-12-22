@@ -97,7 +97,7 @@ static void check_lang(const Lang *l)
         fail(l, "home screen", l->s[S_READY]);
     }
     int tabs = 0;
-    for (int i = S_DISPLAY; i <= S_MODS; i++) {
+    for (int i = S_DISPLAY; i <= S_DIFFICULTY; i++) {
         tabs += text_width(l->s[i], 1) + 18;
     }
     if (tabs > DESC_W) {

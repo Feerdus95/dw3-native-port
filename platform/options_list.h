@@ -73,5 +73,13 @@ OPTION(CUSTOM_VEEMON, "custom_veemon", K_BOOL, g_custom_veemon, 1, 0, 1, 1)
 OPTION(FIELD_NPC3D, "field_npc3d", K_BOOL, g_field_npc3d, 0, 0, 1, 1)
 OPTION_OWN(UI_THEME, "ui_theme", K_THEME, 0, 0, 1, 1)
 OPTION(DV_INDICATOR, "dv_indicator", K_DVSTYLE, g_dv_indicator, 0, 0, 2, 1)
+/* the Difficulty tab: percentages out of a list (options.h), and switches */
+OPTION(ENCOUNTER_RATE, "encounter_rate", K_ENCOUNTER, g_encounter_rate, 100, 0, 500, 0)
+OPTION(ALWAYS_DROP, "always_drop", K_BOOL, g_always_drop, 0, 0, 1, 1)
+OPTION(GYM_ALWAYS, "gym_always_works", K_BOOL, g_gym_always_works, 0, 0, 1, 1)
+OPTION(DV_UNCAPPED, "dv_exp_uncapped", K_BOOL, g_dv_exp_uncapped, 0, 0, 1, 1)
+OPTION(EXP_RATE, "exp_rate", K_REWARD, g_exp_rate, 100, 100, 2000, 0)
+OPTION(BIT_RATE, "bit_rate", K_REWARD, g_bit_rate, 100, 100, 2000, 0)
+OPTION(PROXY_PERCENT, "proxy_percent", K_BOOL, g_proxy_percent, 0, 0, 1, 1)
 #undef OPTION
 #undef OPTION_OWN

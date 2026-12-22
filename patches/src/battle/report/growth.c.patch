@@ -60,3 +60,14 @@
          id = DIGIMON_DATA[list[n].digimon - 1].id;
          if (GAME.funcs.getPartnerEntry(partner, id, &entry) >= 0 || id <= 0) {
              continue;
+@@ -307,6 +350,10 @@
+     GAME.funcs.getPartnerEntry(partner, id, &entry);
+     if (share <= 0) {
+         share = 1;
++#ifdef NATIVE
++    } else if (NATIVE_DV_UNCAPPED) {
++        /* dv_exp_uncapped (or exp_rate above x1): the whole share, the levels it makes all at once (addDigimonExp) */
++#endif
+     } else if (entry.level < digimon->expLevel) {
+         if (share > 10) {
+             share = 10;

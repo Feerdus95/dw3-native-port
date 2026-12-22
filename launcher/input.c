@@ -271,7 +271,7 @@ void screens_action(int a)
     case A_PREV:
     case A_NEXT:
         if (g_app.screen == SC_SETTINGS) {
-            g_app.tab = (g_app.tab + (a == A_NEXT ? 1 : 3)) % 4;
+            g_app.tab = (g_app.tab + (a == A_NEXT ? 1 : TAB_COUNT - 1)) % TAB_COUNT;
             g_app.sel[SC_SETTINGS] = 0;
         }
         break;

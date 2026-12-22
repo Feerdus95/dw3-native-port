@@ -1,0 +1,13 @@
+--- a/src/menus/gym/actor.c
++++ b/src/menus/gym/actor.c
+@@ -261,6 +261,11 @@
+ 
+ /* Sets the chance that the training works */
+ void STGTRAIN_setActorChance(TrainActor *actor, s32 chance) {
++#ifdef NATIVE
++    if (g_gym_always_works) {
++        chance = 100; /* gym_always_works: the tries and the bonus one, the sure fail of a last bonus too; the roll stays */
++    }
++#endif
+     actor->chance = chance;
+ }
