@@ -12,7 +12,7 @@
              result = 1;
          }
          break;
-@@ -178,13 +182,100 @@
+@@ -178,13 +182,105 @@
      return ret;
  }
  
@@ -77,10 +77,15 @@
 +    return mode < 736 || (mode == pickedMode && pickedExtra);
 +}
 +
++s32 native_story_at; /* when set, the state of the story the conditions are asked at (native.h) */
++
 +/* GAME.progress as the field's conditions see it */
 +s32 native_story_progress(void) {
 +    s32 mode = GAME.mode >= 0x200 && GAME.mode < 0x300 ? GAME.mode : GAME.fieldMode;
 +
++    if (native_story_at != 0) {
++        return native_story_at;
++    }
 +    if (GAME.progress != STORY_EXTRA || (mode >= 727 && mode <= 735) || native_extra_now(mode)) {
 +        return GAME.progress;
 +    }
@@ -106,20 +111,20 @@
  
 +#ifdef NATIVE
 +    /* the post-game: the Admin Center B1F's way to the Asuka sewers (WSTAG315, WSTAG320) is open again */
-+    if (index == 9 && GAME.progress == STORY_EXTRA && value != STORY_EXTRA) {
++    if (index == 9 && GAME.progress == STORY_EXTRA && value != STORY_EXTRA && native_story_at == 0) {
 +        return 1;
 +    }
 +#endif
      if (value >= min) {
          ret = max >= value;
      }
-@@ -320,6 +411,12 @@
+@@ -320,6 +416,12 @@
  
  /* Conditions 0x60: whether GAME.progress is `value` (mode != 0) or not */
  s32 checkProgress(s32 value, s32 mode) {
 +#ifdef NATIVE
 +    /* the post-game's normal stages: their last state, and STORY_EXTRA too (for what mods add) */
-+    s32 hit = GAME.progress == value || native_story_progress() == value;
++    s32 hit = (GAME.progress == value && native_story_at == 0) || native_story_progress() == value;
 +
 +    return mode != 0 ? hit : !hit;
 +#endif

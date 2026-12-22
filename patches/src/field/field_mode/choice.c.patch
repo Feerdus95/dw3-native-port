@@ -37,7 +37,7 @@
              children->event = FIELDSTG_startEvent(task->selection == 0 ? FIELDSTG_choices[task->type].events[0] : FIELDSTG_choices[task->type].events[1]);
              task->substate++;
              break;
-@@ -133,3 +156,202 @@
+@@ -133,3 +156,206 @@
  ASK_CHOICE(13)
  ASK_CHOICE(14)
  ASK_CHOICE(15)
@@ -80,7 +80,6 @@
 +} ServerBeam;
 +
 +static s32 serverPad; /* the pad the player leaves from, and so comes out at */
-+static s32 serverPadArmed; /* the player has been off the pads: the next one asks */
 +
 +/* The beam's map objects at TIME of its animations; hidden past their ends */
 +static void showBeam(s32 time) {
@@ -197,44 +196,49 @@
 +    ServerBeam *task = createTask(runServerBeam, sizeof(ServerBeam), 0);
 +
 +    task->arriving = 1;
-+    serverPadArmed = 0;
 +    return task;
 +}
 +
-+/* The player's control (field_mode/actor_control.c), each frame it has it: 1
-+   once the player steps on a pad of a Login Room, with fast travel on and the
-+   other one visited, and the question is asked; again after stepping off */
-+s32 native_server_pad(void) {
++/* The player's control (field_mode/actor_control.c), each frame it has it: on a
++   pad of a Login Room, with fast travel on and the other one visited, the
++   player has the triggers' balloon (FIELDSTG_offerTrigger), and cross asks
++   the question; 1 then */
++s32 native_server_pad(Actor *player) {
 +    s32 mode = GAME.funcs.getMode();
 +    s32 other = mode == NATIVE_LOGIN_ASUKA ? NATIVE_LOGIN_AMATERASU : NATIVE_LOGIN_ASUKA;
-+    Actor *player;
++    ActorChildren *children = player->children;
 +    FieldTask *field;
-+    s32 i;
++    s32 i = 4;
 +
-+    if (!g_fast_travel || (mode != NATIVE_LOGIN_ASUKA && mode != NATIVE_LOGIN_AMATERASU) || FIELDSTG_state.acting != 0) {
++    if ((mode != NATIVE_LOGIN_ASUKA && mode != NATIVE_LOGIN_AMATERASU) || FIELDSTG_state.acting != 0) {
 +        return 0;
 +    }
-+    player = TASK_REGISTRY.funcs.find(FIELD_TASK_ACTOR, -1, 0);
 +    field = TASK_REGISTRY.funcs.find(FIELD_TASK_FIELD, -1, -1);
-+    if (player == NULL || field == NULL || field->state != TASK_RUN) {
-+        return 0;
-+    }
-+    for (i = 0; i < 4; i++) {
-+        s32 x = player->tile.x - SERVER_PADS[i][2];
-+        s32 y = (player->tile.y - SERVER_PADS[i][3]) * 2;
++    if (field != NULL && field->state == TASK_RUN && g_fast_travel && FLAGS_00.checkCondition((other & 0xFF) | 0x2000, 1) == 1) {
++        for (i = 0; i < 4; i++) {
++            s32 x = player->tile.x - SERVER_PADS[i][2];
++            s32 y = (player->tile.y - SERVER_PADS[i][3]) * 2;
 +
-+        if (x * x + y * y <= 18 * 18) {
-+            break;
++            if (x * x + y * y <= 18 * 18) {
++                break;
++            }
 +        }
 +    }
 +    if (i == 4) {
-+        serverPadArmed = 1;
++        if (children->balloon != NULL && children->balloon->state != TASK_DONE) {
++            children->balloon->setState(children->balloon, TASK_DONE);
++        }
 +        return 0;
 +    }
-+    if (!serverPadArmed || FLAGS_00.checkCondition((other & 0xFF) | 0x2000, 1) != 1) {
++    if (children->balloon == NULL) {
++        children->balloon = FIELDSTG_createBalloon(0, 0, 6);
++    } else if (children->balloon->state == TASK_DONE) {
++        children->balloon->setState(children->balloon, TASK_RUN);
++    }
++    if (!(PAD.getPressed(0) & (1 << PAD_CROSS))) {
 +        return 0;
 +    }
-+    serverPadArmed = 0;
++    children->balloon->setState(children->balloon, TASK_KILL);
 +    serverPad = i;
 +    ((FieldChildren *)field->children)->event = FIELDSTG_startEvent(NATIVE_SERVER_EVENT);
 +    return 1;

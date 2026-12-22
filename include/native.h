@@ -332,12 +332,14 @@ int native_exit_live(const NativeExit *e); /* of the stage its mode runs now */
 int native_pick_extra(int mode); /* FIELDSTG_pickStage: MODE runs its extra stage (the underground's remembered) */
 int native_extra_now(int mode); /* MODE runs its extra stage now */
 int native_story_progress(void); /* GAME.progress as the field's conditions see it */
+extern int native_story_at; /* not 0: the conditions are asked at this state of the story (a talk's older lines, field_mode/actor_control.c) */
 int native_story_world(void); /* the same for the world out of a field (the journal) */
 int native_battles_count(const void *list); /* a stage's FieldBattles list's length, 30 for another list (stagemods.c) */
 /* The servers are switched at their Login Rooms (WSTAG225 and WSTAG226, in the
    extra chapter WSTAG925): with fast travel on, once the player has been to the
-   other one, stepping on one of the four pads asks (FIELDSTG_runChoice) and the
-   first login's beam takes the player there (field_mode/choice.c) */
+   other one, the four pads show the triggers' balloon, cross asks
+   (FIELDSTG_runChoice) and the first login's beam takes the player there
+   (field_mode/choice.c) */
 #define NATIVE_LOGIN_ASUKA 519
 #define NATIVE_LOGIN_AMATERASU 630
 #define NATIVE_SERVER_EVENT 7999 /* no stage's: FIELDSTG_startEvent's own (field_mode/event.c): the question, */
@@ -348,7 +350,8 @@ int native_battles_count(const void *list); /* a stage's FieldBattles list's len
 void *FIELDSTG_askServer(void);
 void *FIELDSTG_leaveServer(void);
 void *FIELDSTG_enterServer(void);
-int native_server_pad(void); /* the player's control: 1 when a pad asks */
+struct Actor;
+int native_server_pad(struct Actor *player); /* the player's control: 1 when a pad asks */
 
 /* Soft shadows (soft_shadows, the options menu): the field's actors' shadow
    subtracted from the ground rather than a grey disc over it, and on the

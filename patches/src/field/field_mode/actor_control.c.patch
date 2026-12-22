@@ -6,7 +6,7 @@
      if (FIELDSTG_state.menuOpen == 0 && FIELDSTG_state.busy == 0 && FIELDSTG_state.battleStarting == 0) {
 +#ifdef NATIVE
 +        native_skip_free(); /* skip_scenes: the player has the controls, a skip under way stops (native.h) */
-+        if (native_server_pad()) { /* a Login Room's pad asks for the other server (native.h) */
++        if (native_server_pad(actor)) { /* a Login Room's pad asks for the other server (native.h) */
 +            return;
 +        }
 +#endif
@@ -339,3 +339,66 @@
      set = actor->animSet;
      file = actor->animFile & 0xFFFF0000;
      if (actor->loadedSet != set) {
+@@ -1299,6 +1592,52 @@
+     }
+ }
+ 
++#ifdef NATIVE
++/* A line the disc has only a stand-in for, "43" or "a" */
++static s32 noTalkLine(s32 *text, s32 entry) {
++    const u8 *line = (const u8 *)text + text[entry + 1];
++
++    return (line[0] == 0x08 && line[1] == 0x07 && line[2] == 0) || (line[0] == 0x28 && line[1] == 0);
++}
++
++/* The original never let the player talk to most characters at
++   STORY_MOVIE_BATTLES, the post-game's state (native.h), and their lines are
++   stand-ins: the character says its last real one up to the arrest of the
++   A.o.A's president instead (not the crisis' after it), from its entry at the
++   same place or, failing that, anywhere in the field, or just "..." */
++static void nativeTalkLine(Actor *actor, Speech *speech) {
++    static s32 DOTS[] = {1, 8, 0x05010501, 0x02020501, 0x00000002};
++    FieldActorEntry **list;
++    FieldTalk *talk;
++    s32 *text = speech->text;
++    s32 anywhere;
++
++    if (text == NULL || !noTalkLine(text, speech->entry)) {
++        return;
++    }
++    for (anywhere = 0; anywhere < 2; anywhere++) {
++        for (native_story_at = STORY_PRESIDENT_ARRESTED; native_story_at > 0; native_story_at--) {
++            for (list = FIELDSTG_state.actors; *list != NULL; list++) {
++                if ((*list)->id != actor->entry->id || (*list)->talks == NULL ||
++                    (!anywhere && ((*list)->x != actor->entry->x || (*list)->y != actor->entry->y)) ||
++                    ((*list)->conditions != NULL && FLAGS_00.checkConditions((*list)->conditions) != 1)) {
++                    continue;
++                }
++                for (talk = (*list)->talks; talk->conditions != NULL && FLAGS_00.checkConditions(talk->conditions) != 1; talk++) {
++                }
++                if (talk->entry > 0 && talk->entry < text[0] && !noTalkLine(text, talk->entry)) {
++                    speech->entry = talk->entry;
++                    native_story_at = 0;
++                    return;
++                }
++            }
++        }
++    }
++    speech->text = DOTS;
++    speech->entry = 0;
++}
++#endif
++
+ /* ACTOR_TALK: the character's first talk whose conditions hold, then the
+    player's control back and the talk's flag actions */
+ static inline void runTalk(Actor *actor, ActorChildren *children) {
+@@ -1332,6 +1671,9 @@
+         } else {
+             children->speech = FIELDSTG_createTalk(actor->talkPartner, talk->entry);
+         }
++#ifdef NATIVE
++        nativeTalkLine(actor, children->speech);
++#endif
+         if (isTreasure) {
+             FIELDSTG_setActorAnim(actor, ACTOR_ANIM_OPEN);
+             SOUND.playSound(SOUND_TRESUREB);
