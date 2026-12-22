@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.7.0
+
 - **Digilog: the Epic Weapons.** Each of the five (Invincible, Eternally, Super Nova, Punishment, Muramasa) is a side quest from its first piece on. It names the next step and its place: the part to buy and where (shown as needed), the smith for the partner in the party (on the Seabed, the pier to call Submarimon from), MetalEtemon last, and his order (the weapon to forge first). In the post-game it points to the underground smiths where the story's are gone.
 - **Digilog in the post-game:** forge the five Epic Weapons, then each leader still to fight, with its place, then Kurt at the Arena.
 - **Zanbamon fights again in the post-game** (Catacomb, Amaterasu): the character from the story's last state, back since v1.6.0, marked him beaten with no fight and no Rusty Katana.
