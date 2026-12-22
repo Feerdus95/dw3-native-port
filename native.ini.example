@@ -295,26 +295,53 @@ custom_veemon = 1
 # 0 = sprites (default). Experimental.
 field_npc3d = 0
 
-# The randomizer (the launcher's Randomizer tab). 1: a new game out of a seed, on a memory card of its own
+# The randomizer (the launcher's Randomizer page). 1: a new game out of a seed, on a memory card of its own
 # (saves/rando-<seed>-<id>.mcd): your normal saves aren't touched. What went where is in the .spoiler.txt beside it.
-# The seed and the categories below are the run: changing one is another run, with another card.
+# The seed and the options below, but the last three, are the run: changing one is another run, with another card.
 randomizer = 0
 # eight hexadecimal digits
 #rando_seed = 00000000
+# the random encounters, Cardmon with them, and the event battles
 rando_encounters = 1
+rando_cardmon = 1
 rando_bosses = 1
+# the starter packs; the partners' stats, resistances, HP and MP (they start between these) and how fast they level up
 rando_partners = 1
+rando_stats = 1
+rando_resists = 1
+rando_vitals = 1
+rando_hp_min = 130
+rando_hp_max = 180
+rando_mp_min = 10
+rando_mp_max = 200
+rando_leveling = 1
+# what each Digimon learns, and what it digivolves into
 rando_techs = 1
+rando_signatures = 1
 rando_digivolutions = 1
+# the item shops' stock, every item's price, the inns' prices, the auctions; the prices, the cards' too, in % of the game's
 rando_shops = 1
+rando_prices = 1
+rando_inns = 1
+rando_auctions = 1
+rando_price_min = 50
+rando_price_max = 150
+# the chests: how many of a hundred hold bits, and how many bits (100, 300, 600, 1000, 1600, 3000, 5000 or 8500)
 rando_chests = 1
-# how many of a hundred chests hold bits
 rando_chest_bits = 25
+rando_gift_min = 100
+rando_gift_max = 8500
+# the card shops with their prices, the boosters and the starter deck
 rando_cards = 1
+rando_boosters = 1
+rando_deck = 1
+# the places' music and the battles'; the random battles' backdrops
 rando_music = 0
+rando_battle_music = 0
 rando_backdrops = 1
-# the battles' EXP and bits, in %: these two can change halfway through a run
+# what a battle gives, in %: EXP, the digivolutions' EXP and bits. These can change halfway through a run
 rando_exp = 100
+rando_dv_exp = 100
 rando_bits = 100
 
 # 1: debug keys. F1 the developers' stage select (stages, sound test, test

@@ -106,9 +106,9 @@ static int draw(Bag *b, const int16_t *list, int n) {
     return 0;
 }
 
-/* PRICE at 50 to 150%, to tens from 100 on */
+/* PRICE at the run's least to most %, to tens from 100 on */
 static int vary(RandoRng *r, int price, int most) {
-    int p = price * rando_range(r, 50, 150) / 100;
+    int p = price * rando_range(r, g_rando.range[RR_PRICE_MIN], g_rando.range[RR_PRICE_MAX]) / 100;
 
     if (p >= 100) {
         p -= p % 10;
@@ -355,14 +355,22 @@ static void starter_deck(void) {
 }
 
 void rando_economy_apply(void) {
-    if (rando_has(RC_SHOPS)) {
+    if (rando_has(RC_PRICES)) {
         item_prices();
+    }
+    if (rando_has(RC_SHOPS)) {
         item_shops();
+    }
+    if (rando_has(RC_INNS)) {
         inns();
     }
     if (rando_has(RC_CARDS)) {
         card_shops();
+    }
+    if (rando_has(RC_BOOSTERS)) {
         card_packs();
+    }
+    if (rando_has(RC_DECK)) {
         starter_deck();
     }
 }
@@ -434,7 +442,7 @@ void rando_economy_stage(const char *stage) {
     const char *place;
     RandoRng r;
 
-    if (!rando_has(RC_MUSIC) && !rando_has(RC_BACKDROPS)) {
+    if (!rando_has(RC_MUSIC) && !rando_has(RC_BATTLE_MUSIC) && !rando_has(RC_BACKDROPS)) {
         return;
     }
     place = rando_place();
@@ -459,7 +467,7 @@ void rando_economy_stage(const char *stage) {
             if (b == NULL || b->encounter == 0) { /* an empty place of the list */
                 continue;
             }
-            if (rando_has(RC_MUSIC)) {
+            if (rando_has(RC_BATTLE_MUSIC)) {
                 rando_seed_at(&r, g_rando.seed, "battle music", stage, at);
                 const Tune *t = &BATTLE_TUNES[rando_below(&r, COUNT(BATTLE_TUNES))];
 

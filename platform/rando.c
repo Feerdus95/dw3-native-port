@@ -12,9 +12,13 @@
 
 RandoRun g_rando;
 int g_randomizer = 0; /* randomizer = 1 */
-int g_rando_encounters = 1, g_rando_bosses = 1, g_rando_partners = 1, g_rando_techs = 1, g_rando_digivolutions = 1, g_rando_shops = 1,
-    g_rando_chests = 1, g_rando_cards = 1, g_rando_music = 0, g_rando_backdrops = 1; /* by RC_* */
-int g_rando_chest_bits = 25, g_rando_exp = 100, g_rando_bits = 100;
+#define CATEGORY(up, low) int g_rando_##low = RC_USUAL >> RC_##up & 1;
+RANDO_CATEGORIES(CATEGORY)
+#undef CATEGORY
+#define RANGE(up, low, usual, readers) int g_rando_##low = usual;
+RANDO_RANGES(RANGE)
+#undef RANGE
+int g_rando_exp = 100, g_rando_dv_exp = 100, g_rando_bits = 100;
 static uint32_t s_seed;
 static char s_base[32];
 /* the spoiler while it is made: the stages add to their sections in turn, so each is kept apart until all are in */
@@ -35,8 +39,9 @@ void native_rando_ini(const char *key, const char *value) {
 }
 
 static unsigned categories(void) {
-    const int on[RC_COUNT] = {g_rando_encounters, g_rando_bosses, g_rando_partners, g_rando_techs, g_rando_digivolutions,
-                              g_rando_shops, g_rando_chests, g_rando_cards, g_rando_music, g_rando_backdrops};
+#define CATEGORY(up, low) g_rando_##low,
+    const int on[RC_COUNT] = {RANDO_CATEGORIES(CATEGORY)};
+#undef CATEGORY
     unsigned cats = 0;
 
     for (int i = 0; i < RC_COUNT; i++) {
@@ -174,8 +179,10 @@ static void stamp(void) {
         LOG("randomizer: can't write %s", path);
         return;
     }
-    fprintf(f, "version = %d\nrando_seed = %08X\ncategories = %03X\nrando_chest_bits = %d\n", RANDO_VERSION, (unsigned)g_rando.seed, g_rando.cats,
-            g_rando.chest_bits);
+    fprintf(f, "version = %d\nrando_seed = %08X\ncategories = %03X\n", RANDO_VERSION, (unsigned)g_rando.seed, g_rando.cats);
+#define RANGE(up, low, usual, readers) fprintf(f, "rando_" #low " = %d\n", g_rando.range[RR_##up]);
+    RANDO_RANGES(RANGE)
+#undef RANGE
     fclose(f);
 }
 
@@ -185,8 +192,11 @@ void native_rando_apply(int off) {
     if (!g_randomizer || off) {
         return;
     }
-    g_rando = (RandoRun){1, s_seed, categories(), g_rando_chest_bits};
-    native_rando_base(s_base, g_rando.seed, native_rando_id(g_rando.seed, g_rando.cats, g_rando.chest_bits));
+#define RANGE(up, low, usual, readers) g_rando_##low,
+    g_rando = (RandoRun){1, s_seed, categories(), {RANDO_RANGES(RANGE)}};
+#undef RANGE
+    native_rando_order(g_rando.range);
+    native_rando_base(s_base, g_rando.seed, native_rando_id(g_rando.seed, g_rando.cats, g_rando.range));
     g_card_base = s_base;
     snprintf(path, sizeof path, "%s/../saves", data_dir());
     SDL_CreateDirectory(path);

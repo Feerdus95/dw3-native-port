@@ -172,12 +172,21 @@ void option_value(int o, const Lang *l, char *out, int size)
         if (v == 0) {
             SDL_snprintf(out, size, "%s", DEF[o].min == 0 ? l->s[S_OFF] : "0");
         } else {
-            SDL_snprintf(out, size, DEF[o].min == 0 ? "%d" : "%+d", v);
+            SDL_snprintf(out, size, DEF[o].min >= 0 ? "%d" : "%+d", v);
         }
         break;
     default: SDL_snprintf(out, size, "%s", v == 0 ? l->s[S_AUTO] : v == 9 ? l->s[S_KEYBOARD] : ICON_NAMES[v]); break;
     }
 }
 
+void option_set(int o, int v)
+{
+    v = SDL_clamp(v, DEF[o].min, DEF[o].max);
+    s_dirty[o] |= s_value[o] != v;
+    s_value[o] = (short)v;
+}
+
+bool option_is_switch(int o) { return DEF[o].kind == K_BOOL; }
+int option_unit(int o) { return DEF[o].step; }
 bool option_is_off(int o) { return (DEF[o].kind == K_BOOL && !s_value[o]); }
 int option_int(int o) { return s_value[o]; }

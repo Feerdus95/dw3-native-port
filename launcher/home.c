@@ -8,7 +8,7 @@
 #define GAME_NAME "Digimon World 2003 (Europe)"
 
 enum {
-    BAR_H = 28, MARGIN = 16, NAV_X = 160, NAV_PAD = 3, NAV_END_MAX = 444, TITLE_X = 38, TITLE_Y = 38, SUB_Y = 66,
+    BAR_H = 28, MARGIN = 16, NAV_X = 111, NAV_PAD = 3, NAV_END_MAX = 444, TITLE_X = 38, TITLE_Y = 38, SUB_Y = 66,
     CHIPS_Y = 86, CHIP_H = 14, CHIP_GAP = 6, BTN_Y = 108, BTN_H = 34, BTN_GAP = 10, SCENE_BASE = 200,
     TEAM_Y = 152, CARD_Y = 166, CARD_W = 144, CARD_H = 30, CARD_GAP = 8
 };
@@ -18,7 +18,7 @@ static bool inside(SDL_Rect r, int x, int y) { return x >= r.x && x < r.x + r.w 
 /* ---- where things are, for the language given: drawing, the mouse and --check use the same numbers ---- */
 
 /* the pages, left to right */
-static const short PAGES[4] = {S_PLAY, S_SETTINGS, S_SAVES, S_TOOLS};
+static const short PAGES[] = {S_PLAY, S_SETTINGS, S_SAVES, S_TOOLS, S_RANDO};
 
 static SDL_Rect nav_rect(const Lang *l, int id)
 {
@@ -67,7 +67,8 @@ static SDL_Rect rect_of(const Lang *l, int id, const char *tag)
     case S_QUIT: return quit_rect(l);
     case S_SETTINGS:
     case S_SAVES:
-    case S_TOOLS: return nav_rect(l, id);
+    case S_TOOLS:
+    case S_RANDO: return nav_rect(l, id);
     case S_RELEASE: return chip_rect(l, 2, tag);
     default: return (SDL_Rect){0, 0, 0, 0};
     }
@@ -80,7 +81,7 @@ static void team_info(const Lang *l, const Team *t, char *out, int size)
 
 int bar_hit(int x, int y)
 {
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < (int)SDL_arraysize(PAGES); i++) {
         if (inside(nav_rect(L, PAGES[i]), x, y)) {
             return PAGES[i];
         }
@@ -93,8 +94,8 @@ bool home_fits(const Lang *l)
     const Team worst = {.when = "2026-10-28 13:23", .hours = 999, .minutes = 59};
     char info[96];
     team_info(l, &worst, info, sizeof info);
-    const SDL_Rect tools = nav_rect(l, S_TOOLS), chip = chip_rect(l, 2, "v99.99.99"), quit = quit_rect(l);
-    return tools.x + tools.w <= NAV_END_MAX && text_width(l->s[S_READY], 2) <= 340 && text_width(l->s[S_TAGLINE], 1) <= NAV_X - TITLE_X - 2 &&
+    const SDL_Rect last = nav_rect(l, S_RANDO), chip = chip_rect(l, 2, "v99.99.99"), quit = quit_rect(l);
+    return last.x + last.w <= NAV_END_MAX && text_width(l->s[S_READY], 2) <= 340 && text_width("WORLD 2003", 1) <= NAV_X - TITLE_X - 2 &&
            chip.x + chip.w <= SCREEN_W - MARGIN && quit.x + quit.w <= SCREEN_W - MARGIN &&
            text_width(l->s[S_TEAM], 1) + text_width(info, 1) + 24 <= SCREEN_W - 2 * MARGIN && text_width(l->s[S_NO_TEAM], 1) <= SCREEN_W - 2 * MARGIN &&
            MARGIN + text_width(GAME_NAME, 1) + 12 + text_width(l->s[S_RANDO], 1) + text_width(" 00000000", 1) <= 376; /* short of the moon */
@@ -160,9 +161,9 @@ void bar_draw(int page, int cur)
     fill_alpha(0, 0, SCREEN_W, BAR_H, C_BG, 235);
     fill(0, BAR_H - 1, SCREEN_W, 1, C_RULE);
     art_icon(3, 3);
-    text(TITLE_X, 3, 1, C_GOLD, "DIGIMON WORLD 2003");
-    text(TITLE_X, 14, 1, C_SOFT, l->s[S_TAGLINE]);
-    for (int i = 0; i < 4; i++) {
+    text(TITLE_X, 3, 1, C_GOLD, "DIGIMON");
+    text(TITLE_X, 14, 1, C_GOLD, "WORLD 2003");
+    for (int i = 0; i < (int)SDL_arraysize(PAGES); i++) {
         const SDL_Rect t = nav_rect(l, PAGES[i]);
         const bool sel = PAGES[i] == cur, here = PAGES[i] == page;
         if (sel) {
@@ -237,7 +238,7 @@ static void draw_team(const Lang *l)
 bool home_on_bar(void)
 {
     const Row *r = &rows()[g_app.sel[SC_HOME]];
-    return r->kind == R_LANGUAGE || (r->kind == R_ACTION && (r->id == S_SETTINGS || r->id == S_SAVES || r->id == S_TOOLS || (r->id == S_PLAY && g_app.playtab)));
+    return r->kind == R_LANGUAGE || (r->kind == R_ACTION && (r->id == S_SETTINGS || r->id == S_SAVES || r->id == S_TOOLS || r->id == S_RANDO || (r->id == S_PLAY && g_app.playtab)));
 }
 
 void home_draw(void)

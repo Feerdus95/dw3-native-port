@@ -82,7 +82,7 @@ void rando_chests_apply(void) {
     RandoRng r;
     int *pool, n = 0;
 
-    if (!rando_has(RC_SHOPS)) {
+    if (!rando_has(RC_AUCTIONS)) {
         return;
     }
     pool = native_must(malloc(ITEM_COUNT * sizeof(int)), "the auctions' items");
@@ -104,7 +104,9 @@ void rando_chests_apply(void) {
     rando_seed(&r, g_rando.seed, "auction prices");
     for (int i = 0; i < PRICES; i++) {
         s_was[i] = MONEY_REQUIRED[i];
-        MONEY_REQUIRED[i] = MONEY_LOSSES[i] = (s_was[i] * rando_range(&r, 50, 150) / 100 + 50) / 100 * 100;
+        int price = (s_was[i] * rando_range(&r, g_rando.range[RR_PRICE_MIN], g_rando.range[RR_PRICE_MAX]) / 100 + 50) / 100 * 100;
+
+        MONEY_REQUIRED[i] = MONEY_LOSSES[i] = price < 100 ? 100 : price; /* the texts' amounts are told from 100 on */
     }
     for (int i = 0; i < n; i++) {
         s_sold[i] = pool[i];
@@ -130,6 +132,18 @@ static int item_of(int code) {
 
 static int is_gain(int code) {
     return code >= GAIN_CODE && code < GAIN_CODE + GAINS;
+}
+
+/* One of the game's amounts of bits within the run's range; any, when it has none */
+static int draw_gain(RandoRng *r) {
+    int in[GAINS], n = 0;
+
+    for (int i = 0; i < GAINS; i++) {
+        if (MONEY_GAINS[i] >= g_rando.range[RR_GIFT_MIN] && MONEY_GAINS[i] <= g_rando.range[RR_GIFT_MAX]) {
+            in[n++] = i;
+        }
+    }
+    return GAIN_CODE + (n > 0 ? in[rando_below(r, n)] : rando_below(r, GAINS));
 }
 
 static void describe(char *out, size_t size, int code) {
@@ -168,8 +182,8 @@ void rando_chests_stage(const char *stage) {
             }
             if (gifts == 1 && flag != 0 && (is_gain(*gift) || !is_story(item_of(*gift)))) {
                 rando_seed_at(&r, g_rando.seed, "chest", "", flag);
-                if (rando_below(&r, 100) < g_rando.chest_bits) {
-                    code = GAIN_CODE + rando_below(&r, GAINS);
+                if (rando_below(&r, 100) < g_rando.range[RR_CHEST_BITS]) {
+                    code = draw_gain(&r);
                 } else {
                     code = ITEM_CODE | draw_item(&r);
                 }

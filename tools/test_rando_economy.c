@@ -134,7 +134,7 @@ static uint64_t digest(void) {
 }
 
 static uint64_t play(uint32_t seed, unsigned cats) {
-    g_rando = (RandoRun){1, seed, cats, 25};
+    g_rando = (RandoRun){1, seed, cats, RANDO_USUAL_RANGES};
     tables();
     stage();
     rando_economy_apply();
@@ -232,6 +232,10 @@ int main(void) {
     s_no_cards = 1, play(1, all), s_no_cards = 0;
     check(memcmp(STARTER_DECK, deck0, sizeof deck0) == 0, "without the cards' files the deck is the game's", 1);
 
+    play(3, 1u << RC_PRICES); /* prices alone: what each shop sells is the game's */
+    for (int s = 0; s < 30; s++) {
+        check(memcmp(s_goods[s], goods0[s], sizeof goods0[s]) == 0, "the prices don't move the stock", s);
+    }
     golden = play(0x12345678, all);
     if (golden != 0x3E44EF58ABF56C39ull) {
         printf("FAIL golden: %08X%08X\n", (unsigned)(golden >> 32), (unsigned)golden);

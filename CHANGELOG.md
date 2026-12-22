@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Randomizer** (the launcher's new tab): a new game out of a seed that can be shared, in ten categories: wild Digimon, bosses, partners, techniques, digivolutions, shops and auctions, chests, cards, music and backdrops, plus the battles' EXP and bits in %. Enemies are as strong as the place they take, chests and auctions name what they really give, and what the story needs stays where it was. Each run has its own memory card, so your saves aren't touched, and a spoiler file. After dmw3-randomizer by markisha64 (MIT), written anew.
+- **Randomizer** (the launcher's new page, last in the bar): a new game out of a seed that can be shared. Partners, encounters, maps, shops and auctions and the card game are groups that open, each with its own options and ranges (HP and MP, prices, the bits in chests), plus the battles' EXP, digivolution EXP and bits in %. Enemies are as strong as the place they take, chests and auctions name what they really give, and what the story needs stays where it was. Each run has its own memory card, so your saves aren't touched, and a spoiler file. After dmw3-randomizer by markisha64 (MIT), written anew.
 - **Original bug fixes** (Mods tab and the launcher; `fix_original_bugs`, off by default; #26). Reported by j0an2. With the option:
   - a stat or resistance growth of 5 gains more than a 4. The game read past the row of its table, so a 5 gained less. It counts from the next level on: levels already gained stay as they are.
   - each field technique boosts its own element. The game always boosted Thunder and weakened Darkness.

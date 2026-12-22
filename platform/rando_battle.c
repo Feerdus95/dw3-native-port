@@ -85,7 +85,7 @@ static void read_tables(Work *w) {
             if (id <= 0 || id >= SPECIES || w->row[id] == NULL || id == ZANBAMON || id == GALACTICMON || id == GALACTICMON_2 || id == GALACTICMON_3) {
                 continue;
             }
-            if (kind == KIND_RANDOM || kind == KIND_CARDMON) {
+            if (kind == KIND_RANDOM || (kind == KIND_CARDMON && rando_has(RC_CARDMON))) {
                 w->pool[e] = 0;
             } else if (kind == KIND_EVENT || kind == KIND_EVENT_2) {
                 w->pool[e] = 1;

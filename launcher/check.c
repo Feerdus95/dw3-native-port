@@ -9,10 +9,10 @@ static const short DESCRIPTIONS[] = {S_PLAY_D, S_SETTINGS_D, S_TOOLS_D, S_LANGUA
                                      S_BIND_D, S_PRESS_KEY, S_PRESS_PAD, S_T_READY, S_T_FAILED, S_T_CANCELLED, S_T_NO_START, S_T_BUSY, S_T_NEED_DISC,
                                      S_SAVES_D, S_EXPORT_D, S_IMPORT_D, S_UNDO_D, S_SV_FOLDER_D, S_SV_EXPORTED, S_SV_IMPORTED, S_SV_WARN, S_SV_REJECT,
                                      S_SV_RESTORED, S_SV_NO_BACKUP, S_SV_FAILED, S_T_UPDATE_D, S_T_UPDATED, S_T_CLOSE_IT, S_U_CLOSE_GAME, S_FSR_DLL_D, S_FSR_DONE, S_DS_DLL_D, S_DS_DONE, S_DLSS_DLL_D, S_DLSS_DONE,
-                                     S_RN_SEED_D, S_RN_COPY_D, S_RN_PASTE_D, S_RN_SPOILER_D, S_RN_RESET_D, S_RN_COPIED, S_RN_PASTED, S_RN_BAD, S_RN_NO_SPOILER};
+                                     S_RANDO_D};
 static const short TOOL_VALUES[] = {S_T_GET, S_T_OPEN, S_T_SETUP, S_T_DOWNLOADING, S_T_UNPACKING, S_T_PREPARING, S_FSR_HAVE};
 static const short BUTTON_NAMES[] = {S_B_UP, S_B_RIGHT, S_B_DOWN, S_B_LEFT, S_B_TRIANGLE, S_B_CIRCLE, S_B_CROSS, S_B_SQUARE};
-static const short MENU[] = {S_PLAY, S_SETTINGS, S_TOOLS, S_RELEASE, S_QUIT, S_VIEWER, S_EDITOR, S_STUDIO, S_FOLDER, S_LOG, S_BACK, S_CHECK, S_CREDITS, S_SAVES, S_EXPORT, S_IMPORT, S_UNDO, S_SV_FOLDER, S_T_UPDATE, S_FSR_DLL, S_DS_DLL, S_RN_SEED, S_RN_COPY, S_RN_PASTE, S_RN_SPOILER, S_RN_RESET, S_RN_WHAT};
+static const short MENU[] = {S_PLAY, S_SETTINGS, S_TOOLS, S_RELEASE, S_QUIT, S_VIEWER, S_EDITOR, S_STUDIO, S_FOLDER, S_LOG, S_BACK, S_CHECK, S_CREDITS, S_SAVES, S_EXPORT, S_IMPORT, S_UNDO, S_SV_FOLDER, S_T_UPDATE, S_FSR_DLL, S_DS_DLL};
 static const short STATUS[] = {S_READY, S_DISC_OK, S_VERSION, S_RELEASE, S_TAGLINE};
 static const short CENTRED[] = {S_NEED, S_ONCE, S_ISO, S_E_OPEN, S_E_GAME, S_E_BAD, S_E_WRITE, S_E_READ, S_E_TRUNCATED, S_E_CUE, S_E_SPACE, S_SEE_LOG, S_READING, S_NO_EXE, S_SAVE_FAILED, S_GAME_RUNNING};
 
@@ -86,19 +86,23 @@ static void check_lang(const Lang *l)
     check_width(l, "hint", l->s[S_KEYS], DESC_W + 16 - 6 - text_width(CREDIT, 1));
     check_width(l, "hint", l->s[S_HINT_MENU], DESC_W + 16 - 6 - text_width(CREDIT, 1));
     check_width(l, "hint", l->s[S_HINT_SETTINGS], DESC_W + 16 - 6 - text_width(CREDIT, 1));
+    check_width(l, "hint", l->s[S_HINT_RANDO], DESC_W + 16 - 6 - text_width(CREDIT, 1));
     check_width(l, "fan line", l->s[S_FAN], DESC_W + 16);
-    for (int i = 0; i < 7; i++) { /* what the home screen's two lines hold */
-        static const short HOME_TEXTS[7] = {S_PLAY_D, S_SETTINGS_D, S_SAVES_D, S_TOOLS_D, S_LANGUAGE_D, S_QUIT_D, S_RELEASE_D};
+    for (int i = 0; i < 8; i++) { /* what the home screen's two lines hold */
+        static const short HOME_TEXTS[8] = {S_PLAY_D, S_SETTINGS_D, S_SAVES_D, S_TOOLS_D, S_RANDO_D, S_LANGUAGE_D, S_QUIT_D, S_RELEASE_D};
         check_lines(l, "home description", l->s[HOME_TEXTS[i]], DESC_W, 2);
     }
     if (!saves_fits(l, SCREEN_W - 2 * 16 - 16)) {
         fail(l, "saves page", l->s[S_SV_NOCARD]);
     }
+    if (!rando_page_fits(l)) {
+        fail(l, "randomizer page", l->s[S_RANDO]);
+    }
     if (!home_fits(l)) {
         fail(l, "home screen", l->s[S_READY]);
     }
     int tabs = 0;
-    for (int i = S_DISPLAY; i <= S_RANDO; i++) {
+    for (int i = S_DISPLAY; i <= S_MODS; i++) {
         tabs += text_width(l->s[i], 1) + 18;
     }
     if (tabs > DESC_W) {
@@ -156,7 +160,7 @@ static int move_tree_selftest(void)
 
 int strings_check(void)
 {
-    s_bad += ini_selftest() + move_tree_selftest() + release_selftest() + binds_selftest() + tools_selftest() + saves_selftest() + rando_selftest();
+    s_bad += ini_selftest() + move_tree_selftest() + release_selftest() + binds_selftest() + tools_selftest() + saves_selftest() + rando_selftest() + rando_page_selftest();
     for (int i = 0; i < LANGS; i++) {
         check_lang(LANG_TABLE[i]);
     }

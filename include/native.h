@@ -440,7 +440,7 @@ int native_visual_archive_enabled(int archive); /* selected archive contains pre
 #include "native_rando.h"
 int native_rando_on(int cat); /* the run draws category CAT (RC_*); -1: there is a run */
 /* rando: battle */
-extern int g_rando_exp, g_rando_bits; /* % of a battle's EXP and bits in a run */
+extern int g_rando_exp, g_rando_dv_exp, g_rando_bits; /* % of a battle's EXP, digivolution EXP and bits in a run */
 /* VALUE, a battle's EXP or bits as its table has it, at PERCENT while a run is on: before it is shared out and the accessories add to it */
 static __inline__ int native_rando_rate(int value, int percent) {
     long long v = value;

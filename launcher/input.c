@@ -14,7 +14,7 @@ static void go(int screen)
 
 void go_home(void)
 {
-    if (g_app.screen == SC_SETTINGS && !options_save()) {
+    if ((g_app.screen == SC_SETTINGS || g_app.screen == SC_RANDO) && !options_save()) {
         g_app.note = L->s[S_SAVE_FAILED];
     }
     g_app.screen = SC_HOME;
@@ -29,7 +29,7 @@ static int first_selectable(void)
     return i;
 }
 
-/* Home has two levels. The bar: Play | Settings | Saves | Tools | Language, moved with
+/* Home has two levels. The bar: Play | Settings | Saves | Tools | Randomizer | Language, moved with
    Left/Right only (Down from the Play tab goes under it). Under it: the release chip
    above the Play and Quit buttons; Left/Right swap those two, Up/Down go between levels */
 static int find_row(int kind, int id)
@@ -45,16 +45,16 @@ static int find_row(int kind, int id)
 
 static void home_move(int a)
 {
-    static const short BAR[5] = {S_PLAY, S_SETTINGS, S_SAVES, S_TOOLS, -1}; /* -1: the language */
+    static const short BAR[6] = {S_PLAY, S_SETTINGS, S_SAVES, S_TOOLS, S_RANDO, -1}; /* -1: the language */
     const Row *cur = &rows()[g_app.sel[SC_HOME]];
     const bool bar = home_on_bar();
     int to = -1;
     if (bar && (a == A_LEFT || a == A_RIGHT)) {
         int at = 0;
-        for (int k = 0; k < 5; k++) {
+        for (int k = 0; k < 6; k++) {
             at = (cur->kind == R_LANGUAGE ? BAR[k] == -1 : cur->id == BAR[k]) ? k : at;
         }
-        const int want = BAR[(at + (a == A_RIGHT ? 1 : 4)) % 5];
+        const int want = BAR[(at + (a == A_RIGHT ? 1 : 5)) % 6];
         to = want == -1 ? find_row(R_LANGUAGE, 0) : find_row(R_ACTION, want);
         g_app.playtab = want == S_PLAY;
     } else if (bar && a == A_DOWN && cur->id == S_PLAY) {
@@ -144,12 +144,14 @@ void activate(int id)
     switch (id) {
     case S_PLAY: play(); break;
     case S_SETTINGS:
+    case S_RANDO:
         /* the game writes native.ini too */
         if (game_running()) {
             g_app.note = L->s[S_GAME_RUNNING];
         } else {
             options_load();
-            go(SC_SETTINGS);
+            go(id == S_RANDO ? SC_RANDO : SC_SETTINGS);
+            rando_page_open();
         }
         break;
     case S_TOOLS: go(SC_TOOLS); break;
@@ -164,10 +166,6 @@ void activate(int id)
     case S_BACK: go_home(); break;
     case S_QUIT: g_app.quit = true; break;
     case S_RESET: options_reset(); break;
-    case S_RN_COPY:
-    case S_RN_PASTE:
-    case S_RN_SPOILER:
-    case S_RN_RESET: rando_activate(id); break;
     case S_SWAP: binds_swap_cancel(); break;
     case S_RELEASE:
         port_update_activate();
@@ -215,6 +213,9 @@ void screens_action(int a)
         }
         return;
     }
+    if (g_app.screen == SC_RANDO && rando_page_action(a)) {
+        return;
+    }
     if (g_app.tabfocus) { /* the tabs: Left/Right switch, Down goes back to the rows */
         if (a == A_LEFT || a == A_RIGHT) {
             a = a == A_RIGHT ? A_NEXT : A_PREV;
@@ -252,8 +253,6 @@ void screens_action(int a)
             }
         } else if (r->kind == R_OPTION) {
             option_step(r->id, dir);
-        } else if (r->kind == R_SEED) {
-            rando_step(dir);
         } else if (r->kind == R_LANGUAGE) {
             if (a == A_OK) {
                 picker_set_open(true);
@@ -316,7 +315,7 @@ void screens_shutdown(void)
     fsr_dll_shutdown();
     ds_dll_shutdown();
     dlss_dll_shutdown();
-    if (g_app.screen == SC_SETTINGS) {
+    if (g_app.screen == SC_SETTINGS || g_app.screen == SC_RANDO) {
         options_save();
     }
 }

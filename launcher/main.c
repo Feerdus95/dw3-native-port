@@ -188,14 +188,14 @@ static int system_lang(void)
 int main(int argc, char **argv)
 {
     int lang = -1, state = -1, w = 0, h = 0, update = -1;
-    bool settings = false, check = false;
+    bool settings = false, rando = false, check = false;
     const char *shot = NULL;
     char *keys = NULL;
     for (int i = 1; i < argc; i++) {
         const char *next = i + 1 < argc ? argv[i + 1] : "";
         if (!SDL_strcmp(argv[i], "--check")) check = true;
         else if (!SDL_strcmp(argv[i], "--lang")) lang = SDL_atoi(argv[++i]);
-        else if (!SDL_strcmp(argv[i], "--page")) settings = !SDL_strcmp(argv[++i], "settings");
+        else if (!SDL_strcmp(argv[i], "--page")) { settings = !SDL_strcmp(next, "settings"); rando = !SDL_strcmp(next, "rando"); i++; }
         else if (!SDL_strcmp(argv[i], "--state")) { state = !SDL_strcmp(next, "nogame") ? ST_NO_GAME : !SDL_strcmp(next, "error") ? ST_ERROR : ST_READY; i++; }
         else if (!SDL_strcmp(argv[i], "--size")) { SDL_sscanf(argv[++i], "%dx%d", &w, &h); }
         else if (!SDL_strcmp(argv[i], "--keys")) keys = argv[++i];
@@ -221,7 +221,7 @@ int main(int argc, char **argv)
     if (g_app.state == ST_READY && !check) {
         sounds_prepare();
     }
-    g_app.screen = settings ? SC_SETTINGS : SC_HOME;
+    g_app.screen = settings ? SC_SETTINGS : rando ? SC_RANDO : SC_HOME;
     if (check) {
         const int bad = strings_check();
         printf(bad ? "%d strings don't fit\n" : "all strings fit\n", bad);

@@ -140,7 +140,8 @@ static void tables(void) {
 
 static void apply(int seed, unsigned cats, int bits) {
     tables();
-    g_rando = (RandoRun){1, (uint32_t)seed, cats, bits};
+    g_rando = (RandoRun){1, (uint32_t)seed, cats, RANDO_USUAL_RANGES};
+    g_rando.range[RR_CHEST_BITS] = bits;
     rando_chests_apply();
     rando_chests_stage("wstag200");
 }
@@ -229,7 +230,7 @@ static void auctions(int seed) {
 
 int main(void) {
     const uint64_t golden = 0x5CF237D7E40D4709ull;
-    const unsigned both = 1u << RC_CHESTS | 1u << RC_SHOPS;
+    const unsigned both = 1u << RC_CHESTS | 1u << RC_AUCTIONS;
     uint64_t first, off;
     int32_t text[3] = {1, 8, 0};
 
@@ -254,6 +255,16 @@ int main(void) {
         chests(seed, seed % 3 == 0 ? 25 : seed % 3 == 1 ? 0 : 100);
         native_rando_event((LANGUAGE + AUCTION_TEXTS) << 16 | 4, file_of((const char *const[]){"", "1", "2"}, 3, NULL)); /* another text in between */
         auctions(seed);
+    }
+    tables(); /* the amounts of a range */
+    g_rando.range[RR_GIFT_MIN] = MONEY_GAINS[2] < MONEY_GAINS[4] ? MONEY_GAINS[2] : MONEY_GAINS[4];
+    g_rando.range[RR_GIFT_MAX] = MONEY_GAINS[2] < MONEY_GAINS[4] ? MONEY_GAINS[4] : MONEY_GAINS[2];
+    g_rando.range[RR_CHEST_BITS] = 100;
+    rando_chests_stage("wstag200");
+    for (int i = 0; i < CHESTS; i++) {
+        int amount = MONEY_GAINS[s_codes[i][2] - GAIN_CODE];
+
+        check(amount >= g_rando.range[RR_GIFT_MIN] && amount <= g_rando.range[RR_GIFT_MAX], "the bits are in their range", i);
     }
     s_no_names = 1;
     check(strcmp(shown(native_rando_talk(CHEST_ENTRY | 0x8064), 0), "got|") == 0, "no names, no crash", 0);

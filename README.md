@@ -186,7 +186,7 @@ button can be changed in the options menu's Input tab, **Controls**.
 | Encounter sensor | with the minimap: rings round the player that pulse faster as the next battle comes nearer (far, about 6 seconds' run, about 2), where there are battles. The Tree Boots' hint shows in the map too, from the tree kicked, in place of its own panel. `encounter_sensor = 0` turns the pulse off |
 | Cardmon zone | with the minimap and the Tree Boots: a circle round the tree Cardmon is in, where this map has one now, and a card at the minimap's side toward it while it is out of sight. The tree isn't its middle: the boots' hint finds it. It moves to another tree once found, as Cardmon does. One kick in five at the right tree is another Digimon, as in the original. `cardmon_zone = 0` turns it off |
 | Interface | `ui_theme = classic-edit` (launcher: Interface) redraws the field menu, Digilog, battle HUD and menus, and the card screens and card battle, sharp at any resolution and fitted to 16:9; the original look stays the default |
-| Randomizer | a new game out of a seed, from the launcher's Randomizer tab. See [Randomizer](#randomizer) |
+| Randomizer | a new game out of a seed, from the launcher's Randomizer page. See [Randomizer](#randomizer) |
 | Fast forward | x2, x3 or x5 (Tab or R3 while playing); the music keeps its speed. Not saved |
 | Extra starter packs | three more packs to pick in a new game: Dragon (Agumon, Guilmon, Veemon), Tactical (Kotemon, Monmon, Patamon), Mystic (Kumamon, Renamon, Veemon) |
 | BladeGarurumon | a 45th Digimon every partner can learn, with Growlmon and Grizzmon at level 40: its own model (made at start from your disc's), techniques and signature, Solar Laser. Saves stay standard memory cards: its progress sits in the card file's spare space (see *Extra Digimon and your saves*), and an older save is carried over |
@@ -271,26 +271,21 @@ own Digimon World 2 and Digimon World discs. A file in `data/mods/` still wins. 
 
 ### Randomizer
 
-`randomizer = 1` (the launcher's **Randomizer** tab) makes a new game out of a seed, eight hexadecimal digits to copy and paste. The same seed
-with the same categories is the same game for everybody. Each run has a memory card of its own, `saves/rando-<seed>-<id>.mcd`, so
-`card1.mcd` is never touched: another seed, or other categories, is another run with another card, and going back to a run's settings brings
+`randomizer = 1` (the launcher's **Randomizer** page) makes a new game out of a seed, eight hexadecimal digits to copy and paste. The same seed
+with the same options is the same game for everybody. Each run has a memory card of its own, `saves/rando-<seed>-<id>.mcd`, so
+`card1.mcd` is never touched: another seed, or other options, is another run with another card, and going back to a run's settings brings
 its save back. What went where is in `saves/rando-<seed>-<id>.spoiler.txt`, written as the game starts (or by `dw2003.exe --rando-spoiler`,
-which doesn't open it). The categories, each on or off:
+which doesn't open it). The options, in the page's groups:
 
 | | |
 |---|---|
-| Wild Digimon | the random encounters change species and keep the level, HP and reward of the place |
-| Bosses | the same for the event battles. Galacticmon, Zanbamon and the Arena's stay |
-| Partners | who is in the three starter packs (the extra packs are left out of a run), and how each partner starts and grows |
-| Techniques | the techniques each Digimon learns, and the signature ones |
-| Digivolutions | the forms each partner learns and what they ask for, with the stages in order, and the blasts |
-| Shops | the item shops' stock and prices, the inns' prices and the auctions. The Epic Weapons' parts stay in their shops |
-| Chests | an item or bits (`rando_chest_bits`, in %); the text names what is really inside. Key items and the Epic Weapons' pieces stay |
-| Cards | the card shops, the packs and the starter deck |
-| Music | the fields' and the battles'. Off by default |
-| Backdrops | the random battles' |
+| Partners | the starter packs (the extra ones are left out of a run); the partners' stats, their resistances, their starting HP and MP (`rando_hp_min` to `rando_hp_max`, `rando_mp_min` to `rando_mp_max`) and how fast they level up; the techniques each Digimon learns, and the signature ones; the digivolutions and what they ask for, with the stages in order, and the blasts |
+| Encounters | wild Digimon change species and keep the level, HP and reward of the place, Cardmon with them or not; the same for the event battles. Galacticmon, Zanbamon and the Arena's stay |
+| Maps | chests: an item or bits (`rando_chest_bits`, in %, from `rando_gift_min` to `rando_gift_max`), and the text names what is really inside. Key items and the Epic Weapons' pieces stay. The fields' music and the battles' (both off by default) and the random battles' backdrops |
+| Shops and auctions | the item shops' stock, every item's price, the inns' and the auctions; prices go from `rando_price_min` to `rando_price_max`, in % of the game's. The Epic Weapons' parts stay in their shops |
+| Card game | the card shops with their prices, the boosters and the starter deck |
 
-`rando_exp` and `rando_bits` change what battles give, in %, also halfway through a run. The Digilog and the characters still speak of the original's bosses and items.
+`rando_exp`, `rando_dv_exp` (the digivolutions' EXP) and `rando_bits` change what battles give, in %, also halfway through a run. The Digilog and the characters still speak of the original's bosses and items.
 After [dmw3-randomizer](https://github.com/markisha64/dmw3-randomizer) by markisha64, written anew: its seeds give other games here.
 
 ### Effects' own images (mods)

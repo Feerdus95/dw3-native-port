@@ -6,7 +6,7 @@
          growth = digimon->statGrowth[i];
 +#ifdef NATIVE
 +        /* a run of the randomizer: growths are 1 to 5 and the rows have 9 columns, so the game's index ends one past a row */
-+        growth -= native_rando_on(RC_PARTNERS);
++        growth -= native_rando_on(RC_STATS);
 +        /* fix_original_bugs: in a normal game the index stays in its row, or a growth of 5 takes the next one's lowest gain */
 +        growth += RANDOM.next() % 5;
 +        gain = STFGTREP_statGains[tier][g_fix_original_bugs && growth > 8 ? 8 : growth];
@@ -21,7 +21,7 @@
          for (i = 0; i < 7; i++) {
              growth = digimon->resistGrowth[i];
 +#ifdef NATIVE
-+            growth -= native_rando_on(RC_PARTNERS); /* the same, with 8 entries */
++            growth -= native_rando_on(RC_RESISTS); /* the same, with 8 entries */
 +            growth += RANDOM.next() % 4;
 +            gain = STFGTREP_resistGains[g_fix_original_bugs && growth > 7 ? 7 : growth];
 +#else

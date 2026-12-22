@@ -113,7 +113,7 @@ static void run(uint32_t seed, unsigned cats) {
     free(s_file);
     s_file = NULL;
     memcpy(FIELDSTG_enemies, s_enemies, sizeof s_enemies);
-    g_rando = (RandoRun){1, seed, cats, 25};
+    g_rando = (RandoRun){1, seed, cats | 1u << RC_CARDMON, RANDO_USUAL_RANGES};
     s_notes = 0;
     rando_battle_apply();
 }
@@ -227,6 +227,16 @@ int main(void) {
     run(0x1234ABCD, BOTH);
     b = digest();
     CHECK(a == b);
+    run(5, BOTH);
+    g_rando.cats = BOTH; /* without Cardmon, theirs stay and the rest is drawn */
+    memcpy(FIELDSTG_enemies, s_enemies, sizeof s_enemies);
+    free(s_file), s_file = NULL;
+    rando_battle_apply();
+    for (int e = 1; e < ENEMIES; e++) {
+        if (FIELDSTG_encounters[(e - 1) / 2 + 1].kind == KIND_CARDMON) {
+            CHECK(FIELDSTG_enemies[e].fighter == s_enemies[e].fighter);
+        }
+    }
     if (a != 0xEA34DE64u) {
         printf("the golden digest is %08X\n", (unsigned)a);
         s_fails++;

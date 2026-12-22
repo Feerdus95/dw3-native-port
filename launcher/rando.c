@@ -1,5 +1,5 @@
-/* The Randomizer tab: the run's seed (native.ini's rando_seed, eight hexadecimal digits) and the names of its files. The run is the
-   seed, the categories and the share of bits in the chests (include/native_rando.h); while the randomizer is on, the Saves page and
+/* The randomizer's run (rando_page.c is its page): its seed (native.ini's rando_seed, eight hexadecimal digits) and the names of its files.
+   The run is the seed, the categories and the ranges (include/native_rando.h); while the randomizer is on, the Saves page and
    the home's team are of its own card, saves/rando-<seed>-<id>.mcd. */
 #include "launcher.h"
 #include "../include/native_rando.h"
@@ -9,9 +9,6 @@ static Uint32 s_seed[HISTORY]; /* the seeds seen since the settings were read: L
 static int s_count, s_at;      /* 0: there is no seed yet */
 static bool s_dirty;
 static char s_text[12];
-
-static const short CATEGORIES[RC_COUNT] = {O_RANDO_ENCOUNTERS, O_RANDO_BOSSES, O_RANDO_PARTNERS, O_RANDO_TECHS, O_RANDO_DIGIVOLUTIONS,
-                                           O_RANDO_SHOPS, O_RANDO_CHESTS, O_RANDO_CARDS, O_RANDO_MUSIC, O_RANDO_BACKDROPS};
 
 /* exactly eight hexadecimal digits, with blanks around them or not */
 static bool parse_seed(const char *s, Uint32 *seed)
@@ -102,10 +99,14 @@ const char *rando_card(void)
     }
     const Uint32 seed = s_count ? s_seed[s_at] : 0;
     unsigned cats = 0;
-    for (int i = 0; i < RC_COUNT; i++) {
-        cats |= option_int(CATEGORIES[i]) ? 1u << i : 0;
-    }
-    native_rando_base(base, seed, native_rando_id(seed, cats, option_int(O_RANDO_CHEST_BITS)));
+#define CATEGORY(up, low) cats |= option_int(O_RANDO_##up) ? 1u << RC_##up : 0;
+#define RANGE(up, low, usual, readers) option_int(O_RANDO_##up),
+    RANDO_CATEGORIES(CATEGORY)
+    int range[RR_COUNT] = {RANDO_RANGES(RANGE)};
+#undef CATEGORY
+#undef RANGE
+    native_rando_order(range);
+    native_rando_base(base, seed, native_rando_id(seed, cats, range));
     return base;
 }
 
@@ -136,6 +137,8 @@ void rando_activate(int id)
         }
         g_app.note = L->s[ok ? S_RN_PASTED : S_RN_BAD];
         SDL_free(text);
+    } else if (id == S_RN_PREV || id == S_RN_NEW) {
+        rando_step(id == S_RN_NEW ? 1 : -1);
     } else if (id == S_RN_SPOILER) {
         open_spoiler();
     } else if (id == S_RN_RESET) {
@@ -180,6 +183,17 @@ int rando_selftest(void)
     bad += SDL_strcmp(first, rando_card()) != 0;
     option_step(O_RANDO_MUSIC, 1);
     bad += SDL_strcmp(first, rando_card()) == 0;
+    option_step(O_RANDO_MUSIC, 1);
+    option_step(O_RANDO_HP_MIN, 1); /* a range is part of it while something reads it */
+    bad += SDL_strcmp(first, rando_card()) == 0;
+    option_step(O_RANDO_VITALS, 1);
+    SDL_strlcpy(first, rando_card(), sizeof first);
+    option_step(O_RANDO_HP_MIN, 1);
+    bad += SDL_strcmp(first, rando_card()) != 0;
+    options_reset_rando();
+    set_seed(0xA78F8B44); /* the first version's run with these options keeps its card */
+    option_step(O_RANDOMIZER, 1);
+    bad += SDL_strcmp(rando_card(), "rando-A78F8B44-36F7A7CA") != 0;
     options_load();
     if (bad) {
         SDL_Log("randomizer: %d wrong", bad);

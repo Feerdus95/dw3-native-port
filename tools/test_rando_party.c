@@ -140,7 +140,7 @@ static void run(uint32_t seed, unsigned cats) {
     memcpy(STFGTREP_evolutionLists, s_lists, sizeof s_lists);
     memset(STARTER_PARTIES, 0, sizeof STARTER_PARTIES);
     memset(STPLNMET_partnerChoices, 0, sizeof STPLNMET_partnerChoices);
-    g_rando = (RandoRun){1, seed, cats, 25};
+    g_rando = (RandoRun){1, seed, cats, RANDO_USUAL_RANGES};
     rando_party_apply();
 }
 
@@ -289,7 +289,8 @@ static void check_lobby(void) {
 }
 
 int main(void) {
-    const unsigned all = 1u << RC_PARTNERS | 1u << RC_TECHS | 1u << RC_DIGIVOLUTIONS;
+    const unsigned all = 1u << RC_PARTNERS | 1u << RC_TECHS | 1u << RC_DIGIVOLUTIONS | 1u << RC_STATS | 1u << RC_RESISTS | 1u << RC_VITALS |
+                         1u << RC_LEVELING | 1u << RC_SIGNATURES;
     uint32_t first, seed;
     long size;
 
@@ -312,13 +313,22 @@ int main(void) {
     assert(digest() != first);
     run(7, all);
     assert(digest() == first);
-    run(7, 1u << RC_TECHS); /* a category's draws are its own */
+    run(7, 1u << RC_TECHS | 1u << RC_SIGNATURES); /* a category's draws are its own */
     {
         uint16_t skills[7];
 
         memcpy(skills, s_now[20].skills, sizeof skills);
         run(7, all);
         assert(memcmp(skills, s_now[20].skills, sizeof skills) == 0);
+    }
+    run(7, 1u << RC_VITALS); /* the HP alone, and in the range asked for */
+    memcpy(s_now, s_base, sizeof s_now);
+    g_rando.range[RR_HP_MIN] = 200, g_rando.range[RR_HP_MAX] = 250;
+    rando_party_apply();
+    for (seed = 0; seed < PARTNERS; seed++) {
+        assert(s_now[seed].hp >= 200 && s_now[seed].hp <= 250 && s_now[seed].exp_rate == s_base[seed].exp_rate);
+        assert(memcmp(s_now[seed].battle_stats, s_base[seed].battle_stats, sizeof s_base[seed].battle_stats) == 0);
+        assert(memcmp(s_now[seed].skills, s_base[seed].skills, sizeof s_base[seed].skills) == 0);
     }
     g_rando.on = 0;
     assert(native_extra_packs());

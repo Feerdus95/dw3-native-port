@@ -60,14 +60,18 @@ void screens_mouse(int x, int y, bool clicked)
         return;
     }
     const int page = g_app.screen == SC_HOME ? -1 : bar_hit(x, y);
-    if (page >= 0) { /* the bar's pages from Settings, Saves or Tools */
-        const int here = g_app.screen == SC_SETTINGS ? S_SETTINGS : g_app.screen == SC_SAVES ? S_SAVES : S_TOOLS;
+    if (page >= 0) { /* the bar's pages from another one */
+        const int here = g_app.screen == SC_SETTINGS ? S_SETTINGS : g_app.screen == SC_SAVES ? S_SAVES : g_app.screen == SC_RANDO ? S_RANDO : S_TOOLS;
         if (clicked && page != here && bind_capturing() < 0) {
             go_home();
             if (page != S_PLAY) {
                 activate(page);
             }
         }
+        return;
+    }
+    if (g_app.screen == SC_RANDO) {
+        rando_page_mouse(x, y, clicked);
         return;
     }
     if (g_app.screen == SC_HOME) {
@@ -105,10 +109,10 @@ void screens_mouse(int x, int y, bool clicked)
         if (clicked) {
             screens_action(A_OK);
         }
-    } else if (clicked && (r[i].kind == R_OPTION || r[i].kind == R_SEED)) {
+    } else if (clicked && r[i].kind == R_OPTION) {
         /* on the left arrow or just around it, down; anywhere else on the row, up */
         char value[32];
-        row_value(&r[i], value, sizeof value);
+        option_value(r[i].id, L, value, sizeof value);
         const int left_arrow = a.x + a.w - 13 - list_inset() - text_width(value, 1) - 8;
         screens_action(x >= left_arrow - 3 && x <= left_arrow + 6 ? A_LEFT : A_RIGHT);
     } else if (clicked) {

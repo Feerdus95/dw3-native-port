@@ -11,10 +11,10 @@ typedef struct {
     int on;
     uint32_t seed;
     unsigned cats;  /* 1 << RC_* */
-    int chest_bits; /* % of the chests that give bits */
+    int range[RR_COUNT]; /* RR_*, a least never over its most */
 } RandoRun;
 extern RandoRun g_rando;
-extern int g_rando_exp, g_rando_bits; /* % of a battle's EXP and bits; 100 the game's. Read as they are now, not part of the run's id */
+extern int g_rando_exp, g_rando_dv_exp, g_rando_bits; /* % of a battle's EXP, digivolution EXP and bits; 100 the game's. Read as they are now, not part of the run's id */
 
 /* CAT is drawn in this run */
 static inline int rando_has(int cat) {
@@ -109,7 +109,7 @@ void rando_party_apply(void);
 /* rando_economy.c: shops, inns, cards; and by stage, the battles' backdrops and the music */
 void rando_economy_apply(void);
 void rando_economy_stage(const char *stage);
-/* rando_chests.c: chests by stage, and the auctions (of RC_SHOPS) */
+/* rando_chests.c: chests by stage, and the auctions */
 void rando_chests_apply(void);
 void rando_chests_stage(const char *stage);
 

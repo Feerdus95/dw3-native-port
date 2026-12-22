@@ -205,8 +205,9 @@ static void deal(RandoRng *r, uint16_t *values, uint8_t *growth, int n, int low)
     }
 }
 
-/* the ranges are the game's own partners' */
+/* the growths' ranges and the usual ones of HP and MP are the game's own partners' */
 static void draw_partners(void) {
+    const int *range = g_rando.range;
     RandoRng r;
     int i;
 
@@ -216,18 +217,26 @@ static void draw_partners(void) {
         const uint8_t *g = d->stat_growth, *h = d->resist_growth;
         int body;
 
-        rando_seed_at(&r, g_rando.seed, "party.stats", "", i);
-        deal(&r, d->battle_stats, d->stat_growth, 5, 17);
-        rando_seed_at(&r, g_rando.seed, "party.resists", "", i);
-        deal(&r, d->resistances, d->resist_growth, 7, 60);
-        rando_seed_at(&r, g_rando.seed, "party.vitals", "", i);
-        body = rando_range(&r, 0, 100); /* the more HP, the less MP, and so they grow */
-        d->hp = (uint8_t)(130 + 50 * body / 100);
-        d->hp_growth = (uint8_t)(60 + 40 * body / 100);
-        d->mp = (uint8_t)(10 + 190 * (100 - body) / 100);
-        d->mp_growth = (uint8_t)(30 + 45 * (100 - body) / 100);
-        rando_seed_at(&r, g_rando.seed, "party.exp", "", i);
-        d->exp_rate = (uint8_t)rando_range(&r, 6, 10);
+        if (rando_has(RC_STATS)) {
+            rando_seed_at(&r, g_rando.seed, "party.stats", "", i);
+            deal(&r, d->battle_stats, d->stat_growth, 5, 17);
+        }
+        if (rando_has(RC_RESISTS)) {
+            rando_seed_at(&r, g_rando.seed, "party.resists", "", i);
+            deal(&r, d->resistances, d->resist_growth, 7, 60);
+        }
+        if (rando_has(RC_VITALS)) {
+            rando_seed_at(&r, g_rando.seed, "party.vitals", "", i);
+            body = rando_range(&r, 0, 100); /* the more HP, the less MP, and so they grow */
+            d->hp = (uint8_t)(range[RR_HP_MIN] + (range[RR_HP_MAX] - range[RR_HP_MIN]) * body / 100);
+            d->hp_growth = (uint8_t)(60 + 40 * body / 100);
+            d->mp = (uint8_t)(range[RR_MP_MIN] + (range[RR_MP_MAX] - range[RR_MP_MIN]) * (100 - body) / 100);
+            d->mp_growth = (uint8_t)(30 + 45 * (100 - body) / 100);
+        }
+        if (rando_has(RC_LEVELING)) {
+            rando_seed_at(&r, g_rando.seed, "party.exp", "", i);
+            d->exp_rate = (uint8_t)rando_range(&r, 6, 10);
+        }
         rando_note("Partners", "%s: HP %d (+%d), MP %d (+%d), EXP a level x%d.%d", name(i + 1), d->hp, d->hp_growth, d->mp, d->mp_growth, d->exp_rate / 10, d->exp_rate % 10);
         rando_note("Partners", "  strength %d (%d), defense %d (%d), spirit %d (%d), wisdom %d (%d), speed %d (%d)", s[0], g[0], s[1], g[1],
                    s[2], g[2], s[3], g[3], s[4], g[4]);
@@ -253,7 +262,7 @@ static void draw_signatures(const char *tag, int first, int n) {
     }
 }
 
-static void draw_techs(void) {
+static void draw_learnt(void) {
     int pool[FORMS * 5], bag[FORMS * 5], n = 0, i, k, j;
     RandoRng r;
 
@@ -281,8 +290,18 @@ static void draw_techs(void) {
             }
         }
     }
-    draw_signatures("party.signatures", 0, PARTNERS);
-    draw_signatures("party.form_signatures", PARTNERS, FORMS);
+}
+
+static void draw_techs(void) {
+    int i, k;
+
+    if (rando_has(RC_TECHS)) {
+        draw_learnt();
+    }
+    if (rando_has(RC_SIGNATURES)) {
+        draw_signatures("party.signatures", 0, PARTNERS);
+        draw_signatures("party.form_signatures", PARTNERS, FORMS);
+    }
     for (i = 0; i < DIGIMON; i++) {
         const DigimonData *d = &DIGIMON_DATA[i];
         char line[512];
@@ -361,9 +380,11 @@ static void draw_digivolutions(void) {
 void rando_party_apply(void) {
     if (rando_has(RC_PARTNERS)) {
         draw_packs();
+    }
+    if (rando_has(RC_STATS) || rando_has(RC_RESISTS) || rando_has(RC_VITALS) || rando_has(RC_LEVELING)) {
         draw_partners();
     }
-    if (rando_has(RC_TECHS)) {
+    if (rando_has(RC_TECHS) || rando_has(RC_SIGNATURES)) {
         draw_techs();
     }
     if (rando_has(RC_DIGIVOLUTIONS)) {

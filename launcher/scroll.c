@@ -36,6 +36,10 @@ static void keep_selection_in_view(void)
 void screens_wheel(int dir)
 {
     const int n = list_rows(rows()), visible = list_in_sight();
+    if (g_app.screen == SC_RANDO) {
+        rando_page_wheel(dir);
+        return;
+    }
     if (g_app.screen != SC_SETTINGS || n <= visible || picker_is_open() || bind_capturing() >= 0) {
         screens_action(dir < 0 ? A_UP : A_DOWN);
         return;
@@ -58,7 +62,11 @@ static void drag_to(int y)
     keep_selection_in_view();
 }
 
-void screens_mouse_release(void) { s_drag = false; }
+void screens_mouse_release(void)
+{
+    s_drag = false;
+    rando_page_release();
+}
 
 /* true when the bar took the pointer: pressed on it, or held and moving */
 bool scroll_mouse(int x, int y, bool clicked)

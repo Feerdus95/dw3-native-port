@@ -7,8 +7,8 @@ enum { DESC_Y = 176, DESC_H = 58, HINT_Y = 240, BOTTOM_Y = 256, ROW_H = ROW_H_PI
 #define ACT(s) {R_ACTION, s}
 #define OPT(o) {R_OPTION, o}
 #define BIND(b) {R_BIND, b}
-static const Row HOME[] = {ACT(S_PLAY), ACT(S_SETTINGS), ACT(S_SAVES), ACT(S_TOOLS), ACT(S_QUIT), {R_LANGUAGE}, {R_END}};
-static const Row HOME_NEWS[] = {ACT(S_PLAY), ACT(S_SETTINGS), ACT(S_SAVES), ACT(S_TOOLS), ACT(S_RELEASE), ACT(S_QUIT), {R_LANGUAGE}, {R_END}};
+static const Row HOME[] = {ACT(S_PLAY), ACT(S_SETTINGS), ACT(S_SAVES), ACT(S_TOOLS), ACT(S_RANDO), ACT(S_QUIT), {R_LANGUAGE}, {R_END}};
+static const Row HOME_NEWS[] = {ACT(S_PLAY), ACT(S_SETTINGS), ACT(S_SAVES), ACT(S_TOOLS), ACT(S_RANDO), ACT(S_RELEASE), ACT(S_QUIT), {R_LANGUAGE}, {R_END}};
 static const Row SAVES[] = {ACT(S_EXPORT), ACT(S_IMPORT), ACT(S_UNDO), ACT(S_SV_FOLDER), ACT(S_BACK), {R_END}};
 static const Row FIRST_RUN[] = {ACT(S_BROWSE), {R_LANGUAGE}, {R_END}};
 static const Row TOOLS[] = {ACT(S_VIEWER), ACT(S_EDITOR), ACT(S_STUDIO), ACT(S_FOLDER), ACT(S_LOG), ACT(S_CHECK), ACT(S_FSR_DLL), ACT(S_DS_DLL), ACT(S_DLSS_DLL), ACT(S_CREDITS), ACT(S_BACK), {R_END}};
@@ -20,11 +20,8 @@ static const Row TABS[TAB_COUNT][40] = {
      BIND(14), BIND(13), BIND(15), BIND(12), BIND(10), BIND(11), BIND(8), BIND(9), BIND(1), BIND(2), BIND(3), BIND(0), BIND(4), BIND(6), BIND(7), BIND(5),
      ACT(S_RESET), ACT(S_BACK), {R_END}},
     {OPT(O_FAST_TEXT), OPT(O_FAST_TRAVEL), OPT(O_OBJECTIVE), OPT(O_JOURNAL), OPT(O_MINIMAP), OPT(O_ENCOUNTER_SENSOR), OPT(O_CARDMON_ZONE), OPT(O_PACKS), OPT(O_FULL_EXP_SHARE), OPT(O_DV_EXP_SHARE), OPT(O_BLAST_PER_TURN), OPT(O_BLAST_MANUAL), OPT(O_SCAN_ENEMY), OPT(O_TECH_VISUALS), OPT(O_SOBER_DISK), OPT(O_HEAL_LEVELUP), OPT(O_SAVE_ANYWHERE), OPT(O_FIX_EQUIP), OPT(O_FIX_BUGS), OPT(O_STEAL_PITY), OPT(O_CUSTOM_EFFECTS), OPT(O_EFFECT_RECIPES), OPT(O_CUSTOM_SOUNDS), OPT(O_CUSTOM_SCRIPTS), OPT(O_FIELD_MODEL3D), OPT(O_CUSTOM_DIGIMONS), OPT(O_CUSTOM_AGUMON), OPT(O_CUSTOM_VEEMON), OPT(O_FIELD_NPC3D), {R_HEADING, S_PLAYABLE}, OPT(O_BLADEGARURUMON), ACT(S_RESET), ACT(S_BACK), {R_END}},
-    {OPT(O_RANDOMIZER), {R_SEED, S_RN_SEED}, ACT(S_RN_COPY), ACT(S_RN_PASTE), ACT(S_RN_SPOILER), OPT(O_RANDO_EXP), OPT(O_RANDO_BITS), {R_HEADING, S_RN_WHAT},
-     OPT(O_RANDO_ENCOUNTERS), OPT(O_RANDO_BOSSES), OPT(O_RANDO_PARTNERS), OPT(O_RANDO_TECHS), OPT(O_RANDO_DIGIVOLUTIONS), OPT(O_RANDO_SHOPS),
-     OPT(O_RANDO_CHESTS), OPT(O_RANDO_CHEST_BITS), OPT(O_RANDO_CARDS), OPT(O_RANDO_MUSIC), OPT(O_RANDO_BACKDROPS), ACT(S_RN_RESET), ACT(S_BACK), {R_END}},
 };
-static const short TAB_NAME[TAB_COUNT] = {S_DISPLAY, S_GRAPHICS, S_INPUT, S_MODS, S_RANDO};
+static const short TAB_NAME[TAB_COUNT] = {S_DISPLAY, S_GRAPHICS, S_INPUT, S_MODS};
 const Lang *const LANG_TABLE[LANGS] = {&LANG_EN, &LANG_ES, &LANG_FR, &LANG_DE, &LANG_IT};
 
 const char *const LANG_CODES[LANGS] = {"en", "es", "fr", "de", "it"};
@@ -195,15 +192,6 @@ static void draw_scrollbar(int n, int first)
     }
 }
 
-void row_value(const Row *r, char *out, int size)
-{
-    if (r->kind == R_SEED) {
-        rando_value(out, size);
-    } else {
-        option_value(r->id, L, out, size);
-    }
-}
-
 static void draw_list(void)
 {
     const SDL_Rect a = list_rect();
@@ -264,11 +252,11 @@ static void draw_list(void)
         if (r[i].kind == R_ACTION && r[i].id == S_EXPORT) { /* which card the page is of */
             text_right(a.x + a.w - 12, y, C_SOFT, rando_card());
         }
-        if (r[i].kind == R_OPTION || r[i].kind == R_SEED) {
+        if (r[i].kind == R_OPTION) {
             char value[32];
             const int right = a.x + a.w - (sel ? 13 : 8) - list_inset();
-            row_value(&r[i], value, sizeof value);
-            text_right(right, y, r[i].kind == R_OPTION && option_is_off(r[i].id) ? C_SOFT : C_TEXT, value);
+            option_value(r[i].id, L, value, sizeof value);
+            text_right(right, y, option_is_off(r[i].id) ? C_SOFT : C_TEXT, value);
             if (sel) {
                 triangle(right - text_width(value, 1) - 8, y + 7, 3, -1, C_GOLD);
                 triangle(right + 3, y + 7, 3, 1, C_GOLD);
@@ -336,6 +324,9 @@ void screens_draw(void)
     } else if (s_screen == SC_SAVES) {
         bar_draw(S_SAVES, -1);
         saves_draw();
+    } else if (s_screen == SC_RANDO) {
+        bar_draw(S_RANDO, -1);
+        rando_page_draw();
     } else {
         draw_title();
     }
@@ -343,11 +334,13 @@ void screens_draw(void)
         first_run_draw();
         text(PAD, HINT_Y, 1, C_FAINT, L->s[S_KEYS]);
     } else {
-        if (!home) {
+        if (!home && s_screen != SC_RANDO) {
             draw_list();
         }
-        draw_description();
-        text(PAD, HINT_Y, 1, C_DIM, L->s[s_screen == SC_SETTINGS ? S_HINT_SETTINGS : S_HINT_MENU]);
+        if (s_screen != SC_RANDO) {
+            draw_description();
+        }
+        text(PAD, HINT_Y, 1, C_DIM, L->s[s_screen == SC_SETTINGS ? S_HINT_SETTINGS : s_screen == SC_RANDO ? S_HINT_RANDO : S_HINT_MENU]);
     }
     text_right(SCREEN_W - PAD, HINT_Y, C_FAINT, CREDIT);
     text_right(SCREEN_W - PAD, BOTTOM_Y, C_FAINT, L->s[S_FAN]);
