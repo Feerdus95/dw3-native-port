@@ -43,3 +43,4 @@ jobs:
       - run: python tools/build_launcher.py --x64
       - run: python build.py --selftest
       - run: python tools/package.py --selftest
+      - run: python tools/discord_release.py --selftest
