@@ -1,6 +1,6 @@
 --- a/src/field/field_mode/state.c
 +++ b/src/field/field_mode/state.c
-@@ -5,11 +5,41 @@
+@@ -5,11 +5,44 @@
  
  /* The file entry index of FIELDSTG_fileEntries */
  s32 FIELDSTG_getFileEntry(s32 index) {
@@ -17,6 +17,9 @@
 +
 +    if (native_character(index, &file, &width)) {
 +        return file;
++    }
++    if (GAME.progress == 2) { /* a run's packs (platform/rando_party.c) */
++        index = native_lobby_look(GAME.partySet, index);
 +    }
 +    if (GAME.partySet >= 3 && GAME.partySet < 6 && GAME.progress == 2) {
 +        for (role = 0; role < 3; role++) {
@@ -42,7 +45,7 @@
      return FIELDSTG_actorWidths[index];
  }
  
-@@ -30,7 +60,14 @@
+@@ -30,7 +63,14 @@
      }
  #endif
      mode = GAME.funcs.getMode();
@@ -57,7 +60,7 @@
      while (1) {
          if (entry->mode == mode) {
              FIELDSTG_state.stageFile = entry->file;
-@@ -42,6 +79,11 @@
+@@ -42,6 +82,11 @@
          }
      }
      if (entry->mode == 0) {
@@ -69,7 +72,7 @@
          while (1) {
          }
      }
-@@ -50,8 +92,15 @@
+@@ -50,8 +95,15 @@
  /* The battles of the place id in a stage's list, or NULL */
  FieldBattles *FIELDSTG_findBattles(FieldBattles *list, s32 id) {
      s32 i;

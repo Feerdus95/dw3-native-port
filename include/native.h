@@ -435,6 +435,32 @@ int native_visual_load(void);
 int native_visual_get(int technique, int field, int original);
 int native_visual_archive_enabled(int archive); /* selected archive contains prepared launch slots */
 
+/* The randomizer (platform/rando.c and the rando_*.c), for the patches */
+#include "native_rando.h"
+int native_rando_on(int cat); /* the run draws category CAT (RC_*); -1: there is a run */
+/* rando: battle */
+extern int g_rando_exp, g_rando_bits; /* % of a battle's EXP and bits in a run */
+/* VALUE, a battle's EXP or bits as its table has it, at PERCENT while a run is on: before it is shared out and the accessories add to it */
+static __inline__ int native_rando_rate(int value, int percent) {
+    long long v = value;
+
+    if (value <= 0 || percent == 100 || !native_rando_on(-1)) {
+        return value;
+    }
+    v = v * percent / 100;
+    return v < 1 ? 1 : v > 9999999 ? 9999999 : (int)v;
+}
+/* rando: party */
+int native_extra_packs(void); /* the choice offers the extra starter packs: extra_packs, and no run */
+int native_lobby_look(int set, int character); /* in a run's lobby scene of pack SET, the character that partner's plays as; else the same */
+const unsigned char *rando_party_file(int fid, long *size); /* packs_file's: the scenes' texts with the drawn partners' greetings, or NULL */
+/* rando: chests */
+#define NATIVE_RANDO_TEXTS 296 /* in native_packs_text: a chest's item, its bits, an auction's opening and sale, the last auction's */
+void *native_rando_talk(int entry); /* a changed chest's text, its line 0; NULL: ENTRY is the game's (rando_chests.c) */
+void *native_rando_event(int key, void *text); /* TEXT, the events' text KEY (its file << 16, its place), or an auction's with what it sells now */
+int native_rando_auction(int n, int item); /* the action that gives auction N's item: ITEM, the game's, when it wasn't drawn */
+/* rando: economy */
+
 #include "native_ui.h"
 #include "native_ui_map.h"
 #include "native_ui_field.h"

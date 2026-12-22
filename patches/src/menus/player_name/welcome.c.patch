@@ -51,7 +51,7 @@
                      task->setSubstate(task, 2);
                      task->step = GFX.funcs.getTime();
 +#ifdef NATIVE
-+                    if (g_extra_packs) {
++                    if (native_extra_packs()) {
 +                        windows->text->setString(windows->text, STPLNMET_packsIntro(FILE_CACHE.load(TEXT_FILE(TEXT_ONLINE))), 1);
 +                    } else
 +#endif

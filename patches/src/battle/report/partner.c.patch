@@ -1,5 +1,5 @@
---- a/src/battle/report/partner.c	2026-12-09 16:13:50.745303200 -0300
-+++ b/src/battle/report/partner.c	2026-12-09 16:13:50.803303600 -0300
+--- a/src/battle/report/partner.c
++++ b/src/battle/report/partner.c
 @@ -66,6 +66,194 @@
      }
  }
@@ -54,7 +54,7 @@
 +    if (!eligible || id < 4) {
 +        return 0;
 +    }
-+    return STFGTREP_funcs.getDigimonExp(member, id, STFGTREP_rewards[BATTLE_RESULT.battle].digimonExp, used);
++    return STFGTREP_funcs.getDigimonExp(member, id, native_rando_rate(STFGTREP_rewards[BATTLE_RESULT.battle].digimonExp, g_rando_exp), used);
 +}
 +
 +/* What each panel's slots will get, taken before any of it is given: the report's header shows it first, and a level

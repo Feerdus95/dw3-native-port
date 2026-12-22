@@ -76,7 +76,7 @@ static int parts(Part list[5]) {
 }
 
 static void state_path(char *path, size_t n) {
-    snprintf(path, n, "%s/../saves/quick.state", data_dir());
+    snprintf(path, n, SDL_strcmp(g_card_base, "card1") ? "%s/../saves/%s.quick.state" : "%s/../saves/quick.state", data_dir(), g_card_base);
 }
 
 static Header header(void) {

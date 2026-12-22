@@ -1,6 +1,6 @@
 --- a/src/field/field_mode/choice.c
 +++ b/src/field/field_mode/choice.c
-@@ -36,6 +36,18 @@
+@@ -36,11 +36,36 @@
              break;
          case 1:
              if (FIELDSTG_tweenUpdate(&task->tween)) {
@@ -16,10 +16,28 @@
 +                    break;
 +                }
 +#endif
++#ifdef NATIVE
++                { /* an auction's price as the randomizer has it */
++                    s32 key = FIELDSTG_choices[task->type].text + (TEXT_FILE(1) << 16);
++                    void *text = native_rando_event(key, FILE_CACHE.getEntry(key));
++
++                    for (j = 0; j < 2; j++) {
++                        children->options[j]->setString(children->options[j], text, j + 2);
++                    }
++                    children->cursor->setVisible(children->cursor, 1);
++                    children->title->setString(children->title, text, 1);
++                }
++#else
                  for (j = 0; j < 2; j++) {
                      children->options[j]->setString(children->options[j], FILE_CACHE.getEntry(FIELDSTG_choices[task->type].text + (TEXT_FILE(1) << 16)), j + 2);
                  }
-@@ -67,6 +79,17 @@
+                 children->cursor->setVisible(children->cursor, 1);
+                 children->title->setString(children->title, FILE_CACHE.getEntry(FIELDSTG_choices[task->type].text + (TEXT_FILE(1) << 16)), 1);
++#endif
+                 task->substate++;
+             }
+             break;
+@@ -67,6 +92,17 @@
              }
              break;
          case 3:
@@ -37,7 +55,7 @@
              children->event = FIELDSTG_startEvent(task->selection == 0 ? FIELDSTG_choices[task->type].events[0] : FIELDSTG_choices[task->type].events[1]);
              task->substate++;
              break;
-@@ -133,3 +156,206 @@
+@@ -133,3 +169,206 @@
  ASK_CHOICE(13)
  ASK_CHOICE(14)
  ASK_CHOICE(15)

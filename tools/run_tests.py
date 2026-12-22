@@ -44,6 +44,10 @@ TESTS = {
     "spu": [],  # the test includes platform/spu.c; the reverb's part needs the disc's exe, and is run by hand
     "snd": [],  # the test includes platform/snd.c
     "options": ["platform/options.c"],
+    "rando_battle": [],  # these include their platform/rando_*.c, over made-up tables
+    "rando_party": [],
+    "rando_economy": [],
+    "rando_chests": [],
     "sources": None,
     "renderers": ["platform/ui_gl.c"] + [f"platform/{d}/{p.name}" for d in ("gl", "d3d12") for p in sorted((NATIVE / "platform" / d).glob("*.c"))],
     "launch_slots": [],  # the test includes platform/launch_slots.c, to reach its static editor

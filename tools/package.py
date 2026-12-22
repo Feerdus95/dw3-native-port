@@ -25,6 +25,7 @@ FILES = {
     "dw2003.fill": BUILD / "dw2003.fill",
     "dw3launcher.exe": BUILD / "dw3launcher.exe",
     "licenses/PixelDigivolve-License.txt": NATIVE / "launcher/PixelDigivolve-License.txt",
+    "licenses/dmw3-randomizer-License.md": NATIVE / "platform/dmw3-randomizer-LICENSE.md",
     "README.md": NATIVE / "README.md",
     "CREDITS.md": NATIVE / "CREDITS.md",
     "CHANGELOG.md": NATIVE / "CHANGELOG.md",

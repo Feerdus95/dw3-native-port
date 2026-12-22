@@ -1,5 +1,5 @@
---- a/src/field/field_mode/speech.c	2026-11-15 21:44:29.969466400 -0300
-+++ b/src/field/field_mode/speech.c	2026-11-15 21:44:32.040764700 -0300
+--- a/src/field/field_mode/speech.c
++++ b/src/field/field_mode/speech.c
 @@ -61,6 +61,60 @@
  
  /* Creates the speech of an event's text entry: a message box, or a talk box
@@ -66,19 +66,24 @@
      task->type = type;
      task->isMessage = isMessage;
 +#ifdef NATIVE
-+    task->text = FIELDSTG_checkLine(FIELDSTG_lobbyText(FIELDSTG_state.eventText, FILE_CACHE.getEntry(FIELDSTG_state.eventText)), &task->entry);
++    task->text = FIELDSTG_checkLine(FIELDSTG_lobbyText(FIELDSTG_state.eventText, native_rando_event(FIELDSTG_state.eventText, FILE_CACHE.getEntry(FIELDSTG_state.eventText))), &task->entry);
 +#else
      task->text = FILE_CACHE.getEntry(FIELDSTG_state.eventText);
 +#endif
      return task;
  }
  
-@@ -80,7 +138,11 @@
+@@ -80,7 +138,16 @@
  
      task->actor = actor;
      task->entry = entry;
 +#ifdef NATIVE
-+    task->text = FIELDSTG_checkLine(FILE_CACHE.load(FIELDSTG_state.textFile), &task->entry);
++    task->text = native_rando_talk(entry); /* a chest the randomizer changed */
++    if (task->text != NULL) {
++        task->entry = 0;
++    } else {
++        task->text = FIELDSTG_checkLine(FILE_CACHE.load(FIELDSTG_state.textFile), &task->entry);
++    }
 +#else
      task->text = FILE_CACHE.load(FIELDSTG_state.textFile);
 +#endif

@@ -295,4 +295,10 @@ strings = [
 	"I quattro leader vogliono la rivincita,\nma solo con le cinque Armi Epiche.",
 	"Un leader aspetta qui la rivincita.\nPorta le cinque Armi Epiche.",
 	"Affrontati i quattro leader. La\nreceptionist dell'Arena ti porta da Kurt.",
+	"[name][player_name][name]Sì! Ho\n{1}![pause]",
+	"[name][player_name][name]Sì! Ho\n{2} BIT![pause]",
+	"[name]Mr. Smith[name]Un'occasione!\nIl pezzo principale![pause][clear]{1},\nun oggetto\nmolto conteso![pause][clear]Si parte da\n{2} BIT![pause]",
+	"[name]Mr. Smith[name]Sembra proprio\ndi no.[pause][clear]{1}\nper {2} BIT![pause][clear]Congratulazioni\na te, laggiù![pause][clear]Trasferirò\nl'oggetto al\nsatellite![pause]",
+	"[name]Mr. Smith[name]Oin oink oooink![pause][clear]Oink, oin,\n{1}![pause][clear]Oi oinioi oinoink\noinnk oin oinkk oi\n{2} BIT![pause]",
+	"[name]Mr. Smith[name]Oin oink oioink\noink oioink oink.[pause][clear]{1}\noionko {2} BIT![pause][clear]Oinkoinnnk\noi oink oi oiii![pause][clear]Oi oinkoo\noinoiko oin\noioinnnk oink![pause]",
 ]

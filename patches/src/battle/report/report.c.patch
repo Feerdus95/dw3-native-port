@@ -1,5 +1,5 @@
---- a/src/battle/report/report.c	2026-12-09 16:13:56.318380300 -0300
-+++ b/src/battle/report/report.c	2026-12-09 16:13:56.374406300 -0300
+--- a/src/battle/report/report.c
++++ b/src/battle/report/report.c
 @@ -15,9 +15,45 @@
      window->setLines(window, 2);
  }
@@ -94,7 +94,34 @@
              report->step++;
          } else {
              STFGTREP_funcs.startFade(&report->header, 1);
-@@ -297,6 +359,9 @@
+@@ -118,9 +180,16 @@
+ 
+     stats = GAME.funcs.getPartnerStats(GAME.funcs.getPartyMember(BATTLE_RESULT.member));
+     money = STFGTREP_rewards[BATTLE_RESULT.battle].money;
++#ifdef NATIVE
++    money = native_rando_rate(money, g_rando_bits);
++    if (stats->equip[4] == 0x142 || stats->equip[5] == 0x142) {
++        money += money / 5;
++    }
++#else
+     if (stats->equip[4] == 0x142 || stats->equip[5] == 0x142) {
+         money += STFGTREP_rewards[BATTLE_RESULT.battle].money / 5;
+     }
++#endif
+     children->message->setString(children->message, FILE_CACHE.load(TEXT_FILE(TEXT_FIGHT_REPORT)), 10);
+     children->message->setNumber(children->message, 1, money);
+     children->message->setTypeDelay(children->message, 6);
+@@ -290,6 +359,9 @@
+     s32 exp;
+     s32 i;
+     s32 j;
++#ifdef NATIVE
++    s32 won; /* the battle's EXP, before it is shared */
++#endif
+ 
+     switch (report->state) {
+     case TASK_INIT:
+@@ -297,6 +369,9 @@
          switch (report->substate) {
          case 0:
          default:
@@ -104,10 +131,22 @@
              STFGTREP_funcs.loadFiles();
              report->substate++;
              break;
-@@ -334,7 +399,36 @@
+@@ -322,6 +397,10 @@
+                     }
+                 }
+             }
++#ifdef NATIVE
++            won = native_rando_rate(STFGTREP_rewards[BATTLE_RESULT.battle].exp, g_rando_exp);
++            exp = fought == 2 ? won * 6 / 10 : fought == 3 ? won / 3 : won;
++#else
+             switch (fought) {
+             case 1:
+             default:
+@@ -334,7 +413,37 @@
                  exp = STFGTREP_rewards[BATTLE_RESULT.battle].exp / 3;
                  break;
              }
++#endif
 +#ifdef NATIVE
 +            /* dv_exp_share: a partner still standing that didn't fight gets its selected digivolution's Digimon EXP (no EXP of its own) */
 +            for (i = 0; i < 3; i++) {
@@ -129,7 +168,7 @@
              for (i = 0; i < report->count; i++) {
 +#ifdef NATIVE
 +                if (g_full_exp_report) {
-+                    s32 full = g_full_exp_eligible[i] ? STFGTREP_rewards[BATTLE_RESULT.battle].exp : 0;
++                    s32 full = g_full_exp_eligible[i] ? won : 0;
 +
 +                    children->partners[i] = STFGTREP_createPartner(report, i, full);
 +                    if (full != 0) {
@@ -141,7 +180,7 @@
                  if (BATTLE_RESULT.partners[i].fought != 0) {
                      children->partners[i] = STFGTREP_createPartner(report, i, exp);
                      report->exp[i] = children->partners[i]->boostExp(children->partners[i]);
-@@ -344,10 +438,16 @@
+@@ -344,10 +453,16 @@
              }
              report->header.duration = 10;
              report->footer.duration = 10;

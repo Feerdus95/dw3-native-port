@@ -291,6 +291,9 @@ extern int g_sober_disk_shops; /* sober_disk_shops = 1: Sober Disk shops and Ite
 extern int g_full_exp_eligible[3]; /* battle-end reward eligibility by party slot (mods.c) */
 extern int g_blast_per_turn; /* blast_per_turn = 1: the blast gauge charges every turn (mods.c) */
 extern int g_blast_manual; /* blast_manual = 1: a full blast gauge waits for R2 on the command menu (mods.c) */
+extern int g_randomizer, g_rando_encounters, g_rando_bosses, g_rando_partners, g_rando_techs, g_rando_digivolutions, g_rando_shops, g_rando_chests,
+    g_rando_chest_bits, g_rando_cards, g_rando_music, g_rando_backdrops, g_rando_exp, g_rando_bits; /* the randomizer (rando.c) */
+extern const char *g_card_base; /* the memory card in saves/, without .mcd: card1, or the randomizer run's (memcard.c) */
 extern int g_dv_exp_share; /* dv_exp_share = 1: Digimon EXP for the bench (mods.c) */
 extern int g_dv_share[3];
 extern int g_full_exp_report; /* the option captured for the current report (mods.c) */

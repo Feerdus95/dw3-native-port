@@ -7,6 +7,7 @@
 #include "platform.h"
 #include "launch_slots.h"
 #include "ui_game.h"
+#include "rando.h"
 #include "../include/native.h"
 
 int psx_main(void);
@@ -122,6 +123,7 @@ static void read_ini(int data_only) {
 
             snprintf(s_data, sizeof s_data, "%s%s", absolute ? "" : SDL_GetBasePath(), value);
         } else if (data_only) {
+            native_rando_ini(key, value); /* its tables are made before the rest is read */
             continue;
         } else if (SDL_strcasecmp(key, "fullscreen") == 0) {
             s_fullscreen = atoi(value) != 0;
@@ -286,8 +288,18 @@ int main(int argc, char **argv) {
     native_tables_alloc(native_mods_count()); /* DIGIMON_DATA and TECHS with room for them */
     native_bladegarurumon_setup(); /* the game's tables as read, then its own */
     native_mods_setup();
+#ifdef MENU_EDITOR
+    native_rando_apply(1);
+#else
+    /* the tools that write out the game's own data see it as it is */
+    native_rando_apply(argc > 1 && (SDL_strcmp(argv[1], "--dump-stages") == 0 || SDL_strcmp(argv[1], "--postcards") == 0 || SDL_strcmp(argv[1], "--render-sounds") == 0));
+#endif
     native_snapshot_overlays();
     native_fast_travel_setup(); /* the stages' doors, their variables put back */
+    native_rando_ready();
+    if (argc == 2 && SDL_strcmp(argv[1], "--rando-spoiler") == 0) { /* the run's spoiler written, without the game */
+        return !g_rando.on;
+    }
     read_ini(0);
     native_visual_load();
     NTSC_MODE = s_fps60; /* the game's own 60 Hz mode, set before it boots */

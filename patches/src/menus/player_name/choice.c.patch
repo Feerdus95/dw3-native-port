@@ -16,7 +16,7 @@
  /* Creates the choice's windows: the title, the three labels, the partners'
     name and text, and each partner's name and text */
  void STPLNMET_createChoiceWindows(PartnerChoice *task, PartnerChoiceWindows *windows) {
-@@ -33,15 +42,33 @@
+@@ -33,15 +42,40 @@
      s32 *partners;
  
      if (show != 0) {
@@ -37,6 +37,13 @@
              windows->labels[i]->setString(windows->labels[i], FILE_CACHE.load(TEXT_FILE(TEXT_ONLINE)), i + 7);
          }
          windows->name->setString(windows->name, FILE_CACHE.load(TEXT_FILE(TEXT_ONLINE)), task->choice + 10);
++#ifdef NATIVE
++        if (native_rando_on(RC_PARTNERS)) { /* a run's packs aren't what their texts say (one counts on Patamon): none */
++            static s32 noText[3] = {1, 8, 0};
++
++            windows->text->setString(windows->text, noText, 0);
++        } else
++#endif
          windows->text->setString(windows->text, FILE_CACHE.load(TEXT_FILE(TEXT_ONLINE)), task->choice + 26);
 +        }
          for (i = 0; i < 3; i++) {
@@ -51,7 +58,7 @@
              windows->partners[i].text->setString(windows->partners[i].text, FILE_CACHE.load(TEXT_FILE(TEXT_ONLINE)), partners[i] + 13);
          }
          return;
-@@ -62,7 +89,7 @@
+@@ -62,7 +96,7 @@
     the blinking arrow on the choice */
  void STPLNMET_drawChoice(PartnerChoice *task) {
      SpriteDrawer sprite;
@@ -60,7 +67,7 @@
      PartnerAnim *anim;
      s32 i;
  
-@@ -95,7 +122,11 @@
+@@ -95,7 +129,11 @@
          }
      }
      sprite.setClutRow(STPLNMET_choiceArrowCluts[task->arrowFrame]);
@@ -72,13 +79,13 @@
  }
  
  /* Picks one of the three choices of partners (up/down); cross confirms them
-@@ -111,9 +142,15 @@
+@@ -111,9 +149,15 @@
          }
      } else if (PAD_PRESSED(PAD_DOWN) || PAD_REPEATED(PAD_DOWN)) {
          task->choice++;
 +#ifdef NATIVE
-+        if (task->choice > (g_extra_packs ? 5 : STARTER_PACK_MANIAC)) {
-+            task->choice = g_extra_packs ? 5 : STARTER_PACK_MANIAC;
++        if (task->choice > (native_extra_packs() ? 5 : STARTER_PACK_MANIAC)) {
++            task->choice = native_extra_packs() ? 5 : STARTER_PACK_MANIAC;
 +        }
 +#else
          if (task->choice > STARTER_PACK_MANIAC) {

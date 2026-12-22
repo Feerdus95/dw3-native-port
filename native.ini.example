@@ -286,6 +286,28 @@ custom_veemon = 1
 # 0 = sprites (default). Experimental.
 field_npc3d = 0
 
+# The randomizer (the launcher's Randomizer tab). 1: a new game out of a seed, on a memory card of its own
+# (saves/rando-<seed>-<id>.mcd): your normal saves aren't touched. What went where is in the .spoiler.txt beside it.
+# The seed and the categories below are the run: changing one is another run, with another card.
+randomizer = 0
+# eight hexadecimal digits
+#rando_seed = 00000000
+rando_encounters = 1
+rando_bosses = 1
+rando_partners = 1
+rando_techs = 1
+rando_digivolutions = 1
+rando_shops = 1
+rando_chests = 1
+# how many of a hundred chests hold bits
+rando_chest_bits = 25
+rando_cards = 1
+rando_music = 0
+rando_backdrops = 1
+# the battles' EXP and bits, in %: these two can change halfway through a run
+rando_exp = 100
+rando_bits = 100
+
 # 1: debug keys. F1 the developers' stage select (stages, sound test, test
 # battles), F3 the sound test, F4 the vibration test, F2 the game state to game_<n>.bin, F5 / F9 save / load a state
 # (saves/quick.state, only for this same build)

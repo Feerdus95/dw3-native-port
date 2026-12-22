@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 #include "platform.h"
 #include "stage_tables.h"
+#include "rando.h"
 #include "../include/native.h"
 
 int g_fast_text = 1; /* fast_text = 0: X held doesn't advance the texts (native.h) */
@@ -45,9 +46,13 @@ int g_dv_share[3]; /* by party slot, for the report that is running (stfgtrep re
 int g_full_exp_report; /* the option captured once when a reward report starts */
 
 /* The files options make anew (files.c): the lobby's Veemon (packs.c),
-   BladeGarurumon's model and the fighters' file (bladegaru.c) */
+   BladeGarurumon's model and the fighters' file (bladegaru.c), the randomizer's battle table (rando.c) */
 const uint8_t *made_file(int fid, long *size) {
     const uint8_t *made = packs_file(fid, size);
+
+    if (made == NULL) {
+        made = rando_file(fid, size);
+    }
 
     return made != NULL ? made : bladegaru_file(fid, size);
 }
@@ -224,7 +229,7 @@ void native_fast_travel_setup(void) {
         const StageFuncs *s = stage_of(e->init);
         int i = e->mode - FIRST_FIELD, extra = e < FIELDSTG_stages;
 
-        if (s == NULL || i < 0 || i >= FIELDS) {
+        if (s == NULL || ((i < 0 || i >= FIELDS) && !g_rando.on)) {
             continue;
         }
         native_reset_overlays(1);
@@ -234,6 +239,9 @@ void native_fast_travel_setup(void) {
         s->setup();
         g_field_at_x = -1;
         native_apply_stage_mod();
+        if (i < 0 || i >= FIELDS) { /* the dungeons: set up for the randomizer's spoiler alone */
+            continue;
+        }
         if (extra) {
             s_extra_starts[i].set = 1, s_extra_starts[i].x = st->startX, s_extra_starts[i].y = st->startY, s_extra_starts[i].dir = st->startDir;
         } else {

@@ -23,6 +23,7 @@
 #include <string.h>
 #include "platform.h"
 #include "stage_tables.h"
+#include "rando.h"
 
 extern uint8_t GAME[]; /* the game's GameState */
 #define GAME_PLACE 0x44 /* GAME.place, u16: the place that picks a stage's battles */
@@ -335,6 +336,7 @@ static void apply_mod_file(void) {
 
 void native_apply_stage_mod(void) {
     apply_mod_file();
+    native_rando_stage();
     /* --at X,Y (the field editor's test): the player starts there, once */
     if (g_field_at_x >= 0) {
         FIELDSTG_state.startX = g_field_at_x << 8;

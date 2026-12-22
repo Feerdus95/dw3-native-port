@@ -7,6 +7,7 @@
 #include "platform.h"
 #include "../include/native.h"
 #include "packs_text.h"
+#include "rando.h"
 
 int g_extra_packs = 1; /* extra_packs = 0: the choice has the game's three */
 
@@ -117,8 +118,8 @@ const uint8_t *packs_file(int fid, long *size) {
     static long veemon_size;
     static int tried;
 
-    if (fid != NPC_VEEMON || !g_extra_packs) {
-        return NULL;
+    if (fid != NPC_VEEMON || (!native_extra_packs() && !rando_has(RC_PARTNERS))) { /* a run has it in any pack */
+        return rando_party_file(fid, size);
     }
     if (!tried) {
         tried = 1;

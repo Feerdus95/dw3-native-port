@@ -197,12 +197,14 @@ static void keep_copy(const char *base, const char *ext, const uint8_t *data, si
     }
 }
 
+const char *g_card_base = "card1"; /* platform.h */
+
 /* a copy of the card as it was before the first thing this port's areas did to it: card1.pre-<what>.mcd, kept once (KEEP 1) or
    the last KEEP different ones */
 static void backup_once(const char *what, int keep) {
     char base[1110];
 
-    snprintf(base, sizeof base, "%s/../saves/card1.pre-%s", data_dir(), what);
+    snprintf(base, sizeof base, "%s/../saves/%s.pre-%s", data_dir(), g_card_base, what);
     keep_copy(base, ".mcd", s_card, CARD_SIZE, NULL, keep);
 }
 
@@ -342,7 +344,7 @@ static void forms_written(const char *file, int slot) {
         } else if (dw3x_slot_state(side, size, slot, s_old_crc[slot], NULL) == DW3X_SLOT_STALE) {
             /* the slot's sections are another save's (saved since by something else, or a write of this file failed): the file
                as it was, before they step aside */
-            snprintf(base, sizeof base, "%s/../saves/card1.pre-stale", data_dir());
+            snprintf(base, sizeof base, "%s/../saves/%s.pre-stale", data_dir(), g_card_base);
             keep_copy(base, ".dw3x", side, size, s_side, 3);
         }
         if (!side_save(out, out_size)) {
@@ -377,8 +379,8 @@ void MemCardInit(long val) {
     (void)val;
     snprintf(s_path, sizeof s_path, "%s/../saves", data_dir());
     SDL_CreateDirectory(s_path); /* a first run has none */
-    snprintf(s_side, sizeof s_side, "%s/../saves/card1.dw3x", data_dir());
-    snprintf(s_path, sizeof s_path, "%s/../saves/card1.mcd", data_dir());
+    snprintf(s_side, sizeof s_side, "%s/../saves/%s.dw3x", data_dir(), g_card_base);
+    snprintf(s_path, sizeof s_path, "%s/../saves/%s.mcd", data_dir(), g_card_base);
     f = fopen(s_path, "rb");
     if (f == NULL) {
         /* a new player: a formatted card, so the first save doesn't ask to format */

@@ -295,4 +295,10 @@ strings = [
 	"Die vier Anführer wollen eine Revanche,\naber nur mit den fünf Epischen Waffen.",
 	"Ein Anführer wartet hier auf Revanche.\nBring die fünf Epischen Waffen.",
 	"Alle vier Anführer bekämpft. Die Arena-\nEmpfangsdame bringt dich zu Kurt.",
+	"[name][player_name][name]Yeah! Ich hab\n{1}![pause]",
+	"[name][player_name][name]Yeah! Ich hab\n{2} BIT![pause]",
+	"[name]Mr. Smith[name]Das ist eure Chance!\nEs geht um's Hauptitem![pause][clear]{1}!\nVon allen begehrt![pause][clear]Das Mindestgebot\nliegt bei {2} BIT![pause]",
+	"[name]Mr. Smith[name]Es bietet wohl\nkeiner mehr.[pause][clear]{1}\nfür {2} BIT![pause][clear]Gratulation![pause][clear]Ich übertrage das\nItem jetzt an\ndeinen Satelliten![pause]",
+	"[name]Mr. Smith[name]Oin oink oooink![pause][clear]Oink, oin,\n{1}![pause][clear]Oi oinioi oinoink\noinnk oin oinkk oi\n{2} BIT![pause]",
+	"[name]Mr. Smith[name]Oin oink oioink\noink oioink oink.[pause][clear]{1}\noionko {2} BIT![pause][clear]Oinkoinnnk\noi oink oi oiii![pause][clear]Oi oinkoo\noinoiko oin\noioinnnk oink![pause]",
 ]

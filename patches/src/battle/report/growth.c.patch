@@ -1,6 +1,27 @@
 --- a/src/battle/report/growth.c
 +++ b/src/battle/report/growth.c
-@@ -120,6 +120,14 @@
+@@ -54,6 +54,10 @@
+     }
+     for (i = 0; i < 6; i++) {
+         growth = digimon->statGrowth[i];
++#ifdef NATIVE
++        /* a run of the randomizer: growths are 1 to 5 and the rows have 9 columns, so the game's index ends one past a row */
++        growth -= native_rando_on(RC_PARTNERS);
++#endif
+         gain = STFGTREP_statGains[tier][growth + RANDOM.next() % 5];
+         values[6 + i] += gain;
+         if (values[6 + i] >= 1000) {
+@@ -63,6 +67,9 @@
+     if (level < 41) {
+         for (i = 0; i < 7; i++) {
+             growth = digimon->resistGrowth[i];
++#ifdef NATIVE
++            growth -= native_rando_on(RC_PARTNERS); /* the same, with 8 entries */
++#endif
+             gain = STFGTREP_resistGains[growth + RANDOM.next() % 4];
+             values[12 + i] += gain;
+             if (values[12 + i] >= 1000) {
+@@ -120,6 +127,14 @@
          }
          level++;
      } while (up);
@@ -15,7 +36,7 @@
      return leveled;
  }
  
-@@ -137,9 +145,44 @@
+@@ -137,9 +152,44 @@
      s32 id;
      s32 i;
      s32 j;

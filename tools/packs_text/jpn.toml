@@ -295,4 +295,10 @@ strings = [
 	"4にんのリーダーがさいせんをのぞむ。\n5つのでんせつのぶきをもっていこう。",
 	"ここでリーダーがさいせんをまっている。\n5つのでんせつのぶきをもっていこう。",
 	"4にんのリーダーとたたかった。アリーナ\nのうけつけがクルトのもとへつれていく。",
+	"[name][player_name][name]やった!\n「{1}」を\nてに，いれたぜ!![pause]",
+	"[name][player_name][name]やった!\n「{2}BIT」を\nてに，いれたぜ!![pause]",
+	"[name]オーナー・スミス[name]NOW\nGET A CHANCE!![pause][clear]みなさん! いよいよ，\nこんかいのメインしょうひんの\nとうじょうです!![pause][clear]みなさんの，あこがれ\n「{1}」だ!![pause][clear]{2}BITから![pause]",
+	"[name]オーナー・スミス[name]どうやら，\nほかのかたがたは\nムリのようですねぇ~[pause][clear]それでは，\n「{1}」は\n{2}BITで，らくさつ![pause][clear]そこのあなた!\nおめでとう\nございま~す![pause][clear]では，さっそく，\nアイテムをサテライトへ\nてんそうします![pause]",
+	"[name]オーナー・スミス[name]ブイブイ!!\nブーブブブィ![pause][clear]「{1}」ブィ!\n{2}BITブー![pause]",
+	"[name]オーナー・スミス[name]ブイブイ，\nブーブブブィ\nブブブィブイッブ~[pause][clear]ブイブイ，\n「{1}」ブィ\n{2}BITッブ，ブィー![pause][clear]ブイブイブイブイ!\nブイッブイッ\nブイブイ~ブ~![pause]",
 ]

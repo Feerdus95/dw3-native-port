@@ -1,0 +1,23 @@
+--- a/src/field/field_mode/field_stage.c
++++ b/src/field/field_mode/field_stage.c
+@@ -2,13 +2,19 @@
+ 
+ #include "field/field_mode.h"
+ 
++#ifdef NATIVE
++#define AUCTION_ITEM(n, item) native_rando_auction(n, item)
++#else
++#define AUCTION_ITEM(n, item) item
++#endif
++
+ /* The ends of the events of question n's answers (FIELDSTG_events): both set
+    event flag 0x400 + n, and the first answer's also applies a, the auction's
+    price (SPECIAL_LOSE_*_BIT), and b */
+ #define END_CHOICE(n, a, b)                     \
+     void FIELDSTG_endChoice##n##Answer0(void) { \
+         FLAGS_00.applyAction(a, 1);             \
+-        FLAGS_00.applyAction(b, 1);             \
++        FLAGS_00.applyAction(AUCTION_ITEM(n, b), 1); \
+         FLAGS_00.applyAction(0x400 + n, 1);     \
+     }                                           \
+                                                 \

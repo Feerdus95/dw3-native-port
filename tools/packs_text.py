@@ -14,7 +14,8 @@ text (GAME.progress 0 to 0x2D), 110-112 the bar's kinds (main, side, done),
 then from 113 each side quest's text (ststatus/item_list.c's SIDE_QUESTS).
 256-259 are the minimap's: exit, person, objective, hide; 260-271 more of the
 journal's rules (JOURNAL_RULES' TEXT_RULE), 272 the Staff Pass step's title
-until the pass is asked for.
+until the pass is asked for; 296-301 the randomizer's chests and auctions
+(platform/rando_chests.c).
 lat.toml is RETRAD's: only the indices whose text differs from spn.toml's.
 """
 import json
