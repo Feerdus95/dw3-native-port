@@ -8647,6 +8647,32 @@
       {
        "type": "text",
        "id": "t566",
+       "text": "{tamer.arrows}",
+       "x": 19,
+       "y": 220,
+       "w": 70,
+       "h": 14,
+       "font": "f1",
+       "size": 12,
+       "color": "$ink"
+      },
+      {
+       "type": "text",
+       "id": "t567",
+       "text": "{tamer.hint_move}",
+       "x": 19,
+       "y": 220,
+       "w": 80,
+       "h": 14,
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "visible": "tamer.has_move == 1",
+       "x_bind": "tamer.move_x"
+      },
+      {
+       "type": "text",
+       "id": "t568",
        "text": "",
        "x": 19,
        "y": 220,
@@ -8655,11 +8681,12 @@
        "font": "f1",
        "size": 12,
        "color": "$ink",
-       "visible": "tamer.can_upgrade == 1"
+       "visible": "tamer.can_upgrade == 1",
+       "x_bind": "tamer.upgrade_x"
       },
       {
        "type": "text",
-       "id": "t567",
+       "id": "t569",
        "text": "{tamer.hint_upgrade}",
        "x": 34,
        "y": 220,
@@ -8668,11 +8695,12 @@
        "font": "f1",
        "size": 12,
        "color": "$tag",
-       "visible": "tamer.can_upgrade == 1"
+       "visible": "tamer.can_upgrade == 1",
+       "x_bind": "tamer.upgrade_x"
       },
       {
        "type": "text",
-       "id": "t568",
+       "id": "t570",
        "text": "",
        "x": 19,
        "y": 220,
@@ -8686,7 +8714,7 @@
       },
       {
        "type": "text",
-       "id": "t569",
+       "id": "t571",
        "text": "{tamer.hint_respec}",
        "x": 34,
        "y": 220,
@@ -8700,7 +8728,7 @@
       },
       {
        "type": "text",
-       "id": "t570",
+       "id": "t572",
        "text": " {tamer.hint_back}",
        "x": 307,
        "y": 220,
@@ -8722,7 +8750,7 @@
        "children": [
         {
          "type": "nine",
-         "id": "n571",
+         "id": "n573",
          "src": "frames/sel_bar.png",
          "x": 330,
          "y": 189,
@@ -8739,7 +8767,7 @@
         },
         {
          "type": "image",
-         "id": "i572",
+         "id": "i574",
          "src": "disc:cursor/ball",
          "x": 333,
          "y": 190.5,
@@ -8760,7 +8788,7 @@
         },
         {
          "type": "text",
-         "id": "t573",
+         "id": "t575",
          "text": "{tamer.yes}",
          "x": 348,
          "y": 190,
@@ -8772,7 +8800,7 @@
         },
         {
          "type": "nine",
-         "id": "n574",
+         "id": "n576",
          "src": "frames/sel_bar.png",
          "x": 330,
          "y": 203,
@@ -8789,7 +8817,7 @@
         },
         {
          "type": "image",
-         "id": "i575",
+         "id": "i577",
          "src": "disc:cursor/ball",
          "x": 333,
          "y": 204.5,
@@ -8810,7 +8838,7 @@
         },
         {
          "type": "text",
-         "id": "t576",
+         "id": "t578",
          "text": "{tamer.no}",
          "x": 348,
          "y": 204,
@@ -17439,6 +17467,32 @@
       {
        "type": "text",
        "id": "t563",
+       "text": "{tamer.arrows}",
+       "x": 15,
+       "y": 220,
+       "w": 70,
+       "h": 14,
+       "font": "f1",
+       "size": 12,
+       "color": "$ink"
+      },
+      {
+       "type": "text",
+       "id": "t564",
+       "text": "{tamer.hint_move}",
+       "x": 15,
+       "y": 220,
+       "w": 80,
+       "h": 14,
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "visible": "tamer.has_moven == 1",
+       "x_bind": "tamer.move_x"
+      },
+      {
+       "type": "text",
+       "id": "t565",
        "text": "",
        "x": 15,
        "y": 220,
@@ -17447,11 +17501,12 @@
        "font": "f1",
        "size": 12,
        "color": "$ink",
-       "visible": "tamer.can_upgrade == 1"
+       "visible": "tamer.can_upgrade == 1",
+       "x_bind": "tamer.upgrade_xn"
       },
       {
        "type": "text",
-       "id": "t564",
+       "id": "t566",
        "text": "{tamer.hint_upgrade}",
        "x": 30,
        "y": 220,
@@ -17460,11 +17515,12 @@
        "font": "f1",
        "size": 12,
        "color": "$tag",
-       "visible": "tamer.can_upgrade == 1"
+       "visible": "tamer.can_upgrade == 1",
+       "x_bind": "tamer.upgrade_xn"
       },
       {
        "type": "text",
-       "id": "t565",
+       "id": "t567",
        "text": "",
        "x": 15,
        "y": 220,
@@ -17474,11 +17530,11 @@
        "size": 12,
        "color": "$ink",
        "visible": "tamer.can_respec == 1",
-       "x_bind": "tamer.respec_x"
+       "x_bind": "tamer.respec_xn"
       },
       {
        "type": "text",
-       "id": "t566",
+       "id": "t568",
        "text": "{tamer.hint_respec}",
        "x": 30,
        "y": 220,
@@ -17488,11 +17544,11 @@
        "size": 12,
        "color": "$tag",
        "visible": "tamer.can_respec == 1",
-       "x_bind": "tamer.respec_x"
+       "x_bind": "tamer.respec_xn"
       },
       {
        "type": "text",
-       "id": "t567",
+       "id": "t569",
        "text": " {tamer.hint_back}",
        "x": 205,
        "y": 220,
@@ -17514,7 +17570,7 @@
        "children": [
         {
          "type": "nine",
-         "id": "n568",
+         "id": "n570",
          "src": "frames/sel_bar.png",
          "x": 228,
          "y": 189,
@@ -17531,7 +17587,7 @@
         },
         {
          "type": "image",
-         "id": "i569",
+         "id": "i571",
          "src": "disc:cursor/ball",
          "x": 231,
          "y": 190.5,
@@ -17552,7 +17608,7 @@
         },
         {
          "type": "text",
-         "id": "t570",
+         "id": "t572",
          "text": "{tamer.yes}",
          "x": 246,
          "y": 190,
@@ -17564,7 +17620,7 @@
         },
         {
          "type": "nine",
-         "id": "n571",
+         "id": "n573",
          "src": "frames/sel_bar.png",
          "x": 228,
          "y": 203,
@@ -17581,7 +17637,7 @@
         },
         {
          "type": "image",
-         "id": "i572",
+         "id": "i574",
          "src": "disc:cursor/ball",
          "x": 231,
          "y": 204.5,
@@ -17602,7 +17658,7 @@
         },
         {
          "type": "text",
-         "id": "t573",
+         "id": "t575",
          "text": "{tamer.no}",
          "x": 246,
          "y": 204,

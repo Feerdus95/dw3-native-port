@@ -8498,6 +8498,32 @@
       {
        "type": "text",
        "id": "t563",
+       "text": "{tamer.arrows}",
+       "x": 15,
+       "y": 220,
+       "w": 70,
+       "h": 14,
+       "font": "f1",
+       "size": 12,
+       "color": "$ink"
+      },
+      {
+       "type": "text",
+       "id": "t564",
+       "text": "{tamer.hint_move}",
+       "x": 15,
+       "y": 220,
+       "w": 80,
+       "h": 14,
+       "font": "f1",
+       "size": 12,
+       "color": "$tag",
+       "visible": "tamer.has_moven == 1",
+       "x_bind": "tamer.move_x"
+      },
+      {
+       "type": "text",
+       "id": "t565",
        "text": "",
        "x": 15,
        "y": 220,
@@ -8506,11 +8532,12 @@
        "font": "f1",
        "size": 12,
        "color": "$ink",
-       "visible": "tamer.can_upgrade == 1"
+       "visible": "tamer.can_upgrade == 1",
+       "x_bind": "tamer.upgrade_xn"
       },
       {
        "type": "text",
-       "id": "t564",
+       "id": "t566",
        "text": "{tamer.hint_upgrade}",
        "x": 30,
        "y": 220,
@@ -8519,11 +8546,12 @@
        "font": "f1",
        "size": 12,
        "color": "$tag",
-       "visible": "tamer.can_upgrade == 1"
+       "visible": "tamer.can_upgrade == 1",
+       "x_bind": "tamer.upgrade_xn"
       },
       {
        "type": "text",
-       "id": "t565",
+       "id": "t567",
        "text": "",
        "x": 15,
        "y": 220,
@@ -8533,11 +8561,11 @@
        "size": 12,
        "color": "$ink",
        "visible": "tamer.can_respec == 1",
-       "x_bind": "tamer.respec_x"
+       "x_bind": "tamer.respec_xn"
       },
       {
        "type": "text",
-       "id": "t566",
+       "id": "t568",
        "text": "{tamer.hint_respec}",
        "x": 30,
        "y": 220,
@@ -8547,11 +8575,11 @@
        "size": 12,
        "color": "$tag",
        "visible": "tamer.can_respec == 1",
-       "x_bind": "tamer.respec_x"
+       "x_bind": "tamer.respec_xn"
       },
       {
        "type": "text",
-       "id": "t567",
+       "id": "t569",
        "text": " {tamer.hint_back}",
        "x": 205,
        "y": 220,
@@ -8573,7 +8601,7 @@
        "children": [
         {
          "type": "rect",
-         "id": "r568",
+         "id": "r570",
          "x": 228,
          "y": 189,
          "w": 78,
@@ -8583,7 +8611,7 @@
         },
         {
          "type": "image",
-         "id": "i569",
+         "id": "i571",
          "src": "disc:cursor/ball",
          "x": 231,
          "y": 190.5,
@@ -8604,7 +8632,7 @@
         },
         {
          "type": "text",
-         "id": "t570",
+         "id": "t572",
          "text": "{tamer.yes}",
          "x": 246,
          "y": 190,
@@ -8616,7 +8644,7 @@
         },
         {
          "type": "rect",
-         "id": "r571",
+         "id": "r573",
          "x": 228,
          "y": 203,
          "w": 78,
@@ -8626,7 +8654,7 @@
         },
         {
          "type": "image",
-         "id": "i572",
+         "id": "i574",
          "src": "disc:cursor/ball",
          "x": 231,
          "y": 204.5,
@@ -8647,7 +8675,7 @@
         },
         {
          "type": "text",
-         "id": "t573",
+         "id": "t575",
          "text": "{tamer.no}",
          "x": 246,
          "y": 204,

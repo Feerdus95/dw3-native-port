@@ -1,7 +1,7 @@
 /* TAMER, tamer_level's screen (native.h), a row of the field menu: the summary (the Tamer's level, points, badges and achievements) and a page
    for each branch of the skill tree (native_tamer_tree.h). Included by the patched menus/field_menu/item_list.c, after the journal, whose text
    helpers it takes. L1 and R1 turn the pages; the direction buttons go over the branch's nodes, or the achievements; cross spends points on
-   the node, square takes them all back for BIT, both asked first. It draws nothing: the interface theme's "field_tamer" screen does, in the
+   the node, square takes the node's back for BIT (in the summary, all of them), both asked first. It draws nothing: the interface theme's "field_tamer" screen does, in the
    original's interface too (theme "classic") */
 #include "native_tamer_look.h"
 
@@ -12,7 +12,11 @@ typedef struct TamerScreen {
     s32 ask; /* TAMER_ASK_* */
     s32 answer; /* 0 yes, 1 no */
 } TamerScreen;
-enum { TAMER_ASK_NONE, TAMER_ASK_LEARN, TAMER_ASK_RESPEC, TAMER_SAY_FEW_BIT, TAMER_SAY_NO_POINTS };
+enum { TAMER_ASK_NONE, TAMER_ASK_LEARN, TAMER_ASK_RESPEC, TAMER_ASK_RESET, TAMER_SAY_FEW_BIT, TAMER_SAY_NO_POINTS, TAMER_SAY_NEEDED };
+#define TAMER_ASKS(ask) ((ask) == TAMER_ASK_LEARN || (ask) == TAMER_ASK_RESPEC || (ask) == TAMER_ASK_RESET)
+
+/* What square costs on the page: all the points, or the chosen node's */
+static s32 tamerPrice(void);
 
 /* where the player left it */
 static s32 tamerPage;
@@ -284,9 +288,11 @@ static void pushTamerBranch(NativeUiTamer *t, s32 branch, s32 id) {
     t->can_upgrade = native_tamer_check(id) == NTC_YES;
 }
 
+#define TAMER_UP_DOWN "\xEE\x80\xB9\xEE\x80\xBA" /* the font's arrows, as ui_game.c has its icons; left and right are B8 and B7 */
+
 /* The foot's question or message, in the place of the skill's text */
 static void pushTamerAsk(NativeUiTamer *t, s32 ask, s32 answer, s32 id) {
-    s32 price = native_tamer_respec_price();
+    s32 price = tamerPrice();
     s32 cost = NATIVE_TAMER_COST[NATIVE_TAMER_SKILLS[id].tier - 1];
     s32 n;
     u8 a[12];
@@ -302,6 +308,9 @@ static void pushTamerAsk(NativeUiTamer *t, s32 ask, s32 answer, s32 id) {
             tamerText(NTT_ASK, points, tamerRaw(NTT_NAME(id)), t->help, sizeof t->help);
         }
         break;
+    case TAMER_ASK_RESET: /* the skill's name takes the room of the BIT the player has */
+        tamerText(NTT_ASK_RESET, tamerNumber(price, a), tamerRaw(NTT_NAME(id)), t->help, sizeof t->help);
+        break;
     case TAMER_ASK_RESPEC:
         tamerText(NTT_ASK_RESPEC, tamerNumber(price, a), NULL, t->help, sizeof t->help);
         n = (s32)__builtin_strlen(t->help);
@@ -314,12 +323,23 @@ static void pushTamerAsk(NativeUiTamer *t, s32 ask, s32 answer, s32 id) {
     case TAMER_SAY_NO_POINTS:
         TAMER_TEXT(NTT_NO_POINTS, t->help);
         break;
+    case TAMER_SAY_NEEDED:
+        TAMER_TEXT(NTT_NEEDED, t->help);
+        break;
     }
-    t->ask = ask == TAMER_ASK_LEARN || ask == TAMER_ASK_RESPEC;
+    t->ask = TAMER_ASKS(ask);
     t->answer = answer;
-    t->can_upgrade = t->can_respec = 0;
+    t->can_upgrade = 1;
+    t->can_respec = 0;
+    TAMER_TEXT(NTT_ACCEPT, t->hint_upgrade);
+    __builtin_strcpy(t->arrows, t->ask ? TAMER_UP_DOWN : "");
+    TAMER_TEXT(NTT_CHOOSE, t->hint_move);
     TAMER_TEXT(NTT_YES, t->yes);
     TAMER_TEXT(NTT_NO, t->no);
+}
+
+static s32 tamerPrice(void) {
+    return tamerPage == 0 ? native_tamer_respec_price() : native_tamer_reset_price(tamerSel[tamerPage - 1]);
 }
 
 static void pushTamer(TamerScreen *screen) {
@@ -332,12 +352,14 @@ static void pushTamer(TamerScreen *screen) {
     t.points = native_tamer_points() - spent;
     t.tiers = native_tamer_tiers(GAME.progress);
     t.sel = -1;
-    t.can_respec = spent != 0;
+    t.can_respec = tamerPage == 0 ? spent != 0 : native_tamer_ranks()[tamerSel[tamerPage - 1]] != 0;
     TAMER_TEXT(NTT_TAMER, t.title);
     TAMER_TEXT(NTT_POINTS, t.points_label);
     TAMER_TEXT(NTT_UPGRADE, t.hint_upgrade);
-    TAMER_TEXT(NTT_RESPEC, t.hint_respec);
+    TAMER_TEXT(tamerPage == 0 ? NTT_RESPEC : NTT_RESET, t.hint_respec);
     TAMER_TEXT(NTT_BACK, t.hint_back);
+    __builtin_strcpy(t.arrows, tamerPage == 0 ? TAMER_UP_DOWN : "\xEE\x80\xB8\xEE\x80\xB7" TAMER_UP_DOWN);
+    TAMER_TEXT(NTT_MOVE, t.hint_move);
     if (tamerPage == 0) {
         pushTamerSummary(&t, level, spent);
     } else {
@@ -354,7 +376,7 @@ static void pushTamer(TamerScreen *screen) {
 static void answerTamer(TamerScreen *screen) {
     s32 ask = screen->ask;
 
-    if (ask != TAMER_ASK_LEARN && ask != TAMER_ASK_RESPEC) {
+    if (!TAMER_ASKS(ask)) {
         if (PAD_PRESSED(PAD_CROSS) || PAD_PRESSED(PAD_TRIANGLE)) {
             SOUND.playSound(SOUND_SELECT);
             screen->ask = TAMER_ASK_NONE;
@@ -370,7 +392,7 @@ static void answerTamer(TamerScreen *screen) {
         screen->ask = TAMER_ASK_NONE;
         if (ask == TAMER_ASK_LEARN) {
             native_tamer_learn(tamerSel[tamerPage - 1]);
-        } else if (!native_tamer_respec()) {
+        } else if (ask == TAMER_ASK_RESET ? !native_tamer_reset(tamerSel[tamerPage - 1]) : !native_tamer_respec()) {
             screen->ask = TAMER_SAY_FEW_BIT;
         }
     }
@@ -397,9 +419,12 @@ static s32 moveTamer(TamerScreen *screen) {
         tamerPage = (tamerPage + turn + NTB_COUNT + 1) % (NTB_COUNT + 1);
         return 0;
     }
-    if (PAD_PRESSED(PAD_SQUARE) && native_tamer_spent(native_tamer_ranks(), -1) != 0) {
+    if (PAD_PRESSED(PAD_SQUARE) && (tamerPage == 0 ? native_tamer_spent(native_tamer_ranks(), -1) : native_tamer_ranks()[tamerSel[tamerPage - 1]]) != 0) {
         SOUND.playSound(SOUND_SELECT);
-        screen->ask = GAME.money < native_tamer_respec_price() ? TAMER_SAY_FEW_BIT : TAMER_ASK_RESPEC;
+        screen->ask = tamerPage != 0 && !native_tamer_removable(native_tamer_ranks(), tamerSel[tamerPage - 1]) ? TAMER_SAY_NEEDED
+                      : GAME.money < tamerPrice()                                                              ? TAMER_SAY_FEW_BIT
+                      : tamerPage != 0                                                                         ? TAMER_ASK_RESET
+                                                                                                               : TAMER_ASK_RESPEC;
         screen->answer = 1;
     } else if (tamerPage == 0) {
         if (dy != 0 && tamerFirst + dy >= 0 && tamerFirst + dy <= TAMER_FEATS - NUT_FEATS) {

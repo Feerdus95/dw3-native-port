@@ -121,7 +121,8 @@ typedef struct NativeUiTamer {
     int ask, answer; /* 1: it asks, and the answer under the cursor (0 yes) */
     char yes[16], no[16];
     int can_upgrade, can_respec;
-    char hint_upgrade[24], hint_respec[24], hint_back[24];
+    char hint_upgrade[24], hint_respec[24], hint_back[24]; /* cross (also what it does while it asks), square, triangle */
+    char arrows[16], hint_move[24]; /* the directions' icons and what they do; empty: nothing */
     /* a branch */
     int tiers; /* open */
     char tier[4][24];
@@ -147,7 +148,7 @@ typedef struct NativeUiTamer {
     char feat[NUT_FEATS][40];
     int feat_got[NUT_FEATS];
     /* filled in by ui_field_tamer.c, for the 16:9 layout and the 4:3 one: how far the parts under them are pushed */
-    int name_h[2], values_h, need_y[NUT_NEEDS][2], respec_x;
+    int name_h[2], values_h, need_y[NUT_NEEDS][2], move_x, has_move[2], upgrade_x[2], respec_x[2];
     /* and where the branch's skills are (native_tamer_look.h): the tier, the row in quarters, the ranks and the icon; the lines to them, by how
        many tiers they cross (0 none) and how many rows up or down they come from; the first row of the last tier's two, and the rows between */
     int node_tier[NUT_NODES], node_row[NUT_NODES], node_ranks[NUT_NODES], node_icon[NUT_NODES], line_tiers[NUT_NODES][2], line_rows[NUT_NODES][2];

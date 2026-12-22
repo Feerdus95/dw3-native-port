@@ -14,6 +14,8 @@ static NativeUiTamer s_t;
 static Uint64 s_at;
 static const int WIDTH[2] = {124, 92}; /* the skill's panel inside, 16:9 and 4:3 (tools/ui_tamer.py) */
 
+static const int FOOT[2] = {388, 290}; /* and the foot's */
+
 /* how many lines TEXT takes in W, two at most */
 static int lines(const char *text, int w) {
     return ui_game_text_width(text) > (float)w ? 2 : 1;
@@ -50,6 +52,20 @@ static void place(void) {
     }
 }
 
+/* the foot's keys one after the other; the word of the arrows is left out where they don't all fit */
+static void place_keys(void) {
+    int arrows = s_t.arrows[0] ? (int)ui_game_text_width(s_t.arrows) + 3 : 0, move = arrows ? (int)ui_game_text_width(s_t.hint_move) : 0;
+    int up = s_t.can_upgrade ? (int)ui_game_text_width(s_t.hint_upgrade) + 28 : 0, back = (int)ui_game_text_width(s_t.hint_back) + 20;
+    int respec = s_t.can_respec ? (int)ui_game_text_width(s_t.hint_respec) + 28 : 0, k;
+
+    s_t.move_x = arrows;
+    for (k = 0; k < 2; k++) {
+        s_t.has_move[k] = arrows != 0 && arrows + move + 13 + up + respec + back <= FOOT[k];
+        s_t.upgrade_x[k] = arrows == 0 ? 0 : arrows + (s_t.has_move[k] ? move + 13 : 6);
+        s_t.respec_x[k] = s_t.upgrade_x[k] + up;
+    }
+}
+
 void native_ui_tamer(const NativeUiTamer *t) {
     int i, k;
 
@@ -66,7 +82,7 @@ void native_ui_tamer(const NativeUiTamer *t) {
             y += LINE * lines(k ? t->need_short[i] : t->need[i], WIDTH[k] - 13);
         }
     }
-    s_t.respec_x = t->can_upgrade ? (int)ui_game_text_width(t->hint_upgrade) + 28 : 0;
+    place_keys();
 }
 
 enum { K_NUM, K_STR, K_NODES, K_NEEDS, K_FOUR, K_FEATS, K_HAS, K_BADGE };
@@ -89,12 +105,20 @@ enum { K_NUM, K_STR, K_NODES, K_NEEDS, K_FOUR, K_FEATS, K_HAS, K_BADGE };
     N1("tamer.answer", 0, 1, answer, "The answer under the cursor: 0 yes, 1 no") \
     S1("tamer.yes", yes, "The first answer") \
     S1("tamer.no", no, "The second answer") \
-    N1("tamer.can_upgrade", 0, 1, can_upgrade, "1: cross spends points on the skill") \
-    N1("tamer.can_respec", 0, 1, can_respec, "1: square takes the points back") \
+    S1("tamer.arrows", arrows, "The foot: the directions' icons, empty when they do nothing") \
+    S1("tamer.hint_move", hint_move, "The foot: what the directions do") \
+    N1("tamer.move_x", 0, 120, move_x, "How far that is pushed by the icons") \
+    N1("tamer.has_move", 0, 1, has_move[0], "1: there is room for it, 16:9") \
+    N1("tamer.has_moven", 0, 1, has_move[1], "The same, 4:3") \
+    N1("tamer.upgrade_x", 0, 200, upgrade_x[0], "How far the cross's hint is pushed by them, 16:9") \
+    N1("tamer.upgrade_xn", 0, 200, upgrade_x[1], "The same, 4:3") \
+    N1("tamer.can_upgrade", 0, 1, can_upgrade, "1: cross spends points on the skill, or answers") \
+    N1("tamer.can_respec", 0, 1, can_respec, "1: square takes the skill's points back, or all of them in the summary") \
     S1("tamer.hint_upgrade", hint_upgrade, "The foot: cross") \
     S1("tamer.hint_respec", hint_respec, "The foot: square") \
     S1("tamer.hint_back", hint_back, "The foot: triangle") \
-    N1("tamer.respec_x", 0, 200, respec_x, "How far the square's hint is pushed by the cross's") \
+    N1("tamer.respec_x", 0, 300, respec_x[0], "How far the square's hint is pushed by those before it, 16:9") \
+    N1("tamer.respec_xn", 0, 300, respec_x[1], "The same, 4:3") \
     N1("tamer.tiers", 1, 4, tiers, "The tiers the badges have opened") \
     X("tamer.tier", UI_T_LIST, 0, 4, "The tiers", K_FOUR, 0, 0, 0) \
     SN("tamer.tier[].name", tier, 4, "What opens it: the start or a badge") \

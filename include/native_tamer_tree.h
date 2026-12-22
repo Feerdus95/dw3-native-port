@@ -187,6 +187,28 @@ static inline int native_tamer_valid(const unsigned char *ranks, int points) {
     return native_tamer_spent(ranks, -1) <= points;
 }
 
+/* whether RANKS without ID's are still ranks that can be bought one after the other: nothing left asks for it or for its points in the branch */
+static inline int native_tamer_removable(const unsigned char *ranks, int id) {
+    unsigned char built[NTS_COUNT] = {0};
+    int i, left = native_tamer_spent(ranks, -1) - ranks[id] * NATIVE_TAMER_COST[NATIVE_TAMER_SKILLS[id].tier - 1], went = 1;
+
+    while (went) {
+        went = 0;
+        for (i = 0; i < NTS_COUNT; i++) {
+            while (i != id && built[i] < ranks[i] && native_tamer_can(built, i, left, 4) == NTC_YES) {
+                built[i]++, went = 1;
+                left -= NATIVE_TAMER_COST[NATIVE_TAMER_SKILLS[i].tier - 1];
+            }
+        }
+    }
+    return left == 0;
+}
+
+/* the BIT one skill's POINTS cost to take back, with PRICE for all of the TOTAL the Tamer has: their part of it */
+static inline int native_tamer_part_cost(int price, int points, int total) {
+    return total > 0 ? (price * points + total - 1) / total : 0;
+}
+
 /* the BIT it costs to take every point back: dearer with the level, OFF percent less */
 static inline int native_tamer_respec_cost(int level, int off) {
     return 50 * level * (100 - off) / 100;

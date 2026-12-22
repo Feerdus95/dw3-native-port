@@ -470,12 +470,20 @@ tamer.ask	number	0	1	1: it asks, yes or no
 tamer.answer	number	0	1	The answer under the cursor: 0 yes, 1 no
 tamer.yes	text	0	0	The first answer
 tamer.no	text	0	0	The second answer
-tamer.can_upgrade	number	0	1	1: cross spends points on the skill
-tamer.can_respec	number	0	1	1: square takes the points back
+tamer.arrows	text	0	0	The foot: the directions' icons, empty when they do nothing
+tamer.hint_move	text	0	0	The foot: what the directions do
+tamer.move_x	number	0	120	How far that is pushed by the icons
+tamer.has_move	number	0	1	1: there is room for it, 16:9
+tamer.has_moven	number	0	1	The same, 4:3
+tamer.upgrade_x	number	0	200	How far the cross's hint is pushed by them, 16:9
+tamer.upgrade_xn	number	0	200	The same, 4:3
+tamer.can_upgrade	number	0	1	1: cross spends points on the skill, or answers
+tamer.can_respec	number	0	1	1: square takes the skill's points back, or all of them in the summary
 tamer.hint_upgrade	text	0	0	The foot: cross
 tamer.hint_respec	text	0	0	The foot: square
 tamer.hint_back	text	0	0	The foot: triangle
-tamer.respec_x	number	0	200	How far the square's hint is pushed by the cross's
+tamer.respec_x	number	0	300	How far the square's hint is pushed by those before it, 16:9
+tamer.respec_xn	number	0	300	The same, 4:3
 tamer.tiers	number	1	4	The tiers the badges have opened
 tamer.tier	list	0	4	The tiers
 tamer.tier[].name	text	0	0	What opens it: the start or a badge

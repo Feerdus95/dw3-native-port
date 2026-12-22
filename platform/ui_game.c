@@ -434,6 +434,11 @@ void native_ui_message_page(const unsigned char *text, int start, int end, const
     for (i = start; text != NULL && shown < end - start && text[i] != 0; i++) {
         unsigned char b = text[i];
 
+        if (b == 2 && text[i + 1] == 5 && text[i + 2] != 0) { /* 02 05 nn: a text buffer, whose nn is no code of its own */
+            if (len[line] < (int)sizeof buf[0] - 8) SDL_memcpy(buf[line] + len[line], text + i, 3), len[line] += 3;
+            i += 2, shown++;
+            continue;
+        }
         shown += b != 2; /* a control code is no character */
         if (b == 2 || b == 1) { /* a code of two bytes */
             if (b == 2 && text[i + 1] == 3) break; /* the page's end */

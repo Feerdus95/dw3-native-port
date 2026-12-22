@@ -68,6 +68,16 @@ int main(void) {
     ranks[NTS_NOSE] = 4;
     assert(!native_tamer_valid(ranks, 99));
 
+    memset(ranks, 0, sizeof ranks); /* one skill taken back: not while another needs it, or its points in the branch */
+    ranks[NTS_DEFENSE] = 3, ranks[NTS_WISDOM] = 1, ranks[NTS_SPEED] = 1;
+    assert(native_tamer_removable(ranks, NTS_SPEED) && !native_tamer_removable(ranks, NTS_DEFENSE) && !native_tamer_removable(ranks, NTS_WISDOM));
+    ranks[NTS_STRENGTH] = 1;
+    assert(native_tamer_removable(ranks, NTS_WISDOM) && !native_tamer_removable(ranks, NTS_DEFENSE));
+    memset(ranks, 0, sizeof ranks);
+    ranks[NTS_KEEN_EYE] = 3, ranks[NTS_PATIENCE] = 3, ranks[NTS_STEADY_HAND] = 1;
+    assert(!native_tamer_removable(ranks, NTS_KEEN_EYE) && native_tamer_removable(ranks, NTS_STEADY_HAND) && !native_tamer_removable(ranks, NTS_PATIENCE));
+    assert(native_tamer_part_cost(2700, 3, 60) == 135 && native_tamer_part_cost(2700, 1, 69) == 40 && native_tamer_part_cost(2700, 69, 69) == 2700);
+
     assert(native_tamer_respec_cost(54, 0) == 2700 && native_tamer_respec_cost(54, 75) == 675);
     assert(native_percent(100, 6) == 106 && native_percent(10, -4) == 10 && native_percent(50, -12) == 44 && native_percent(999, 18) == 1179);
 

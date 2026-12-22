@@ -53,6 +53,8 @@ int native_tamer_check(int skill);   /* NTC_*: whether it can go up a rank */
 int native_tamer_learn(int skill);
 int native_tamer_respec_price(void);
 int native_tamer_respec(void);       /* 0 when the BIT isn't enough */
+int native_tamer_reset_price(int skill); /* the same for one skill, all its ranks */
+int native_tamer_reset(int skill);   /* 0 when the BIT isn't enough, or another skill needs it */
 int native_tamer_vital(int max);     /* a partner's max HP or MP, with VITALITY */
 #define NATIVE_GAUGES (0x10 + native_tamer(NTS_PATIENCE)) /* a pond's tries */
 int native_tamer_drop(int chance);   /* an item's chance, in 1024ths, to be left at the end... */

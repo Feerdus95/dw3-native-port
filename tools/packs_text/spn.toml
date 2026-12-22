@@ -498,5 +498,11 @@ strings = [
 	"Genbu",
 	"¡Nivel de Tamer {1}!\nPuntos ganados: {2}[pause]",
 	"¡Rango de Tamer: {1}!\nSe abrieron habilidades.[pause]",
-	"¡Premio! Título: {1}\n{2} x{3}[pause]",
+	"¡Nuevo título: {1}!\nPremio: {2} x{3}[pause]",
+	"Mover",
+	"Elegir",
+	"Aceptar",
+	"Quitar",
+	"¿Quitar {2} por {1} BIT?",
+	"Otra habilidad que tienes necesita esta.",
 ]

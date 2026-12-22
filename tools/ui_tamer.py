@@ -126,10 +126,13 @@ def foot(s):
     s.text("{tamer.help}", x + 11, 188, room, h=28, valign="center", overflow="wrap", visible="tamer.ask == 0")
     s.text("{tamer.help}", x + 11, 188, room - 84, h=28, valign="center", overflow="wrap", visible="tamer.ask == 1")
     s.rule(x + 10, 218, w - 20)
-    s.text(CROSS, x + 11, 220, 14, visible="tamer.can_upgrade == 1")
-    s.text("{tamer.hint_upgrade}", x + 26, 220, 110, color="$tag", visible="tamer.can_upgrade == 1")
-    s.text(SQUARE, x + 11, 220, 14, visible="tamer.can_respec == 1", x_bind="tamer.respec_x")
-    s.text("{tamer.hint_respec}", x + 26, 220, 110, color="$tag", visible="tamer.can_respec == 1", x_bind="tamer.respec_x")
+    n = "" if s.wide else "n"
+    s.text("{tamer.arrows}", x + 11, 220, 70)
+    s.text("{tamer.hint_move}", x + 11, 220, 80, color="$tag", visible="tamer.has_move%s == 1" % n, x_bind="tamer.move_x")
+    s.text(CROSS, x + 11, 220, 14, visible="tamer.can_upgrade == 1", x_bind="tamer.upgrade_x" + n)
+    s.text("{tamer.hint_upgrade}", x + 26, 220, 110, color="$tag", visible="tamer.can_upgrade == 1", x_bind="tamer.upgrade_x" + n)
+    s.text(SQUARE, x + 11, 220, 14, visible="tamer.can_respec == 1", x_bind="tamer.respec_x" + n)
+    s.text("{tamer.hint_respec}", x + 26, 220, 110, color="$tag", visible="tamer.can_respec == 1", x_bind="tamer.respec_x" + n)
     s.text(TRIANGLE + " {tamer.hint_back}", x + w - 111, 220, 100, "right", color="$tag")
 
     def answers():

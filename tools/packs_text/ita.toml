@@ -498,5 +498,11 @@ strings = [
 	"Genbu",
 	"Livello Tamer {1}!\nPunti ottenuti: {2}[pause]",
 	"Grado Tamer: {1}!\nNuove abilità aperte.[pause]",
-	"Un premio! Titolo: {1}\n{2} x{3}[pause]",
+	"Nuovo titolo: {1}!\nPremio: {2} x{3}[pause]",
+	"Muovi",
+	"Scegli",
+	"Conferma",
+	"Rimuovi",
+	"Rimuovere {2}: {1} BIT?",
+	"Un'altra tua abilità ne ha bisogno.",
 ]
