@@ -328,6 +328,7 @@ static void read_gaug(const Dw3xSection *s, NativeExtra *e) {
 
         e->gauge[i] = (short)(g < 0 ? 0 : g > 1000 ? 1000 : g);
     }
+    e->underground = s->length > DW3X_PREFIX + 16 && s->payload[DW3X_PREFIX + 16] <= 2 ? s->payload[DW3X_PREFIX + 16] : 0;
 }
 
 /* Slot SLOT's sections of the side file, for the load native_forms_stage began: when one is the slot's save's (OK), the side
@@ -485,7 +486,7 @@ int native_dw3x_write(const unsigned char *old, unsigned old_size, int slot, uin
     }
     size += DW3X_SECTION_HEAD + DW3X_PREFIX + 4 + (size_t)s_store.n * DW3X_FORM_RECORD + 3;
     size += DW3X_SECTION_HEAD + DW3X_PREFIX + 4 + 8 * DW3X_SELS_ENTRY + 3;
-    size += DW3X_SECTION_HEAD + DW3X_PREFIX + 16 + 3;
+    size += DW3X_SECTION_HEAD + DW3X_PREFIX + 17 + 3;
     size += DW3X_SECTION_HEAD + 4 + (size_t)s_store.n * (5 + 255) + 3;
     if (size > 2 * (size_t)DW3X_FILE_MAX) {
         return state; /* past what a side file can be, whatever is left out of it: not asked for */
@@ -551,7 +552,8 @@ int native_dw3x_write(const unsigned char *old, unsigned old_size, int slot, uin
             p[DW3X_PREFIX + 2 * i] = (uint8_t)s_extra.gauge[i];
             p[DW3X_PREFIX + 2 * i + 1] = (uint8_t)((uint16_t)s_extra.gauge[i] >> 8);
         }
-        at += dw3x_seal(d + at, "GAUG", DW3X_PREFIX + 16);
+        p[DW3X_PREFIX + 16] = s_extra.underground;
+        at += dw3x_seal(d + at, "GAUG", DW3X_PREFIX + 17);
     }
     /* NAMS: the names the file had, with those of the store's forms the mods loaded now give */
     for (i = 0; i < s_store.n; i++) {

@@ -6,7 +6,7 @@
    A slot's sections (FORM, SELS, GAUG) start with   u8 slot (0..2)  u8 reserved[3]  u32 crc32 of the slot's save they belong to
    FORM      prefix  u32 count  count x { u32 identity, u8 partner, u8 level, u16 flags (0), u32 exp (24 bits), u32 skills (24 bits) }
    SELS      prefix  u8 n (8)  u8 pad[3]  n x { u32 slot[3], u32 battle }: the partners' chosen forms, as identities (0: none)
-   GAUG      prefix  s16 gauge[8]
+   GAUG      prefix  s16 gauge[8]  u8 underground (0 not known, 1 normal, 2 the extra chapter's; a file from before it ends at the gauges)
    NAMS      u32 count  count x { u32 identity, u8 len, char name[len] }: the forms' names, for a launcher without their mods
    All little-endian. A reader goes from section to section by their lengths and keeps the ones it doesn't know as they are. */
 #ifndef NATIVE_DW3X_H

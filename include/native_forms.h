@@ -31,11 +31,13 @@ void native_forms_reset(void);
    which then reads a save from before the areas */
 void native_forms_commit(void);
 
-/* what the side file keeps of a slot besides the forms: the partners' chosen forms (identities, 0 none) and the gauges */
+/* what the side file keeps of a slot besides the forms: the partners' chosen forms (identities, 0 none), the gauges and
+   which copy of the underground the player was in (native_pick_kept) */
 typedef struct NativeExtra {
     short gauge[8];
     unsigned sel[8][3];
     unsigned battle[8];
+    unsigned char underground; /* 0 not known, 1 the normal stages, 2 the extra chapter's */
 } NativeExtra;
 void native_extra_get(NativeExtra *out);   /* the slot just committed's; zeros when it had none */
 void native_extra_set(const NativeExtra *in);

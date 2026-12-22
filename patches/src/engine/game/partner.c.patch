@@ -1,6 +1,6 @@
 --- a/src/engine/game/partner.c
 +++ b/src/engine/game/partner.c
-@@ -1,5 +1,167 @@
+@@ -1,5 +1,169 @@
  #include "engine/game.h"
  
 +#ifdef NATIVE
@@ -83,6 +83,7 @@
 +    for (i = 0; i < 8; i++) {
 +        now.gauge[i] = BATTLE_SETUP.gauges[i];
 +    }
++    now.underground = native_pick_kept();
 +    for (partner = 0; partner < 8; partner++) {
 +        p = &GAME.partners[partner];
 +        for (i = 0; i < PARTNER_SLOT_COUNT; i++) {
@@ -142,6 +143,7 @@
 +    for (i = 0; i < 8; i++) {
 +        BATTLE_SETUP.gauges[i] = extra.gauge[i];
 +    }
++    native_pick_restore(extra.underground);
 +    /* --give ID (a development aid): the form at level 70 with all its skills, for every
 +       partner that lacks it. It goes into the card with the next save: use a copy of it */
 +    if (g_give_form > 0 && native_form_slot(g_give_form) >= 0) {
@@ -168,7 +170,7 @@
  /* The index of Digimon `id` among a partner's entries, or -1 */
  s32 findPartnerEntry(s32 partner, s32 id) {
      s32 i;
-@@ -12,6 +174,12 @@
+@@ -12,6 +176,12 @@
              return i;
          }
      }
@@ -181,7 +183,7 @@
      return -1;
  }
  
-@@ -24,10 +192,17 @@
+@@ -24,10 +194,17 @@
      for (i = 0, n = 0; i < PARTNER_SLOT_COUNT; i++) {
          if (GAME.partners[partner].info.slots[i] >= FIRST_ENTRY_ID) {
              index = findPartnerEntry(partner, GAME.partners[partner].info.slots[i]);
@@ -199,7 +201,7 @@
          }
      }
      for (i = n; i < PARTNER_SLOT_COUNT; i++) {
-@@ -44,19 +219,51 @@
+@@ -44,19 +221,51 @@
      for (i = 0; i < PARTNER_SLOT_COUNT; i++) {
          index = findPartnerEntry(partner, ids[i]);
          if (index >= 0) {
@@ -251,7 +253,7 @@
      for (n = i = 0; i < PARTNER_ENTRY_COUNT; i++) {
          if (GAME.partners[partner].info.entries[i].id >= FIRST_ENTRY_ID) {
              out[n] = GAME.partners[partner].info.entries[i].id;
-@@ -78,6 +285,15 @@
+@@ -78,6 +287,15 @@
      if (findPartnerEntry(partner, id) != -1) {
          return 0;
      }
@@ -267,7 +269,7 @@
      for (i = 0, index = -1; i < PARTNER_ENTRY_COUNT; i++) {
          if (GAME.partners[partner].info.entries[i].id == 0) {
              index = i;
-@@ -97,6 +313,12 @@
+@@ -97,6 +315,12 @@
  s32 getPartnerEntry(s32 partner, s32 id, PartnerEntry *out) {
      s32 i = findPartnerEntry(partner, id);
  
@@ -280,7 +282,7 @@
      if (i != -1) {
          *out = GAME.partners[partner].info.entries[i];
      }
-@@ -107,6 +329,12 @@
+@@ -107,6 +331,12 @@
  s32 setPartnerEntry(s32 partner, s32 id, PartnerEntry *in) {
      s32 i = findPartnerEntry(partner, id);
  

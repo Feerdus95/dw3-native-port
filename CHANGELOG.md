@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Digilog in the post-game: the Epic Weapons' smiths you can reach.** The original's extra chapter has no Shadramon at Shell Beach or Protocol Forest and no Ponchomon at Protocol Ruins, and the Digilog sent you to the underground ones, who ask for all 8 partners at Lv 45+. It now names a partner whose smith is still there: Agumon in the Sewers, then Guilmon at Asuka's Shell Beach for Invincible, Renamon at Mirage Tower for Eternally. Reported by Netska, who also suggested the wording.
+- **A save made underground in the post-game loads into the same tunnels.** The port has two copies of the underground there (the normal one and the extra chapter's), and loading from the title could open the other one, without its smiths. The side file (`card1.dw3x`) now keeps which one it was; the card itself doesn't change. A save from before this version doesn't have it.
 
 ## v1.8.0
 

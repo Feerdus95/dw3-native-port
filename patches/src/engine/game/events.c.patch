@@ -12,7 +12,7 @@
              result = 1;
          }
          break;
-@@ -178,13 +182,105 @@
+@@ -178,13 +182,117 @@
      return ret;
  }
  
@@ -69,6 +69,18 @@
 +    return extra;
 +}
 +
++/* What the side file keeps with a save, so that one made underground loads
++   into the same copy (native_extra_snapshot, native_extra_loaded): 0 not
++   known, 1 the normal stages, 2 the extra ones */
++s32 native_pick_kept(void) {
++    return pickedMode == -1 ? 0 : 1 + pickedExtra;
++}
++
++void native_pick_restore(s32 kept) {
++    pickedMode = kept == 0 ? -1 : 0;
++    pickedExtra = kept == 2;
++}
++
 +/* Whether MODE runs its extra stage now (the underground's as picked) */
 +s32 native_extra_now(s32 mode) {
 +    if (GAME.progress != STORY_EXTRA || !extraMode(mode)) {
@@ -118,7 +130,7 @@
      if (value >= min) {
          ret = max >= value;
      }
-@@ -320,6 +416,12 @@
+@@ -320,6 +428,12 @@
  
  /* Conditions 0x60: whether GAME.progress is `value` (mode != 0) or not */
  s32 checkProgress(s32 value, s32 mode) {

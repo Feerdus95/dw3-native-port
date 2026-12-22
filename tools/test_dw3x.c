@@ -154,7 +154,7 @@ int main(void) {
     f = form(5, DYN | 2, 3, 30, 0);   /* a mod not installed now: no name, still kept */
     native_form_set(&f);
     memset(&e, 0, sizeof e);
-    e.gauge[0] = 1000, e.gauge[7] = 1;
+    e.gauge[0] = 1000, e.gauge[7] = 1, e.underground = 2;
     e.sel[2][0] = DYN | 1, e.sel[2][2] = 471, e.battle[2] = DYN | 1;
     native_extra_set(&e);
     side = rewrite(NULL, 0, 1, A, B, &size, &state);
@@ -170,7 +170,7 @@ int main(void) {
     assert(native_form_get(2, DYN | 1, &g) && g.level == 20 && g.exp == 2000 && g.skills == 0x123456);
     assert(native_form_get(5, DYN | 2, &g) && g.level == 3);
     native_extra_get(&e);
-    assert(e.gauge[0] == 1000 && e.gauge[7] == 1 && e.sel[2][0] == (DYN | 1) && e.sel[2][2] == 471 && e.battle[2] == (DYN | 1));
+    assert(e.underground == 2 && e.gauge[0] == 1000 && e.gauge[7] == 1 && e.sel[2][0] == (DYN | 1) && e.sel[2][2] == 471 && e.battle[2] == (DYN | 1));
     /* what an older port reads, the area alone: 471 as always, nothing of the mods' new identities */
     native_forms_reset();
     load(tail, NULL, 0, 1, B, &ts, NULL);
@@ -182,7 +182,7 @@ int main(void) {
     load(tail, side, size, 1, C, &ts, &ss);
     assert(ts == NATIVE_AREA_STALE && ss == NATIVE_AREA_STALE && !native_form_get(2, DYN | 1, &g) && !native_form_get(2, 471, &g));
     native_extra_get(&e);
-    assert(e.gauge[0] == 0 && e.sel[2][0] == 0);
+    assert(e.gauge[0] == 0 && e.sel[2][0] == 0 && e.underground == 0);
 
     /* both have a form: the one that got further; even, the side file's (told apart by the skills) */
     native_forms_reset();
@@ -293,6 +293,22 @@ int main(void) {
         load(tail, side, size, 1, D, NULL, &ss);
         native_extra_get(&e);
         assert(ss == NATIVE_AREA_OK && e.gauge[0] == 1000 && e.gauge[1] == 0 && e.gauge[2] == 1000 && e.gauge[4] == 999 && e.gauge[6] == 1000 && e.gauge[7] == 0);
+    }
+
+    /* a GAUG from before the underground's byte: the gauges, and not known */
+    {
+        static unsigned char room[1 << 16];
+        unsigned char gaug[DW3X_PREFIX + 16] = {0};
+
+        memcpy(room, side, size);
+        n = size;
+        dw3x_put_prefix(gaug, 1, D);
+        gaug[DW3X_PREFIX] = 7;
+        append(room, &n, "GAUG", gaug, sizeof gaug, 1);
+        native_forms_reset();
+        load(tail, room, n, 1, D, NULL, &ss);
+        native_extra_get(&e);
+        assert(ss == NATIVE_AREA_OK && e.gauge[0] == 7 && e.underground == 0);
     }
 
     /* damaged files: a bad magic or header crc is read as none (and a write starts over, its state BAD for the copy aside) */

@@ -337,6 +337,8 @@ int native_exit_live(const NativeExit *e); /* of the stage its mode runs now */
    story's conditions (engine/game/events.c); the card keeps STORY_EXTRA */
 int native_pick_extra(int mode); /* FIELDSTG_pickStage: MODE runs its extra stage (the underground's remembered) */
 int native_extra_now(int mode); /* MODE runs its extra stage now */
+int native_pick_kept(void); /* which copy of the underground, for the side file: 0 not known, 1 normal, 2 extra */
+void native_pick_restore(int kept); /* a save has loaded with that */
 int native_story_progress(void); /* GAME.progress as the field's conditions see it */
 extern int native_story_at; /* not 0: the conditions are asked at this state of the story (a talk's older lines, field_mode/actor_control.c) */
 int native_story_world(void); /* the same for the world out of a field (the journal) */
