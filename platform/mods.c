@@ -50,11 +50,12 @@ int native_rate(int value, int rate) {
     return (int)((long long)value * rate / 100);
 }
 
-/* What a random battle's step takes off GAME.battleSteps (FIELDSTG_countBattleSteps) at encounter_rate; 0 at 0% */
-int native_encounter_step(int rate) {
-    s_step_rest += rate * g_encounter_rate;
-    rate = s_step_rest / 100;
-    s_step_rest %= 100;
+/* What a random battle's step takes off GAME.battleSteps (FIELDSTG_countBattleSteps) at encounter_rate, FASTER percent more for a player who runs
+   that much further between two steps; 0 at 0% */
+int native_encounter_step(int rate, int faster) {
+    s_step_rest += rate * g_encounter_rate * (100 + faster);
+    rate = s_step_rest / 10000;
+    s_step_rest %= 10000;
     return rate;
 }
 

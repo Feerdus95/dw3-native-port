@@ -6,7 +6,7 @@
 #include "native_tamer_tree.h"
 
 int main(void) {
-    static const int TOTAL[NTB_COUNT] = {44, 38, 44, 38, 38, 38}; /* a branch in full, with one of its two last skills */
+    static const int TOTAL[NTB_COUNT] = {44, 38, 44, 41, 38, 38}; /* a branch in full, with one of its two last skills */
     unsigned char ranks[NTS_COUNT], row[NATIVE_GAUGE_CELLS];
     int b, i, n;
 
@@ -36,7 +36,7 @@ int main(void) {
 
     /* bought one by one as the game does, every skill can be reached; and what is bought is valid at just its price */
     for (b = 0; b < 2; b++) {
-        int left = 240, went = 1;
+        int left = 243, went = 1;
 
         memset(ranks, 0, sizeof ranks);
         while (went) {
@@ -49,7 +49,7 @@ int main(void) {
                 }
             }
         }
-        assert(left == 0 && native_tamer_spent(ranks, -1) == 240 && native_tamer_valid(ranks, 240) && !native_tamer_valid(ranks, 239));
+        assert(left == 0 && native_tamer_spent(ranks, -1) == 243 && native_tamer_valid(ranks, 243) && !native_tamer_valid(ranks, 242));
         for (i = 0; i < NTS_COUNT; i++) {
             assert(native_tamer_can(ranks, i, 99, 4) == (ranks[i] ? NTC_FULL : NTC_OTHER));
         }

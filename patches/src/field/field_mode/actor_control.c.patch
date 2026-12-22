@@ -402,3 +402,79 @@
          if (isTreasure) {
              FIELDSTG_setActorAnim(actor, ACTOR_ANIM_OPEN);
              SOUND.playSound(SOUND_TRESUREB);
+@@ -1405,6 +1747,43 @@
+     }
+ }
+ 
++#ifdef NATIVE
++/* tamer_level's GO_FAST: how much faster, in %, an actor runs: the player with the pad's control (an event's walks aren't) */
++s32 FIELDSTG_runBoost(Actor *actor) {
++    return actor->key2 == 0 && actor->control == FIELDSTG_controlPlayer ? native_tamer(NTS_GO_FAST) : 0;
++}
++
++/* The player's cell of the map's triggers, where it is now */
++static s32 triggerUnder(Actor *actor) {
++    Vec2 tile;
++
++    tile.x = actor->pos.x >> 8;
++    tile.y = actor->pos.y >> 8;
++    return FIELDSTG_map.getCell(FIELD_MAP_TRIGGERS, &tile);
++}
++
++/* GO_FAST's part of a frame's run: a second, shorter step with the walls checked again. Not on the frame the first one enters
++   a trigger (it was on BEFORE's): no exit or event is run over that the original's speed wouldn't */
++static void runFurther(Actor *actor, s32 before) {
++    s32 speed = actor->speed;
++    Vec2 move;
++
++    if (FIELDSTG_runBoost(actor) == 0 || FIELDSTG_state.battleStarting != 0 || triggerUnder(actor) != before) {
++        return;
++    }
++    actor->tile.x = actor->pos.x >> 8;
++    actor->tile.y = actor->pos.y >> 8;
++    actor->speed = speed * FIELDSTG_runBoost(actor) / 100;
++    FIELDSTG_map.getWalkStep(&actor->tile, actor->speed, actor->dir, &move);
++    actor->pos.x += move.x;
++    actor->pos.y += move.y;
++    if (GAME.funcs.getMode() != FIELD_MODE_WSTAG415) {
++        FIELDSTG_checkFlightProbes(actor);
++    }
++    actor->speed = speed;
++}
++#endif
++
+ /*
+  * Runs an actor's action, its substate (ACTOR_STAND...): the walks, the
+  * climbs and the drop from ACTOR_GET_OVER_EDGE to ACTOR_DROP (which shift it
+@@ -1421,6 +1800,9 @@
+     Vec2 move3;
+     Vec2 move4;
+     Vec2 move5;
++#ifdef NATIVE
++    s32 trigger = 0;
++#endif
+ 
+     switch (actor->substate) {
+     case ACTOR_STAND:
+@@ -1437,6 +1819,11 @@
+         break;
+     case ACTOR_RUN:
+         beginActorAnim(actor, ACTOR_ANIM_RUN);
++#ifdef NATIVE
++        if (FIELDSTG_runBoost(actor) != 0) {
++            trigger = triggerUnder(actor);
++        }
++#endif
+         if (!(actor->key2 & 0xE)) {
+             FIELDSTG_map.getWalkStep(&actor->tile, actor->speed, actor->dir, &move3);
+             actor->pos.x += move3.x;
+@@ -1446,6 +1833,9 @@
+         if (GAME.funcs.getMode() != FIELD_MODE_WSTAG415 && actor->key2 == 0) {
+             FIELDSTG_checkFlightProbes(actor);
+         }
++#ifdef NATIVE
++        runFurther(actor, trigger);
++#endif
+         break;
+     case ACTOR_FLOAT:
+         beginActorAnim(actor, ACTOR_ANIM_STAND);

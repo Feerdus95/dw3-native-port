@@ -15,3 +15,13 @@
  } EventChildren;
  
  /* --- script.c --- */
+@@ -894,6 +901,9 @@
+ /* actor_control.c */
+ s32 FIELDSTG_checkFlightProbe(Actor *actor, s32 x, s32 y, Vec2 offset);
+ s32 FIELDSTG_checkFlightProbes(Actor *actor);
++#ifdef NATIVE
++s32 FIELDSTG_runBoost(Actor *actor);
++#endif
+ void FIELDSTG_moveByPad(Actor *actor, s32 pad);
+ Actor *FIELDSTG_findActorAt(Vec2 *pos);
+ s32 FIELDSTG_talkToActorAt(Actor *actor, Vec2 *pos);

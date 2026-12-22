@@ -71,7 +71,7 @@ extern int WFIGHTMN_tamerUsed;
 int WFIGHTMN_finishing(unsigned char side, int damage);
 int WFIGHTMN_lastBreath(unsigned char side, int damage, int hits);
 void native_tamer_given(unsigned char *ranks); /* --tamer's, a development aid (platform/state.c) */
-int native_encounter_step(int rate);
+int native_encounter_step(int rate, int faster);
 #define NATIVE_DV_UNCAPPED (g_dv_exp_uncapped || g_exp_rate > 100) /* an EXP multiplier lifts the cap too */
 extern int g_steal_pity; /* steal_pity = 1: each failed steal against a species adds 1% to the next against it (mods.c; FIGHTSTG rolls.c patch) */
 #define NATIVE_STEAL_IDS 512 /* the battle table's ids are under it */

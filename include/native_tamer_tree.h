@@ -64,7 +64,8 @@ enum { NTB_COMBAT, NTB_TECHNIQUE, NTB_RAISING, NTB_EXPLORATION, NTB_TRADE, NTB_F
     S(WIDE_NET, FISHING, 3, 3, 1, KEEN_EYE, 3, STEADY_HAND, 2) /* pixels a side; needs both */ \
     S(RARE_PACK, FISHING, 3, 3, 1, NOSE, 2, NONE, 0) /* times more */                         \
     S(ENDLESS_POND, FISHING, 4, 1, 1, NONE, 0, NONE, 0)                                       \
-    S(PERFECT_CAST, FISHING, 4, 1, 1, NONE, 0, NONE, 0)
+    S(PERFECT_CAST, FISHING, 4, 1, 1, NONE, 0, NONE, 0)                                       \
+    S(GO_FAST, EXPLORATION, 1, 3, 10, NONE, 0, NONE, 0) /* % of the running speed */
 
 enum {
 #define NATIVE_TAMER_ID(id, branch, tier, ranks, step, need1, rank1, need2, rank2) NTS_##id,
