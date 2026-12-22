@@ -205,6 +205,13 @@ int native_script_length(const int16_t *s) {
     }
 }
 
+int native_battles_count(const void *list) {
+    for (const StageFuncs *s = native_stage_list; s->name != NULL; s++) {
+        if (s->battles != NULL && s->battles == list) return s->battle_count;
+    }
+    return 30; /* the field editor's, or another's: as the game reads them */
+}
+
 const StageFuncs *native_current_stage(void) {
     for (const StageFuncs *s = native_stage_list; s->name != NULL; s++) {
         if (s->start == FIELDSTG_state.stageInit) return s;

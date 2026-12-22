@@ -57,7 +57,7 @@
 +        for (i = 0; i < count; i++) {
 +            const NativeExit *e = &exits[i];
 +
-+            if (e->from != from || !exitOpen(e)) {
++            if (e->from != from || !native_exit_live(e) || !exitOpen(e)) {
 +                continue;
 +            }
 +            if (e->to < MAP_FIRST || e->to > MAP_LAST || STSTATUS_mapAreas[e->to & 0xFF] != STSTATUS_mapAreas[home & 0xFF]) {
@@ -90,7 +90,7 @@
 +    for (i = 0; i < count; i++) {
 +        const NativeExit *e = &exits[i];
 +
-+        if (!e->door || e->to < first || e->to > last || (STSTATUS_mapAreas[e->to & 0xFF] & 0x7F) != area ||
++        if (!e->door || !native_exit_live(e) || e->to < first || e->to > last || (STSTATUS_mapAreas[e->to & 0xFF] & 0x7F) != area ||
 +            FLAGS_00.checkCondition((e->to & 0xFF) | 0x2000, 1) != 1) {
 +            continue;
 +        }
@@ -368,7 +368,7 @@
 +            m.town_y[id - 1] = STSTATUS_data.towns[id].y + screen->scrollY + screen->top;
 +        }
 +    }
-+    m.travel = g_fast_travel && canTravel && screen->hovering && !fastTravelAsking;
++    m.travel = g_fast_travel && canTravel && screen->hovering && !fastTravelAsking && (screen->gameHalf != 0) == fastTravelHomeLate;
 +    m.asking = fastTravelAsking;
 +    m.choice = fastTravelChoice;
 +    m.can_switch = g_fast_travel && amaterasuVisited() && serverMapLoaded(screen->gameHalf == 0);
@@ -395,7 +395,7 @@
      if (PAD_HELD(PAD_LEFT) || PAD_HELD(PAD_RIGHT)) {
          if (PAD_PRESSED(PAD_LEFT) || PAD_PRESSED(PAD_RIGHT)) {
              screen->speedX = 2;
-@@ -169,7 +548,30 @@
+@@ -169,7 +548,31 @@
      if (PAD_PRESSED(PAD_TRIANGLE)) {
          SOUND.playSound(SOUND_MENU_CANCEL);
          screen->state = TASK_KILL;
@@ -415,7 +415,8 @@
 +    }
 +    /* X on an area asks whether to travel there */
 +    if (g_fast_travel && screen->hovering && PAD_PRESSED(PAD_CROSS) && screen->state != TASK_KILL) {
-+        if (canWalkOut()) {
++        /* within the server the player is on: the other one is reached from the Login Rooms (field_mode/actor_control.c) */
++        if (canWalkOut() && (screen->gameHalf != 0) == fastTravelHomeLate) {
 +            SOUND.playSound(SOUND_MENU_CONFIRM);
 +            showFastTravelQuestion(screen, windows, 1);
 +        } else {
@@ -426,7 +427,7 @@
  }
  
  /* Draws the map, the visited areas, the towns and the cursor */
-@@ -181,7 +583,33 @@
+@@ -181,7 +584,33 @@
  #endif
      s32 frame;
      s32 i;
@@ -460,7 +461,7 @@
      if (screen->hovering) {
          initSpriteDrawer(&sprite);
          sprite.setLayerId(screen->layer, screen->depth - 2);
-@@ -191,6 +619,11 @@
+@@ -191,6 +620,11 @@
          } else {
              sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x3B, 0, 0x14);
          }
@@ -472,7 +473,7 @@
      }
      initSpriteDrawer(&sprite);
      if (screen->ready) {
-@@ -231,14 +664,25 @@
+@@ -231,14 +665,25 @@
  #else
          frame = 0x35;
  #endif
@@ -498,7 +499,7 @@
                  sprite.draw(FILE_CACHE.getEntry(screen->archive2), STSTATUS_data.spots[i].sprite,
                              STSTATUS_data.spots[i].x + screen->scrollX,
                              STSTATUS_data.spots[i].y + screen->scrollY + screen->top);
-@@ -272,6 +716,10 @@
+@@ -272,6 +717,10 @@
  /* The map screen's update */
  void STSTATUS_updateMapScreen(StatusMapScreen *screen, TextWindow **windows) {
      s32 area;
@@ -509,7 +510,7 @@
  
      switch (screen->state) {
      case TASK_INIT:
-@@ -293,12 +741,28 @@
+@@ -293,12 +742,28 @@
              screen->homeY = STSTATUS_data.spots[area].y + 0xC;
              screen->speedX = 1;
              screen->speedY = 1;
@@ -538,7 +539,7 @@
              screen->speedX = 0;
              screen->speedY = 0;
              screen->ready = 1;
-@@ -310,6 +774,15 @@
+@@ -310,6 +775,15 @@
          STSTATUS_runMapScreen(screen, windows);
          STSTATUS_showMapArea(screen, windows);
          STSTATUS_drawMapScreen(screen);
@@ -554,7 +555,7 @@
          break;
      case TASK_DONE:
      case TASK_KILL:
-@@ -320,7 +793,21 @@
+@@ -320,7 +794,21 @@
  /* Creates the map screen (task): the map of the first half of the game or, in the
     late game, of the second (FILE_STATUS_BG + 2), and requests its area names */
  Task *STSTATUS_createMapScreen(FieldMenuScreen *menu, s32 extra) {

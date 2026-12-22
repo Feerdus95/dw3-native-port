@@ -275,4 +275,8 @@ strings = [
 	"Échelle",
 	"Saut",
 	"Vol",
+	"Se connecter au serveur Amaterasu ?",
+	"Se connecter au serveur Asuka ?",
+	"Oui",
+	"Non",
 ]

@@ -475,7 +475,7 @@
 +
 +    if (q->gate != 0) {
 +        /* found while his agent is there, or once he has made his request */
-+        u8 p = GAME.progress;
++        u8 p = native_story_world(); /* the post-game's NPCs are its last state's (native.h) */
 +        const typeof(DRI_WINDOWS[0]) *w = &DRI_WINDOWS[q->gate - 1];
 +
 +        return (p >= w->first && p <= w->last) || (p >= w->first2 && p <= w->last2) || FLAGS_00.checkCondition(q->ask, 1) == 1;
@@ -483,7 +483,7 @@
 +    if (q->also != 0 && FLAGS_00.checkCondition((q->also & 0xFF) | 0x2000, 1) == 1) {
 +        return 1;
 +    }
-+    return (q->since ? GAME.progress >= q->since : FLAGS_00.checkCondition(((q->from ? q->from : q->mode) & 0xFF) | 0x2000, 1) == 1) && GAME.progress <= (q->last ? q->last : ANY_STEP);
++    return (q->since ? GAME.progress >= q->since : FLAGS_00.checkCondition(((q->from ? q->from : q->mode) & 0xFF) | 0x2000, 1) == 1) && native_story_world() <= (q->last ? q->last : ANY_STEP);
 +}
 +
 +/* The item an entry needs and the player lacks, or 0 */

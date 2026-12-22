@@ -1,6 +1,61 @@
 --- a/src/field/field_mode/field.c
 +++ b/src/field/field_mode/field.c
-@@ -280,8 +280,17 @@
+@@ -6,6 +6,54 @@
+ 
+ #include "field/field_mode.h"
+ 
++#ifdef NATIVE
++#include "field/stages.h"
++
++/* The post-game (native.h): the city crisis is over, so a normal stage whose
++   setup would play its music (by GAME.progress) plays its own */
++static const struct {
++    struct Task *(*stage)(void *owner);
++    s32 music;
++} POSTGAME_MUSIC[] = {
++    {WSTAG200_startStage, MUSIC_ASUKA_CITY}, {WSTAG201_startStage, MUSIC_ASUKA_CITY}, {WSTAG202_startStage, MUSIC_ASUKA_CITY},
++    {WSTAG203_startStage, MUSIC_ASUKA_CITY}, {WSTAG205_startStage, MUSIC_ASUKA_CITY}, {WSTAG206_startStage, MUSIC_ASUKA_CITY},
++    {WSTAG210_startStage, MUSIC_ADMIN_CENTER}, {WSTAG211_startStage, MUSIC_ADMIN_CENTER}, {WSTAG218_startStage, MUSIC_ASUKA_CITY},
++    {WSTAG219_startStage, MUSIC_ASUKA_CITY}, {WSTAG220_startStage, MUSIC_DIGIMON_LAB}, {WSTAG221_startStage, MUSIC_ADMIN_CENTER},
++    {WSTAG225_startStage, MUSIC_DIGIMON_LAB}, {WSTAG226_startStage, MUSIC_ADMIN_CENTER}, {WSTAG230_startStage, MUSIC_ADMIN_CENTER},
++    {WSTAG231_startStage, MUSIC_ADMIN_CENTER}, {WSTAG232_startStage, MUSIC_ADMIN_CENTER}, {WSTAG233_startStage, MUSIC_ADMIN_CENTER},
++    {WSTAG285_startStage, MUSIC_ADMIN_CENTER}, {WSTAG286_startStage, MUSIC_ADMIN_CENTER}, {WSTAG300_startStage, MUSIC_ADMIN_CENTER},
++    {WSTAG301_startStage, MUSIC_ADMIN_CENTER}, {WSTAG306_startStage, MUSIC_ADMIN_CENTER}, {WSTAG320_startStage, MUSIC_SEWERS},
++    {WSTAG330_startStage, MUSIC_FIELD}, {WSTAG331_startStage, MUSIC_FIELD}, {WSTAG335_startStage, MUSIC_FIELD},
++    {WSTAG336_startStage, MUSIC_FIELD}, {WSTAG340_startStage, MUSIC_COAST}, {WSTAG341_startStage, MUSIC_FIELD},
++    {WSTAG345_startStage, MUSIC_COAST}, {WSTAG346_startStage, MUSIC_FIELD}, {WSTAG350_startStage, MUSIC_WIRE_FOREST},
++    {WSTAG351_startStage, MUSIC_FIELD}, {WSTAG356_startStage, MUSIC_FIELD}, {WSTAG380_startStage, MUSIC_FIELD},
++    {WSTAG381_startStage, MUSIC_FIELD}, {WSTAG410_startStage, MUSIC_STATION}, {WSTAG411_startStage, MUSIC_STATION},
++    {WSTAG420_startStage, MUSIC_SEIRYU_CITY}, {WSTAG421_startStage, MUSIC_SEIRYU_CITY}, {WSTAG440_startStage, MUSIC_STATION},
++    {WSTAG441_startStage, MUSIC_STATION}, {WSTAG500_startStage, MUSIC_SUZAKU_CITY}, {WSTAG501_startStage, MUSIC_SUZAKU_CITY},
++    {WSTAG520_startStage, MUSIC_SUZAKU_CITY}, {WSTAG521_startStage, MUSIC_SUZAKU_CITY}, {WSTAG550_startStage, MUSIC_BADLAND},
++    {WSTAG551_startStage, MUSIC_BADLAND}, {WSTAG565_startStage, MUSIC_BADLAND}, {WSTAG566_startStage, MUSIC_BADLAND},
++    {WSTAG570_startStage, MUSIC_BADLAND}, {WSTAG571_startStage, MUSIC_BADLAND}, {WSTAG650_startStage, MUSIC_MIRAGE_HALL},
++    {WSTAG655_startStage, MUSIC_MIRAGE_HALL}, {WSTAG660_startStage, MUSIC_BYAKKO_CITY}, {WSTAG661_startStage, MUSIC_BYAKKO_CITY},
++    {WSTAG675_startStage, MUSIC_BOOT_MOUNTAIN}, {WSTAG676_startStage, MUSIC_BYAKKO_CITY}, {WSTAG760_startStage, MUSIC_GENBU_CITY},
++    {WSTAG761_startStage, MUSIC_GENBU_CITY},
++};
++
++static void postgameMusic(void) {
++    u32 i;
++
++    if (GAME.progress != STORY_EXTRA || FIELDSTG_state.music != MUSIC_CITY_CRISIS || native_extra_now(GAME.funcs.getMode())) {
++        return;
++    }
++    for (i = 0; i < sizeof POSTGAME_MUSIC / sizeof POSTGAME_MUSIC[0]; i++) {
++        if ((void *)POSTGAME_MUSIC[i].stage == (void *)FIELDSTG_state.stageInit) {
++            FIELDSTG_state.soundBank = MUSIC_BANK(POSTGAME_MUSIC[i].music);
++            FIELDSTG_state.music = POSTGAME_MUSIC[i].music;
++            return;
++        }
++    }
++}
++#endif
++
+ /* Has the battle's files read while the transition plays */
+ static inline void requestBattleFiles(void) {
+ #if VERSION_US || VERSION_JP
+@@ -280,8 +328,17 @@
          if (task->width > SCREEN_WIDTH / 2) {
              GAME.funcs.requestMode(task->nextMode, task->nextModeArg);
              GAME.fieldMode = GAME.funcs.getMode();
@@ -18,7 +73,7 @@
              task->nextSubstate(task);
          }
          FIELDSTG_drawCover(FIELD_LAYER_COVER, 0x8000);
-@@ -306,7 +315,12 @@
+@@ -306,7 +363,12 @@
      Layer *layer;
  
      GFX.funcs.reset();
@@ -31,7 +86,7 @@
      GFX.funcs.setDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0);
      rect.x = 0;
      rect.y = 0;
-@@ -494,7 +508,11 @@
+@@ -494,7 +556,11 @@
      s32 mode;
  
      if (FIELDSTG_keepsFileCache() == 0) {
@@ -43,12 +98,13 @@
      }
      setUpFieldScreen();
      if (FIELDSTG_keepsFileCache() == 0) {
-@@ -511,7 +529,14 @@
+@@ -511,7 +577,15 @@
      if (FIELDSTG_state.stageInit != NULL) {
          children->stage = FIELDSTG_state.stageInit(task);
      }
 +#ifdef NATIVE
 +    native_apply_stage_mod(); /* the field editor's changes (platform/stagemods.c) */
++    postgameMusic();
 +#endif
      FLAGS_00.updateModeFlags();
 +#ifdef NATIVE
@@ -58,7 +114,7 @@
      FLAGS_00.applyAction(FIELD_VISITED_FLAG(GAME.funcs.getMode()), 1);
      mode = GAME.funcs.getPrevMode();
      /* from other than a field (0x2xx, 0x3xx), STDWTITL,
-@@ -559,6 +584,324 @@
+@@ -559,6 +633,324 @@
      }
  }
  
@@ -383,7 +439,7 @@
  /*
   * The field's update: sets up the stage, creates the characters and the
   * NPCs, then runs the field and opens its menu. The match depends on two
-@@ -635,7 +978,17 @@
+@@ -635,7 +1027,17 @@
          switch (task->substate) {
          case 0:
          default:
@@ -401,7 +457,7 @@
              break;
          case 1:
              if (children->menu == NULL) {
-@@ -974,6 +1327,9 @@
+@@ -974,6 +1376,9 @@
      if (task != NULL) {
          FIELDSTG_state.busy = 1;
          FIELDSTG_state.battleStarting = 1;
@@ -411,7 +467,24 @@
          next = MODE_BATTLE_MOVIE;
          if (GAME.progress != STORY_MOVIE_BATTLES) {
              next = MODE_BATTLE;
-@@ -1020,7 +1376,12 @@
+@@ -1008,7 +1413,16 @@
+ 
+ /* Starts battle 5 of the fourth area: the end of the stages' events 9000 */
+ void *FIELDSTG_startEventBattle5(void) {
++#ifdef NATIVE
++    AreaBattle *battle;
++
++    if (FIELDSTG_state.battles == NULL) { /* a place the stage has no battles for */
++        return NULL;
++    }
++    battle = FIELDSTG_state.battles->battles[3]->battles[5];
++#else
+     AreaBattle *battle = FIELDSTG_state.battles->battles[3]->battles[5];
++#endif
+ 
+     FIELDSTG_startBattle(battle);
+     FLAGS_00.applyAction(FIELD_FLAG_ENCOUNTERED, 1);
+@@ -1020,7 +1434,12 @@
      FieldTask *field = TASK_REGISTRY.funcs.find(FIELD_TASK_FIELD, -1, -1);
      FieldChildren *children = field->children;
  

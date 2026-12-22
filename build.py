@@ -435,11 +435,19 @@ def main():
     # the stages' setups, by name, for --dump-stages (platform/stagedump.c)
     stage_list = OUT / "stage_list.c"
     names = sorted(p.stem for p in (OUT / "obj").glob("wstag*.syms") if re.search(r"^_?setupStage ", p.read_text(), re.M))  # i686 symbols carry an underscore
+    # and each one's battle list with its length, which FIELDSTG_findBattles reads no further than (patches: field_mode/state.c)
+    battles = {}
+    for n in names:
+        src = next((p for p in (PATCHED / "src/field/stages").glob(f"*/{n}.c")), None) or next((DECOMP / "src/field/stages").glob(f"*/{n}.c"), None)
+        m = src and re.search(r"^FieldBattles stageBattles\[\] = \{\n(.*?)^\};", src.read_text(encoding="utf-8"), re.M | re.S)
+        if m:
+            battles[n] = len(re.findall(r"^\s*\{", m.group(1), re.M))
     with open(stage_list, "w") as f:
         f.writelines(f"void {n.upper()}_setupStage(void); void {n.upper()}_startStage(void);\n" for n in names)
-        f.write("struct { const char *name; void (*setup)(void); void *start; } native_stage_list[] = {\n")
-        f.writelines(f'    {{"{n}", {n.upper()}_setupStage, (void *){n.upper()}_startStage}},\n' for n in names)
-        f.write("    {0, 0, 0},\n};\n")
+        f.writelines(f"extern char {n.upper()}_stageBattles[];\n" for n in battles)
+        f.write("struct { const char *name; void (*setup)(void); void *start; void *battles; int battle_count; } native_stage_list[] = {\n")
+        f.writelines(f'    {{"{n}", {n.upper()}_setupStage, (void *){n.upper()}_startStage, {n.upper() + "_stageBattles" if n in battles else 0}, {battles.get(n, 0)}}},\n' for n in names)
+        f.write("    {0, 0, 0, 0, 0},\n};\n")
     stage_list_obj = OUT / "stage_list.o"
     r = run([*CC, *PLATFORM_CFLAGS, stage_list, "-o", stage_list_obj])
     if r.returncode != 0:

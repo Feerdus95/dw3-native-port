@@ -311,6 +311,7 @@ typedef struct NativeExit {
     short from, to, x, y, dir; /* to: the mode it leaves for; x, y in pixels there */
     unsigned short place, placeArg, conditions[2][2];
     short door; /* an exit (SLOT_EXIT), what fast travel arrives through */
+    short extra; /* of the extra chapter's stage of its mode (FIELDSTG_extraStages) */
 } NativeExit;
 extern int g_fast_travel;
 /* Objective on map (map_objective, the options menu): the map screen blinks
@@ -323,6 +324,27 @@ void native_fast_travel_setup(void);
 const NativeExit *native_exits(int *count);
 /* where MODE's stage starts the player (x, y in 256ths of a pixel), 0 without one */
 int native_stage_start(int mode, int *x, int *y, int *dir);
+int native_exit_live(const NativeExit *e); /* of the stage its mode runs now */
+
+/* The post-game (GAME.progress STORY_EXTRA, the European extra chapter): the
+   stages it has no stage of its own for are at their last story state to the
+   story's conditions (engine/game/events.c); the card keeps STORY_EXTRA */
+int native_pick_extra(int mode); /* FIELDSTG_pickStage: MODE runs its extra stage (the underground's remembered) */
+int native_extra_now(int mode); /* MODE runs its extra stage now */
+int native_story_progress(void); /* GAME.progress as the field's conditions see it */
+int native_story_world(void); /* the same for the world out of a field (the journal) */
+int native_battles_count(const void *list); /* a stage's FieldBattles list's length, 30 for another list (stagemods.c) */
+/* The servers are switched at their Login Rooms (WSTAG225 and WSTAG226, in the
+   extra chapter WSTAG925): after the clerk's talk, once the player has been to
+   the other one, a yes/no question of FIELDSTG_runChoice's logs in there
+   (with fast travel on, which stays within the server the player is on) */
+#define NATIVE_LOGIN_ASUKA 519
+#define NATIVE_LOGIN_AMATERASU 630
+#define NATIVE_SERVER_EVENT 7999 /* no stage's: FIELDSTG_startEvent's own (field_mode/event.c) */
+#define NATIVE_CHOICE_SERVER 16 /* past FIELDSTG_choices */
+#define NATIVE_SERVER_TEXTS 276 /* in native_packs_text: the questions (to Amaterasu, to Asuka), then yes and no */
+void *FIELDSTG_askServer(void);
+void native_switch_server(void);
 
 /* Soft shadows (soft_shadows, the options menu): the field's actors' shadow
    subtracted from the ground rather than a grey disc over it, and on the

@@ -275,4 +275,8 @@ strings = [
 	"Scala",
 	"Salto",
 	"Furto",
+	"Connettersi al server Amaterasu?",
+	"Connettersi al server Asuka?",
+	"Sì",
+	"No",
 ]

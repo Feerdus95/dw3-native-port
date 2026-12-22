@@ -275,4 +275,8 @@ strings = [
 	"Leiter",
 	"Absprung",
 	"Raub",
+	"Mit dem Amaterasu-Server verbinden?",
+	"Mit dem Asuka-Server verbinden?",
+	"Ja",
+	"Nein",
 ]

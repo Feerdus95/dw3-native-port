@@ -336,3 +336,40 @@
      set = actor->animSet;
      file = actor->animFile & 0xFFFF0000;
      if (actor->loadedSet != set) {
+@@ -1299,6 +1589,26 @@
+     }
+ }
+ 
++#ifdef NATIVE
++/* The Login Rooms' clerk (native.h), with fast travel on: after the talk,
++   once the player has been to the other server's Login Room, the question
++   to log in to it */
++static void nativeOfferServer(Actor *actor) {
++    s32 mode = GAME.funcs.getMode();
++    s32 other = mode == NATIVE_LOGIN_ASUKA ? NATIVE_LOGIN_AMATERASU : NATIVE_LOGIN_ASUKA;
++    FieldTask *field;
++
++    if (!g_fast_travel || (mode != NATIVE_LOGIN_ASUKA && mode != NATIVE_LOGIN_AMATERASU) || (actor->key1 != 0x20 && actor->key1 != 0xD) ||
++        FLAGS_00.checkCondition((other & 0xFF) | 0x2000, 1) != 1 || FIELDSTG_state.busy != 0) {
++        return;
++    }
++    field = TASK_REGISTRY.funcs.find(FIELD_TASK_FIELD, -1, -1);
++    if (field != NULL) {
++        ((FieldChildren *)field->children)->event = FIELDSTG_startEvent(NATIVE_SERVER_EVENT);
++    }
++}
++#endif
++
+ /* ACTOR_TALK: the character's first talk whose conditions hold, then the
+    player's control back and the talk's flag actions */
+ static inline void runTalk(Actor *actor, ActorChildren *children) {
+@@ -1350,6 +1660,9 @@
+                 FLAGS_00.applyActions(actor->talkActions);
+             }
+             FIELDSTG_state.acting = 0;
++#ifdef NATIVE
++            nativeOfferServer(actor);
++#endif
+         }
+         break;
+     }

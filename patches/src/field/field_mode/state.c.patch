@@ -42,11 +42,13 @@
      return FIELDSTG_actorWidths[index];
  }
  
-@@ -30,7 +60,12 @@
+@@ -30,7 +60,14 @@
      }
  #endif
      mode = GAME.funcs.getMode();
 +#ifdef NATIVE
++    /* the post-game's underground runs the normal stage when the extra one doesn't know the way in (native.h) */
++    entry = native_pick_extra(mode) ? FIELDSTG_extraStages : FIELDSTG_stages;
 +    /* up to defaultStart, whatever a pointer's size */
 +    HEAP.zero(&FIELDSTG_state, (u8 *)&FIELDSTG_state.defaultStart - (u8 *)&FIELDSTG_state);
 +#else
@@ -55,7 +57,7 @@
      while (1) {
          if (entry->mode == mode) {
              FIELDSTG_state.stageFile = entry->file;
-@@ -42,6 +77,11 @@
+@@ -42,6 +79,11 @@
          }
      }
      if (entry->mode == 0) {
@@ -67,3 +69,19 @@
          while (1) {
          }
      }
+@@ -50,8 +92,15 @@
+ /* The battles of the place id in a stage's list, or NULL */
+ FieldBattles *FIELDSTG_findBattles(FieldBattles *list, s32 id) {
+     s32 i;
++#ifdef NATIVE
++    /* no further than a stage's list goes: past it, an unknown place read the next variables (native.h) */
++    s32 count = native_battles_count(list);
++
++    for (i = 0; i < count; i++) {
++#else
+ 
+     for (i = 0; i < 30; i++) {
++#endif
+         if (list->id == id) {
+             return list;
+         }

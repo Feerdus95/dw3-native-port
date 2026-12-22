@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- **The post-game world is alive.** After Galacticmon, the extra chapter has its own maps for only part of the world; the rest stood empty (nobody there, the crisis music still on). Those maps now show their last story state: their people, shops, card players and rematches come back, and the crisis music is over. The save keeps the original's value, so the card still loads in the original game.
+- **Change servers at the Login Rooms** (with Fast travel on). Talking to the clerk in Asuka's or Amaterasu's Login Room asks whether to log in to the other server, once you have been to its Login Room. Fast travel now stays within the server you are on; Square still shows the other server's map.
+- **Fast travel in the post-game** arrives through the extra chapter's own doors where it has its own maps.
+- **No more crash underground or underwater in the post-game.** Going down a hole from a map the extra chapter doesn't cover sent the player to the extra chapter's copy of the underground, which doesn't know that way in: its exits went round in circles and its battles were read from past their list. The normal underground is used then.
+- The Admin Center B1F's way to the Asuka sewers is open again in the post-game.
+- Digilog: the side quests whose people are back in the post-game show again.
+
 ## v1.5.1
 
 - The Scan's Steal row shows again: it never came up, as no technique was taken for one that steals.

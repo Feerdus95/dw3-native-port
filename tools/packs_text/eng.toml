@@ -275,4 +275,8 @@ strings = [
 	"Ladder",
 	"Drop",
 	"Steal",
+	"Connect to the Amaterasu server?",
+	"Connect to the Asuka server?",
+	"Yes",
+	"No",
 ]

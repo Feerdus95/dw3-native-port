@@ -143,3 +143,21 @@
                          pc += 4;
                          break;
                      }
+@@ -253,7 +318,17 @@
+     Task *other;
+     s32 text;
+ 
++#ifdef NATIVE
++    /* the Login Rooms' question (native.h), which no stage lists */
++    static FieldEvent serverEvents[] = {
++        {NATIVE_SERVER_EVENT, NULL, 0, FIELDSTG_askServer, NULL},
++        {-1, NULL, 0, NULL, NULL},
++    };
++
++    for (entry = id == NATIVE_SERVER_EVENT ? serverEvents : FIELDSTG_state.events; entry->id != -1; entry++) {
++#else
+     for (entry = FIELDSTG_state.events; entry->id != -1; entry++) {
++#endif
+         if (entry->id == id) {
+             task->event = id;
+             task->pc = entry->script;

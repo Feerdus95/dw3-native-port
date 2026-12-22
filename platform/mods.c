@@ -198,9 +198,10 @@ void ff_cycle(void) {
 #define FIELDS 0xD7 /* 0x200 to 0x2D6, the map's fields */
 static NativeExit *s_exits;
 static int s_exit_count;
-static struct {
+typedef struct {
     int set, x, y, dir;
-} s_starts[FIELDS];
+} StageStart;
+static StageStart s_starts[FIELDS], s_extra_starts[FIELDS]; /* the normal stages', the extra chapter's */
 
 static const StageFuncs *stage_of(void *init) {
     for (const StageFuncs *s = native_stage_list; s->name != NULL; s++) {
@@ -211,16 +212,17 @@ static const StageFuncs *stage_of(void *init) {
     return NULL;
 }
 
-/* each mode of the European table (FIELDSTG_pickStage's, outside the extra
-   game) set up as FIELDSTG does: its stage picked, its setup, then the field
-   editor's changes (--at kept for the game) */
+/* each mode of the European tables (FIELDSTG_pickStage's: the extra
+   chapter's first, which ends where the normal one starts) set up as FIELDSTG
+   does: its stage picked, its setup, then the field editor's changes (--at
+   kept for the game) */
 void native_fast_travel_setup(void) {
     FieldState *st = &FIELDSTG_state;
     int room = 0, at_x = g_field_at_x;
 
-    for (const StageEntry *e = FIELDSTG_stages; e->mode != 0; e++) {
+    for (const StageEntry *e = FIELDSTG_extraStages; e->mode != 0; e++) {
         const StageFuncs *s = stage_of(e->init);
-        int i = e->mode - FIRST_FIELD;
+        int i = e->mode - FIRST_FIELD, extra = e < FIELDSTG_stages;
 
         if (s == NULL || i < 0 || i >= FIELDS) {
             continue;
@@ -232,7 +234,11 @@ void native_fast_travel_setup(void) {
         s->setup();
         g_field_at_x = -1;
         native_apply_stage_mod();
-        s_starts[i].set = 1, s_starts[i].x = st->startX, s_starts[i].y = st->startY, s_starts[i].dir = st->startDir;
+        if (extra) {
+            s_extra_starts[i].set = 1, s_extra_starts[i].x = st->startX, s_extra_starts[i].y = st->startY, s_extra_starts[i].dir = st->startDir;
+        } else {
+            s_starts[i].set = 1, s_starts[i].x = st->startX, s_starts[i].y = st->startY, s_starts[i].dir = st->startDir;
+        }
         for (StageSlot *slot = st->slots; slot != NULL && slot->type != 0; slot++) {
             if (slot->type != SLOT_EXIT && slot->type != SLOT_WARP1 && slot->type != SLOT_WARP0 && slot->type != SLOT_LAUNCH_OUT) {
                 continue;
@@ -244,7 +250,7 @@ void native_fast_travel_setup(void) {
             s_exits[s_exit_count++] = (NativeExit){e->mode, slot->arg, slot->x, slot->y, slot->dir, slot->place, slot->placeArg,
                                                    {{slot->conditions[0][0], slot->conditions[0][1]},
                                                     {slot->conditions[1][0], slot->conditions[1][1]}},
-                                                   slot->type == SLOT_EXIT};
+                                                   slot->type == SLOT_EXIT, extra};
         }
     }
     g_field_at_x = at_x;
@@ -259,9 +265,18 @@ const NativeExit *native_exits(int *count) {
 }
 
 int native_stage_start(int mode, int *x, int *y, int *dir) {
-    if (mode < FIRST_FIELD || mode >= FIRST_FIELD + FIELDS || !s_starts[mode - FIRST_FIELD].set) {
+    if (mode < FIRST_FIELD || mode >= FIRST_FIELD + FIELDS) {
         return 0;
     }
-    *x = s_starts[mode - FIRST_FIELD].x, *y = s_starts[mode - FIRST_FIELD].y, *dir = s_starts[mode - FIRST_FIELD].dir;
+    const StageStart *s = native_extra_now(mode) ? &s_extra_starts[mode - FIRST_FIELD] : &s_starts[mode - FIRST_FIELD];
+    if (!s->set) {
+        return 0;
+    }
+    *x = s->x, *y = s->y, *dir = s->dir;
     return 1;
+}
+
+/* whether a way out is of the stage its mode runs now (the extra chapter's or the normal one) */
+int native_exit_live(const NativeExit *e) {
+    return e->extra == native_extra_now(e->from);
 }

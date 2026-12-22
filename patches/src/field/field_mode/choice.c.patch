@@ -1,0 +1,67 @@
+--- a/src/field/field_mode/choice.c
++++ b/src/field/field_mode/choice.c
+@@ -36,6 +36,18 @@
+             break;
+         case 1:
+             if (FIELDSTG_tweenUpdate(&task->tween)) {
++#ifdef NATIVE
++                if (task->type == NATIVE_CHOICE_SERVER) { /* the port's question and answers (native.h) */
++                    for (j = 0; j < 2; j++) {
++                        children->options[j]->setString(children->options[j], (void *)native_packs_text(LANGUAGE), NATIVE_SERVER_TEXTS + 2 + j);
++                    }
++                    children->cursor->setVisible(children->cursor, 1);
++                    children->title->setString(children->title, (void *)native_packs_text(LANGUAGE),
++                                               NATIVE_SERVER_TEXTS + (GAME.funcs.getMode() != NATIVE_LOGIN_ASUKA));
++                    task->substate++;
++                    break;
++                }
++#endif
+                 for (j = 0; j < 2; j++) {
+                     children->options[j]->setString(children->options[j], FILE_CACHE.getEntry(FIELDSTG_choices[task->type].text + (TEXT_FILE(1) << 16)), j + 2);
+                 }
+@@ -67,6 +79,15 @@
+             }
+             break;
+         case 3:
++#ifdef NATIVE
++            if (task->type == NATIVE_CHOICE_SERVER) {
++                if (task->selection == 0) {
++                    native_switch_server();
++                }
++                task->state = TASK_KILL;
++                break;
++            }
++#endif
+             children->event = FIELDSTG_startEvent(task->selection == 0 ? FIELDSTG_choices[task->type].events[0] : FIELDSTG_choices[task->type].events[1]);
+             task->substate++;
+             break;
+@@ -133,3 +154,29 @@
+ ASK_CHOICE(13)
+ ASK_CHOICE(14)
+ ASK_CHOICE(15)
++
++#ifdef NATIVE
++/* The Login Rooms' question (native.h): log in to the other server */
++void *FIELDSTG_askServer(void) {
++    ChoiceTask *task = createTask(FIELDSTG_runChoice, sizeof(ChoiceTask), sizeof(ChoiceChildren));
++
++    task->type = NATIVE_CHOICE_SERVER;
++    return task;
++}
++
++/* Yes: the other server's Login Room, where its stage starts the player, with the login's sound */
++void native_switch_server(void) {
++    s32 mode = GAME.funcs.getMode() == NATIVE_LOGIN_ASUKA ? NATIVE_LOGIN_AMATERASU : NATIVE_LOGIN_ASUKA;
++    s32 x;
++    s32 y;
++    s32 dir;
++
++    if (!native_stage_start(mode, &x, &y, &dir)) {
++        return;
++    }
++    SOUND.playSound(0xCC0001); /* SOUND_LOGINEF (field/stage.h): the Login Rooms' own bank */
++    GAME.place = 0;
++    GAME.placeArg = 0;
++    FIELDSTG_leaveField(mode, -1, x, y, dir);
++}
++#endif

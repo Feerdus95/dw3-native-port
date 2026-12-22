@@ -85,6 +85,8 @@ typedef struct {
     const char *name;
     void (*setup)(void);
     void *start;
+    void *battles; /* its stageBattles, or NULL */
+    int battle_count;
 } StageFuncs;
 
 extern FieldState FIELDSTG_state;
