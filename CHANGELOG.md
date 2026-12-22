@@ -3,6 +3,13 @@
 ## Unreleased
 
 - **Randomizer** (the launcher's new tab): a new game out of a seed that can be shared, in ten categories: wild Digimon, bosses, partners, techniques, digivolutions, shops and auctions, chests, cards, music and backdrops, plus the battles' EXP and bits in %. Enemies are as strong as the place they take, chests and auctions name what they really give, and what the story needs stays where it was. Each run has its own memory card, so your saves aren't touched, and a spoiler file. After dmw3-randomizer by markisha64 (MIT), written anew.
+- **Original bug fixes** (Mods tab and the launcher; `fix_original_bugs`, off by default; #26). Reported by j0an2. With the option:
+  - a stat or resistance growth of 5 gains more than a 4. The game read past the row of its table, so a 5 gained less. It counts from the next level on: levels already gained stay as they are.
+  - each field technique boosts its own element. The game always boosted Thunder and weakened Darkness.
+  - magic without an element keeps the base chance of a critical hit. The game took the target's speed for its resistance.
+  - lowered stats last by the spirit of who lowered them, and paralysis, confusion and sleep by the attacker's spirit against the target's resistances. The game had the two sides swapped.
+  - a hit that knocks its target out still drains HP and steals the item.
+- **Steal pity** no longer starts again when a steal works but the same hit knocks the enemy out and the item is lost.
 
 ## v1.7.0
 

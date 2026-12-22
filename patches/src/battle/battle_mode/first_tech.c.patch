@@ -1,0 +1,38 @@
+--- a/src/battle/battle_mode/first_tech.c
++++ b/src/battle/battle_mode/first_tech.c
+@@ -2,6 +2,10 @@
+ 
+ #include "battle/battle_mode.h"
+ 
++#ifdef NATIVE
++s32 FIGHTSTG_nativeKillEvents(void); /* action_events.c */
++#endif
++
+ /* Picks the side's first technique and says it is used (or, for an enemy
+    without the MP, that it is not), noting whether the other side's fighter
+    was asleep. */
+@@ -166,6 +170,11 @@
+                 if (FIGHTSTG_action.effects[TECH_EFFECT_END_BATTLE]) {
+                     children[0].events = FIGHTSTG_startActionEvents(task->side);
+                     task->nextSubstate(task);
++#ifdef NATIVE
++                } else if (task->step != 0 && FIGHTSTG_nativeKillEvents()) {
++                    children[0].events = FIGHTSTG_startActionEvents(task->side);
++                    task->nextSubstate(task);
++#endif
+                 } else if (task->step != 0) {
+                     task->state = 3;
+                 } else if (task->damage == 0) {
+@@ -182,6 +191,12 @@
+             break;
+         case 3:
+             if (children[0].task == NULL) {
++#ifdef NATIVE
++                if (g_fix_original_bugs && task->step != 0) { /* the target fell: nobody to wake up or to answer */
++                    task->state = 3;
++                    break;
++                }
++#endif
+                 task->nextSubstate(task);
+             }
+             break;

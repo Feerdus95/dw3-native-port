@@ -1,27 +1,36 @@
 --- a/src/battle/report/growth.c
 +++ b/src/battle/report/growth.c
-@@ -54,6 +54,10 @@
+@@ -54,7 +54,15 @@
      }
      for (i = 0; i < 6; i++) {
          growth = digimon->statGrowth[i];
 +#ifdef NATIVE
 +        /* a run of the randomizer: growths are 1 to 5 and the rows have 9 columns, so the game's index ends one past a row */
 +        growth -= native_rando_on(RC_PARTNERS);
-+#endif
++        /* fix_original_bugs: in a normal game the index stays in its row, or a growth of 5 takes the next one's lowest gain */
++        growth += RANDOM.next() % 5;
++        gain = STFGTREP_statGains[tier][g_fix_original_bugs && growth > 8 ? 8 : growth];
++#else
          gain = STFGTREP_statGains[tier][growth + RANDOM.next() % 5];
++#endif
          values[6 + i] += gain;
          if (values[6 + i] >= 1000) {
-@@ -63,6 +67,9 @@
+             values[6 + i] = 999;
+@@ -63,7 +71,13 @@
      if (level < 41) {
          for (i = 0; i < 7; i++) {
              growth = digimon->resistGrowth[i];
 +#ifdef NATIVE
 +            growth -= native_rando_on(RC_PARTNERS); /* the same, with 8 entries */
-+#endif
++            growth += RANDOM.next() % 4;
++            gain = STFGTREP_resistGains[g_fix_original_bugs && growth > 7 ? 7 : growth];
++#else
              gain = STFGTREP_resistGains[growth + RANDOM.next() % 4];
++#endif
              values[12 + i] += gain;
              if (values[12 + i] >= 1000) {
-@@ -120,6 +127,14 @@
+                 values[12 + i] = 999;
+@@ -120,6 +134,14 @@
          }
          level++;
      } while (up);
@@ -36,7 +45,7 @@
      return leveled;
  }
  
-@@ -137,9 +152,44 @@
+@@ -137,9 +159,44 @@
      s32 id;
      s32 i;
      s32 j;

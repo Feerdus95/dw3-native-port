@@ -1,6 +1,18 @@
 --- a/src/battle/battle_mode/rolls.c
 +++ b/src/battle/battle_mode/rolls.c
-@@ -330,9 +330,16 @@
+@@ -94,6 +94,11 @@
+ #endif
+     def = &FIGHTSTG_battleFuncs.stats[1];
+     entry = &TECHS[id - 1];
++#ifdef NATIVE
++    if (g_fix_original_bugs && entry->element < ELEMENT_FIRST) {
++        value = 0; /* no element, no resistance to it: the game reads the target's speed, the field before resist */
++    } else
++#endif
+     value = entry->elementPower * 100 / def->resist[entry->element - ELEMENT_FIRST];
+     if (value > 0x40) {
+         value = 0x40;
+@@ -330,9 +335,16 @@
      s32 chance;
      s32 power;
      s32 roll;
@@ -17,7 +29,7 @@
              return 0;
          }
          if (FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]].item <= 0) {
-@@ -354,10 +361,27 @@
+@@ -354,10 +366,22 @@
          }
          power = (entry->effectChance + atk->stealBonus) * 100 / 64;
          chance = FIGHTSTG_battleTableFunc(FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]].id)->itemChance * ratio * power / 10000;
@@ -30,17 +42,13 @@
 +#endif
          roll = RANDOM.next() % 1024;
          if (roll < chance) {
-+#ifdef NATIVE
-+            if ((u32)enemy < NATIVE_STEAL_IDS) {
-+                g_steal_misses[enemy] = 0;
-+            }
-+#endif
-             return 1;
-         }
+-            return 1;
++            return 1; /* steal_pity starts again once the item is taken (action_events.c): a hit that kills may leave it */
++        }
 +#ifdef NATIVE
 +        if (g_steal_pity && (u32)enemy < NATIVE_STEAL_IDS && g_steal_misses[enemy] < 100) {
 +            g_steal_misses[enemy]++;
-+        }
+         }
 +#endif
      }
      return 0;

@@ -1,0 +1,38 @@
+--- a/src/battle/battle_mode/action_events.c
++++ b/src/battle/battle_mode/action_events.c
+@@ -2,6 +2,23 @@
+ 
+ #include "battle/battle_mode.h"
+ 
++#ifdef NATIVE
++/* fix_original_bugs: what a hit that knocks its target out still gives the attacker, the HP drained and the item stolen, the
++   rest of its effects dropped with the target; 0 for nothing (the game drops them all) */
++s32 FIGHTSTG_nativeKillEvents(void) {
++    u8 drain = FIGHTSTG_action.effects[TECH_EFFECT_DRAIN];
++    u8 steal = FIGHTSTG_action.effects[TECH_EFFECT_STEAL];
++
++    if (!g_fix_original_bugs || (drain == 0 && steal == 0)) {
++        return 0;
++    }
++    HEAP.zero(FIGHTSTG_action.effects, sizeof(FIGHTSTG_action.effects));
++    FIGHTSTG_action.effects[TECH_EFFECT_DRAIN] = drain;
++    FIGHTSTG_action.effects[TECH_EFFECT_STEAL] = steal;
++    return 1;
++}
++#endif
++
+ /* Takes the enemy's item into the bag (up to 99) and says so. */
+ static inline void stealEnemyItem(ActionEvents *task, BattleChild *children) {
+     BattleFighter *enemy = &FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]];
+@@ -12,6 +29,11 @@
+     if (GAME.items[enemy->item] >= 100) {
+         GAME.items[enemy->item] = 99;
+     }
++#ifdef NATIVE
++    if ((u32)enemy->id < NATIVE_STEAL_IDS) {
++        g_steal_misses[enemy->id] = 0; /* steal_pity (rolls.c) */
++    }
++#endif
+     enemy->item = -1;
+ }
+ 

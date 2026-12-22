@@ -1,0 +1,50 @@
+--- a/src/battle/battle_mode/tech_action.c
++++ b/src/battle/battle_mode/tech_action.c
+@@ -3,6 +3,10 @@
+ 
+ #include "battle/battle_mode.h"
+ 
++#ifdef NATIVE
++s32 FIGHTSTG_nativeKillEvents(void); /* action_events.c */
++#endif
++
+ /* the techniques that boost a stat of a fighter (FIGHTSTG_updateTechAction): the user's,
+    or the enemy's for an amount below 0 */
+ TechBoost FIGHTSTG_techBoosts[] = {
+@@ -612,7 +616,11 @@
+ 
+     children[0].message = FIGHTSTG_createMessage();
+     stats = FIGHTSTG_battleFuncs.computeStats(task->side, 1, FIGHTSTG_battle.state.active[task->side == 0x10]);
++#ifdef NATIVE
++    FIGHTSTG_battle.state.boost.element = g_fix_original_bugs ? tech->element : tech->icon;
++#else
+     FIGHTSTG_battle.state.boost.element = tech->icon;
++#endif
+     spiritBonus = stats->stats[BATTLE_STAT_SPIRIT] / 10;
+     amount = spiritBonus + tech->effectPower;
+     if (amount >= 0x80) {
+@@ -725,11 +733,24 @@
+                         break;
+                     }
+                 }
++#ifdef NATIVE
++                if ((tech->icon == TECH_PHYSICAL || tech->icon == TECH_MAGIC) && task->step != 0 && FIGHTSTG_nativeKillEvents()) {
++                    children[0].events = FIGHTSTG_startActionEvents(task->side);
++                    task->nextSubstate(task);
++                    break;
++                }
++#endif
+                 task->state = 3;
+             }
+             break;
+         case 3:
+             if (children[0].task == NULL) {
++#ifdef NATIVE
++                if (g_fix_original_bugs && task->step != 0) { /* the target fell: nobody to wake up or to answer */
++                    task->state = 3;
++                    break;
++                }
++#endif
+                 task->substate++;
+             }
+             break;

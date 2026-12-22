@@ -1,0 +1,68 @@
+--- a/src/battle/battle_mode/events.c
++++ b/src/battle/battle_mode/events.c
+@@ -475,6 +475,14 @@
+     entry->flags |= FIGHTER_POISONED;
+ }
+ 
++#ifdef NATIVE
++/* fix_original_bugs: the side getDelay takes for a technique's effect on SIDE, the one that used it: its spirit makes the effect
++   last, SIDE's resistances shorten it. The game gives SIDE itself, so the target's own spirit counts against it. */
++static s32 nativeCaster(s32 side) {
++    return g_fix_original_bugs ? SIDE_ENEMY - side : side;
++}
++#endif
++
+ /* Paralyzes side's active fighter (FIGHTER_PARALYZED) with a strength, and
+    queues its end, which the strength puts off, or pushes back the one
+    already queued */
+@@ -485,7 +493,11 @@
+     BattleFighter *entry;
+ 
+     FIGHTSTG_events.funcs.statusStrength = strength;
++#ifdef NATIVE
++    time = FIGHTSTG_getEventDelay(nativeCaster(side), 9);
++#else
+     time = FIGHTSTG_getEventDelay(side, 9);
++#endif
+     if (i >= 0) {
+         FIGHTSTG_events.events[i].time = time;
+     } else {
+@@ -513,7 +525,11 @@
+         time = FIGHTSTG_getEventDelay(side, 8);
+     } else {
+         FIGHTSTG_events.funcs.statusStrength = strength;
++#ifdef NATIVE
++        time = FIGHTSTG_getEventDelay(nativeCaster(side), 10);
++#else
+         time = FIGHTSTG_getEventDelay(side, 10);
++#endif
+     }
+     if (i >= 0) {
+         FIGHTSTG_events.events[i].time = time;
+@@ -539,7 +555,11 @@
+     BattleFighter *entry;
+ 
+     FIGHTSTG_events.funcs.statusStrength = strength;
++#ifdef NATIVE
++    time = FIGHTSTG_getEventDelay(nativeCaster(side), 11);
++#else
+     time = FIGHTSTG_getEventDelay(side, 11);
++#endif
+     if (i >= 0) {
+         FIGHTSTG_events.events[i].time = time;
+     } else {
+@@ -567,7 +587,14 @@
+     s32 time;
+ 
+     if (tech != 0) {
++#ifdef NATIVE
++        s32 effect = TECHS[tech - 1].effect;
++
++        /* 26 to 28 lower the other side's attack, defense or speed; the rest raise their own side's */
++        time = FIGHTSTG_getEventDelay(effect >= TECH_EFFECT_LOWER_ATTACK && effect <= 28 ? nativeCaster(side) : side, 12);
++#else
+         time = FIGHTSTG_getEventDelay(side, 12);
++#endif
+     } else {
+         time = FIGHTSTG_getEventDelay(side, 8);
+     }

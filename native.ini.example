@@ -252,6 +252,15 @@ save_anywhere = 0
 # Crest is unchanged: a triple hit skips the weapon's effect.
 fix_equip_stacking = 0
 
+# 1: bugs of the original's battles put right. A stat growth of 5 gains more
+# than a 4 (from the next level on); each field technique boosts its own
+# element, not always Thunder; magic without an element no longer takes the
+# target's speed as its resistance for critical hits; lowered stats, paralysis,
+# confusion and sleep last by the spirit of who caused them (and the target's
+# resistances), not the other way round; a hit that knocks out still drains
+# and steals.
+fix_original_bugs = 0
+
 # 1: every failed steal (Picking Claw, Snapping Claw) against a kind of enemy
 # adds 1% to the next try against it, until a steal works. Kept in memory only:
 # closing the game starts it again. Scan shows the chance with the bonus.

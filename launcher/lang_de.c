@@ -236,6 +236,7 @@ const Lang LANG_DE = {
         [O_SOBER_DISK] = {"Items bei Verwirrung", "Wizardmon verkauft Sober Disk in jedem Stadtladen, und ein verwirrter Partner kann unter den sechs Befehlen Item wählen, um sich zu heilen."},
         [O_HEAL_LEVELUP] = {"Heilen bei Levelaufstieg", "Ein Partner, der im Kampf aufsteigt, erhält seine KP und MP zurück."},
         [O_FIX_EQUIP] = {"Emblem-Korrektur", "Such- und Konter-Emblem wirken weiter mit einer Waffe, die vergiftet, lähmt, verwirrt, K.O. schlägt oder aussaugt (Such nicht mit einer Krit-Waffe). Das Dreifach-Emblem bleibt."},
+        [O_FIX_BUGS] = {"Fehler des Originals", "Behebt Wachstum 5, Feldtechniken, kritische Treffer ohne Element und die Dauer von Effekten; ein K.O.-Treffer saugt und stiehlt trotzdem."},
         [O_STEAL_PITY] = {"Diebstahl-Bonus", "Jeder misslungene Diebstahl gegen eine Gegnerart gibt +1 % für den nächsten Versuch gegen sie, bis zum Erfolg (oder Spielende)."},
         [O_SAVE_ANYWHERE] = {"Überall speichern", "Fügt dem Feldmenü eine Zeile SPEICHERN hinzu: speichern, wo du stehst, nicht nur an Speicherpunkten. Beim Laden stehst du wieder dort."},
         [O_CUSTOM_EFFECTS] = {"Eigene Effekte", "Nutzt die eigenen Bilder der 2D-Kampfeffekte (data/mods/effects) statt der des Spiels. Im Spiel umschaltbar."},
