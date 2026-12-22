@@ -81,7 +81,7 @@
          STSTATUS_drawItemList(panel);
          break;
      case TASK_DONE:
-@@ -367,3 +422,1114 @@
+@@ -367,3 +422,1228 @@
      panel->list = list;
      return panel;
  }
@@ -109,7 +109,17 @@
 +#define TEXT_MAIN 110 /* the bar's kinds */
 +#define TEXT_SIDE 111
 +#define TEXT_DONE 112
-+#define TEXT_SIDE_QUEST(quest) (113 + (quest)) /* its text */
++#define TEXT_SIDE_QUEST(quest) ((quest) < 29 ? 113 + (quest) : TEXT_EPIC((quest) - 29)) /* its text; the Epic Weapons' come later */
++#define TEXT_EPIC(n) (280 + (n)) /* the Epic Weapons' (SIDE_QUESTS' last five), then the forging's and the extra chapter's rules */
++#define TEXT_FORGE_SHOP(n) (285 + (n)) /* a part: Mirage Hall's, Bai Hu or Xuan Wu City's, Wedge's */
++#define TEXT_FORGE_SMITH 288
++#define TEXT_FORGE_SEABED 289
++#define TEXT_FORGE_METALETEMON 290
++#define TEXT_FORGE_ORDER 291
++#define TEXT_FORGE_UNDERGROUND 292
++#define TEXT_EXTRA_WEAPONS 293
++#define TEXT_EXTRA_LEADER 294
++#define TEXT_EXTRA_KURT 295
 +#define TEXT_NEEDS 148 /* "NEEDS", above the item */
 +/* the port's own labels, a tab's each */
 +#define TEXT_LIST_LABEL(tab) (149 + (tab)) /* "QUEST LOG", "QUEST ARCHIVE" */
@@ -203,6 +213,7 @@
 +    u16 ask; /* a flag code: the DRI agent's request is made, so the Digimon is there whatever the story step */
 +    u16 gate; /* 1 + the DRI_WINDOWS entry that finds it while the agent is there (0 for none) */
 +    u16 also; /* its field later in the story, when another takes its place */
++    u16 forge; /* an Epic Weapon: found while one of the three pieces before it is held */
 +} SideQuest;
 +#define ANY_STEP 0xFF
 +
@@ -249,6 +260,13 @@
 +       the Wing Helmet's event follows the fight that sets 0x46 */
 +    { 0x0CB, 0x2DB, FLAG(0x40, 0x45), 0x20 }, /* Dramon Guard */
 +    { 0x0F0, 0x2DC, FLAG(0x40, 0x46), 0x20 }, /* Wing Helmet */
++    /* the Epic Weapons, in MetalEtemon's order (Kulon Weapons): each forged from a
++       first piece by two smiths and him, a part bought for each (JOURNAL_RULES) */
++    { 0x09C, 0x2D1, ITEM(3, 0x09C), .forge = 1 }, /* Invincible: the Old Claw's */
++    { 0x090, 0x2D1, ITEM(3, 0x090), .forge = 1 }, /* Eternally: the Old Wand's */
++    { 0x077, 0x2D1, ITEM(3, 0x077), .forge = 1 }, /* Super Nova: the Rusty Glove's */
++    { 0x083, 0x2D1, ITEM(3, 0x083), .forge = 1 }, /* Punishment: the Rusty Rifle's */
++    { 0x069, 0x2D1, ITEM(3, 0x069), .forge = 1 }, /* Muramasa: the Rusty Katana's */
 +};
 +#define SIDE_QUEST_COUNT (s32)(sizeof SIDE_QUESTS / sizeof SIDE_QUESTS[0])
 +
@@ -265,10 +283,30 @@
 +    u16 value;
 +    u16 mode; /* its field */
 +    u16 text;
++    u16 and; /* a second condition that must hold too (0 for none) */
++    u16 andValue;
++    u16 need; /* an item shown as needed while the player lacks it */
 +} JournalRule;
 +#define TEXT_RULE(n) (163 + (n))
 +#define RULE_HERE 0xFFFE /* codes of the port's own: the player is in the field `value`, */
-+#define RULE_ASUKA_SHUT 0xFFFD /* or has found Asuka City's door shut */
++#define RULE_ASUKA_SHUT 0xFFFD /* or has found Asuka City's door shut, */
++#define RULE_FORGE_ORDER 0xFFFC /* or lacks an Epic Weapon MetalEtemon forges before `value` */
++#define HOLD(item) ITEM(3, item) /* in the bag or worn, as the smiths test */
++
++/* MetalEtemon forges the five in this order (WSTAG731's actors) */
++static const u16 FORGE_ORDER[] = { 0x9C, 0x90, 0x77, 0x83, 0x69 };
++
++/* The first Epic Weapon before `item` in MetalEtemon's order the player lacks, or 0 */
++static s32 forgeMissing(s32 item) {
++    s32 i;
++
++    for (i = 0; FORGE_ORDER[i] != item; i++) {
++        if (FLAGS_00.checkCondition(HOLD(FORGE_ORDER[i]), 1) != 1) {
++            return FORGE_ORDER[i];
++        }
++    }
++    return 0;
++}
 +
 +/* Asuka City's door was tried at step 0x14 (FIELDSTG_offerTrigger). The game has no flag for it, so it isn't saved: after a load the journal sends to
 +   the door again, which is on the way */
@@ -364,6 +402,65 @@
 +    { -0x18B, FLAG(6, 5), 0, 0x258, TEXT_RULE(43) }, /* DRI Yuji */
 +    { -0x168, FLAG(6, 6), 0, 0x258, TEXT_RULE(44) }, /* DRI Yang */
 +    { -0x023, FLAG(6, 7), 0, 0x226, TEXT_RULE(45) }, /* DRI Bob */
++    /* Invincible (Agumon, Guilmon, Veemon): Shadramon, Depthmon, MetalEtemon */
++    { -0x09C, HOLD(0x9B), 1, 0x27C, TEXT_FORGE_SHOP(2), HOLD(0x98), 0, 0x98 }, /* the last part, Wedge's */
++    { -0x09C, HOLD(0x9B), 1, 0x2D1, TEXT_FORGE_METALETEMON }, /* MetalEtemon, Kulon Weapons */
++    { -0x09C, HOLD(0x9A), 1, 0x2C6, TEXT_FORGE_SHOP(1), HOLD(0x97), 0, 0x97 },
++    { -0x09C, HOLD(0x9A), 1, 0x21F, TEXT_FORGE_SEABED, SPECIAL_GUILMON_IN_PARTY, 1 }, /* Depthmon, under Shell Beach (Asuka) */
++    { -0x09C, HOLD(0x9A), 1, 0x266, TEXT_FORGE_SEABED, SPECIAL_VEEMON_IN_PARTY, 1 }, /* under the Lake of Ice */
++    { -0x09C, HOLD(0x9A), 1, 0x2E4, TEXT_FORGE_UNDERGROUND, PROGRESS(STORY_EXTRA), 1 }, /* the post-game: WSTAG964's, all partners */
++    { -0x09C, HOLD(0x9A), 1, 0x28E, TEXT_FORGE_SEABED, SPECIAL_AGUMON_IN_PARTY, 1 }, /* under Shell Beach (Amaterasu) */
++    { -0x09C, HOLD(0x9A), 1, 0x21F, TEXT_EPIC(0) }, /* no partner of its */
++    { -0x09C, HOLD(0x99), 1, 0x2C4, TEXT_FORGE_SHOP(0), HOLD(0x96), 0, 0x96 },
++    { -0x09C, HOLD(0x99), 1, 0x2BE, TEXT_FORGE_SMITH, SPECIAL_AGUMON_IN_PARTY, 1 }, /* Shadramon, the Secret Room */
++    { -0x09C, HOLD(0x99), 1, 0x2EA, TEXT_FORGE_UNDERGROUND, PROGRESS(STORY_EXTRA), 1 }, /* the post-game: WSTAG970's, the others' fields are the extra chapter's */
++    { -0x09C, HOLD(0x99), 1, 0x28E, TEXT_FORGE_SMITH, SPECIAL_GUILMON_IN_PARTY, 1 }, /* Shell Beach (Amaterasu) */
++    { -0x09C, HOLD(0x99), 1, 0x294, TEXT_FORGE_SMITH, SPECIAL_VEEMON_IN_PARTY, 1 }, /* Protocol Forest */
++    { -0x09C, HOLD(0x99), 1, 0x2BE, TEXT_EPIC(0) },
++    /* Eternally (Patamon, Renamon): Ponchomon, Kongoumon, MetalEtemon */
++    { -0x090, RULE_FORGE_ORDER, 0x90, 0x2D1, TEXT_FORGE_ORDER, HOLD(0x8F), 1 }, /* an earlier one first */
++    { -0x090, HOLD(0x8F), 1, 0x27C, TEXT_FORGE_SHOP(2), HOLD(0x8C), 0, 0x8C }, /* the last part, Wedge's */
++    { -0x090, HOLD(0x8F), 1, 0x2D1, TEXT_FORGE_METALETEMON }, /* MetalEtemon, Kulon Weapons */
++    { -0x090, HOLD(0x8E), 1, 0x2C6, TEXT_FORGE_SHOP(1), HOLD(0x8B), 0, 0x8B },
++    { -0x090, HOLD(0x8E), 1, 0x2CD, TEXT_FORGE_SMITH, SPECIAL_PATAMON_IN_PARTY, 1 }, /* Kulon Mine */
++    { -0x090, HOLD(0x8E), 1, 0x2CF, TEXT_FORGE_SMITH, SPECIAL_RENAMON_IN_PARTY, 1 }, /* Legendary Gym */
++    { -0x090, HOLD(0x8E), 1, 0x2CD, TEXT_EPIC(1) },
++    { -0x090, HOLD(0x8D), 1, 0x2C4, TEXT_FORGE_SHOP(0), HOLD(0x8A), 0, 0x8A },
++    { -0x090, HOLD(0x8D), 1, 0x2C3, TEXT_FORGE_SMITH, SPECIAL_RENAMON_IN_PARTY, 1 }, /* Mirage Tower */
++    { -0x090, HOLD(0x8D), 1, 0x2EE, TEXT_FORGE_UNDERGROUND, PROGRESS(STORY_EXTRA), 1 }, /* the post-game: WSTAG974's, Protocol Ruins is the extra chapter's */
++    { -0x090, HOLD(0x8D), 1, 0x295, TEXT_FORGE_SMITH, SPECIAL_PATAMON_IN_PARTY, 1 }, /* Protocol Ruins */
++    { -0x090, HOLD(0x8D), 1, 0x2C3, TEXT_EPIC(1) },
++    /* Super Nova (Kumamon) */
++    { -0x077, RULE_FORGE_ORDER, 0x77, 0x2D1, TEXT_FORGE_ORDER, HOLD(0x76), 1 }, /* an earlier one first */
++    { -0x077, HOLD(0x76), 1, 0x27C, TEXT_FORGE_SHOP(2), HOLD(0x73), 0, 0x73 }, /* the last part, Wedge's */
++    { -0x077, HOLD(0x76), 1, 0x2D1, TEXT_FORGE_METALETEMON }, /* MetalEtemon, Kulon Weapons */
++    { -0x077, HOLD(0x75), 1, 0x2C6, TEXT_FORGE_SHOP(1), HOLD(0x72), 0, 0x72 },
++    { -0x077, HOLD(0x75), 1, 0x21D, TEXT_FORGE_SEABED }, /* Seehomon, under Central Park */
++    { -0x077, HOLD(0x74), 1, 0x2C4, TEXT_FORGE_SHOP(0), HOLD(0x71), 0, 0x71 },
++    { -0x077, HOLD(0x74), 1, 0x2B0, TEXT_EPIC(2) }, /* Nohemon, the Catacomb (Amaterasu) */
++    /* Punishment (Monmon) */
++    { -0x083, RULE_FORGE_ORDER, 0x83, 0x2D1, TEXT_FORGE_ORDER, HOLD(0x82), 1 }, /* an earlier one first */
++    { -0x083, HOLD(0x82), 1, 0x27C, TEXT_FORGE_SHOP(2), HOLD(0x7F), 0, 0x7F }, /* the last part, Wedge's */
++    { -0x083, HOLD(0x82), 1, 0x2D1, TEXT_FORGE_METALETEMON }, /* MetalEtemon, Kulon Weapons */
++    { -0x083, HOLD(0x81), 1, 0x2C6, TEXT_FORGE_SHOP(1), HOLD(0x7E), 0, 0x7E },
++    { -0x083, HOLD(0x81), 1, 0x2C1, TEXT_EPIC(3) }, /* Sagittarimon, Mobius Desert */
++    { -0x083, HOLD(0x80), 1, 0x2C4, TEXT_FORGE_SHOP(0), HOLD(0x7D), 0, 0x7D },
++    { -0x083, HOLD(0x80), 1, 0x2AE, TEXT_EPIC(3) }, /* Shurimon, Zhu Que UG Lake */
++    /* Muramasa (Kotemon) */
++    { -0x069, RULE_FORGE_ORDER, 0x69, 0x2D1, TEXT_FORGE_ORDER, HOLD(0x68), 1 }, /* an earlier one first */
++    { -0x069, HOLD(0x68), 1, 0x27C, TEXT_FORGE_SHOP(2), HOLD(0x65), 0, 0x65 }, /* the last part, Wedge's */
++    { -0x069, HOLD(0x68), 1, 0x2D1, TEXT_FORGE_METALETEMON }, /* MetalEtemon, Kulon Weapons */
++    { -0x069, HOLD(0x67), 1, 0x2C6, TEXT_FORGE_SHOP(1), HOLD(0x64), 0, 0x64 },
++    { -0x069, HOLD(0x67), 1, 0x2BF, TEXT_EPIC(4) }, /* Yashamon, the Secret Room */
++    { -0x069, HOLD(0x66), 1, 0x2C4, TEXT_FORGE_SHOP(0), HOLD(0x63), 0, 0x63 },
++    { -0x069, HOLD(0x66), 1, 0x2A9, TEXT_EPIC(4) }, /* Kabukimon, Ether Jungle */
++    /* the extra chapter: the five, then the four leaders, then Kurt (the Arena's front desk) */
++    { 0x2D, SPECIAL_HAS_FIVE_EPIC_ITEMS, 0, 0x2D1, TEXT_EXTRA_WEAPONS },
++    { 0x2D, FLAG_CHINRON_LEADER_FOUGHT, 0, 0x29C, TEXT_EXTRA_LEADER }, /* Qing Long City */
++    { 0x2D, FLAG_ZHU_QUE_LEADER_FOUGHT, 0, 0x295, TEXT_EXTRA_LEADER }, /* Protocol Ruins */
++    { 0x2D, FLAG_BAI_HU_LEADER_FOUGHT, 0, 0x295, TEXT_EXTRA_LEADER },
++    { 0x2D, FLAG_XUAN_WU_LEADER_FOUGHT, 0, 0x29A, TEXT_EXTRA_LEADER }, /* Tyranno Valley */
++    { 0x2D, FLAG_KURT_ARENA_WIN_SEEN, 0, 0x277, TEXT_EXTRA_KURT },
 +};
 +
 +static s32 sideQuestDone(s32 quest);
@@ -371,6 +468,9 @@
 +static s32 journalCondition(const JournalRule *rule) {
 +    s32 mode;
 +
++    if (rule->and != 0 && FLAGS_00.checkCondition(rule->and, rule->andValue) == 0) {
++        return 0;
++    }
 +    switch (rule->code) {
 +    case 0:
 +        return 1;
@@ -379,6 +479,8 @@
 +        return (mode >= 0x200 && mode < 0x400 ? mode : GAME.fieldMode) == rule->value; /* the field's own mode, or the menus' way back to it */
 +    case RULE_ASUKA_SHUT:
 +        return STSTATUS_asukaShut;
++    case RULE_FORGE_ORDER:
++        return forgeMissing(rule->value) != 0;
 +    }
 +    return FLAGS_00.checkCondition(rule->code, rule->value) != 0;
 +}
@@ -473,6 +575,10 @@
 +static s32 sideQuestFound(s32 quest) {
 +    const SideQuest *q = &SIDE_QUESTS[quest];
 +
++    if (q->forge) {
++        return FLAGS_00.checkCondition(HOLD(q->item - 1), 1) == 1 || FLAGS_00.checkCondition(HOLD(q->item - 2), 1) == 1 ||
++               FLAGS_00.checkCondition(HOLD(q->item - 3), 1) == 1;
++    }
 +    if (q->gate != 0) {
 +        /* found while his agent is there, or once he has made his request */
 +        u8 p = native_story_world(); /* the post-game's NPCs are its last state's (native.h) */
@@ -489,6 +595,14 @@
 +/* The item an entry needs and the player lacks, or 0 */
 +static s32 journalNeeds(s32 entry) {
 +    s32 req = entry < 0 ? SIDE_QUESTS[-1 - entry].req : 0;
++    const JournalRule *rule = journalRule(entry);
++
++    if (rule != NULL && rule->code == RULE_FORGE_ORDER) {
++        return forgeMissing(rule->value);
++    }
++    if (rule != NULL && rule->need != 0) {
++        req = rule->need;
++    }
 +
 +    return req != 0 && FLAGS_00.checkCondition(ITEM(0, req), 1) != 1 ? req : 0;
 +}

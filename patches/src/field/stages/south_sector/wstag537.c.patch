@@ -1,0 +1,17 @@
+--- a/src/field/stages/south_sector/wstag537.c
++++ b/src/field/stages/south_sector/wstag537.c
+@@ -305,7 +305,14 @@
+ u16 actor1Talk0Actions[] = { FLAG_ZANBAMON_BEATEN, 1, START_EVENT(0x64), 1, CODES_END };
+ u16 actor1Talk1Conditions[] = { FLAG_ZANBAMON_BEATEN, 1, CODES_END };
+ u16 actor2Talk0Conditions[] = { FLAG_ZANBAMON_BEATEN, 0, CODES_END };
++#ifdef NATIVE
++/* the last story state's Zanbamon, met in the post-game (native.h): the original
++   starts event 0x36 (1262), which this stage hasn't, so the flag was set with no
++   fight and no Rusty Katana. The fight is 0x64's (1455), as the others' */
++u16 actor2Talk0Actions[] = { FLAG_ZANBAMON_BEATEN, 1, START_EVENT(0x64), 1, CODES_END };
++#else
+ u16 actor2Talk0Actions[] = { FLAG_ZANBAMON_BEATEN, 1, START_EVENT(0x36), 1, CODES_END };
++#endif
+ u16 actor2Talk1Conditions[] = { FLAG_ZANBAMON_BEATEN, 1, CODES_END };
+ u16 actor3Talk0Conditions[] = { FLAG_ZANBAMON_BEATEN, 0, CODES_END };
+ u16 actor3Talk0Actions[] = { START_EVENT(0x64), 1, FLAG_ZANBAMON_BEATEN, 1, CODES_END };
