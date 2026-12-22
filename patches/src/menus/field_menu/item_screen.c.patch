@@ -1,5 +1,14 @@
 --- a/src/menus/field_menu/item_screen.c
 +++ b/src/menus/field_menu/item_screen.c
+@@ -62,7 +62,7 @@
+                                                         FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), layout->string);
+         }
+         for (i = 0; i < 5; i++) {
+-            windows->pages[member].values[i]->setNumber(windows->pages[member].values[i], 0, stats.stats[STSTATUS_pageStats0[i]]);
++            CELL_NUMBER(windows->pages[member].values[i], stats.stats[STSTATUS_pageStats0[i]], i == 2 || i == 4 ? 2 : 0);
+             windows->pages[member].values[i]->setRightAlign(windows->pages[member].values[i], 1);
+         }
+     } else {
 @@ -191,11 +191,19 @@
      case 0:
          break;

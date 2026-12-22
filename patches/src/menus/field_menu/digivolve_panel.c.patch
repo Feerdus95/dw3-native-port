@@ -104,7 +104,7 @@
 +        st->entry_level = entry.level;
 +        for (i = 0; i < 13; i++) {
 +            value = totals.stats[STSTATUS_panelStats[i]] + (i < 6 ? data->battleStats[i] : data->resistances[i - 6]);
-+            st->stat[i] = st->after[i] = value >= 1000 ? 999 : value;
++            st->stat[i] = st->after[i] = value > STAT_LIMIT ? STAT_LIMIT : value;
 +        }
 +        for (i = 0; i < 6; i++) {
 +            if (entry.skills[i] & SKILL_ID) {
@@ -173,6 +173,62 @@
      for (i = 0; i < 6; i++) {
          windows->list[i] = createTextWindow(panel->layer, 1, 0x71, i * 14 + 0x7C);
      }
+@@ -130,10 +287,10 @@
+             windows->skillLevel->setRightAlign(windows->skillLevel, 1);
+             for (i = 0; i < 6; i++) {
+                 value = totals.stats[STSTATUS_panelStats[i]] + data->battleStats[i];
+-                if (value >= 1000) {
+-                    value = 999;
++                if (value > STAT_LIMIT) {
++                    value = STAT_LIMIT;
+                 }
+-                windows->list[i]->setNumber(windows->list[i], 0, value);
++                CELL_NUMBER(windows->list[i], value, 2);
+                 if (i == 0) {
+                     if (totals.fields.lowered[0]) {
+                         windows->list[0]->setPalette(windows->list[0], PALETTE_PURPLE);
+@@ -148,10 +305,10 @@
+             }
+             for (i = 0; i < 7; i++) {
+                 value = totals.stats[STSTATUS_panelStats[i + 6]] + data->resistances[i];
+-                if (value >= 1000) {
+-                    value = 999;
++                if (value > STAT_LIMIT) {
++                    value = STAT_LIMIT;
+                 }
+-                windows->list[i + 6]->setNumber(windows->list[i + 6], 0, value);
++                CELL_NUMBER(windows->list[i + 6], value, 2);
+             }
+             for (i = 0; i < 13; i++) {
+                 windows->list[i]->setRightAlign(windows->list[i], 1);
+@@ -180,10 +337,10 @@
+             windows->skillLevel->setRightAlign(windows->skillLevel, 1);
+             for (i = 0; i < 6; i++) {
+                 value = totals.stats[STSTATUS_panelStats[i]];
+-                if (value >= 1000) {
+-                    value = 999;
++                if (value > STAT_LIMIT) {
++                    value = STAT_LIMIT;
+                 }
+-                windows->list[i]->setNumber(windows->list[i], 0, value);
++                CELL_NUMBER(windows->list[i], value, 2);
+                 if (i == 0) {
+                     if (totals.fields.lowered[0]) {
+                         windows->list[0]->setPalette(windows->list[0], PALETTE_PURPLE);
+@@ -198,10 +355,10 @@
+             }
+             for (i = 0; i < 7; i++) {
+                 value = totals.stats[STSTATUS_panelStats[i + 6]];
+-                if (value >= 1000) {
+-                    value = 999;
++                if (value > STAT_LIMIT) {
++                    value = STAT_LIMIT;
+                 }
+-                windows->list[i + 6]->setNumber(windows->list[i + 6], 0, value);
++                CELL_NUMBER(windows->list[i + 6], value, 2);
+             }
+             for (i = 0; i < 13; i++) {
+                 windows->list[i]->setRightAlign(windows->list[i], 1);
 @@ -238,7 +395,7 @@
         0x7C and 0x88 go into i * 14's induction variable */
      windows->entryName->setPos(windows->entryName, 0x4F, panel->scroll.value + 0x68);

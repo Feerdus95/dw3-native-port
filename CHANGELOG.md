@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+- **Tamer level** (Mods tab and the launcher; `tamer_level`, off by default; #33). After justinrowe25-sudo's idea. The EXP of all your partners together levels up the Tamer, and the points go into a skill tree:
+  - **58 skills in six branches**: combat, technique, raising, exploration, trade and fishing. Each has four tiers, opened by the badges (Seiryu, Byakko, Genbu), and ends in one of two last skills. A point a level, up to 99, and 15 more for things done once.
+  - **TAMER**, a new row of the field menu: a summary and a page for each branch, in the original interface and in classic-edit. Points can be taken back for BIT.
+  - **The battle report** tells a new level, a new rank (Rookie, Champion, Ultimate, Mega) and the gifts of levels 10, 25, 40, 55, 70, 85 and 99.
+  - **Higher limits**: stats and resistances up to 9999, HP, MP and damage up to 30000. Every menu has room for the extra digit.
+  - **Saves**: the memory card keeps the original's limits and still loads in the original game. The skills and what is past the limits go to `saves/card1.dw3x`: keep it with the card. After playing on in the original game, the points come back unspent. Turned off, the game goes back to its own limits.
+- **Fishing stops at once** (Mods tab and the launcher; `fishing_precise`, off by default): X stops the fishing cursor where it is. The original lets it slide on, one time in four for longer.
+- Interface themes can write Japanese: the screens with texts of the port show them in that language too.
+- Randomizer: the auctions' amounts written with a space in French ("1 600 BIT") change as one number.
+- **The Difficulty tab is saved from the in-game menu.** v1.8.0 applied its changes but never wrote them to `native.ini` (the launcher did), so they were gone the next time.
 - **Digilog in the post-game: the Epic Weapons' smiths you can reach.** The original's extra chapter has no Shadramon at Shell Beach or Protocol Forest and no Ponchomon at Protocol Ruins, and the Digilog sent you to the underground ones, who ask for all 8 partners at Lv 45+. It now names a partner whose smith is still there: Agumon in the Sewers, then Guilmon at Asuka's Shell Beach for Invincible, Renamon at Mirage Tower for Eternally. Reported by Netska, who also suggested the wording.
 - **A save made underground in the post-game loads into the same tunnels.** The port has two copies of the underground there (the normal one and the extra chapter's), and loading from the title could open the other one, without its smiths. The side file (`card1.dw3x`) now keeps which one it was; the card itself doesn't change. A save from before this version doesn't have it.
 - **The post-game no longer closes four quests of Amaterasu.** The original's extra chapter has its own version of Duel Island, the Control Room, Protocol Ruins and Tyranno Valley, without the Etemons (the microphone quest and the Sun Trophy) nor BK WarGreymon, BK MegaGargomon and BK Imperialdramon. Each of those maps is now the normal one until you win the trophy or beat its boss; the extra chapter's version, with its leaders and duelists, opens the next time you enter. In the post-game the BKZ Leader waits where BK Agumon was, as nothing led to his own tunnel, and the Digilog says so when a leader's map still has its boss. The Etemons reported by Netska.

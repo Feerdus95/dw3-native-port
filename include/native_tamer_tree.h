@@ -91,6 +91,8 @@ static const NativeTamerSkill NATIVE_TAMER_SKILLS[NTS_COUNT] = {
 typedef struct NativeTamerSave {
     unsigned char ranks[NTS_COUNT];
     unsigned char streak; /* battles won since the inn, up to NATIVE_TAMER_STREAK */
+    unsigned char prizes; /* those given, a bit each */
+    unsigned char told;   /* the last rank told, 0 or 1 to 4 */
 } NativeTamerSave;
 #define NATIVE_TAMER_STREAK 10
 
@@ -98,6 +100,14 @@ typedef struct NativeTamerSave {
 static const unsigned char NATIVE_TAMER_COST[4] = {1, 1, 3, 5}, NATIVE_TAMER_NEED[4] = {0, 4, 10, 18}, NATIVE_TAMER_BADGE[4] = {0, 0x05, 0x11, 0x1F};
 
 #define NATIVE_TAMER_LEVELS 99
+
+/* the levels with a prize and a title: an item and how many. Chips for the gym, rare card packs and
+   the two adapters */
+#define NATIVE_TAMER_PRIZES 7
+static const unsigned char NATIVE_TAMER_PRIZE_LEVEL[NATIVE_TAMER_PRIZES] = {10, 25, 40, 55, 70, 85, 99};
+static const struct {
+    unsigned short item, count;
+} NATIVE_TAMER_PRIZE[NATIVE_TAMER_PRIZES] = {{0x3E, 3}, {0x186, 1}, {0x41, 1}, {0x188, 1}, {0x142, 1}, {0x41, 3}, {0x141, 1}};
 
 /* the Tamer's level, by the EXP of all the partners together: 3 * level^3 */
 static inline int native_tamer_level_of(int exp) {

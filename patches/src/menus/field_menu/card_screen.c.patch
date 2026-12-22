@@ -1,5 +1,14 @@
---- a/src/menus/field_menu/card_screen.c	2026-12-12 02:00:34.718505400 -0300
-+++ b/src/menus/field_menu/card_screen.c	2026-12-12 02:00:50.577210700 -0300
+--- a/src/menus/field_menu/card_screen.c
++++ b/src/menus/field_menu/card_screen.c
+@@ -69,7 +69,7 @@
+                                                         FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), layout->string);
+         }
+         for (i = 0; i < 5; i++) {
+-            windows->pages[member].values[i]->setNumber(windows->pages[member].values[i], 0, stats.stats[STSTATUS_pageStats[i]]);
++            CELL_NUMBER(windows->pages[member].values[i], stats.stats[STSTATUS_pageStats[i]], i == 2 || i == 4 ? 2 : 0);
+             windows->pages[member].values[i]->setRightAlign(windows->pages[member].values[i], 1);
+         }
+     } else {
 @@ -102,6 +102,37 @@
      }
  }

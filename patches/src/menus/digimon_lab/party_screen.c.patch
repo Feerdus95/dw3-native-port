@@ -1,5 +1,5 @@
---- a/src/menus/digimon_lab/party_screen.c	2026-11-16 13:01:37.014367600 -0300
-+++ b/src/menus/digimon_lab/party_screen.c	2026-11-16 13:01:38.865564400 -0300
+--- a/src/menus/digimon_lab/party_screen.c
++++ b/src/menus/digimon_lab/party_screen.c
 @@ -2,6 +2,77 @@
  
  #include "menus/digimon_lab.h"
@@ -78,6 +78,15 @@
  /* Shows the first screen's page: the name and five stats (STGDGLAB_pageStats)
     of the picked partner, or empty strings and a grey entries hint without one;
     lower by pageRow */
+@@ -38,7 +109,7 @@
+                 windows->values[i]->setString(windows->values[i], FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x12);
+             }
+         } else {
+-            windows->values[i]->setNumber(windows->values[i], 0, totals.stats[STGDGLAB_pageStats[i]]);
++            CELL_NUMBER(windows->values[i], totals.stats[STGDGLAB_pageStats[i]], i == 2 || i == 4 ? 2 : 0);
+         }
+         windows->values[i]->setRightAlign(windows->values[i], 1);
+     }
 @@ -119,21 +190,20 @@
          STRETCH_SPRITE(sprite, screen->panels[0].level, 0, screen->pageRow * 0x7A + 0x2F);
          if (member >= 0) {

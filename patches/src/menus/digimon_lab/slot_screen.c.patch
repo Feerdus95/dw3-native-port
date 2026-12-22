@@ -1,5 +1,5 @@
---- a/src/menus/digimon_lab/slot_screen.c	2026-12-09 16:14:12.946403900 -0300
-+++ b/src/menus/digimon_lab/slot_screen.c	2026-12-09 16:14:13.011864600 -0300
+--- a/src/menus/digimon_lab/slot_screen.c
++++ b/src/menus/digimon_lab/slot_screen.c
 @@ -3,23 +3,76 @@
  
  #include "menus/digimon_lab.h"
@@ -82,6 +82,20 @@
      }
      for (i = 0, items = screen->children; i < screen->childCount - 4; i++, items++) {
          if (*items != NULL) {
+@@ -68,10 +121,10 @@
+         stats = totals.stats;
+         for (i = 0; i < 13; i++) {
+             value = stats[i + 6];
+-            if (value >= 1000) {
+-                value = 999;
++            if (value > STAT_LIMIT) {
++                value = STAT_LIMIT;
+             }
+-            windows->list[i]->setNumber(windows->list[i], 0, value);
++            CELL_NUMBER(windows->list[i], value, 2);
+         }
+         if (totals.fields.lowered[0] != 0) {
+             windows->list[0]->setPalette(windows->list[0], PALETTE_PURPLE);
 @@ -102,7 +155,13 @@
  
      member = GAME.funcs.getPartyMember(screen->lab->member);

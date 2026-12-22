@@ -105,4 +105,54 @@ typedef struct {
 } NativeUiJournal;
 void native_ui_journal(const NativeUiJournal *j);
 
+/* The Tamer's screen (theme screen "field_tamer", include/native_tamer_menu.h pushes it, platform/ui_field_tamer.c shows it): the summary and a
+   page for each branch of the skill tree (native_tamer_tree.h). The branch's nodes are in the tree's order. Unlike the others it has no
+   drawing of the game's to fall back on: the original interface shows it with the theme "classic" */
+#define NUT_NODES 11
+#define NUT_NEEDS 4
+#define NUT_FEATS 9 /* of the 15, those on the list at once */
+enum { NUT_LOCKED, NUT_NEEDED, NUT_OPEN, NUT_LEARNT, NUT_FULL }; /* a node: closed, missing a skill before it, to buy, with a rank, with all */
+typedef struct NativeUiTamer {
+    int page; /* 0 the summary, 1.. the branches */
+    char title[24], page_name[32], page_points[16]; /* page_points: spent in the branch / in all it takes */
+    char points_label[24];
+    int points; /* free */
+    char help[200];
+    int ask, answer; /* 1: it asks, and the answer under the cursor (0 yes) */
+    char yes[16], no[16];
+    int can_upgrade, can_respec;
+    char hint_upgrade[24], hint_respec[24], hint_back[24];
+    /* a branch */
+    int tiers; /* open */
+    char tier[4][24];
+    int nnodes, sel;
+    int node_id[NUT_NODES], node_state[NUT_NODES], node_rank[NUT_NODES], node_lit[NUT_NODES][2]; /* node_lit: the line from its first / second need */
+    char name[48], rank_label[24], rank[8];
+    char now_label[24], next_label[24], now[16], next[16]; /* now, next: empty without it */
+    int nneeds, need_ok[NUT_NEEDS];
+    char need[NUT_NEEDS][64], need_short[NUT_NEEDS][64]; /* need_short: the 4:3 layout's */
+    int full;
+    char full_label[32], cost_label[24];
+    int cost, can_pay;
+    /* the summary */
+    char rank_name[24], level[16], next_level_label[32], next_level[16];
+    int progress; /* of the level, 0..1000 */
+    char count_label[4][32];
+    int count[4]; /* the points from levels and from achievements, those spent and those free */
+    int badges;
+    char badge[4][16];
+    char prize_label[32], prize[16];
+    char feats_label[32], feats[8];
+    int feat_first;
+    char feat[NUT_FEATS][40];
+    int feat_got[NUT_FEATS];
+    /* filled in by ui_field_tamer.c, for the 16:9 layout and the 4:3 one: how far the parts under them are pushed */
+    int name_h[2], values_h, need_y[NUT_NEEDS][2], respec_x;
+    /* and where the branch's skills are (native_tamer_look.h): the tier, the row in quarters, the ranks and the icon; the lines to them, by how
+       many tiers they cross (0 none) and how many rows up or down they come from; the first row of the last tier's two, and the rows between */
+    int node_tier[NUT_NODES], node_row[NUT_NODES], node_ranks[NUT_NODES], node_icon[NUT_NODES], line_tiers[NUT_NODES][2], line_rows[NUT_NODES][2];
+    int choice_row, choice_rows;
+} NativeUiTamer;
+void native_ui_tamer(const NativeUiTamer *t);
+
 #endif

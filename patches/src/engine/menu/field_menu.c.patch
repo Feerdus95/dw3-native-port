@@ -1,6 +1,15 @@
 --- a/src/engine/menu/field_menu.c
 +++ b/src/engine/menu/field_menu.c
-@@ -141,6 +141,106 @@
+@@ -100,7 +100,7 @@
+                 /* the match depends on these two forms: (&FIELD_MENU_LAYOUT[1])[i] steps a pointer
+                    from the labels, FIELD_MENU_LAYOUT[6 + i] below an offset from the array */
+                 win->pages[page].labels[i]->setString(win->pages[page].labels[i], FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), (&FIELD_MENU_LAYOUT[1])[i].string);
+-                win->pages[page].values[i]->setNumber(win->pages[page].values[i], 0, stats.stats[PAGE_STATS[i]]);
++                CELL_NUMBER(win->pages[page].values[i], stats.stats[PAGE_STATS[i]], i == 2 || i == 4 ? 2 : 0);
+                 win->pages[page].values[i]->setRightAlign(win->pages[page].values[i], 1);
+             }
+         } else {
+@@ -141,6 +141,110 @@
  
  s32 FIELD_MENU_SPRITES[6] = { 29, 30, 31, 32, 33, 34 };
  
@@ -12,10 +21,12 @@
 +   of the rows (the title screen, the desktop, cancel).
 +   packs_text: 142 Quit's row, 143 the question, 144-146 the answers, 147 SAVE */
 +#define SAVE_TEXT 147
++#define TAMER_TEXT 305 /* the Tamer's screen (native_tamer_menu.h) */
 +#define QUIT_TEXT 142
 +#define QUIT_ASK_TEXT 143
 +#define QUIT_ANSWER_TEXT 144
 +#define QUIT_BANNER_X 0x84 /* the question is longer than the title's text */
++int native_field_rows;
 +static s32 quitAsk;
 +static s32 quitRows; /* the rows the menu had, while it asks */
 +static s32 quitToTitle;
@@ -27,10 +38,12 @@
 +
 +    if (i == task->count - 1) {
 +        win->options[i]->setString(win->options[i], own, QUIT_TEXT);
-+    } else if (g_save_anywhere && i == task->count - 2) {
++    } else if ((native_field_rows & NATIVE_ROW_SAVE) && i == task->count - 2) {
 +        win->options[i]->setString(win->options[i], own, SAVE_TEXT);
-+    } else if (i == task->extraOption + 5) {
++    } else if ((native_field_rows & NATIVE_ROW_JOURNAL) && i == task->extraOption + 5) {
 +        win->options[i]->setString(win->options[i], own, 15);
++    } else if ((native_field_rows & NATIVE_ROW_TAMER) && i == task->extraOption + 5 + (native_field_rows & NATIVE_ROW_JOURNAL)) {
++        win->options[i]->setString(win->options[i], own, TAMER_TEXT);
 +    } else {
 +        win->options[i]->setString(win->options[i], FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)),
 +                                   FIELD_MENU_OPTIONS[task->extraOption][i]);
@@ -107,19 +120,14 @@
  /* Starts the field menu: opens the panels and the windows, with the extra option
     when the player has item 0x192 and option 2 only in a field zone */
  static inline void openFieldMenu(FieldMenu *task, FieldMenuWindows *win) {
-@@ -156,6 +256,23 @@
+@@ -156,6 +260,18 @@
          FIELD_MENU_CHOICE.extra = 0;
      }
      task->count = task->extraOption + 5;
 +#ifdef NATIVE
-+    /* the journal (native.h), last */
-+    if (g_journal) {
-+        task->count++;
-+    }
-+    /* then SAVE (save_anywhere) and Quit (native.h) */
-+    if (g_save_anywhere) {
-+        task->count++;
-+    }
++    /* the journal (native.h), last; the Tamer's; then SAVE (save_anywhere) and Quit */
++    native_field_rows = (g_journal ? NATIVE_ROW_JOURNAL : 0) | (g_tamer_level ? NATIVE_ROW_TAMER : 0) | (g_save_anywhere ? NATIVE_ROW_SAVE : 0);
++    task->count += (g_journal != 0) + (g_tamer_level != 0) + (g_save_anywhere != 0);
 +    task->count++;
 +    quitAsk = 0;
 +    quitToTitle = 0;
@@ -131,7 +139,7 @@
      if (getFieldZone() >= 0) {
          task->option2Enabled = 1;
      } else {
-@@ -168,6 +285,10 @@
+@@ -168,6 +284,10 @@
  static inline void showFieldMenuOptions(FieldMenu *task, FieldMenuWindows *win) {
      showPartnerPage(task, win, 1, 1);
      for (task->counter = 0; task->counter < task->count; task->counter++) {
@@ -142,7 +150,7 @@
          win->options[task->counter]->setString(win->options[task->counter], FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)),
                                    FIELD_MENU_OPTIONS[task->extraOption][task->counter]);
      }
-@@ -194,16 +315,32 @@
+@@ -194,16 +314,32 @@
      s32 prev;
      s32 done;
  
@@ -175,7 +183,7 @@
      }
      if (prev != task->cursor) {
          SOUND.playSound(SOUND_CURSOR);
-@@ -216,6 +353,13 @@
+@@ -216,6 +352,13 @@
          if (task->option2Enabled == 0 && task->cursor == 2) {
              return;
          }
@@ -184,12 +192,12 @@
 +            showQuitAsk(task, win, 1);
 +            return;
 +        }
-+        saveNow = g_save_anywhere && task->cursor == task->count - 2;
++        saveNow = (native_field_rows & NATIVE_ROW_SAVE) && task->cursor == task->count - 2;
 +#endif
          done = 1;
          if (GAME.funcs.getMode() == MODE_STATUS) {
              task->step = 1;
-@@ -223,6 +367,11 @@
+@@ -223,6 +366,11 @@
              task->step = 0;
          }
          FIELD_MENU_CHOICE.option = task->cursor;
@@ -201,7 +209,7 @@
      } else if (PAD_PRESSED(PAD_TRIANGLE)) {
          SOUND.playSound(SOUND_MENU_CANCEL);
          done = 1;
-@@ -232,6 +381,9 @@
+@@ -232,6 +380,9 @@
              task->step = 1;
          }
      }
@@ -211,7 +219,7 @@
      if (done) {
          startPanel(&task->panels[0], 0);
          startPanel(&task->panels[1], 0);
-@@ -283,6 +435,19 @@
+@@ -283,6 +434,19 @@
          }
          break;
      case 6:
@@ -231,7 +239,7 @@
          if (GAME.funcs.getMode() == MODE_STATUS) {
              GAME.funcs.requestMode(GAME.fieldMode, 0);
          } else {
-@@ -320,6 +485,94 @@
+@@ -320,6 +484,94 @@
      }
  }
  
@@ -326,7 +334,7 @@
  /* Runs the field menu: opens its panels, moves the cursor and switches mode on a choice */
  void updateFieldMenu(FieldMenu *task, FieldMenuWindows *win) {
      SpriteDrawer obj;
-@@ -387,6 +640,11 @@
+@@ -387,6 +639,11 @@
              }
              break;
          }
@@ -338,7 +346,7 @@
          initSpriteDrawer(&obj);
          obj.setTexture(0x140, 0);
          obj.setLayerId(task->layerId, task->depth);
-@@ -406,6 +664,13 @@
+@@ -406,6 +663,13 @@
          }
          if (task->panels[1].level != 0) {
              STRETCH_SPRITE(obj, task->panels[1].level, 0x140, 0x52);

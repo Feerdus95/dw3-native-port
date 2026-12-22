@@ -41,6 +41,19 @@
                  w->choices[1]->setPalette(w->choices[1], PALETTE_GREY);
              } else if ((active->flags & FIGHTER_NO_DIGIVOLVE) || (other->flags & FIGHTER_NO_DIGIVOLVE) || (active->flags & FIGHTER_ASLEEP)) {
                  w->choices[1]->setPalette(w->choices[1], PALETTE_GREY);
+@@ -94,10 +109,10 @@
+                 w->choices[1]->setPalette(w->choices[1], PALETTE_WHITE);
+             }
+             w->mp[0]->setString(w->mp[0], text, 0xD);
+-            w->mp[1]->setNumber(w->mp[1], 0, active->mp);
++            CELL_NUMBER(w->mp[1], active->mp, 0);
+             w->mp[1]->setRightAlign(w->mp[1], 1);
+             w->mp[2]->setString(w->mp[2], text, 0x10);
+-            w->mp[3]->setNumber(w->mp[3], 0, active->maxMp);
++            CELL_NUMBER(w->mp[3], active->maxMp, 2);
+             w->mp[3]->setRightAlign(w->mp[3], 1);
+         }
+     } else {
 @@ -181,11 +196,14 @@
              FIGHTSTG_showSwitchInChoices(task, w, 0);
              w->techCursor->locked = 1;

@@ -68,11 +68,10 @@
          windows[0]->setString(windows[0], GAME.partners[GAME.funcs.getPartyMember(FIGHTSTG_battle.state.active[0])].info.name, -1);
      }
      if (FIGHTSTG_battle.state.active[1] != task->shown[1]) {
-@@ -118,6 +170,111 @@
-     { 0x010F, 0x011A, 0x0125 },
+@@ -119,6 +171,111 @@
      { 0x0025, 0x001A, 0x000F },
  };
-+
+ 
 +#ifdef NATIVE
 +static s32 hudHide; /* the interface theme draws the HUD: the original's sprites, quads and windows are skipped */
 +#define HUD_GUARD if (!hudHide)
@@ -177,10 +176,11 @@
 +#else
 +#define HUD_GUARD
 +#endif
- 
++
  /* Draws the battle HUD: both HP bars, the technique gauge (full at 1000) and
     the fighters' icons */
-@@ -134,12 +291,16 @@
+ void FIGHTSTG_drawHud(HpDisplay *task, TextWindow **windows) {
+@@ -134,23 +291,27 @@
      s32 side;
      s32 slot;
  
@@ -199,18 +199,30 @@
      FIGHTSTG_showFighterNames(task, windows);
      fighter = &FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]];
      if (windows[4] == NULL) {
+         windows[4] = createTextWindow(BATTLE_LAYER_MENUS, 3, 0x10B, 0x1A);
+     }
+-    windows[4]->setNumber(windows[4], 0, task->hp[0].value);
++    CELL_NUMBER(windows[4], task->hp[0].value, 0);
+     windows[4]->setRightAlign(windows[4], 1);
+     if (windows[3] == NULL) {
+         windows[3] = createTextWindow(BATTLE_LAYER_MENUS, 3, 0x12E, 0x1A);
+     }
+-    windows[3]->setNumber(windows[3], 0, fighter->maxHp);
++    CELL_NUMBER(windows[3], fighter->maxHp, 2);
+     windows[3]->setRightAlign(windows[3], 1);
+     for (i = 0; i < 2; i++) {
+         fighter = &FIGHTSTG_battle.state.fighters[i][FIGHTSTG_battle.state.active[i]];
 @@ -178,23 +339,28 @@
              colors[0] = colors[2] = FIGHTSTG_hpBarColors[2];
              colors[1] = colors[3] = FIGHTSTG_hpBarColors[3];
          }
 -        FIGHTSTG_battle.drawQuad(BATTLE_LAYER_MENUS, 1, FIGHTSTG_hpBars[i], colors);
--    }
 +        HUD_GUARD FIGHTSTG_battle.drawQuad(BATTLE_LAYER_MENUS, 1, FIGHTSTG_hpBars[i], colors);
 +    }
 +#ifdef NATIVE
 +    if (hudHide) {
 +        pushHud(task, windows);
-+    }
+     }
 +#endif
      blink = (GFX.funcs.getTime() >> 2) & 3;
      member = GAME.funcs.getPartyMember(FIGHTSTG_battle.state.active[0]);
@@ -228,10 +240,9 @@
 +        HUD_GUARD drawer.draw(sheet, blink + 0x33, 0x109, 0x3E);
      } else {
 -        drawer.draw(sheet, blink + 0x37, 0x109, 0x3E);
--    }
--    drawer.draw(sheet, 0xB, 0x104, 0x3D);
 +        HUD_GUARD drawer.draw(sheet, blink + 0x37, 0x109, 0x3E);
-+    }
+     }
+-    drawer.draw(sheet, 0xB, 0x104, 0x3D);
 +    HUD_GUARD drawer.draw(sheet, 0xB, 0x104, 0x3D);
      for (side = 0; side < 2; side++) {
          for (slot = 0; slot < 3; slot++) {
@@ -245,3 +256,16 @@
              }
          }
      }
+@@ -237,10 +403,10 @@
+         windows[2]->setString(windows[2], FILE_CACHE.load(TEXT_FILE(TEXT_BATTLE_MENU)), 0x10);
+         fighters = FIGHTSTG_battle.state.fighters;
+         windows[4] = createTextWindow(BATTLE_LAYER_MENUS, 3, 0x10B, 0x1A);
+-        windows[4]->setNumber(windows[4], 0, fighters[0][FIGHTSTG_battle.state.active[0]].hp);
++        CELL_NUMBER(windows[4], fighters[0][FIGHTSTG_battle.state.active[0]].hp, 0);
+         windows[4]->setRightAlign(windows[4], 1);
+         windows[3] = createTextWindow(BATTLE_LAYER_MENUS, 3, 0x12E, 0x1A);
+-        windows[3]->setNumber(windows[3], 0, fighters[0][FIGHTSTG_battle.state.active[0]].maxHp);
++        CELL_NUMBER(windows[3], fighters[0][FIGHTSTG_battle.state.active[0]].maxHp, 2);
+         windows[3]->setRightAlign(windows[3], 1);
+         for (i = 0; i < 2; i++) {
+             task->hp[i].from = fighters[i][FIGHTSTG_battle.state.active[i]].hp;

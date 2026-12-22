@@ -24,6 +24,20 @@
      initSpriteDrawer(&drawer);
      drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
      sheet = FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16);
+@@ -70,10 +80,10 @@
+     for (i = 0; i < 13; i++) {
+         windows[i + 5] = createTextWindow(BATTLE_LAYER_MENUS, 1, FIGHTSTG_statLines[i].x, FIGHTSTG_statLines[i].y);
+         value = *(task->stats + FIGHTSTG_statLines[i].stat);
+-        if (value >= 1000) {
+-            value = 999;
++        if (value > STAT_LIMIT) {
++            value = STAT_LIMIT;
+         }
+-        windows[i + 5]->setNumber(windows[i + 5], 0, value);
++        CELL_NUMBER(windows[i + 5], value, 2);
+         windows[i + 5]->setRightAlign(windows[i + 5], 1);
+     }
+     if (task->stats[19]) {
 @@ -94,6 +104,11 @@
      s32 i;
      s32 tech;
@@ -63,7 +77,7 @@
 +    info.level = task->level;
 +    for (i = 0; i < 13; i++) {
 +        value = *(task->stats + FIGHTSTG_statLines[i].stat);
-+        info.stat[i] = value > 999 ? 999 : value;
++        info.stat[i] = value > STAT_LIMIT ? STAT_LIMIT : value;
 +    }
 +    info.cut[0] = task->stats[19];
 +    info.cut[1] = task->stats[20];

@@ -72,7 +72,7 @@
 +    STSTATUS_nativeString(TEXT_STATUS, 0x38, st->level_label, sizeof st->level_label);
 +    for (i = 0; i < 13; i++) {
 +        value = totals->stats[STSTATUS_equipStats[i]];
-+        st->stat[i] = value >= 1000 ? 999 : value;
++        st->stat[i] = value > STAT_LIMIT ? STAT_LIMIT : value;
 +        st->after[i] = nativePreview ? nativeAfter[i] : st->stat[i];
 +        st->dir[i] = nativePreview ? nativeDir[i] : 0;
 +    }
@@ -198,6 +198,48 @@
  /* Creates the windows of the fifth screen */
  void STSTATUS_createStatusWindows(StatsScreen *screen, StatsScreenWindows *windows) {
      WindowPos *pos;
+@@ -71,7 +262,7 @@
+                                                         FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), layout->string);
+         }
+         for (i = 0; i < 5; i++) {
+-            windows->pages[member].values[i]->setNumber(windows->pages[member].values[i], 0, stats.stats[STSTATUS_pageStats4[i]]);
++            CELL_NUMBER(windows->pages[member].values[i], stats.stats[STSTATUS_pageStats4[i]], i == 2 || i == 4 ? 2 : 0);
+             windows->pages[member].values[i]->setRightAlign(windows->pages[member].values[i], 1);
+         }
+     } else {
+@@ -104,7 +295,7 @@
+                                                    layout->string);
+         }
+         for (i = 0; i < 5; i++) {
+-            windows->pages[0].values[i]->setNumber(windows->pages[0].values[i], 0, stats.stats[STSTATUS_pageStats4[i]]);
++            CELL_NUMBER(windows->pages[0].values[i], stats.stats[STSTATUS_pageStats4[i]], i == 2 || i == 4 ? 2 : 0);
+             windows->pages[0].values[i]->setRightAlign(windows->pages[0].values[i], 1);
+         }
+     } else {
+@@ -204,17 +395,17 @@
+         GAME.funcs.computeStats(GAME.funcs.getPartyMember(screen->member), &totals);
+         for (i = 0; i < 6; i++) {
+             value = totals.stats[STSTATUS_equipStats[i]];
+-            if (value >= 1000) {
+-                value = 999;
++            if (value > STAT_LIMIT) {
++                value = STAT_LIMIT;
+             }
+-            windows->values[i]->setNumber(windows->values[i], 0, value);
++            CELL_NUMBER(windows->values[i], value, 2);
+         }
+         for (i = 0; i < 7; i++) {
+             value = totals.stats[STSTATUS_equipStats[i + 6]];
+-            if (value >= 1000) {
+-                value = 999;
++            if (value > STAT_LIMIT) {
++                value = STAT_LIMIT;
+             }
+-            windows->values[i + 6]->setNumber(windows->values[i + 6], 0, value);
++            CELL_NUMBER(windows->values[i + 6], value, 2);
+         }
+         for (i = 0; i < 13; i++) {
+             windows->values[i]->setRightAlign(windows->values[i], 1);
 @@ -260,6 +451,9 @@
      s32 after;
  
@@ -208,29 +250,41 @@
          STSTATUS_showPartnerStats(screen, windows, 1);
          return;
      }
-@@ -318,6 +512,10 @@
+@@ -318,11 +512,11 @@
             the index first in the addu */
          after = *(then.stats + STSTATUS_equipStats[i]);
          before = *(now.stats + STSTATUS_equipStats[i]);
+-        if (after >= 1000) {
+-            windows->values[i]->setNumber(windows->values[i], 0, 999);
+-        } else {
+-            windows->values[i]->setNumber(windows->values[i], 0, after);
+-        }
 +#ifdef NATIVE
-+        nativeAfter[i] = after >= 1000 ? 999 : after;
++        nativeAfter[i] = after > STAT_LIMIT ? STAT_LIMIT : after;
 +        nativeDir[i] = before < after ? 1 : after < before ? -1 : 0;
 +#endif
-         if (after >= 1000) {
-             windows->values[i]->setNumber(windows->values[i], 0, 999);
-         } else {
-@@ -345,6 +543,10 @@
++        CELL_NUMBER(windows->values[i], after > STAT_LIMIT ? STAT_LIMIT : after, 2);
+         if (before < after) {
+             windows->values[i]->setPalette(windows->values[i], PALETTE_BLUE);
+         } else if (after < before) {
+@@ -345,11 +539,11 @@
      for (i = 0; i < 7; i++) {
          after = *(then.stats + STSTATUS_equipStats[i + 6]);
          before = *(now.stats + STSTATUS_equipStats[i + 6]);
+-        if (after >= 1000) {
+-            windows->values[i + 6]->setNumber(windows->values[i + 6], 0, 999);
+-        } else {
+-            windows->values[i + 6]->setNumber(windows->values[i + 6], 0, after);
+-        }
 +#ifdef NATIVE
-+        nativeAfter[i + 6] = after >= 1000 ? 999 : after;
++        nativeAfter[i + 6] = after > STAT_LIMIT ? STAT_LIMIT : after;
 +        nativeDir[i + 6] = before < after ? 1 : after < before ? -1 : 0;
 +#endif
-         if (after >= 1000) {
-             windows->values[i + 6]->setNumber(windows->values[i + 6], 0, 999);
-         } else {
-@@ -361,6 +563,9 @@
++        CELL_NUMBER(windows->values[i + 6], after > STAT_LIMIT ? STAT_LIMIT : after, 2);
+         if (before < after) {
+             windows->values[i + 6]->setPalette(windows->values[i + 6], PALETTE_BLUE);
+         } else if (after < before) {
+@@ -361,6 +555,9 @@
      for (i = 0; i < 13; i++) {
          windows->values[i]->setRightAlign(windows->values[i], 1);
      }
@@ -240,7 +294,7 @@
  }
  
  /* Moves the member cursor's palette on every 9 frames */
-@@ -383,6 +588,18 @@
+@@ -383,6 +580,18 @@
      s32 id;
      s32 i;
  

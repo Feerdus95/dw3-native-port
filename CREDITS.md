@@ -34,7 +34,7 @@ The native port of Digimon World 2003 builds on the work of others:
   The hardware behaviour the platform layer reproduces, including two data tables of the chips: the SPU's Gaussian
   interpolation weights and its reverb resampling filter.
 - **Andrew McOlash** (amcolash; PR #29). Game language: the option that skips the language screen at start.
-- **justinrowe25-sudo** (issue #30). The ideas behind DV EXP for the bench and the blast gauge per turn and across saves.
+- **justinrowe25-sudo** (issues #30, #33). The ideas behind DV EXP for the bench, the blast gauge per turn and across saves, and the Tamer level.
 - **Zaw Htet Naing** (PRs #21, #24). Tech visual upgrade: the technique visuals map, the prepared launch slots of the players' scripts 9 and 13, and their option. Items while confused: Sober Disk in Wizardmon's shops and the confused menu's Item row.
 - **j0an2** (issue #26). The report of the original's battle bugs that Original bug fixes puts right.
 - **Hucaru** (issue #15). The idea of Skip scenes: holding a button to jump the cutscenes, for repeated runs.

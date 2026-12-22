@@ -335,7 +335,7 @@
               "src": "frames/g2_list_items.png",
               "x": 8,
               "y": 88,
-              "w": 176,
+              "w": 196,
               "h": 109,
               "slice": [
                 10,
@@ -360,7 +360,7 @@
               "id": "sv581",
               "x": 30,
               "y": 98.1,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[0].value}",
               "font": "f1",
@@ -379,7 +379,7 @@
             {
               "type": "text",
               "id": "sg582",
-              "x": 53,
+              "x": 60,
               "y": 98.1,
               "w": 7,
               "h": 14,
@@ -392,9 +392,9 @@
             {
               "type": "text",
               "id": "sa583",
-              "x": 62,
+              "x": 69,
               "y": 98.1,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[0].after}",
               "font": "f1",
@@ -432,7 +432,7 @@
               "id": "sv585",
               "x": 30,
               "y": 113.1,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[1].value}",
               "font": "f1",
@@ -451,7 +451,7 @@
             {
               "type": "text",
               "id": "sg586",
-              "x": 53,
+              "x": 60,
               "y": 113.1,
               "w": 7,
               "h": 14,
@@ -464,9 +464,9 @@
             {
               "type": "text",
               "id": "sa587",
-              "x": 62,
+              "x": 69,
               "y": 113.1,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[1].after}",
               "font": "f1",
@@ -504,7 +504,7 @@
               "id": "sv589",
               "x": 30,
               "y": 128.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[2].value}",
               "font": "f1",
@@ -523,7 +523,7 @@
             {
               "type": "text",
               "id": "sg590",
-              "x": 53,
+              "x": 60,
               "y": 128.10000000000002,
               "w": 7,
               "h": 14,
@@ -536,9 +536,9 @@
             {
               "type": "text",
               "id": "sa591",
-              "x": 62,
+              "x": 69,
               "y": 128.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[2].after}",
               "font": "f1",
@@ -576,7 +576,7 @@
               "id": "sv593",
               "x": 30,
               "y": 143.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[3].value}",
               "font": "f1",
@@ -595,7 +595,7 @@
             {
               "type": "text",
               "id": "sg594",
-              "x": 53,
+              "x": 60,
               "y": 143.10000000000002,
               "w": 7,
               "h": 14,
@@ -608,9 +608,9 @@
             {
               "type": "text",
               "id": "sa595",
-              "x": 62,
+              "x": 69,
               "y": 143.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[3].after}",
               "font": "f1",
@@ -648,7 +648,7 @@
               "id": "sv597",
               "x": 30,
               "y": 158.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[4].value}",
               "font": "f1",
@@ -667,7 +667,7 @@
             {
               "type": "text",
               "id": "sg598",
-              "x": 53,
+              "x": 60,
               "y": 158.10000000000002,
               "w": 7,
               "h": 14,
@@ -680,9 +680,9 @@
             {
               "type": "text",
               "id": "sa599",
-              "x": 62,
+              "x": 69,
               "y": 158.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[4].after}",
               "font": "f1",
@@ -720,7 +720,7 @@
               "id": "sv601",
               "x": 30,
               "y": 173.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[5].value}",
               "font": "f1",
@@ -739,7 +739,7 @@
             {
               "type": "text",
               "id": "sg602",
-              "x": 53,
+              "x": 60,
               "y": 173.10000000000002,
               "w": 7,
               "h": 14,
@@ -752,9 +752,9 @@
             {
               "type": "text",
               "id": "sa603",
-              "x": 62,
+              "x": 69,
               "y": 173.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[5].after}",
               "font": "f1",
@@ -781,7 +781,7 @@
               "type": "image",
               "id": "si604",
               "src": "disc:menu/43",
-              "x": 96,
+              "x": 106,
               "y": 98.3,
               "w": 12,
               "h": 12,
@@ -790,9 +790,9 @@
             {
               "type": "text",
               "id": "sv605",
-              "x": 110,
+              "x": 120,
               "y": 98.1,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[6].shown}",
               "font": "f1",
@@ -818,7 +818,7 @@
               "type": "image",
               "id": "si606",
               "src": "disc:menu/44",
-              "x": 96,
+              "x": 106,
               "y": 113.3,
               "w": 12,
               "h": 12,
@@ -827,9 +827,9 @@
             {
               "type": "text",
               "id": "sv607",
-              "x": 110,
+              "x": 120,
               "y": 113.1,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[7].shown}",
               "font": "f1",
@@ -855,7 +855,7 @@
               "type": "image",
               "id": "si608",
               "src": "disc:menu/45",
-              "x": 96,
+              "x": 106,
               "y": 128.3,
               "w": 12,
               "h": 12,
@@ -864,9 +864,9 @@
             {
               "type": "text",
               "id": "sv609",
-              "x": 110,
+              "x": 120,
               "y": 128.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[8].shown}",
               "font": "f1",
@@ -892,7 +892,7 @@
               "type": "image",
               "id": "si610",
               "src": "disc:menu/46",
-              "x": 96,
+              "x": 106,
               "y": 143.3,
               "w": 12,
               "h": 12,
@@ -901,9 +901,9 @@
             {
               "type": "text",
               "id": "sv611",
-              "x": 110,
+              "x": 120,
               "y": 143.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[9].shown}",
               "font": "f1",
@@ -929,7 +929,7 @@
               "type": "image",
               "id": "si612",
               "src": "disc:menu/47",
-              "x": 96,
+              "x": 106,
               "y": 158.3,
               "w": 12,
               "h": 12,
@@ -938,9 +938,9 @@
             {
               "type": "text",
               "id": "sv613",
-              "x": 110,
+              "x": 120,
               "y": 158.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[10].shown}",
               "font": "f1",
@@ -966,7 +966,7 @@
               "type": "image",
               "id": "si614",
               "src": "disc:menu/48",
-              "x": 141,
+              "x": 155,
               "y": 98.3,
               "w": 12,
               "h": 12,
@@ -975,9 +975,9 @@
             {
               "type": "text",
               "id": "sv615",
-              "x": 155,
+              "x": 169,
               "y": 98.1,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[11].shown}",
               "font": "f1",
@@ -1003,7 +1003,7 @@
               "type": "image",
               "id": "si616",
               "src": "disc:menu/49",
-              "x": 141,
+              "x": 155,
               "y": 113.3,
               "w": 12,
               "h": 12,
@@ -1012,9 +1012,9 @@
             {
               "type": "text",
               "id": "sv617",
-              "x": 155,
+              "x": 169,
               "y": 113.1,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[12].shown}",
               "font": "f1",
@@ -1040,7 +1040,7 @@
               "type": "image",
               "id": "si618",
               "src": "icons/elements_8-10.png",
-              "x": 141,
+              "x": 155,
               "y": 128.3,
               "w": 12,
               "h": 12,
@@ -1056,9 +1056,9 @@
             {
               "type": "text",
               "id": "sv619",
-              "x": 155,
+              "x": 169,
               "y": 128.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[13].shown}",
               "font": "f1",
@@ -1070,9 +1070,9 @@
             {
               "type": "text",
               "id": "sn620",
-              "x": 155,
+              "x": 169,
               "y": 128.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "--",
               "font": "f1_grey",
@@ -1085,7 +1085,7 @@
               "type": "image",
               "id": "si621",
               "src": "icons/elements_8-10.png",
-              "x": 141,
+              "x": 155,
               "y": 143.3,
               "w": 12,
               "h": 12,
@@ -1101,9 +1101,9 @@
             {
               "type": "text",
               "id": "sv622",
-              "x": 155,
+              "x": 169,
               "y": 143.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[14].shown}",
               "font": "f1",
@@ -1115,9 +1115,9 @@
             {
               "type": "text",
               "id": "sn623",
-              "x": 155,
+              "x": 169,
               "y": 143.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "--",
               "font": "f1_grey",
@@ -1130,7 +1130,7 @@
               "type": "image",
               "id": "si624",
               "src": "icons/elements_8-10.png",
-              "x": 141,
+              "x": 155,
               "y": 158.3,
               "w": 12,
               "h": 12,
@@ -1146,9 +1146,9 @@
             {
               "type": "text",
               "id": "sv625",
-              "x": 155,
+              "x": 169,
               "y": 158.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[15].shown}",
               "font": "f1",
@@ -1160,9 +1160,9 @@
             {
               "type": "text",
               "id": "sn626",
-              "x": 155,
+              "x": 169,
               "y": 158.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "--",
               "font": "f1_grey",
@@ -1174,7 +1174,7 @@
             {
               "type": "text",
               "id": "pel627",
-              "x": 96,
+              "x": 106,
               "y": 173.1,
               "w": 16,
               "h": 14,
@@ -1186,9 +1186,9 @@
             {
               "type": "text",
               "id": "pev628",
-              "x": 110,
+              "x": 124,
               "y": 173.1,
-              "w": 21,
+              "w": 24,
               "h": 14,
               "text": "{field.status.tp}",
               "font": "f1",
@@ -3338,27 +3338,19 @@
               "type": "text",
               "id": "sv726",
               "x": 24,
-              "y": 98.1,
+              "y": 102.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[0].value}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
-              "align": "right",
-              "states": [
-                {
-                  "when": "field.status.stat[0].cut == 1",
-                  "set": {
-                    "font": "f1_purple"
-                  }
-                }
-              ]
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
             },
             {
               "type": "text",
               "id": "sg727",
-              "x": 47,
+              "x": 46,
               "y": 98.1,
               "w": 7,
               "h": 14,
@@ -3371,9 +3363,9 @@
             {
               "type": "text",
               "id": "sa728",
-              "x": 56,
+              "x": 55,
               "y": 98.1,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[0].after}",
               "font": "f1",
@@ -3410,27 +3402,19 @@
               "type": "text",
               "id": "sv730",
               "x": 24,
-              "y": 113.1,
+              "y": 117.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[1].value}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
-              "align": "right",
-              "states": [
-                {
-                  "when": "field.status.stat[1].cut == 1",
-                  "set": {
-                    "font": "f1_purple"
-                  }
-                }
-              ]
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
             },
             {
               "type": "text",
               "id": "sg731",
-              "x": 47,
+              "x": 46,
               "y": 113.1,
               "w": 7,
               "h": 14,
@@ -3443,9 +3427,9 @@
             {
               "type": "text",
               "id": "sa732",
-              "x": 56,
+              "x": 55,
               "y": 113.1,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[1].after}",
               "font": "f1",
@@ -3482,27 +3466,19 @@
               "type": "text",
               "id": "sv734",
               "x": 24,
-              "y": 128.10000000000002,
+              "y": 132.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[2].value}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
-              "align": "right",
-              "states": [
-                {
-                  "when": "field.status.stat[2].cut == 1",
-                  "set": {
-                    "font": "f1_purple"
-                  }
-                }
-              ]
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
             },
             {
               "type": "text",
               "id": "sg735",
-              "x": 47,
+              "x": 46,
               "y": 128.10000000000002,
               "w": 7,
               "h": 14,
@@ -3515,9 +3491,9 @@
             {
               "type": "text",
               "id": "sa736",
-              "x": 56,
+              "x": 55,
               "y": 128.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[2].after}",
               "font": "f1",
@@ -3554,27 +3530,19 @@
               "type": "text",
               "id": "sv738",
               "x": 24,
-              "y": 143.10000000000002,
+              "y": 147.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[3].value}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
-              "align": "right",
-              "states": [
-                {
-                  "when": "field.status.stat[3].cut == 1",
-                  "set": {
-                    "font": "f1_purple"
-                  }
-                }
-              ]
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
             },
             {
               "type": "text",
               "id": "sg739",
-              "x": 47,
+              "x": 46,
               "y": 143.10000000000002,
               "w": 7,
               "h": 14,
@@ -3587,9 +3555,9 @@
             {
               "type": "text",
               "id": "sa740",
-              "x": 56,
+              "x": 55,
               "y": 143.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[3].after}",
               "font": "f1",
@@ -3626,27 +3594,19 @@
               "type": "text",
               "id": "sv742",
               "x": 24,
-              "y": 158.10000000000002,
+              "y": 162.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[4].value}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
-              "align": "right",
-              "states": [
-                {
-                  "when": "field.status.stat[4].cut == 1",
-                  "set": {
-                    "font": "f1_purple"
-                  }
-                }
-              ]
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
             },
             {
               "type": "text",
               "id": "sg743",
-              "x": 47,
+              "x": 46,
               "y": 158.10000000000002,
               "w": 7,
               "h": 14,
@@ -3659,9 +3619,9 @@
             {
               "type": "text",
               "id": "sa744",
-              "x": 56,
+              "x": 55,
               "y": 158.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[4].after}",
               "font": "f1",
@@ -3698,27 +3658,19 @@
               "type": "text",
               "id": "sv746",
               "x": 24,
-              "y": 173.10000000000002,
+              "y": 177.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[5].value}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
-              "align": "right",
-              "states": [
-                {
-                  "when": "field.status.stat[5].cut == 1",
-                  "set": {
-                    "font": "f1_purple"
-                  }
-                }
-              ]
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
             },
             {
               "type": "text",
               "id": "sg747",
-              "x": 47,
+              "x": 46,
               "y": 173.10000000000002,
               "w": 7,
               "h": 14,
@@ -3731,9 +3683,9 @@
             {
               "type": "text",
               "id": "sa748",
-              "x": 56,
+              "x": 55,
               "y": 173.10000000000002,
-              "w": 21,
+              "w": 28,
               "h": 14,
               "text": "{field.status.stat[5].after}",
               "font": "f1",
@@ -3770,28 +3722,14 @@
               "type": "text",
               "id": "sv750",
               "x": 102,
-              "y": 98.1,
+              "y": 102.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[6].shown}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
-              "align": "right",
-              "states": [
-                {
-                  "when": "field.status.stat[6].dir == 1",
-                  "set": {
-                    "color": "#6cb4ff"
-                  }
-                },
-                {
-                  "when": "field.status.stat[6].dir == -1",
-                  "set": {
-                    "color": "#ff6a5a"
-                  }
-                }
-              ]
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
             },
             {
               "type": "image",
@@ -3807,28 +3745,14 @@
               "type": "text",
               "id": "sv752",
               "x": 102,
-              "y": 113.1,
+              "y": 117.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[7].shown}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
-              "align": "right",
-              "states": [
-                {
-                  "when": "field.status.stat[7].dir == 1",
-                  "set": {
-                    "color": "#6cb4ff"
-                  }
-                },
-                {
-                  "when": "field.status.stat[7].dir == -1",
-                  "set": {
-                    "color": "#ff6a5a"
-                  }
-                }
-              ]
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
             },
             {
               "type": "image",
@@ -3844,28 +3768,14 @@
               "type": "text",
               "id": "sv754",
               "x": 102,
-              "y": 128.10000000000002,
+              "y": 132.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[8].shown}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
-              "align": "right",
-              "states": [
-                {
-                  "when": "field.status.stat[8].dir == 1",
-                  "set": {
-                    "color": "#6cb4ff"
-                  }
-                },
-                {
-                  "when": "field.status.stat[8].dir == -1",
-                  "set": {
-                    "color": "#ff6a5a"
-                  }
-                }
-              ]
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
             },
             {
               "type": "image",
@@ -3881,28 +3791,14 @@
               "type": "text",
               "id": "sv756",
               "x": 102,
-              "y": 143.10000000000002,
+              "y": 147.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[9].shown}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
-              "align": "right",
-              "states": [
-                {
-                  "when": "field.status.stat[9].dir == 1",
-                  "set": {
-                    "color": "#6cb4ff"
-                  }
-                },
-                {
-                  "when": "field.status.stat[9].dir == -1",
-                  "set": {
-                    "color": "#ff6a5a"
-                  }
-                }
-              ]
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
             },
             {
               "type": "image",
@@ -3918,28 +3814,14 @@
               "type": "text",
               "id": "sv758",
               "x": 102,
-              "y": 158.10000000000002,
+              "y": 162.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[10].shown}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
-              "align": "right",
-              "states": [
-                {
-                  "when": "field.status.stat[10].dir == 1",
-                  "set": {
-                    "color": "#6cb4ff"
-                  }
-                },
-                {
-                  "when": "field.status.stat[10].dir == -1",
-                  "set": {
-                    "color": "#ff6a5a"
-                  }
-                }
-              ]
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
             },
             {
               "type": "image",
@@ -3955,28 +3837,14 @@
               "type": "text",
               "id": "sv760",
               "x": 141,
-              "y": 98.1,
+              "y": 102.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[11].shown}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
-              "align": "right",
-              "states": [
-                {
-                  "when": "field.status.stat[11].dir == 1",
-                  "set": {
-                    "color": "#6cb4ff"
-                  }
-                },
-                {
-                  "when": "field.status.stat[11].dir == -1",
-                  "set": {
-                    "color": "#ff6a5a"
-                  }
-                }
-              ]
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
             },
             {
               "type": "image",
@@ -3992,28 +3860,14 @@
               "type": "text",
               "id": "sv762",
               "x": 141,
-              "y": 113.1,
+              "y": 117.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[12].shown}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
-              "align": "right",
-              "states": [
-                {
-                  "when": "field.status.stat[12].dir == 1",
-                  "set": {
-                    "color": "#6cb4ff"
-                  }
-                },
-                {
-                  "when": "field.status.stat[12].dir == -1",
-                  "set": {
-                    "color": "#ff6a5a"
-                  }
-                }
-              ]
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
+              "align": "right"
             },
             {
               "type": "image",
@@ -4036,13 +3890,13 @@
               "type": "text",
               "id": "sv764",
               "x": 141,
-              "y": 128.10000000000002,
+              "y": 132.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[13].shown}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
               "align": "right",
               "visible": "field.status.stat[13].value >= 0"
             },
@@ -4081,13 +3935,13 @@
               "type": "text",
               "id": "sv767",
               "x": 141,
-              "y": 143.10000000000002,
+              "y": 147.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[14].shown}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
               "align": "right",
               "visible": "field.status.stat[14].value >= 0"
             },
@@ -4126,13 +3980,13 @@
               "type": "text",
               "id": "sv770",
               "x": 141,
-              "y": 158.10000000000002,
+              "y": 162.1,
               "w": 21,
-              "h": 14,
+              "h": 7,
               "text": "{field.status.stat[15].shown}",
-              "font": "f1",
-              "size": 12,
-              "color": "$ink",
+              "font": "f3",
+              "size": 9,
+              "color": "#ffffff",
               "align": "right",
               "visible": "field.status.stat[15].value >= 0"
             },

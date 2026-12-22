@@ -45,7 +45,10 @@ extern int native_stats_wide; /* GAME has them now (main/game/stats.c) */
 /* the skill tree (native_tamer_tree.h; main/game/stats.c). native_tamer: what skill NTS_* gives at its rank, 0 with the option off */
 int native_tamer(int skill);
 int native_tamer_level(void);
+int native_tamer_exp(void);          /* the partners' together: the level's */
+int native_tamer_feat(int i);        /* one of the 15 achievements, the badges' first (tools/packs_text's NTT_FEAT): whether it is done */
 int native_tamer_points(void);       /* in all, spent or not */
+const unsigned char *native_tamer_ranks(void); /* the skills', by NTS_* */
 int native_tamer_check(int skill);   /* NTC_*: whether it can go up a rank */
 int native_tamer_learn(int skill);
 int native_tamer_respec_price(void);
@@ -62,6 +65,14 @@ int native_tamer_mp(int cost);       /* a technique's MP, with MP_SAVER */
 void native_tamer_won(void);         /* a battle was won: the streak */
 void native_tamer_rested(void);      /* the inn ends it */
 int native_tamer_streak(void);
+/* what the battle's report has to tell of the Tamer, the first thing first (report.c): a level gained since FROM (it is moved on), a rank
+   the story gave, a prize (given here). 0 when there is nothing left */
+enum { NATIVE_NEWS_NONE, NATIVE_NEWS_LEVEL, NATIVE_NEWS_RANK, NATIVE_NEWS_PRIZE };
+typedef struct NativeTamerNews {
+    int value; /* the level, the rank (1 to 4) or which prize */
+    int points, item, count;
+} NativeTamerNews;
+int native_tamer_news(int *from, NativeTamerNews *news);
 void native_tamer_load(const NativeTamerSave *in); /* NULL: nothing kept */
 void native_tamer_save(NativeTamerSave *out);
 /* in a battle (normal_battle/setup.c, techs.c): the skills that work once in each, and what FINISHING and LAST_BREATH make of
@@ -73,6 +84,7 @@ int WFIGHTMN_lastBreath(unsigned char side, int damage, int hits);
 void native_tamer_given(unsigned char *ranks); /* --tamer's, a development aid (platform/state.c) */
 int native_encounter_step(int rate, int faster);
 #define NATIVE_DV_UNCAPPED (g_dv_exp_uncapped || g_exp_rate > 100) /* an EXP multiplier lifts the cap too */
+extern int g_fishing_precise; /* fishing_precise = 1: X stops the fishing gauge at once (mods.c; field_mode/gauge.c patch) */
 extern int g_steal_pity; /* steal_pity = 1: each failed steal against a species adds 1% to the next against it (mods.c; FIGHTSTG rolls.c patch) */
 #define NATIVE_STEAL_IDS 512 /* the battle table's ids are under it */
 #define NATIVE_STEAL_UNBLOCKED 65 /* Train Chip V: stealable even in the battles that block stealing (rolls.c, the Scan) */
@@ -361,6 +373,10 @@ extern int g_fast_travel;
 extern int g_map_objective;
 /* Journal (journal, the options menu): a last row of the field menu, a list
    of the story's entries in the item list's panels (ststatus/item_list.c) */
+extern int native_field_rows; /* the port's rows the open field menu has: its options may be switched while it is up */
+#define NATIVE_ROW_JOURNAL 1
+#define NATIVE_ROW_TAMER 2
+#define NATIVE_ROW_SAVE 4
 extern int g_journal;
 void native_fast_travel_setup(void);
 const NativeExit *native_exits(int *count);
@@ -501,6 +517,7 @@ const unsigned char *rando_party_file(int fid, long *size); /* packs_file's: the
 /* rando: chests */
 #define NATIVE_RANDO_TEXTS 296 /* in native_packs_text: a chest's item, its bits, an auction's opening and sale, the last auction's */
 void *native_rando_talk(int entry); /* a changed chest's text, its line 0; NULL: ENTRY is the game's (rando_chests.c) */
+void *native_gain_line(const void *text, int entry, int now); /* line ENTRY of TEXT with its amount of BIT changed to NOW (rando_chests.c) */
 void *native_rando_event(int key, void *text); /* TEXT, the events' text KEY (its file << 16, its place), or an auction's with what it sells now */
 int native_rando_auction(int n, int item); /* the action that gives auction N's item: ITEM, the game's, when it wasn't drawn */
 /* rando: economy */

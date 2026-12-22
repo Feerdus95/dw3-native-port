@@ -380,6 +380,10 @@ bit_rate = 100
 # 1: the HP and MP Proxy cut 10% of the damage or the MP cost, the Mega ones 20%, instead of a fixed amount.
 proxy_percent = 0
 
-# In the works. 1: the stats and resistances go up to 9999 (999 in the original), HP, MP and damage to 30000 (9999). The memory card
-# keeps the original's limits, so the original game still loads it; what is past them goes to saves/card1.dw3x.
+# 1: the EXP of all your partners levels up the Tamer, and each level gives a point for a tree of 58 skills in 6 branches (TAMER, in
+# the field menu). The badges open the tree's tiers. Stats and resistances go up to 9999 (999 in the original), HP, MP and damage to
+# 30000 (9999). The memory card keeps the original's limits, so the original game still loads it; what is past them, and the
+# skills, go to saves/card1.dw3x.
 tamer_level = 0
+# 1: the fishing gauge's cursor stops where it is when X is pressed, instead of slowing down first.
+fishing_precise = 0

@@ -1,5 +1,5 @@
---- a/src/menus/digimon_lab/entry_list.c	2026-11-16 13:02:04.572916800 -0300
-+++ b/src/menus/digimon_lab/entry_list.c	2026-11-16 13:02:06.422117800 -0300
+--- a/src/menus/digimon_lab/entry_list.c
++++ b/src/menus/digimon_lab/entry_list.c
 @@ -3,26 +3,98 @@
  
  #include "menus/digimon_lab.h"
@@ -107,6 +107,34 @@
      }
      for (i = 0, items = panel->children; i < panel->childCount - 2; i++, items++) {
          if (*items != NULL) {
+@@ -79,10 +151,10 @@
+             windows->values[13]->setNumber(windows->values[13], 0, entry.level);
+             for (i = 0; i < 6; i++) {
+                 value = totals.fields.battle[i] + data->battleStats[i];
+-                if (value >= 1000) {
+-                    value = 999;
++                if (value > STAT_LIMIT) {
++                    value = STAT_LIMIT;
+                 }
+-                windows->values[i]->setNumber(windows->values[i], 0, value);
++                CELL_NUMBER(windows->values[i], value, 2);
+                 if ((i == 0 && totals.fields.lowered[0] != 0) || (i == 1 && totals.fields.lowered[1] != 0) ||
+                     (i == 4 && totals.fields.lowered[2] != 0)) {
+                     windows->values[i]->setPalette(windows->values[i], PALETTE_PURPLE);
+@@ -91,10 +163,10 @@
+             stats = totals.stats;
+             for (i = 0; i < 7; i++) {
+                 value = stats[i + 12] + data->resistances[i];
+-                if (value >= 1000) {
+-                    value = 999;
++                if (value > STAT_LIMIT) {
++                    value = STAT_LIMIT;
+                 }
+-                windows->values[i + 6]->setNumber(windows->values[i + 6], 0, value);
++                CELL_NUMBER(windows->values[i + 6], value, 2);
+             }
+             for (i = 0; i < 6; i++) {
+                 if (entry.skills[i] != 0) {
 @@ -158,8 +230,8 @@
              windows->cursor->setVisible(windows->cursor, 1);
              if (panel->count >= 4) {

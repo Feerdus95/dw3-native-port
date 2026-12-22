@@ -71,6 +71,24 @@
          }
      }
  }
+@@ -122,7 +125,7 @@
+     } else {
+         value = *(STITSHOP_stats[row->stat] + p->withItem.stats);
+     }
+-    win->setNumber(win, 0, value);
++    CELL_NUMBER(win, value, 2);
+     win->setRightAlign(win, 1);
+ }
+ 
+@@ -180,7 +183,7 @@
+             v[1] = *(STITSHOP_stats[i] + p->withItem.stats);
+             if (v[0] != v[1]) {
+                 p->rows[n + 2] = i + 1;
+-                win[n]->setNumber(win[n], 0, v[1]);
++                CELL_NUMBER(win[n], v[1], 2);
+                 win[n]->setRightAlign(win[n], 1);
+                 if (v[0] < v[1]) {
+                     win[n]->setPalette(win[n], PALETTE_BLUE);
 @@ -389,7 +392,11 @@
              win->partners[i].changes[7] = createTextWindow(info->layer, 1, x + 0x63, 0xD6);
              column++;

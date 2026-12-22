@@ -12,6 +12,22 @@
      initSpriteDrawer(&drawer);
      drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
      drawer.setTexture(0x140, 0);
+@@ -65,13 +70,13 @@
+             children[6].window->setString(children[6].window, text, 0x24);
+         }
+     } else {
+-        children[6].window->setNumber(children[6].window, 0, fighter->mp);
++        CELL_NUMBER(children[6].window, fighter->mp, 0);
+     }
+     children[6].window->setRightAlign(children[6].window, 1);
+     children[5].window = createTextWindow(BATTLE_LAYER_MENUS, 3, 0xD9, 0x3A);
+     children[5].window->setString(children[5].window, text, 0x10);
+     children[4].window = createTextWindow(BATTLE_LAYER_MENUS, 3, 0xFB, 0x3A);
+-    children[4].window->setNumber(children[4].window, 0, fighter->maxMp);
++    CELL_NUMBER(children[4].window, fighter->maxMp, 2);
+     children[4].window->setRightAlign(children[4].window, 1);
+     for (i = 0; i < TECH_MENU_LINES; i++) {
+         children[7 + i].window = createTextWindow(BATTLE_LAYER_MENUS, 1, 0x2A, 0x45 + i * 0xE);
 @@ -250,6 +255,178 @@
      SOUND.playSound(SOUND_MENU_MOVE);
  }

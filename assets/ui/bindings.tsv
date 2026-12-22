@@ -1,11 +1,11 @@
-player.hp	number	0	9999	The partner's HP on screen (it eases to the real value)
-player.max_hp	number	0	9999	The partner's maximum HP
-enemy.hp	number	0	9999	The enemy's HP on screen
-enemy.max_hp	number	0	9999	The enemy's maximum HP
-player.mp	number	-1	9999	The partner's MP; -1 for a temporary Digimon, which spends none
-player.max_mp	number	-1	9999	The partner's maximum MP; -1 for a temporary Digimon
-enemy.mp	number	-1	9999	The enemy's MP
-enemy.max_mp	number	-1	9999	The enemy's maximum MP
+player.hp	number	0	30000	The partner's HP on screen (it eases to the real value)
+player.max_hp	number	0	30000	The partner's maximum HP
+enemy.hp	number	0	30000	The enemy's HP on screen
+enemy.max_hp	number	0	30000	The enemy's maximum HP
+player.mp	number	-1	30000	The partner's MP; -1 for a temporary Digimon, which spends none
+player.max_mp	number	-1	30000	The partner's maximum MP; -1 for a temporary Digimon
+enemy.mp	number	-1	30000	The enemy's MP
+enemy.max_mp	number	-1	30000	The enemy's maximum MP
 player.level	number	0	99	The partner's level
 enemy.level	number	0	99	The enemy's level
 gauge	number	0	1000	The technique gauge; full at 1000
@@ -63,19 +63,19 @@ hud.mp_label	text	0	0	The game's word for MP, as its menus have it
 partner_info.page	number	1	3	The page shown: 1 stats, 2 the Digimon's techniques, 3 those the others can pass on
 partner_info.pages	number	3	3	How many pages there are
 partner_info.level	number	-1	99	Techniques pages: the Digimon's level; -1 for none
-partner_info.strength	number	0	999	Strength
-partner_info.defense	number	0	999	Defense
-partner_info.spirit	number	0	999	Spirit
-partner_info.wisdom	number	0	999	Wisdom
-partner_info.speed	number	0	999	Speed
-partner_info.charisma	number	0	999	Charisma
-partner_info.resist1	number	0	999	Resistance 1 (the original's fire icon)
-partner_info.resist2	number	0	999	Resistance 2 (water)
-partner_info.resist3	number	0	999	Resistance 3 (ice)
-partner_info.resist4	number	0	999	Resistance 4 (wind)
-partner_info.resist5	number	0	999	Resistance 5 (thunder)
-partner_info.resist6	number	0	999	Resistance 6 (steel)
-partner_info.resist7	number	0	999	Resistance 7 (dark)
+partner_info.strength	number	0	9999	Strength
+partner_info.defense	number	0	9999	Defense
+partner_info.spirit	number	0	9999	Spirit
+partner_info.wisdom	number	0	9999	Wisdom
+partner_info.speed	number	0	9999	Speed
+partner_info.charisma	number	0	9999	Charisma
+partner_info.resist1	number	0	9999	Resistance 1 (the original's fire icon)
+partner_info.resist2	number	0	9999	Resistance 2 (water)
+partner_info.resist3	number	0	9999	Resistance 3 (ice)
+partner_info.resist4	number	0	9999	Resistance 4 (wind)
+partner_info.resist5	number	0	9999	Resistance 5 (thunder)
+partner_info.resist6	number	0	9999	Resistance 6 (steel)
+partner_info.resist7	number	0	9999	Resistance 7 (dark)
 partner_info.strength_cut	number	0	1	1: strength is reduced
 partner_info.defense_cut	number	0	1	1: defense is reduced
 partner_info.speed_cut	number	0	1	1: speed is reduced
@@ -147,8 +147,8 @@ techs.sel	number	0	5	The row the cursor is on
 techs.locked	number	0	1	1: a technique was picked
 techs.page	number	0	9	The page shown, from 1
 techs.pages	number	0	10	How many pages there are
-techs.mp	number	-1	9999	The fighter's MP; -1 for a temporary Digimon, which spends none
-techs.max_mp	number	-1	9999	The fighter's maximum MP
+techs.mp	number	-1	30000	The fighter's MP; -1 for a temporary Digimon, which spends none
+techs.max_mp	number	-1	30000	The fighter's maximum MP
 techs.desc	text	0	0	The description of the technique under the cursor
 techs.row	list	0	6	The techniques on the page
 techs.row[].label	text	0	0	The technique's name
@@ -172,10 +172,10 @@ switch.sel	number	0	1	The row the cursor is on
 switch.locked	number	0	1	1: a partner was picked
 switch.row	list	0	2	The partners that can come in
 switch.row[].name	text	0	0	The partner's name
-switch.row[].hp	number	0	9999	Its HP
-switch.row[].max_hp	number	0	9999	Its maximum HP
-switch.row[].mp	number	0	9999	Its MP
-switch.row[].max_mp	number	0	9999	Its maximum MP
+switch.row[].hp	number	0	30000	Its HP
+switch.row[].max_hp	number	0	30000	Its maximum HP
+switch.row[].mp	number	0	30000	Its MP
+switch.row[].max_mp	number	0	30000	Its maximum MP
 switch.row[].enabled	number	0	1	0: knocked out, it can't come in
 switch.row[].pair	number	0	1	1: it has a pair technique with the fighter in front
 switch.row[].species	number	0	255	Its species, as player.species (a cell of the portraits); 0 unknown
@@ -208,8 +208,8 @@ pair.count	number	0	2	The choices: switch, and the pair technique when there is 
 pair.sel	number	0	1	The choice the cursor is on
 pair.locked	number	0	1	1: one was picked
 pair.digimon	text	0	0	The Digimon coming in
-pair.mp	number	0	9999	The fighter in front's MP
-pair.max_mp	number	0	9999	The fighter in front's maximum MP
+pair.mp	number	0	30000	The fighter in front's MP
+pair.max_mp	number	0	30000	The fighter in front's maximum MP
 pair.species	number	0	255	The species of the Digimon coming in, as player.species; 0 unknown
 pair.element_id	number	0	10	Its element, as player.element_id; 0 unknown
 pair.attribute_id	number	0	5	Its attribute, as player.attribute_id; 0 unknown
@@ -308,10 +308,10 @@ field.card[].name	text	0	0	The partner's name
 field.card[].partner	number	0	7	The partner (STSTATUS_partnerAnims order), for its picture: disc:status/portraits
 field.card[].species	number	0	255	The game's nameId of its Digimon, 0 unknown
 field.card[].level	number	0	99	Level
-field.card[].hp	number	0	9999	HP
-field.card[].max_hp	number	0	9999	Maximum HP
-field.card[].mp	number	0	9999	MP
-field.card[].max_mp	number	0	9999	Maximum MP
+field.card[].hp	number	0	30000	HP
+field.card[].max_hp	number	0	30000	Maximum HP
+field.card[].mp	number	0	30000	MP
+field.card[].max_mp	number	0	30000	Maximum MP
 field.card[].element_id	number	0	10	Element: 1 fire .. 10 nature (1..7 have the menu sprites' icons 50-56, 8..10 icons/elements_8-10.png); 0 unknown
 field.card[].attribute_id	number	0	5	Attribute: 1 vaccine, 2 data, 3 virus, 4 free, 5 variable; 0 unknown
 field.card[].health	number	0	2	0 well, 1 hurt, 2 down
@@ -382,19 +382,19 @@ field.status.card[].name	text	0	0	The partner's name
 field.status.card[].partner	number	0	7	The partner (STSTATUS_partnerAnims order), for its picture: disc:status/portraits
 field.status.card[].species	number	0	255	The game's nameId of its Digimon, 0 unknown
 field.status.card[].level	number	0	99	Level
-field.status.card[].hp	number	0	9999	HP
-field.status.card[].max_hp	number	0	9999	Maximum HP
-field.status.card[].mp	number	0	9999	MP
-field.status.card[].max_mp	number	0	9999	Maximum MP
+field.status.card[].hp	number	0	30000	HP
+field.status.card[].max_hp	number	0	30000	Maximum HP
+field.status.card[].mp	number	0	30000	MP
+field.status.card[].max_mp	number	0	30000	Maximum MP
 field.status.card[].element_id	number	0	10	Element: 1 fire .. 10 nature; 0 unknown
 field.status.card[].attribute_id	number	0	5	Attribute: 1 vaccine, 2 data, 3 virus, 4 free, 5 variable; 0 unknown
 field.status.card[].health	number	0	2	0 well, 1 hurt, 2 down
 field.status.stat	list	0	16	The stats: strength, defense, spirit, wisdom, speed, charisma, the 7 resistances, then 3 more elements
-field.status.stat[].value	number	-1	999	The value now; -1 none yet (the elements the game has no resistance for)
-field.status.stat[].after	number	-1	999	Equipment: the value with the item under the cursor (the value now when nothing is tried)
+field.status.stat[].value	number	-1	9999	The value now; -1 none yet (the elements the game has no resistance for)
+field.status.stat[].after	number	-1	9999	Equipment: the value with the item under the cursor (the value now when nothing is tried)
 field.status.stat[].dir	number	-1	1	Equipment: -1 the item lowers it, 0 the same, 1 raises it
 field.status.stat[].cut	number	0	1	1: reduced (the original's purple)
-field.status.stat[].shown	number	-1	999	What the cell shows: the value with the item when it changes it, else the value now
+field.status.stat[].shown	number	-1	9999	What the cell shows: the value with the item when it changes it, else the value now
 field.status.slot	list	0	3	The partner's three Digimon slots
 field.status.slot[].name	text	0	0	The Digimon's name
 field.status.slot[].level	number	-1	99	Its level; -1 none
@@ -459,6 +459,84 @@ journal.hint_select	text	0	0	The foot: select
 journal.hint_tabs	text	0	0	The foot: the tabs
 journal.hint_back	text	0	0	The foot: back
 journal.hint_map	text	0	0	The foot: the map
+tamer.page	number	0	6	0 the summary, 1.. a branch: combat, technique, raising, exploration, trade, fishing
+tamer.title	text	0	0	The title band, in the game's language
+tamer.page_name	text	0	0	The page's name
+tamer.page_points	text	0	0	The points spent in the branch, of all it takes; empty in the summary
+tamer.points_label	text	0	0	The word for the points
+tamer.points	number	0	114	The points free
+tamer.help	text	0	0	The foot's text: the skill's, a question or a message, up to two lines
+tamer.ask	number	0	1	1: it asks, yes or no
+tamer.answer	number	0	1	The answer under the cursor: 0 yes, 1 no
+tamer.yes	text	0	0	The first answer
+tamer.no	text	0	0	The second answer
+tamer.can_upgrade	number	0	1	1: cross spends points on the skill
+tamer.can_respec	number	0	1	1: square takes the points back
+tamer.hint_upgrade	text	0	0	The foot: cross
+tamer.hint_respec	text	0	0	The foot: square
+tamer.hint_back	text	0	0	The foot: triangle
+tamer.respec_x	number	0	200	How far the square's hint is pushed by the cross's
+tamer.tiers	number	1	4	The tiers the badges have opened
+tamer.tier	list	0	4	The tiers
+tamer.tier[].name	text	0	0	What opens it: the start or a badge
+tamer.node	list	0	11	The branch's skills, in the tree's order
+tamer.node[].state	number	0	4	0 closed, 1 missing a skill before it, 2 to buy, 3 with a rank, 4 with all
+tamer.node[].rank	number	0	3	Its rank
+tamer.node[].lit1	number	0	1	1: the line from the first skill it needs is lit
+tamer.node[].lit2	number	0	1	1: the second's
+tamer.node[].tier	number	1	4	The column it is in
+tamer.node[].row	number	0	12	How far down it is, in quarters of a row
+tamer.node[].ranks	number	1	3	The ranks it has
+tamer.node[].icon	number	-99	44	Its icon: a frame of frames/tamer_icons.png, or minus the game's own disc:menu/NN
+tamer.node[].tiers1	number	0	3	The line from the first skill it needs: the tiers it crosses, 0 without one
+tamer.node[].tiers2	number	0	3	The second's
+tamer.node[].from1	number	-12	12	How far down (over it, below zero) the line comes from, in quarters of a row
+tamer.node[].from2	number	-12	12	The second's
+tamer.choice_row	number	0	12	The upper of the last tier's two skills, only one of which can be had, as its row
+tamer.choice_rows	number	0	12	How far down the other is
+tamer.sel	number	-1	10	The skill under the cursor, -1 none
+tamer.name	text	0	0	The chosen skill's name
+tamer.name_h	number	14	27	The height of its lines, 16:9
+tamer.name_hn	number	14	27	The height of its lines, 4:3
+tamer.rank_label	text	0	0	The word for the rank
+tamer.rank	text	0	0	Its rank of all it has
+tamer.now_label	text	0	0	The word for what it gives now
+tamer.now	text	0	0	What it gives now, empty without a rank
+tamer.has_now	number	0	1	1: it has a rank
+tamer.next_label	text	0	0	The word for what the next rank gives
+tamer.next	text	0	0	What the next rank gives, empty with all of them
+tamer.has_next	number	0	1	1: it has a rank left
+tamer.values_h	number	14	28	The height of those two lines
+tamer.need	list	0	4	What it asks for first
+tamer.need[].text	text	0	0	One thing it asks for
+tamer.need[].short	text	0	0	The same for the 4:3 layout
+tamer.need[].ok	number	0	1	1: the player has it
+tamer.need[].y	number	0	80	How far it is pushed by those over it, 16:9
+tamer.need[].yn	number	0	80	The same, 4:3
+tamer.full	number	0	1	1: it has all its ranks
+tamer.full_label	text	0	0	The words for it
+tamer.cost_label	text	0	0	The word for the cost
+tamer.cost	number	0	5	What the next rank costs, 0 none
+tamer.can_pay	number	0	1	1: there are points for it
+tamer.rank_name	text	0	0	The Tamer's rank, by the badges
+tamer.level	text	0	0	The Tamer's level
+tamer.next_level_label	text	0	0	The word for the next level
+tamer.next_level	text	0	0	The EXP to it
+tamer.progress	number	0	1000	How much of the level is done
+tamer.count	list	0	4	The points: from levels, from achievements, spent, free
+tamer.count[].label	text	0	0	Its words
+tamer.count[].value	number	0	114	How many
+tamer.badge	list	0	4	The badges
+tamer.badge[].name	text	0	0	Whose it is
+tamer.badge[].got	number	0	1	1: the player has it
+tamer.prize_label	text	0	0	The words for the next prize, empty past the last
+tamer.prize	text	0	0	Its level
+tamer.feats_label	text	0	0	The achievements' heading
+tamer.feats	text	0	0	How many are done, of all
+tamer.feat_first	number	0	6	The first achievement on the list
+tamer.feat	list	0	9	The achievements on the list
+tamer.feat[].name	text	0	0	Its name, or ????? until it is done
+tamer.feat[].got	number	0	1	1: it is done
 deck.bg	number	0	1	1: the overlay's scrolling backdrop is drawn (the editor and the album; not in the duel)
 deck.bg_scroll	number	0	95	The backdrop's scroll, both ways
 deck.lang	number	0	7	The game's language (LANGUAGE): the frame of the keyboard's word keys

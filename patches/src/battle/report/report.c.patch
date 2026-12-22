@@ -113,7 +113,47 @@
      children->message->setString(children->message, FILE_CACHE.load(TEXT_FILE(TEXT_FIGHT_REPORT)), 10);
      children->message->setNumber(children->message, 1, money);
      children->message->setTypeDelay(children->message, 6);
-@@ -246,6 +317,14 @@
+@@ -150,6 +221,39 @@
+     }
+ }
+ 
++#ifdef NATIVE
++static s32 tamerBefore; /* the Tamer's level before the battle's EXP */
++#define TAMER_NEWS_TEXT 497 /* packs_text: a level, a rank, a prize; 489 the ranks, 481 the titles */
++
++/* tamer_level: says one thing more of the Tamer in the message; 0 when there is none */
++static s32 sayTamerNews(FightReport *report, FightReportChildren *children) {
++    TextWindow *message = children->message;
++    void *own = (void *)native_packs_text(LANGUAGE);
++    NativeTamerNews news;
++    s32 kind = native_tamer_news(&tamerBefore, &news);
++
++    if (kind == NATIVE_NEWS_NONE) {
++        return 0;
++    }
++    message->setString(message, own, TAMER_NEWS_TEXT + kind - NATIVE_NEWS_LEVEL);
++    if (kind == NATIVE_NEWS_LEVEL) {
++        message->setNumber(message, 1, news.value);
++        message->setNumber(message, 2, news.points);
++    } else if (kind == NATIVE_NEWS_RANK) {
++        message->setSubString(message, own, 489 + news.value - 1, 1);
++    } else {
++        message->setSubString(message, own, 481 + news.value, 1);
++        message->setSubString(message, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_NAMES)), news.item, 2);
++        message->setNumber(message, 3, news.count);
++    }
++    message->setTypeDelay(message, 6);
++    SOUND.playSound(0x40009); /* the field's for an item */
++    report->substate = 0x19;
++    report->step = 2;
++    return 1;
++}
++#endif
++
+ /* Starts fading the screen and the footer out and hides the message */
+ static inline void startFadeOut(FightReport *report, FightReportChildren *children) {
+     children->fade = STFGTREP_createFader();
+@@ -246,13 +350,31 @@
                  break;
              case 1:
                  report->substate = 0x32;
@@ -125,10 +165,27 @@
 +                    report->substate = 0x15;
 +                }
 +#endif
++                break;
++#ifdef NATIVE
++            case 2:
++                report->substate = 0x32;
                  break;
++#endif
              }
          } else {
-@@ -283,6 +362,22 @@
+             turnMessagePage(report, children);
+         }
+         break;
+     case 0x32:
++#ifdef NATIVE
++        if (sayTamerNews(report, children)) {
++            break;
++        }
++#endif
+         startFadeOut(report, children);
+         break;
+     case 0x33:
+@@ -283,6 +405,22 @@
      }
  }
  
@@ -151,7 +208,7 @@
  /* The report's main task: loads the files, shares the battle's exp among the
     partners who fought and creates their panels */
  void STFGTREP_updateReport(FightReport *report, FightReportChildren *children) {
-@@ -290,6 +385,9 @@
+@@ -290,6 +428,9 @@
      s32 exp;
      s32 i;
      s32 j;
@@ -161,7 +218,7 @@
  
      switch (report->state) {
      case TASK_INIT:
-@@ -297,6 +395,9 @@
+@@ -297,7 +438,13 @@
          switch (report->substate) {
          case 0:
          default:
@@ -169,9 +226,13 @@
 +            g_full_exp_report = g_full_exp_share; /* one reward rule for the whole report */
 +#endif
              STFGTREP_funcs.loadFiles();
++#ifdef NATIVE
++            tamerBefore = native_tamer_level();
++#endif
              report->substate++;
              break;
-@@ -322,6 +423,10 @@
+         case 1:
+@@ -322,6 +469,10 @@
                      }
                  }
              }
@@ -182,7 +243,7 @@
              switch (fought) {
              case 1:
              default:
-@@ -334,20 +439,65 @@
+@@ -334,20 +485,65 @@
                  exp = STFGTREP_rewards[BATTLE_RESULT.battle].exp / 3;
                  break;
              }

@@ -1,6 +1,6 @@
 --- a/src/engine/game/stats.c
 +++ b/src/engine/game/stats.c
-@@ -1,6 +1,260 @@
+@@ -1,6 +1,306 @@
  #include "engine/game.h"
  #include "field/field_map.h"
  
@@ -16,33 +16,76 @@
 +    return native_stats_wide ? tamer.ranks[skill] * NATIVE_TAMER_SKILLS[skill].step : 0;
 +}
 +
-+s32 native_tamer_level(void) {
++s32 native_tamer_exp(void) {
 +    s32 exp = 0;
 +    s32 i;
 +
 +    for (i = 0; i < PARTNER_COUNT; i++) {
 +        exp += GAME.partners[i].info.exp;
 +    }
-+    return native_tamer_level_of(exp);
++    return exp;
 +}
 +
-+/* One a level, and one for each of the badges, leaders and feats of the story and past it */
-+s32 native_tamer_points(void) {
++s32 native_tamer_level(void) {
++    return native_tamer_level_of(native_tamer_exp());
++}
++
++const u8 *native_tamer_ranks(void) {
++    return tamer.ranks;
++}
++
++/* The badges, leaders and feats of the story and past it */
++s32 native_tamer_feat(s32 i) {
 +    static const u8 STORY[] = {0x05, 0x0B, 0x11, 0x1F};
 +    static const u16 FEATS[] = {
 +        FLAG(0xA, 7),     FLAG(0xA, 9),     FLAG(0xA, 0xA),   FLAG(0xA, 0xB),    FLAG(0xA, 0xC),   FLAG(0xA, 0xD),
 +        FLAG(0x1C, 0x40), FLAG(0x1C, 0x53), FLAG(0x1C, 0x54), FLAG(0x10, 0x11), FLAG(0x10, 0xC),
 +    };
++
++    return i < 4 ? GAME.progress >= STORY[i] : FLAGS_00.checkCondition(FEATS[i - 4], 1) == 1;
++}
++
++/* One a level, and one a feat */
++s32 native_tamer_points(void) {
 +    s32 points = native_tamer_level();
 +    s32 i;
 +
-+    for (i = 0; i < 4; i++) {
-+        points += GAME.progress >= STORY[i];
-+    }
-+    for (i = 0; i < 11; i++) {
-+        points += FLAGS_00.checkCondition(FEATS[i], 1) == 1;
++    for (i = 0; i < 15; i++) {
++        points += native_tamer_feat(i);
 +    }
 +    return points;
++}
++
++s32 native_tamer_news(s32 *from, NativeTamerNews *news) {
++    s32 level = native_tamer_level();
++    s32 tiers = native_tamer_tiers(GAME.progress);
++    s32 i;
++
++    if (!native_stats_wide) {
++        return NATIVE_NEWS_NONE;
++    }
++    if (level > *from) {
++        news->value = level;
++        news->points = level - *from;
++        *from = level;
++        return NATIVE_NEWS_LEVEL;
++    }
++    if (tiers > 1 && tiers > tamer.told) {
++        news->value = tamer.told = tiers;
++        return NATIVE_NEWS_RANK;
++    }
++    for (i = 0; i < NATIVE_TAMER_PRIZES; i++) {
++        if (level >= NATIVE_TAMER_PRIZE_LEVEL[i] && !(tamer.prizes >> i & 1) &&
++            GAME.items[NATIVE_TAMER_PRIZE[i].item] + NATIVE_TAMER_PRIZE[i].count <= 99) { /* without room it waits for a later report */
++            tamer.prizes |= 1 << i;
++            news->value = i;
++            news->item = NATIVE_TAMER_PRIZE[i].item;
++            news->count = NATIVE_TAMER_PRIZE[i].count;
++            GAME.items[news->item] += news->count;
++            return NATIVE_NEWS_PRIZE;
++        }
++    }
++    return NATIVE_NEWS_NONE;
 +}
 +
 +s32 native_tamer_check(s32 skill) {
@@ -145,8 +188,11 @@
 +/* GAME is a load's: IN's skills, if its level and story give for them; if not, the points are all free again */
 +void native_tamer_load(const NativeTamerSave *in) {
 +    HEAP.zero(&tamer, sizeof(tamer));
-+    if (in != NULL && native_tamer_valid(in->ranks, native_tamer_points())) {
++    if (in != NULL) {
 +        tamer = *in;
++        if (!native_tamer_valid(in->ranks, native_tamer_points())) {
++            HEAP.zero(tamer.ranks, NTS_COUNT);
++        }
 +        if (tamer.streak > NATIVE_TAMER_STREAK) {
 +            tamer.streak = 0;
 +        }
@@ -261,7 +307,7 @@
  /* The partner id of party member `index` (its unlocked value - 3), or -1 */
  s32 getPartyPartner(u32 index) {
      if (index >= PARTY_SIZE) {
-@@ -26,11 +280,11 @@
+@@ -26,11 +326,11 @@
                  *p = 99;
              }
          } else if (stat - STAT_HP < 4) {
@@ -277,7 +323,7 @@
          }
      }
  }
-@@ -39,7 +293,11 @@
+@@ -39,7 +339,11 @@
  void addStat(s32 partner, u32 stat, s32 delta) {
      PartnerStats *d = &GAME.partners[partner].info;
      s16 *stats = d->stats;
@@ -289,7 +335,7 @@
  
      if (stat < STAT_COUNT) {
          stats += stat;
-@@ -52,11 +310,11 @@
+@@ -52,11 +356,11 @@
                  *stats = 99;
              }
          } else if (stat - STAT_HP < 4) {
@@ -305,7 +351,7 @@
          }
      }
  }
-@@ -85,8 +343,8 @@
+@@ -85,8 +389,8 @@
              data = info->data.record;
              if (IS_WEAPON_TYPE(type)) {
                  out->fields.battle[0] += data->weapon.atk;
@@ -316,7 +362,7 @@
                  }
                  for (j = 0; j < 2; j++) {
                      stat = *(j + data->weapon.stats);
-@@ -97,8 +355,8 @@
+@@ -97,8 +401,8 @@
                  }
              } else if (IS_ARMOR_TYPE(type)) {
                  out->fields.battle[1] += data->armor.def;
@@ -327,7 +373,7 @@
                  }
                  for (j = 0; j < 2; j++) {
                      stat = *(j + data->armor.stats);
-@@ -117,8 +375,8 @@
+@@ -117,8 +421,8 @@
                  continue;
              }
              out->fields.battle[5] += data->weapon.charisma;
@@ -338,7 +384,7 @@
              }
          }
      }
-@@ -140,6 +398,9 @@
+@@ -140,6 +444,9 @@
              out->fields.battle[i] += EQUIP_SET_BONUSES[partner][i];
          }
      }
@@ -348,7 +394,7 @@
  }
  
  /* Adds an equipment bonus to a stat of computeStats' result (7 raises every battle stat) */
-@@ -151,21 +412,21 @@
+@@ -151,21 +458,21 @@
          for (i = 0; i < 6; i++) {
              value = p[i + 6] + delta;
              p[i + 6] = value;

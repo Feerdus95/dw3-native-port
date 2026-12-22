@@ -79,6 +79,15 @@
              for (i = 0; i < screen->count; i++) {
                  STSTATUS_showTechPage(screen, windows, i, 1);
              }
+@@ -225,7 +246,7 @@
+                                                         FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), layout->string);
+         }
+         for (i = 0; i < 5; i++) {
+-            windows->pages[member].values[i]->setNumber(windows->pages[member].values[i], 0, stats.stats[STSTATUS_pageStats8[i]]);
++            CELL_NUMBER(windows->pages[member].values[i], stats.stats[STSTATUS_pageStats8[i]], i == 2 || i == 4 ? 2 : 0);
+             windows->pages[member].values[i]->setRightAlign(windows->pages[member].values[i], 1);
+         }
+     } else {
 @@ -265,7 +286,7 @@
          tech = screen->rows[screen->member].techs[screen->cursor] & SKILL_ID;
          windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_SKILL_INFO)), tech);

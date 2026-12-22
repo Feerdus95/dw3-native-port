@@ -360,7 +360,7 @@ static int read_tamr(const Dw3xSection *s, NativeExtra *e) {
     memset(&e->tamer, 0, sizeof e->tamer);
     if (s->length >= DW3X_TAMR_SIZE + 4 && s->length - DW3X_TAMR_SIZE - 4 >= s->payload[DW3X_TAMR_SIZE + 1]) {
         p = s->payload + DW3X_TAMR_SIZE;
-        e->tamer.streak = p[0];
+        e->tamer.streak = p[0], e->tamer.prizes = p[2], e->tamer.told = p[3];
         for (i = 0; i < p[1] && i < NTS_COUNT; i++) { /* a later port's may have more */
             e->tamer.ranks[i] = p[4 + i];
         }
@@ -383,7 +383,7 @@ static uint32_t put_tamr(uint8_t *p, const NativeExtra *e) {
         }
     }
     p += DW3X_TAMR_SIZE;
-    p[0] = e->tamer.streak, p[1] = NTS_COUNT, p[2] = p[3] = 0;
+    p[0] = e->tamer.streak, p[1] = NTS_COUNT, p[2] = e->tamer.prizes, p[3] = e->tamer.told;
     memcpy(p + 4, e->tamer.ranks, NTS_COUNT);
     return DW3X_TAMR_SIZE + 4 + NTS_COUNT;
 }

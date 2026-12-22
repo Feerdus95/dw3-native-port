@@ -81,7 +81,7 @@
          STSTATUS_drawItemList(panel);
          break;
      case TASK_DONE:
-@@ -367,3 +422,1234 @@
+@@ -367,3 +422,1236 @@
      panel->list = list;
      return panel;
  }
@@ -1315,4 +1315,6 @@
 +    FILE_CACHE.request(TEXT_FILE(TEXT_ITEM_NAMES));
 +    return (Task *)journal;
 +}
++
++#include "native_tamer_menu.h"
 +#endif

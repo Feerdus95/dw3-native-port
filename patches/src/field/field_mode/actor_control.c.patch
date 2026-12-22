@@ -339,7 +339,7 @@
      set = actor->animSet;
      file = actor->animFile & 0xFFFF0000;
      if (actor->loadedSet != set) {
-@@ -1299,6 +1592,52 @@
+@@ -1299,6 +1592,65 @@
      }
  }
  
@@ -387,22 +387,36 @@
 +    speech->text = DOTS;
 +    speech->entry = 0;
 +}
++
++/* tamer_level's CHESTS: the line says the BIT it gives with it */
++static void nativeGainLine(Actor *actor, Speech *speech) {
++    u16 *action = actor->talkActions;
++
++    for (; native_tamer(NTS_CHESTS) != 0 && action != NULL && action[0] != CODES_END; action += 2) {
++        if (action[0] >= SPECIAL_GAIN_100_BIT && action[0] <= SPECIAL_GAIN_8500_BIT && speech->text != NULL) {
++            speech->text = native_gain_line(speech->text, speech->entry, native_percent(MONEY_GAINS[action[0] - SPECIAL_GAIN_100_BIT], native_tamer(NTS_CHESTS)));
++            speech->entry = 0;
++            return;
++        }
++    }
++}
 +#endif
 +
  /* ACTOR_TALK: the character's first talk whose conditions hold, then the
     player's control back and the talk's flag actions */
  static inline void runTalk(Actor *actor, ActorChildren *children) {
-@@ -1332,6 +1671,9 @@
+@@ -1332,6 +1684,10 @@
          } else {
              children->speech = FIELDSTG_createTalk(actor->talkPartner, talk->entry);
          }
 +#ifdef NATIVE
 +        nativeTalkLine(actor, children->speech);
++        nativeGainLine(actor, children->speech);
 +#endif
          if (isTreasure) {
              FIELDSTG_setActorAnim(actor, ACTOR_ANIM_OPEN);
              SOUND.playSound(SOUND_TRESUREB);
-@@ -1405,6 +1747,43 @@
+@@ -1405,6 +1761,43 @@
      }
  }
  
@@ -446,7 +460,7 @@
  /*
   * Runs an actor's action, its substate (ACTOR_STAND...): the walks, the
   * climbs and the drop from ACTOR_GET_OVER_EDGE to ACTOR_DROP (which shift it
-@@ -1421,6 +1800,9 @@
+@@ -1421,6 +1814,9 @@
      Vec2 move3;
      Vec2 move4;
      Vec2 move5;
@@ -456,7 +470,7 @@
  
      switch (actor->substate) {
      case ACTOR_STAND:
-@@ -1437,6 +1819,11 @@
+@@ -1437,6 +1833,11 @@
          break;
      case ACTOR_RUN:
          beginActorAnim(actor, ACTOR_ANIM_RUN);
@@ -468,7 +482,7 @@
          if (!(actor->key2 & 0xE)) {
              FIELDSTG_map.getWalkStep(&actor->tile, actor->speed, actor->dir, &move3);
              actor->pos.x += move3.x;
-@@ -1446,6 +1833,9 @@
+@@ -1446,6 +1847,9 @@
          if (GAME.funcs.getMode() != FIELD_MODE_WSTAG415 && actor->key2 == 0) {
              FIELDSTG_checkFlightProbes(actor);
          }

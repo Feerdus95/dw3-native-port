@@ -61,9 +61,10 @@ static const char *wanted(void) {
     return e != NULL && e[0] ? e : g_ui_theme;
 }
 
-/* "classic" is a theme too, of the minimap and the blast's button alone: read only while one is on, and every other screen stays the game's own */
+/* "classic" is a theme too, of the minimap, the blast's button and the Tamer's screen alone: read only while one is on, and every other screen
+   stays the game's own */
 static int active_name(const char *n) {
-    return n[0] != 0 && (strcmp(n, "classic") != 0 || g_minimap || g_blast_manual);
+    return n[0] != 0 && (strcmp(n, "classic") != 0 || g_minimap || g_blast_manual || g_tamer_level);
 }
 
 static void drop(void) {
@@ -357,6 +358,10 @@ static void utf8(const unsigned char *raw, char *out, int cap, int lines) {
 
             if (!lines || (n != 1 && n != 3)) break;
             raw++;
+            if (lines == 2) { /* the break itself */
+                out[o++] = '\n';
+                continue;
+            }
             if (o > 0 && out[o - 1] != ' ') out[o++] = ' ';
             continue;
         }
@@ -371,7 +376,7 @@ static void utf8(const unsigned char *raw, char *out, int cap, int lines) {
                 continue;
             }
             c = n >= 0x01 && n < sizeof UI_DISC_P1 && UI_DISC_P1[n] ? (unsigned)UI_DISC_P1[n] : 0;
-            if (c == 0 && n >= 0x1B && n <= 0x3A) { /* an icon (a button, an arrow, a stat): U+E000 + nn */
+            if (c == 0 && n >= 0x01 && n <= 0x3A) { /* an icon (a button, an arrow, a stat): U+E000 + nn */
                 if (o < cap - 3) out[o++] = (char)0xEE, out[o++] = (char)0x80, out[o++] = (char)(0x80 + n);
                 continue;
             }
@@ -380,6 +385,9 @@ static void utf8(const unsigned char *raw, char *out, int cap, int lines) {
         else if (b >= 0x28 && b <= 0x41) c = 'a' + b - 0x28;
         else if (b == 0xe6) c = '?';
         else if (b == 0xe7) c = '!';
+        else if (b >= 0x42 && b <= 0xE9 && o < cap - 3) { /* kana and the signs after them: U+E100 + the byte (ui_disc.c) */
+            out[o++] = (char)0xEE, out[o++] = (char)(0x84 + (b >> 6)), out[o++] = (char)(0x80 | (b & 0x3F));
+        }
         if (c) out[o++] = (char)c;
     }
     while (o > 0 && out[o - 1] == ' ') o--;
@@ -390,8 +398,8 @@ void native_ui_utf8(const unsigned char *raw, char *out, int cap) {
     utf8(raw, out, cap, 0);
 }
 
-void native_ui_text_sub(const unsigned char *raw, const unsigned char *const sub[6], const int sublen[6], char *out, int cap) {
-    unsigned char buf[192];
+static void text_sub(const unsigned char *raw, const unsigned char *const sub[6], const int sublen[6], char *out, int cap, int lines) {
+    unsigned char buf[256];
     int o = 0;
 
     while (raw != NULL && *raw != 0 && o < (int)sizeof buf - 24) {
@@ -406,7 +414,15 @@ void native_ui_text_sub(const unsigned char *raw, const unsigned char *const sub
         } else buf[o++] = *raw++;
     }
     buf[o] = 0;
-    utf8(buf, out, cap, 1);
+    utf8(buf, out, cap, lines);
+}
+
+void native_ui_text_sub(const unsigned char *raw, const unsigned char *const sub[6], const int sublen[6], char *out, int cap) {
+    text_sub(raw, sub, sublen, out, cap, 1);
+}
+
+void native_ui_text_lines(const unsigned char *raw, const unsigned char *const sub[6], const int sublen[6], char *out, int cap) {
+    text_sub(raw, sub, sublen, out, cap, 2);
 }
 
 void native_ui_message_page(const unsigned char *text, int start, int end, const unsigned char *const sub[6], const int sublen[6], NativeUiMenu *m) {

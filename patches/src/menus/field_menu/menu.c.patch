@@ -1,31 +1,35 @@
 --- a/src/menus/field_menu/menu.c
 +++ b/src/menus/field_menu/menu.c
-@@ -3,6 +3,11 @@
+@@ -3,6 +3,12 @@
  
  #include "menus/field_menu.h"
  
 +#ifdef NATIVE
 +Task *STSTATUS_createJournal(FieldMenuScreen *menu, s32 extra); /* item_list.c */
++Task *STSTATUS_createTamer(FieldMenuScreen *menu, s32 extra); /* native_tamer_menu.h */
 +extern s32 STSTATUS_journalMap;
 +#endif
 +
  #include "shared/set_scroll_bar_x.inc.c"
  #include "shared/set_scroll_bar_range.inc.c"
  #include "shared/set_scroll_bar_count.inc.c"
-@@ -20,6 +25,12 @@
+@@ -20,6 +26,15 @@
      case 0:
      default:
          open = STSTATUS_screens[FIELD_MENU_CHOICE.extra][FIELD_MENU_CHOICE.option];
 +#ifdef NATIVE
 +        /* the field menu's last row, the journal (native.h) */
-+        if (g_journal && FIELD_MENU_CHOICE.option == FIELD_MENU_CHOICE.extra + 5) {
++        if ((native_field_rows & NATIVE_ROW_JOURNAL) && FIELD_MENU_CHOICE.option == FIELD_MENU_CHOICE.extra + 5) {
 +            open = STSTATUS_createJournal;
++        }
++        if ((native_field_rows & NATIVE_ROW_TAMER) && FIELD_MENU_CHOICE.option == FIELD_MENU_CHOICE.extra + 5 + (native_field_rows & NATIVE_ROW_JOURNAL)) {
++            open = STSTATUS_createTamer;
 +        }
 +#endif
          if (open != NULL) {
              children->screen = open(menu, FIELD_MENU_CHOICE.extra);
          } else {
-@@ -29,6 +40,15 @@
+@@ -29,6 +44,15 @@
          break;
      case 1:
          if (children->screen == NULL) {
@@ -41,7 +45,7 @@
              children->fieldMenu = createFieldMenu(menu->layer, FIELD_MENU_CHOICE.option);
              menu->setState(menu, TASK_DONE);
          }
-@@ -51,6 +71,10 @@
+@@ -51,6 +75,10 @@
      } else {
          menu->bgTick = 1;
      }
@@ -51,3 +55,4 @@
 +#endif
      sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1D, menu->bgScroll, menu->bgScroll);
  }
+ 

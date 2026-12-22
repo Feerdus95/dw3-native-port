@@ -37,7 +37,7 @@ files 1945 / 1946 for the first half, 1947 / 1948 for the second). The map's spr
 under spots under cursor), as STSTATUS_drawMapScreen does.
 
 ### Limits (theme loader)
-UI_MAX_NODES 16384, UI_MAX_EXPRS 32768, UI_MAX_SEGS 16384, UI_MAX_STATES 8192, UI_MAX_ANIMS 2048, UI_MAX_TEX 512, UI_MAX_SCREENS 160 (see ui_int.h). A `nine` with `slice: [0,0,0,0]` and `tile: true` now repeats its source over the whole box (for `disc:status/bg`).
+UI_MAX_NODES 16384, UI_MAX_EXPRS 65536, UI_MAX_SEGS 16384, UI_MAX_STATES 8192, UI_MAX_ANIMS 2048, UI_MAX_TEX 512, UI_MAX_SCREENS 160 (see ui_int.h). A `nine` with `slice: [0,0,0,0]` and `tile: true` now repeats its source over the whole box (for `disc:status/bg`).
 
 ## Text (packs_text, the port's own strings)
 
@@ -52,7 +52,7 @@ platform/packs_text.h. Read with `native_packs_text(LANGUAGE)` (the file's offse
 | 251 | Back to Digilog (the triangle hint when the map came from the Digilog) |
 | 252 | Back to Menu |
 
-Next free index: 253. Whoever adds more appends here first.
+Later ones are listed in tools/packs_text.py's names. Next free index: 500. Whoever adds more appends here first.
 
 ## Map screen (screen "field_map", platform/ui_field_map.c)
 
@@ -196,3 +196,19 @@ Adapter `platform/ui_minimap.c`, fed by the patched field (`field.c`, `include/n
 | `minimap.hide_label`, `.hide_w`, `.key`, `.has_key`, `.key_text` | what L2 does, that text's width, and L2's prompt (its text when it has no picture) |
 
 Frames `mm_*.png` (tools/ui_frames.py, `minimap()`).
+
+## Tamer (`field_tamer`)
+
+`tamer_level`'s screen, in both interfaces: `tools/ui_tamer.py` writes `screens/field_tamer.json` and the `tamer_*.png` frames of the two themes (edit the script, not
+the json). The game's side is `include/native_tamer_menu.h`, which pushes a `NativeUiTamer` every frame; `platform/ui_field_tamer.c` places its parts. Every binding,
+with what it is, is in `bindings.tsv` (`tamer.*`).
+
+| binding | meaning |
+|---|---|
+| `tamer.page` | 0 the summary, 1 to 6 a branch |
+| `tamer.node` | the branch's skills; `tier` is the column and `row` the place in it, in quarters of a row (`include/native_tamer_look.h`), `state` its look |
+| `tamer.node[].tiers1`, `.from1` (and `2`) | the line from a skill it needs: the tiers it crosses and the rows it climbs |
+| `tamer.name_h`, `.need[].y` and the ones in `n` | the skill's panel makes room for texts of two lines, 16:9 and 4:3 |
+| `tamer.feat` | the achievements on the list, `feat_first` the first |
+
+Its texts are 422 on in `packs_text` (`NTT_*`). The original interface's theme writes them in the game's own font, the Japanese ones too.

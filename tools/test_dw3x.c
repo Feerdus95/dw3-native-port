@@ -323,7 +323,7 @@ int main(void) {
         memcpy(in.name, "TAMER", 6);
         in.time = 360000, in.exp[7] = 999999;
         in.over[0][3] = 20001, in.over[7][18] = 9000;
-        in.tamer.ranks[0] = 3, in.tamer.ranks[NTS_COUNT - 1] = 1, in.tamer.streak = 7;
+        in.tamer.ranks[0] = 3, in.tamer.ranks[NTS_COUNT - 1] = 1, in.tamer.streak = 7, in.tamer.prizes = 5, in.tamer.told = 42;
         native_extra_set(&in);
         one = rewrite(NULL, 0, 1, A, B, &one_size, &state);
         in.over[0][3] = 20002;
@@ -349,7 +349,7 @@ int main(void) {
                 append(room, &n, "TAMR", tamr, DW3X_TAMR_SIZE + cut * 4, 1);
                 load(tail, room, n, 1, D, NULL, NULL);
                 native_extra_get(&e);
-                assert(e.over_from == NATIVE_OVER_SAVE && e.tamer.streak == 0 && e.tamer.ranks[0] == 0);
+                assert(e.over_from == NATIVE_OVER_SAVE && e.tamer.streak == 0 && e.tamer.ranks[0] == 0 && e.tamer.prizes == 0);
             }
         }
         load(tail, two, two_size, 1, D, NULL, &ss);

@@ -251,12 +251,22 @@ static uint8_t *put_number(uint8_t *o, int v) {
     return o;
 }
 
-/* An amount of the text at S, its digits; 0 when it isn't there. Under 100 it is no price */
+/* An amount of the text at S, the bytes it takes; 0 when it isn't there. Under 100 it is no price. The French one has some as "1 600" */
 static int amount_at(const uint8_t *s, int *digits) {
     int v = 0, n = 0;
 
     for (; s[n] >= 4 && s[n] <= 13 && n < 6; n++) {
         v = v * 10 + s[n] - 4;
+    }
+    if (n >= 1 && n <= 3 && s[n] == 1 && s[n + 1] == 1) {
+        int k, more = 0;
+
+        for (k = 0; k < 4 && s[n + 2 + k] >= 4 && s[n + 2 + k] <= 13; k++) {
+            more = more * 10 + s[n + 2 + k] - 4;
+        }
+        if (k == 3) {
+            v = v * 1000 + more, n += 5;
+        }
     }
     *digits = n;
     return v;
@@ -324,6 +334,18 @@ void *native_rando_talk(int entry) {
     text[0] = 1, text[1] = 8;
     put_line((uint8_t *)(text + 2), s, name, is_gain(code) ? MONEY_GAINS[code - GAIN_CODE] : 0, 0, 0, 0);
     return text;
+}
+
+/* Line ENTRY of TEXT with NOW for its amount: what a chest or a person gives with tamer_level's CHESTS */
+void *native_gain_line(const void *text, int entry, int now) {
+    static int32_t *made; /* the last one's, as above */
+    const uint8_t *s = line_of(text, entry);
+
+    free(made);
+    made = native_must(malloc(8 + line_room(s)), "a gift's line");
+    made[0] = 1, made[1] = 8;
+    put_line((uint8_t *)(made + 2), s, (const uint8_t *)"", 0, 1, now, 1);
+    return made;
 }
 
 /* Auction N's texts in the events' file: the first bids, the question, the sale and what is said on leaving, but the first one's */

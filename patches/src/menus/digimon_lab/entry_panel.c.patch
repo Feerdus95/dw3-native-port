@@ -1,5 +1,5 @@
---- a/src/menus/digimon_lab/entry_panel.c	2026-12-09 16:14:07.417324600 -0300
-+++ b/src/menus/digimon_lab/entry_panel.c	2026-12-09 16:14:07.478833300 -0300
+--- a/src/menus/digimon_lab/entry_panel.c
++++ b/src/menus/digimon_lab/entry_panel.c
 @@ -3,25 +3,91 @@
  
  #include "menus/digimon_lab.h"
@@ -111,6 +111,34 @@
  }
  
  /* Shows the page of the partner's entries, and the stats and skills of the
+@@ -79,10 +145,10 @@
+             stats = totals.stats;
+             for (i = 0; i < 6; i++) {
+                 value = stats[i + 6] + data->battleStats[i];
+-                if (value >= 1000) {
+-                    value = 999;
++                if (value > STAT_LIMIT) {
++                    value = STAT_LIMIT;
+                 }
+-                windows->values[i]->setNumber(windows->values[i], 0, value);
++                CELL_NUMBER(windows->values[i], value, 2);
+             }
+             if (totals.fields.lowered[0] != 0) {
+                 windows->values[0]->setPalette(windows->values[0], PALETTE_PURPLE);
+@@ -96,10 +162,10 @@
+             stats = totals.stats;
+             for (i = 0; i < 7; i++) {
+                 value = stats[i + 12] + data->resistances[i];
+-                if (value >= 1000) {
+-                    value = 999;
++                if (value > STAT_LIMIT) {
++                    value = STAT_LIMIT;
+                 }
+-                windows->values[i + 6]->setNumber(windows->values[i + 6], 0, value);
++                CELL_NUMBER(windows->values[i + 6], value, 2);
+             }
+             for (i = 0; i < 6; i++) {
+                 if (entry.skills[i] != 0) {
 @@ -339,8 +405,7 @@
      } else {
          for (j = 0; j < 10; j++) {

@@ -85,7 +85,20 @@
          task->nextState(task);
          /* fallthrough */
      case TASK_RUN:
-@@ -94,12 +147,22 @@
+@@ -84,6 +137,12 @@
+             case GAUGE_RUNNING:
+             default:
+                 if (PAD.getPressed(0) & (1 << PAD_CROSS)) {
++#ifdef NATIVE
++                    if (g_fishing_precise) { /* where it is, not after slowing down */
++                        task->speed = 0;
++                        task->setStep(task, GAUGE_STOPPED);
++                    } else
++#endif
+                     if (!(RANDOM.next() & 3)) {
+                         task->setStep(task, GAUGE_STOPPING_SLOWLY);
+                     } else {
+@@ -94,12 +153,22 @@
                  break;
              case GAUGE_STOPPING:
                  task->speed -= 0x10;
@@ -108,7 +121,7 @@
                  if (task->speed == 0) {
                      task->setStep(task, GAUGE_STOPPED);
                  }
-@@ -110,6 +173,13 @@
+@@ -110,6 +179,13 @@
                  shift = (task->cursor >> 7) & 6;
                  cell = FIELDSTG_gaugeRows[task->row][index];
                  cell = (cell >> shift) & 3;

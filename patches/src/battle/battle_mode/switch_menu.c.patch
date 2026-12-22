@@ -12,6 +12,24 @@
      initSpriteDrawer(&drawer);
      drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
      sheet = FILE_CACHE.getEntry(FILE_BATTLE_MENU << 16);
+@@ -78,13 +83,13 @@
+ 
+     for (i = 0; i < task->count; i++) {
+         fighter = &FIGHTSTG_battle.state.fighters[0][task->others[i]];
+-        w->hp[i]->setNumber(w->hp[i], 0, fighter->hp);
++        CELL_NUMBER(w->hp[i], fighter->hp, 0);
+         w->hp[i]->setRightAlign(w->hp[i], 1);
+-        w->maxHp[i]->setNumber(w->maxHp[i], 0, fighter->maxHp);
++        CELL_NUMBER(w->maxHp[i], fighter->maxHp, 2);
+         w->maxHp[i]->setRightAlign(w->maxHp[i], 1);
+-        w->mp[i]->setNumber(w->mp[i], 0, fighter->mp);
++        CELL_NUMBER(w->mp[i], fighter->mp, 0);
+         w->mp[i]->setRightAlign(w->mp[i], 1);
+-        w->maxMp[i]->setNumber(w->maxMp[i], 0, fighter->maxMp);
++        CELL_NUMBER(w->maxMp[i], fighter->maxMp, 2);
+         w->maxMp[i]->setRightAlign(w->maxMp[i], 1);
+         w->name[i]->setString(w->name[i], GAME.funcs.getPartnerStats(GAME.funcs.getPartyMember(task->others[i])), -1);
+         if (fighter->hp == 0) {
 @@ -95,6 +100,63 @@
      }
  }

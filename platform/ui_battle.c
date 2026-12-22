@@ -140,8 +140,8 @@ enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_
     X(NUI_MENU_TECHS, "techs.locked", UI_T_NUM, 0, 1, "1: a technique was picked", F_LOCKED) \
     X(NUI_MENU_TECHS, "techs.page", UI_T_NUM, 0, 9, "The page shown, from 1", F_PAGE) \
     X(NUI_MENU_TECHS, "techs.pages", UI_T_NUM, 0, 10, "How many pages there are", F_PAGES) \
-    X(NUI_MENU_TECHS, "techs.mp", UI_T_NUM, -1, 9999, "The fighter's MP; -1 for a temporary Digimon, which spends none", F_INFO0) \
-    X(NUI_MENU_TECHS, "techs.max_mp", UI_T_NUM, -1, 9999, "The fighter's maximum MP", F_INFO1) \
+    X(NUI_MENU_TECHS, "techs.mp", UI_T_NUM, -1, 30000, "The fighter's MP; -1 for a temporary Digimon, which spends none", F_INFO0) \
+    X(NUI_MENU_TECHS, "techs.max_mp", UI_T_NUM, -1, 30000, "The fighter's maximum MP", F_INFO1) \
     X(NUI_MENU_TECHS, "techs.desc", UI_T_STR, 0, 0, "The description of the technique under the cursor", F_DESC) \
     X(NUI_MENU_TECHS, "techs.row", UI_T_LIST, 0, 6, "The techniques on the page", F_ROWS) \
     X(NUI_MENU_TECHS, "techs.row[].label", UI_T_STR, 0, 0, "The technique's name", F_LABEL) \
@@ -165,10 +165,10 @@ enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_
     X(NUI_MENU_SWITCH, "switch.locked", UI_T_NUM, 0, 1, "1: a partner was picked", F_LOCKED) \
     X(NUI_MENU_SWITCH, "switch.row", UI_T_LIST, 0, 2, "The partners that can come in", F_ROWS) \
     X(NUI_MENU_SWITCH, "switch.row[].name", UI_T_STR, 0, 0, "The partner's name", F_LABEL) \
-    X(NUI_MENU_SWITCH, "switch.row[].hp", UI_T_NUM, 0, 9999, "Its HP", F_V0) \
-    X(NUI_MENU_SWITCH, "switch.row[].max_hp", UI_T_NUM, 0, 9999, "Its maximum HP", F_V1) \
-    X(NUI_MENU_SWITCH, "switch.row[].mp", UI_T_NUM, 0, 9999, "Its MP", F_V2) \
-    X(NUI_MENU_SWITCH, "switch.row[].max_mp", UI_T_NUM, 0, 9999, "Its maximum MP", F_V3) \
+    X(NUI_MENU_SWITCH, "switch.row[].hp", UI_T_NUM, 0, 30000, "Its HP", F_V0) \
+    X(NUI_MENU_SWITCH, "switch.row[].max_hp", UI_T_NUM, 0, 30000, "Its maximum HP", F_V1) \
+    X(NUI_MENU_SWITCH, "switch.row[].mp", UI_T_NUM, 0, 30000, "Its MP", F_V2) \
+    X(NUI_MENU_SWITCH, "switch.row[].max_mp", UI_T_NUM, 0, 30000, "Its maximum MP", F_V3) \
     X(NUI_MENU_SWITCH, "switch.row[].enabled", UI_T_NUM, 0, 1, "0: knocked out, it can't come in", F_ENABLED) \
     X(NUI_MENU_SWITCH, "switch.row[].pair", UI_T_NUM, 0, 1, "1: it has a pair technique with the fighter in front", F_KIND) \
     X(NUI_MENU_SWITCH, "switch.row[].species", UI_T_NUM, 0, 255, "Its species, as player.species (a cell of the portraits); 0 unknown", F_W0) \
@@ -201,8 +201,8 @@ enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_
     X(NUI_MENU_PAIR, "pair.sel", UI_T_NUM, 0, 1, "The choice the cursor is on", F_SEL) \
     X(NUI_MENU_PAIR, "pair.locked", UI_T_NUM, 0, 1, "1: one was picked", F_LOCKED) \
     X(NUI_MENU_PAIR, "pair.digimon", UI_T_STR, 0, 0, "The Digimon coming in", F_DESC) \
-    X(NUI_MENU_PAIR, "pair.mp", UI_T_NUM, 0, 9999, "The fighter in front's MP", F_INFO0) \
-    X(NUI_MENU_PAIR, "pair.max_mp", UI_T_NUM, 0, 9999, "The fighter in front's maximum MP", F_INFO1) \
+    X(NUI_MENU_PAIR, "pair.mp", UI_T_NUM, 0, 30000, "The fighter in front's MP", F_INFO0) \
+    X(NUI_MENU_PAIR, "pair.max_mp", UI_T_NUM, 0, 30000, "The fighter in front's maximum MP", F_INFO1) \
     X(NUI_MENU_PAIR, "pair.species", UI_T_NUM, 0, 255, "The species of the Digimon coming in, as player.species; 0 unknown", F_W0) \
     X(NUI_MENU_PAIR, "pair.element_id", UI_T_NUM, 0, 10, "Its element, as player.element_id; 0 unknown", F_W2) \
     X(NUI_MENU_PAIR, "pair.attribute_id", UI_T_NUM, 0, 5, "Its attribute, as player.attribute_id; 0 unknown", F_W3) \
@@ -262,14 +262,14 @@ enum { B_SCAN = B_MENUS + (0 MENU_BINDINGS(ONE)) }; /* the Scan panel's ids foll
 #undef ONE
 
 static const UiBindingDef DEFS[] = {
-    {"player.hp", UI_T_NUM, 0, 9999, "The partner's HP on screen (it eases to the real value)"},
-    {"player.max_hp", UI_T_NUM, 0, 9999, "The partner's maximum HP"},
-    {"enemy.hp", UI_T_NUM, 0, 9999, "The enemy's HP on screen"},
-    {"enemy.max_hp", UI_T_NUM, 0, 9999, "The enemy's maximum HP"},
-    {"player.mp", UI_T_NUM, -1, 9999, "The partner's MP; -1 for a temporary Digimon, which spends none"},
-    {"player.max_mp", UI_T_NUM, -1, 9999, "The partner's maximum MP; -1 for a temporary Digimon"},
-    {"enemy.mp", UI_T_NUM, -1, 9999, "The enemy's MP"},
-    {"enemy.max_mp", UI_T_NUM, -1, 9999, "The enemy's maximum MP"},
+    {"player.hp", UI_T_NUM, 0, 30000, "The partner's HP on screen (it eases to the real value)"},
+    {"player.max_hp", UI_T_NUM, 0, 30000, "The partner's maximum HP"},
+    {"enemy.hp", UI_T_NUM, 0, 30000, "The enemy's HP on screen"},
+    {"enemy.max_hp", UI_T_NUM, 0, 30000, "The enemy's maximum HP"},
+    {"player.mp", UI_T_NUM, -1, 30000, "The partner's MP; -1 for a temporary Digimon, which spends none"},
+    {"player.max_mp", UI_T_NUM, -1, 30000, "The partner's maximum MP; -1 for a temporary Digimon"},
+    {"enemy.mp", UI_T_NUM, -1, 30000, "The enemy's MP"},
+    {"enemy.max_mp", UI_T_NUM, -1, 30000, "The enemy's maximum MP"},
     {"player.level", UI_T_NUM, 0, 99, "The partner's level"},
     {"enemy.level", UI_T_NUM, 0, 99, "The enemy's level"},
     {"gauge", UI_T_NUM, 0, 1000, "The technique gauge; full at 1000"},
@@ -325,7 +325,7 @@ static const UiBindingDef DEFS[] = {
     {"partner_info.page", UI_T_NUM, 1, 3, "The page shown: 1 stats, 2 the Digimon's techniques, 3 those the others can pass on"},
     {"partner_info.pages", UI_T_NUM, 3, 3, "How many pages there are"},
     {"partner_info.level", UI_T_NUM, -1, 99, "Techniques pages: the Digimon's level; -1 for none"},
-#define S(n, d) {"partner_info." n, UI_T_NUM, 0, 999, d},
+#define S(n, d) {"partner_info." n, UI_T_NUM, 0, 9999, d},
     INFO_STATS(S)
 #undef S
     {"partner_info.strength_cut", UI_T_NUM, 0, 1, "1: strength is reduced"},

@@ -64,19 +64,19 @@ enum { K_NUM, K_STR, K_ROWS, K_ITEMS, K_ONE, K_HLINES, K_SPECIES, K_ELEMENT, K_A
     X("field.status.card[].partner", UI_T_NUM, 0, 7, "The partner (STSTATUS_partnerAnims order), for its picture: disc:status/portraits", K_NUM, O(partner), 0, 0) \
     X("field.status.card[].species", UI_T_NUM, 0, 255, "The game's nameId of its Digimon, 0 unknown", K_SPECIES, 0, 0, 0) \
     X("field.status.card[].level", UI_T_NUM, 0, 99, "Level", K_NUM, O(level), 0, 0) \
-    X("field.status.card[].hp", UI_T_NUM, 0, 9999, "HP", K_NUM, O(hp), 0, 0) \
-    X("field.status.card[].max_hp", UI_T_NUM, 0, 9999, "Maximum HP", K_NUM, O(hp_max), 0, 0) \
-    X("field.status.card[].mp", UI_T_NUM, 0, 9999, "MP", K_NUM, O(mp), 0, 0) \
-    X("field.status.card[].max_mp", UI_T_NUM, 0, 9999, "Maximum MP", K_NUM, O(mp_max), 0, 0) \
+    X("field.status.card[].hp", UI_T_NUM, 0, 30000, "HP", K_NUM, O(hp), 0, 0) \
+    X("field.status.card[].max_hp", UI_T_NUM, 0, 30000, "Maximum HP", K_NUM, O(hp_max), 0, 0) \
+    X("field.status.card[].mp", UI_T_NUM, 0, 30000, "MP", K_NUM, O(mp), 0, 0) \
+    X("field.status.card[].max_mp", UI_T_NUM, 0, 30000, "Maximum MP", K_NUM, O(mp_max), 0, 0) \
     X("field.status.card[].element_id", UI_T_NUM, 0, 10, "Element: 1 fire .. 10 nature; 0 unknown", K_ELEMENT, 0, 0, 0) \
     X("field.status.card[].attribute_id", UI_T_NUM, 0, 5, "Attribute: 1 vaccine, 2 data, 3 virus, 4 free, 5 variable; 0 unknown", K_ATTRIBUTE, 0, 0, 0) \
     X("field.status.card[].health", UI_T_NUM, 0, 2, "0 well, 1 hurt, 2 down", K_HEALTH, 0, 0, 0) \
     X("field.status.stat", UI_T_LIST, 0, NUI_ST_STATS, "The stats: strength, defense, spirit, wisdom, speed, charisma, the 7 resistances, then 3 more elements", K_ROWS, 0, 0, NUI_ST_STATS) \
-    X("field.status.stat[].value", UI_T_NUM, -1, 999, "The value now; -1 none yet (the elements the game has no resistance for)", K_NUM, O(stat), sizeof(int), NUI_ST_STATS) \
-    X("field.status.stat[].after", UI_T_NUM, -1, 999, "Equipment: the value with the item under the cursor (the value now when nothing is tried)", K_NUM, O(after), sizeof(int), NUI_ST_STATS) \
+    X("field.status.stat[].value", UI_T_NUM, -1, 9999, "The value now; -1 none yet (the elements the game has no resistance for)", K_NUM, O(stat), sizeof(int), NUI_ST_STATS) \
+    X("field.status.stat[].after", UI_T_NUM, -1, 9999, "Equipment: the value with the item under the cursor (the value now when nothing is tried)", K_NUM, O(after), sizeof(int), NUI_ST_STATS) \
     X("field.status.stat[].dir", UI_T_NUM, -1, 1, "Equipment: -1 the item lowers it, 0 the same, 1 raises it", K_NUM, O(dir), sizeof(int), NUI_ST_STATS) \
     X("field.status.stat[].cut", UI_T_NUM, 0, 1, "1: reduced (the original's purple)", K_NUM, O(cut), sizeof(int), NUI_ST_STATS) \
-    X("field.status.stat[].shown", UI_T_NUM, -1, 999, "What the cell shows: the value with the item when it changes it, else the value now", K_SHOWN, 0, 0, NUI_ST_STATS) \
+    X("field.status.stat[].shown", UI_T_NUM, -1, 9999, "What the cell shows: the value with the item when it changes it, else the value now", K_SHOWN, 0, 0, NUI_ST_STATS) \
     X("field.status.slot", UI_T_LIST, 0, 3, "The partner's three Digimon slots", K_ROWS, 0, 0, 3) \
     X("field.status.slot[].name", UI_T_STR, 0, 0, "The Digimon's name", K_STR, O(slot), SZ(slot[0]), 3) \
     X("field.status.slot[].level", UI_T_NUM, -1, 99, "Its level; -1 none", K_NUM, O(slot_level), sizeof(int), 3) \

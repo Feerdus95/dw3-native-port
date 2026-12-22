@@ -268,6 +268,13 @@ int main(void) {
     }
     s_no_names = 1;
     check(strcmp(shown(native_rando_talk(CHEST_ENTRY | 0x8064), 0), "got|") == 0, "no names, no crash", 0);
+    { /* tamer_level's CHESTS: only the amount changes */
+        const char *lines[2] = {"no", "Found|1000 BIT x2"};
+
+        check(strcmp(shown(native_gain_line(file_of(lines, 2, NULL), 1, 1750), 0), "Found|1750 BIT x2") == 0, "a gift's line", 0);
+        lines[1] = "Found|1 600 BIT";
+        check(strcmp(shown(native_gain_line(file_of(lines, 2, NULL), 1, 2000), 0), "Found|2000 BIT") == 0, "a gift's line in French", 0);
+    }
     puts(s_bad ? "FAILED" : "ok");
     return s_bad != 0;
 }

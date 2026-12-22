@@ -1,0 +1,80 @@
+--- a/src/menus/gym/screen.c
++++ b/src/menus/gym/screen.c
+@@ -46,15 +46,15 @@
+         win->level[1]->setNumber(win->level[1], 0, totals.fields.level);
+         win->level[1]->setRightAlign(win->level[1], 1);
+         win->hp[0]->setString(win->hp[0], FILE_CACHE.load(STGTRAIN_TEXT), 2);
+-        win->hp[1]->setNumber(win->hp[1], 0, totals.fields.hp);
+-        win->hp[2]->setNumber(win->hp[2], 0, totals.fields.maxHp);
++        CELL_NUMBER(win->hp[1], totals.fields.hp, 0);
++        CELL_NUMBER(win->hp[2], totals.fields.maxHp, 2);
+         for (i = 1; i < 3; i++) {
+             win->hp[i]->setPalette(win->hp[i], PALETTE_WHITE);
+             win->hp[i]->setRightAlign(win->hp[i], 1);
+         }
+         win->mp[0]->setString(win->mp[0], FILE_CACHE.load(STGTRAIN_TEXT), 3);
+-        win->mp[1]->setNumber(win->mp[1], 0, totals.fields.mp);
+-        win->mp[2]->setNumber(win->mp[2], 0, totals.fields.maxMp);
++        CELL_NUMBER(win->mp[1], totals.fields.mp, 0);
++        CELL_NUMBER(win->mp[2], totals.fields.maxMp, 2);
+         for (i = 1; i < 3; i++) {
+             win->mp[i]->setPalette(win->mp[i], PALETTE_WHITE);
+             win->mp[i]->setRightAlign(win->mp[i], 1);
+@@ -85,7 +85,7 @@
+     if (show) {
+         GAME.funcs.computeStats(GAME.funcs.getPartyMember(screen->partner), &totals);
+         for (i = 0; i < 6; i++) {
+-            win->stats[i]->setNumber(win->stats[i], 0, totals.fields.battle[i]);
++            CELL_NUMBER(win->stats[i], totals.fields.battle[i], 2);
+             win->stats[i]->setRightAlign(win->stats[i], 1);
+             win->stats[i]->setPalette(win->stats[i], PALETTE_WHITE);
+         }
+@@ -99,7 +99,7 @@
+             win->stats[4]->setPalette(win->stats[4], PALETTE_PURPLE);
+         }
+         for (i = 0; i < 7; i++) {
+-            win->resistances[i]->setNumber(win->resistances[i], 0, totals.fields.resist[i]);
++            CELL_NUMBER(win->resistances[i], totals.fields.resist[i], 2);
+             win->resistances[i]->setRightAlign(win->resistances[i], 1);
+             win->resistances[i]->setPalette(win->resistances[i], PALETTE_WHITE);
+         }
+@@ -151,8 +151,8 @@
+     GAME.funcs.getPartnerStats(partner);
+     GAME.funcs.computeStats(partner, &totals);
+     win->hp[0]->setString(win->hp[0], FILE_CACHE.load(STGTRAIN_TEXT), 2);
+-    win->hp[1]->setNumber(win->hp[1], 0, totals.fields.hp);
+-    win->hp[2]->setNumber(win->hp[2], 0, totals.fields.maxHp);
++    CELL_NUMBER(win->hp[1], totals.fields.hp, 0);
++    CELL_NUMBER(win->hp[2], totals.fields.maxHp, 2);
+     for (i = 1; i < 3; i++) {
+         win->hp[i]->setRightAlign(win->hp[i], 1);
+     }
+@@ -164,8 +164,8 @@
+         win->hp[2]->setPalette(win->hp[2], PALETTE_WHITE);
+     }
+     win->mp[0]->setString(win->mp[i], FILE_CACHE.load(STGTRAIN_TEXT), 3);
+-    win->mp[1]->setNumber(win->mp[1], 0, totals.fields.mp);
+-    win->mp[2]->setNumber(win->mp[2], 0, totals.fields.maxMp);
++    CELL_NUMBER(win->mp[1], totals.fields.mp, 0);
++    CELL_NUMBER(win->mp[2], totals.fields.maxMp, 2);
+     for (i = 1; i < 3; i++) {
+         win->mp[i]->setRightAlign(win->mp[i], 1);
+     }
+@@ -189,7 +189,7 @@
+         win->stats[4]->setPalette(win->stats[4], PALETTE_PURPLE);
+     }
+     for (i = 0; i < 6; i++) {
+-        win->stats[i]->setNumber(win->stats[i], 0, *(totals.fields.battle + i));
++        CELL_NUMBER(win->stats[i], *(totals.fields.battle + i), 2);
+         win->stats[i]->setRightAlign(win->stats[i], 1);
+         if (before->fields.battle[i] < *(totals.fields.battle + i)) {
+             win->stats[i]->setPalette(win->stats[i], PALETTE_BLUE);
+@@ -198,7 +198,7 @@
+         }
+     }
+     for (i = 0; i < 7; i++) {
+-        win->resistances[i]->setNumber(win->resistances[i], 0, *(totals.fields.resist + i));
++        CELL_NUMBER(win->resistances[i], *(totals.fields.resist + i), 2);
+         win->resistances[i]->setRightAlign(win->resistances[i], 1);
+         if (before->fields.resist[i] < *(totals.fields.resist + i)) {
+             win->resistances[i]->setPalette(win->resistances[i], PALETTE_BLUE);

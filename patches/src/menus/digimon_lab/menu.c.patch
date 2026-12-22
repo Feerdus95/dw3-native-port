@@ -1,5 +1,5 @@
---- a/src/menus/digimon_lab/menu.c	2026-11-16 13:11:52.429487100 -0300
-+++ b/src/menus/digimon_lab/menu.c	2026-11-16 13:11:54.226513400 -0300
+--- a/src/menus/digimon_lab/menu.c
++++ b/src/menus/digimon_lab/menu.c
 @@ -2,6 +2,128 @@
  
  #include "menus/digimon_lab.h"
@@ -153,7 +153,14 @@
              windows->statValues[i]->setDepth(windows->statValues[i], menu->depth - 1);
          }
          if (member < 0) {
-@@ -75,7 +203,10 @@
+@@ -69,13 +197,16 @@
+                 windows->statValues[i]->setString(windows->statValues[i], FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x12);
+             }
+         } else {
+-            windows->statValues[i]->setNumber(windows->statValues[i], 0, totals.stats[STGDGLAB_menuStats[i]]);
++            CELL_NUMBER(windows->statValues[i], totals.stats[STGDGLAB_menuStats[i]], i == 2 || i == 4 ? 2 : 0);
+         }
+         windows->statValues[i]->setRightAlign(windows->statValues[i], 1);
      }
      pos = &STGDGLAB_data.layout[10];
      if (windows->name == NULL) {
@@ -347,3 +354,4 @@
 +        native_lay_end();
      }
  }
+ 

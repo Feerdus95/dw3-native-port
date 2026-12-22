@@ -277,6 +277,7 @@ static int glyph_index(unsigned cp) {
     if (cp == '?') return 0xE6 - 4;
     if (cp == '!') return 0xE7 - 4;
     if (cp == '~' || cp == 0x30FB) return (cp == '~' ? 0xE9 : 0xE5) - 4; /* the name entry's signs (font codes E9, E5) */
+    if (cp >= 0xE142 && cp <= 0xE1E9) return (int)(cp - 0xE100) - 4; /* the game's kana, as ui_game.c names them */
     if (cp > UI_ICON && cp <= UI_ICON + 0x3A) return 230 + (int)(cp - UI_ICON) - 1; /* the font's own icons */
     for (i = 1; i < (int)sizeof UI_DISC_P1; i++) {
         if (UI_DISC_P1[i] && (unsigned)(unsigned char)UI_DISC_P1[i] == cp) return 230 + i - 1;

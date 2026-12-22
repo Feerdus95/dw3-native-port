@@ -1,6 +1,6 @@
---- a/include/engine/text.h	2026-11-17 16:04:04.601499700 -0300
-+++ b/include/engine/text.h	2026-11-17 16:04:04.643428600 -0300
-@@ -186,6 +186,17 @@
+--- a/include/engine/text.h
++++ b/include/engine/text.h
+@@ -186,6 +186,19 @@
      /* 0x168 */ s32 (*isFinished)(); /* s32: callers don't truncate the result to a byte */
      /* 0x16C */ s32 (*isVisible)(); /* s32: callers don't truncate the result to a byte */
      /* 0x170 */ s32 (*isWaitingForButton)();
@@ -10,6 +10,8 @@
 +    s16 clipR;
 +    /* the port's: RETRAD cuts a longer line at this screen column and scrolls it, instead of at the screen's right edge (0 = the edge) */
 +    s16 fitRight;
++    /* the port's: a number with a digit more than its place, drawn closer (native_text_number): how far it is moved to the right, plus 1 */
++    s16 narrow;
 +    /* the port's: the text shown and when it was set, so a scrolling line starts from its beginning */
 +    char *marqueeText;
 +    s32 marqueeId;
@@ -18,3 +20,15 @@
  } TextWindow;
  
  /* Where the parts of a TalkBox go, for each of its four types */
+@@ -377,4 +390,11 @@
+ extern Glyph FONT_ICONS_3[];
+ extern TalkBoxLayout TALK_BOX_LAYOUTS[];
+ 
++#ifdef NATIVE
++void native_text_number(TextWindow *obj, s32 value, s32 shift);
++#define CELL_NUMBER(window, value, shift) native_text_number(window, value, shift) /* tamer_level's stats have a digit more */
++#else
++#define CELL_NUMBER(window, value, shift) (window)->setNumber(window, 0, value)
++#endif
++
+ #endif /* DW3_TEXT_H */

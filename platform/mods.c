@@ -59,6 +59,7 @@ int native_encounter_step(int rate, int faster) {
     return rate;
 }
 
+int g_fishing_precise = 0; /* fishing_precise = 1: X stops the fishing gauge at once (patches: field/field_mode/gauge.c) */
 int g_steal_pity = 0; /* steal_pity = 1: each failed steal against a species adds 1% to the next try against it (patches: battle/battle_mode/rolls.c) */
 unsigned short g_steal_misses[NATIVE_STEAL_IDS]; /* steal_pity: the failed steals by the enemy's battle id since the last steal; memory only, never saved */
 int g_battle_form_name = 0; /* battle_form_name = 1: the HUD names the partner's current form (patches: battle/battle_mode/hud.c) */
