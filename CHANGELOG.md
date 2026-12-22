@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Randomizer** (the launcher's new tab): a new game out of a seed that can be shared, in ten categories: wild Digimon, bosses, partners, techniques, digivolutions, shops and auctions, chests, cards, music and backdrops, plus the battles' EXP and bits in %. Enemies are as strong as the place they take, chests and auctions name what they really give, and what the story needs stays where it was. Each run has its own memory card, so your saves aren't touched, and a spoiler file. After dmw3-randomizer by markisha64 (MIT), written anew.
+
 ## v1.7.0
 
 - **Digilog: the Epic Weapons.** Each of the five (Invincible, Eternally, Super Nova, Punishment, Muramasa) is a side quest from its first piece on. It names the next step and its place: the part to buy and where (shown as needed), the smith for the partner in the party (on the Seabed, the pier to call Submarimon from), MetalEtemon last, and his order (the weapon to forge first). In the post-game it points to the underground smiths where the story's are gone.

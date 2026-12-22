@@ -9,6 +9,9 @@ The native port of Digimon World 2003 builds on the work of others:
   Fast text: the text boxes reading X held as well as pressed, outside battles.
 - **[ddw3](https://github.com/markisha64/ddw3)** (markisha64, Zenithsiz). A decompilation of the game, whose
   `mklang-file` encodes the extra starter packs' texts in the game's own text format (`tools/packs_text.py`).
+- **[dmw3-randomizer](https://github.com/markisha64/dmw3-randomizer)** (MIT License, by markisha64). What the Randomizer draws and
+  how: the port's is written anew in C (`platform/rando*.c`) and makes its own games out of a seed. Its licence is in
+  `platform/dmw3-randomizer-LICENSE.md`.
 - **[Flawe's Mod](https://www.romhacking.net/hacks/9376/)** (by Flawe, on Romhacking). The idea of Fast travel: no part
   of it is copied, the port's goes through the game's own doors.
 - **[dw2_decomp](https://github.com/Wyrelade/Digimon-World-2-Decomp)** (CC0, by Wyrelade and its contributors). The
