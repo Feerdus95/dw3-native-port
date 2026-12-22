@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.9.0
+
 - **Tamer level** (Mods tab and the launcher; `tamer_level`, off by default; #33). After justinrowe25-sudo's idea. The EXP of all your partners together levels up the Tamer, and the points go into a skill tree:
   - **58 skills in six branches**: combat, technique, raising, exploration, trade and fishing. Each has four tiers, opened by the badges (Seiryu, Byakko, Genbu), and ends in one of two last skills. A point a level, up to 99, and 15 more for things done once.
   - **TAMER**, a new row of the field menu: a summary and a page for each branch, in the original interface and in classic-edit. Points can be taken back for BIT: a skill's in its page, or all of them in the summary.
