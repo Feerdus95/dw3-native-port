@@ -366,7 +366,7 @@ static void change(int item, int dir) {
 /* native.ini's "key = value" lines get the new values; missing keys are
    added, the bindings' only when not the default */
 static void save(void) {
-    enum { ALL = 128 }; /* options_list.h's, the four below and the bindings' 32 */
+    enum { ALL = 192 }; /* options_list.h's, the four below and the bindings' 32 */
     char path[1100], tmp[1110], line[1200], key[32], names[ALL][32], vals[ALL][64];
     int done[ALL] = {0}, i, n = 0, ok = 0;
     size_t len = 0;
