@@ -19,23 +19,25 @@
                  for (j = 0; j < 2; j++) {
                      children->options[j]->setString(children->options[j], FILE_CACHE.getEntry(FIELDSTG_choices[task->type].text + (TEXT_FILE(1) << 16)), j + 2);
                  }
-@@ -67,6 +79,15 @@
+@@ -67,6 +79,17 @@
              }
              break;
          case 3:
 +#ifdef NATIVE
 +            if (task->type == NATIVE_CHOICE_SERVER) {
-+                if (task->selection == 0) {
-+                    native_switch_server();
++                if (task->selection != 0) {
++                    task->state = TASK_KILL;
++                    break;
 +                }
-+                task->state = TASK_KILL;
++                children->event = FIELDSTG_startEvent(NATIVE_SERVER_LEAVE);
++                task->substate++;
 +                break;
 +            }
 +#endif
              children->event = FIELDSTG_startEvent(task->selection == 0 ? FIELDSTG_choices[task->type].events[0] : FIELDSTG_choices[task->type].events[1]);
              task->substate++;
              break;
-@@ -133,3 +154,29 @@
+@@ -133,3 +156,202 @@
  ASK_CHOICE(13)
  ASK_CHOICE(14)
  ASK_CHOICE(15)
@@ -49,19 +51,192 @@
 +    return task;
 +}
 +
-+/* Yes: the other server's Login Room, where its stage starts the player, with the login's sound */
-+void native_switch_server(void) {
-+    s32 mode = GAME.funcs.getMode() == NATIVE_LOGIN_ASUKA ? NATIVE_LOGIN_AMATERASU : NATIVE_LOGIN_ASUKA;
-+    s32 x;
-+    s32 y;
-+    s32 dir;
++/* The Login Rooms' four pads: where the beam's map objects go for each (the
++   first and the third are the stages' own tileEffectPlaces) and where the
++   player stands on it (event 5's, from the third) */
++static const s16 SERVER_PADS[4][4] = {
++    {112, 274, 144, 287}, {224, 298, 256, 311}, {336, 274, 368, 287}, {351, 362, 383, 375},
++};
 +
-+    if (!native_stage_start(mode, &x, &y, &dir)) {
++/* The beam of the first login (WSTAG225's updateTileEffect): the frames of the
++   map objects of animations 1 to 3 and their times; 0x12C hides it, 0xFF ends */
++static const s16 BEAM_FRAMES[3][20][2] = {
++    {{70, 4}, {71, 4}, {70, 4}, {71, 4}, {0xFF, 0}},
++    {{0x12C, 16}, {72, 4}, {73, 4}, {74, 4}, {73, 4}, {75, 6}, {76, 6}, {77, 14}, {78, 114},
++     {79, 6}, {80, 6}, {81, 6}, {82, 6}, {83, 6}, {84, 8}, {0xFF, 0}},
++    {{0x12C, 56}, {85, 6}, {86, 6}, {87, 4}, {88, 4}, {89, 4}, {90, 4}, {88, 4}, {89, 4}, {90, 4},
++     {88, 4}, {89, 4}, {90, 4}, {88, 4}, {89, 4}, {90, 4}, {88, 4}, {89, 4}, {90, 4}, {0xFF, 0}},
++};
++#define BEAM_FULL 70  /* the beam covers the player, who goes */
++#define BEAM_FADES 180 /* and comes, as in event 5 */
++#define BEAM_END 210
++#define SOUND_LOGINEF 0xCC0001 /* in MUSIC_DIGIMON_LAB's bank (field/stage.h) */
++
++typedef struct ServerBeam {
++    TASK_HEADER(ServerBeam);
++    s32 arriving;
++    s32 phase; /* 0 the walk to the pad's middle or the wait before the beam, 1 the beam, 2 left */
++    s32 time;
++} ServerBeam;
++
++static s32 serverPad; /* the pad the player leaves from, and so comes out at */
++static s32 serverPadArmed; /* the player has been off the pads: the next one asks */
++
++/* The beam's map objects at TIME of its animations; hidden past their ends */
++static void showBeam(s32 time) {
++    static const s8 Y[3] = {0, -47, -47};
++    const s16 *pad = SERVER_PADS[serverPad];
++    StageTile *tile;
++
++    for (tile = FIELDSTG_state.objects; tile->margin != 0; tile++) {
++        const s16(*frame)[2];
++        s32 left = time;
++
++        if (tile->anim < 1 || tile->anim > 3) {
++            continue;
++        }
++        frame = BEAM_FRAMES[tile->anim - 1];
++        while ((*frame)[0] != 0xFF && left >= (*frame)[1]) {
++            left -= (*frame)[1];
++            frame++;
++        }
++        tile->x = pad[0];
++        tile->y = pad[1] + Y[tile->anim - 1];
++        tile->sortY = pad[1] + 30;
++        tile->visible = (*frame)[0] != 0xFF && (*frame)[0] != 0x12C;
++        tile->frame = tile->visible ? (*frame)[0] : 0;
++    }
++}
++
++/* The switch of servers: the player goes to the pad's middle and the partners
++   to it, the beam takes them and the field is left for the other Login Room;
++   there the beam brings the player on the same pad. An event's task
++   (FIELDSTG_startEvent), so the characters are held */
++static void runServerBeam(ServerBeam *task, void **children) {
++    const s16 *pad = SERVER_PADS[serverPad];
++    Actor *player = TASK_REGISTRY.funcs.find(FIELD_TASK_ACTOR, -1, 0);
++    s32 dt = GFX.funcs.getFrameTime();
++    s32 before;
++
++    if (player == NULL) {
 +        return;
 +    }
-+    SOUND.playSound(0xCC0001); /* SOUND_LOGINEF (field/stage.h): the Login Rooms' own bank */
-+    GAME.place = 0;
-+    GAME.placeArg = 0;
-+    FIELDSTG_leaveField(mode, -1, x, y, dir);
++    if (dt > 4) {
++        dt = 4;
++    }
++    switch (task->state) {
++    case TASK_INIT:
++    default:
++        if (task->arriving) {
++            player->pos.x = 0; /* not drawn */
++            player->pos.y = 0;
++            FIELDSTG_pointCamera(1, pad[2], pad[3]);
++        } else {
++            FIELDSTG_haltPartners();
++            FIELDSTG_pointCamera(0, pad[2], pad[3]);
++            player->setGoal(player, pad[2], pad[3], 1);
++        }
++        task->nextState(task);
++        break;
++    case TASK_RUN:
++        before = task->time;
++        task->time += dt;
++        switch (task->phase) {
++        case 0:
++            /* no longer than 90, should something be in the way */
++            if (task->time < 40 || (!task->arriving && player->isWalking(player) && task->time < 90)) {
++                break;
++            }
++            if (!task->arriving) {
++                player->setPose(player, 1, 1);
++            }
++            SOUND.playSound(SOUND_BANK(FIELDSTG_state.music) == SOUND_BANK(SOUND_LOGINEF) ? SOUND_LOGINEF : SOUND_DIGIMENT);
++            task->time = 0;
++            task->phase = 1;
++            showBeam(0);
++            break;
++        case 1:
++            showBeam(task->time);
++            if (!task->arriving && before < BEAM_FULL && task->time >= BEAM_FULL) {
++                player->pos.x = 0;
++                player->pos.y = 0;
++            }
++            if (task->arriving && before < BEAM_FADES && task->time >= BEAM_FADES) {
++                player->pos.x = pad[2] << 8;
++                player->pos.y = pad[3] << 8;
++                player->setPose(player, 1, 1);
++            }
++            if (task->time < BEAM_END) {
++                break;
++            }
++            task->phase = 2;
++            if (task->arriving) {
++                FIELDSTG_followWithCamera(0, player->key1);
++                task->setState(task, TASK_KILL);
++                break;
++            }
++            /* the event stays, and holds the characters, until the field is gone */
++            GAME.place = 0;
++            GAME.placeArg = 0;
++            g_field_event = NATIVE_SERVER_ARRIVE;
++            FIELDSTG_leaveField(GAME.funcs.getMode() == NATIVE_LOGIN_ASUKA ? NATIVE_LOGIN_AMATERASU : NATIVE_LOGIN_ASUKA, -1, 0, 0, 1);
++            break;
++        }
++        break;
++    case TASK_DONE:
++    case TASK_KILL:
++        break;
++    }
++}
++
++void *FIELDSTG_leaveServer(void) {
++    return createTask(runServerBeam, sizeof(ServerBeam), 0);
++}
++
++void *FIELDSTG_enterServer(void) {
++    ServerBeam *task = createTask(runServerBeam, sizeof(ServerBeam), 0);
++
++    task->arriving = 1;
++    serverPadArmed = 0;
++    return task;
++}
++
++/* The player's control (field_mode/actor_control.c), each frame it has it: 1
++   once the player steps on a pad of a Login Room, with fast travel on and the
++   other one visited, and the question is asked; again after stepping off */
++s32 native_server_pad(void) {
++    s32 mode = GAME.funcs.getMode();
++    s32 other = mode == NATIVE_LOGIN_ASUKA ? NATIVE_LOGIN_AMATERASU : NATIVE_LOGIN_ASUKA;
++    Actor *player;
++    FieldTask *field;
++    s32 i;
++
++    if (!g_fast_travel || (mode != NATIVE_LOGIN_ASUKA && mode != NATIVE_LOGIN_AMATERASU) || FIELDSTG_state.acting != 0) {
++        return 0;
++    }
++    player = TASK_REGISTRY.funcs.find(FIELD_TASK_ACTOR, -1, 0);
++    field = TASK_REGISTRY.funcs.find(FIELD_TASK_FIELD, -1, -1);
++    if (player == NULL || field == NULL || field->state != TASK_RUN) {
++        return 0;
++    }
++    for (i = 0; i < 4; i++) {
++        s32 x = player->tile.x - SERVER_PADS[i][2];
++        s32 y = (player->tile.y - SERVER_PADS[i][3]) * 2;
++
++        if (x * x + y * y <= 18 * 18) {
++            break;
++        }
++    }
++    if (i == 4) {
++        serverPadArmed = 1;
++        return 0;
++    }
++    if (!serverPadArmed || FLAGS_00.checkCondition((other & 0xFF) | 0x2000, 1) != 1) {
++        return 0;
++    }
++    serverPadArmed = 0;
++    serverPad = i;
++    ((FieldChildren *)field->children)->event = FIELDSTG_startEvent(NATIVE_SERVER_EVENT);
++    return 1;
 +}
 +#endif

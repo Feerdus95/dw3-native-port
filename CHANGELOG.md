@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Fast travel reaches the other server again.** v1.6.0 kept it within the server you were on, and X on the other one's map did nothing. Reported by Netska.
+- **The Login Rooms' pads switch servers** (with Fast travel on), in place of the clerk. Stepping on any of the four asks, and the light beam of the first login takes you away and brings you out on the same pad of the other server's Login Room.
+
 ## v1.6.0
 
 - **The post-game world is alive.** After Galacticmon, the extra chapter has its own maps for only part of the world; the rest stood empty (nobody there, the crisis music still on). Those maps now show their last story state: their people, shops, card players and rematches come back, and the crisis music is over. The save keeps the original's value, so the card still loads in the original game.

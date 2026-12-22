@@ -335,16 +335,20 @@ int native_story_progress(void); /* GAME.progress as the field's conditions see 
 int native_story_world(void); /* the same for the world out of a field (the journal) */
 int native_battles_count(const void *list); /* a stage's FieldBattles list's length, 30 for another list (stagemods.c) */
 /* The servers are switched at their Login Rooms (WSTAG225 and WSTAG226, in the
-   extra chapter WSTAG925): after the clerk's talk, once the player has been to
-   the other one, a yes/no question of FIELDSTG_runChoice's logs in there
-   (with fast travel on, which stays within the server the player is on) */
+   extra chapter WSTAG925): with fast travel on, once the player has been to the
+   other one, stepping on one of the four pads asks (FIELDSTG_runChoice) and the
+   first login's beam takes the player there (field_mode/choice.c) */
 #define NATIVE_LOGIN_ASUKA 519
 #define NATIVE_LOGIN_AMATERASU 630
-#define NATIVE_SERVER_EVENT 7999 /* no stage's: FIELDSTG_startEvent's own (field_mode/event.c) */
+#define NATIVE_SERVER_EVENT 7999 /* no stage's: FIELDSTG_startEvent's own (field_mode/event.c): the question, */
+#define NATIVE_SERVER_LEAVE 7998 /* leaving */
+#define NATIVE_SERVER_ARRIVE 7997 /* and arriving */
 #define NATIVE_CHOICE_SERVER 16 /* past FIELDSTG_choices */
 #define NATIVE_SERVER_TEXTS 276 /* in native_packs_text: the questions (to Amaterasu, to Asuka), then yes and no */
 void *FIELDSTG_askServer(void);
-void native_switch_server(void);
+void *FIELDSTG_leaveServer(void);
+void *FIELDSTG_enterServer(void);
+int native_server_pad(void); /* the player's control: 1 when a pad asks */
 
 /* Soft shadows (soft_shadows, the options menu): the field's actors' shadow
    subtracted from the ground rather than a grey disc over it, and on the

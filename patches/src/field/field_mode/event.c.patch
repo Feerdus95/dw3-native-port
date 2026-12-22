@@ -143,18 +143,20 @@
                          pc += 4;
                          break;
                      }
-@@ -253,7 +318,17 @@
+@@ -253,7 +318,19 @@
      Task *other;
      s32 text;
  
 +#ifdef NATIVE
-+    /* the Login Rooms' question (native.h), which no stage lists */
++    /* the Login Rooms' question, leaving and arriving (native.h), which no stage lists */
 +    static FieldEvent serverEvents[] = {
 +        {NATIVE_SERVER_EVENT, NULL, 0, FIELDSTG_askServer, NULL},
++        {NATIVE_SERVER_LEAVE, NULL, 0, FIELDSTG_leaveServer, NULL},
++        {NATIVE_SERVER_ARRIVE, NULL, 0, FIELDSTG_enterServer, NULL},
 +        {-1, NULL, 0, NULL, NULL},
 +    };
 +
-+    for (entry = id == NATIVE_SERVER_EVENT ? serverEvents : FIELDSTG_state.events; entry->id != -1; entry++) {
++    for (entry = id >= NATIVE_SERVER_ARRIVE && id <= NATIVE_SERVER_EVENT ? serverEvents : FIELDSTG_state.events; entry->id != -1; entry++) {
 +#else
      for (entry = FIELDSTG_state.events; entry->id != -1; entry++) {
 +#endif

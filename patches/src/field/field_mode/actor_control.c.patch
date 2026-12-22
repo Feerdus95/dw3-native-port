@@ -1,16 +1,19 @@
 --- a/src/field/field_mode/actor_control.c
 +++ b/src/field/field_mode/actor_control.c
-@@ -393,6 +393,9 @@
+@@ -393,6 +393,12 @@
      s32 forced;
  
      if (FIELDSTG_state.menuOpen == 0 && FIELDSTG_state.busy == 0 && FIELDSTG_state.battleStarting == 0) {
 +#ifdef NATIVE
 +        native_skip_free(); /* skip_scenes: the player has the controls, a skip under way stops (native.h) */
++        if (native_server_pad()) { /* a Login Room's pad asks for the other server (native.h) */
++            return;
++        }
 +#endif
          pad = (PAD.getHeld(0) >> PAD_UP) & 0xF;
          pressed = (PAD.getPressed(0) & (1 << PAD_CROSS)) != 0;
          forced = FLAGS_00.checkCondition(FIELD_FLAG_TALK_AHEAD, 1);
-@@ -752,6 +755,269 @@
+@@ -752,6 +758,269 @@
      return actor->animDone;
  }
  
@@ -280,7 +283,7 @@
  /* The layer's sorted callback that draws an actor: its frame from its image,
   * mirrored for the directions 5 and up, and, when it has one, its shadow, a
   * sprite with its own texture page. The match depends on the shadow's y offset
-@@ -773,6 +1039,15 @@
+@@ -773,6 +1042,15 @@
          layer->getScroll(layer, &scroll);
          pos.x -= scroll.x;
          pos.y -= scroll.y;
@@ -296,7 +299,7 @@
          prim.any = GFX.funcs.getPrim();
          pos.y -= actor->z >> 8;
          setPolyFT4(prim.ft4);
-@@ -811,6 +1086,10 @@
+@@ -811,6 +1089,10 @@
          addPrim(ot, prim.any);
          pos.y += actor->z >> 8;
          prim.ft4++;
@@ -307,7 +310,7 @@
          if (actor->hasShadow != 0) {
              ot = layer->getOtEntry(layer, actor->depth + 1);
              shadow = actor->fieldImage;
-@@ -823,9 +1102,17 @@
+@@ -823,9 +1105,17 @@
              prim.sprt->w = 0x20;
              prim.sprt->h = 0x10;
              prim.sprt->clut = getClut(shadow->shadow.clutX, shadow->shadow.clutY);
@@ -326,7 +329,7 @@
              addPrim(ot, prim.any);
              prim.tpage++;
          }
-@@ -874,6 +1161,9 @@
+@@ -874,6 +1164,9 @@
      s32 i;
      ActorImage *image;
  
@@ -336,40 +339,3 @@
      set = actor->animSet;
      file = actor->animFile & 0xFFFF0000;
      if (actor->loadedSet != set) {
-@@ -1299,6 +1589,26 @@
-     }
- }
- 
-+#ifdef NATIVE
-+/* The Login Rooms' clerk (native.h), with fast travel on: after the talk,
-+   once the player has been to the other server's Login Room, the question
-+   to log in to it */
-+static void nativeOfferServer(Actor *actor) {
-+    s32 mode = GAME.funcs.getMode();
-+    s32 other = mode == NATIVE_LOGIN_ASUKA ? NATIVE_LOGIN_AMATERASU : NATIVE_LOGIN_ASUKA;
-+    FieldTask *field;
-+
-+    if (!g_fast_travel || (mode != NATIVE_LOGIN_ASUKA && mode != NATIVE_LOGIN_AMATERASU) || (actor->key1 != 0x20 && actor->key1 != 0xD) ||
-+        FLAGS_00.checkCondition((other & 0xFF) | 0x2000, 1) != 1 || FIELDSTG_state.busy != 0) {
-+        return;
-+    }
-+    field = TASK_REGISTRY.funcs.find(FIELD_TASK_FIELD, -1, -1);
-+    if (field != NULL) {
-+        ((FieldChildren *)field->children)->event = FIELDSTG_startEvent(NATIVE_SERVER_EVENT);
-+    }
-+}
-+#endif
-+
- /* ACTOR_TALK: the character's first talk whose conditions hold, then the
-    player's control back and the talk's flag actions */
- static inline void runTalk(Actor *actor, ActorChildren *children) {
-@@ -1350,6 +1660,9 @@
-                 FLAGS_00.applyActions(actor->talkActions);
-             }
-             FIELDSTG_state.acting = 0;
-+#ifdef NATIVE
-+            nativeOfferServer(actor);
-+#endif
-         }
-         break;
-     }
