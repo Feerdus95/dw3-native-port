@@ -291,7 +291,7 @@ strings = [
 	"Sein Schmied ist am Meeresgrund: ruf\nSubmarimon am Steg hier.",
 	"Bring es mit seinem Teil zu MetalEtemon\nbei Kulon Weapons in Kulon Pit.",
 	"MetalEtemon schmiedet die fünf der Reihe\nnach. Schmiede zuerst die gezeigte.",
-	"Nach der Geschichte ist dieser Schmied\nunter der Erde: alle 8 Partner, St. 45.",
+	"Shadramon will Agumon ab Stufe 45\nsehen, mit der Alten Klaue und Teil.",
 	"Die vier Anführer wollen eine Revanche,\naber nur mit den fünf Epischen Waffen.",
 	"Ein Anführer wartet hier auf Revanche.\nBring die fünf Epischen Waffen.",
 	"Alle vier Anführer bekämpft. Die Arena-\nEmpfangsdame bringt dich zu Kurt.",
@@ -301,4 +301,6 @@ strings = [
 	"[name]Mr. Smith[name]Es bietet wohl\nkeiner mehr.[pause][clear]{1}\nfür {2} BIT![pause][clear]Gratulation![pause][clear]Ich übertrage das\nItem jetzt an\ndeinen Satelliten![pause]",
 	"[name]Mr. Smith[name]Oin oink oooink![pause][clear]Oink, oin,\n{1}![pause][clear]Oi oinioi oinoink\noinnk oin oinkk oi\n{2} BIT![pause]",
 	"[name]Mr. Smith[name]Oin oink oioink\noink oioink oink.[pause][clear]{1}\noionko {2} BIT![pause][clear]Oinkoinnnk\noi oink oi oiii![pause][clear]Oi oinkoo\noinoiko oin\noioinnnk oink![pause]",
+	"Depthmon will Guilmon ab Stufe 45 sehen.\nRuf Submarimon am Steg hier.",
+	"Ponchomon will Renamon ab Stufe 45\nsehen, mit dem Alten Stab und Teil.",
 ]

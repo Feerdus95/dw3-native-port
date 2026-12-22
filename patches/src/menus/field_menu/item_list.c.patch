@@ -81,7 +81,7 @@
          STSTATUS_drawItemList(panel);
          break;
      case TASK_DONE:
-@@ -367,3 +422,1228 @@
+@@ -367,3 +422,1230 @@
      panel->list = list;
      return panel;
  }
@@ -116,7 +116,9 @@
 +#define TEXT_FORGE_SEABED 289
 +#define TEXT_FORGE_METALETEMON 290
 +#define TEXT_FORGE_ORDER 291
-+#define TEXT_FORGE_UNDERGROUND 292
++#define TEXT_FORGE_SHADRAMON 292 /* the post-game's, who asks for the partner by name */
++#define TEXT_FORGE_DEPTHMON 302
++#define TEXT_FORGE_PONCHOMON 303
 +#define TEXT_EXTRA_WEAPONS 293
 +#define TEXT_EXTRA_LEADER 294
 +#define TEXT_EXTRA_KURT 295
@@ -408,12 +410,12 @@
 +    { -0x09C, HOLD(0x9A), 1, 0x2C6, TEXT_FORGE_SHOP(1), HOLD(0x97), 0, 0x97 },
 +    { -0x09C, HOLD(0x9A), 1, 0x21F, TEXT_FORGE_SEABED, SPECIAL_GUILMON_IN_PARTY, 1 }, /* Depthmon, under Shell Beach (Asuka) */
 +    { -0x09C, HOLD(0x9A), 1, 0x266, TEXT_FORGE_SEABED, SPECIAL_VEEMON_IN_PARTY, 1 }, /* under the Lake of Ice */
-+    { -0x09C, HOLD(0x9A), 1, 0x2E4, TEXT_FORGE_UNDERGROUND, PROGRESS(STORY_EXTRA), 1 }, /* the post-game: WSTAG964's, all partners */
++    { -0x09C, HOLD(0x9A), 1, 0x21F, TEXT_FORGE_DEPTHMON, PROGRESS(STORY_EXTRA), 1 }, /* the post-game: Guilmon's; Agumon's pier is the extra chapter's, WSTAG964's asks for all partners */
 +    { -0x09C, HOLD(0x9A), 1, 0x28E, TEXT_FORGE_SEABED, SPECIAL_AGUMON_IN_PARTY, 1 }, /* under Shell Beach (Amaterasu) */
 +    { -0x09C, HOLD(0x9A), 1, 0x21F, TEXT_EPIC(0) }, /* no partner of its */
 +    { -0x09C, HOLD(0x99), 1, 0x2C4, TEXT_FORGE_SHOP(0), HOLD(0x96), 0, 0x96 },
-+    { -0x09C, HOLD(0x99), 1, 0x2BE, TEXT_FORGE_SMITH, SPECIAL_AGUMON_IN_PARTY, 1 }, /* Shadramon, the Secret Room */
-+    { -0x09C, HOLD(0x99), 1, 0x2EA, TEXT_FORGE_UNDERGROUND, PROGRESS(STORY_EXTRA), 1 }, /* the post-game: WSTAG970's, the others' fields are the extra chapter's */
++    { -0x09C, HOLD(0x99), 1, 0x2BE, TEXT_FORGE_SMITH, SPECIAL_AGUMON_IN_PARTY, 1 }, /* Shadramon, the Sewers (West Sector) */
++    { -0x09C, HOLD(0x99), 1, 0x2BE, TEXT_FORGE_SHADRAMON, PROGRESS(STORY_EXTRA), 1 }, /* the post-game: Agumon's, the others' fields are the extra chapter's */
 +    { -0x09C, HOLD(0x99), 1, 0x28E, TEXT_FORGE_SMITH, SPECIAL_GUILMON_IN_PARTY, 1 }, /* Shell Beach (Amaterasu) */
 +    { -0x09C, HOLD(0x99), 1, 0x294, TEXT_FORGE_SMITH, SPECIAL_VEEMON_IN_PARTY, 1 }, /* Protocol Forest */
 +    { -0x09C, HOLD(0x99), 1, 0x2BE, TEXT_EPIC(0) },
@@ -427,7 +429,7 @@
 +    { -0x090, HOLD(0x8E), 1, 0x2CD, TEXT_EPIC(1) },
 +    { -0x090, HOLD(0x8D), 1, 0x2C4, TEXT_FORGE_SHOP(0), HOLD(0x8A), 0, 0x8A },
 +    { -0x090, HOLD(0x8D), 1, 0x2C3, TEXT_FORGE_SMITH, SPECIAL_RENAMON_IN_PARTY, 1 }, /* Mirage Tower */
-+    { -0x090, HOLD(0x8D), 1, 0x2EE, TEXT_FORGE_UNDERGROUND, PROGRESS(STORY_EXTRA), 1 }, /* the post-game: WSTAG974's, Protocol Ruins is the extra chapter's */
++    { -0x090, HOLD(0x8D), 1, 0x2C3, TEXT_FORGE_PONCHOMON, PROGRESS(STORY_EXTRA), 1 }, /* the post-game: Renamon's, Protocol Ruins is the extra chapter's */
 +    { -0x090, HOLD(0x8D), 1, 0x295, TEXT_FORGE_SMITH, SPECIAL_PATAMON_IN_PARTY, 1 }, /* Protocol Ruins */
 +    { -0x090, HOLD(0x8D), 1, 0x2C3, TEXT_EPIC(1) },
 +    /* Super Nova (Kumamon) */

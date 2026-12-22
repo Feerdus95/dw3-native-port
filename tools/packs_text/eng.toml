@@ -291,7 +291,7 @@ strings = [
 	"Its smith is on the Seabed: call\nSubmarimon at the pier here.",
 	"Take it and its part to MetalEtemon\nat Kulon Weapons, in Kulon Pit.",
 	"MetalEtemon forges the five in order.\nForge the one shown first.",
-	"After the story this smith waits\nunderground: all 8 partners, Lv 45+.",
+	"Shadramon wants to see Agumon at\nLv 45+, with the Old Claw and its part.",
 	"The four leaders want a rematch, but\nonly with the five Epic Weapons.",
 	"A leader waits here for a rematch.\nBring the five Epic Weapons.",
 	"All four leaders fought. The Arena's\nreceptionist will take you to Kurt.",
@@ -301,4 +301,6 @@ strings = [
 	"[name]Mr. Smith[name]It seems there's\nno one else.[pause][clear]{1}\nsold for {2} BIT![pause][clear]Congratulations to\nthe boy over there![pause][clear]I'm transferring the\nitem to your\nsatellite now![pause]",
 	"[name]Mr. Smith[name]Oin oink oooink![pause][clear]Oink, oin,\n{1}![pause][clear]Oi oinioi oinoink\noinnk oin oinkk oi\n{2} BIT![pause]",
 	"[name]Mr. Smith[name]Oin oink oioink\noink oioink oink.[pause][clear]{1}\noionko {2} BIT![pause][clear]Oinkoinnnk\noi oink oi oiii![pause][clear]Oi oinkoo\noinoiko oin\noioinnnk oink![pause]",
+	"Depthmon wants to see Guilmon, Lv 45+.\nCall Submarimon at the pier here.",
+	"Ponchomon wants to see Renamon at\nLv 45+, with the Old Wand and its part.",
 ]

@@ -291,7 +291,7 @@ strings = [
 	"Su herrero está en el Fondo Marino:\nllama a Submarimon en el muelle de aquí.",
 	"Lleva la pieza y su parte a MetalEtemon,\nen Kulon Weapons, en Kulon Pit.",
 	"MetalEtemon forja las cinco en orden.\nForja primero la indicada.",
-	"Tras la historia, este herrero está bajo\ntierra: los 8 compañeros, nivel 45+.",
+	"Shadramon quiere ver a Agumon, nivel\n45+, con la Garra Antigua y su parte.",
 	"Los cuatro líderes quieren la revancha,\npero solo con las cinco Armas Épicas.",
 	"Un líder espera aquí la revancha.\nTrae las cinco Armas Épicas.",
 	"Ya peleaste con los cuatro líderes.\nLa recepcionista te lleva a Kurt.",
@@ -301,4 +301,6 @@ strings = [
 	"[name]Sr. Smith[name]Parece que no hay\nnadie más.[pause][clear]¡{1},\npor {2} BIT![pause][clear]¡Felicidades\nal chico de ahí![pause][clear]¡Estoy transfiriendo\nel artículo a\ntu satélite![pause]",
 	"[name]Sr. Smith[name]¡Oin oink oooink![pause][clear]¡Oink, oin,\n{1}![pause][clear]¡Oi oinioi oinoink\noinnk oin oinkk oi\n{2} BIT![pause]",
 	"[name]Sr. Smith[name]Oin oink oioink\noink oioink oink.[pause][clear]¡{1}\noionko {2} BIT![pause][clear]¡Oinkoinnnk\noi oink oi oiii![pause][clear]¡Oi oinkoo\noinoiko oin\noioinnnk oink![pause]",
+	"Depthmon quiere ver a Guilmon, nivel\n45+. Llama a Submarimon en este muelle.",
+	"Ponchomon quiere ver a Renamon, nivel\n45+, con la Varita Vieja y su parte.",
 ]

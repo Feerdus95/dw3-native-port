@@ -291,7 +291,7 @@ strings = [
 	"Il suo fabbro è sul Fondale: chiama\nSubmarimon dal pontile qui.",
 	"Porta il pezzo e la sua parte a\nMetalEtemon, a Kulon Weapons, Kulon Pit.",
 	"MetalEtemon forgia le cinque in ordine.\nForgia prima quella indicata.",
-	"Dopo la storia questo fabbro è sotto\nterra: tutti gli 8 partner, livello 45+.",
+	"Shadramon vuole vedere Agumon, livello\n45+, con il Vecchio Artiglio e la parte.",
 	"I quattro leader vogliono la rivincita,\nma solo con le cinque Armi Epiche.",
 	"Un leader aspetta qui la rivincita.\nPorta le cinque Armi Epiche.",
 	"Affrontati i quattro leader. La\nreceptionist dell'Arena ti porta da Kurt.",
@@ -301,4 +301,6 @@ strings = [
 	"[name]Mr. Smith[name]Sembra proprio\ndi no.[pause][clear]{1}\nper {2} BIT![pause][clear]Congratulazioni\na te, laggiù![pause][clear]Trasferirò\nl'oggetto al\nsatellite![pause]",
 	"[name]Mr. Smith[name]Oin oink oooink![pause][clear]Oink, oin,\n{1}![pause][clear]Oi oinioi oinoink\noinnk oin oinkk oi\n{2} BIT![pause]",
 	"[name]Mr. Smith[name]Oin oink oioink\noink oioink oink.[pause][clear]{1}\noionko {2} BIT![pause][clear]Oinkoinnnk\noi oink oi oiii![pause][clear]Oi oinkoo\noinoiko oin\noioinnnk oink![pause]",
+	"Depthmon vuole vedere Guilmon, livello\n45+. Chiama Submarimon dal pontile qui.",
+	"Ponchomon vuole vedere Renamon, livello\n45+, con la Vecchia Asta e la parte.",
 ]

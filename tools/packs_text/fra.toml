@@ -291,7 +291,7 @@ strings = [
 	"Son forgeron est au Fond marin : appelle\nSubmarimon depuis le ponton d'ici.",
 	"Apporte-la avec sa pièce à MetalEtemon,\nà Kulon Weapons, dans Kulon Pit.",
 	"MetalEtemon forge les cinq dans l'ordre.\nForge d'abord celle indiquée.",
-	"Après l'histoire, ce forgeron est sous\nterre : les 8 partenaires, niveau 45+.",
+	"Shadramon veut voir Agumon, niveau\n45+, avec la Griffe Antique et sa pièce.",
 	"Les quatre leaders veulent la revanche,\nmais avec les cinq Armes Épiques.",
 	"Un leader attend ici sa revanche.\nApporte les cinq Armes Épiques.",
 	"Les quatre leaders affrontés. L'hôtesse\nde l'Arène te mènera à Kurt.",
@@ -301,4 +301,6 @@ strings = [
 	"[name]M. Smith[name]Il semble qu'il\nn'y ait personne.[pause][clear]{1} :\nvendu {2} BIT ![pause][clear]Félicitations au\nMonsieur là-bas ![pause][clear]Je transfère de\nsuite l'objet sur\nvotre satellite ![pause]",
 	"[name]M. Smith[name]Oin oink oooink ![pause][clear]Oink, oin,\n{1} ![pause][clear]Oi oinioi oinoink\noinnk oin oinkk oi\n{2} BIT ![pause]",
 	"[name]M. Smith[name]Oin oink oioink\noink oioink oink.[pause][clear]{1}\noionko {2} BIT ![pause][clear]Oinkoinnnk\noi oink oi oiii ![pause][clear]Oi oinkoo\noinoiko oin\noioinnnk oink ![pause]",
+	"Depthmon veut voir Guilmon, niveau 45+.\nAppelle Submarimon depuis le ponton d'ici.",
+	"Ponchomon veut voir Renamon, niveau\n45+, avec le Bâton Antique et sa pièce.",
 ]

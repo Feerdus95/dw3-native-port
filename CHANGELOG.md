@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Digilog in the post-game: the Epic Weapons' smiths you can reach.** The original's extra chapter has no Shadramon at Shell Beach or Protocol Forest and no Ponchomon at Protocol Ruins, and the Digilog sent you to the underground ones, who ask for all 8 partners at Lv 45+. It now names a partner whose smith is still there: Agumon in the Sewers, then Guilmon at Asuka's Shell Beach for Invincible, Renamon at Mirage Tower for Eternally. Reported by Netska, who also suggested the wording.
+
 ## v1.8.0
 
 - **Randomizer** (the launcher's new page, last in the bar): a new game out of a seed that can be shared. Partners, encounters, maps, shops and auctions and the card game are groups that open, each with its own options and ranges (HP and MP, prices, the bits in chests), plus the battles' EXP, digivolution EXP and bits in %. Enemies are as strong as the place they take, chests and auctions name what they really give, and what the story needs stays where it was. Each run has its own memory card, so your saves aren't touched, and a spoiler file. After dmw3-randomizer by markisha64 (MIT), written anew.
