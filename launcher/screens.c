@@ -13,15 +13,18 @@ static const Row SAVES[] = {ACT(S_EXPORT), ACT(S_IMPORT), ACT(S_UNDO), ACT(S_SV_
 static const Row FIRST_RUN[] = {ACT(S_BROWSE), {R_LANGUAGE}, {R_END}};
 static const Row TOOLS[] = {ACT(S_VIEWER), ACT(S_EDITOR), ACT(S_STUDIO), ACT(S_FOLDER), ACT(S_LOG), ACT(S_CHECK), ACT(S_FSR_DLL), ACT(S_DS_DLL), ACT(S_DLSS_DLL), ACT(S_CREDITS), ACT(S_BACK), {R_END}};
 /* the Input tab's buttons in the order of the game's Controls page */
-static const Row TABS[4][40] = {
+static const Row TABS[TAB_COUNT][40] = {
     {OPT(O_FPS), OPT(O_DISPLAY_FPS), OPT(O_VRR), OPT(O_RENDERER), OPT(O_FULLSCREEN), OPT(O_WINDOW), OPT(O_INTEGER), OPT(O_WIDESCREEN), OPT(O_VSYNC), OPT(O_MOVIES), OPT(O_INACTIVE), ACT(S_RESET), ACT(S_BACK), {R_END}},
     {OPT(O_RESOLUTION), OPT(O_PERSPECTIVE), OPT(O_SMOOTH_3D), OPT(O_TRUE_COLOR), OPT(O_DITHER), OPT(O_SOFT_SHADOWS), OPT(O_BATTLE_SHADOWS), OPT(O_BATTLE_SKY), OPT(O_BATTLE_FORM_NAME), OPT(O_SMAA), OPT(O_FSR), OPT(O_UP_MODE), OPT(O_SHARPEN), OPT(O_BRIGHTNESS), OPT(O_GAMMA), OPT(O_SATURATION), OPT(O_SCANLINES), OPT(O_UI_THEME), OPT(O_DV_INDICATOR), ACT(S_RESET), ACT(S_BACK), {R_END}},
     {OPT(O_ICONS), OPT(O_RUMBLE), OPT(O_DEADZONE), OPT(O_FF_MENUS), OPT(O_SKIP_START), OPT(O_SKIP_SCENES), OPT(O_GAME_LANG), OPT(O_MENU_WRAP), OPT(O_BATTLE_CURSOR), ACT(S_SWAP), {R_HEADING, S_BUTTONS},
      BIND(14), BIND(13), BIND(15), BIND(12), BIND(10), BIND(11), BIND(8), BIND(9), BIND(1), BIND(2), BIND(3), BIND(0), BIND(4), BIND(6), BIND(7), BIND(5),
      ACT(S_RESET), ACT(S_BACK), {R_END}},
     {OPT(O_FAST_TEXT), OPT(O_FAST_TRAVEL), OPT(O_OBJECTIVE), OPT(O_JOURNAL), OPT(O_MINIMAP), OPT(O_ENCOUNTER_SENSOR), OPT(O_CARDMON_ZONE), OPT(O_PACKS), OPT(O_FULL_EXP_SHARE), OPT(O_DV_EXP_SHARE), OPT(O_BLAST_PER_TURN), OPT(O_BLAST_MANUAL), OPT(O_SCAN_ENEMY), OPT(O_TECH_VISUALS), OPT(O_SOBER_DISK), OPT(O_HEAL_LEVELUP), OPT(O_SAVE_ANYWHERE), OPT(O_FIX_EQUIP), OPT(O_STEAL_PITY), OPT(O_CUSTOM_EFFECTS), OPT(O_EFFECT_RECIPES), OPT(O_CUSTOM_SOUNDS), OPT(O_CUSTOM_SCRIPTS), OPT(O_FIELD_MODEL3D), OPT(O_CUSTOM_DIGIMONS), OPT(O_CUSTOM_AGUMON), OPT(O_CUSTOM_VEEMON), OPT(O_FIELD_NPC3D), {R_HEADING, S_PLAYABLE}, OPT(O_BLADEGARURUMON), ACT(S_RESET), ACT(S_BACK), {R_END}},
+    {OPT(O_RANDOMIZER), {R_SEED, S_RN_SEED}, ACT(S_RN_COPY), ACT(S_RN_PASTE), ACT(S_RN_SPOILER), OPT(O_RANDO_EXP), OPT(O_RANDO_BITS), {R_HEADING, S_RN_WHAT},
+     OPT(O_RANDO_ENCOUNTERS), OPT(O_RANDO_BOSSES), OPT(O_RANDO_PARTNERS), OPT(O_RANDO_TECHS), OPT(O_RANDO_DIGIVOLUTIONS), OPT(O_RANDO_SHOPS),
+     OPT(O_RANDO_CHESTS), OPT(O_RANDO_CHEST_BITS), OPT(O_RANDO_CARDS), OPT(O_RANDO_MUSIC), OPT(O_RANDO_BACKDROPS), ACT(S_RN_RESET), ACT(S_BACK), {R_END}},
 };
-static const short TAB_NAME[4] = {S_DISPLAY, S_GRAPHICS, S_INPUT, S_MODS};
+static const short TAB_NAME[TAB_COUNT] = {S_DISPLAY, S_GRAPHICS, S_INPUT, S_MODS, S_RANDO};
 const Lang *const LANG_TABLE[LANGS] = {&LANG_EN, &LANG_ES, &LANG_FR, &LANG_DE, &LANG_IT};
 
 const char *const LANG_CODES[LANGS] = {"en", "es", "fr", "de", "it"};
@@ -192,6 +195,15 @@ static void draw_scrollbar(int n, int first)
     }
 }
 
+void row_value(const Row *r, char *out, int size)
+{
+    if (r->kind == R_SEED) {
+        rando_value(out, size);
+    } else {
+        option_value(r->id, L, out, size);
+    }
+}
+
 static void draw_list(void)
 {
     const SDL_Rect a = list_rect();
@@ -249,11 +261,14 @@ static void draw_list(void)
         if (r[i].kind == R_ACTION && r[i].id == S_SWAP) { /* on or off, so it shows it took */
             text_right(a.x + a.w - 12 - list_inset(), y, binds_swapped() ? C_GOLD : C_SOFT, L->s[binds_swapped() ? S_ON : S_OFF]);
         }
-        if (r[i].kind == R_OPTION) {
+        if (r[i].kind == R_ACTION && r[i].id == S_EXPORT) { /* which card the page is of */
+            text_right(a.x + a.w - 12, y, C_SOFT, rando_card());
+        }
+        if (r[i].kind == R_OPTION || r[i].kind == R_SEED) {
             char value[32];
             const int right = a.x + a.w - (sel ? 13 : 8) - list_inset();
-            option_value(r[i].id, L, value, sizeof value);
-            text_right(right, y, option_is_off(r[i].id) ? C_SOFT : C_TEXT, value);
+            row_value(&r[i], value, sizeof value);
+            text_right(right, y, r[i].kind == R_OPTION && option_is_off(r[i].id) ? C_SOFT : C_TEXT, value);
             if (sel) {
                 triangle(right - text_width(value, 1) - 8, y + 7, 3, -1, C_GOLD);
                 triangle(right + 3, y + 7, 3, 1, C_GOLD);
@@ -291,7 +306,7 @@ SDL_Rect tab_rect(int tab)
 
 static void draw_tabs(void)
 {
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < TAB_COUNT; i++) {
         const SDL_Rect t = tab_rect(i);
         const bool sel = i == s_tab;
         fill(t.x, t.y, t.w, t.h, sel && g_app.tabfocus ? C_GOLD : C_EDGE);

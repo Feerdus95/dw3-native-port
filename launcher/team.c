@@ -1,4 +1,4 @@
-/* The party the player has, read (never written) from the memory card: saves/card1.mcd, the game's own file with its
+/* The party the player has, read (never written) from the memory card: saves/card1.mcd (or the randomizer run's: rando_card), the game's own file with its
    three slots, each a raw image of the game state (kb/docs/save_flow.md). The slot last saved to (the file's summary says which) is the one
    shown, else the one played the longest. */
 #include "launcher.h"
@@ -68,7 +68,7 @@ const Team *team_get(void)
         return has ? &team : NULL;
     }
     checked = SDL_GetTicks() | 1;
-    SDL_snprintf(path, sizeof path, "%s/../saves/card1.mcd", path_data()); /* as the game finds it */
+    SDL_snprintf(path, sizeof path, "%s/../saves/%s.mcd", path_data(), rando_card()); /* as the game finds it */
     if (!SDL_GetPathInfo(path, &info) || info.size != 131072) {
         has = false;
         mtime = 0;

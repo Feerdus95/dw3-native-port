@@ -1,4 +1,4 @@
-/* The Saves page: the memory card (saves/card1.mcd) as a page. It shows what each slot holds and whether its extra Digimon still
+/* The Saves page: the memory card (saves/card1.mcd, or the randomizer run's: rando_card) as a page. It shows what each slot holds and whether its extra Digimon still
    belong to the save (card.c), and it exports the card, imports one and goes back to the last copy, each with the card's side
    file (card1.dw3x, the extra Digimon) when there is one. Every change that replaces the card keeps the one it replaces in
    saves/backups first. The card is only read here, except for those replacements, and
@@ -24,7 +24,7 @@ static void card_path(char *out, int size)
 {
     char dir[1200];
     saves_dir(dir, sizeof dir);
-    SDL_snprintf(out, size, "%s/card1.mcd", dir);
+    SDL_snprintf(out, size, "%s/%s.mcd", dir, rando_card());
 }
 
 /* PATH's side file: the same name with .dw3x for its extension */
@@ -112,7 +112,7 @@ static bool keep_current(void)
         if (n) {
             SDL_snprintf(suffix, sizeof suffix, "-%d", n);
         }
-        SDL_snprintf(name, sizeof name, "%s/backups/card1-%s%s.mcd", dir, stamp, suffix);
+        SDL_snprintf(name, sizeof name, "%s/backups/%s-%s%s.mcd", dir, rando_card(), stamp, suffix);
         if (!SDL_GetPathInfo(name, NULL)) {
             return SDL_CopyFile(card, name) && copy_side(card, name);
         }
@@ -144,7 +144,9 @@ static SDL_EnumerationResult newest(void *ctx, const char *dir, const char *name
     char *best = ctx; /* names are dates: the greatest is the newest */
     (void)dir;
     const size_t n = SDL_strlen(name); /* the cards, not their side files */
-    if (!SDL_strncmp(name, "card1-", 6) && n > 4 && !SDL_strcmp(name + n - 4, ".mcd") && SDL_strcmp(name, best) > 0) {
+    const char *card = rando_card(); /* its own copies alone */
+    const size_t c = SDL_strlen(card);
+    if (!SDL_strncmp(name, card, c) && name[c] == '-' && n > 4 && !SDL_strcmp(name + n - 4, ".mcd") && SDL_strcmp(name, best) > 0) {
         SDL_strlcpy(best, name, 128);
     }
     return SDL_ENUM_CONTINUE;

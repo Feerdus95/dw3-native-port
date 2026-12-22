@@ -22,6 +22,7 @@ void options_load(void)
 {
     char v[32];
     binds_load();
+    rando_load();
     for (int o = 0; o < O_COUNT; o++) {
         s_value[o] = DEF[o].def;
         s_dirty[o] = false;
@@ -50,7 +51,7 @@ void options_load(void)
                 }
             }
             break;
-        case K_NUMBER: s_value[o] = (short)SDL_clamp(SDL_atoi(v), DEF[o].min, DEF[o].max); break;
+        case K_NUMBER: case K_RATE: s_value[o] = (short)SDL_clamp(SDL_atoi(v), DEF[o].min, DEF[o].max); break;
         case K_PERCENT: s_value[o] = (short)SDL_clamp((SDL_atoi(v) * 100 + 16383) / 32767, 0, 100); break;
         default:
             for (int i = 0; i < (int)SDL_arraysize(ICON_KEYS); i++) {
@@ -63,19 +64,27 @@ void options_load(void)
     }
 }
 
-void options_reset(void)
+static void reset(int from, int to)
 {
-    binds_reset();
-    for (int o = 0; o < O_COUNT; o++) {
+    for (int o = from; o < to; o++) {
         s_dirty[o] |= s_value[o] != DEF[o].def;
         s_value[o] = DEF[o].def;
     }
 }
 
+void options_reset(void)
+{
+    binds_reset();
+    reset(0, O_RANDOMIZER);
+    reset(O_RANDO_BITS + 1, O_COUNT);
+}
+
+void options_reset_rando(void) { reset(O_RANDOMIZER, O_RANDO_BITS + 1); } /* its rows are together in options_list.h */
+
 bool options_save(void)
 {
     static char text[O_COUNT][16];
-    IniEdit edits[O_COUNT];
+    IniEdit edits[O_COUNT + 1];
     int n = 0;
     if (!binds_save()) {
         return false;
@@ -102,6 +111,7 @@ bool options_save(void)
             edits[n++] = (IniEdit){DEF[o].key, value, false};
         }
     }
+    n += rando_edit(&edits[n]);
     if (n == 0) {
         return true;
     }
@@ -109,6 +119,7 @@ bool options_save(void)
         return false;
     }
     SDL_memset(s_dirty, 0, sizeof s_dirty);
+    rando_saved();
     return true;
 }
 
@@ -117,6 +128,9 @@ void option_step(int o, int dir)
     s_dirty[o] = true;
     if (DEF[o].kind == K_BOOL) {
         s_value[o] = !s_value[o];
+        if (o == O_RANDOMIZER && s_value[o]) {
+            rando_need_seed();
+        }
         return;
     }
     if (o == O_FSR) { /* FSR 3.1 and DLSS are offered once their files are there */
@@ -146,7 +160,7 @@ void option_value(int o, const Lang *l, char *out, int size)
         }
         break;
     case K_FOCUS: SDL_snprintf(out, size, "%s", l->s[v == 2 ? S_PAUSE : v == 1 ? S_MUTE : S_OFF]); break;
-    case K_PERCENT: SDL_snprintf(out, size, "%d%%", v); break;
+    case K_PERCENT: case K_RATE: SDL_snprintf(out, size, "%d%%", v); break;
     case K_DVSTYLE: SDL_snprintf(out, size, "%s", l->s[v == 2 ? S_DV_NUMBER : v == 1 ? S_DV_BAR : S_DV_BOTH]); break;
     case K_UPMODE: SDL_snprintf(out, size, "%s", v == 0 ? "DLAA" : v == 1 ? "Quality" : v == 2 ? "Balanced" : "Performance"); break;
     case K_THEME: SDL_snprintf(out, size, "%s", v == 1 ? "Classic-edit" : "Original"); break;

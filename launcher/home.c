@@ -96,7 +96,8 @@ bool home_fits(const Lang *l)
     const SDL_Rect tools = nav_rect(l, S_TOOLS), chip = chip_rect(l, 2, "v99.99.99"), quit = quit_rect(l);
     return tools.x + tools.w <= NAV_END_MAX && text_width(l->s[S_READY], 2) <= 340 && text_width(l->s[S_TAGLINE], 1) <= NAV_X - TITLE_X - 2 &&
            chip.x + chip.w <= SCREEN_W - MARGIN && quit.x + quit.w <= SCREEN_W - MARGIN &&
-           text_width(l->s[S_TEAM], 1) + text_width(info, 1) + 24 <= SCREEN_W - 2 * MARGIN && text_width(l->s[S_NO_TEAM], 1) <= SCREEN_W - 2 * MARGIN;
+           text_width(l->s[S_TEAM], 1) + text_width(info, 1) + 24 <= SCREEN_W - 2 * MARGIN && text_width(l->s[S_NO_TEAM], 1) <= SCREEN_W - 2 * MARGIN &&
+           MARGIN + text_width(GAME_NAME, 1) + 12 + text_width(l->s[S_RANDO], 1) + text_width(" 00000000", 1) <= 376; /* short of the moon */
 }
 
 int home_hit(int x, int y)
@@ -249,6 +250,12 @@ void home_draw(void)
     bar_draw(S_PLAY, bar ? cur : -1);
     text(MARGIN, TITLE_Y, 2, C_TEXT, l->s[S_READY]);
     text(MARGIN, SUB_Y, 1, C_SOFT, GAME_NAME);
+    if (option_int(O_RANDOMIZER)) { /* the team below, or its absence, is the run's */
+        char run[48], seed[16];
+        rando_value(seed, sizeof seed);
+        SDL_snprintf(run, sizeof run, "%s %s", l->s[S_RANDO], seed);
+        text(MARGIN + text_width(GAME_NAME, 1) + 12, SUB_Y, 1, C_GOLD, run);
+    }
     draw_chips(l, bar ? -1 : cur);
     draw_buttons(l, bar ? -1 : cur);
     draw_team(l);

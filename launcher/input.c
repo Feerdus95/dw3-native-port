@@ -164,6 +164,10 @@ void activate(int id)
     case S_BACK: go_home(); break;
     case S_QUIT: g_app.quit = true; break;
     case S_RESET: options_reset(); break;
+    case S_RN_COPY:
+    case S_RN_PASTE:
+    case S_RN_SPOILER:
+    case S_RN_RESET: rando_activate(id); break;
     case S_SWAP: binds_swap_cancel(); break;
     case S_RELEASE:
         port_update_activate();
@@ -248,6 +252,8 @@ void screens_action(int a)
             }
         } else if (r->kind == R_OPTION) {
             option_step(r->id, dir);
+        } else if (r->kind == R_SEED) {
+            rando_step(dir);
         } else if (r->kind == R_LANGUAGE) {
             if (a == A_OK) {
                 picker_set_open(true);
@@ -271,7 +277,7 @@ void screens_action(int a)
     case A_PREV:
     case A_NEXT:
         if (g_app.screen == SC_SETTINGS) {
-            g_app.tab = (g_app.tab + (a == A_NEXT ? 1 : 3)) % 4;
+            g_app.tab = (g_app.tab + (a == A_NEXT ? 1 : TAB_COUNT - 1)) % TAB_COUNT;
             g_app.sel[SC_SETTINGS] = 0;
         }
         break;

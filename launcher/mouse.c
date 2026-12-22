@@ -81,7 +81,7 @@ void screens_mouse(int x, int y, bool clicked)
         return;
     }
     if (g_app.screen == SC_SETTINGS && clicked) {
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < TAB_COUNT; i++) {
             const SDL_Rect t = tab_rect(i);
             if (x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h) {
                 g_app.tab = i;
@@ -105,10 +105,10 @@ void screens_mouse(int x, int y, bool clicked)
         if (clicked) {
             screens_action(A_OK);
         }
-    } else if (clicked && r[i].kind == R_OPTION) {
+    } else if (clicked && (r[i].kind == R_OPTION || r[i].kind == R_SEED)) {
         /* on the left arrow or just around it, down; anywhere else on the row, up */
         char value[32];
-        option_value(r[i].id, L, value, sizeof value);
+        row_value(&r[i], value, sizeof value);
         const int left_arrow = a.x + a.w - 13 - list_inset() - text_width(value, 1) - 8;
         screens_action(x >= left_arrow - 3 && x <= left_arrow + 6 ? A_LEFT : A_RIGHT);
     } else if (clicked) {
