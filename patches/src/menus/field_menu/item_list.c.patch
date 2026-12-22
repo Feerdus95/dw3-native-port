@@ -81,7 +81,7 @@
          STSTATUS_drawItemList(panel);
          break;
      case TASK_DONE:
-@@ -367,3 +422,1230 @@
+@@ -367,3 +422,1234 @@
      panel->list = list;
      return panel;
  }
@@ -119,6 +119,7 @@
 +#define TEXT_FORGE_SHADRAMON 292 /* the post-game's, who asks for the partner by name */
 +#define TEXT_FORGE_DEPTHMON 302
 +#define TEXT_FORGE_PONCHOMON 303
++#define TEXT_EXTRA_BOSS 304 /* a leader's field still has its BK boss (native_extra_now) */
 +#define TEXT_EXTRA_WEAPONS 293
 +#define TEXT_EXTRA_LEADER 294
 +#define TEXT_EXTRA_KURT 295
@@ -459,9 +460,12 @@
 +    /* the extra chapter: the five, then the four leaders, then Kurt (the Arena's front desk) */
 +    { 0x2D, SPECIAL_HAS_FIVE_EPIC_ITEMS, 0, 0x2D1, TEXT_EXTRA_WEAPONS },
 +    { 0x2D, FLAG_CHINRON_LEADER_FOUGHT, 0, 0x29C, TEXT_EXTRA_LEADER }, /* Qing Long City */
-+    { 0x2D, FLAG_ZHU_QUE_LEADER_FOUGHT, 0, 0x295, TEXT_EXTRA_LEADER }, /* Protocol Ruins */
++    { 0x2D, FLAG_ZHU_QUE_LEADER_FOUGHT, 0, 0x295, TEXT_EXTRA_BOSS, FLAG(0x40, 0x79), 0 }, /* Protocol Ruins, BK MegaGargomon first */
++    { 0x2D, FLAG_ZHU_QUE_LEADER_FOUGHT, 0, 0x295, TEXT_EXTRA_LEADER },
++    { 0x2D, FLAG_BAI_HU_LEADER_FOUGHT, 0, 0x295, TEXT_EXTRA_BOSS, FLAG(0x40, 0x79), 0 },
 +    { 0x2D, FLAG_BAI_HU_LEADER_FOUGHT, 0, 0x295, TEXT_EXTRA_LEADER },
-+    { 0x2D, FLAG_XUAN_WU_LEADER_FOUGHT, 0, 0x29A, TEXT_EXTRA_LEADER }, /* Tyranno Valley */
++    { 0x2D, FLAG_XUAN_WU_LEADER_FOUGHT, 0, 0x29A, TEXT_EXTRA_BOSS, FLAG(0x40, 0x7B), 0 }, /* Tyranno Valley, BK Imperialdramon first */
++    { 0x2D, FLAG_XUAN_WU_LEADER_FOUGHT, 0, 0x29A, TEXT_EXTRA_LEADER },
 +    { 0x2D, FLAG_KURT_ARENA_WIN_SEEN, 0, 0x277, TEXT_EXTRA_KURT },
 +};
 +

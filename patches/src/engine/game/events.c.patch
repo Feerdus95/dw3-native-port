@@ -12,7 +12,7 @@
              result = 1;
          }
          break;
-@@ -178,13 +182,117 @@
+@@ -178,13 +182,148 @@
      return ret;
  }
  
@@ -53,6 +53,35 @@
 +static s32 pickedMode = -1; /* the field FIELDSTG_pickStage last picked, and whether its extra stage */
 +static s32 pickedExtra;
 +
++/* The fields whose normal stage has something the extra chapter's lacks: they
++   run it until that is done (a condition's code, 0 while it isn't) */
++static const struct {
++    s16 mode;
++    u16 done;
++} UNFINISHED[] = {
++    {0x28B, FLAG(0x40, 0x77)}, /* Control Room: BK WarGreymon */
++    {0x295, FLAG(0x40, 0x79)}, /* Protocol Ruins: BK MegaGargomon */
++    {0x297, ITEM(0, 0x14)},    /* Duel Island: the Etemons, up to the Sun Trophy */
++    {0x29A, FLAG(0x40, 0x7B)}, /* Tyranno Valley: BK Imperialdramon */
++};
++
++/* Whether a field above ground runs its extra stage. The one the player is in
++   keeps what it was entered with, back from a battle or a menu too: it only
++   changes once he leaves */
++static s32 extraField(s32 mode) {
++    s32 i;
++
++    if (mode == pickedMode) {
++        return pickedExtra;
++    }
++    for (i = 0; i < (s32)(sizeof UNFINISHED / sizeof UNFINISHED[0]); i++) {
++        if (UNFINISHED[i].mode == mode) {
++            return FLAGS_00.checkCondition(UNFINISHED[i].done, 1) == 1;
++        }
++    }
++    return 1;
++}
++
 +/* FIELDSTG_pickStage: whether MODE runs its extra stage. The underground's
 +   only from an extra stage or itself, and for a way in it knows: from a
 +   normal stage's hole the extra copy has no points for it, nor battles (the
@@ -63,6 +92,8 @@
 +    if (extra && mode >= 736) {
 +        extra = (pickedMode == -1 || pickedExtra) && GAME.place < 7 && GAME.placeArg < 16 &&
 +                (UNDERGROUND_PLACES[mode - 736][GAME.place] >> GAME.placeArg & 1) != 0;
++    } else if (extra) {
++        extra = extraField(mode);
 +    }
 +    pickedMode = mode;
 +    pickedExtra = extra;
@@ -81,12 +112,12 @@
 +    pickedExtra = kept == 2;
 +}
 +
-+/* Whether MODE runs its extra stage now (the underground's as picked) */
++/* Whether MODE runs its extra stage now (the underground's as picked, a field's by what is left to do there) */
 +s32 native_extra_now(s32 mode) {
 +    if (GAME.progress != STORY_EXTRA || !extraMode(mode)) {
 +        return 0;
 +    }
-+    return mode < 736 || (mode == pickedMode && pickedExtra);
++    return mode < 736 ? extraField(mode) : mode == pickedMode && pickedExtra;
 +}
 +
 +s32 native_story_at; /* when set, the state of the story the conditions are asked at (native.h) */
@@ -130,7 +161,7 @@
      if (value >= min) {
          ret = max >= value;
      }
-@@ -320,6 +428,12 @@
+@@ -320,6 +459,12 @@
  
  /* Conditions 0x60: whether GAME.progress is `value` (mode != 0) or not */
  s32 checkProgress(s32 value, s32 mode) {

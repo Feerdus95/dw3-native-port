@@ -1,0 +1,40 @@
+--- a/src/field/stages/underground/wstag875.c
++++ b/src/field/stages/underground/wstag875.c
+@@ -1189,6 +1189,17 @@
+     FLAG_BKZ_LEADER_BEATEN, 0,
+     CODES_END,
+ };
++#ifdef NATIVE
++/* the post-game: nothing leads to the BKZ Leader's place there, so he is where BK Agumon was */
++u16 actor21Conditions[] = {
++    PLACE(0xE), 1,
++    PLACE_ARG(1), 1,
++    PROGRESS(STORY_EXTRA), 1,
++    FLAG_BK_AGUMON_BEATEN, 1,
++    FLAG_BKZ_LEADER_BEATEN, 0,
++    CODES_END,
++};
++#endif
+ u16 actor4Conditions[] = {
+     ITEM(0, 0x14), 1,
+     CARD(0x20), 0,
+@@ -1263,6 +1274,9 @@
+ FieldActorEntry actor18 = { actor18Conditions, NULL, 0x160, 0xF, 456, 300, 1 };
+ FieldActorEntry actor19 = { actor19Conditions, NULL, 0x160, 0xF, 480, 192, 1 };
+ FieldActorEntry actor20 = { actor20Conditions, NULL, 0x160, 0xF, 520, 220, 1 };
++#ifdef NATIVE
++FieldActorEntry actor21 = { actor21Conditions, actor3Talks, 0x14E, 7, 432, 144, 7 };
++#endif
+ FieldActorEntry *stageActors[] = {
+     &actor0,
+     &actor1,
+@@ -1285,6 +1299,9 @@
+     &actor18,
+     &actor19,
+     &actor20,
++#ifdef NATIVE
++    &actor21,
++#endif
+     NULL,
+ };
+ StageTile stageObjects[] = {

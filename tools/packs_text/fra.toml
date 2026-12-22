@@ -303,4 +303,5 @@ strings = [
 	"[name]M. Smith[name]Oin oink oioink\noink oioink oink.[pause][clear]{1}\noionko {2} BIT ![pause][clear]Oinkoinnnk\noi oink oi oiii ![pause][clear]Oi oinkoo\noinoiko oin\noioinnnk oink ![pause]",
 	"Depthmon veut voir Guilmon, niveau 45+.\nAppelle Submarimon depuis le ponton d'ici.",
 	"Ponchomon veut voir Renamon, niveau\n45+, avec le Bâton Antique et sa pièce.",
+	"Un rude ennemi est là d'abord. Bats-le,\nsors et reviens pour voir le leader.",
 ]
