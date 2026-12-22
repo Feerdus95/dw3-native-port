@@ -118,5 +118,7 @@ OPTION(DV_UNCAPPED, "dv_exp_uncapped", K_BOOL, g_dv_exp_uncapped, 0, 0, 1, 1)
 OPTION(EXP_RATE, "exp_rate", K_REWARD, g_exp_rate, 100, 100, 2000, 0)
 OPTION(BIT_RATE, "bit_rate", K_REWARD, g_bit_rate, 100, 100, 2000, 0)
 OPTION(PROXY_PERCENT, "proxy_percent", K_BOOL, g_proxy_percent, 0, 0, 1, 1)
+/* in the works: no row in the menus yet */
+OPTION(TAMER_LEVEL, "tamer_level", K_BOOL, g_tamer_level, 0, 0, 1, 1)
 #undef OPTION
 #undef OPTION_OWN

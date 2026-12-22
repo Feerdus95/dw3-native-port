@@ -3,10 +3,13 @@
 
    File      "DW3F"  u16 version (1)  u16 header size (16)  u32 flags (0)  u32 crc32 of the 12 bytes before
    Section   tag[4]  u32 length  u32 crc32(payload)  payload[length], then zeros to the next multiple of 4 (not in the crc)
-   A slot's sections (FORM, SELS, GAUG) start with   u8 slot (0..2)  u8 reserved[3]  u32 crc32 of the slot's save they belong to
+   A slot's sections (FORM, SELS, GAUG, TAMR) start with   u8 slot (0..2)  u8 reserved[3]  u32 crc32 of the slot's save they belong to
    FORM      prefix  u32 count  count x { u32 identity, u8 partner, u8 level, u16 flags (0), u32 exp (24 bits), u32 skills (24 bits) }
    SELS      prefix  u8 n (8)  u8 pad[3]  n x { u32 slot[3], u32 battle }: the partners' chosen forms, as identities (0: none)
    GAUG      prefix  s16 gauge[8]  u8 underground (0 not known, 1 normal, 2 the extra chapter's; a file from before it ends at the gauges)
+   TAMR      prefix  char name[24]  u32 seconds played  s32 exp[8]  u8 partners (8)  u8 stats (19)  u8 pad[2]  s16 over[8][19]:
+             what the partners' stats pass the original's limits by (native_tamer.h), and what tells their game from another.
+             More may follow; a port from before it keeps it as one it doesn't know
    NAMS      u32 count  count x { u32 identity, u8 len, char name[len] }: the forms' names, for a launcher without their mods
    All little-endian. A reader goes from section to section by their lengths and keeps the ones it doesn't know as they are. */
 #ifndef NATIVE_DW3X_H
@@ -21,6 +24,8 @@
 #define DW3X_PREFIX 8
 #define DW3X_FORM_RECORD 16
 #define DW3X_SELS_ENTRY 16
+#define DW3X_TAMR_OVER (DW3X_PREFIX + 24 + 4 + 8 * 4 + 4) /* where over begins */
+#define DW3X_TAMR_SIZE (DW3X_TAMR_OVER + 8 * 19 * 2)
 #define DW3X_SECTION_MAX (1u << 20) /* past these a file is read as far as they go */
 #define DW3X_FILE_MAX (8u << 20)
 
@@ -62,7 +67,7 @@ static inline void dw3x_put32(uint8_t *p, uint32_t v) {
 }
 
 static inline int dw3x_slot_tag(const char *tag) {
-    return !memcmp(tag, "FORM", 4) || !memcmp(tag, "SELS", 4) || !memcmp(tag, "GAUG", 4);
+    return !memcmp(tag, "FORM", 4) || !memcmp(tag, "SELS", 4) || !memcmp(tag, "GAUG", 4) || !memcmp(tag, "TAMR", 4);
 }
 
 /* what the file is by its header: a bad magic, crc or size is CORRUPT (read as absent), a later version NEWER */

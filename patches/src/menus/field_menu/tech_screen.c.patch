@@ -1,6 +1,46 @@
---- a/src/menus/field_menu/tech_screen.c	2026-12-12 02:00:01.694529500 -0300
-+++ b/src/menus/field_menu/tech_screen.c	2026-12-12 02:00:28.302361600 -0300
-@@ -303,12 +303,71 @@
+--- a/src/menus/field_menu/tech_screen.c
++++ b/src/menus/field_menu/tech_screen.c
+@@ -90,6 +90,15 @@
+     return (power << 6) + power * stats.fields.battle[3] / 8;
+ }
+ 
++#ifdef NATIVE
++/* The target's HP with power more, never past 16 bits (tamer_level's stats), and still past its maximum when it fills it */
++static s32 healedHp(PartnerStats *target, s32 power) {
++    s32 hp = target->stats[STAT_HP] + power;
++
++    return hp > target->stats[STAT_MAX_HP] ? target->stats[STAT_MAX_HP] + 1 : hp;
++}
++#endif
++
+ /* Uses the chosen healing technique on the target or on the whole party,
+    then plays FAILSOUND and says so if no one needed it; returns whether it
+    healed anyone */
+@@ -114,7 +123,11 @@
+         target = GAME.funcs.getPartnerStats(ids[1]);
+         if (target->stats[STAT_HP] < target->stats[STAT_MAX_HP]) {
+             user->stats[STAT_MP] -= TECHS[tech - 1].mp;
++#ifdef NATIVE
++            target->stats[STAT_HP] = healedHp(target, power);
++#else
+             target->stats[STAT_HP] += power;
++#endif
+             if (target->stats[STAT_HP] > target->stats[STAT_MAX_HP]) {
+                 target->stats[STAT_HP] = target->stats[STAT_MAX_HP];
+                 windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), 0x52);
+@@ -137,7 +150,11 @@
+             if (ids[1] >= 0) {
+                 target = GAME.funcs.getPartnerStats(ids[1]);
+                 if (target->stats[STAT_HP] < target->stats[STAT_MAX_HP]) {
++#ifdef NATIVE
++                    target->stats[STAT_HP] = healedHp(target, power);
++#else
+                     target->stats[STAT_HP] += power;
++#endif
+                     if (target->stats[STAT_HP] > target->stats[STAT_MAX_HP]) {
+                         target->stats[STAT_HP] = target->stats[STAT_MAX_HP];
+                         full++;
+@@ -303,12 +320,71 @@
      }
  }
  
@@ -72,7 +112,7 @@
      initSpriteDrawer(&sprite);
      sprite.setLayerId(screen->layer, screen->depth);
      STSTATUS_animateTechPortraits(screen);
-@@ -477,11 +536,17 @@
+@@ -477,11 +553,17 @@
          if (screen->member < 0) {
              screen->member = 0;
          }
@@ -90,7 +130,7 @@
      }
      if (member != screen->member) {
          SOUND.playSound(SOUND_MENU_MOVE);
-@@ -555,11 +620,17 @@
+@@ -555,11 +637,17 @@
          if (screen->cursor < 0) {
              screen->cursor = 0;
          }
@@ -108,7 +148,7 @@
      }
      if (old != screen->cursor) {
          windows->cursor->setPos(windows->cursor, 0xA6, screen->cursor * 0xE + 0x41);
-@@ -615,11 +686,17 @@
+@@ -615,11 +703,17 @@
          if (screen->target < 0) {
              screen->target = 0;
          }

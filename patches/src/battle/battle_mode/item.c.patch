@@ -15,3 +15,16 @@
      row = FIGHTSTG_battle.state.fighters[1];
      if (task->damage > 0) {
          if (row[FIGHTSTG_battle.state.active[1]].hp - task->damage <= 0) {
+@@ -268,6 +275,12 @@
+         task->nextSubstate(task);
+         return;
+     }
++#ifdef NATIVE
++    if (FULL_HEAL(effect->amount)) {
++        heal = fighter->maxHp - fighter->hp;
++        fighter->hp = fighter->maxHp;
++    } else
++#endif
+     if (fighter->hp + effect->amount <= fighter->maxHp) {
+         heal = effect->amount;
+         fighter->hp += heal;

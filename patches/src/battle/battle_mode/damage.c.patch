@@ -19,7 +19,31 @@
          if (result <= 0) {
              result = 0;
          }
-@@ -170,10 +178,18 @@
+@@ -76,8 +84,8 @@
+         result = value * 5;
+     }
+ #if VERSION_EU || VERSION_JP
+-    if (result >= 10000) {
+-        result = 9999;
++    if (result > VITAL_LIMIT) {
++        result = VITAL_LIMIT;
+     }
+ #endif
+     return result;
+@@ -160,6 +168,12 @@
+         resist = target->resist[tech->element - ELEMENT_FIRST];
+         if (resist < 100) {
+             result = result * (400 - resist * 3) / 100;
++#ifdef NATIVE
++        } else if (native_stats_wide && resist > 999) {
++            /* tamer_level: the line below reaches 0 at 1300 and goes on to below it. From its 16% at 999 on, in
++               proportion to the resistance: 8% at 2000, 1% at 9999 */
++            result = result * 160 / resist;
++#endif
+         } else if (resist >= 300) {
+             result = result * (65 - resist / 20) / 100;
+         } else {
+@@ -170,10 +184,18 @@
          result += result / 2;
      }
      if (FIGHTSTG_rollMagicCritical(side, id) != 0) {
@@ -38,3 +62,36 @@
          if (result <= 0) {
              result = 0;
          }
+@@ -182,8 +204,8 @@
+         result = power * 5;
+     }
+ #if VERSION_EU || VERSION_JP
+-    if (result >= 10000) {
+-        result = 9999;
++    if (result > VITAL_LIMIT) {
++        result = VITAL_LIMIT;
+     }
+ #endif
+     return result;
+@@ -294,8 +316,8 @@
+     return (value << 6) + stats->stats[BATTLE_STAT_WISDOM] * value / 8;
+ #elif VERSION_EU || VERSION_JP
+     result = (value << 6) + stats->stats[BATTLE_STAT_WISDOM] * value / 8;
+-    if (result > 9999) {
+-        result = 9999;
++    if (result > VITAL_LIMIT) {
++        result = VITAL_LIMIT;
+     }
+     return result;
+ #endif
+@@ -318,8 +340,8 @@
+         value = fighter->maxHp * (RANDOM.next() % 5 + 4) / 128;
+     }
+ #if VERSION_EU || VERSION_JP
+-    if (value > 9999) {
+-        value = 9999;
++    if (value > VITAL_LIMIT) {
++        value = VITAL_LIMIT;
+     }
+ #endif
+     return value;

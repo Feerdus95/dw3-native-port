@@ -2,7 +2,7 @@
    that doesn't depend on which mods are installed or their order (include/native_forms.h).
 
    They are saved in two places. The side file saves/card1.dw3x (include/native_dw3x.h) holds them all, the partners'
-   chosen forms (SELS) and the gauges (GAUG), each slot's sections tied to the save they were written with by its crc.
+   chosen forms (SELS), the gauges (GAUG) and the stats past the original's limits (TAMR), each slot's sections tied to the save they were written with by its crc.
    The memory card's own file keeps, in its last 0x800 bytes, which the game never reads or writes (kb/docs/save_flow.md,
    0x7800), one area of 680 bytes a save slot with the forms whose identity is a game id (<= 0xFFFF): what an older port
    reads. Nothing in the game's own sections changes, so the card is still a standard one and its checksums hold; a PSX or
@@ -50,6 +50,7 @@ typedef struct Forms {
 
 static Forms s_store, s_stage;
 static NativeExtra s_extra, s_stage_extra;
+static NativeExtra s_older, s_stage_older; /* only the TAMR: the one before an EARLIER one */
 static int s_staged;
 
 #define crc32(p, n) dw3x_crc32(p, (size_t)(n))
@@ -172,10 +173,15 @@ void native_forms_reset(void) {
     s_store.n = 0;
     s_staged = 0;
     memset(&s_extra, 0, sizeof s_extra);
+    memset(&s_older, 0, sizeof s_older);
 }
 
 void native_extra_get(NativeExtra *out) {
     *out = s_extra;
+}
+
+void native_extra_older(NativeExtra *out) {
+    *out = s_older;
 }
 
 void native_extra_set(const NativeExtra *in) {
@@ -255,6 +261,7 @@ int native_forms_stage(const unsigned char *tail, int slot, uint32_t slot_crc) {
     s_staged = 1;
     s_stage.n = 0;
     memset(&s_stage_extra, 0, sizeof s_stage_extra);
+    memset(&s_stage_older, 0, sizeof s_stage_older);
     if (state == AREA_OK) {
         for (i = 0; i < n; i++) {
             put_further(&s_stage, &recs[i]);
@@ -272,6 +279,7 @@ void native_forms_commit(void) {
         s_stage = old;
         s_stage.n = 0;
         s_extra = s_stage_extra;
+        s_older = s_stage_older;
         s_staged = 0;
     }
 }
@@ -331,9 +339,48 @@ static void read_gaug(const Dw3xSection *s, NativeExtra *e) {
     e->underground = s->length > DW3X_PREFIX + 16 && s->payload[DW3X_PREFIX + 16] <= 2 ? s->payload[DW3X_PREFIX + 16] : 0;
 }
 
+/* a TAMR's into E; 0 when it isn't whole, or its table is another size */
+static int read_tamr(const Dw3xSection *s, NativeExtra *e) {
+    const uint8_t *p = s->payload + DW3X_PREFIX;
+    int i, k;
+
+    if (s->length < DW3X_TAMR_SIZE || p[60] != 8 || p[61] != NATIVE_STATS) {
+        return 0;
+    }
+    memcpy(e->name, p, NATIVE_NAME_SIZE);
+    e->time = (int)get32(p + 24);
+    for (i = 0; i < 8; i++) {
+        e->exp[i] = (int)get32(p + 28 + 4 * i);
+        for (k = 0; k < NATIVE_STATS; k++) {
+            const uint8_t *o = s->payload + DW3X_TAMR_OVER + 2 * (i * NATIVE_STATS + k);
+
+            e->over[i][k] = (short)(o[0] | o[1] << 8);
+        }
+    }
+    return 1;
+}
+
+static uint32_t put_tamr(uint8_t *p, const NativeExtra *e) {
+    int i, k;
+
+    memcpy(p + DW3X_PREFIX, e->name, NATIVE_NAME_SIZE);
+    put32(p + DW3X_PREFIX + 24, (uint32_t)e->time);
+    p[DW3X_PREFIX + 60] = 8, p[DW3X_PREFIX + 61] = NATIVE_STATS, p[DW3X_PREFIX + 62] = p[DW3X_PREFIX + 63] = 0;
+    for (i = 0; i < 8; i++) {
+        put32(p + DW3X_PREFIX + 28 + 4 * i, (uint32_t)e->exp[i]);
+        for (k = 0; k < NATIVE_STATS; k++) {
+            uint8_t *o = p + DW3X_TAMR_OVER + 2 * (i * NATIVE_STATS + k);
+
+            o[0] = (uint8_t)e->over[i][k], o[1] = (uint8_t)((uint16_t)e->over[i][k] >> 8);
+        }
+    }
+    return DW3X_TAMR_SIZE;
+}
+
 /* Slot SLOT's sections of the side file, for the load native_forms_stage began: when one is the slot's save's (OK), the side
    file's forms are the slot's, with those only the area has added, and where both have a form, the one that got further
-   (the side file's when even); its choices and gauges too. Otherwise the area's stay as they were staged */
+   (the side file's when even); its choices and gauges too. Otherwise the area's stay as they were staged.
+   The TAMR is taken by itself: the save's, or else the newest of the slot's, told apart by over_from */
 int native_dw3x_stage(const unsigned char *side, unsigned size, int slot, uint32_t slot_crc) {
     Forms got = {0};
     NativeExtra extra;
@@ -350,6 +397,14 @@ int native_dw3x_stage(const unsigned char *side, unsigned size, int slot, uint32
             continue;
         }
         seen = 1;
+        if (!memcmp(s.tag, "TAMR", 4) && (s.slot_crc == slot_crc || extra.over_from != NATIVE_OVER_SAVE)) {
+            NativeExtra before = extra;
+
+            if (read_tamr(&s, &extra)) {
+                s_stage_older = before;
+                extra.over_from = s.slot_crc == slot_crc ? NATIVE_OVER_SAVE : NATIVE_OVER_EARLIER;
+            }
+        }
         if (s.slot_crc != slot_crc) {
             continue;
         }
@@ -377,6 +432,9 @@ int native_dw3x_stage(const unsigned char *side, unsigned size, int slot, uint32
         }
     }
     if (!ok) {
+        memset(extra.gauge, 0, sizeof extra.gauge), memset(extra.sel, 0, sizeof extra.sel), memset(extra.battle, 0, sizeof extra.battle);
+        extra.underground = 0;
+        s_stage_extra = extra;
         free(got.f);
         return seen ? AREA_STALE : AREA_BLANK;
     }
@@ -468,7 +526,7 @@ int native_dw3x_write(const unsigned char *old, unsigned old_size, int slot, uin
         old_size = 0; /* nothing of a damaged one is kept: its copy aside is the caller's */
         keep_from = NULL;
     }
-    /* the sizes: what's kept, the slot's three sections, the names; and the slot's generation that stays */
+    /* the sizes: what's kept, the slot's four sections, the names; and the slot's generation that stays */
     size = DW3X_HEADER;
     maxnames = NAMS_MAX + s_store.n;
     while (keep_from != NULL && (k = dw3x_next(old, old_size, &pos, &s)) == DW3X_SECTION) {
@@ -487,6 +545,7 @@ int native_dw3x_write(const unsigned char *old, unsigned old_size, int slot, uin
     size += DW3X_SECTION_HEAD + DW3X_PREFIX + 4 + (size_t)s_store.n * DW3X_FORM_RECORD + 3;
     size += DW3X_SECTION_HEAD + DW3X_PREFIX + 4 + 8 * DW3X_SELS_ENTRY + 3;
     size += DW3X_SECTION_HEAD + DW3X_PREFIX + 17 + 3;
+    size += DW3X_SECTION_HEAD + DW3X_TAMR_SIZE + 3;
     size += DW3X_SECTION_HEAD + 4 + (size_t)s_store.n * (5 + 255) + 3;
     if (size > 2 * (size_t)DW3X_FILE_MAX) {
         return state; /* past what a side file can be, whatever is left out of it: not asked for */
@@ -531,7 +590,7 @@ int native_dw3x_write(const unsigned char *old, unsigned old_size, int slot, uin
         }
         at += dw3x_seal(d + at, "FORM", DW3X_PREFIX + 4 + (uint32_t)s_store.n * DW3X_FORM_RECORD);
     }
-    /* SELS and GAUG: the extra */
+    /* SELS, GAUG and TAMR: the extra */
     {
         uint8_t *p = d + at + DW3X_SECTION_HEAD;
 
@@ -554,6 +613,9 @@ int native_dw3x_write(const unsigned char *old, unsigned old_size, int slot, uin
         }
         p[DW3X_PREFIX + 16] = s_extra.underground;
         at += dw3x_seal(d + at, "GAUG", DW3X_PREFIX + 17);
+        p = d + at + DW3X_SECTION_HEAD;
+        dw3x_put_prefix(p, slot, new_crc);
+        at += dw3x_seal(d + at, "TAMR", put_tamr(p, &s_extra));
     }
     /* NAMS: the names the file had, with those of the store's forms the mods loaded now give */
     for (i = 0; i < s_store.n; i++) {

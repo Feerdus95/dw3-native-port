@@ -11,6 +11,17 @@
  /* Picks the side's first technique and says it is used (or, for an enemy
     without the MP, that it is not), noting whether the other side's fighter
     was asleep. */
+@@ -51,8 +55,8 @@
+         children[0].message->show(children[0].message, 0x10, task->lines);
+         task->damage = FIGHTSTG_action.hitsLanded * FIGHTSTG_action.damage;
+ #if VERSION_EU || VERSION_JP
+-        if (task->damage >= 10000) {
+-            task->damage = 9999;
++        if (task->damage > VITAL_LIMIT) {
++            task->damage = VITAL_LIMIT;
+         }
+ #endif
+     } else if (FIGHTSTG_action.effects[TECH_EFFECT_KNOCK_OUT]) {
 @@ -166,6 +170,11 @@
                  if (FIGHTSTG_action.effects[TECH_EFFECT_END_BATTLE]) {
                      children[0].events = FIGHTSTG_startActionEvents(task->side);

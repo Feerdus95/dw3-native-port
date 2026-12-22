@@ -1,0 +1,13 @@
+--- a/src/battle/normal_battle/setup.c
++++ b/src/battle/normal_battle/setup.c
+@@ -11,7 +11,11 @@
+ /* Sets a stat and its maximum. The match depends on the pointers: stores
+    through them aren't struct accesses to GCC, so the load of
+    FIGHTSTG_battleTableFunc stays after them */
++#ifdef NATIVE
++static inline void WFIGHTMN_setStat(s32 *cur, s32 *max, s16 value) {
++#else
+ static inline void WFIGHTMN_setStat(s16 *cur, s16 *max, s16 value) {
++#endif
+     *cur = *max = value;
+ }

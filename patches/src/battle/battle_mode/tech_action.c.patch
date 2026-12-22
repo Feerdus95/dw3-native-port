@@ -11,6 +11,17 @@
  /* the techniques that boost a stat of a fighter (FIGHTSTG_updateTechAction): the user's,
     or the enemy's for an amount below 0 */
  TechBoost FIGHTSTG_techBoosts[] = {
+@@ -125,8 +129,8 @@
+             children[0].message->show(children[0].message, 0x10, task->lines);
+ #if VERSION_EU || VERSION_JP
+             task->damage = FIGHTSTG_action.damage * FIGHTSTG_action.hitsLanded;
+-            if (task->damage >= 10000) {
+-                task->damage = 9999;
++            if (task->damage > VITAL_LIMIT) {
++                task->damage = VITAL_LIMIT;
+             }
+ #endif
+         }
 @@ -612,7 +616,11 @@
  
      children[0].message = FIGHTSTG_createMessage();

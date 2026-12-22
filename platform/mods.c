@@ -27,6 +27,7 @@ int g_always_drop = 0; /* always_drop = 1: every enemy holding an item drops it 
 int g_gym_always_works = 0; /* gym_always_works = 1: every gym try works (menus/gym/actor.c) */
 int g_dv_exp_uncapped = 0; /* dv_exp_uncapped = 1: no cap of 10 / 50 on a battle's DV EXP (battle/report/growth.c); so with exp_rate */
 int g_exp_rate = 100, g_bit_rate = 100; /* exp_rate, bit_rate: the EXP and DV EXP, and the BIT, a battle gives, in % (report) */
+int g_tamer_level = 0; /* tamer_level = 1: stats past the original's limits (engine/game/stats.c, native_tamer.h) */
 int g_proxy_percent = 0; /* proxy_percent = 1: the HP and MP (Mega) Proxy cut 10 / 20% (battle_mode/damage.c, boosts.c) */
 int g_drop_more[2]; /* always_drop: the items after BATTLE_RESULT.item, given one after the other by the report */
 static int s_step_rest; /* encounter_rate: the hundredths of a step not counted yet */

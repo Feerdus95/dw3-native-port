@@ -236,7 +236,7 @@ int main(void) {
         assert(find_bytes(side2, size2, zz_copy, (unsigned)zz_n) && find_bytes(side2, size2, sl0_copy, (unsigned)sl0_n) && find_bytes(side2, size2, op_copy, (unsigned)op_n));
         assert(find_bytes(side2, size2, "Ghost", 5) && find_bytes(side2, size2, "Flamedramon", 11));
         assert(count_sections(side2, size2, "FORM", 0, A) == 1);
-        assert(count_sections(side2, size2, NULL, 1, B) == 3 && count_sections(side2, size2, NULL, 1, C) == 3);
+        assert(count_sections(side2, size2, NULL, 1, B) == 4 && count_sections(side2, size2, NULL, 1, C) == 4);
         /* and again: the unknown ones still there, once */
         free(side);
         side = rewrite(side2, size2, 1, C, D, &size, &state);
@@ -247,9 +247,9 @@ int main(void) {
     }
 
     /* generations: the save before this write's and this one's are kept, older ones go; the same save again replaces its own */
-    assert(count_sections(side, size, NULL, 1, B) == 0 && count_sections(side, size, NULL, 1, C) == 3 && count_sections(side, size, NULL, 1, D) == 3);
+    assert(count_sections(side, size, NULL, 1, B) == 0 && count_sections(side, size, NULL, 1, C) == 4 && count_sections(side, size, NULL, 1, D) == 4);
     side2 = rewrite(side, size, 1, D, D, &size2, &state); /* the same save: D replaced, C (the newest other) stays */
-    assert(count_sections(side2, size2, NULL, 1, C) == 3 && count_sections(side2, size2, "FORM", 1, D) == 1);
+    assert(count_sections(side2, size2, NULL, 1, C) == 4 && count_sections(side2, size2, "FORM", 1, D) == 1);
     free(side2);
     /* a write that never reached the file (the card went from D to A without it): the next keeps D, the newest it has, beside
        the new one, and the one after drops it */
@@ -309,6 +309,63 @@ int main(void) {
         load(tail, room, n, 1, D, NULL, &ss);
         native_extra_get(&e);
         assert(ss == NATIVE_AREA_OK && e.gauge[0] == 7 && e.underground == 0);
+    }
+
+    /* TAMR: the stats past the original's limits, for the save they were written with; for a later one of the slot only as an
+       EARLIER save's, the newest there is, whatever the forms are; another slot has none */
+    {
+        NativeExtra in;
+        unsigned char *one, *two;
+        unsigned one_size, two_size;
+
+        native_forms_reset();
+        memset(&in, 0, sizeof in);
+        memcpy(in.name, "TAMER", 6);
+        in.time = 360000, in.exp[7] = 999999;
+        in.over[0][3] = 20001, in.over[7][18] = 9000;
+        native_extra_set(&in);
+        one = rewrite(NULL, 0, 1, A, B, &one_size, &state);
+        in.over[0][3] = 20002;
+        native_extra_set(&in);
+        two = rewrite(one, one_size, 1, B, C, &two_size, &state);
+        assert(one && two && count_sections(two, two_size, "TAMR", 1, B) == 1 && count_sections(two, two_size, "TAMR", 1, C) == 1);
+        load(tail, two, two_size, 1, B, NULL, NULL);
+        native_extra_get(&e);
+        assert(e.over_from == NATIVE_OVER_SAVE && e.over[0][3] == 20001 && e.over[7][18] == 9000);
+        assert(!memcmp(e.name, in.name, sizeof e.name) && e.time == 360000 && e.exp[7] == 999999);
+        load(tail, two, two_size, 1, D, NULL, &ss);
+        native_extra_get(&e);
+        assert(ss == NATIVE_AREA_STALE && e.over_from == NATIVE_OVER_EARLIER && e.over[0][3] == 20002);
+        native_extra_older(&e); /* and the one before it, for a card put back from a copy */
+        assert(e.over_from == NATIVE_OVER_EARLIER && e.over[0][3] == 20001);
+        load(tail, two, two_size, 0, C, NULL, NULL);
+        native_extra_get(&e);
+        assert(e.over_from == NATIVE_OVER_NONE && e.over[0][3] == 0);
+        free(one);
+        free(two);
+    }
+    /* the stats themselves (native_tamer.h): split for the card and joined back as they were */
+    {
+        short was[NATIVE_STATS] = {99, 50, 12000, 30000, 9999, 20000, 9999, 999, 1000, 5}, now[NATIVE_STATS], over[NATIVE_STATS];
+
+        memcpy(now, was, sizeof was);
+        native_excess_split(now, over);
+        for (i = 0; i < NATIVE_STATS; i++) assert(now[i] <= native_stat_limit(i, 0));
+        assert(over[2] == 2001 && over[3] == 20001 && over[4] == 0 && over[6] == 9000 && over[7] == 0 && over[8] == 1);
+        native_excess_join(now, over);
+        assert(!memcmp(now, was, sizeof was));
+        /* played on by the original: a battle's damage and a stat that went down don't get theirs, one at the limit does */
+        native_excess_split(now, over);
+        now[2] = 500, now[6] = 990;
+        native_excess_filter(now, over);
+        native_excess_join(now, over);
+        assert(now[2] == 500 && now[3] == 30000 && now[6] == 990 && now[8] == 1000);
+        /* never past the wide limits, nor the HP past its maximum */
+        now[2] = 9999, now[3] = 9999, now[8] = 999;
+        memset(over, 0, sizeof over);
+        over[2] = 32767, over[3] = 5, over[8] = 32767;
+        native_excess_join(now, over);
+        assert(now[2] == 10004 && now[3] == 10004 && now[8] == NATIVE_STAT_WIDE);
     }
 
     /* damaged files: a bad magic or header crc is read as none (and a write starts over, its state BAD for the copy aside) */

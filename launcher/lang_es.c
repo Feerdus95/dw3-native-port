@@ -199,6 +199,7 @@ const Lang LANG_ES = {
         [O_EXP_RATE] = {"Multiplicador de EXP", "Multiplica la EXP y la EXP Digimon de cada combate. Por encima de x1 también quita el tope de DV EXP."},
         [O_BIT_RATE] = {"Multiplicador de BIT", "Multiplica los BIT de cada combate, antes de que el BIT Adapter sume su quinto."},
         [O_PROXY_PERCENT] = {"Proxy en %", "El HP Proxy y el MP Proxy reducen un 10% el daño o el coste de MP, sus versiones Mega un 20%, en vez de una cantidad fija."},
+        [O_TAMER_LEVEL] = {"Nivel de Tamer", "En desarrollo: atributos y resistencias llegan a 9999; PV, PM y daño, a 30000. La memory card sigue siendo compatible."},
         [O_FPS] = {"Fotogramas por segundo", "50 es el original europeo, 60 el modo de 60 Hz del propio juego. La velocidad al caminar se ajusta en la siguiente zona."},
         [O_FULLSCREEN] = {"Pantalla completa", "Ocupa toda la pantalla en la que está la ventana."},
         [O_WINDOW] = {"Tamaño de ventana", "El tamaño de la ventana en múltiplos de los 320x240 de PlayStation, centrada en su pantalla."},

@@ -1,6 +1,6 @@
 --- a/src/engine/game/state.c
 +++ b/src/engine/game/state.c
-@@ -1,9 +1,17 @@
+@@ -1,9 +1,18 @@
  #include "engine/game.h"
  #include "field/field_map.h"
  
@@ -14,7 +14,17 @@
 +#ifdef NATIVE
 +    STSTATUS_asukaShut = 0; /* the title calls this before a load too */
 +    native_forms_reset(); /* the port's extra forms (platform/forms.c) */
++    native_stats_loaded(NULL);
 +#endif
  #if VERSION_US || VERSION_JP
      GAME.mode = MODE_OPENING;
      GAME.nextMode = MODE_OPENING;
+@@ -31,6 +40,9 @@
+         GAME.mode = GAME.nextMode;
+         GAME.nextMode = 0;
+         GAME.prevMode = prev;
++#ifdef NATIVE
++        native_stats_sync(); /* tamer_level turned on or off (stats.c) */
++#endif
+     }
+ }

@@ -3,6 +3,7 @@
    save slot. Included by native.h (the game's) and the platform's own files. */
 #ifndef NATIVE_FORMS_H
 #define NATIVE_FORMS_H
+#include "native_tamer.h"
 
 #define NATIVE_SAVE_BYTES 0x26C4 /* a slot's save, the EU's GAME_SAVE_SIZE: platform/memcard.c has no game headers */
 #define NATIVE_AREA_FORMS 66     /* records a card area holds: what the tail gets, the side file has no limit */
@@ -31,6 +32,9 @@ void native_forms_reset(void);
    which then reads a save from before the areas */
 void native_forms_commit(void);
 
+#define NATIVE_NAME_SIZE 24 /* GAME.name */
+enum { NATIVE_OVER_NONE, NATIVE_OVER_SAVE, NATIVE_OVER_EARLIER }; /* the side file has it for the save, or only for one before it in the slot */
+
 /* what the side file keeps of a slot besides the forms: the partners' chosen forms (identities, 0 none), the gauges and
    which copy of the underground the player was in (native_pick_kept) */
 typedef struct NativeExtra {
@@ -38,9 +42,19 @@ typedef struct NativeExtra {
     unsigned sel[8][3];
     unsigned battle[8];
     unsigned char underground; /* 0 not known, 1 the normal stages, 2 the extra chapter's */
+    /* tamer_level: what the partners' stats pass the original's limits by (native_tamer.h), and the game they are of, for a save
+       written since by something without the port (main/game/partner.c, loadStatsOver) */
+    unsigned char over_from;   /* NATIVE_OVER_* */
+    char name[NATIVE_NAME_SIZE];
+    int time;                  /* seconds played */
+    int exp[8];
+    short over[8][NATIVE_STATS];
 } NativeExtra;
 void native_extra_get(NativeExtra *out);   /* the slot just committed's; zeros when it had none */
 void native_extra_set(const NativeExtra *in);
+/* when the extra's over is EARLIER: the one from before it, as a card put back from a copy may be of that game (over_from NONE:
+   there is none) */
+void native_extra_older(NativeExtra *out);
 
 /* main/game/partner.c: a slot is in GAME (stgmcard/saves.c calls it after a load) */
 void native_extra_loaded(void);

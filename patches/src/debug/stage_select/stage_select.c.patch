@@ -518,6 +518,17 @@
          for (i = 0; i < 10; i++, src++) {
              /* the match depends on the breaks out of a do/while (0): loop.c
                 moves the letter's and the dash's blocks up after the digit's,
+@@ -928,8 +932,8 @@
+         if (member >= 0) {
+             stats = GAME.funcs.getPartnerStats(member);
+             stats->stats[STAT_CHARISMA] += charismaStep;
+-            if (stats->stats[STAT_CHARISMA] >= 1000) {
+-                stats->stats[STAT_CHARISMA] = 999;
++            if (stats->stats[STAT_CHARISMA] > STAT_LIMIT) {
++                stats->stats[STAT_CHARISMA] = STAT_LIMIT;
+             }
+             if (stats->stats[STAT_CHARISMA] < 0) {
+                 stats->stats[STAT_CHARISMA] = 0;
 @@ -1108,6 +1112,11 @@
          }
          break;

@@ -3,6 +3,7 @@
 #ifndef NATIVE_H
 #define NATIVE_H
 #include "native_forms.h"
+#include "native_tamer.h"
 
 /* The heap arena (platform/memory.c); the PSX had 0x800AB800-0x801FF000, ~1.3 MB.
    Bigger on purpose: room for mods and expansions. The file cache, which on the
@@ -36,6 +37,8 @@ extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's battle 
 extern int g_encounter_rate, g_always_drop, g_gym_always_works, g_dv_exp_uncapped, g_exp_rate, g_bit_rate, g_proxy_percent; /* the Difficulty tab (mods.c) */
 extern int g_drop_more[2]; /* always_drop: the further items the report gives */
 int native_rate(int value, int rate);
+extern int g_tamer_level; /* tamer_level = 1: stats past the original's limits (mods.c; native_tamer.h, main/game/stats.c) */
+extern int native_stats_wide; /* GAME has them now (main/game/stats.c) */
 int native_encounter_step(int rate);
 #define NATIVE_DV_UNCAPPED (g_dv_exp_uncapped || g_exp_rate > 100) /* an EXP multiplier lifts the cap too */
 extern int g_steal_pity; /* steal_pity = 1: each failed steal against a species adds 1% to the next against it (mods.c; FIGHTSTG rolls.c patch) */

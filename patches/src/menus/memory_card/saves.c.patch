@@ -10,3 +10,13 @@
                  win->panel->start(win->panel, 2, 0x14);
                  saves->substate = 500;
                  win->menu->substate = 0;
+@@ -490,6 +493,9 @@
+ 
+     save = &STGMCARD_funcs.infoBuf->saves[STGMCARD_funcs.slot];
+     STGMCARD_funcs.dataBuf->save = GAME_SAVE;
++#ifdef NATIVE
++    native_stats_to_card(&STGMCARD_funcs.dataBuf->game);
++#endif
+     STGMCARD_funcs.dataBuf->game.checksum =
+         MEMCARD_SYSTEM.funcs.computeChecksum(&STGMCARD_funcs.dataBuf->bytes[SAVE_CHECKED], sizeof(GameSave) - SAVE_CHECKED);
+     STGMCARD_funcs.dataBuf->game.version = MEMCARD_SAVE_VERSION;

@@ -10,6 +10,15 @@
              FIGHTSTG_queueBlast();
          }
      }
+@@ -117,7 +120,7 @@
+     switch (id) {
+     case 0x64:
+     case 0x177:
+-        return -9999;
++        return -VITAL_LIMIT;
+     case 0xB8:
+     case 0xB9:
+     case 0xBA:
 @@ -143,6 +146,10 @@
      }
  }
@@ -35,7 +44,7 @@
      if (actor == 0) {
          choosePartnerScript(task, info, own, other);
          if (task->stage <= 0) {
-@@ -194,6 +208,9 @@
+@@ -194,12 +208,15 @@
                  }
              }
          }
@@ -45,3 +54,19 @@
      } else {
          chooseEnemyScript(task, info, other);
      }
+     units = FIGHTSTG_battle.state.fighters[1 - side];
+     if (id == 0x1B5) {
+-        damage = 9999;
++        damage = VITAL_LIMIT;
+         task->hits[3] = 1;
+     } else if (info->effect == TECH_EFFECT_DOUBLE_MAGIC) {
+         if (FIGHTSTG_action.hitsLanded != 0) {
+@@ -252,7 +269,7 @@
+         }
+     } else if (FIGHTSTG_action.effects[TECH_EFFECT_KNOCK_OUT] != 0) {
+         task->hits[3] = 2;
+-        damage = 9999;
++        damage = VITAL_LIMIT;
+     } else if (info->effect == TECH_EFFECT_END_BATTLE && FIGHTSTG_action.effects[TECH_EFFECT_END_BATTLE] != 0) {
+         task->hits[3] = 1;
+         damage = FIGHTSTG_action.damage;

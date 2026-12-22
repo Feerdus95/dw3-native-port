@@ -1,6 +1,19 @@
 --- a/src/battle/battle_mode/events.c
 +++ b/src/battle/battle_mode/events.c
-@@ -475,6 +475,14 @@
+@@ -292,6 +292,12 @@
+     if (FIGHTSTG_eventDelays[kind].max != 0 && delay > FIGHTSTG_eventDelays[kind].max) {
+         delay = FIGHTSTG_eventDelays[kind].max;
+     }
++#ifdef NATIVE
++    /* tamer_level: from a spirit of some 3000 on it would pass the 16 bits of an event's time (QueuedEvent.time) */
++    if (delay > 0x7FFF) {
++        delay = 0x7FFF;
++    }
++#endif
+     return delay;
+ }
+ 
+@@ -475,6 +481,14 @@
      entry->flags |= FIGHTER_POISONED;
  }
  
@@ -15,7 +28,7 @@
  /* Paralyzes side's active fighter (FIGHTER_PARALYZED) with a strength, and
     queues its end, which the strength puts off, or pushes back the one
     already queued */
-@@ -485,7 +493,11 @@
+@@ -485,7 +499,11 @@
      BattleFighter *entry;
  
      FIGHTSTG_events.funcs.statusStrength = strength;
@@ -27,7 +40,7 @@
      if (i >= 0) {
          FIGHTSTG_events.events[i].time = time;
      } else {
-@@ -513,7 +525,11 @@
+@@ -513,7 +531,11 @@
          time = FIGHTSTG_getEventDelay(side, 8);
      } else {
          FIGHTSTG_events.funcs.statusStrength = strength;
@@ -39,7 +52,7 @@
      }
      if (i >= 0) {
          FIGHTSTG_events.events[i].time = time;
-@@ -539,7 +555,11 @@
+@@ -539,7 +561,11 @@
      BattleFighter *entry;
  
      FIGHTSTG_events.funcs.statusStrength = strength;
@@ -51,7 +64,7 @@
      if (i >= 0) {
          FIGHTSTG_events.events[i].time = time;
      } else {
-@@ -567,7 +587,14 @@
+@@ -567,7 +593,14 @@
      s32 time;
  
      if (tech != 0) {

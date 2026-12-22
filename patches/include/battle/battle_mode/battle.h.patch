@@ -1,0 +1,20 @@
+--- a/include/battle/battle_mode/battle.h
++++ b/include/battle/battle_mode/battle.h
+@@ -192,10 +192,17 @@
+     /* 0x00 */ s16 id; /* the Digimon (DIGIMON_DATA) */
+     /* 0x02 */ s16 prevId; /* its own id while id is a temporary one */
+     /* 0x04 */ s16 turns; /* an enemy's, for its battle table's conditions */
++#ifdef NATIVE
++    s32 maxHp; /* up to 30000 with tamer_level (native_tamer.h): a sum of two passes 16 bits */
++    s32 hp;
++    s32 maxMp;
++    s32 mp;
++#else
+     /* 0x06 */ s16 maxHp;
+     /* 0x08 */ s16 hp;
+     /* 0x0A */ s16 maxMp;
+     /* 0x0C */ s16 mp;
++#endif
+     /* 0x0E */ s16 charge; /* added in 64ths to its next technique's damage, which uses it up */
+     /* 0x10 */ s16 boosts[4]; /* added to the stats FIGHTSTG_boostStats picks */
+     /* 0x18 */ s16 item; /* an enemy's */

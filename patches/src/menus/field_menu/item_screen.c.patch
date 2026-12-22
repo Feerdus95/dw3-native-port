@@ -1,6 +1,44 @@
---- a/src/menus/field_menu/item_screen.c	2026-12-12 01:58:23.973661800 -0300
-+++ b/src/menus/field_menu/item_screen.c	2026-12-12 01:58:53.428047200 -0300
-@@ -274,12 +274,64 @@
+--- a/src/menus/field_menu/item_screen.c
++++ b/src/menus/field_menu/item_screen.c
+@@ -192,7 +192,14 @@
+         break;
+     case 1:
+         if (stats->stats[STAT_HP] < stats->stats[STAT_MAX_HP]) {
++#ifdef NATIVE
++            /* never past 16 bits, and still past the maximum when it fills it */
++            stats->stats[STAT_HP] = FULL_HEAL(effect->amount) || stats->stats[STAT_HP] + effect->amount > stats->stats[STAT_MAX_HP]
++                                        ? stats->stats[STAT_MAX_HP] + 1
++                                        : stats->stats[STAT_HP] + effect->amount;
++#else
+             stats->stats[STAT_HP] += effect->amount;
++#endif
+             amount = effect->amount;
+             if (stats->stats[STAT_HP] > stats->stats[STAT_MAX_HP]) {
+                 stats->stats[STAT_HP] = stats->stats[STAT_MAX_HP];
+@@ -218,12 +225,22 @@
+             entry = &STSTATUS_statItems[i];
+             if (effect->kind == entry->kind) {
+                 values = stats->stats;
++#ifdef NATIVE
++                if (values[entry->stat] < native_stat_limit(entry->stat, native_stats_wide)) {
++#else
+                 if (values[entry->stat] < entry->max) {
++#endif
+                     amount = RANDOM.next() % effect->amount + 1;
+                     values[entry->stat] += amount;
++#ifdef NATIVE
++                    if (values[entry->stat] > native_stat_limit(entry->stat, native_stats_wide)) {
++                        values[entry->stat] = native_stat_limit(entry->stat, native_stats_wide);
++                    }
++#else
+                     if (values[entry->stat] > entry->max) {
+                         values[entry->stat] = entry->max;
+                     }
++#endif
+                     result = 1;
+                 }
+                 break;
+@@ -274,12 +291,64 @@
      }
  }
  

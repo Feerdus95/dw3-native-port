@@ -269,6 +269,7 @@ extern int g_save_from_menu;
 extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (mods.c) */
 extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's battle bugs put right (mods.c) */
 extern int g_encounter_rate, g_always_drop, g_gym_always_works, g_dv_exp_uncapped, g_exp_rate, g_bit_rate, g_proxy_percent; /* Difficulty (mods.c) */
+extern int g_tamer_level; /* tamer_level = 1 (mods.c) */
 extern int g_steal_pity; /* steal_pity = 1: failed steals add to the next (mods.c) */
 extern int g_battle_form_name; /* battle_form_name = 1: the battle HUD names the current form (mods.c) */
 extern int g_battle_cursor_memory; /* battle_cursor_memory = 1: the command menu opens on the last turn's command (mods.c) */

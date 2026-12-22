@@ -1,0 +1,81 @@
+--- a/src/menus/gym/result.c
++++ b/src/menus/gym/result.c
+@@ -25,8 +25,8 @@
+         gained = STGTRAIN_statGains[column].base;
+     }
+     *value += gained;
+-    if (*value >= 1000) {
+-        *value = 999;
++    if (*value > STAT_LIMIT) {
++        *value = STAT_LIMIT;
+     }
+     return gained;
+ }
+@@ -97,8 +97,8 @@
+         gained = gains[column].base;
+     }
+     *value += gained;
+-    if (*value >= 1000) {
+-        *value = 999;
++    if (*value > STAT_LIMIT) {
++        *value = STAT_LIMIT;
+     }
+     return gained;
+ }
+@@ -146,8 +146,8 @@
+         gained = STGTRAIN_maxHpMpGains[column].base;
+     }
+     *value += gained;
+-    if (*value >= 10000) {
+-        *value = 9999;
++    if (*value > VITAL_LIMIT) {
++        *value = VITAL_LIMIT;
+     }
+ #if VERSION_US
+     *current += gained;
+@@ -413,14 +413,14 @@
+         }
+         if (sums[0] != 0) {
+             if (entry->stat >= 1 && entry->stat <= 5) {
+-                if (getStat(&result->before, entry->stat) + sums[0] >= 1000) {
+-                    shown[0] = 999 - getStat(&result->before, entry->stat);
++                if (getStat(&result->before, entry->stat) + sums[0] > STAT_LIMIT) {
++                    shown[0] = STAT_LIMIT - getStat(&result->before, entry->stat);
+                 } else {
+                     shown[0] = sums[0];
+                 }
+             } else {
+-                if (getResistance(&result->before, entry->stat) + sums[0] >= 1000) {
+-                    shown[0] = 999 - getResistance(&result->before, entry->stat);
++                if (getResistance(&result->before, entry->stat) + sums[0] > STAT_LIMIT) {
++                    shown[0] = STAT_LIMIT - getResistance(&result->before, entry->stat);
+                 } else {
+                     shown[0] = sums[0];
+                 }
+@@ -435,20 +435,20 @@
+                     shown[1] = sums[1];
+                 }
+             } else if (other >= 8 && other <= 14) {
+-                if (getResistance(&result->before, other) + sums[1] >= 1000) {
+-                    shown[1] = 999 - getResistance(&result->before, other);
++                if (getResistance(&result->before, other) + sums[1] > STAT_LIMIT) {
++                    shown[1] = STAT_LIMIT - getResistance(&result->before, other);
+                 } else {
+                     shown[1] = sums[1];
+                 }
+             } else if (other == 15) {
+-                if (result->before.fields.maxHp + sums[1] >= 10000) {
+-                    shown[1] = 9999 - result->before.fields.maxHp;
++                if (result->before.fields.maxHp + sums[1] > VITAL_LIMIT) {
++                    shown[1] = VITAL_LIMIT - result->before.fields.maxHp;
+                 } else {
+                     shown[1] = sums[1];
+                 }
+             } else if (other == 16) {
+-                if (result->before.fields.maxMp + sums[1] >= 10000) {
+-                    shown[1] = 9999 - result->before.fields.maxMp;
++                if (result->before.fields.maxMp + sums[1] > VITAL_LIMIT) {
++                    shown[1] = VITAL_LIMIT - result->before.fields.maxMp;
+                 } else {
+                     shown[1] = sums[1];
+                 }

@@ -1,5 +1,66 @@
---- a/src/menus/item_shop/info.c	2026-11-17 02:05:18.383693500 -0300
-+++ b/src/menus/item_shop/info.c	2026-11-17 02:05:18.386624000 -0300
+--- a/src/menus/item_shop/info.c
++++ b/src/menus/item_shop/info.c
+@@ -31,8 +31,8 @@
+             data = info->data.record;
+             if (IS_WEAPON_TYPE(type)) {
+                 out->stats[STAT_STRENGTH] += data->weapon.atk;
+-                if (out->stats[STAT_STRENGTH] >= 1000) {
+-                    out->stats[STAT_STRENGTH] = 999;
++                if (out->stats[STAT_STRENGTH] > STAT_LIMIT) {
++                    out->stats[STAT_STRENGTH] = STAT_LIMIT;
+                 }
+                 for (j = 0; j < 2; j++) {
+                     stat = *(j + data->weapon.stats);
+@@ -43,8 +43,8 @@
+                 }
+             } else if (IS_ARMOR_TYPE(type)) {
+                 out->stats[STAT_DEFENSE] += data->armor.def;
+-                if (out->stats[STAT_DEFENSE] >= 1000) {
+-                    out->stats[STAT_DEFENSE] = 999;
++                if (out->stats[STAT_DEFENSE] > STAT_LIMIT) {
++                    out->stats[STAT_DEFENSE] = STAT_LIMIT;
+                 }
+                 for (j = 0; j < 2; j++) {
+                     stat = *(j + data->armor.stats);
+@@ -63,8 +63,8 @@
+                 continue;
+             }
+             out->stats[STAT_CHARISMA] += data->weapon.charisma;
+-            if (out->stats[STAT_CHARISMA] >= 1000) {
+-                out->stats[STAT_CHARISMA] = 999;
++            if (out->stats[STAT_CHARISMA] > STAT_LIMIT) {
++                out->stats[STAT_CHARISMA] = STAT_LIMIT;
+             }
+         }
+     }
+@@ -92,21 +92,21 @@
+         for (i = 0; i < 6; i++) {
+             value = p[STAT_STRENGTH + i] + delta;
+             p[STAT_STRENGTH + i] = value;
+-            if (value >= 1000) {
+-                p[STAT_STRENGTH + i] = 999;
++            if (value > STAT_LIMIT) {
++                p[STAT_STRENGTH + i] = STAT_LIMIT;
+             }
+         }
+     } else if (stat - 1 < 6U) {
+         value = p[STAT_STRENGTH - 1 + stat] + delta;
+         p[STAT_STRENGTH - 1 + stat] = value;
+-        if (value >= 1000) {
+-            p[STAT_STRENGTH - 1 + stat] = 999;
++        if (value > STAT_LIMIT) {
++            p[STAT_STRENGTH - 1 + stat] = STAT_LIMIT;
+         }
+     } else if (stat - 8 < 7U) {
+         value = p[STAT_RESISTS - 8 + stat] + delta;
+         p[STAT_RESISTS - 8 + stat] = value;
+-        if (value >= 1000) {
+-            p[STAT_RESISTS - 8 + stat] = 999;
++        if (value > STAT_LIMIT) {
++            p[STAT_RESISTS - 8 + stat] = STAT_LIMIT;
+         }
+     }
+ }
 @@ -389,7 +389,11 @@
              win->partners[i].changes[7] = createTextWindow(info->layer, 1, x + 0x63, 0xD6);
              column++;

@@ -1,6 +1,25 @@
 --- a/src/battle/report/growth.c
 +++ b/src/battle/report/growth.c
-@@ -54,7 +54,15 @@
+@@ -29,14 +29,14 @@
+     growth = digimon->hpGrowth;
+     gain = growth - STFGTREP_vitalCuts[tier] + STFGTREP_vitalRandom[RANDOM.next() % 9];
+     stats->stats[STAT_MAX_HP] += gain;
+-    if (stats->stats[STAT_MAX_HP] >= 10000) {
+-        stats->stats[STAT_MAX_HP] = 9999;
++    if (stats->stats[STAT_MAX_HP] > VITAL_LIMIT) {
++        stats->stats[STAT_MAX_HP] = VITAL_LIMIT;
+     }
+     growth = digimon->mpGrowth;
+     gain = growth - STFGTREP_vitalCuts[tier] + STFGTREP_vitalRandom[RANDOM.next() % 9];
+     stats->stats[STAT_MAX_MP] += gain;
+-    if (stats->stats[STAT_MAX_MP] >= 10000) {
+-        stats->stats[STAT_MAX_MP] = 9999;
++    if (stats->stats[STAT_MAX_MP] > VITAL_LIMIT) {
++        stats->stats[STAT_MAX_MP] = VITAL_LIMIT;
+     }
+     values = stats->stats;
+     if (level < 5) {
+@@ -54,19 +54,33 @@
      }
      for (i = 0; i < 6; i++) {
          growth = digimon->statGrowth[i];
@@ -14,9 +33,12 @@
          gain = STFGTREP_statGains[tier][growth + RANDOM.next() % 5];
 +#endif
          values[6 + i] += gain;
-         if (values[6 + i] >= 1000) {
-             values[6 + i] = 999;
-@@ -63,7 +71,13 @@
+-        if (values[6 + i] >= 1000) {
+-            values[6 + i] = 999;
++        if (values[6 + i] > STAT_LIMIT) {
++            values[6 + i] = STAT_LIMIT;
+         }
+     }
      if (level < 41) {
          for (i = 0; i < 7; i++) {
              growth = digimon->resistGrowth[i];
@@ -28,8 +50,13 @@
              gain = STFGTREP_resistGains[growth + RANDOM.next() % 4];
 +#endif
              values[12 + i] += gain;
-             if (values[12 + i] >= 1000) {
-                 values[12 + i] = 999;
+-            if (values[12 + i] >= 1000) {
+-                values[12 + i] = 999;
++            if (values[12 + i] > STAT_LIMIT) {
++                values[12 + i] = STAT_LIMIT;
+             }
+         }
+     }
 @@ -120,6 +134,14 @@
          }
          level++;
@@ -90,7 +117,7 @@
          id = DIGIMON_DATA[list[n].digimon - 1].id;
          if (GAME.funcs.getPartnerEntry(partner, id, &entry) >= 0 || id <= 0) {
              continue;
-@@ -307,6 +350,10 @@
+@@ -307,6 +364,10 @@
      GAME.funcs.getPartnerEntry(partner, id, &entry);
      if (share <= 0) {
          share = 1;
