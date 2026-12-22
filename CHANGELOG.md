@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v1.6.1
+
 - **Fast travel reaches the other server again.** v1.6.0 kept it within the server you were on, and X on the other one's map did nothing. Reported by Netska.
 - **The Login Rooms' pads switch servers** (with Fast travel on), in place of the clerk. Standing on any of the four shows the exclamation balloon, X asks, and the light beam of the first login takes you away and brings you out on the same pad of the other server's Login Room.
 - **Post-game characters talk again.** Since v1.6.0 opened the normal areas after the story, about 130 characters there only said "43", the disc's stand-in for lines it never used. They now say their last real line of the story, and the 25 or so with none say "...".
