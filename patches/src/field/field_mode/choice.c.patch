@@ -225,7 +225,7 @@
 +        }
 +    }
 +    if (i == 4) {
-+        if (children->balloon != NULL && children->balloon->state != TASK_DONE) {
++        if (children->balloon != NULL && children->balloon->state < TASK_DONE) { /* not TASK_KILL's either: it would never end */
 +            children->balloon->setState(children->balloon, TASK_DONE);
 +        }
 +        return 0;
