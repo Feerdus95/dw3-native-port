@@ -32,6 +32,22 @@
                  windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), 0x52);
                  result = 2;
              } else {
+@@ -204,12 +212,12 @@
+         }
+         break;
+     case 17:
+-        if (stats->stats[STAT_TP] < 99) {
++        if (stats->stats[STAT_TP] < TP_LIMIT) {
+             stats->stats[STAT_TP] += effect->amount;
+             amount = effect->amount;
+             result = 1;
+-            if (stats->stats[STAT_TP] > 99) {
+-                stats->stats[STAT_TP] = 99;
++            if (stats->stats[STAT_TP] > TP_LIMIT) {
++                stats->stats[STAT_TP] = TP_LIMIT;
+             }
+         }
+         break;
 @@ -218,12 +226,22 @@
              entry = &STSTATUS_statItems[i];
              if (effect->kind == entry->kind) {

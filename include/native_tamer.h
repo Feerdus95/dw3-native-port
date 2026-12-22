@@ -1,4 +1,4 @@
-/* Stats past the original's limits, for tamer_level: the battle stats and the resistances up to 9999, HP and MP up to 30000 (they
+/* Stats past the original's limits, for tamer_level: the battle stats and the resistances up to 9999, the TP up to 999, HP and MP up to 30000 (they
    still fit the game's 16 bits). GAME holds the real values while the option is on. A save's data on the card never does: what
    is past an original limit goes to the side file (native_dw3x.h's TAMR), and the card stays one the original game loads.
    Plain C, no SDL or game headers: engine/game/stats.c's patch uses it, and tools/test_dw3x.c runs it. */
@@ -10,9 +10,9 @@
 #define NATIVE_STAT_WIDE 9999
 #define NATIVE_VITAL_WIDE 30000
 
-/* a stat's limit in the original, and with tamer_level; the level and the TP have only the one */
+/* a stat's limit in the original, and with tamer_level; the level has only the one */
 static inline int native_stat_limit(int stat, int wide) {
-    return stat < 2 ? 99 : stat < 6 ? (wide ? NATIVE_VITAL_WIDE : 9999) : wide ? NATIVE_STAT_WIDE : 999;
+    return stat < 2 ? (stat == 1 && wide ? 999 : 99) : stat < 6 ? (wide ? NATIVE_VITAL_WIDE : 9999) : wide ? NATIVE_STAT_WIDE : 999;
 }
 
 /* STATS held to the original's limits, and what was past them in OVER */
@@ -21,7 +21,7 @@ static inline void native_excess_split(short *stats, short *over) {
 
     for (i = 0; i < NATIVE_STATS; i++) {
         top = native_stat_limit(i, 0);
-        over[i] = (short)(i >= 2 && stats[i] > top ? stats[i] - top : 0);
+        over[i] = (short)(i >= 1 && stats[i] > top ? stats[i] - top : 0);
         if (over[i] != 0) {
             stats[i] = (short)top;
         }
@@ -33,8 +33,8 @@ static inline void native_excess_split(short *stats, short *over) {
 static inline void native_excess_join(short *stats, const short *over) {
     int i, v;
 
-    for (i = 3; i < NATIVE_STATS; i++) {
-        if (i != 4 && over[i] > 0) {
+    for (i = 1; i < NATIVE_STATS; i++) {
+        if (i != 2 && i != 4 && over[i] > 0) {
             v = stats[i] + over[i];
             stats[i] = (short)(v > native_stat_limit(i, 1) ? native_stat_limit(i, 1) : v);
         }

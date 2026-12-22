@@ -327,9 +327,19 @@
  /* The partner id of party member `index` (its unlocked value - 3), or -1 */
  s32 getPartyPartner(u32 index) {
      if (index >= PARTY_SIZE) {
-@@ -26,11 +346,11 @@
+@@ -22,15 +342,21 @@
+             return;
+         }
+         if (stat < STAT_HP) {
++#ifdef NATIVE
++            if (value > native_stat_limit(stat, native_stats_wide)) {
++                *p = native_stat_limit(stat, native_stats_wide);
++            }
++#else
+             if (value >= 100) {
                  *p = 99;
              }
++#endif
          } else if (stat - STAT_HP < 4) {
 -            if (value >= 10000) {
 -                *p = 9999;
@@ -343,7 +353,7 @@
          }
      }
  }
-@@ -39,7 +359,11 @@
+@@ -39,7 +365,11 @@
  void addStat(s32 partner, u32 stat, s32 delta) {
      PartnerStats *d = &GAME.partners[partner].info;
      s16 *stats = d->stats;
@@ -355,9 +365,19 @@
  
      if (stat < STAT_COUNT) {
          stats += stat;
-@@ -52,11 +376,11 @@
+@@ -48,15 +378,21 @@
+         if (value < 0) {
+             *stats = 0;
+         } else if (stat < STAT_HP) {
++#ifdef NATIVE
++            if (value > native_stat_limit(stat, native_stats_wide)) {
++                *stats = native_stat_limit(stat, native_stats_wide);
++            }
++#else
+             if (value >= 100) {
                  *stats = 99;
              }
++#endif
          } else if (stat - STAT_HP < 4) {
 -            if (value >= 10000) {
 -                *stats = 9999;
@@ -371,7 +391,7 @@
          }
      }
  }
-@@ -85,8 +409,8 @@
+@@ -85,8 +421,8 @@
              data = info->data.record;
              if (IS_WEAPON_TYPE(type)) {
                  out->fields.battle[0] += data->weapon.atk;
@@ -382,7 +402,7 @@
                  }
                  for (j = 0; j < 2; j++) {
                      stat = *(j + data->weapon.stats);
-@@ -97,8 +421,8 @@
+@@ -97,8 +433,8 @@
                  }
              } else if (IS_ARMOR_TYPE(type)) {
                  out->fields.battle[1] += data->armor.def;
@@ -393,7 +413,7 @@
                  }
                  for (j = 0; j < 2; j++) {
                      stat = *(j + data->armor.stats);
-@@ -117,8 +441,8 @@
+@@ -117,8 +453,8 @@
                  continue;
              }
              out->fields.battle[5] += data->weapon.charisma;
@@ -404,7 +424,7 @@
              }
          }
      }
-@@ -140,6 +464,9 @@
+@@ -140,6 +476,9 @@
              out->fields.battle[i] += EQUIP_SET_BONUSES[partner][i];
          }
      }
@@ -414,7 +434,7 @@
  }
  
  /* Adds an equipment bonus to a stat of computeStats' result (7 raises every battle stat) */
-@@ -151,21 +478,21 @@
+@@ -151,21 +490,21 @@
          for (i = 0; i < 6; i++) {
              value = p[i + 6] + delta;
              p[i + 6] = value;

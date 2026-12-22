@@ -20,15 +20,18 @@
  } TextWindow;
  
  /* Where the parts of a TalkBox go, for each of its four types */
-@@ -377,4 +390,11 @@
+@@ -377,4 +390,14 @@
  extern Glyph FONT_ICONS_3[];
  extern TalkBoxLayout TALK_BOX_LAYOUTS[];
  
 +#ifdef NATIVE
 +void native_text_number(TextWindow *obj, s32 value, s32 shift);
++void native_text_closer(TextWindow *obj, s32 value, s32 wide, s32 shift);
 +#define CELL_NUMBER(window, value, shift) native_text_number(window, value, shift) /* tamer_level's stats have a digit more */
++#define CELL_TP(window, value) native_text_closer(window, value, (value) > 99, 3)
 +#else
 +#define CELL_NUMBER(window, value, shift) (window)->setNumber(window, 0, value)
++#define CELL_TP(window, value) (window)->setNumber(window, 0, value)
 +#endif
 +
  #endif /* DW3_TEXT_H */

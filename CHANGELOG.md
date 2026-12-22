@@ -6,7 +6,7 @@
   - **58 skills in six branches**: combat, technique, raising, exploration, trade and fishing. Each has four tiers, opened by the badges (Seiryu, Byakko, Genbu), and ends in one of two last skills. A point a level, up to 99, and 15 more for things done once.
   - **TAMER**, a new row of the field menu: a summary and a page for each branch, in the original interface and in classic-edit. Points can be taken back for BIT: a skill's in its page, or all of them in the summary.
   - **The battle report** tells a new level, a new rank (Rookie, Champion, Ultimate, Mega) and the gifts of levels 10, 25, 40, 55, 70, 85 and 99.
-  - **Higher limits**: stats and resistances up to 9999, HP, MP and damage up to 30000. Every menu has room for the extra digit.
+  - **Higher limits**: stats and resistances up to 9999, HP, MP and damage up to 30000, TP up to 999. Every menu has room for the extra digit.
   - **Saves**: the memory card keeps the original's limits and still loads in the original game. The skills and what is past the limits go to `saves/card1.dw3x`: keep it with the card. After playing on in the original game, the points come back unspent. Turned off, the game goes back to its own limits.
 - **Fishing stops at once** (Mods tab and the launcher; `fishing_precise`, off by default): X stops the fishing cursor where it is. The original lets it slide on, one time in four for longer.
 - Interface themes can write Japanese: the screens with texts of the port show them in that language too.

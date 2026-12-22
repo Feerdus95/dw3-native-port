@@ -38,6 +38,15 @@
              win->resistances[i]->setRightAlign(win->resistances[i], 1);
              win->resistances[i]->setPalette(win->resistances[i], PALETTE_WHITE);
          }
+@@ -121,7 +121,7 @@
+     if (show) {
+         GAME.funcs.computeStats(GAME.funcs.getPartyMember(screen->partner), &totals);
+         win->tp[0]->setString(win->tp[0], FILE_CACHE.load(STGTRAIN_TEXT), 4);
+-        win->tp[1]->setNumber(win->tp[1], 0, totals.fields.tp);
++        CELL_TP(win->tp[1], totals.fields.tp);
+         win->tp[1]->setRightAlign(win->tp[1], 1);
+     } else {
+         for (i = 0; i < 2; i++) {
 @@ -151,8 +151,8 @@
      GAME.funcs.getPartnerStats(partner);
      GAME.funcs.computeStats(partner, &totals);

@@ -365,12 +365,12 @@ int main(void) {
     }
     /* the stats themselves (native_tamer.h): split for the card and joined back as they were */
     {
-        short was[NATIVE_STATS] = {99, 50, 12000, 30000, 9999, 20000, 9999, 999, 1000, 5}, now[NATIVE_STATS], over[NATIVE_STATS];
+        short was[NATIVE_STATS] = {99, 350, 12000, 30000, 9999, 20000, 9999, 999, 1000, 5}, now[NATIVE_STATS], over[NATIVE_STATS];
 
         memcpy(now, was, sizeof was);
         native_excess_split(now, over);
         for (i = 0; i < NATIVE_STATS; i++) assert(now[i] <= native_stat_limit(i, 0));
-        assert(over[2] == 2001 && over[3] == 20001 && over[4] == 0 && over[6] == 9000 && over[7] == 0 && over[8] == 1);
+        assert(over[0] == 0 && now[1] == 99 && over[1] == 251 && over[2] == 2001 && over[3] == 20001 && over[4] == 0 && over[6] == 9000 && over[7] == 0 && over[8] == 1);
         native_excess_join(now, over);
         assert(!memcmp(now, was, sizeof was));
         /* played on by the original: a battle's damage and a stat that went down don't get theirs, one at the limit does */
@@ -382,9 +382,10 @@ int main(void) {
         /* never past the wide limits, nor the HP past its maximum */
         now[2] = 9999, now[3] = 9999, now[8] = 999;
         memset(over, 0, sizeof over);
-        over[2] = 32767, over[3] = 5, over[8] = 32767;
+        now[1] = 69; /* some spent without the option */
+        over[1] = 251, over[2] = 32767, over[3] = 5, over[8] = 32767;
         native_excess_join(now, over);
-        assert(now[2] == 10004 && now[3] == 10004 && now[8] == NATIVE_STAT_WIDE);
+        assert(now[1] == 320 && now[2] == 10004 && now[3] == 10004 && now[8] == NATIVE_STAT_WIDE);
     }
 
     /* damaged files: a bad magic or header crc is read as none (and a write starts over, its state BAD for the copy aside) */

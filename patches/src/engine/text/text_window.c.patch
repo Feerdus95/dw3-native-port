@@ -45,7 +45,7 @@
  
  /* Writes a number's decimal digits (0 for zero or less) */
  void formatNumber(u8 *buf, s32 value) {
-@@ -123,6 +153,21 @@
+@@ -123,6 +153,24 @@
      obj->text[index].sjis = 0;
  }
  
@@ -53,8 +53,11 @@
 +/* tamer_level: VALUE in a window whose place was made for the original's three digits (font 1) or four (font 3), right-aligned: with one
 +   digit more they are a pixel closer, and end SHIFT to the right of the others where the left has no room */
 +void native_text_number(TextWindow *obj, s32 value, s32 shift) {
-+    s32 wide = value > (obj->style == &FONT.styles[3] ? 9999 : 999);
++    native_text_closer(obj, value, value > (obj->style == &FONT.styles[3] ? 9999 : 999), shift);
++}
 +
++/* the same, with WIDE when VALUE has that digit more: the TP's place is for two */
++void native_text_closer(TextWindow *obj, s32 value, s32 wide, s32 shift) {
 +    textWindowSetNumber(obj, 0, value);
 +    if (wide || obj->narrow) {
 +        obj->setSpacing(obj, wide ? 6 : 0, 0);
@@ -67,7 +70,7 @@
  /* Text window method: puts a string into work buffer `index` (1-5), for control code 5 */
  void textWindowSetSubText(TextWindow *obj, const char *text, s32 index) {
      if (index < 1 || index > 5) {
-@@ -150,6 +195,44 @@
+@@ -150,6 +198,44 @@
      obj->text[index].sjis = 0;
  }
  
@@ -112,7 +115,7 @@
  /* Text window method: draws the visible part of the text as sprites, running the control codes */
  void textWindowDraw(TextWindow *obj) {
      TextDraw draw;
-@@ -167,6 +250,18 @@
+@@ -167,6 +253,18 @@
      u8 v;
      s32 i;
      s32 j;
@@ -131,7 +134,7 @@
  
      prevTpage = 0;
      tpage = 0;
-@@ -195,9 +290,49 @@
+@@ -195,9 +293,49 @@
              ScaleMatrix(&obj->mat, &obj->scale);
          }
      }
@@ -181,7 +184,7 @@
      draw.prim.any = GFX.funcs.getPrim();
      text->pos = obj->start;
      while (i < (s16)obj->visibleEnd - obj->start) {
-@@ -220,6 +355,9 @@
+@@ -220,6 +358,9 @@
                  draw.glyph = obj->style->glyphs;
              }
              x = obj->cursorX + (obj->x + draw.glyph->dx);
@@ -191,7 +194,7 @@
              y = obj->cursorY + (obj->y + draw.glyph->dy);
              clut = getClut(obj->texX + draw.glyph->clutX, obj->palette + (obj->texY + draw.glyph->clutY));
              u = draw.glyph->u;
-@@ -229,6 +367,26 @@
+@@ -229,6 +370,26 @@
              } else {
                  tpage = getTPage(0, obj->blend & 3, obj->texX + (draw.glyph->page << 6), obj->texY);
              }
@@ -218,7 +221,7 @@
              if (!rotated) {
                  if (i == 0) {
                      prevTpage = tpage;
-@@ -249,7 +407,11 @@
+@@ -249,7 +410,11 @@
                  draw.prim.sprt->y0 = y;
                  draw.prim.sprt->u0 = u;
                  draw.prim.sprt->v0 = v;
@@ -230,7 +233,7 @@
                  draw.prim.sprt->h = draw.glyph->h;
                  draw.prim.sprt->clut = clut;
                  addPrim(draw.ot, draw.prim.any);
-@@ -261,6 +423,18 @@
+@@ -261,6 +426,18 @@
                  setlen(draw.prim.ft4, 9);
                  setcode(draw.prim.ft4, 0x2C);
                  draw.prim.ft4->r0 = draw.prim.ft4->g0 = draw.prim.ft4->b0 = 0x80;
@@ -249,7 +252,7 @@
                  in[0].vx = in[2].vx = x - obj->pivotX;
                  in[1].vx = in[3].vx = in[0].vx + draw.glyph->w;
                  in[0].vy = in[1].vy = y - obj->pivotY;
-@@ -271,6 +445,7 @@
+@@ -271,6 +448,7 @@
                      (&draw.prim.ft4->x0)[j * 4] = out.vx + obj->pivotX;
                      (&draw.prim.ft4->y0)[j * 4] = out.vy + obj->pivotY;
                  }
@@ -257,7 +260,7 @@
                  draw.prim.ft4->u0 = draw.prim.ft4->u2 = u;
                  draw.prim.ft4->u1 = draw.prim.ft4->u3 = draw.prim.ft4->u0 + draw.glyph->w - 1;
                  draw.prim.ft4->v0 = draw.prim.ft4->v1 = v;
-@@ -283,6 +458,9 @@
+@@ -283,6 +461,9 @@
                  addPrim(draw.ot, draw.prim.any);
                  draw.prim.ft4++;
              }
@@ -267,7 +270,7 @@
              if (obj->fixedSpacing != 0) {
                  obj->cursorX += obj->spacingX;
              } else {
-@@ -302,6 +480,14 @@
+@@ -302,6 +483,14 @@
          draw.prim.tpage++;
      }
  end:
@@ -282,7 +285,7 @@
      GFX.funcs.setPrim(draw.prim.any);
  }
  
-@@ -465,6 +651,11 @@
+@@ -465,6 +654,11 @@
      if (type != 0) {
          initTextTools(&cls);
          obj->alignWidth = cls.measure(&obj->text[0], obj->style, obj->spacingX);
@@ -294,7 +297,7 @@
      } else {
          obj->alignWidth = 0;
      }
-@@ -811,7 +1002,11 @@
+@@ -811,7 +1005,11 @@
              }
              break;
          case 1:
@@ -306,7 +309,7 @@
                  obj->text[0].data[obj->counter] = 5;
                  obj->typeTimer = obj->typeDelay;
                  obj->setState(obj, TASK_RUN);
-@@ -873,6 +1068,14 @@
+@@ -873,6 +1071,14 @@
      ret->lines = 1;
      ret->blend = ret->style->blend;
      ret->scale.vx = ret->scale.vy = ret->scale.vz = ONE;

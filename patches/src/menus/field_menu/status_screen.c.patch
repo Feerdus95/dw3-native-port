@@ -216,7 +216,7 @@
              windows->pages[0].values[i]->setRightAlign(windows->pages[0].values[i], 1);
          }
      } else {
-@@ -204,17 +395,17 @@
+@@ -204,24 +395,24 @@
          GAME.funcs.computeStats(GAME.funcs.getPartyMember(screen->member), &totals);
          for (i = 0; i < 6; i++) {
              value = totals.stats[STSTATUS_equipStats[i]];
@@ -240,6 +240,14 @@
          }
          for (i = 0; i < 13; i++) {
              windows->values[i]->setRightAlign(windows->values[i], 1);
+             windows->values[i]->setPalette(windows->values[i], PALETTE_WHITE);
+         }
+         windows->tpLabel->setString(windows->tpLabel, FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), 0x4E);
+-        windows->tp->setNumber(windows->tp, 0, totals.fields.tp);
++        CELL_TP(windows->tp, totals.fields.tp);
+         windows->tp->setRightAlign(windows->tp, 1);
+         if (totals.fields.lowered[0]) {
+             windows->values[0]->setPalette(windows->values[0], PALETTE_PURPLE);
 @@ -260,6 +451,9 @@
      s32 after;
  

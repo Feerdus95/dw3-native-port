@@ -57,18 +57,21 @@
              }
          }
      }
-@@ -109,7 +123,11 @@
+@@ -109,10 +123,14 @@
              } else {
                  stats->stats[STAT_LEVEL] = 99;
              }
 +#ifdef NATIVE
-+            stats->stats[STAT_TP] += 5 + native_tamer(NTS_TP);
++            stats->stats[STAT_TP] = native_min(stats->stats[STAT_TP] + 5 + native_tamer(NTS_TP), TP_LIMIT);
 +#else
              stats->stats[STAT_TP] += 5;
-+#endif
              if (stats->stats[STAT_TP] >= 100) {
                  stats->stats[STAT_TP] = 99;
              }
++#endif
+             leveled = 1;
+             up = 1;
+         } else {
 @@ -120,6 +138,14 @@
          }
          level++;
