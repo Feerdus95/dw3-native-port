@@ -7,6 +7,7 @@ run there, so nothing of the tree or of the player's is touched. The exit code i
 "sources" is no program: the platform layer (and --x64's Direct3D 12 renderer) goes through the compiler, warnings as errors,
 as the whole build needs dw3_decomp. The tests that read the disc or the exe (test_movies, test_extract) and the ones that need the game's code
 are run by hand, as their own headers say; "renderers" (OpenGL against Direct3D 12) runs when named, with --x64."""
+import re
 import shutil
 import subprocess
 import sys
@@ -50,6 +51,7 @@ TESTS = {
     "rando_chests": [],
     "sources": None,
     "renderers": ["platform/ui_gl.c"] + [f"platform/{d}/{p.name}" for d in ("gl", "d3d12") for p in sorted((NATIVE / "platform" / d).glob("*.c"))],
+    "tamer": [],
     "launch_slots": [],  # the test includes platform/launch_slots.c, to reach its static editor
 }
 BY_HAND = {"renderers"}  # needs a graphics card, and --x64
@@ -66,8 +68,17 @@ def check_sources(work):
     return not bad, "\n".join(bad)
 
 
+def idle_skills():
+    """The skills of the Tamer's tree that no code asks for."""
+    names = re.findall(r"^    S\((\w+),", (NATIVE / "include/native_tamer_tree.h").read_text("utf-8"), re.M)
+    code = (NATIVE / "include/native.h").read_text("utf-8") + "".join(p.read_text("utf-8", "replace") for p in (NATIVE / "patches").rglob("*.patch"))
+    return [n for n in names if not re.search(rf"\bNTS_{n}\b", code)] if names else ["the tree isn't read"]
+
+
 def run_one(name, work):
     exe = work / f"test_{name}.exe"
+    if name == "tamer" and idle_skills():
+        return False, "skills without an effect: " + ", ".join(idle_skills())
     if name in ("launch_slots", "sources"):  # the manifest the build makes, found by the -I work below
         r = build.run([sys.executable, NATIVE / "tools/generate_launch_manifest.py", work / "launch_manifest.h"])
         if r.returncode != 0:

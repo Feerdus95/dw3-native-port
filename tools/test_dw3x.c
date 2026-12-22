@@ -323,6 +323,7 @@ int main(void) {
         memcpy(in.name, "TAMER", 6);
         in.time = 360000, in.exp[7] = 999999;
         in.over[0][3] = 20001, in.over[7][18] = 9000;
+        in.tamer.ranks[0] = 3, in.tamer.ranks[NTS_COUNT - 1] = 1, in.tamer.streak = 7;
         native_extra_set(&in);
         one = rewrite(NULL, 0, 1, A, B, &one_size, &state);
         in.over[0][3] = 20002;
@@ -333,6 +334,24 @@ int main(void) {
         native_extra_get(&e);
         assert(e.over_from == NATIVE_OVER_SAVE && e.over[0][3] == 20001 && e.over[7][18] == 9000);
         assert(!memcmp(e.name, in.name, sizeof e.name) && e.time == 360000 && e.exp[7] == 999999);
+        assert(!memcmp(&e.tamer, &in.tamer, sizeof e.tamer));
+        { /* a TAMR from before the skills ends at over: none; one that says it has more of them than it does: none either */
+            static unsigned char room[DW3X_HEADER + DW3X_SECTION_HEAD + DW3X_TAMR_SIZE + 8], tamr[DW3X_TAMR_SIZE + 4];
+            unsigned n;
+
+            for (int cut = 0; cut < 2; cut++) {
+                memset(tamr, 0, sizeof tamr);
+                dw3x_put_prefix(tamr, 1, D);
+                tamr[DW3X_PREFIX + 60] = 8, tamr[DW3X_PREFIX + 61] = NATIVE_STATS;
+                tamr[DW3X_TAMR_SIZE] = 5, tamr[DW3X_TAMR_SIZE + 1] = 54;
+                n = DW3X_HEADER;
+                dw3x_put_header(room);
+                append(room, &n, "TAMR", tamr, DW3X_TAMR_SIZE + cut * 4, 1);
+                load(tail, room, n, 1, D, NULL, NULL);
+                native_extra_get(&e);
+                assert(e.over_from == NATIVE_OVER_SAVE && e.tamer.streak == 0 && e.tamer.ranks[0] == 0);
+            }
+        }
         load(tail, two, two_size, 1, D, NULL, &ss);
         native_extra_get(&e);
         assert(ss == NATIVE_AREA_STALE && e.over_from == NATIVE_OVER_EARLIER && e.over[0][3] == 20002);

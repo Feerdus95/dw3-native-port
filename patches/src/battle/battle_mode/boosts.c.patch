@@ -1,6 +1,16 @@
 --- a/src/battle/battle_mode/boosts.c
 +++ b/src/battle/battle_mode/boosts.c
-@@ -90,6 +90,11 @@
+@@ -63,6 +63,9 @@
+             value += value * 4 / 10;
+         }
+     }
++#ifdef NATIVE
++    value = native_percent(value, native_tamer(NTS_BLAST));
++#endif
+     if (value > 1000) {
+         value = 1000;
+     }
+@@ -90,12 +93,20 @@
          item = partner->equip[5];
      }
      if (item != 0) {
@@ -12,3 +22,23 @@
          /* the game reads this amount signed */
          cost -= (s16)ITEM_FUNCS.get(item)->data.acc->amount;
          if (cost <= 0) {
+             cost = 1;
+         }
+     }
++#ifdef NATIVE
++    cost = native_tamer_mp(cost);
++#endif
+     if (id & 0x4000) {
+         extra = cost / 5;
+         if (extra != 0) {
+@@ -104,5 +115,10 @@
+             cost++;
+         }
+     }
++#ifdef NATIVE
++    if (native_tamer(NTS_OPENING) != 0 && !(WFIGHTMN_tamerUsed & NATIVE_USED_OPENING)) {
++        return 0; /* the battle's first technique (WFIGHTMN_tamerUsed is set where it spends it) */
++    }
++#endif
+     return cost;
+ }

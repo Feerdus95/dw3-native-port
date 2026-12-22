@@ -49,6 +49,7 @@ typedef struct NativeExtra {
     int time;                  /* seconds played */
     int exp[8];
     short over[8][NATIVE_STATS];
+    NativeTamerSave tamer;     /* its skills: only the save's own count (over_from SAVE) */
 } NativeExtra;
 void native_extra_get(NativeExtra *out);   /* the slot just committed's; zeros when it had none */
 void native_extra_set(const NativeExtra *in);

@@ -463,7 +463,41 @@
              break;
          case 1:
              if (children->menu == NULL) {
-@@ -974,6 +1382,9 @@
+@@ -712,11 +1120,23 @@
+         BATTLE_SETUP.prize = rare;                                            \
+     }
+ 
++#ifdef NATIVE
++s32 FIELDSTG_perfectCast;
++
++/* The prize's ROLL with tamer_level: RARE_PACK takes the rolls next to 0 too, and PERFECT_CAST any of its battle */
++static s32 rarePack(s32 roll) {
++    return FIELDSTG_perfectCast || roll <= native_tamer(NTS_RARE_PACK) ? 0 : roll;
++}
++#endif
++
+ /* The prize of an odd prize fighter in the stage of the mode: the rare item 1
+    time in 32 */
+ static inline void pickOddFighterPrize(s32 mode) {
+     s32 roll = RANDOM.next() & 0x1F;
+ 
++#ifdef NATIVE
++    roll = rarePack(roll);
++#endif
+     switch (mode) {
+     case 0x21D: /* WSTAG330 */
+     default:
+@@ -844,6 +1264,9 @@
+ static inline void pickEvenFighterPrize(s32 mode) {
+     s32 roll = RANDOM.next() & 0xF;
+ 
++#ifdef NATIVE
++    roll = rarePack(roll);
++#endif
+     switch (mode) {
+     case 0x201: /* WSTAG202 */
+     default:
+@@ -974,6 +1397,9 @@
      if (task != NULL) {
          FIELDSTG_state.busy = 1;
          FIELDSTG_state.battleStarting = 1;
@@ -473,7 +507,17 @@
          next = MODE_BATTLE_MOVIE;
          if (GAME.progress != STORY_MOVIE_BATTLES) {
              next = MODE_BATTLE;
-@@ -1008,7 +1419,16 @@
+@@ -1001,6 +1427,9 @@
+                 pickEvenFighterPrize(mode);
+             }
+         }
++#ifdef NATIVE
++        FIELDSTG_perfectCast = 0;
++#endif
+     }
+ }
+ 
+@@ -1008,7 +1437,16 @@
  
  /* Starts battle 5 of the fourth area: the end of the stages' events 9000 */
  void *FIELDSTG_startEventBattle5(void) {
@@ -490,7 +534,7 @@
  
      FIELDSTG_startBattle(battle);
      FLAGS_00.applyAction(FIELD_FLAG_ENCOUNTERED, 1);
-@@ -1020,7 +1440,12 @@
+@@ -1020,7 +1458,12 @@
      FieldTask *field = TASK_REGISTRY.funcs.find(FIELD_TASK_FIELD, -1, -1);
      FieldChildren *children = field->children;
  

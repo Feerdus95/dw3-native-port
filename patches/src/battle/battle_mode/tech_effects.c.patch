@@ -1,0 +1,86 @@
+--- a/src/battle/battle_mode/tech_effects.c
++++ b/src/battle/battle_mode/tech_effects.c
+@@ -146,6 +146,11 @@
+     BattleFighter *fighter = &FIGHTSTG_battle.state.fighters[side][FIGHTSTG_battle.state.active[side]];
+     TechData *entry;
+     s32 value;
++#ifdef NATIVE
++    s32 damage = WFIGHTMN_finishing(side, action->damage); /* (it goes on the damage after this) */
++#else
++    s32 damage = action->damage;
++#endif
+ 
+     if (funcs->rollDrain(action->side, action->tech)) {
+         entry = &TECHS[action->tech - 1];
+@@ -154,13 +159,13 @@
+             if (fighter->special) {
+                 value *= 2;
+             }
+-            action->drain = action->damage * value / 128;
++            action->drain = damage * value / 128;
+         } else {
+             value = funcs->stats[0].statuses[HIT_DRAIN].power;
+             if (fighter->special) {
+                 value *= 2;
+             }
+-            action->drain = action->damage * value / 128;
++            action->drain = damage * value / 128;
+         }
+         FIGHTSTG_action.effects[TECH_EFFECT_DRAIN] = 1;
+     }
+@@ -398,6 +403,39 @@
+ }
+ 
+ 
++#ifdef NATIVE
++/* tamer_level's LAST_BREATH on the enemy's action, its knockout too */
++static void surviveHits(u8 side) {
++    BattleAction *action = &FIGHTSTG_action;
++    s32 hits = action->effects[TECH_EFFECT_MULTI_HIT] ? action->hitsLanded : action->hits[0] != 0;
++    s32 both = action->hitDamage[0] + action->hitDamage[1];
++    s32 left;
++
++    if (side == 0 || hits == 0) {
++        return;
++    }
++    if (action->effects[TECH_EFFECT_KNOCK_OUT]) {
++        left = WFIGHTMN_lastBreath(side, VITAL_LIMIT, 1);
++        if (left != VITAL_LIMIT) {
++            action->effects[TECH_EFFECT_KNOCK_OUT] = 0;
++            action->damage = left;
++        }
++    } else if (both != 0) {
++        left = WFIGHTMN_lastBreath(side, both, 1);
++        if (left != both) { /* (the two hits' sum is all that is shown and taken) */
++            action->hitDamage[0] = left;
++            action->hitDamage[1] = 0;
++        }
++    } else {
++        left = WFIGHTMN_lastBreath(side, action->damage, hits);
++        if (left != action->damage) {
++            action->drain = action->drain * left / action->damage; /* the enemy drinks what it takes */
++            action->damage = left;
++        }
++    }
++}
++#endif
++
+ /* Starts side's technique: rolls its hits and damage, then its effect or, for
+    the player's plain techniques, the accessories' effects; outside normal
+    battles WFIGHTMN_limitDamage caps the damage */
+@@ -480,7 +518,15 @@
+             break;
+         }
+     }
++#ifdef NATIVE
++    FIGHTSTG_action.damage = WFIGHTMN_finishing(side, FIGHTSTG_action.damage);
++    FIGHTSTG_action.hitDamage[0] = WFIGHTMN_finishing(side, FIGHTSTG_action.hitDamage[0]);
++    FIGHTSTG_action.hitDamage[1] = WFIGHTMN_finishing(side, FIGHTSTG_action.hitDamage[1]);
++#endif
+     if (FIGHTSTG_battle.state.kind != BATTLE_KIND_NORMAL) {
+         FIGHTSTG_action.damage = WFIGHTMN_limitDamage(side, FIGHTSTG_action.damage, FIGHTSTG_action.effects[TECH_EFFECT_MULTI_HIT] ? FIGHTSTG_action.hitsLanded : 0);
+     }
++#ifdef NATIVE
++    surviveHits(side);
++#endif
+ }

@@ -1,0 +1,15 @@
+--- a/src/field/field_mode/start.c
++++ b/src/field/field_mode/start.c
+@@ -15,8 +15,12 @@
+                 GAME.lastFieldMode = mode;
+                 GAME.clearTempFlags = 1;
+ #if VERSION_EU || VERSION_JP
++#ifdef NATIVE
++                GAME.randomGauges = NATIVE_GAUGES;
++#else
+                 GAME.randomGauges = 0x10;
+ #endif
++#endif
+             } else {
+                 GAME.clearTempFlags = 0;
+             }

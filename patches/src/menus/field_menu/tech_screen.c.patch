@@ -1,7 +1,23 @@
 --- a/src/menus/field_menu/tech_screen.c
 +++ b/src/menus/field_menu/tech_screen.c
-@@ -90,6 +90,15 @@
+@@ -69,7 +69,7 @@
+     PartnerStats *stats = GAME.funcs.getPartnerStats(GAME.funcs.getPartyMember(screen->member));
+     s16 tech = screen->rows[screen->member].techs[screen->cursor];
+ 
+-    if (TECHS[tech - 1].mp <= stats->stats[STAT_MP]) {
++    if (TECH_MP(tech) <= stats->stats[STAT_MP]) {
+         return tech;
+     }
+     return 0;
+@@ -87,9 +87,22 @@
+        the power's address is computed in another order */
+     info = &TECHS[tech - 1];
+     power = info->effectPower;
++#ifdef NATIVE
++    return native_percent((power << 6) + power * stats.fields.battle[3] / 8, native_tamer(NTS_HEALING));
++#else
      return (power << 6) + power * stats.fields.battle[3] / 8;
++#endif
  }
  
 +#ifdef NATIVE
@@ -9,38 +25,70 @@
 +static s32 healedHp(PartnerStats *target, s32 power) {
 +    s32 hp = target->stats[STAT_HP] + power;
 +
-+    return hp > target->stats[STAT_MAX_HP] ? target->stats[STAT_MAX_HP] + 1 : hp;
++    return hp > VITAL_MAX(target->stats, STAT_MAX_HP) ? VITAL_MAX(target->stats, STAT_MAX_HP) + 1 : hp;
 +}
 +#endif
 +
  /* Uses the chosen healing technique on the target or on the whole party,
     then plays FAILSOUND and says so if no one needed it; returns whether it
     healed anyone */
-@@ -114,7 +123,11 @@
+@@ -112,11 +125,15 @@
+     if (TECHS[tech - 1].kind == 3) {
+         ids[1] = GAME.funcs.getPartyMember(screen->target);
          target = GAME.funcs.getPartnerStats(ids[1]);
-         if (target->stats[STAT_HP] < target->stats[STAT_MAX_HP]) {
-             user->stats[STAT_MP] -= TECHS[tech - 1].mp;
+-        if (target->stats[STAT_HP] < target->stats[STAT_MAX_HP]) {
+-            user->stats[STAT_MP] -= TECHS[tech - 1].mp;
++        if (target->stats[STAT_HP] < VITAL_MAX(target->stats, STAT_MAX_HP)) {
++            user->stats[STAT_MP] -= TECH_MP(tech);
 +#ifdef NATIVE
 +            target->stats[STAT_HP] = healedHp(target, power);
 +#else
              target->stats[STAT_HP] += power;
+-            if (target->stats[STAT_HP] > target->stats[STAT_MAX_HP]) {
+-                target->stats[STAT_HP] = target->stats[STAT_MAX_HP];
 +#endif
-             if (target->stats[STAT_HP] > target->stats[STAT_MAX_HP]) {
-                 target->stats[STAT_HP] = target->stats[STAT_MAX_HP];
++            if (target->stats[STAT_HP] > VITAL_MAX(target->stats, STAT_MAX_HP)) {
++                target->stats[STAT_HP] = VITAL_MAX(target->stats, STAT_MAX_HP);
                  windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), 0x52);
-@@ -137,7 +150,11 @@
+             } else {
+                 windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), 0x53);
+@@ -136,10 +153,14 @@
+             ids[1] = GAME.funcs.getPartyMember(i);
              if (ids[1] >= 0) {
                  target = GAME.funcs.getPartnerStats(ids[1]);
-                 if (target->stats[STAT_HP] < target->stats[STAT_MAX_HP]) {
+-                if (target->stats[STAT_HP] < target->stats[STAT_MAX_HP]) {
++                if (target->stats[STAT_HP] < VITAL_MAX(target->stats, STAT_MAX_HP)) {
 +#ifdef NATIVE
 +                    target->stats[STAT_HP] = healedHp(target, power);
 +#else
                      target->stats[STAT_HP] += power;
+-                    if (target->stats[STAT_HP] > target->stats[STAT_MAX_HP]) {
+-                        target->stats[STAT_HP] = target->stats[STAT_MAX_HP];
 +#endif
-                     if (target->stats[STAT_HP] > target->stats[STAT_MAX_HP]) {
-                         target->stats[STAT_HP] = target->stats[STAT_MAX_HP];
++                    if (target->stats[STAT_HP] > VITAL_MAX(target->stats, STAT_MAX_HP)) {
++                        target->stats[STAT_HP] = VITAL_MAX(target->stats, STAT_MAX_HP);
                          full++;
-@@ -303,12 +320,71 @@
+                     }
+                     /* the match depends on this coming after full++ */
+@@ -150,7 +171,7 @@
+             }
+         }
+         if (healed) {
+-            user->stats[STAT_MP] -= TECHS[tech - 1].mp;
++            user->stats[STAT_MP] -= TECH_MP(tech);
+             for (i = 0; i < screen->count; i++) {
+                 STSTATUS_showTechPage(screen, windows, i, 1);
+             }
+@@ -265,7 +286,7 @@
+         tech = screen->rows[screen->member].techs[screen->cursor] & SKILL_ID;
+         windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_SKILL_INFO)), tech);
+         windows->mpLabel->setString(windows->mpLabel, FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), 3);
+-        windows->mp->setNumber(windows->mp, 0, TECHS[tech - 1].mp);
++        windows->mp->setNumber(windows->mp, 0, TECH_MP(tech));
+         windows->mp->setRightAlign(windows->mp, 1);
+     } else {
+         windows->help->setVisible(windows->help, 0);
+@@ -303,12 +324,71 @@
      }
  }
  
@@ -84,9 +132,9 @@
 +
 +            nufText(windows->techs[i], f.row[i], sizeof f.row[i]);
 +            if (f.row[i][0] != 0) {
-+                f.row_cost[i] = TECHS[tech - 1].mp;
++                f.row_cost[i] = TECH_MP(tech);
 +                f.row_icon[i] = TECHS[tech - 1].icon + 0x37;
-+                f.row_enabled[i] = TECHS[tech - 1].mp <= stats->stats[STAT_MP];
++                f.row_enabled[i] = TECH_MP(tech) <= stats->stats[STAT_MP];
 +                f.nrows = i + 1;
 +            }
 +        }
@@ -112,7 +160,7 @@
      initSpriteDrawer(&sprite);
      sprite.setLayerId(screen->layer, screen->depth);
      STSTATUS_animateTechPortraits(screen);
-@@ -477,11 +553,17 @@
+@@ -477,11 +557,17 @@
          if (screen->member < 0) {
              screen->member = 0;
          }
@@ -130,7 +178,7 @@
      }
      if (member != screen->member) {
          SOUND.playSound(SOUND_MENU_MOVE);
-@@ -555,11 +637,17 @@
+@@ -555,11 +641,17 @@
          if (screen->cursor < 0) {
              screen->cursor = 0;
          }
@@ -148,7 +196,7 @@
      }
      if (old != screen->cursor) {
          windows->cursor->setPos(windows->cursor, 0xA6, screen->cursor * 0xE + 0x41);
-@@ -615,11 +703,17 @@
+@@ -615,11 +707,17 @@
          if (screen->target < 0) {
              screen->target = 0;
          }

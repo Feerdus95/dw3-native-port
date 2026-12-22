@@ -1,21 +1,29 @@
 --- a/src/menus/field_menu/item_screen.c
 +++ b/src/menus/field_menu/item_screen.c
-@@ -192,7 +192,14 @@
+@@ -191,11 +191,19 @@
+     case 0:
          break;
      case 1:
-         if (stats->stats[STAT_HP] < stats->stats[STAT_MAX_HP]) {
+-        if (stats->stats[STAT_HP] < stats->stats[STAT_MAX_HP]) {
++        if (stats->stats[STAT_HP] < VITAL_MAX(stats->stats, STAT_MAX_HP)) {
 +#ifdef NATIVE
 +            /* never past 16 bits, and still past the maximum when it fills it */
-+            stats->stats[STAT_HP] = FULL_HEAL(effect->amount) || stats->stats[STAT_HP] + effect->amount > stats->stats[STAT_MAX_HP]
-+                                        ? stats->stats[STAT_MAX_HP] + 1
-+                                        : stats->stats[STAT_HP] + effect->amount;
++            amount = native_percent(effect->amount, native_tamer(NTS_ITEMS));
++            stats->stats[STAT_HP] = FULL_HEAL(effect->amount) || stats->stats[STAT_HP] + amount > VITAL_MAX(stats->stats, STAT_MAX_HP)
++                                        ? VITAL_MAX(stats->stats, STAT_MAX_HP) + 1
++                                        : stats->stats[STAT_HP] + amount;
 +#else
              stats->stats[STAT_HP] += effect->amount;
-+#endif
              amount = effect->amount;
-             if (stats->stats[STAT_HP] > stats->stats[STAT_MAX_HP]) {
-                 stats->stats[STAT_HP] = stats->stats[STAT_MAX_HP];
-@@ -218,12 +225,22 @@
+-            if (stats->stats[STAT_HP] > stats->stats[STAT_MAX_HP]) {
+-                stats->stats[STAT_HP] = stats->stats[STAT_MAX_HP];
++#endif
++            if (stats->stats[STAT_HP] > VITAL_MAX(stats->stats, STAT_MAX_HP)) {
++                stats->stats[STAT_HP] = VITAL_MAX(stats->stats, STAT_MAX_HP);
+                 windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), 0x52);
+                 result = 2;
+             } else {
+@@ -218,12 +226,22 @@
              entry = &STSTATUS_statItems[i];
              if (effect->kind == entry->kind) {
                  values = stats->stats;
@@ -38,7 +46,7 @@
                      result = 1;
                  }
                  break;
-@@ -274,12 +291,64 @@
+@@ -274,12 +292,64 @@
      }
  }
  

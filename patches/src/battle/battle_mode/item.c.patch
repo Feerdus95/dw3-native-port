@@ -1,13 +1,17 @@
 --- a/src/battle/battle_mode/item.c
 +++ b/src/battle/battle_mode/item.c
-@@ -97,7 +97,14 @@
+@@ -97,7 +97,18 @@
      children[0].script->stage = tech->scriptStage;
      children[0].script->effect = tech->scriptEffect;
      children[0].script->sound = tech->scriptSound;
 +#ifdef NATIVE
 +    FIGHTSTG_nativeCritical = 0;
 +#endif
++#ifdef NATIVE
++    task->damage = WFIGHTMN_limitDamage(0, WFIGHTMN_finishing(0, FIGHTSTG_battleFuncs.computeMagicDamage(0, 0x89)), 0);
++#else
      task->damage = WFIGHTMN_limitDamage(0, FIGHTSTG_battleFuncs.computeMagicDamage(0, 0x89), 0);
++#endif
 +#ifdef NATIVE
 +    children[0].script->nativeCritical = FIGHTSTG_nativeCritical && task->damage > 0;
 +    FIGHTSTG_nativeCritical = 0;
@@ -15,7 +19,25 @@
      row = FIGHTSTG_battle.state.fighters[1];
      if (task->damage > 0) {
          if (row[FIGHTSTG_battle.state.active[1]].hp - task->damage <= 0) {
-@@ -268,6 +275,12 @@
+@@ -126,9 +137,17 @@
+         }
+     }
+     if (task->item >= 0x2B && task->item < 0x2F) {
++#ifdef NATIVE
++        WFIGHTMN_setIdleMotion(0, -native_percent(ITEM_FUNCS.get(task->item)->data.effect->amount, native_tamer(NTS_ITEMS)));
++#else
+         WFIGHTMN_setIdleMotion(0, -ITEM_FUNCS.get(task->item)->data.effect->amount);
++#endif
+     } else if (task->item == 0x47) {
++#ifdef NATIVE
++        WFIGHTMN_setIdleMotion(0, -native_percent(ACTIVE_FIGHTER(0)->maxHp / 2, native_tamer(NTS_ITEMS)));
++#else
+         WFIGHTMN_setIdleMotion(0, -(ACTIVE_FIGHTER(0)->maxHp >> 1));
++#endif
+     }
+ }
+ 
+@@ -268,8 +287,19 @@
          task->nextSubstate(task);
          return;
      }
@@ -25,6 +47,24 @@
 +        fighter->hp = fighter->maxHp;
 +    } else
 +#endif
++#ifdef NATIVE
++    if (fighter->hp + native_percent(effect->amount, native_tamer(NTS_ITEMS)) <= fighter->maxHp) {
++        heal = native_percent(effect->amount, native_tamer(NTS_ITEMS));
++#else
      if (fighter->hp + effect->amount <= fighter->maxHp) {
          heal = effect->amount;
++#endif
          fighter->hp += heal;
+     } else {
+         heal = fighter->maxHp - fighter->hp;
+@@ -364,6 +394,10 @@
+ 
+         half = fighter->maxHp / 2;
+         halfMp = fighter->maxMp / 2;
++#ifdef NATIVE
++        half = native_percent(half, native_tamer(NTS_ITEMS));
++        halfMp = native_percent(halfMp, native_tamer(NTS_ITEMS));
++#endif
+         if (fighter->hp + half >= fighter->maxHp) {
+             fighter->hp = fighter->maxHp;
+         } else {

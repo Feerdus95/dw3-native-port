@@ -1,0 +1,124 @@
+--- a/src/field/field_mode/gauge.c
++++ b/src/field/field_mode/gauge.c
+@@ -19,6 +19,44 @@
+     }
+ }
+ 
++#ifdef NATIVE
++/* The row with tamer_level's KEEN_EYE and WIDE_NET: how much wider its yellow is on each side (the empty row has none) */
++static s32 widenRow(GaugeGame *task, u8 *out) {
++    s32 wider = task->row == GAUGE_EMPTY_ROW ? 0 : native_tamer(NTS_KEEN_EYE) + native_tamer(NTS_WIDE_NET);
++
++    native_gauge_widen(FIELDSTG_gaugeRows[task->row], wider, out);
++    return wider;
++}
++
++/* The yellow it adds, over the row's sprite: its cells are a pixel each, from (8, 9), 6 high */
++static void drawWider(GaugeGame *task, u32 *ot) {
++    u8 row[NATIVE_GAUGE_CELLS];
++    PrimPtr prim;
++    s32 i;
++    s32 end;
++
++    if (widenRow(task, row) == 0) {
++        return;
++    }
++    for (i = 0; i < NATIVE_GAUGE_CELLS; i = end + 1) {
++        for (end = i; end < NATIVE_GAUGE_CELLS && row[end] == 1; end++) {
++        }
++        if (end > i) {
++            prim.any = GFX.funcs.getPrim();
++            setRGB0(prim.f4, 0xF0, 0xF0, 0x70);
++            setPolyF4(prim.f4);
++            prim.f4->x0 = prim.f4->x2 = GAUGE_X + 8 + i;
++            prim.f4->x1 = prim.f4->x3 = GAUGE_X + 8 + end;
++            prim.f4->y0 = prim.f4->y1 = GAUGE_Y + 9;
++            prim.f4->y2 = prim.f4->y3 = GAUGE_Y + 15;
++            addPrim(ot, prim.f4);
++            prim.f4++;
++            GFX.funcs.setPrim(prim.any);
++        }
++    }
++}
++#endif
++
+ /*
+  * Draws the four frames sprite (0x60-0x63) at pos, next to the player, then
+  * the gauge: its cursor, its row of cells and its frame
+@@ -40,6 +78,9 @@
+     gauge.setTexture(FIELD_SPRITES2_X, FIELD_SPRITES_Y);
+     gauge.setFollowScroll(0);
+     gauge.draw(gaugeSprites, GAUGE_CURSOR_FRAME, (task->cursor >> 8) + GAUGE_X, GAUGE_Y);
++#ifdef NATIVE
++    drawWider(task, gauge.ot);
++#endif
+     gauge.draw(gaugeSprites, task->row + GAUGE_ROW_FRAMES, GAUGE_X, GAUGE_Y);
+     gauge.draw(gaugeSprites, GAUGE_FRAME, GAUGE_X, GAUGE_Y);
+ }
+@@ -53,6 +94,9 @@
+     u8 cell;
+     s32 index;
+     s32 shift;
++#ifdef NATIVE
++    u8 row[NATIVE_GAUGE_CELLS];
++#endif
+ 
+     switch (task->state) {
+     case TASK_INIT:
+@@ -64,10 +108,19 @@
+         } else {
+             task->row = GAUGE_EMPTY_ROW;
+         }
++#ifdef NATIVE
++        if (native_tamer(NTS_ENDLESS_POND) != 0) {
++            task->row = RANDOM.next() & (GAUGE_ROWS - 1);
++        }
++#endif
+ #else
+         task->row = RANDOM.next() & (GAUGE_ROWS - 1);
+ #endif
+         task->speed = 0x100;
++#ifdef NATIVE
++        task->speed = native_percent(task->speed, -native_tamer(NTS_STEADY_HAND));
++        FIELDSTG_perfectCast = 0;
++#endif
+         task->nextState(task);
+         /* fallthrough */
+     case TASK_RUN:
+@@ -94,12 +147,22 @@
+                 break;
+             case GAUGE_STOPPING:
+                 task->speed -= 0x10;
++#ifdef NATIVE
++                if (task->speed < 0) { /* STEADY_HAND's needn't be a multiple */
++                    task->speed = 0;
++                }
++#endif
+                 if (task->speed == 0) {
+                     task->setStep(task, GAUGE_STOPPED);
+                 }
+                 break;
+             case GAUGE_STOPPING_SLOWLY:
+                 task->speed -= 4;
++#ifdef NATIVE
++                if (task->speed < 0) { /* STEADY_HAND's needn't be a multiple */
++                    task->speed = 0;
++                }
++#endif
+                 if (task->speed == 0) {
+                     task->setStep(task, GAUGE_STOPPED);
+                 }
+@@ -110,6 +173,13 @@
+                 shift = (task->cursor >> 7) & 6;
+                 cell = FIELDSTG_gaugeRows[task->row][index];
+                 cell = (cell >> shift) & 3;
++#ifdef NATIVE
++                index = native_min(task->cursor >> 8, NATIVE_GAUGE_CELLS - 1);
++                if (widenRow(task, row) != 0) {
++                    cell = row[index];
++                }
++                FIELDSTG_perfectCast = native_tamer(NTS_PERFECT_CAST) != 0 && native_gauge_centre(row, index);
++#endif
+                 if (task->counter < GAUGE_RESULT_DELAY) {
+                     if (task->counter == 0 && cell == 1) {
+                         SOUND.playSound(SOUND_SYSTEM05);

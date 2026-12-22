@@ -1,5 +1,5 @@
---- a/src/menus/item_shop/trade.c	2026-11-17 02:27:42.337102000 -0300
-+++ b/src/menus/item_shop/trade.c	2026-11-17 02:27:42.341007500 -0300
+--- a/src/menus/item_shop/trade.c
++++ b/src/menus/item_shop/trade.c
 @@ -3,6 +3,41 @@
  
  #include "menus/item_shop.h"
@@ -52,11 +52,13 @@
          win->quantityLabel->setString(win->quantityLabel, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x11);
          win->times->setString(win->times, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 8);
          win->quantity->setNumber(win->quantity, 0, buy->quantity);
-@@ -35,7 +73,7 @@
+@@ -34,8 +72,8 @@
+ void STITSHOP_showBuyTotal(ShopBuy *buy, ShopBuyWindows *win, s32 show) {
      if (show) {
          win->total->setString(win->total, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x12);
-         win->total->setNumber(win->total, 1, ITEM_FUNCS.get(buy->item)->price * buy->quantity);
+-        win->total->setNumber(win->total, 1, ITEM_FUNCS.get(buy->item)->price * buy->quantity);
 -        win->yes->setString(win->yes, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x13);
++        win->total->setNumber(win->total, 1, BUY_PRICE(buy->item) * buy->quantity);
 +        SHOP_VERB(win->yes, 0x13, TEXT_SHOP_BUY);
          win->no->setString(win->no, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x14);
      } else {
@@ -73,30 +75,42 @@
          if (buy->panels[0].level != ONE) {
              sprite.setPivot(0x140, 0x59);
          } else {
-@@ -78,7 +120,7 @@
-     }
-     if (buy->panels[1].level != 0) {
-         STRETCH_SPRITE(sprite, buy->panels[1].level, 0x140, 0x32);
--        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
-+        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
-         if (buy->panels[1].level != ONE) {
-             sprite.setPivot(0x140, 0x57);
+@@ -137,7 +179,7 @@
          }
-@@ -87,12 +129,12 @@
-     if (buy->panels[2].level != 0) {
-         sprite.setLayerId(buy->layer, buy->depth - 2);
-         STRETCH_SPRITE(sprite, buy->panels[2].level, 0x140, 0x32);
--        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
-+        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
      }
-     if (buy->panels[3].level != 0) {
-         sprite.setLayerId(buy->layer, buy->depth - 2);
-         STRETCH_SPRITE(sprite, buy->panels[3].level, 0x140, 0x32);
--        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
-+        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
+     if (old != buy->quantity) {
+-        price = ITEM_FUNCS.get(buy->item)->price;
++        price = BUY_PRICE(buy->item);
+         if (GAME.money < price * buy->quantity) {
+             buy->quantity = GAME.money / price;
+         }
+@@ -172,7 +214,7 @@
+             win->total->setString(win->total, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x1C);
+             win->total->setVisible(win->total, 0);
+             buy->substate = 45;
+-        } else if (GAME.money < ITEM_FUNCS.get(buy->item)->price) {
++        } else if (GAME.money < BUY_PRICE(buy->item)) {
+             win->total->setString(win->total, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x1B);
+             win->total->setVisible(win->total, 0);
+             buy->substate = 45;
+@@ -223,7 +265,7 @@
+                 GAME.items[buy->item] += buy->quantity;
+             }
+             win->info->showItem(win->info, buy->item, buy->quantity);
+-            GAME.money -= ITEM_FUNCS.get(buy->item)->price * buy->quantity;
++            GAME.money -= BUY_PRICE(buy->item) * buy->quantity;
+             buy->shop->showMoney(buy->shop);
+         }
+     } else if (PAD_PRESSED(PAD_TRIANGLE)) {
+@@ -335,7 +377,7 @@
+     u16 price;
+ 
+     win->list->close(win->list);
+-    price = ITEM_FUNCS.get(buy->item)->price;
++    price = BUY_PRICE(buy->item);
+     if (price == 0) {
+         price = 1;
      }
-     if (buy->markerShown) {
-         if (GFX.funcs.getTime() - buy->markerTime >= 9) {
 @@ -736,7 +778,11 @@
              sprite.setScale(sell->panels[1].level, ONE, ONE);
              sprite.setPivot(0x140, 0x42);
@@ -109,15 +123,6 @@
          if (sell->panels[1].level != ONE) {
              sprite.setPivot(0x140, 0x59);
          } else {
-@@ -760,7 +806,7 @@
-             sprite.setScale(sell->panels[2].level, ONE, ONE);
-             sprite.setPivot(0x140, 0x32);
-         }
--        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
-+        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x15, 0x7B, 0x26);
-         if (sell->panels[2].level != ONE) {
-             sprite.setPivot(0x140, 0x57);
-         }
 @@ -826,6 +872,9 @@
     the item the bag holds */
  static inline void STITSHOP_openSellQuantity(ShopSell *sell, ShopSellWindows *win) {
@@ -128,12 +133,23 @@
          win->quantityLabel->setString(win->quantityLabel, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x21);
          win->times->setString(win->times, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 8);
          win->quantity->setNumber(win->quantity, 0, sell->quantity);
-@@ -903,7 +952,7 @@
+@@ -902,8 +951,8 @@
+ static inline void STITSHOP_openSellTotal(ShopSell *sell, ShopSellWindows *win) {
      if (STITSHOP_funcs.updateFade(&sell->panels[2]) != 0) {
          win->total->setString(win->total, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x12);
-         win->total->setNumber(win->total, 1, ITEM_FUNCS.get(sell->item)->sellPrice * sell->quantity);
+-        win->total->setNumber(win->total, 1, ITEM_FUNCS.get(sell->item)->sellPrice * sell->quantity);
 -        win->yes->setString(win->yes, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x22);
++        win->total->setNumber(win->total, 1, SELL_PRICE(sell->item) * sell->quantity);
 +        SHOP_VERB(win->yes, 0x22, TEXT_SHOP_SELL);
          win->no->setString(win->no, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x14);
          sell->choice = 0;
          win->cursor->setPos(win->cursor, 0xB8, 0x49);
+@@ -929,7 +978,7 @@
+     } else if (PAD_PRESSED(PAD_CROSS)) {
+         SOUND.playSound(SOUND_SELECT);
+         if (sell->choice == 0) {
+-            GAME.money += ITEM_FUNCS.get(sell->item)->sellPrice * sell->quantity;
++            GAME.money += SELL_PRICE(sell->item) * sell->quantity;
+             if (GAME.money > 9999999) {
+                 GAME.money = 9999999;
+             }

@@ -164,3 +164,15 @@
          if (shop->fades[0].level != ONE) {
              sprite.setPivot(0x140, 0x1D);
          }
+@@ -424,7 +560,11 @@
+ 
+     for (i = 0; STCRDSHP_prices[i].card != 0; i++) {
+         if (STCRDSHP_prices[i].card == card) {
++#ifdef NATIVE
++            return native_percent(STCRDSHP_prices[i].price, -native_tamer(NTS_CARD_PACKS));
++#else
+             return STCRDSHP_prices[i].price;
++#endif
+         }
+     }
+     return 1;

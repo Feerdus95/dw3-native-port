@@ -149,7 +149,7 @@
 +    } else if (st->state == 5 && tech > 0) {
 +        STSTATUS_nativeString(TEXT_SKILL_INFO, tech, st->help[0], sizeof st->help[0]);
 +        STSTATUS_nativeString(TEXT_STATUS, 3, st->mp_label, sizeof st->mp_label);
-+        st->mp_cost = TECHS[tech - 1].mp;
++        st->mp_cost = TECH_MP(tech);
 +    } else if (st->state == 5 && live && slot > 0 && panel->techCount == 0) {
 +        STSTATUS_nativeString(TEXT_STATUS, 0x3E, st->help[0], sizeof st->help[0]);
 +    }
@@ -181,6 +181,33 @@
 +    windows->skillLevel->setPos(windows->skillLevel, LEVEL_X, panel->scroll.value + 0x68);
      for (i = 0; i < 6; i++) {
          windows->list[i]->setPos(windows->list[i], 0x71, i * 14 + (s16)(panel->scroll.value + 0x7C));
+     }
+@@ -265,7 +422,7 @@
+             if (tech > 0) {
+                 windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_SKILL_INFO)), tech);
+                 windows->mpLabel->setString(windows->mpLabel, FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), 3);
+-                windows->mp->setNumber(windows->mp, 0, TECHS[tech - 1].mp);
++                windows->mp->setNumber(windows->mp, 0, TECH_MP(tech));
+                 windows->mp->setRightAlign(windows->mp, 1);
+                 return;
+             }
+@@ -275,7 +432,7 @@
+             if (tech > 0) {
+                 windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_SKILL_INFO)), tech);
+                 windows->mpLabel->setString(windows->mpLabel, FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), 3);
+-                windows->mp->setNumber(windows->mp, 0, TECHS[tech - 1].mp);
++                windows->mp->setNumber(windows->mp, 0, TECH_MP(tech));
+                 windows->mp->setRightAlign(windows->mp, 1);
+                 return;
+             }
+@@ -714,7 +871,7 @@
+         windows->listCursor->setVisible(windows->listCursor, 1);
+         windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_SKILL_INFO)), tech);
+         windows->mpLabel->setString(windows->mpLabel, FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), 3);
+-        windows->mp->setNumber(windows->mp, 0, TECHS[tech - 1].mp);
++        windows->mp->setNumber(windows->mp, 0, TECH_MP(tech));
+         windows->mp->setRightAlign(windows->mp, 1);
+         panel->substate++;
      }
 @@ -963,6 +1120,11 @@
          break;

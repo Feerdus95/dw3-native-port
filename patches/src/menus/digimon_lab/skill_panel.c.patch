@@ -1,5 +1,5 @@
---- a/src/menus/digimon_lab/skill_panel.c	2026-11-16 13:01:19.423554800 -0300
-+++ b/src/menus/digimon_lab/skill_panel.c	2026-11-16 13:01:21.318523800 -0300
+--- a/src/menus/digimon_lab/skill_panel.c
++++ b/src/menus/digimon_lab/skill_panel.c
 @@ -2,25 +2,77 @@
  
  #include "menus/digimon_lab.h"
@@ -89,6 +89,15 @@
      for (i = 0, items = panel->children; i < panel->childCount - 2; i++, items++) {
          if (*items != NULL) {
              (*items)->setDepth(*items, panel->depth - 1);
+@@ -83,7 +135,7 @@
+             if (id != 0) {
+                 windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_SKILL_INFO)), id);
+                 windows->mpLabel->setString(windows->mpLabel, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0xE);
+-                windows->mp->setNumber(windows->mp, 0, TECHS[id - 1].mp);
++                windows->mp->setNumber(windows->mp, 0, TECH_MP(id));
+                 windows->mp->setRightAlign(windows->mp, 1);
+             } else {
+                 windows->help->setVisible(windows->help, 0);
 @@ -116,25 +168,25 @@
          for (i = 0; i < 6; i++) {
              if (panel->entry.skills[i] != 0) {

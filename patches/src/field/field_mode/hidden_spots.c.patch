@@ -1,5 +1,5 @@
---- a/src/field/field_mode/hidden_spots.c	2026-12-19 17:24:31.241663700 -0300
-+++ b/src/field/field_mode/hidden_spots.c	2026-12-19 17:25:14.387855800 -0300
+--- a/src/field/field_mode/hidden_spots.c
++++ b/src/field/field_mode/hidden_spots.c
 @@ -34,6 +34,15 @@
              task->nextState(task);
              /* fallthrough */
@@ -16,3 +16,15 @@
              sprites = FILE_CACHE.getEntry(FIELD_SPRITES_FILE << 16 | 1);
              initSpriteDrawer(&sprite);
              sprite.setLayerId(FIELD_LAYER_MAP, 0);
+@@ -99,7 +108,11 @@
+             } else {
+                 if (task->forEvent == 0) {
+                     if (task->entries[task->selected].hasPrize != 0) {
++#ifdef NATIVE
++                        if ((RANDOM.next() & 0x7F) < 0x66 + NATIVE_IN_128(native_tamer(NTS_NOSE))) {
++#else
+                         if ((RANDOM.next() & 0x7F) < 0x66) {
++#endif
+                             FIELDSTG_battleFuncs.startEventBattle(3);
+                         } else {
+                             FIELDSTG_battleFuncs.startEventBattle(6);

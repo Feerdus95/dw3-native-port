@@ -70,3 +70,33 @@
      } else if (info->effect == TECH_EFFECT_END_BATTLE && FIGHTSTG_action.effects[TECH_EFFECT_END_BATTLE] != 0) {
          task->hits[3] = 1;
          damage = FIGHTSTG_action.damage;
+@@ -357,3 +374,29 @@
+     }
+     return damage;
+ }
++
++#ifdef NATIVE
++/* tamer_level's FINISHING: the partner's DAMAGE to an enemy under a quarter of its HP */
++s32 WFIGHTMN_finishing(u8 side, s32 damage) {
++    BattleFighter *enemy = &FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]];
++
++    if (side == 0 && enemy->hp * 4 < enemy->maxHp) {
++        damage = native_percent(damage, native_tamer(NTS_FINISHING));
++        if (damage > VITAL_LIMIT) {
++            damage = VITAL_LIMIT;
++        }
++    }
++    return damage;
++}
++
++/* Its LAST_BREATH: once a battle, HITS of DAMAGE that would knock the partner out leave it standing. Each hit's damage */
++s32 WFIGHTMN_lastBreath(u8 side, s32 damage, s32 hits) {
++    BattleFighter *unit = &FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]];
++
++    if (side != 0 && native_tamer(NTS_LAST_BREATH) != 0 && !(WFIGHTMN_tamerUsed & NATIVE_USED_BREATH) && unit->hp > 0 && damage * hits >= unit->hp) {
++        WFIGHTMN_tamerUsed |= NATIVE_USED_BREATH;
++        damage = (unit->hp - 1) / hits;
++    }
++    return damage;
++}
++#endif

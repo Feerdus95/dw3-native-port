@@ -33,7 +33,17 @@
              }
          }
      }
-@@ -92,21 +92,21 @@
+@@ -80,6 +80,9 @@
+     if (out->stats[STAT_SPEED] < 0) {
+         out->stats[STAT_SPEED] = 0;
+     }
++#ifdef NATIVE
++    native_tamer_totals((PartnerTotals *)out);
++#endif
+ }
+ 
+ /* Adds an item's bonus to a stat, up to 999: 1 to 6 one of the six battle stats,
+@@ -92,21 +95,21 @@
          for (i = 0; i < 6; i++) {
              value = p[STAT_STRENGTH + i] + delta;
              p[STAT_STRENGTH + i] = value;
@@ -61,7 +71,7 @@
          }
      }
  }
-@@ -389,7 +389,11 @@
+@@ -389,7 +392,11 @@
              win->partners[i].changes[7] = createTextWindow(info->layer, 1, x + 0x63, 0xD6);
              column++;
          }
@@ -73,7 +83,19 @@
      }
  }
  
-@@ -478,17 +482,42 @@
+@@ -406,9 +413,9 @@
+         win->owned->setRightAlign(win->owned, 1);
+         win->priceLabel->setString(win->priceLabel, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 2);
+         if (info->selling == 0) {
+-            win->price->setNumber(win->price, 0, ITEM_FUNCS.get(info->item)->price * info->quantity);
++            win->price->setNumber(win->price, 0, BUY_PRICE(info->item) * info->quantity);
+         } else {
+-            win->price->setNumber(win->price, 0, ITEM_FUNCS.get(info->item)->sellPrice * info->quantity);
++            win->price->setNumber(win->price, 0, SELL_PRICE(info->item) * info->quantity);
+         }
+         win->price->setRightAlign(win->price, 1);
+     } else {
+@@ -478,17 +485,42 @@
      }
  }
  

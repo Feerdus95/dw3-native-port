@@ -57,7 +57,19 @@
              }
          }
      }
-@@ -120,6 +134,14 @@
+@@ -109,7 +123,11 @@
+             } else {
+                 stats->stats[STAT_LEVEL] = 99;
+             }
++#ifdef NATIVE
++            stats->stats[STAT_TP] += 5 + native_tamer(NTS_TP);
++#else
+             stats->stats[STAT_TP] += 5;
++#endif
+             if (stats->stats[STAT_TP] >= 100) {
+                 stats->stats[STAT_TP] = 99;
+             }
+@@ -120,6 +138,14 @@
          }
          level++;
      } while (up);
@@ -65,14 +77,14 @@
 +    /* Heal on level up (platform/mods.c): a partner that levels up gets its HP and MP back in full
 +       (a knocked-out one gets no exp, so it never gets here) */
 +    if (leveled && g_heal_on_levelup) {
-+        stats->stats[STAT_HP] = stats->stats[STAT_MAX_HP];
-+        stats->stats[STAT_MP] = stats->stats[STAT_MAX_MP];
++        stats->stats[STAT_HP] = VITAL_MAX(stats->stats, STAT_MAX_HP);
++        stats->stats[STAT_MP] = VITAL_MAX(stats->stats, STAT_MAX_MP);
 +    }
 +#endif
      return leveled;
  }
  
-@@ -137,9 +159,44 @@
+@@ -137,9 +163,44 @@
      s32 id;
      s32 i;
      s32 j;
@@ -117,7 +129,26 @@
          id = DIGIMON_DATA[list[n].digimon - 1].id;
          if (GAME.funcs.getPartnerEntry(partner, id, &entry) >= 0 || id <= 0) {
              continue;
-@@ -307,6 +364,10 @@
+@@ -282,6 +343,11 @@
+     s32 share;
+     s32 n;
+     s32 tenfold;
++#ifdef NATIVE
++    s32 rank = native_tamer(NTS_DV_EXP) + native_tamer(NTS_DV_EXP_2); /* 0 to 5: up to three times the EXP and the caps */
++#else
++    s32 rank = 0;
++#endif
+ 
+     /* computed apart: the match depends on it, since the original multiplies
+        before it compares the level */
+@@ -303,16 +369,23 @@
+         share = n / used;
+         break;
+     }
++#ifdef NATIVE
++    share = share * (5 + 2 * rank) / 5;
++#endif
+     digimon = GET_DIGIMON(id);
      GAME.funcs.getPartnerEntry(partner, id, &entry);
      if (share <= 0) {
          share = 1;
@@ -126,5 +157,15 @@
 +        /* dv_exp_uncapped (or exp_rate above x1): the whole share, the levels it makes all at once (addDigimonExp) */
 +#endif
      } else if (entry.level < digimon->expLevel) {
-         if (share > 10) {
-             share = 10;
+-        if (share > 10) {
+-            share = 10;
++        if (share > 10 + 4 * rank) {
++            share = 10 + 4 * rank;
+         }
+-    } else if (share > 50) {
+-        share = 50;
++    } else if (share > 50 + 20 * rank) {
++        share = 50 + 20 * rank;
+     }
+     return share;
+ }

@@ -37,8 +37,40 @@ extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's battle 
 extern int g_encounter_rate, g_always_drop, g_gym_always_works, g_dv_exp_uncapped, g_exp_rate, g_bit_rate, g_proxy_percent; /* the Difficulty tab (mods.c) */
 extern int g_drop_more[2]; /* always_drop: the further items the report gives */
 int native_rate(int value, int rate);
+static inline int native_min(int a, int b) {
+    return a < b ? a : b;
+}
 extern int g_tamer_level; /* tamer_level = 1: stats past the original's limits (mods.c; native_tamer.h, main/game/stats.c) */
 extern int native_stats_wide; /* GAME has them now (main/game/stats.c) */
+/* the skill tree (native_tamer_tree.h; main/game/stats.c). native_tamer: what skill NTS_* gives at its rank, 0 with the option off */
+int native_tamer(int skill);
+int native_tamer_level(void);
+int native_tamer_points(void);       /* in all, spent or not */
+int native_tamer_check(int skill);   /* NTC_*: whether it can go up a rank */
+int native_tamer_learn(int skill);
+int native_tamer_respec_price(void);
+int native_tamer_respec(void);       /* 0 when the BIT isn't enough */
+int native_tamer_vital(int max);     /* a partner's max HP or MP, with VITALITY */
+#define NATIVE_GAUGES (0x10 + native_tamer(NTS_PATIENCE)) /* a pond's tries */
+int native_tamer_drop(int chance);   /* an item's chance, in 1024ths, to be left at the end... */
+int native_tamer_steal(int chance);  /* ...and to be stolen */
+int native_tamer_price(int price);   /* what a shop asks for something... */
+int native_tamer_sale(int price);    /* ...and pays for it */
+int native_tamer_gain(int gained);   /* the gym's raise of a stat */
+extern int FIELDSTG_perfectCast;     /* PERFECT_CAST: the cursor stopped in the middle of the yellow, for the prize of the battle it starts */
+int native_tamer_mp(int cost);       /* a technique's MP, with MP_SAVER */
+void native_tamer_won(void);         /* a battle was won: the streak */
+void native_tamer_rested(void);      /* the inn ends it */
+int native_tamer_streak(void);
+void native_tamer_load(const NativeTamerSave *in); /* NULL: nothing kept */
+void native_tamer_save(NativeTamerSave *out);
+/* in a battle (normal_battle/setup.c, techs.c): the skills that work once in each, and what FINISHING and LAST_BREATH make of
+   the damage of HITS hits of SIDE's */
+enum { NATIVE_USED_BREATH = 1, NATIVE_USED_OPENING = 2, NATIVE_USED_STEAL = 4 };
+extern int WFIGHTMN_tamerUsed;
+int WFIGHTMN_finishing(unsigned char side, int damage);
+int WFIGHTMN_lastBreath(unsigned char side, int damage, int hits);
+void native_tamer_given(unsigned char *ranks); /* --tamer's, a development aid (platform/state.c) */
 int native_encounter_step(int rate);
 #define NATIVE_DV_UNCAPPED (g_dv_exp_uncapped || g_exp_rate > 100) /* an EXP multiplier lifts the cap too */
 extern int g_steal_pity; /* steal_pity = 1: each failed steal against a species adds 1% to the next against it (mods.c; FIGHTSTG rolls.c patch) */
@@ -305,6 +337,7 @@ int native_effect_texture_x(int id);
 void native_effect_scroll_begin(int id);
 void native_effect_scroll(int id, int x, int y);
 void native_vram_roll(int x, int y, int w, int h, int dx);
+extern const char *g_give_tamer; /* --tamer SKILL=RANK,... (native_tamer_given) */
 extern int g_give_form; /* --give ID: the form is given to every partner on a load (a development aid) */
 /* listPartnerEntries into room for max ids, BladeGarurumon included when there is */
 void controls_shoulder_text(int bit, char *out, int size); /* the label of L1 (10) / R1 (11) for the keys or pad in use, as the game's text */

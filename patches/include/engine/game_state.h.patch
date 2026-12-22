@@ -12,7 +12,7 @@
      /* 0x56 */ u8 family; /* the family it fights as (BattleStats.family) */
  } DigimonData;
  
-@@ -291,6 +295,15 @@
+@@ -291,6 +295,23 @@
  #define STAT_CHARISMA 11
  #define STAT_RESISTS 12 /* the first of the seven resistances */
  #define STAT_COUNT 19
@@ -20,15 +20,23 @@
 +#ifdef NATIVE
 +#define STAT_LIMIT native_stat_limit(STAT_STRENGTH, native_stats_wide)
 +#define VITAL_LIMIT native_stat_limit(STAT_MAX_HP, native_stats_wide)
++#define VITAL_MAX(stats, stat) native_tamer_vital((stats)[stat]) /* a partner's STAT_MAX_HP or STAT_MAX_MP, with its skills */
++#define TECH_MP(tech) native_tamer_mp(TECHS[(tech) - 1].mp)       /* what a technique costs the player */
++#define BUY_PRICE(item) native_tamer_price(ITEM_FUNCS.get(item)->price)     /* an item in a shop */
++#define SELL_PRICE(item) native_tamer_sale(ITEM_FUNCS.get(item)->sellPrice)
 +#define FULL_HEAL(amount) (native_stats_wide && (amount) >= 9999) /* an item of 9999 fills any HP: the original's most */
 +#else
 +#define STAT_LIMIT 999
 +#define VITAL_LIMIT 9999
++#define VITAL_MAX(stats, stat) (stats)[stat]
++#define TECH_MP(tech) TECHS[(tech) - 1].mp
++#define BUY_PRICE(item) ITEM_FUNCS.get(item)->price
++#define SELL_PRICE(item) ITEM_FUNCS.get(item)->sellPrice
 +#endif
  
  /*
   * A partner Digimon from its name on (Partner.info), as getPartnerStats gives
-@@ -591,6 +604,14 @@
+@@ -591,6 +612,15 @@
  #define GAME_SAVE_SIZE 0x26C4
  #endif
  
@@ -38,12 +46,13 @@
 +void native_stats_loaded(s16 (*over)[NATIVE_STATS]);
 +void native_stats_to_card(GameState *save);
 +void native_stats_over(s16 (*over)[NATIVE_STATS]);
++void native_tamer_totals(union PartnerTotals *out);
 +#endif
 +
  void newGame(void);
  void commitMode(void);
  s32 getPrevMode(void);
-@@ -649,12 +670,20 @@
+@@ -649,12 +679,20 @@
  void addStat(s32 partner, u32 stat, s32 delta);
  void computeStats(s32 partner, PartnerTotals *out);
  

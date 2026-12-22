@@ -207,3 +207,15 @@
          FIGHTSTG_drawTechMenu(task);
          /* the match depends on the do-while and its breaks, which skip the
             update of sel, the stages' early exit */
+@@ -319,6 +502,11 @@
+                     if (active->mp >= mp) {
+                         active->mp -= mp;
+                         *task->result = task->techs[task->page * TECH_MENU_LINES + children[0].cursor->sel] & SKILL_ID;
++#ifdef NATIVE
++                        if (*task->result != 0 && TECHS[*task->result - 1].mp > 0) {
++                            WFIGHTMN_tamerUsed |= NATIVE_USED_OPENING;
++                        }
++#endif
+                         task->setState(task, 3);
+                         children[0].cursor->locked = 1;
+                         break;

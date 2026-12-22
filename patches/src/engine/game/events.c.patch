@@ -12,7 +12,30 @@
              result = 1;
          }
          break;
-@@ -178,13 +182,148 @@
+@@ -130,8 +134,8 @@
+         for (i = 0; i < PARTY_SIZE; i++) {
+             partner = GAME.funcs.getPartyMember(i);
+             if (partner >= 0) {
+-                GAME.partners[partner].info.stats[STAT_HP] = GAME.partners[partner].info.stats[STAT_MAX_HP];
+-                GAME.partners[partner].info.stats[STAT_MP] = GAME.partners[partner].info.stats[STAT_MAX_MP];
++                GAME.partners[partner].info.stats[STAT_HP] = VITAL_MAX(GAME.partners[partner].info.stats, STAT_MAX_HP);
++                GAME.partners[partner].info.stats[STAT_MP] = VITAL_MAX(GAME.partners[partner].info.stats, STAT_MAX_MP);
+             }
+         }
+         result = 1;
+@@ -163,7 +167,11 @@
+         }
+         break;
+     case 1:
++#ifdef NATIVE
++        GAME.money += native_percent(MONEY_GAINS[item], native_tamer(NTS_CHESTS));
++#else
+         GAME.money += MONEY_GAINS[item];
++#endif
+         if (GAME.money > MONEY_MAX) {
+             GAME.money = MONEY_MAX;
+         }
+@@ -178,13 +186,148 @@
      return ret;
  }
  
@@ -161,7 +184,7 @@
      if (value >= min) {
          ret = max >= value;
      }
-@@ -320,6 +459,12 @@
+@@ -320,6 +463,12 @@
  
  /* Conditions 0x60: whether GAME.progress is `value` (mode != 0) or not */
  s32 checkProgress(s32 value, s32 mode) {

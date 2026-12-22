@@ -1,6 +1,15 @@
 --- a/src/battle/battle_mode/damage.c
 +++ b/src/battle/battle_mode/damage.c
-@@ -64,10 +64,18 @@
+@@ -60,14 +60,27 @@
+     } else if ((tech->script < 11 || tech->script > 12) && user->element != 0) {
+         result += result * user->elementPower * 2 / target->resist[user->element - ELEMENT_FIRST];
+     }
++#ifdef NATIVE
++    if (side == 0 && tech->element >= ELEMENT_FIRST) {
++        result = native_percent(result, native_tamer(NTS_AFFINITY));
++    }
++#endif
+     if (tech->effect < TECH_EFFECT_FIRST && user->tripleHit != 0 && (tech->script < 11 || tech->script > 12)) {
          result = result * 4 / 10;
      }
      if (FIGHTSTG_rollCritical(side, id) != 0) {
@@ -19,7 +28,7 @@
          if (result <= 0) {
              result = 0;
          }
-@@ -76,8 +84,8 @@
+@@ -76,8 +89,8 @@
          result = value * 5;
      }
  #if VERSION_EU || VERSION_JP
@@ -30,7 +39,7 @@
      }
  #endif
      return result;
-@@ -160,6 +168,12 @@
+@@ -160,20 +173,39 @@
          resist = target->resist[tech->element - ELEMENT_FIRST];
          if (resist < 100) {
              result = result * (400 - resist * 3) / 100;
@@ -43,7 +52,15 @@
          } else if (resist >= 300) {
              result = result * (65 - resist / 20) / 100;
          } else {
-@@ -170,10 +184,18 @@
+             result = result * (125 - resist / 4) / 100;
+         }
++#ifdef NATIVE
++        if (side == 0) {
++            result = native_percent(result, native_tamer(NTS_AFFINITY));
++        }
++#endif
+     }
+     if (tech->family >= FAMILY_FIRST && tech->family == target->family) {
          result += result / 2;
      }
      if (FIGHTSTG_rollMagicCritical(side, id) != 0) {
@@ -62,7 +79,7 @@
          if (result <= 0) {
              result = 0;
          }
-@@ -182,8 +204,8 @@
+@@ -182,8 +214,8 @@
          result = power * 5;
      }
  #if VERSION_EU || VERSION_JP
@@ -73,18 +90,23 @@
      }
  #endif
      return result;
-@@ -294,8 +316,8 @@
+@@ -294,8 +326,13 @@
      return (value << 6) + stats->stats[BATTLE_STAT_WISDOM] * value / 8;
  #elif VERSION_EU || VERSION_JP
      result = (value << 6) + stats->stats[BATTLE_STAT_WISDOM] * value / 8;
 -    if (result > 9999) {
 -        result = 9999;
++#ifdef NATIVE
++    if (side == 0) {
++        result = native_percent(result, native_tamer(NTS_HEALING));
++    }
++#endif
 +    if (result > VITAL_LIMIT) {
 +        result = VITAL_LIMIT;
      }
      return result;
  #endif
-@@ -318,8 +340,8 @@
+@@ -318,8 +355,8 @@
          value = fighter->maxHp * (RANDOM.next() % 5 + 4) / 128;
      }
  #if VERSION_EU || VERSION_JP

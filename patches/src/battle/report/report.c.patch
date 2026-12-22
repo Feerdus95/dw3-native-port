@@ -94,12 +94,14 @@
              report->step++;
          } else {
              STFGTREP_funcs.startFade(&report->header, 1);
-@@ -118,9 +180,16 @@
+@@ -118,9 +180,18 @@
  
      stats = GAME.funcs.getPartnerStats(GAME.funcs.getPartyMember(BATTLE_RESULT.member));
      money = STFGTREP_rewards[BATTLE_RESULT.battle].money;
 +#ifdef NATIVE
 +    money = native_rate(native_rando_rate(money, g_rando_bits), g_bit_rate); /* bit_rate, before the BIT Adapter's fifth */
++    money = native_percent(money, native_tamer(NTS_BATTLE_BIT) + native_min(3 * native_tamer_streak(), native_tamer(NTS_STREAK)));
++    native_tamer_won();
 +    if (stats->equip[4] == 0x142 || stats->equip[5] == 0x142) {
 +        money += money / 5;
 +    }
@@ -111,7 +113,7 @@
      children->message->setString(children->message, FILE_CACHE.load(TEXT_FILE(TEXT_FIGHT_REPORT)), 10);
      children->message->setNumber(children->message, 1, money);
      children->message->setTypeDelay(children->message, 6);
-@@ -246,6 +315,14 @@
+@@ -246,6 +317,14 @@
                  break;
              case 1:
                  report->substate = 0x32;
@@ -126,7 +128,30 @@
                  break;
              }
          } else {
-@@ -290,6 +367,9 @@
+@@ -283,6 +362,22 @@
+     }
+ }
+ 
++#ifdef NATIVE
++/* tamer_level's CATCH_UP: twice the EXP for a party member 10 levels under the player's highest partner */
++static s32 catchUp(s32 index, s32 exp) {
++    s32 behind = native_tamer(NTS_CATCH_UP);
++    s32 most = 0;
++    s32 i;
++
++    for (i = 0; i < PARTNER_COUNT; i++) {
++        if (GAME.partners[i].unlocked != 0 && GAME.partners[i].info.stats[STAT_LEVEL] > most) {
++            most = GAME.partners[i].info.stats[STAT_LEVEL];
++        }
++    }
++    return behind != 0 && GAME.partners[GAME.funcs.getPartyMember(index)].info.stats[STAT_LEVEL] <= most - behind ? exp * 2 : exp;
++}
++#endif
++
+ /* The report's main task: loads the files, shares the battle's exp among the
+    partners who fought and creates their panels */
+ void STFGTREP_updateReport(FightReport *report, FightReportChildren *children) {
+@@ -290,6 +385,9 @@
      s32 exp;
      s32 i;
      s32 j;
@@ -136,7 +161,7 @@
  
      switch (report->state) {
      case TASK_INIT:
-@@ -297,6 +377,9 @@
+@@ -297,6 +395,9 @@
          switch (report->substate) {
          case 0:
          default:
@@ -146,7 +171,7 @@
              STFGTREP_funcs.loadFiles();
              report->substate++;
              break;
-@@ -322,6 +405,10 @@
+@@ -322,6 +423,10 @@
                      }
                  }
              }
@@ -157,7 +182,7 @@
              switch (fought) {
              case 1:
              default:
-@@ -334,7 +421,37 @@
+@@ -334,20 +439,65 @@
                  exp = STFGTREP_rewards[BATTLE_RESULT.battle].exp / 3;
                  break;
              }
@@ -170,7 +195,7 @@
 +                s32 k;
 +
 +                g_dv_share[i] = 0;
-+                if (g_dv_exp_share && !g_full_exp_report && member >= 0 && BATTLE_RESULT.partners[i].fought == 0 && g_full_exp_eligible[i]) {
++                if ((g_dv_exp_share || native_tamer(NTS_MASTER) != 0) && !g_full_exp_report && member >= 0 && BATTLE_RESULT.partners[i].fought == 0 && g_full_exp_eligible[i]) {
 +                    GAME.funcs.getPartnerSlots(member, shareSlots);
 +                    for (k = 0; k < 3; k++) {
 +                        if (shareSlots[k] >= 4 && shareSlots[k] == GAME.partners[member].battleDigivolve) {
@@ -183,7 +208,7 @@
              for (i = 0; i < report->count; i++) {
 +#ifdef NATIVE
 +                if (g_full_exp_report) {
-+                    s32 full = g_full_exp_eligible[i] ? won : 0;
++                    s32 full = g_full_exp_eligible[i] ? catchUp(i, native_percent(won, native_tamer(NTS_EXP))) : 0;
 +
 +                    children->partners[i] = STFGTREP_createPartner(report, i, full);
 +                    if (full != 0) {
@@ -193,9 +218,20 @@
 +                }
 +#endif
                  if (BATTLE_RESULT.partners[i].fought != 0) {
++#ifdef NATIVE
++                    children->partners[i] = STFGTREP_createPartner(report, i, catchUp(i, native_percent(exp, native_tamer(NTS_EXP))));
++#else
                      children->partners[i] = STFGTREP_createPartner(report, i, exp);
++#endif
++                    report->exp[i] = children->partners[i]->boostExp(children->partners[i]);
++#ifdef NATIVE
++                } else if (native_tamer(NTS_BENCH) != 0 && g_full_exp_eligible[i] && won * native_tamer(NTS_BENCH) / 100 > 0) {
++                    children->partners[i] = STFGTREP_createPartner(report, i, catchUp(i, won * native_tamer(NTS_BENCH) / 100));
                      report->exp[i] = children->partners[i]->boostExp(children->partners[i]);
-@@ -344,10 +461,16 @@
++#endif
+                 } else {
+                     children->partners[i] = STFGTREP_createPartner(report, i, 0);
+                 }
              }
              report->header.duration = 10;
              report->footer.duration = 10;

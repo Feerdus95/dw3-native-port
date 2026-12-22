@@ -1,6 +1,6 @@
 --- a/src/engine/game/partner.c
 +++ b/src/engine/game/partner.c
-@@ -1,5 +1,216 @@
+@@ -1,5 +1,218 @@
  #include "engine/game.h"
  
 +#ifdef NATIVE
@@ -90,6 +90,7 @@
 +    now.underground = native_pick_kept();
 +    now.over_from = NATIVE_OVER_SAVE;
 +    native_stats_over(now.over);
++    native_tamer_save(&now.tamer);
 +    now.time = playedTime();
 +    for (i = 0; i < NATIVE_NAME_SIZE; i++) {
 +        now.name[i] = GAME.name[i];
@@ -143,6 +144,7 @@
 +        }
 +    }
 +    native_stats_loaded(found ? extra->over : NULL);
++    native_tamer_load(extra->over_from == NATIVE_OVER_SAVE ? &extra->tamer : NULL);
 +    native_stats_sync();
 +}
 +
@@ -217,7 +219,7 @@
  /* The index of Digimon `id` among a partner's entries, or -1 */
  s32 findPartnerEntry(s32 partner, s32 id) {
      s32 i;
-@@ -12,6 +223,12 @@
+@@ -12,6 +225,12 @@
              return i;
          }
      }
@@ -230,7 +232,7 @@
      return -1;
  }
  
-@@ -24,10 +241,17 @@
+@@ -24,10 +243,17 @@
      for (i = 0, n = 0; i < PARTNER_SLOT_COUNT; i++) {
          if (GAME.partners[partner].info.slots[i] >= FIRST_ENTRY_ID) {
              index = findPartnerEntry(partner, GAME.partners[partner].info.slots[i]);
@@ -248,7 +250,7 @@
          }
      }
      for (i = n; i < PARTNER_SLOT_COUNT; i++) {
-@@ -44,19 +268,51 @@
+@@ -44,19 +270,51 @@
      for (i = 0; i < PARTNER_SLOT_COUNT; i++) {
          index = findPartnerEntry(partner, ids[i]);
          if (index >= 0) {
@@ -300,7 +302,7 @@
      for (n = i = 0; i < PARTNER_ENTRY_COUNT; i++) {
          if (GAME.partners[partner].info.entries[i].id >= FIRST_ENTRY_ID) {
              out[n] = GAME.partners[partner].info.entries[i].id;
-@@ -78,6 +334,15 @@
+@@ -78,6 +336,15 @@
      if (findPartnerEntry(partner, id) != -1) {
          return 0;
      }
@@ -316,7 +318,7 @@
      for (i = 0, index = -1; i < PARTNER_ENTRY_COUNT; i++) {
          if (GAME.partners[partner].info.entries[i].id == 0) {
              index = i;
-@@ -97,6 +362,12 @@
+@@ -97,6 +364,12 @@
  s32 getPartnerEntry(s32 partner, s32 id, PartnerEntry *out) {
      s32 i = findPartnerEntry(partner, id);
  
@@ -329,7 +331,7 @@
      if (i != -1) {
          *out = GAME.partners[partner].info.entries[i];
      }
-@@ -107,6 +378,12 @@
+@@ -107,6 +380,12 @@
  s32 setPartnerEntry(s32 partner, s32 id, PartnerEntry *in) {
      s32 i = findPartnerEntry(partner, id);
  

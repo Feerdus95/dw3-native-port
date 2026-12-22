@@ -16,6 +16,19 @@ int g_cardmon_zone = 1; /* cardmon_zone = 0: that map without the zone of the tr
 int g_ff_speed = 1;  /* fast forward: the game's ticks a frame shown (etc.c); not saved */
 int g_inactive_window = 0; /* inactive_window: 0 nothing, 1 mute, 2 pause the game (video.c) */
 int g_give_form; /* --give ID (main.c) */
+const char *g_give_tamer; /* --tamer 0=3,10=1 (main.c) */
+
+/* tamer_level's skills by their place in the tree (native_tamer_tree.h), over what the save has: a development aid, free of points.
+   A save made with them has its points back, unspent, without it */
+void native_tamer_given(unsigned char *ranks) {
+    int skill, rank;
+
+    for (const char *p = g_give_tamer; p != NULL; p = SDL_strchr(p, ',') ? SDL_strchr(p, ',') + 1 : NULL) {
+        if (SDL_sscanf(p, "%d=%d", &skill, &rank) == 2 && skill >= 0 && skill < NTS_COUNT) {
+            ranks[skill] = (unsigned char)SDL_clamp(rank, 0, NATIVE_TAMER_SKILLS[skill].ranks);
+        }
+    }
+}
 int g_dna_other; /* native.h */
 int g_bladegarurumon = 1; /* bladegarurumon = 0: partners don't learn it (stfgtrep's growth.c) */
 int g_save_anywhere = 0; /* save_anywhere = 1: a SAVE row in the field menu (patches: main/menu/field_menu.c) */

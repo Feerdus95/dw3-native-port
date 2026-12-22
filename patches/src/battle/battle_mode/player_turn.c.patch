@@ -51,7 +51,7 @@
          if (task->result != -1) {
              task->command = task->result;
              switch (task->result) {
-@@ -49,12 +86,189 @@
+@@ -49,11 +86,196 @@
                  task->action = 1;
                  task->setSubstate(task, 0);
                  break;
@@ -60,12 +60,12 @@
 +                task->setStep(task, 5); /* runScanPanel: the turn goes on */
 +                break;
 +#endif
-             }
-         }
-         break;
-     }
- }
- 
++            }
++        }
++        break;
++    }
++}
++
 +#ifdef NATIVE
 +/* The partner's best technique that steals (TECH_EFFECT_STEAL), of those its technique menu lists (tech_menu.c listSlotTechs): its entry's,
 +   the signature one of a temporary Digimon, the ones the other entries pass on; 0 none */
@@ -107,6 +107,13 @@
 +        }
 +    }
 +    return best;
++}
++
++/* An item's chance, in 1024ths, to be left at the end, with tamer_level's skills, in 10000ths (WFIGHTMN_endBattle's rolls) */
++static s32 dropOdds(s32 chance) {
++    s32 odds = native_min(1024, native_tamer_drop(chance)) * 10000 / 1024;
++
++    return native_tamer(NTS_SECOND_ROLL) != 0 ? odds + (10000 - odds) * odds / 10000 : odds;
 +}
 +
 +/* Tells the interface theme (native_ui.h) the enemy in front, as the battle has it now: its battle table's entry, its level
@@ -163,7 +170,7 @@
 +            native_ui_utf8((const u8 *)str, scan.drop, sizeof scan.drop);
 +        }
 +        scan.has_drop = 1;
-+        scan.drop_odds = BATTLE_SETUP.hasPrize == 1 ? 10000 : index < holders ? (entry->itemChance + 1) * 10000 / 1024 / holders : 0;
++        scan.drop_odds = BATTLE_SETUP.hasPrize == 1 ? 10000 : index < holders ? dropOdds(entry->itemChance + 1) / holders : 0;
 +        if (g_always_drop && BATTLE_SETUP.hasPrize != 1) {
 +            scan.drop_odds = 10000; /* always_drop: each holder's comes */
 +        }
@@ -185,6 +192,7 @@
 +            ratio = 200;
 +        }
 +        chance = entry->itemChance * ratio * ((TECHS[tech - 1].effectChance + FIGHTSTG_battleFuncs.stats[0].stealBonus) * 100 / 64) / 10000;
++        chance = native_tamer_steal(chance);
 +        __builtin_memcpy(FIGHTSTG_battleFuncs.stats, saved, sizeof saved);
 +        if (g_steal_pity && (u32)fighter->id < NATIVE_STEAL_IDS) {
 +            bonus = g_steal_misses[fighter->id] * 1024 / 100;
@@ -230,18 +238,17 @@
 +            if (children[6].task != NULL && children[6].task->state == TASK_DONE) {
 +                children[6].shotCamera->time = 0; /* its next shot, which shows both models again */
 +                children[6].task->state = TASK_RUN;
-+            }
+             }
 +            task->setSubstate(task, 2); /* the command menu, with the cursor on Scan (task->command) */
-+        }
-+        break;
-+    }
-+}
+         }
+         break;
+     }
+ }
 +#endif
-+
+ 
  /* Opens the digivolve menu for the active partner and, once a Digimon is
     picked, makes digivolving the action */
- static inline void runDigivolveMenu(PlayerTurn *task, PlayerTurnChild *children) {
-@@ -97,7 +311,12 @@
+@@ -97,7 +319,12 @@
          case -1:
              break;
          case -2:
@@ -254,7 +261,7 @@
              break;
          default:
              task->action = 3;
-@@ -202,6 +421,11 @@
+@@ -202,6 +429,11 @@
          task->tickCounter(task);
          /* fallthrough */
      case 1:
@@ -266,7 +273,7 @@
          switch (task->result) {
          case -1:
              break;
-@@ -209,6 +433,11 @@
+@@ -209,6 +441,11 @@
              task->action = 0;
              task->setSubstate(task, 0);
              break;
@@ -278,7 +285,7 @@
          default:
              task->action = -1;
              task->setSubstate(task, 0);
-@@ -261,8 +490,9 @@
+@@ -261,8 +498,9 @@
  
  /* The player's turn: substate 2 opens the command menu (runCommandMenu)
     and then the menu of its command (runDigivolveMenu, runItemMenu,
@@ -290,7 +297,7 @@
     and goes back to substate 0, which closes the children. The match depends on the menus'
     results being switches with case -1 first and on each of the two endings
     of the command menu's last step being written out. */
-@@ -272,6 +502,9 @@
+@@ -272,6 +510,9 @@
      switch (task->state) {
      case TASK_INIT:
      default:
@@ -300,7 +307,7 @@
          task->nextState(task);
          break;
      case TASK_RUN:
-@@ -281,7 +514,14 @@
+@@ -281,7 +522,14 @@
              switch (task->step) {
              case 0:
              default:
@@ -315,7 +322,7 @@
                  for (i = 1; i < 7; i++) {
                      if (children[i].task != NULL) {
                          children[i].task->setState(children[i].task, 3);
-@@ -317,6 +557,11 @@
+@@ -317,6 +565,11 @@
              case 4:
                  runSwitchMenu(task, children);
                  break;
@@ -327,7 +334,7 @@
              }
              break;
          case 3:
-@@ -325,6 +570,11 @@
+@@ -325,6 +578,11 @@
          case 4:
              runKnockOutSwitchMenu(task, children);
              break;

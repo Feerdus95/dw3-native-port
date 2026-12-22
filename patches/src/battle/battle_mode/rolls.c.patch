@@ -1,6 +1,18 @@
 --- a/src/battle/battle_mode/rolls.c
 +++ b/src/battle/battle_mode/rolls.c
-@@ -94,6 +94,11 @@
+@@ -63,6 +63,11 @@
+     if (fighter->flags & FIGHTER_CONFUSED) {
+         chance += fighter->confusion >> 1;
+     }
++#ifdef NATIVE
++    if (side == 0) {
++        chance += NATIVE_IN_128(native_tamer(NTS_CRITICAL));
++    }
++#endif
+     return (RANDOM.next() & 0x7F) < chance;
+ }
+ 
+@@ -94,6 +99,11 @@
  #endif
      def = &FIGHTSTG_battleFuncs.stats[1];
      entry = &TECHS[id - 1];
@@ -12,7 +24,55 @@
      value = entry->elementPower * 100 / def->resist[entry->element - ELEMENT_FIRST];
      if (value > 0x40) {
          value = 0x40;
-@@ -330,9 +335,16 @@
+@@ -113,6 +123,11 @@
+     if (fighter->flags & FIGHTER_CONFUSED) {
+         chance += fighter->confusion >> 1;
+     }
++#ifdef NATIVE
++    if (side == 0) {
++        chance += NATIVE_IN_128(native_tamer(NTS_CRITICAL));
++    }
++#endif
+     return (RANDOM.next() & 0x7F) < chance;
+ }
+ 
+@@ -221,6 +236,11 @@
+         base = entry->effectChance + atk->stats[BATTLE_STAT_WISDOM] / 8;
+     }
+     chance = base - (def->resist[RESIST_POISON] + def->resist[1] + def->stats[BATTLE_STAT_WISDOM] / 2) / 8;
++#ifdef NATIVE
++    if (side == 0) {
++        chance += NATIVE_IN_128(native_tamer(NTS_INFLICT));
++    }
++#endif
+     if (chance <= 0) {
+         chance = 1;
+     }
+@@ -262,6 +282,11 @@
+         base = entry->effectChance + atk->stats[BATTLE_STAT_WISDOM] / 8;
+     }
+     chance = base - (def->resist[resist] + def->resist[element] + def->stats[BATTLE_STAT_WISDOM] / 2) / 8;
++#ifdef NATIVE
++    if (side == 0) {
++        chance += NATIVE_IN_128(native_tamer(NTS_INFLICT));
++    }
++#endif
+     if (chance <= 0) {
+         chance = 1;
+     }
+@@ -305,6 +330,11 @@
+     def = &FIGHTSTG_battleFuncs.stats[1];
+     entry = &TECHS[id - 1];
+     chance = entry->effectChance + atk->stats[BATTLE_STAT_WISDOM] / 8 - (def->resist[RESIST_SLEEP] + def->resist[2] + def->stats[BATTLE_STAT_WISDOM] / 2) / 8;
++#ifdef NATIVE
++    if (side == 0) {
++        chance += NATIVE_IN_128(native_tamer(NTS_INFLICT));
++    }
++#endif
+     if (chance <= 0) {
+         chance = 1;
+     }
+@@ -330,9 +360,16 @@
      s32 chance;
      s32 power;
      s32 roll;
@@ -29,11 +89,13 @@
              return 0;
          }
          if (FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]].item <= 0) {
-@@ -354,10 +366,22 @@
+@@ -354,10 +391,24 @@
          }
          power = (entry->effectChance + atk->stealBonus) * 100 / 64;
          chance = FIGHTSTG_battleTableFunc(FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]].id)->itemChance * ratio * power / 10000;
 +#ifdef NATIVE
++        chance = native_tamer_steal(chance);
++        WFIGHTMN_tamerUsed |= NATIVE_USED_STEAL;
 +        /* steal_pity: each failed steal against this kind of enemy since the last steal adds 1% (memory only, mods.c) */
 +        enemy = FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]].id;
 +        if (g_steal_pity && (u32)enemy < NATIVE_STEAL_IDS) {
@@ -53,3 +115,13 @@
      }
      return 0;
  }
+@@ -483,6 +534,9 @@
+             chance += (atk->stats[BATTLE_STAT_SPEED] - def->stats[BATTLE_STAT_SPEED]) / 10;
+         }
+         chance += atk->runAwayBonus;
++#ifdef NATIVE
++        chance += NATIVE_IN_128(native_tamer(NTS_ESCAPE));
++#endif
+     } else {
+ #if VERSION_EU || VERSION_JP
+         if (atk->flags & FIGHTER_ASLEEP) {

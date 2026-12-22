@@ -9,7 +9,8 @@
    GAUG      prefix  s16 gauge[8]  u8 underground (0 not known, 1 normal, 2 the extra chapter's; a file from before it ends at the gauges)
    TAMR      prefix  char name[24]  u32 seconds played  s32 exp[8]  u8 partners (8)  u8 stats (19)  u8 pad[2]  s16 over[8][19]:
              what the partners' stats pass the original's limits by (native_tamer.h), and what tells their game from another.
-             More may follow; a port from before it keeps it as one it doesn't know
+             u8 streak  u8 skills  u8 pad[2]  u8 rank[skills]: the Tamer's (native_tamer_tree.h), by their place in the tree; a file
+             from before them ends at over. More may follow; a port from before it keeps it as one it doesn't know
    NAMS      u32 count  count x { u32 identity, u8 len, char name[len] }: the forms' names, for a launcher without their mods
    All little-endian. A reader goes from section to section by their lengths and keeps the ones it doesn't know as they are. */
 #ifndef NATIVE_DW3X_H
@@ -25,7 +26,7 @@
 #define DW3X_FORM_RECORD 16
 #define DW3X_SELS_ENTRY 16
 #define DW3X_TAMR_OVER (DW3X_PREFIX + 24 + 4 + 8 * 4 + 4) /* where over begins */
-#define DW3X_TAMR_SIZE (DW3X_TAMR_OVER + 8 * 19 * 2)
+#define DW3X_TAMR_SIZE (DW3X_TAMR_OVER + 8 * 19 * 2) /* the least; the skills are from here on */
 #define DW3X_SECTION_MAX (1u << 20) /* past these a file is read as far as they go */
 #define DW3X_FILE_MAX (8u << 20)
 

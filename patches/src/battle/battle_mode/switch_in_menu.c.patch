@@ -12,7 +12,54 @@
      sheet = FILE_CACHE.getEntry(FILE_BATTLE_MENU << 16);
      initSpriteDrawer(&drawer);
      drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
-@@ -224,6 +229,84 @@
+@@ -57,6 +62,16 @@
+     }
+ }
+ 
++/* The MP the pair technique costs each of the two */
++static s32 pairCost(s32 tech) {
++#ifdef NATIVE
++    if (native_tamer(NTS_OPENING) != 0 && !(WFIGHTMN_tamerUsed & NATIVE_USED_OPENING)) {
++        return 0;
++    }
++#endif
++    return TECH_MP(tech);
++}
++
+ /* Shows the picked Digimon's name and the choices, switching in palette 7
+    when flag 0x10 bars it and the pair technique in palette 7 when it can't be
+    done, with its MP cost and the active fighter's MP; or hides them */
+@@ -82,9 +97,9 @@
+         if (task->tech != 0) {
+             w->choices[1]->setString(w->choices[1], text, 0x1C);
+             w->choices[2]->setString(w->choices[2], text, 0xD);
+-            w->choices[3]->setNumber(w->choices[3], 0, TECHS[task->tech - 1].mp);
++            w->choices[3]->setNumber(w->choices[3], 0, pairCost(task->tech));
+             w->choices[3]->setRightAlign(w->choices[3], 1);
+-            if (active->mp < TECHS[task->tech - 1].mp || other->mp < TECHS[task->tech - 1].mp) {
++            if (active->mp < pairCost(task->tech) || other->mp < pairCost(task->tech)) {
+                 w->choices[1]->setPalette(w->choices[1], PALETTE_GREY);
+             } else if ((active->flags & FIGHTER_NO_DIGIVOLVE) || (other->flags & FIGHTER_NO_DIGIVOLVE) || (active->flags & FIGHTER_ASLEEP)) {
+                 w->choices[1]->setPalette(w->choices[1], PALETTE_GREY);
+@@ -181,11 +196,14 @@
+             FIGHTSTG_showSwitchInChoices(task, w, 0);
+             w->techCursor->locked = 1;
+         }
+-    } else if (active->mp >= TECHS[task->tech - 1].mp && other->mp >= TECHS[task->tech - 1].mp &&
++    } else if (active->mp >= pairCost(task->tech) && other->mp >= pairCost(task->tech) &&
+                !(active->flags & FIGHTER_NO_DIGIVOLVE) && !(other->flags & FIGHTER_NO_DIGIVOLVE) && !(active->flags & FIGHTER_ASLEEP) && active->hp > 0 &&
+                other->hp > 0) {
+-        active->mp -= TECHS[task->tech - 1].mp;
+-        other->mp -= TECHS[task->tech - 1].mp;
++        active->mp -= pairCost(task->tech);
++        other->mp -= pairCost(task->tech);
++#ifdef NATIVE
++        WFIGHTMN_tamerUsed |= NATIVE_USED_OPENING;
++#endif
+         *task->result = w->techCursor->sel;
+         *task->result |= task->ids[task->digimon] << 4;
+         *task->techResult = task->tech;
+@@ -224,6 +242,84 @@
      }
  }
  
@@ -72,8 +119,8 @@
 +            if (w->choices[1]->text[0].data != NULL) {
 +                native_ui_utf8(w->choices[1]->text[0].data + w->choices[1]->start, pair.label[1], sizeof pair.label[1]);
 +            }
-+            pair.val[1][0] = TECHS[task->tech - 1].mp;
-+            pair.enabled[1] = active->mp >= TECHS[task->tech - 1].mp && other->mp >= TECHS[task->tech - 1].mp &&
++            pair.val[1][0] = pairCost(task->tech);
++            pair.enabled[1] = active->mp >= pairCost(task->tech) && other->mp >= pairCost(task->tech) &&
 +                              !((active->flags & FIGHTER_NO_DIGIVOLVE) || (other->flags & FIGHTER_NO_DIGIVOLVE) || (active->flags & FIGHTER_ASLEEP)) &&
 +                              active->hp > 0 && other->hp > 0;
 +        }
@@ -97,7 +144,7 @@
  /* The switch-in menu's task: L1 and R1 turn the PartnerInfo's page, cross
     picks the Digimon, then switching (not with flag 0x10 on either fighter)
     or the pair technique (with the MP, HP and none of flag 0x20 or sleep),
-@@ -338,6 +421,9 @@
+@@ -338,6 +434,9 @@
              break;
          }
          updatePartnerInfoPage(task, w);

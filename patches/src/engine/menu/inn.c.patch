@@ -1,6 +1,63 @@
 --- a/src/engine/menu/inn.c
 +++ b/src/engine/menu/inn.c
-@@ -262,6 +262,52 @@
+@@ -63,8 +63,8 @@
+         index = GAME.funcs.getPartyMember(i);
+         if (index >= 0) {
+             p = GAME.funcs.getPartnerStats(index);
+-            p->stats[STAT_HP] = p->stats[STAT_MAX_HP];
+-            p->stats[STAT_MP] = p->stats[STAT_MAX_MP];
++            p->stats[STAT_HP] = VITAL_MAX(p->stats, STAT_MAX_HP);
++            p->stats[STAT_MP] = VITAL_MAX(p->stats, STAT_MAX_MP);
+             for (j = 2; j >= 0; j--) {
+                 p->status[j] = 0;
+             }
+@@ -104,6 +104,15 @@
+     { 0, 1, 1 }, /* the end of the list */
+ };
+ 
++/* A night's price for each of the party */
++static s32 innPrice(s32 inn) {
++#ifdef NATIVE
++    return native_tamer(NTS_FREE_INN) != 0 ? 0 : native_percent(INNS[inn].price, -native_tamer(NTS_INN));
++#else
++    return INNS[inn].price;
++#endif
++}
++
+ /* INN_CHOOSE: moves the cursor between yes and no; on yes pays if the party can,
+    else shows the "not enough money" message; no or a cancel closes the question */
+ static inline void chooseInnAnswer(Inn *task, InnChildren *data) {
+@@ -124,7 +133,7 @@
+         SOUND.playSound(SOUND_SELECT);
+         if (task->choice != 0) {
+             task->substate = INN_CLOSE_QUESTION;
+-        } else if (GAME.money >= INNS[task->inn].price * task->count) {
++        } else if (GAME.money >= innPrice(task->inn) * task->count) {
+             task->substate = INN_PAY;
+         } else {
+             task->substate = INN_CLOSE_QUESTION;
+@@ -147,7 +156,10 @@
+     data->windows[4]->setVisible(data->windows[4], 0);
+     data->windows[5]->setVisible(data->windows[5], 0);
+     data->cursor->setVisible(data->cursor, 0);
+-    GAME.money -= INNS[task->inn].price * task->count;
++    GAME.money -= innPrice(task->inn) * task->count;
++#ifdef NATIVE
++    native_tamer_rested();
++#endif
+     healParty();
+ }
+ 
+@@ -175,7 +187,7 @@
+     case INN_SHOW_QUESTION:
+         if (innUpdatePanel(&task->panels[1])) {
+             data->windows[3]->setString(data->windows[3], FILE_CACHE.load(TEXT_FILE(TEXT_INN_NAMES)), 0x11);
+-            data->windows[3]->setNumber(data->windows[3], 1, INNS[task->inn].price);
++            data->windows[3]->setNumber(data->windows[3], 1, innPrice(task->inn));
+             data->windows[4]->setString(data->windows[4], FILE_CACHE.load(TEXT_FILE(TEXT_INN_NAMES)), 0x12);
+             data->windows[5]->setString(data->windows[5], FILE_CACHE.load(TEXT_FILE(TEXT_INN_NAMES)), 0x13);
+             data->cursor->setVisible(data->cursor, 1);
+@@ -262,6 +274,52 @@
      }
  }
  
@@ -31,7 +88,7 @@
 +    nufString(TEXT_INN_NAMES, INNS[task->inn].string, f.title, sizeof f.title);
 +    nufMoney(&f, NULL);
 +    f.money_on = 1;
-+    f.price = INNS[task->inn].price;
++    f.price = innPrice(task->inn);
 +    nufString(TEXT_INN_NAMES, 0x11, f.price_label, sizeof f.price_label);
 +    if (step <= INN_CHOOSE || step == INN_NO_MONEY_CLOSE) {
 +        f.panel = NUF_PANEL_CHOICE;
@@ -53,7 +110,7 @@
  /* The inn task: creates its windows, then runs the menu and draws the panels at their levels */
  void updateInn(Inn *task, InnChildren *data) {
      SpriteDrawer obj;
-@@ -299,6 +345,11 @@
+@@ -299,6 +357,11 @@
          break;
      case TASK_RUN:
          updateInnMenu(task, data);

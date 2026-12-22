@@ -1,6 +1,6 @@
 --- a/src/battle/normal_battle/setup.c
 +++ b/src/battle/normal_battle/setup.c
-@@ -11,7 +11,11 @@
+@@ -11,10 +11,18 @@
  /* Sets a stat and its maximum. The match depends on the pointers: stores
     through them aren't struct accesses to GCC, so the load of
     FIGHTSTG_battleTableFunc stays after them */
@@ -11,3 +11,52 @@
 +#endif
      *cur = *max = value;
  }
+ 
++#ifdef NATIVE
++s32 WFIGHTMN_tamerUsed; /* NATIVE_USED_*: tamer_level's skills that work once a battle */
++#endif
++
+ /* Fills the battle's fighters: the party's partners (the first one with the
+    id DIGIMON) and the encounter's enemies, with their battle table items */
+ void WFIGHTMN_initFighters(s32 digimon) {
+@@ -24,6 +32,9 @@
+     BattleFighter *units;
+     s32 partner;
+     s32 i;
++#ifdef NATIVE
++    WFIGHTMN_tamerUsed = 0;
++#endif
+     units = FIGHTSTG_battle.state.fighters[0];
+     for (i = 0; i < 3; i++) {
+         partner = GAME.funcs.getPartyMember(i);
+@@ -35,9 +46,17 @@
+                 units[i].id = DIGIMON_DATA[partner].id;
+             }
+             units[i].hp = stats->stats[STAT_HP];
++#ifdef NATIVE
++            units[i].maxHp = native_tamer_vital(stats->stats[STAT_MAX_HP]);
++#else
+             units[i].maxHp = stats->stats[STAT_MAX_HP];
++#endif
+             units[i].mp = stats->stats[STAT_MP];
++#ifdef NATIVE
++            units[i].maxMp = native_tamer_vital(stats->stats[STAT_MAX_MP]);
++#else
+             units[i].maxMp = stats->stats[STAT_MAX_MP];
++#endif
+         }
+     }
+     units = FIGHTSTG_battle.state.fighters[1];
+@@ -70,6 +89,12 @@
+     gap = 32 - GAME.partners[GAME.funcs.getPartyMember(0)].info.stats[STAT_LEVEL];
+     chance = BATTLE_SETUP.ambushChance * (gap - BATTLE_SETUP.enemies[0].level) / 32;
+     r = RANDOM.next() % 128;
++#ifdef NATIVE
++    /* ALERTNESS: of the ambushes there would be, the 0's too, only the rest of its percent */
++    if (native_tamer(NTS_ALERTNESS) != 0) {
++        return (r == 0 || r < chance) && RANDOM.next() % 100 >= native_tamer(NTS_ALERTNESS);
++    }
++#endif
+     if (r == 0) {
+         return 1;
+     }

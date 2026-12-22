@@ -11,3 +11,19 @@
      if (task->side == 0 && tech->script == 5) {
          children[0].script->index = 6;
      } else {
+@@ -160,9 +164,15 @@
+         task->hit = FIGHTSTG_battleFuncs.rollHit(task->side, task->tech);
+         if (task->hit != 0) {
+             task->damage = FIGHTSTG_battleFuncs.computeCounterDamage(task->side, task->tech, task->received);
++#ifdef NATIVE
++            task->damage = WFIGHTMN_finishing(task->side, task->damage);
++#endif
+             if (FIGHTSTG_battle.state.kind != BATTLE_KIND_NORMAL) {
+                 task->damage = WFIGHTMN_limitDamage(task->side, task->damage, 0);
+             }
++#ifdef NATIVE
++            task->damage = WFIGHTMN_lastBreath(task->side, task->damage, 1);
++#endif
+         }
+         task->nextState(task);
+         break;

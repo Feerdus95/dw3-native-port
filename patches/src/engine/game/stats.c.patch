@@ -1,6 +1,6 @@
 --- a/src/engine/game/stats.c
 +++ b/src/engine/game/stats.c
-@@ -1,6 +1,72 @@
+@@ -1,6 +1,260 @@
  #include "engine/game.h"
  #include "field/field_map.h"
  
@@ -10,6 +10,153 @@
 +   game's own state, as GAME is, so a savestate has the three */
 +s32 native_stats_wide = 0;
 +static s16 statsOver[PARTNER_COUNT][NATIVE_STATS];
++static NativeTamerSave tamer; /* tamer_level's skills, kept with the option off */
++
++s32 native_tamer(s32 skill) {
++    return native_stats_wide ? tamer.ranks[skill] * NATIVE_TAMER_SKILLS[skill].step : 0;
++}
++
++s32 native_tamer_level(void) {
++    s32 exp = 0;
++    s32 i;
++
++    for (i = 0; i < PARTNER_COUNT; i++) {
++        exp += GAME.partners[i].info.exp;
++    }
++    return native_tamer_level_of(exp);
++}
++
++/* One a level, and one for each of the badges, leaders and feats of the story and past it */
++s32 native_tamer_points(void) {
++    static const u8 STORY[] = {0x05, 0x0B, 0x11, 0x1F};
++    static const u16 FEATS[] = {
++        FLAG(0xA, 7),     FLAG(0xA, 9),     FLAG(0xA, 0xA),   FLAG(0xA, 0xB),    FLAG(0xA, 0xC),   FLAG(0xA, 0xD),
++        FLAG(0x1C, 0x40), FLAG(0x1C, 0x53), FLAG(0x1C, 0x54), FLAG(0x10, 0x11), FLAG(0x10, 0xC),
++    };
++    s32 points = native_tamer_level();
++    s32 i;
++
++    for (i = 0; i < 4; i++) {
++        points += GAME.progress >= STORY[i];
++    }
++    for (i = 0; i < 11; i++) {
++        points += FLAGS_00.checkCondition(FEATS[i], 1) == 1;
++    }
++    return points;
++}
++
++s32 native_tamer_check(s32 skill) {
++    return native_tamer_can(tamer.ranks, skill, native_tamer_points() - native_tamer_spent(tamer.ranks, -1), native_tamer_tiers(GAME.progress));
++}
++
++s32 native_tamer_learn(s32 skill) {
++    if (native_tamer_check(skill) != NTC_YES) {
++        return 0;
++    }
++    tamer.ranks[skill]++;
++    return 1;
++}
++
++/* A partner's HP and MP: at a base max, up to VITALITY's (UP), or back within it */
++static void fitVitals(s16 *stats, s32 up) {
++    s32 i;
++
++    for (i = STAT_HP; i < STAT_HP + 4; i += 2) {
++        if (up && stats[i] > 0 && stats[i] >= stats[i + 1]) {
++            stats[i] = native_tamer_vital(stats[i + 1]);
++        } else if (stats[i] > native_tamer_vital(stats[i + 1])) {
++            stats[i] = native_tamer_vital(stats[i + 1]);
++        }
++    }
++}
++
++s32 native_tamer_respec_price(void) {
++    return native_tamer_respec_cost(native_tamer_level(), native_tamer(NTS_RESPEC));
++}
++
++s32 native_tamer_respec(void) {
++    s32 price = native_tamer_respec_price();
++    s32 i;
++
++    if (GAME.money < price) {
++        return 0;
++    }
++    GAME.money -= price;
++    HEAP.zero(tamer.ranks, NTS_COUNT);
++    for (i = 0; i < PARTNER_COUNT; i++) {
++        fitVitals(GAME.partners[i].info.stats, 0);
++    }
++    return 1;
++}
++
++s32 native_tamer_vital(s32 max) {
++    s32 value = native_percent(max, native_tamer(NTS_VITALITY));
++
++    return value > VITAL_LIMIT ? VITAL_LIMIT : value;
++}
++
++s32 native_tamer_drop(s32 chance) {
++    return native_percent(chance, native_tamer(NTS_DROPS) + native_tamer(NTS_SEEKER));
++}
++
++/* (QUICK_HANDS: twice, for a battle's first try) */
++s32 native_tamer_steal(s32 chance) {
++    chance = native_percent(chance, native_tamer(NTS_STEAL) + native_tamer(NTS_SEEKER));
++    return native_tamer(NTS_QUICK_HANDS) != 0 && !(WFIGHTMN_tamerUsed & NATIVE_USED_STEAL) ? chance * 2 : chance;
++}
++
++s32 native_tamer_price(s32 price) {
++    s32 less = native_percent(price, -native_tamer(NTS_SHOPS) - native_tamer(NTS_WHOLESALE));
++
++    return price > 0 && less < 1 ? 1 : less;
++}
++
++s32 native_tamer_sale(s32 price) {
++    return native_percent(price, native_tamer(NTS_SELLING));
++}
++
++/* (a small raise's fraction is a chance of one more) */
++s32 native_tamer_gain(s32 gained) {
++    s32 more = gained > 0 ? gained * native_tamer(NTS_GYM_GAINS) : 0;
++
++    return more != 0 ? gained + (more + RANDOM.next() % 100) / 100 : gained;
++}
++
++s32 native_tamer_mp(s32 cost) {
++    s32 less = native_percent(cost, -native_tamer(NTS_MP_SAVER));
++
++    return cost > 0 && less < 1 ? 1 : less;
++}
++
++void native_tamer_won(void) {
++    if (native_stats_wide && tamer.streak < NATIVE_TAMER_STREAK) {
++        tamer.streak++;
++    }
++}
++
++void native_tamer_rested(void) {
++    tamer.streak = 0;
++}
++
++s32 native_tamer_streak(void) {
++    return tamer.streak;
++}
++
++/* GAME is a load's: IN's skills, if its level and story give for them; if not, the points are all free again */
++void native_tamer_load(const NativeTamerSave *in) {
++    HEAP.zero(&tamer, sizeof(tamer));
++    if (in != NULL && native_tamer_valid(in->ranks, native_tamer_points())) {
++        tamer = *in;
++        if (tamer.streak > NATIVE_TAMER_STREAK) {
++            tamer.streak = 0;
++        }
++    }
++    native_tamer_given(tamer.ranks);
++}
++
++void native_tamer_save(NativeTamerSave *out) {
++    *out = tamer;
++}
 +
 +/* The option may change at any time, a battle included, so GAME follows it between modes (commitMode) */
 +void native_stats_sync(void) {
@@ -22,7 +169,9 @@
 +    for (i = 0; i < PARTNER_COUNT; i++) {
 +        if (native_stats_wide) {
 +            native_excess_join(GAME.partners[i].info.stats, statsOver[i]);
++            fitVitals(GAME.partners[i].info.stats, 1);
 +        } else {
++            fitVitals(GAME.partners[i].info.stats, 0); /* (native_tamer is 0 by now) */
 +            native_excess_split(GAME.partners[i].info.stats, statsOver[i]);
 +        }
 +    }
@@ -39,6 +188,19 @@
 +            statsOver[i][j] = over != NULL ? over[i][j] : 0;
 +        }
 +    }
++    native_tamer_load(NULL);
++}
++
++/* STATS without VITALITY's HP and MP, then held to the original's limits, with what is past them in OVER */
++static void splitStats(s16 *stats, s16 *over) {
++    s32 i;
++
++    for (i = STAT_HP; i < STAT_HP + 4; i += 2) {
++        if (stats[i] > stats[i + 1]) {
++            stats[i] = stats[i + 1];
++        }
++    }
++    native_excess_split(stats, over);
 +}
 +
 +/* SAVE, a copy of GAME for the card, held to the original's limits */
@@ -47,7 +209,7 @@
 +    s32 i;
 +
 +    for (i = 0; i < PARTNER_COUNT; i++) {
-+        native_excess_split(save->partners[i].info.stats, over);
++        splitStats(save->partners[i].info.stats, over);
 +    }
 +}
 +
@@ -60,7 +222,7 @@
 +    for (i = 0; i < PARTNER_COUNT; i++) {
 +        if (native_stats_wide) {
 +            stats = *(StatBlock *)GAME.partners[i].info.stats;
-+            native_excess_split(stats.stats, over[i]);
++            splitStats(stats.stats, over[i]);
 +        } else {
 +            for (j = 0; j < NATIVE_STATS; j++) {
 +                over[i][j] = statsOver[i][j];
@@ -68,12 +230,38 @@
 +        }
 +    }
 +}
++
++/* OUT, a partner's stats with its equipment, with tamer_level's skills on them (computeStats and the shop's own) */
++void native_tamer_totals(PartnerTotals *out) {
++    static const u8 STATS[] = {NTS_STRENGTH, NTS_DEFENSE, NTS_SPIRIT, NTS_WISDOM, NTS_SPEED};
++    s32 more[5];
++    s32 i;
++    s32 value;
++
++    for (i = 0; i < 5; i++) {
++        more[i] = native_tamer(STATS[i]);
++    }
++    more[0] += native_tamer(NTS_OFFENSE), more[2] += native_tamer(NTS_OFFENSE);
++    more[1] += native_tamer(NTS_BULWARK), more[3] += native_tamer(NTS_BULWARK);
++    for (i = 0; i < 5; i++) {
++        if (more[i] != 0) {
++            value = native_percent(out->fields.battle[i], more[i]);
++            out->fields.battle[i] = value > STAT_LIMIT ? STAT_LIMIT : value;
++        }
++    }
++    for (i = 0; i < 7 && native_tamer(NTS_ELEMENTS) != 0; i++) {
++        value = out->fields.resist[i] + native_tamer(NTS_ELEMENTS);
++        out->fields.resist[i] = value > STAT_LIMIT ? STAT_LIMIT : value;
++    }
++    out->stats[STAT_MAX_HP] = native_tamer_vital(out->stats[STAT_MAX_HP]);
++    out->stats[STAT_MAX_MP] = native_tamer_vital(out->stats[STAT_MAX_MP]);
++}
 +#endif
 +
  /* The partner id of party member `index` (its unlocked value - 3), or -1 */
  s32 getPartyPartner(u32 index) {
      if (index >= PARTY_SIZE) {
-@@ -26,11 +92,11 @@
+@@ -26,11 +280,11 @@
                  *p = 99;
              }
          } else if (stat - STAT_HP < 4) {
@@ -89,7 +277,7 @@
          }
      }
  }
-@@ -39,7 +105,11 @@
+@@ -39,7 +293,11 @@
  void addStat(s32 partner, u32 stat, s32 delta) {
      PartnerStats *d = &GAME.partners[partner].info;
      s16 *stats = d->stats;
@@ -101,7 +289,7 @@
  
      if (stat < STAT_COUNT) {
          stats += stat;
-@@ -52,11 +122,11 @@
+@@ -52,11 +310,11 @@
                  *stats = 99;
              }
          } else if (stat - STAT_HP < 4) {
@@ -117,7 +305,7 @@
          }
      }
  }
-@@ -85,8 +155,8 @@
+@@ -85,8 +343,8 @@
              data = info->data.record;
              if (IS_WEAPON_TYPE(type)) {
                  out->fields.battle[0] += data->weapon.atk;
@@ -128,7 +316,7 @@
                  }
                  for (j = 0; j < 2; j++) {
                      stat = *(j + data->weapon.stats);
-@@ -97,8 +167,8 @@
+@@ -97,8 +355,8 @@
                  }
              } else if (IS_ARMOR_TYPE(type)) {
                  out->fields.battle[1] += data->armor.def;
@@ -139,7 +327,7 @@
                  }
                  for (j = 0; j < 2; j++) {
                      stat = *(j + data->armor.stats);
-@@ -117,8 +187,8 @@
+@@ -117,8 +375,8 @@
                  continue;
              }
              out->fields.battle[5] += data->weapon.charisma;
@@ -150,7 +338,17 @@
              }
          }
      }
-@@ -151,21 +221,21 @@
+@@ -140,6 +398,9 @@
+             out->fields.battle[i] += EQUIP_SET_BONUSES[partner][i];
+         }
+     }
++#ifdef NATIVE
++    native_tamer_totals(out);
++#endif
+ }
+ 
+ /* Adds an equipment bonus to a stat of computeStats' result (7 raises every battle stat) */
+@@ -151,21 +412,21 @@
          for (i = 0; i < 6; i++) {
              value = p[i + 6] + delta;
              p[i + 6] = value;

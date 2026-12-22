@@ -357,6 +357,14 @@ static int read_tamr(const Dw3xSection *s, NativeExtra *e) {
             e->over[i][k] = (short)(o[0] | o[1] << 8);
         }
     }
+    memset(&e->tamer, 0, sizeof e->tamer);
+    if (s->length >= DW3X_TAMR_SIZE + 4 && s->length - DW3X_TAMR_SIZE - 4 >= s->payload[DW3X_TAMR_SIZE + 1]) {
+        p = s->payload + DW3X_TAMR_SIZE;
+        e->tamer.streak = p[0];
+        for (i = 0; i < p[1] && i < NTS_COUNT; i++) { /* a later port's may have more */
+            e->tamer.ranks[i] = p[4 + i];
+        }
+    }
     return 1;
 }
 
@@ -374,7 +382,10 @@ static uint32_t put_tamr(uint8_t *p, const NativeExtra *e) {
             o[0] = (uint8_t)e->over[i][k], o[1] = (uint8_t)((uint16_t)e->over[i][k] >> 8);
         }
     }
-    return DW3X_TAMR_SIZE;
+    p += DW3X_TAMR_SIZE;
+    p[0] = e->tamer.streak, p[1] = NTS_COUNT, p[2] = p[3] = 0;
+    memcpy(p + 4, e->tamer.ranks, NTS_COUNT);
+    return DW3X_TAMR_SIZE + 4 + NTS_COUNT;
 }
 
 /* Slot SLOT's sections of the side file, for the load native_forms_stage began: when one is the slot's save's (OK), the side
@@ -545,7 +556,7 @@ int native_dw3x_write(const unsigned char *old, unsigned old_size, int slot, uin
     size += DW3X_SECTION_HEAD + DW3X_PREFIX + 4 + (size_t)s_store.n * DW3X_FORM_RECORD + 3;
     size += DW3X_SECTION_HEAD + DW3X_PREFIX + 4 + 8 * DW3X_SELS_ENTRY + 3;
     size += DW3X_SECTION_HEAD + DW3X_PREFIX + 17 + 3;
-    size += DW3X_SECTION_HEAD + DW3X_TAMR_SIZE + 3;
+    size += DW3X_SECTION_HEAD + DW3X_TAMR_SIZE + 4 + NTS_COUNT + 3;
     size += DW3X_SECTION_HEAD + 4 + (size_t)s_store.n * (5 + 255) + 3;
     if (size > 2 * (size_t)DW3X_FILE_MAX) {
         return state; /* past what a side file can be, whatever is left out of it: not asked for */

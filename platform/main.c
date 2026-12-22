@@ -341,6 +341,8 @@ int main(int argc, char **argv) {
             g_field_party = SDL_clamp(SDL_atoi(argv[i]), 0, 2);
         } else if (SDL_strcmp(argv[i], "--give") == 0) {
             g_give_form = (int)SDL_strtol(argv[++i], NULL, 0);
+        } else if (SDL_strcmp(argv[i], "--tamer") == 0) {
+            g_give_tamer = argv[++i];
         } else if (SDL_strcmp(argv[i], "--progress") == 0) {
             g_field_progress = (int)SDL_strtol(argv[++i], NULL, 0);
         } else if (SDL_strcmp(argv[i], "--set") == 0 && g_field_set_count < 64) {

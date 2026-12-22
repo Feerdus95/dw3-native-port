@@ -1,8 +1,12 @@
 --- a/src/menus/gym/result.c
 +++ b/src/menus/gym/result.c
-@@ -25,8 +25,8 @@
+@@ -24,9 +24,12 @@
+     } else {
          gained = STGTRAIN_statGains[column].base;
      }
++#ifdef NATIVE
++    gained = native_tamer_gain(gained);
++#endif
      *value += gained;
 -    if (*value >= 1000) {
 -        *value = 999;
@@ -11,9 +15,13 @@
      }
      return gained;
  }
-@@ -97,8 +97,8 @@
+@@ -96,9 +99,12 @@
+     } else {
          gained = gains[column].base;
      }
++#ifdef NATIVE
++    gained = native_tamer_gain(gained);
++#endif
      *value += gained;
 -    if (*value >= 1000) {
 -        *value = 999;
@@ -22,9 +30,13 @@
      }
      return gained;
  }
-@@ -146,8 +146,8 @@
+@@ -145,9 +151,12 @@
+     } else {
          gained = STGTRAIN_maxHpMpGains[column].base;
      }
++#ifdef NATIVE
++    gained = native_tamer_gain(gained);
++#endif
      *value += gained;
 -    if (*value >= 10000) {
 -        *value = 9999;
@@ -33,7 +45,7 @@
      }
  #if VERSION_US
      *current += gained;
-@@ -413,14 +413,14 @@
+@@ -413,14 +422,14 @@
          }
          if (sums[0] != 0) {
              if (entry->stat >= 1 && entry->stat <= 5) {
@@ -52,7 +64,7 @@
                  } else {
                      shown[0] = sums[0];
                  }
-@@ -435,20 +435,20 @@
+@@ -435,20 +444,20 @@
                      shown[1] = sums[1];
                  }
              } else if (other >= 8 && other <= 14) {

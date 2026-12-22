@@ -4,6 +4,7 @@
    Plain C, no SDL or game headers: engine/game/stats.c's patch uses it, and tools/test_dw3x.c runs it. */
 #ifndef NATIVE_TAMER_H
 #define NATIVE_TAMER_H
+#include "native_tamer_tree.h"
 
 #define NATIVE_STATS 19 /* a partner's: 0 level, 1 TP, 2 HP, 3 max HP, 4 MP, 5 max MP, 6-11 battle stats, 12-18 resistances */
 #define NATIVE_STAT_WIDE 9999

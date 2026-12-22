@@ -1,6 +1,18 @@
 --- a/src/battle/normal_battle/menu.c
 +++ b/src/battle/normal_battle/menu.c
-@@ -226,6 +226,20 @@
+@@ -217,7 +217,11 @@
+         if (index >= 0) {
+             FIGHTSTG_events.events[index].type = 0;
+         }
++#ifdef NATIVE
++        BATTLE_SETUP.gauges[member] = native_tamer(NTS_RESERVE) * 10; /* of 1000 */
++#else
+         BATTLE_SETUP.gauges[member] = 0;
++#endif
+         unit->temporary = 0;
+         index = FIGHTSTG_events.funcs.find(EVENT_PARTNER_TECH, 0, FIGHTSTG_battle.state.active[0]);
+         if (index >= 0) {
+@@ -226,6 +230,20 @@
      }
  }
  
@@ -21,7 +33,7 @@
  /* The player's turn (EVENT_PLAYER_TURN): drops the partner's queued technique
     and running away, then loses the turn to FIGHTER_PARALYZED, goes on to
     WFIGHTMN_runConfusedCommand when FIGHTER_CONFUSED, or lets the player pick
-@@ -237,6 +251,23 @@
+@@ -237,6 +255,23 @@
      switch (task->step) {
      case 0:
      default:
@@ -45,7 +57,7 @@
          index = FIGHTSTG_events.funcs.find(EVENT_PARTNER_TECH, 0, FIGHTSTG_battle.state.active[0]);
          if (index >= 0) {
              FIGHTSTG_events.events[index].type = 0;
-@@ -254,7 +285,14 @@
+@@ -254,7 +289,14 @@
      case 1:
          if (children->task.task == NULL) {
              unit = &FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]];
@@ -60,7 +72,7 @@
                  children->task.message = FIGHTSTG_createMessage();
                  task->args[0] = 0x56;
                  task->args[1] = 0;
-@@ -271,6 +309,12 @@
+@@ -271,6 +313,12 @@
          break;
      case 2:
          if (FIGHTSTG_isPlayerChoosing() == 0) {
@@ -73,7 +85,7 @@
              switch (children->commands->action) {
              case 1:
                  FIGHTSTG_battle.state.runAttempts++;
-@@ -432,11 +476,18 @@
+@@ -432,11 +480,18 @@
      switch (task->step) {
      case 0:
      default:
@@ -92,7 +104,7 @@
              for (i = 0, unit = FIGHTSTG_battle.state.fighters[1]; i < 3; i++, unit++) {
                  if (unit->id != 0 && unit->hp != 0) {
                      task->setSubstate(task, 5);
-@@ -500,6 +551,27 @@
+@@ -500,7 +555,33 @@
                 puts the offset first in the addu */
              unit = (BattleFighter *)(count * sizeof(BattleFighter) + (s32)units);
              info = FIGHTSTG_battleTableFunc(unit->id);
@@ -117,10 +129,16 @@
 +                }
 +            } else
 +#endif
++#ifdef NATIVE
++            if (unit->item > 0 && (native_tamer_drop(info->itemChance + 1) > RANDOM.next() % 1024
++                                   || (native_tamer(NTS_SECOND_ROLL) != 0 && native_tamer_drop(info->itemChance + 1) > RANDOM.next() % 1024))) {
++#else
              if (unit->item > 0 && info->itemChance + 1 > RANDOM.next() % 1024) {
++#endif
                  BATTLE_RESULT.item = unit->item;
              } else {
-@@ -511,6 +583,9 @@
+                 BATTLE_RESULT.item = 0;
+@@ -511,6 +592,9 @@
          }
          for (member = 0; member < 3; member++) {
              partner = GAME.funcs.getPartyMember(member);
@@ -130,7 +148,41 @@
              if (partner >= 0) {
                  if ((FIGHTSTG_battle.state.fighters[0] + member)->hp <= 0) {
                      GAME.partners[partner].info.stats[STAT_HP] = 1;
-@@ -812,7 +887,7 @@
+@@ -522,8 +606,21 @@
+                     GAME.partners[partner].info.stats[STAT_HP] = (FIGHTSTG_battle.state.fighters[0] + member)->hp;
+                 }
+                 GAME.partners[partner].info.stats[STAT_MP] = (FIGHTSTG_battle.state.fighters[0] + member)->mp;
++#ifdef NATIVE
++                if (FIGHTSTG_events.funcs.result == BATTLE_WON && native_tamer(NTS_RECOVERY) != 0 && (FIGHTSTG_battle.state.fighters[0] + member)->hp > 0) {
++                    BattleFighter *fighter = FIGHTSTG_battle.state.fighters[0] + member;
++
++                    GAME.partners[partner].info.stats[STAT_HP] = native_min(fighter->maxHp, fighter->hp + fighter->maxHp * native_tamer(NTS_RECOVERY) / 100);
++                    GAME.partners[partner].info.stats[STAT_MP] = native_min(fighter->maxMp, fighter->mp + fighter->maxMp * native_tamer(NTS_RECOVERY) / 100);
++                }
++#endif
+             }
+         }
++#ifdef NATIVE
++        if (FIGHTSTG_events.funcs.result == BATTLE_WON && GAME.randomGauges < NATIVE_GAUGES) {
++            GAME.randomGauges = native_min(NATIVE_GAUGES, GAME.randomGauges + native_tamer(NTS_LIVING_POND));
++        }
++#endif
+         end = FIGHTSTG_createFader();
+         children->task.fade = end;
+         end->start(end, 0, 10);
+@@ -704,6 +801,11 @@
+         task->args[0] = action->args[0];
+         task->args[1] = action->args[1];
+         damage = FIGHTSTG_battleFuncs.getDamage(&action->args[0]);
++#ifdef NATIVE
++        if (side == 0 && action->args[1] == FIGHTSTG_battle.state.active[0]) {
++            damage = WFIGHTMN_lastBreath(1, damage, 1);
++        }
++#endif
+         task->args[2] = damage;
+         if (action->args[1] == FIGHTSTG_battle.state.active[side]) {
+             unit = &FIGHTSTG_battle.state.fighters[side][action->args[1]];
+@@ -812,7 +914,7 @@
  }
  
  /* A confused partner's turn (FIGHTER_CONFUSED): the player's turn at step 3,
@@ -139,7 +191,7 @@
  void WFIGHTMN_runConfusedCommand(BattleMenu *task, BattleMenuChildren *children) {
      switch (task->step) {
      case 0:
-@@ -822,9 +897,20 @@
+@@ -822,9 +924,20 @@
          break;
      case 1:
          if (FIGHTSTG_isPlayerChoosing() == 0) {
