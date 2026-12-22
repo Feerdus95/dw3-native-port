@@ -33,6 +33,11 @@ int native_next_real(void); /* what the game draws now will be shown (fast forwa
 int native_real_time(void); /* the vsyncs shown, as the game counts time (etc.c) */
 extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (mods.c; FIGHTSTG stats.c patch) */
 extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's battle bugs put right (mods.c; STFGTREP growth.c and FIGHTSTG events.c, rolls.c, tech_action.c, first_tech.c, action_events.c patches) */
+extern int g_encounter_rate, g_always_drop, g_gym_always_works, g_dv_exp_uncapped, g_exp_rate, g_bit_rate, g_proxy_percent; /* the Difficulty tab (mods.c) */
+extern int g_drop_more[2]; /* always_drop: the further items the report gives */
+int native_rate(int value, int rate);
+int native_encounter_step(int rate);
+#define NATIVE_DV_UNCAPPED (g_dv_exp_uncapped || g_exp_rate > 100) /* an EXP multiplier lifts the cap too */
 extern int g_steal_pity; /* steal_pity = 1: each failed steal against a species adds 1% to the next against it (mods.c; FIGHTSTG rolls.c patch) */
 #define NATIVE_STEAL_IDS 512 /* the battle table's ids are under it */
 #define NATIVE_STEAL_UNBLOCKED 65 /* Train Chip V: stealable even in the battles that block stealing (rolls.c, the Scan) */

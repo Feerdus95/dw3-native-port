@@ -14,6 +14,8 @@ The native port of Digimon World 2003 builds on the work of others:
   `platform/dmw3-randomizer-LICENSE.md`.
 - **[Flawe's Mod](https://www.romhacking.net/hacks/9376/)** (by Flawe, on Romhacking). The idea of Fast travel: no part
   of it is copied, the port's goes through the game's own doors.
+- **Harmony** (a Digimon World 2003 mod). The ideas of the Difficulty tab's uncapped DV EXP and its EXP multiplier,
+  brought by j0an2 (#26); no part of it is copied.
 - **[dw2_decomp](https://github.com/Wyrelade/Digimon-World-2-Decomp)** (CC0, by Wyrelade and its contributors). The
   decompiled Digimon World 2 that Flamedramon's model was read through.
 - **[dcb_decomp](https://github.com/ReGame-Labs/dcb_decomp)** (MIT License, ReGame-Labs). The decompiled Digimon Digital

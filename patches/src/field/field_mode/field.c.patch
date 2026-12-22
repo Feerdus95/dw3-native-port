@@ -114,7 +114,7 @@
      FLAGS_00.applyAction(FIELD_VISITED_FLAG(GAME.funcs.getMode()), 1);
      mode = GAME.funcs.getPrevMode();
      /* from other than a field (0x2xx, 0x3xx), STDWTITL,
-@@ -559,6 +633,324 @@
+@@ -559,6 +633,327 @@
      }
  }
  
@@ -308,7 +308,10 @@
 +    if (area == 0) {
 +        return 0;
 +    }
-+    steps = GAME.battleSteps / FIELDSTG_battleRates[FIELDSTG_state.battles->battles[area - 1]->count];
++    if (g_encounter_rate == 0) {
++        return 0; /* encounter_rate: none comes */
++    }
++    steps = GAME.battleSteps * 100 / (FIELDSTG_battleRates[FIELDSTG_state.battles->battles[area - 1]->count] * g_encounter_rate);
 +    return steps <= MINIMAP_AT_HAND ? 3 : steps <= MINIMAP_NEAR ? 2 : 1;
 +}
 +
@@ -439,7 +442,7 @@
  /*
   * The field's update: sets up the stage, creates the characters and the
   * NPCs, then runs the field and opens its menu. The match depends on two
-@@ -635,7 +1027,20 @@
+@@ -635,7 +1030,20 @@
          switch (task->substate) {
          case 0:
          default:
@@ -460,7 +463,7 @@
              break;
          case 1:
              if (children->menu == NULL) {
-@@ -974,6 +1379,9 @@
+@@ -974,6 +1382,9 @@
      if (task != NULL) {
          FIELDSTG_state.busy = 1;
          FIELDSTG_state.battleStarting = 1;
@@ -470,7 +473,7 @@
          next = MODE_BATTLE_MOVIE;
          if (GAME.progress != STORY_MOVIE_BATTLES) {
              next = MODE_BATTLE;
-@@ -1008,7 +1416,16 @@
+@@ -1008,7 +1419,16 @@
  
  /* Starts battle 5 of the fourth area: the end of the stages' events 9000 */
  void *FIELDSTG_startEventBattle5(void) {
@@ -487,7 +490,7 @@
  
      FIELDSTG_startBattle(battle);
      FLAGS_00.applyAction(FIELD_FLAG_ENCOUNTERED, 1);
-@@ -1020,7 +1437,12 @@
+@@ -1020,7 +1440,12 @@
      FieldTask *field = TASK_REGISTRY.funcs.find(FIELD_TASK_FIELD, -1, -1);
      FieldChildren *children = field->children;
  

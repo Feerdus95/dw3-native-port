@@ -10,11 +10,12 @@
 #include "tween.h"
 #include "../include/native_ui_minimap.h"
 #include "../include/native.h"
+#include "options.h"
 
 extern int NTSC_MODE; /* the game's: 60 Hz (its NTSC mode) rather than 50 */
 void SsSetTickMode(long mode);
 
-enum { FPS, SCALE, SUBPIXEL, DEPTH, WIDESCREEN, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, MOVIES, VSYNC, FULLSCREEN, WINDOW, INACTIVE, RUMBLE, DEADZONE, FAST_TEXT, FAST_FORWARD, FF_MENUS, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, CARDMON_ZONE, EXTRA_PACKS, BLADEGARURUMON, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, BLAST_MANUAL, SCAN_ENEMY, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, FIX_BUGS, STEAL_PITY, CUSTOM_EFFECTS, EFFECT_RECIPES, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, ICONS, CONTROLS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, BATTLE_CURSOR, QUIT_GAME, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, INTEGER_SCALE, SMAA, FSR, PRESET, UP_MODE, RENDERER, UI_THEME, DV_INDICATOR, DISPLAY_FPS, VRR, ITEMS };
+enum { FPS, SCALE, SUBPIXEL, DEPTH, WIDESCREEN, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, MOVIES, VSYNC, FULLSCREEN, WINDOW, INACTIVE, RUMBLE, DEADZONE, FAST_TEXT, FAST_FORWARD, FF_MENUS, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, CARDMON_ZONE, EXTRA_PACKS, BLADEGARURUMON, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, BLAST_MANUAL, SCAN_ENEMY, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, FIX_BUGS, STEAL_PITY, CUSTOM_EFFECTS, EFFECT_RECIPES, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, ICONS, CONTROLS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, BATTLE_CURSOR, QUIT_GAME, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, INTEGER_SCALE, SMAA, FSR, PRESET, UP_MODE, RENDERER, UI_THEME, DV_INDICATOR, DISPLAY_FPS, VRR, ENCOUNTER_RATE, ALWAYS_DROP, GYM_ALWAYS, DV_UNCAPPED, EXP_RATE, BIT_RATE, PROXY_PERCENT, ITEMS };
 
 /* the interfaces the menu offers, those whose folder is there; "classic" is the game's own */
 static const char *const THEMES[] = {"classic", "classic-edit"};
@@ -25,13 +26,14 @@ static const char *LABELS[ITEMS] = {
     "Fast text (hold X)", "Fast forward (Tab/R3)", "Menus in fast forward", "Fast travel (map, X)", "Objective on map", "Digilog (field menu)", "Minimap (L2)", "  Encounter sensor", "  Cardmon zone", "Extra starter packs", "BladeGarurumon", "Full EXP Share", "DV EXP for the bench", "Blast gauge per turn", "Manual blast (R2)", "Scan command", "Tech visual upgrade", "Items while confused", "Heal on level up", "Save anywhere", "Crest fix", "Original bug fixes", "Steal pity", "Custom effects", "Dynamic impacts", "Custom sounds", "Custom scripts", "3D Agumon (field)", "Custom Battle Digimons", "  Custom Agumon", "  Custom Veemon", "3D NPCs (field)",
     "Button icons", "Controls", "Skip PRESS START", "Skip scenes (hold Sq)", "Game language", "Menu cursor wraps", "Remember battle command", "Quit game",
     "Sharpen", "Brightness", "Gamma", "Saturation", "Scanlines", "Integer scaling", "SMAA anti-aliasing", "Upscaling", "Preset", "Upscaler mode", "Renderer", "Interface", "DV EXP display", "Picture frame rate", "VRR (G-Sync / FreeSync)",
+    "Random battles", "Always drop items", "Gym always works", "No DV EXP cap", "EXP multiplier", "BIT multiplier", "Proxy cuts in %",
 };
 
 /* the tabs and their options, each list ending with -1 */
-#define TABS 4
+#define TABS 5
 #define ROWS 12 /* the rows shown: the box stays the same size, a longer tab scrolls */
 #define MAX_ITEMS 30
-static const char *TAB_NAMES[TABS] = {"Display", "Graphics", "Input", "Mods"};
+static const char *TAB_NAMES[TABS] = {"Display", "Graphics", "Input", "Mods", "Difficulty"};
 static const int TAB_ITEMS[TABS][MAX_ITEMS + 1] = {
 #ifdef _WIN64 /* the 32-bit build has OpenGL alone: no Renderer, no Upscaler mode (FSR 3.1 and DLSS are Direct3D 12's) */
     {FPS, DISPLAY_FPS, VRR, RENDERER, FULLSCREEN, WINDOW, INTEGER_SCALE, WIDESCREEN, UI_THEME, DV_INDICATOR, VSYNC, MOVIES, INACTIVE, QUIT_GAME, -1},
@@ -42,6 +44,7 @@ static const int TAB_ITEMS[TABS][MAX_ITEMS + 1] = {
 #endif
     {ICONS, CONTROLS, FAST_FORWARD, FF_MENUS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, BATTLE_CURSOR, RUMBLE, DEADZONE, -1},
     {FAST_TEXT, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, CARDMON_ZONE, EXTRA_PACKS, BLADEGARURUMON, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, BLAST_MANUAL, SCAN_ENEMY, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, FIX_BUGS, STEAL_PITY, CUSTOM_EFFECTS, EFFECT_RECIPES, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, -1},
+    {ENCOUNTER_RATE, ALWAYS_DROP, GYM_ALWAYS, DV_UNCAPPED, EXP_RATE, BIT_RATE, PROXY_PERCENT, -1},
 };
 
 static int s_open, s_tab, s_cursor[TABS], s_top[TABS], s_changed; /* s_top: the first row shown */
@@ -151,6 +154,7 @@ static int *const SWITCHES[ITEMS] = {
     [FIX_EQUIP] = &g_fix_equip_stacking, [FIX_BUGS] = &g_fix_original_bugs, [STEAL_PITY] = &g_steal_pity, [CUSTOM_EFFECTS] = &g_custom_effects, [EFFECT_RECIPES] = &g_effect_recipes, [CUSTOM_SOUNDS] = &g_custom_sounds,
     [CUSTOM_SCRIPTS] = &g_custom_scripts, [FIELD_MODEL3D] = &g_field_model3d, [FIELD_NPC3D] = &g_field_npc3d, [SKIP_START] = &g_skip_press_start,
     [SKIP_SCENES] = &g_skip_scenes, [MENU_WRAP] = &g_menu_wrap, [BATTLE_CURSOR] = &g_battle_cursor_memory, [VRR] = &g_vrr, [INTEGER_SCALE] = &g_integer_scale, [SMAA] = &g_smaa,
+    [ALWAYS_DROP] = &g_always_drop, [GYM_ALWAYS] = &g_gym_always_works, [DV_UNCAPPED] = &g_dv_exp_uncapped, [PROXY_PERCENT] = &g_proxy_percent,
 };
 
 static void value(int item, char *out, size_t size) {
@@ -186,6 +190,20 @@ static void value(int item, char *out, size_t size) {
     case SCALE: if (gfx_scale_tied()) { SDL_snprintf(out, size, "%dx%d (mode)", 320 * gfx_scale(), 240 * gfx_scale()); return; } SDL_snprintf(out, size, g_res_scale > 1 ? "%dx%d" : "%dx%d (original)", 320 * g_res_scale, 240 * g_res_scale); return;
     case WINDOW: SDL_snprintf(out, size, "%dx%d", video_window_width(window_scale()), 240 * window_scale()); return;
     case DEADZONE: SDL_snprintf(out, size, "%d%%", (g_deadzone * 100 + 16383) / 32767); return;
+    case ENCOUNTER_RATE: SDL_snprintf(out, size, g_encounter_rate == 100 ? "100%% (original)" : g_encounter_rate ? "%d%%" : "None", g_encounter_rate); return;
+    case EXP_RATE:
+    case BIT_RATE: {
+        int v = item == EXP_RATE ? g_exp_rate : g_bit_rate;
+
+        SDL_snprintf(out, size, v % 100 ? "x%d.%d" : v == 100 ? "x%d (original)" : "x%d", v / 100, v % 100 / 10);
+        return;
+    }
+    case DV_UNCAPPED:
+        if (!g_dv_exp_uncapped && g_exp_rate > 100) {
+            SDL_snprintf(out, size, "On (EXP x)"); /* the multiplier lifts it */
+            return;
+        }
+        break;
     case FAST_FORWARD: SDL_snprintf(out, size, g_ff_speed > 1 ? "x%d" : "Off", g_ff_speed); return;
     case ICONS: {
         static const char *SHOWN[ICONS_COUNT] = {"Auto", "PS1", "PS3", "PS4", "PS5", "Xbox 360", "Xbox One", "Xbox Series", "Switch", "Keyboard"};
@@ -306,6 +324,9 @@ static void change(int item, int dir) {
         break;
     }
     case UP_MODE: g_up_mode = (g_up_mode + (dir < 0 ? 3 : 1)) % 4; break;
+    case ENCOUNTER_RATE: g_encounter_rate = option_rate_step(K_ENCOUNTER, g_encounter_rate, dir); break;
+    case EXP_RATE: g_exp_rate = option_rate_step(K_REWARD, g_exp_rate, dir); break;
+    case BIT_RATE: g_bit_rate = option_rate_step(K_REWARD, g_bit_rate, dir); break;
     case RENDERER:
         s_renderer_was = s_renderer_was < 0 ? g_renderer : s_renderer_was;
         g_renderer = (g_renderer + (dir < 0 ? 2 : 1)) % 3;
@@ -566,7 +587,7 @@ void menu_draw(SDL_Renderer *r) {
     static int tried;
     SDL_FRect box = {8, 0, 304, 46 + ROWS * 14 + 18};
     int n = tab_count(s_tab), i, *top, blink = (SDL_GetTicks() / 267) & 1;
-    float x;
+    float x, gap;
     char text[32];
 
     box.y = (240 - box.h) / 2;
@@ -602,9 +623,10 @@ void menu_draw(SDL_Renderer *r) {
     skin_ink(r, INK_HEAD);
     controls_tab_icons(r, box.x + 18, box.x + box.w - 30, box.y + 8);
     for (i = 0, x = 0; i < TABS; i++) {
-        x += skin_text_width(TAB_NAMES[i]) + (i ? 8 : 0);
+        x += skin_text_width(TAB_NAMES[i]);
     }
-    x = box.x + (box.w - x) / 2; /* centred between L1 and R1 */
+    gap = SDL_clamp((box.w - 64 - x) / (TABS - 1), 3, 8); /* narrower between the names when they fill the bar */
+    x = box.x + (box.w - x - gap * (TABS - 1)) / 2; /* centred between L1 and R1 */
     for (i = 0; i < TABS; i++) {
         float w = skin_text_width(TAB_NAMES[i]);
 
@@ -617,7 +639,7 @@ void menu_draw(SDL_Renderer *r) {
             skin_ink(r, INK_DIM);
         }
         skin_text(r, x, box.y + 8, TAB_NAMES[i]);
-        x += w + 8;
+        x += w + gap;
     }
     skin_rule(r, box.x + 4, box.x + box.w - 5, box.y + 21);
 

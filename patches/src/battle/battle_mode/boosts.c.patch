@@ -1,0 +1,14 @@
+--- a/src/battle/battle_mode/boosts.c
++++ b/src/battle/battle_mode/boosts.c
+@@ -90,6 +90,11 @@
+         item = partner->equip[5];
+     }
+     if (item != 0) {
++#ifdef NATIVE
++        if (g_proxy_percent) {
++            cost -= cost * (item == 0x143 ? 10 : 20) / 100; /* proxy_percent: MP Proxy 10%, Mega 20% (the game's -5 / -10) */
++        } else
++#endif
+         /* the game reads this amount signed */
+         cost -= (s16)ITEM_FUNCS.get(item)->data.acc->amount;
+         if (cost <= 0) {

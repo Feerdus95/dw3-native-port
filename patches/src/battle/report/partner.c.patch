@@ -54,7 +54,7 @@
 +    if (!eligible || id < 4) {
 +        return 0;
 +    }
-+    return STFGTREP_funcs.getDigimonExp(member, id, native_rando_rate(STFGTREP_rewards[BATTLE_RESULT.battle].digimonExp, g_rando_dv_exp), used);
++    return STFGTREP_funcs.getDigimonExp(member, id, native_rate(native_rando_rate(STFGTREP_rewards[BATTLE_RESULT.battle].digimonExp, g_rando_dv_exp), g_exp_rate), used); /* exp_rate */
 +}
 +
 +/* What each panel's slots will get, taken before any of it is given: the report's header shows it first, and a level
@@ -321,3 +321,14 @@
          STFGTREP_drawPartner(partner);
          break;
      case TASK_DONE:
+@@ -521,6 +758,10 @@
+     partner->report = report;
+     partner->voice = -1;
+     partner->index = index;
++#ifdef NATIVE
++    partner->exp = native_rate(exp, g_exp_rate); /* exp_rate */
++#else
+     partner->exp = exp;
++#endif
+     return partner;
+ }

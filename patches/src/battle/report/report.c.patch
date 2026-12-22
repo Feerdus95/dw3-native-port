@@ -99,7 +99,7 @@
      stats = GAME.funcs.getPartnerStats(GAME.funcs.getPartyMember(BATTLE_RESULT.member));
      money = STFGTREP_rewards[BATTLE_RESULT.battle].money;
 +#ifdef NATIVE
-+    money = native_rando_rate(money, g_rando_bits);
++    money = native_rate(native_rando_rate(money, g_rando_bits), g_bit_rate); /* bit_rate, before the BIT Adapter's fifth */
 +    if (stats->equip[4] == 0x142 || stats->equip[5] == 0x142) {
 +        money += money / 5;
 +    }
@@ -111,7 +111,22 @@
      children->message->setString(children->message, FILE_CACHE.load(TEXT_FILE(TEXT_FIGHT_REPORT)), 10);
      children->message->setNumber(children->message, 1, money);
      children->message->setTypeDelay(children->message, 6);
-@@ -290,6 +359,9 @@
+@@ -246,6 +315,14 @@
+                 break;
+             case 1:
+                 report->substate = 0x32;
++#ifdef NATIVE
++                if (g_drop_more[0] != 0 && BATTLE_SETUP.hasPrize != 1) { /* always_drop: the next enemy's item */
++                    BATTLE_RESULT.item = g_drop_more[0];
++                    g_drop_more[0] = g_drop_more[1];
++                    g_drop_more[1] = 0;
++                    report->substate = 0x15;
++                }
++#endif
+                 break;
+             }
+         } else {
+@@ -290,6 +367,9 @@
      s32 exp;
      s32 i;
      s32 j;
@@ -121,7 +136,7 @@
  
      switch (report->state) {
      case TASK_INIT:
-@@ -297,6 +369,9 @@
+@@ -297,6 +377,9 @@
          switch (report->substate) {
          case 0:
          default:
@@ -131,7 +146,7 @@
              STFGTREP_funcs.loadFiles();
              report->substate++;
              break;
-@@ -322,6 +397,10 @@
+@@ -322,6 +405,10 @@
                      }
                  }
              }
@@ -142,7 +157,7 @@
              switch (fought) {
              case 1:
              default:
-@@ -334,7 +413,37 @@
+@@ -334,7 +421,37 @@
                  exp = STFGTREP_rewards[BATTLE_RESULT.battle].exp / 3;
                  break;
              }
@@ -180,7 +195,7 @@
                  if (BATTLE_RESULT.partners[i].fought != 0) {
                      children->partners[i] = STFGTREP_createPartner(report, i, exp);
                      report->exp[i] = children->partners[i]->boostExp(children->partners[i]);
-@@ -344,10 +453,16 @@
+@@ -344,10 +461,16 @@
              }
              report->header.duration = 10;
              report->footer.duration = 10;

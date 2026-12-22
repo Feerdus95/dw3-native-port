@@ -10,6 +10,13 @@
   - lowered stats last by the spirit of who lowered them, and paralysis, confusion and sleep by the attacker's spirit against the target's resistances. The game had the two sides swapped.
   - a hit that knocks its target out still drains HP and steals the item.
 - **Steal pity** no longer starts again when a steal works but the same hit knocks the enemy out and the item is lost.
+- **Difficulty tab** in the in-game menu (Esc / Select) and the launcher, after j0an2's suggestions (#26; the DV EXP cap and multiplier ideas come from the Harmony mod) and mdshot10's request for EXP multipliers (#32). Everything starts at the original:
+  - **Random battles** at 0, 50, 100, 250 or 500%. At 0 only random battles stop; the story's and events' still come. The minimap's encounter sensor follows.
+  - **Always drop items**: every defeated enemy holding an item drops it, one after the other in the report, and Scan shows 100%.
+  - **Gym always works**: every training try, the bonus one too, even one that repeats the last bonus. The other stat's loss is still drawn.
+  - **No DV EXP cap**: a digivolution keeps the whole Digimon EXP of a battle, not 10 at most (50 past its EXP level), and can gain several levels at once.
+  - **EXP multiplier** (EXP and Digimon EXP) and **BIT multiplier**, apart: x1, x1.2, x2, x5 or x20. Any EXP multiplier lifts the DV EXP cap too.
+  - **Proxy cuts in %**: the HP Proxy and MP Proxy cut 10%, their Mega versions 20%, of the damage or MP cost, instead of a fixed 10 / 20 damage and 5 / 10 MP.
 
 ## v1.7.0
 

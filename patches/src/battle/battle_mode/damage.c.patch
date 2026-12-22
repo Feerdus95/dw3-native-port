@@ -1,6 +1,6 @@
 --- a/src/battle/battle_mode/damage.c
 +++ b/src/battle/battle_mode/damage.c
-@@ -63,6 +63,9 @@
+@@ -64,10 +64,18 @@
          result = result * 4 / 10;
      }
      if (FIGHTSTG_rollCritical(side, id) != 0) {
@@ -10,7 +10,16 @@
          result += result * ((RANDOM.next() & 0x3F) + 0x20) / 64;
      }
      if (target->damageCut != 0) {
-@@ -165,6 +168,9 @@
++#ifdef NATIVE
++        /* proxy_percent: the HP Proxy's 10 and the Mega's 20 as a percentage */
++        result -= g_proxy_percent ? result * target->damageCut / 100 : target->damageCut;
++#else
+         result -= target->damageCut;
++#endif
+         if (result <= 0) {
+             result = 0;
+         }
+@@ -170,10 +178,18 @@
          result += result / 2;
      }
      if (FIGHTSTG_rollMagicCritical(side, id) != 0) {
@@ -20,3 +29,12 @@
          result += result * (RANDOM.next() % 65 + 0x20) / 64;
      }
      if (target->damageCut != 0) {
++#ifdef NATIVE
++        /* proxy_percent: the HP Proxy's 10 and the Mega's 20 as a percentage */
++        result -= g_proxy_percent ? result * target->damageCut / 100 : target->damageCut;
++#else
+         result -= target->damageCut;
++#endif
+         if (result <= 0) {
+             result = 0;
+         }

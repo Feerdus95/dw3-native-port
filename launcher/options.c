@@ -51,7 +51,7 @@ void options_load(void)
                 }
             }
             break;
-        case K_NUMBER: case K_RATE: s_value[o] = (short)SDL_clamp(SDL_atoi(v), DEF[o].min, DEF[o].max); break;
+        case K_NUMBER: case K_RATE: case K_ENCOUNTER: case K_REWARD: s_value[o] = (short)SDL_clamp(SDL_atoi(v), DEF[o].min, DEF[o].max); break;
         case K_PERCENT: s_value[o] = (short)SDL_clamp((SDL_atoi(v) * 100 + 16383) / 32767, 0, 100); break;
         default:
             for (int i = 0; i < (int)SDL_arraysize(ICON_KEYS); i++) {
@@ -133,6 +133,10 @@ void option_step(int o, int dir)
         }
         return;
     }
+    if (DEF[o].kind == K_ENCOUNTER || DEF[o].kind == K_REWARD) { /* their lists (options.h) */
+        s_value[o] = (short)option_rate_step(DEF[o].kind, s_value[o], dir);
+        return;
+    }
     if (o == O_FSR) { /* FSR 3.1 and DLSS are offered once their files are there */
         const bool have[4] = {true, true, game_x64() && fsr_dll_have(), game_x64() && dlss_dll_have()};
         int f = s_value[o];
@@ -161,6 +165,14 @@ void option_value(int o, const Lang *l, char *out, int size)
         break;
     case K_FOCUS: SDL_snprintf(out, size, "%s", l->s[v == 2 ? S_PAUSE : v == 1 ? S_MUTE : S_OFF]); break;
     case K_PERCENT: case K_RATE: SDL_snprintf(out, size, "%d%%", v); break;
+    case K_ENCOUNTER:
+        if (v == 0) {
+            SDL_snprintf(out, size, "%s", l->s[S_OFF]);
+        } else {
+            SDL_snprintf(out, size, "%d%%", v);
+        }
+        break;
+    case K_REWARD: SDL_snprintf(out, size, v % 100 ? "x%d.%d" : "x%d", v / 100, v % 100 / 10); break;
     case K_DVSTYLE: SDL_snprintf(out, size, "%s", l->s[v == 2 ? S_DV_NUMBER : v == 1 ? S_DV_BAR : S_DV_BOTH]); break;
     case K_UPMODE: SDL_snprintf(out, size, "%s", v == 0 ? "DLAA" : v == 1 ? "Quality" : v == 2 ? "Balanced" : "Performance"); break;
     case K_THEME: SDL_snprintf(out, size, "%s", v == 1 ? "Classic-edit" : "Original"); break;
