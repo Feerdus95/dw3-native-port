@@ -3183,471 +3183,6 @@
               "color": "$ink",
               "align": "right",
               "visible": "field.status.stat[15].value < 0"
-            },
-            {
-              "type": "image",
-              "id": "ball1036",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 37,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 2 && field.status.sel == 0"
-            },
-            {
-              "type": "image",
-              "id": "ball1038",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 37,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 5 && field.status.sel2 == 0"
-            },
-            {
-              "type": "image",
-              "id": "ball1040",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 37,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 4 && field.status.sel2 == 0"
-            },
-            {
-              "type": "image",
-              "id": "ball1042",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 53,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 2 && field.status.sel == 1"
-            },
-            {
-              "type": "image",
-              "id": "ball1044",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 53,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 5 && field.status.sel2 == 1"
-            },
-            {
-              "type": "image",
-              "id": "ball1046",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 53,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 4 && field.status.sel2 == 1"
-            },
-            {
-              "type": "image",
-              "id": "ball1048",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 69,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 2 && field.status.sel == 2"
-            },
-            {
-              "type": "image",
-              "id": "ball1050",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 69,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 5 && field.status.sel2 == 2"
-            },
-            {
-              "type": "image",
-              "id": "ball1052",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 69,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 4 && field.status.sel2 == 2"
-            },
-            {
-              "type": "image",
-              "id": "ball1055",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 53,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 3 && field.status.sel == 0"
-            },
-            {
-              "type": "image",
-              "id": "ball1058",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 69,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 3 && field.status.sel == 1"
-            },
-            {
-              "type": "image",
-              "id": "ball1062",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 97.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 5 && field.status.sel == 0"
-            },
-            {
-              "type": "image",
-              "id": "ti1063",
-              "src": "disc:menu/55-61",
-              "x": 192,
-              "y": 97.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  7,
-                  1
-                ]
-              },
-              "frame": "field.status.tech[0].icon - 55",
-              "visible": "field.status.tech[0].on == 1"
-            },
-            {
-              "type": "image",
-              "id": "ball1066",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 113.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 5 && field.status.sel == 1"
-            },
-            {
-              "type": "image",
-              "id": "ti1067",
-              "src": "disc:menu/55-61",
-              "x": 192,
-              "y": 113.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  7,
-                  1
-                ]
-              },
-              "frame": "field.status.tech[1].icon - 55",
-              "visible": "field.status.tech[1].on == 1"
-            },
-            {
-              "type": "image",
-              "id": "ball1070",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 129.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 5 && field.status.sel == 2"
-            },
-            {
-              "type": "image",
-              "id": "ti1071",
-              "src": "disc:menu/55-61",
-              "x": 192,
-              "y": 129.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  7,
-                  1
-                ]
-              },
-              "frame": "field.status.tech[2].icon - 55",
-              "visible": "field.status.tech[2].on == 1"
-            },
-            {
-              "type": "image",
-              "id": "ball1074",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 145.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 5 && field.status.sel == 3"
-            },
-            {
-              "type": "image",
-              "id": "ti1075",
-              "src": "disc:menu/55-61",
-              "x": 192,
-              "y": 145.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  7,
-                  1
-                ]
-              },
-              "frame": "field.status.tech[3].icon - 55",
-              "visible": "field.status.tech[3].on == 1"
-            },
-            {
-              "type": "image",
-              "id": "ball1078",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 161.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 5 && field.status.sel == 4"
-            },
-            {
-              "type": "image",
-              "id": "ti1079",
-              "src": "disc:menu/55-61",
-              "x": 192,
-              "y": 161.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  7,
-                  1
-                ]
-              },
-              "frame": "field.status.tech[4].icon - 55",
-              "visible": "field.status.tech[4].on == 1"
-            },
-            {
-              "type": "image",
-              "id": "ball1082",
-              "src": "disc:cursor/ball",
-              "x": 178,
-              "y": 177.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  12,
-                  1
-                ]
-              },
-              "frame_anim": [
-                12,
-                30
-              ],
-              "visible": "field.status.state == 5 && field.status.sel == 5"
-            },
-            {
-              "type": "image",
-              "id": "ti1083",
-              "src": "disc:menu/55-61",
-              "x": 192,
-              "y": 177.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  7,
-                  1
-                ]
-              },
-              "frame": "field.status.tech[5].icon - 55",
-              "visible": "field.status.tech[5].on == 1"
             }
           ]
         },
@@ -3793,6 +3328,27 @@
               "visible": "field.status.state == 2 && field.status.sel == 0"
             },
             {
+              "type": "image",
+              "id": "ball1036",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 37,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.status.state == 2 && field.status.sel == 0"
+            },
+            {
               "type": "nine",
               "id": "bo1037",
               "src": "frames/sel_bar_off.png",
@@ -3807,6 +3363,27 @@
                 4
               ],
               "filter": "nearest",
+              "visible": "field.status.state == 5 && field.status.sel2 == 0"
+            },
+            {
+              "type": "image",
+              "id": "ball1038",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 37,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
               "visible": "field.status.state == 5 && field.status.sel2 == 0"
             },
             {
@@ -3827,6 +3404,27 @@
               "visible": "field.status.state == 4 && field.status.sel2 == 0"
             },
             {
+              "type": "image",
+              "id": "ball1040",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 37,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.status.state == 4 && field.status.sel2 == 0"
+            },
+            {
               "type": "nine",
               "id": "bs1041",
               "src": "frames/sel_bar.png",
@@ -3841,6 +3439,27 @@
                 4
               ],
               "filter": "nearest",
+              "visible": "field.status.state == 2 && field.status.sel == 1"
+            },
+            {
+              "type": "image",
+              "id": "ball1042",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 53,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
               "visible": "field.status.state == 2 && field.status.sel == 1"
             },
             {
@@ -3861,6 +3480,27 @@
               "visible": "field.status.state == 5 && field.status.sel2 == 1"
             },
             {
+              "type": "image",
+              "id": "ball1044",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 53,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.status.state == 5 && field.status.sel2 == 1"
+            },
+            {
               "type": "nine",
               "id": "bo1045",
               "src": "frames/sel_bar_off.png",
@@ -3875,6 +3515,27 @@
                 4
               ],
               "filter": "nearest",
+              "visible": "field.status.state == 4 && field.status.sel2 == 1"
+            },
+            {
+              "type": "image",
+              "id": "ball1046",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 53,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
               "visible": "field.status.state == 4 && field.status.sel2 == 1"
             },
             {
@@ -3895,6 +3556,27 @@
               "visible": "field.status.state == 2 && field.status.sel == 2"
             },
             {
+              "type": "image",
+              "id": "ball1048",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 69,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.status.state == 2 && field.status.sel == 2"
+            },
+            {
               "type": "nine",
               "id": "bo1049",
               "src": "frames/sel_bar_off.png",
@@ -3912,6 +3594,27 @@
               "visible": "field.status.state == 5 && field.status.sel2 == 2"
             },
             {
+              "type": "image",
+              "id": "ball1050",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 69,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.status.state == 5 && field.status.sel2 == 2"
+            },
+            {
               "type": "nine",
               "id": "bo1051",
               "src": "frames/sel_bar_off.png",
@@ -3926,6 +3629,27 @@
                 4
               ],
               "filter": "nearest",
+              "visible": "field.status.state == 4 && field.status.sel2 == 2"
+            },
+            {
+              "type": "image",
+              "id": "ball1052",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 69,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
               "visible": "field.status.state == 4 && field.status.sel2 == 2"
             },
             {
@@ -4254,6 +3978,27 @@
               "visible": "field.status.state == 3 && field.status.sel == 0"
             },
             {
+              "type": "image",
+              "id": "ball1055",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 53,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.status.state == 3 && field.status.sel == 0"
+            },
+            {
               "type": "text",
               "id": "qo1056",
               "x": 192,
@@ -4282,6 +4027,27 @@
                 4
               ],
               "filter": "nearest",
+              "visible": "field.status.state == 3 && field.status.sel == 1"
+            },
+            {
+              "type": "image",
+              "id": "ball1058",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 69,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
               "visible": "field.status.state == 3 && field.status.sel == 1"
             },
             {
@@ -4332,6 +4098,45 @@
               "visible": "field.status.state == 5 && field.status.sel == 0"
             },
             {
+              "type": "image",
+              "id": "ball1062",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 97.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.status.state == 5 && field.status.sel == 0"
+            },
+            {
+              "type": "image",
+              "id": "ti1063",
+              "src": "disc:menu/55-61",
+              "x": 192,
+              "y": 97.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "field.status.tech[0].icon - 55",
+              "visible": "field.status.tech[0].on == 1"
+            },
+            {
               "type": "text",
               "id": "tl1064",
               "x": 206,
@@ -4375,6 +4180,45 @@
               ],
               "filter": "nearest",
               "visible": "field.status.state == 5 && field.status.sel == 1"
+            },
+            {
+              "type": "image",
+              "id": "ball1066",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 113.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.status.state == 5 && field.status.sel == 1"
+            },
+            {
+              "type": "image",
+              "id": "ti1067",
+              "src": "disc:menu/55-61",
+              "x": 192,
+              "y": 113.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "field.status.tech[1].icon - 55",
+              "visible": "field.status.tech[1].on == 1"
             },
             {
               "type": "text",
@@ -4422,6 +4266,45 @@
               "visible": "field.status.state == 5 && field.status.sel == 2"
             },
             {
+              "type": "image",
+              "id": "ball1070",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 129.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.status.state == 5 && field.status.sel == 2"
+            },
+            {
+              "type": "image",
+              "id": "ti1071",
+              "src": "disc:menu/55-61",
+              "x": 192,
+              "y": 129.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "field.status.tech[2].icon - 55",
+              "visible": "field.status.tech[2].on == 1"
+            },
+            {
               "type": "text",
               "id": "tl1072",
               "x": 206,
@@ -4465,6 +4348,45 @@
               ],
               "filter": "nearest",
               "visible": "field.status.state == 5 && field.status.sel == 3"
+            },
+            {
+              "type": "image",
+              "id": "ball1074",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 145.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.status.state == 5 && field.status.sel == 3"
+            },
+            {
+              "type": "image",
+              "id": "ti1075",
+              "src": "disc:menu/55-61",
+              "x": 192,
+              "y": 145.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "field.status.tech[3].icon - 55",
+              "visible": "field.status.tech[3].on == 1"
             },
             {
               "type": "text",
@@ -4512,6 +4434,45 @@
               "visible": "field.status.state == 5 && field.status.sel == 4"
             },
             {
+              "type": "image",
+              "id": "ball1078",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 161.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.status.state == 5 && field.status.sel == 4"
+            },
+            {
+              "type": "image",
+              "id": "ti1079",
+              "src": "disc:menu/55-61",
+              "x": 192,
+              "y": 161.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "field.status.tech[4].icon - 55",
+              "visible": "field.status.tech[4].on == 1"
+            },
+            {
               "type": "text",
               "id": "tl1080",
               "x": 206,
@@ -4555,6 +4516,45 @@
               ],
               "filter": "nearest",
               "visible": "field.status.state == 5 && field.status.sel == 5"
+            },
+            {
+              "type": "image",
+              "id": "ball1082",
+              "src": "disc:cursor/ball",
+              "x": 178,
+              "y": 177.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  12,
+                  1
+                ]
+              },
+              "frame_anim": [
+                12,
+                30
+              ],
+              "visible": "field.status.state == 5 && field.status.sel == 5"
+            },
+            {
+              "type": "image",
+              "id": "ti1083",
+              "src": "disc:menu/55-61",
+              "x": 192,
+              "y": 177.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  7,
+                  1
+                ]
+              },
+              "frame": "field.status.tech[5].icon - 55",
+              "visible": "field.status.tech[5].on == 1"
             },
             {
               "type": "text",

@@ -10,6 +10,7 @@
   - **Saves**: the memory card keeps the original's limits and still loads in the original game. The skills and what is past the limits go to `saves/card1.dw3x`: keep it with the card. After playing on in the original game, the points come back unspent. Turned off, the game goes back to its own limits.
 - **Fishing stops at once** (Mods tab and the launcher; `fishing_precise`, off by default): X stops the fishing cursor where it is. The original lets it slide on, one time in four for longer.
 - Interface themes can write Japanese: the screens with texts of the port show them in that language too.
+- Classic-edit in 4:3: the icons of the equipment and the techniques and the cursor's ball show again in the status, equipment and digivolution screens. They were drawn under their panel.
 - Randomizer: the auctions' amounts written with a space in French ("1 600 BIT") change as one number.
 - **The Difficulty tab is saved from the in-game menu.** v1.8.0 applied its changes but never wrote them to `native.ini` (the launcher did), so they were gone the next time.
 - **Digilog in the post-game: the Epic Weapons' smiths you can reach.** The original's extra chapter has no Shadramon at Shell Beach or Protocol Forest and no Ponchomon at Protocol Ruins, and the Digilog sent you to the underground ones, who ask for all 8 partners at Lv 45+. It now names a partner whose smith is still there: Agumon in the Sewers, then Guilmon at Asuka's Shell Beach for Invincible, Renamon at Mirage Tower for Eternally. Reported by Netska, who also suggested the wording.

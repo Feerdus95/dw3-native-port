@@ -2438,114 +2438,6 @@
               "size": 9,
               "color": "$ink",
               "align": "right"
-            },
-            {
-              "type": "image",
-              "id": "ei305",
-              "src": "disc:menu/72-99",
-              "x": 192,
-              "y": 97.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  28,
-                  1
-                ]
-              },
-              "frame": "field.status.eq[0].icon - 72",
-              "visible": "field.status.eq[0].empty == 0 && field.status.eq[0].grey == 0"
-            },
-            {
-              "type": "image",
-              "id": "ei308",
-              "src": "disc:menu/72-99",
-              "x": 192,
-              "y": 113.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  28,
-                  1
-                ]
-              },
-              "frame": "field.status.eq[1].icon - 72",
-              "visible": "field.status.eq[1].empty == 0 && field.status.eq[1].grey == 0"
-            },
-            {
-              "type": "image",
-              "id": "ei311",
-              "src": "disc:menu/72-99",
-              "x": 192,
-              "y": 129.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  28,
-                  1
-                ]
-              },
-              "frame": "field.status.eq[2].icon - 72",
-              "visible": "field.status.eq[2].empty == 0 && field.status.eq[2].grey == 0"
-            },
-            {
-              "type": "image",
-              "id": "ei314",
-              "src": "disc:menu/72-99",
-              "x": 192,
-              "y": 145.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  28,
-                  1
-                ]
-              },
-              "frame": "field.status.eq[3].icon - 72",
-              "visible": "field.status.eq[3].empty == 0 && field.status.eq[3].grey == 0"
-            },
-            {
-              "type": "image",
-              "id": "ei317",
-              "src": "disc:menu/72-99",
-              "x": 192,
-              "y": 161.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  28,
-                  1
-                ]
-              },
-              "frame": "field.status.eq[4].icon - 72",
-              "visible": "field.status.eq[4].empty == 0 && field.status.eq[4].grey == 0"
-            },
-            {
-              "type": "image",
-              "id": "ei320",
-              "src": "disc:menu/72-99",
-              "x": 192,
-              "y": 177.5,
-              "w": 12,
-              "h": 12,
-              "filter": "nearest",
-              "frames": {
-                "grid": [
-                  28,
-                  1
-                ]
-              },
-              "frame": "field.status.eq[5].icon - 72",
-              "visible": "field.status.eq[5].empty == 0 && field.status.eq[5].grey == 0"
             }
           ]
         },
@@ -2819,6 +2711,24 @@
               "filter": "nearest"
             },
             {
+              "type": "image",
+              "id": "ei305",
+              "src": "disc:menu/72-99",
+              "x": 192,
+              "y": 97.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  28,
+                  1
+                ]
+              },
+              "frame": "field.status.eq[0].icon - 72",
+              "visible": "field.status.eq[0].empty == 0 && field.status.eq[0].grey == 0"
+            },
+            {
               "type": "text",
               "id": "el306",
               "x": 206,
@@ -2845,6 +2755,24 @@
               "color": "$ink",
               "overflow": "marquee",
               "visible": "field.status.eq[0].empty == 1 || field.status.eq[0].grey == 1"
+            },
+            {
+              "type": "image",
+              "id": "ei308",
+              "src": "disc:menu/72-99",
+              "x": 192,
+              "y": 113.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  28,
+                  1
+                ]
+              },
+              "frame": "field.status.eq[1].icon - 72",
+              "visible": "field.status.eq[1].empty == 0 && field.status.eq[1].grey == 0"
             },
             {
               "type": "text",
@@ -2875,6 +2803,24 @@
               "visible": "field.status.eq[1].empty == 1 || field.status.eq[1].grey == 1"
             },
             {
+              "type": "image",
+              "id": "ei311",
+              "src": "disc:menu/72-99",
+              "x": 192,
+              "y": 129.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  28,
+                  1
+                ]
+              },
+              "frame": "field.status.eq[2].icon - 72",
+              "visible": "field.status.eq[2].empty == 0 && field.status.eq[2].grey == 0"
+            },
+            {
               "type": "text",
               "id": "el312",
               "x": 206,
@@ -2901,6 +2847,24 @@
               "color": "$ink",
               "overflow": "marquee",
               "visible": "field.status.eq[2].empty == 1 || field.status.eq[2].grey == 1"
+            },
+            {
+              "type": "image",
+              "id": "ei314",
+              "src": "disc:menu/72-99",
+              "x": 192,
+              "y": 145.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  28,
+                  1
+                ]
+              },
+              "frame": "field.status.eq[3].icon - 72",
+              "visible": "field.status.eq[3].empty == 0 && field.status.eq[3].grey == 0"
             },
             {
               "type": "text",
@@ -2931,6 +2895,24 @@
               "visible": "field.status.eq[3].empty == 1 || field.status.eq[3].grey == 1"
             },
             {
+              "type": "image",
+              "id": "ei317",
+              "src": "disc:menu/72-99",
+              "x": 192,
+              "y": 161.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  28,
+                  1
+                ]
+              },
+              "frame": "field.status.eq[4].icon - 72",
+              "visible": "field.status.eq[4].empty == 0 && field.status.eq[4].grey == 0"
+            },
+            {
               "type": "text",
               "id": "el318",
               "x": 206,
@@ -2957,6 +2939,24 @@
               "color": "$ink",
               "overflow": "marquee",
               "visible": "field.status.eq[4].empty == 1 || field.status.eq[4].grey == 1"
+            },
+            {
+              "type": "image",
+              "id": "ei320",
+              "src": "disc:menu/72-99",
+              "x": 192,
+              "y": 177.5,
+              "w": 12,
+              "h": 12,
+              "filter": "nearest",
+              "frames": {
+                "grid": [
+                  28,
+                  1
+                ]
+              },
+              "frame": "field.status.eq[5].icon - 72",
+              "visible": "field.status.eq[5].empty == 0 && field.status.eq[5].grey == 0"
             },
             {
               "type": "text",
