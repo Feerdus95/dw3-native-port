@@ -588,7 +588,7 @@
           "id": "spots",
           "list": "field.map.spot",
           "component": "field_map_spot",
-          "max": 46,
+          "max": 47,
           "x": 0,
           "y": 0,
           "layout": "stack"
@@ -1845,7 +1845,7 @@
           "id": "spots",
           "list": "field.map.spot",
           "component": "field_map_spot",
-          "max": 46,
+          "max": 47,
           "x": 0,
           "y": 0,
           "layout": "stack"

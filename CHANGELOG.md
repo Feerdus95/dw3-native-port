@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **The TAMER screen moves** (both interfaces). A skill's rank fills, the line from it lights up to the next skill and that one opens; taken back, the same the other way. The cursor slides, the pages come in from their side, the points count up and down, and the cost shakes when there are no points for it. The buttons never wait for it.
+- **The Sewers are on the map**, in both servers and both interfaces, with an icon of their own beside Dum Dum Factory. The original counted them, and their Secret Room, as part of the factory. Fast travel takes you straight there once you have been, and the Digilog's goals in them (Numemon and the hideout, KingNumemon's BIT Adapter, two of the Epic Weapons' smiths) now blink on them, not on the factory. Saves don't change: if you have already been there, the icon is there too.
 
 ## v1.9.0
 

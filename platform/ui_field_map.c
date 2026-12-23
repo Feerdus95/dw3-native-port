@@ -74,7 +74,7 @@ static const UiBindingDef DEFS[] = {
     {"field.map.spot", UI_T_LIST, 0, NUI_MAP_SPOTS, "The areas drawn: the visited ones, and the Digilog goal's while it blinks on"},
     {"field.map.spot[].x", UI_T_NUM, -200, 520, "Where its hexagon goes (disc:status/spots)"},
     {"field.map.spot[].y", UI_T_NUM, -200, 520, "Where its hexagon goes"},
-    {"field.map.spot[].sprite", UI_T_NUM, 1, 37, "Its hexagon's cell in disc:status/spots"},
+    {"field.map.spot[].sprite", UI_T_NUM, 1, 38, "Its hexagon's cell in disc:status/spots; 38, the Sewers, is the port's own: disc:status/spot/38"},
     {"field.map.town", UI_T_LIST, 0, NUI_MAP_TOWNS, "The towns, by id - 1 (disc:status/town/N)"},
     {"field.map.town[].on", UI_T_NUM, 0, 1, "1: the town is on the map now"},
     {"field.map.town[].x", UI_T_NUM, -200, 520, "Where it goes"},

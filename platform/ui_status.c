@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 #include <string.h>
 #include "ui_int.h"
+#include "../include/native_sewers_icon.h"
 
 #define VW 1024
 #define VH 512
@@ -165,6 +166,20 @@ static uint32_t *bg_tile(Disc *d) {
     return t;
 }
 
+/* "spot/38": the Sewers' mark, the port's own */
+static uint8_t *sewers_mark(int *w, int *h) {
+    uint32_t *px = new_px(25, NATIVE_SEWERS_H);
+    int i;
+
+    for (i = 0; px && i < 25 * NATIVE_SEWERS_H; i++) {
+        uint32_t c = NATIVE_SEWERS_CLUT[NATIVE_SEWERS_PIXELS[i / 25][i % 25]];
+
+        if (c) px[i] = (c & 31) * 255 / 31 | (c >> 5 & 31) * 255 / 31 << 8 | (c >> 10 & 31) * 255 / 31 << 16 | 0xFF000000u;
+    }
+    *w = 25, *h = NATIVE_SEWERS_H;
+    return (uint8_t *)px;
+}
+
 /* "portraits", "portraits_idle", "portrait/3", "bg", "bg/426x240", "map@1", "spot/5", "town/9", "frame/40": see docs/ui-field-menu.md */
 uint8_t *ui_status_image(const char *spec, int *w, int *h) {
     char name[24];
@@ -178,6 +193,7 @@ uint8_t *ui_status_image(const char *spec, int *w, int *h) {
     SDL_memcpy(name, spec, len), name[len] = 0;
     map = strcmp(name, "map") == 0 || strcmp(name, "spots") == 0 || strcmp(name, "spot") == 0 || strcmp(name, "towns") == 0 || strcmp(name, "town") == 0 ||
           strcmp(name, "pointer") == 0 || strcmp(name, "cursor") == 0 || strcmp(name, "home") == 0 || strcmp(name, "home_left") == 0;
+    if (strcmp(name, "spot") == 0 && n == NATIVE_SEWERS_SPRITE) return sewers_mark(w, h);
     if (!disc_open(&d, half, map)) return NULL;
     if (strcmp(name, "portraits") == 0 && !arg) {
         uint32_t *px = new_px(34 * 8, 38);

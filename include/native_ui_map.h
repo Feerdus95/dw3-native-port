@@ -3,7 +3,7 @@
 #ifndef NATIVE_UI_MAP_H
 #define NATIVE_UI_MAP_H
 
-#define NUI_MAP_SPOTS 46 /* the areas, 1..46 */
+#define NUI_MAP_SPOTS 47 /* the areas, 1..46, and the port's Sewers */
 #define NUI_MAP_TOWNS 22 /* the towns, 1..22 */
 
 /* Every frame the map screen is up. Positions are the game's own screen coordinates (320x240, the map's top 16 pixels

@@ -20,7 +20,19 @@
       },
       "frame": "{item}.sprite",
       "x_bind": "{item}.x",
-      "y_bind": "{item}.y"
+      "y_bind": "{item}.y",
+      "visible": "{item}.sprite != 38"
+    },
+    {
+      "type": "image",
+      "id": "sewers",
+      "src": "disc:status/spot/38",
+      "x": 0,
+      "y": 0,
+      "filter": "nearest",
+      "x_bind": "{item}.x",
+      "y_bind": "{item}.y",
+      "visible": "{item}.sprite == 38"
     }
   ]
 }

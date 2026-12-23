@@ -23,7 +23,7 @@ A "strip" is cells side by side of one size: use `"frames": {"grid": [cells, 1]}
 | `map` | the map, frame 0 of file 1945 (392x352). Box (0, -16): the original draws it at (scrollX, scrollY + 16); the picture's top row is 16 above the map's y 0, so place it at (scrollX, scrollY) of the screen it is drawn on | |
 | `map@1` | the same for the second half of the game (Amaterasu, file 1947) | |
 | `spots` | strip of 38 cells of 25x25, cell = the sprite id of STSTATUS_spots[i].sprite (1..37, cell 0 empty): the area hexagon. Box (0, 0): place it at (spot.x + scrollX, spot.y + scrollY + 16) | `grid: [38, 1]` |
-| `spot/N` | one sprite (N 1..37) | |
+| `spot/N` | one sprite (N 1..37; 38 is the Sewers', the port's own, `include/native_sewers_icon.h`) | |
 | `towns` | strip of 22 cells of 106x97, cell = town id - 1 (STSTATUS_towns index - 1). Box (0, 0), position (town.x + scrollX, town.y + scrollY + 16). Heavy (about 0.9 MB): prefer `town/N` | `grid: [22, 1]` |
 | `town/N` | one town sprite, N = the town id 1..22, cropped to its drawn extent from the origin | |
 | `pointer` | the free cursor, 3 frames (0x32..0x34, the game plays 0,1,2,1 every 4 ticks), strip of 13x21. Box (-2, 0) | `grid: [3, 1]` |
@@ -73,7 +73,7 @@ theme runtime got two small things for it: `x_bind` / `y_bind` (an expression ad
 | `field.map.cursor_x`, `.cursor_y` | over an area: its centre (picture at -19, -15) |
 | `field.map.frame` | cursor frame 0..2 (the game plays 0,1,2,1) |
 | `field.map.home`, `.home_x`, `.home_y`, `.home_left`, `.home_frame` | the "you are here" mark (only on its half's map) |
-| `field.map.spot` (list) `[].x` `[].y` `[].sprite` | the area hexagons drawn: visited ones and the Digilog goal while it blinks on |
+| `field.map.spot` (list) `[].x` `[].y` `[].sprite` | the area hexagons drawn: visited ones and the Digilog goal while it blinks on; sprite 38, the Sewers, is not in `disc:status/spots`: draw `disc:status/spot/38` |
 | `field.map.town` (list of 22) `[].on` `[].x` `[].y` | the towns by id - 1 |
 | `field.map.bottom`, `.lines`, `.name1`, `.name2` | the area banner: at the bottom (cursor in the upper half), 1 or 2 lines (0 none), its text |
 | `field.map.travel` | X travels (fast travel on and the player can walk out): shows the Travel hint |

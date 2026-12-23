@@ -270,10 +270,10 @@ field.map.home_x	number	-200	520	The mark's x (disc:status/home goes 3 right of 
 field.map.home_y	number	-200	520	The mark's y (the picture goes 39 above it)
 field.map.home_left	number	0	1	1: it faces left, the cursor being left of it
 field.map.home_frame	number	0	2	The mark's frame now, 0..2
-field.map.spot	list	0	46	The areas drawn: the visited ones, and the Digilog goal's while it blinks on
+field.map.spot	list	0	47	The areas drawn: the visited ones, and the Digilog goal's while it blinks on
 field.map.spot[].x	number	-200	520	Where its hexagon goes (disc:status/spots)
 field.map.spot[].y	number	-200	520	Where its hexagon goes
-field.map.spot[].sprite	number	1	37	Its hexagon's cell in disc:status/spots
+field.map.spot[].sprite	number	1	38	Its hexagon's cell in disc:status/spots; 38, the Sewers, is the port's own: disc:status/spot/38
 field.map.town	list	0	22	The towns, by id - 1 (disc:status/town/N)
 field.map.town[].on	number	0	1	1: the town is on the map now
 field.map.town[].x	number	-200	520	Where it goes

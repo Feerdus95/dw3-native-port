@@ -1,6 +1,84 @@
 --- a/src/menus/field_menu/map_screen.c
 +++ b/src/menus/field_menu/map_screen.c
-@@ -53,6 +53,17 @@
+@@ -3,6 +3,47 @@
+ 
+ #include "menus/field_menu.h"
+ 
++#ifdef NATIVE
++#include "native_sewers_icon.h"
++#define MAP_SPOTS (NATIVE_SEWERS_SPOT + 1) /* the Sewers after the game's 46 areas (helpers.c) */
++#define SEWERS_PLACE 81                    /* the stage names' "Sewers": the maps' own names stop at 46 */
++#define SEWERS_X 0x340                     /* VRAM no picture of the field menu uses: the mark, its CLUT below */
++#define SEWERS_Y 0x100
++
++/* The area's name: a string of the file */
++static void *areaNames(StatusMapScreen *screen, s32 *index) {
++    *index = screen->spot == NATIVE_SEWERS_SPOT ? SEWERS_PLACE : screen->spot;
++    return FILE_CACHE.load(screen->spot == NATIVE_SEWERS_SPOT ? TEXT_FILE(TEXT_STAGE_NAMES) : screen->textFile);
++}
++
++static void loadSewersMark(void) {
++    RECT image = { SEWERS_X, SEWERS_Y, NATIVE_SEWERS_W / 2, NATIVE_SEWERS_H };
++    RECT clut = { SEWERS_X, SEWERS_Y + 0x20, sizeof NATIVE_SEWERS_CLUT / 2, 1 };
++
++    LoadImage(&image, (void *)NATIVE_SEWERS_PIXELS);
++    LoadImage(&clut, (void *)NATIVE_SEWERS_CLUT);
++}
++
++/* The mark as a sheet of one 8-bit part (SpritePart) */
++static void drawSewersMark(SpriteDrawer *sprite, s32 x, s32 y) {
++    static struct {
++        s32 parts;
++        s32 ids;
++        s32 frame;
++        SpritePart part;
++        u8 id[2];
++        s16 list[6];
++    } sheet = { 12, 26, 28, { 0, 0, NATIVE_SEWERS_W, NATIVE_SEWERS_H, 0, 0x100, 1 }, { 0, 0xFF }, { 1, 0, -1, 0, 0, 0 } };
++
++    sprite->setTexture(SEWERS_X, SEWERS_Y);
++    sprite->setAltClut(SEWERS_X, SEWERS_Y + 0x20);
++    sprite->draw((s32 *)&sheet, 0, x, y);
++    sprite->setTexture(0x300, 0x100);
++}
++#else
++#define MAP_SPOTS 47
++#endif
++
+ /* Finds the area under the cursor and shows its name */
+ void STSTATUS_showMapArea(StatusMapScreen *screen, TextWindow **windows) {
+     s32 wasHovering = screen->hovering;
+@@ -12,12 +53,15 @@
+     s32 x;
+     s32 y;
+     s32 i;
++#ifdef NATIVE
++    void *names;
++#endif
+ 
+     screen->hovering = 0;
+     x = screen->cursorX - screen->scrollX;
+     y = screen->cursorY - screen->scrollY;
+     spots = STSTATUS_data.spots;
+-    for (i = 1; i < 47; i++) {
++    for (i = 1; i < MAP_SPOTS; i++) {
+         if (screen->visited[i - 1]) {
+             spotX = spots[i].x;
+             spotY = spots[i].y;
+@@ -45,7 +89,12 @@
+         } else {
+             windows[0]->setPos(windows[0], 0x10, 0x19);
+         }
++#ifdef NATIVE
++        names = areaNames(screen, &i);
++        windows[0]->setString(windows[0], names, i);
++#else
+         windows[0]->setString(windows[0], FILE_CACHE.load(screen->textFile), screen->spot);
++#endif
+     }
+ }
+ 
+@@ -53,6 +102,17 @@
  void STSTATUS_moveMapCursor(StatusMapScreen *screen, s32 dx, s32 dy) {
      s32 middle;
  
@@ -18,7 +96,7 @@
      if (dx < 0) {
          if (screen->cursorX > 0xA0) {
              screen->cursorX -= screen->speedX;
-@@ -130,8 +141,376 @@
+@@ -130,8 +190,378 @@
      }
  }
  
@@ -327,6 +405,7 @@
 +    const void *status = FILE_CACHE.load(TEXT_FILE(TEXT_STATUS));
 +    const void *own = native_packs_text(LANGUAGE);
 +    s32 goal = objectiveSpot(screen);
++    void *names;
 +    s32 i;
 +
 +    memset(&m, 0, sizeof m);
@@ -340,7 +419,8 @@
 +    if (screen->hovering) {
 +        m.cursor_x = STSTATUS_data.spots[screen->spot].x + 0xC + screen->scrollX;
 +        m.cursor_y = STSTATUS_data.spots[screen->spot].y + 0xC + screen->scrollY + screen->top;
-+        native_ui_map_name(&m, mapText(FILE_CACHE.load(screen->textFile), screen->spot));
++        names = areaNames(screen, &i);
++        native_ui_map_name(&m, mapText(names, i));
 +    }
 +    m.bottom = screen->hoverY < screen->height / 2;
 +    if (screen->ready) {
@@ -351,7 +431,7 @@
 +#if VERSION_EU || VERSION_JP
 +        m.home_left = (screen->hovering ? screen->hoverX : screen->cursorX) < m.home_x;
 +#endif
-+        for (i = 1; i < 47; i++) {
++        for (i = 1; i < MAP_SPOTS; i++) {
 +            if (i == goal ? (GFX.funcs.getTime() & 0x10) != 0 : screen->visited[i - 1]) {
 +                m.spot[m.nspots].x = STSTATUS_data.spots[i].x + screen->scrollX;
 +                m.spot[m.nspots].y = STSTATUS_data.spots[i].y + screen->scrollY + screen->top;
@@ -395,7 +475,7 @@
      if (PAD_HELD(PAD_LEFT) || PAD_HELD(PAD_RIGHT)) {
          if (PAD_PRESSED(PAD_LEFT) || PAD_PRESSED(PAD_RIGHT)) {
              screen->speedX = 2;
-@@ -169,7 +548,30 @@
+@@ -169,7 +599,30 @@
      if (PAD_PRESSED(PAD_TRIANGLE)) {
          SOUND.playSound(SOUND_MENU_CANCEL);
          screen->state = TASK_KILL;
@@ -426,7 +506,7 @@
  }
  
  /* Draws the map, the visited areas, the towns and the cursor */
-@@ -181,7 +583,33 @@
+@@ -181,7 +634,33 @@
  #endif
      s32 frame;
      s32 i;
@@ -460,7 +540,7 @@
      if (screen->hovering) {
          initSpriteDrawer(&sprite);
          sprite.setLayerId(screen->layer, screen->depth - 2);
-@@ -191,6 +619,11 @@
+@@ -191,6 +670,11 @@
          } else {
              sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x3B, 0, 0x14);
          }
@@ -472,7 +552,7 @@
      }
      initSpriteDrawer(&sprite);
      if (screen->ready) {
-@@ -231,14 +664,25 @@
+@@ -231,14 +715,32 @@
  #else
          frame = 0x35;
  #endif
@@ -485,20 +565,28 @@
      sprite.setLayerId(screen->layer, screen->depth - 1);
      if (screen->ready) {
          sprite.setTexture(0x300, 0x100);
+-        for (i = 1; i < 47; i++) {
 +#ifdef NATIVE
 +        goal = objectiveSpot(screen);
 +#endif
-         for (i = 1; i < 47; i++) {
++        for (i = 1; i < MAP_SPOTS; i++) {
 +#ifdef NATIVE
 +            /* the objective's area blinks, visited or not */
 +            if (i == goal ? (GFX.funcs.getTime() & 0x10) != 0 : screen->visited[i - 1]) {
 +#else
              if (screen->visited[i - 1]) {
 +#endif
++#ifdef NATIVE
++                if (i == NATIVE_SEWERS_SPOT) {
++                    drawSewersMark(&sprite, STSTATUS_data.spots[i].x + screen->scrollX,
++                                   STSTATUS_data.spots[i].y + screen->scrollY + screen->top);
++                    continue;
++                }
++#endif
                  sprite.draw(FILE_CACHE.getEntry(screen->archive2), STSTATUS_data.spots[i].sprite,
                              STSTATUS_data.spots[i].x + screen->scrollX,
                              STSTATUS_data.spots[i].y + screen->scrollY + screen->top);
-@@ -272,6 +716,10 @@
+@@ -272,6 +774,10 @@
  /* The map screen's update */
  void STSTATUS_updateMapScreen(StatusMapScreen *screen, TextWindow **windows) {
      s32 area;
@@ -509,7 +597,26 @@
  
      switch (screen->state) {
      case TASK_INIT:
-@@ -293,12 +741,28 @@
+@@ -279,11 +785,18 @@
+         switch (screen->substate) {
+         case 0:
+         default:
++#ifdef NATIVE
++            if (FILE_CACHE.isLoading(screen->textFile) == 0 && FILE_CACHE.isLoading(TEXT_FILE(TEXT_STAGE_NAMES)) == 0) {
++#else
+             if (FILE_CACHE.isLoading(screen->textFile) == 0) {
++#endif
+                 screen->substate++;
+             }
+             break;
+         case 1:
++#ifdef NATIVE
++            loadSewersMark();
++#endif
+             windows[0] = createTextWindow(screen->layer, 1, 0x14, 0x16);
+             windows[0]->setLines(windows[0], 2);
+             screen->fade.duration = 10;
+@@ -293,12 +806,28 @@
              screen->homeY = STSTATUS_data.spots[area].y + 0xC;
              screen->speedX = 1;
              screen->speedY = 1;
@@ -538,7 +645,7 @@
              screen->speedX = 0;
              screen->speedY = 0;
              screen->ready = 1;
-@@ -310,6 +774,15 @@
+@@ -310,6 +839,15 @@
          STSTATUS_runMapScreen(screen, windows);
          STSTATUS_showMapArea(screen, windows);
          STSTATUS_drawMapScreen(screen);
@@ -554,7 +661,7 @@
          break;
      case TASK_DONE:
      case TASK_KILL:
-@@ -320,7 +793,21 @@
+@@ -320,7 +858,21 @@
  /* Creates the map screen (task): the map of the first half of the game or, in the
     late game, of the second (FILE_STATUS_BG + 2), and requests its area names */
  Task *STSTATUS_createMapScreen(FieldMenuScreen *menu, s32 extra) {
@@ -576,3 +683,13 @@
  
      screen->layer = SCREEN_LAYER;
      screen->depth = 5;
+@@ -340,6 +892,9 @@
+         screen->file = FILE_STATUS_BG + 2;
+     }
+     FILE_CACHE.request(screen->textFile);
++#ifdef NATIVE
++    FILE_CACHE.request(TEXT_FILE(TEXT_STAGE_NAMES));
++#endif
+     screen->height = 0xF0;
+     screen->top = 0x10;
+     return (Task *)screen;
