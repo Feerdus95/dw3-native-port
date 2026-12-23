@@ -14,6 +14,9 @@ from pathlib import Path
 NATIVE = Path(__file__).resolve().parents[1]
 UI = NATIVE / "assets/ui"
 TIER_COLOUR, LINE_LIT, LINE_DIM = "#1c2684", "#00c5ff", "#343c88"
+# what the page shows comes in from the side it was turned to
+TURN = [{"on": "change", "change": "tamer.turned_" + way, "dur": 0.16, "ease": "sine", "keys": [{"t": 0, "dx": dx, "opacity": 0}, {"t": 1, "dx": 0, "opacity": 1}]}
+        for way, dx in (("on", 14), ("back", -14))]
 CROSS, SQUARE, TRIANGLE = chr(0xE01B), chr(0xE032), chr(0xE034)  # the font's icons, drawn as the keys or pad in use
 
 
@@ -49,10 +52,14 @@ class Screen:
         self.out.append({"type": kind, "id": "%s%d" % (kind[0], self.n), **{a: b for a, b in k.items() if b is not None}})
 
     def group(self, id, body, **k):
+        self.out.append({"type": "group", "id": id, "x": 0, "y": 0, "w": self.w, "h": 240, **k, "children": self.apart(body)})
+
+    def apart(self, body):
+        """BODY's elements, out of the list"""
         outer, self.out = self.out, []
         body()
         inner, self.out = self.out, outer
-        self.out.append({"type": "group", "id": id, "x": 0, "y": 0, "w": self.w, "h": 240, **k, "children": inner})
+        return inner
 
     def nine(self, src, x, y, w, h, c=10, **k):
         self.add("nine", src=src, x=x, y=y, w=w, h=h, slice=[c] * 4, filter="nearest", **k)
@@ -85,11 +92,11 @@ class Screen:
         else:
             self.rect(x, y, w, 14, "#10342f" if on else "#10132e", border=[1, "#568f80" if on else "#353767"], visible=visible)
 
-    def bar(self, x, y, w, visible):
+    def bar(self, x, y, w, **k):
         if self.style == "edit":
-            self.nine("frames/sel_bar.png", x, y, w, 15, 4, visible=visible)
+            self.nine("frames/sel_bar.png", x, y, w, 15, 4, **k)
         else:
-            self.rect(x, y, w, 15, "#143b65", visible=visible)
+            self.rect(x, y, w, 15, "#143b65", **k)
 
     def tick(self, x, y, **k):
         self.image("frames/dl_tick.png" if self.style == "edit" else "frames/tamer_tick.png", x, y, 10, 8, **k)
@@ -97,6 +104,15 @@ class Screen:
     def shoulder(self, key, x, y):
         self.add("image", bind="prompt.%s_img" % key, x=x, y=y, w=12, h=12, fit="contain", filter="linear", visible="prompt.has_%s_img == 1" % key)
         self.text("{prompt.%s}" % key, x - 6, y + 2, 24, "center", "f3", "#ffffff", visible="prompt.has_%s_img == 0" % key)
+
+
+def once(when, dur, *keys, **k):
+    """An animation played once when WHEN comes true: its keys evenly apart"""
+    return {"on": "when", "when": when, "loop": False, "dur": dur, **k, "keys": [{"t": round(i / (len(keys) - 1), 3), **key} for i, key in enumerate(keys)]}
+
+
+NODE = [[4, 0], [18, 0], [22, 4], [22, 18], [18, 22], [4, 22], [0, 18], [0, 4]]  # the shape of frames/tamer_n_*.png
+SHAKE = once("tamer.refuse == 1", 0.3, *({"dx": dx} for dx in (0, -3, 3, -2, 2, 0)))
 
 
 def head(s):
@@ -108,7 +124,7 @@ def head(s):
     s.panel(tx, 4, tw, 24, True)
     s.shoulder("l1", tx + 9, 10)
     s.shoulder("r1", tx + tw - 21, 10)
-    s.text("{tamer.page_name} {tamer.page_points}" if s.wide else "{tamer.page_name}", tx + 23, 10, tw - 46, "center")
+    s.text("{tamer.page_name} {tamer.page_points}" if s.wide else "{tamer.page_name}", tx + 23, 10, tw - 46, "center", anim=TURN)
 
 
 def points(s):
@@ -116,7 +132,9 @@ def points(s):
     s.panel(px, 4, pw, 24, True)
     s.text("{tamer.points_label}", px + 11, 10, pw - 46, color="$tag")
     s.text("{tamer.points}", px + pw - 41, 10, 30, "right", visible="tamer.points > 0")
-    s.text("{tamer.points}", px + pw - 41, 10, 30, "right", "f1_grey", visible="tamer.points == 0")
+    s.text("{tamer.points}", px + pw - 41, 10, 30, "right", "f1_grey", visible="tamer.points == 0", anim=[SHAKE])
+    s.text("{tamer.points}", px + pw - 41, 10, 30, "right", "f1_yellow", visible="tamer.points_flash == 1",
+           anim=[once("tamer.points_flash == 1", 0.55, {"opacity": 1}, {"opacity": 1}, {"opacity": 0})])
 
 
 def foot(s):
@@ -137,17 +155,21 @@ def foot(s):
 
     def answers():
         ox = x + w - 88
+        s.bar(ox, 189, 78, y_bind="tamer.answer_y * 14")
+        s.image("disc:cursor/ball", ox + 3, 190.5, 12, 12, frames={"grid": [12, 1]}, frame_anim=[12, 30], y_bind="tamer.answer_y * 14")
         for i, name in enumerate(("yes", "no")):
-            s.bar(ox, 189 + i * 14, 78, "tamer.answer == %d" % i)
-            s.image("disc:cursor/ball", ox + 3, 190.5 + i * 14, 12, 12, frames={"grid": [12, 1]}, frame_anim=[12, 30], visible="tamer.answer == %d" % i)
             s.text("{tamer.%s}" % name, ox + 18, 190 + i * 14, 56)
-    s.group("answers", answers, visible="tamer.ask == 1")
+    s.group("answers", answers, visible="tamer.ask == 1", anim=[once("tamer.ask == 1", 0.12, {"dx": 8, "opacity": 0}, {"dx": 0, "opacity": 1}, ease="sine")])
 
 
 def tree(s, branches):
     """A branch's page: its skills by tier (across) and row (down), one group a skill moved to its place"""
     px, pw, x0, step = (8, 262, 14, 62.5) if s.wide else (4, 196, 8, 47)
     s.panel(px, 31, pw, 150)
+    s.group("tree", lambda: grown(s, branches, x0, step), anim=TURN)
+
+
+def grown(s, branches, x0, step):
     # no cursor may touch any skill's rank bars, its own or a neighbour's
     for nodes in branches:
         for a in nodes:
@@ -167,6 +189,19 @@ def tree(s, branches):
     count = max(len(nodes) for nodes in branches)
     move = lambda i: dict(x_bind="(tamer.node[%d].tier - 1) * %g" % (i, step), y_bind="tamer.node[%d].row * 7.5" % i)
 
+    def lit(i, k):
+        """The line's parts from the skill before to this one, each as far as the light has gone"""
+        n = "tamer.node[%d]." % i
+        tiers, rows, xm = n + "tiers%d" % k, n + "from%d" % k, cx - 20
+        run, climb = "%s * %g - 30" % (tiers, step), n + "climb%d" % k
+        s.add("bar", x=xm + 1, y=cy - 1, w=3 * step, h=2, bind="%srun%d * (%s)" % (n, k, run), max=3 * step, dir="ltr", fill=LINE_LIT,
+              x_bind="30 - %s * %g" % (tiers, step), y_bind=rows + " * 7.5")
+        s.add("bar", x=xm - 1, y=cy - 121, w=2, h=122, bind="%s * (%s * 7.5 + 2)" % (climb, rows), max=122, dir="btt", fill=LINE_LIT,
+              visible="%s > 0 && %s > 0" % (rows, climb), y_bind=rows + " * 7.5")
+        s.add("bar", x=xm - 1, y=cy - 1, w=2, h=122, bind="%s * (2 - %s * 7.5)" % (climb, rows), max=122, dir="ttb", fill=LINE_LIT,
+              visible="%s < 0 && %s > 0" % (rows, climb), y_bind=rows + " * 7.5")
+        s.add("bar", x=xm - 1, y=cy - 1, w=10, h=2, bind=n + "reach%d" % k, max=1, dir="ltr", fill=LINE_LIT)
+
     def line(i, k, colour):
         tiers, rows = "tamer.node[%d].tiers%d" % (i, k), "tamer.node[%d].from%d" % (i, k)
         xm = cx - 20  # where it turns, by the skill
@@ -175,11 +210,11 @@ def tree(s, branches):
         s.add("bar", x=xm - 1, y=cy - 121, w=2, h=122, bind="2 - " + rows + " * 7.5", max=122, dir="btt", fill=colour, visible=rows + " < 0")
         s.add("bar", x=xm + 1 - 3 * step, y=cy - 1, w=3 * step, h=2, bind="%s * %g - 30" % (tiers, step), max=3 * step, dir="rtl", fill=colour, y_bind=rows + " * 7.5")
 
-    for lit in (0, 1):  # the lit lines over the dim ones
+    for over in (0, 1):  # the lit lines over the dim ones
         for i in range(count):
             for k in (1, 2):
-                on = " && tamer.node[%d].lit%d == 1" % (i, k) if lit else ""
-                s.group("line%d_%d_%d" % (lit, i, k), lambda: line(i, k, LINE_LIT if lit else LINE_DIM),
+                on = " && tamer.node[%d].lit%d > 0" % (i, k) if over else ""
+                s.group("line%d_%d_%d" % (over, i, k), lambda: lit(i, k) if over else line(i, k, LINE_DIM),
                         visible="tamer.node > %d && tamer.node[%d].tiers%d > 0%s" % (i, i, k, on), **move(i))
     x4 = cx + 3 * step  # one or the other
     s.add("bar", x=x4 - 1, y=cy + 20, w=2, h=90, bind="tamer.choice_rows * 7.5 - 36", max=90, dir="ttb", fill=LINE_DIM, y_bind="tamer.choice_row * 7.5")
@@ -190,21 +225,29 @@ def tree(s, branches):
         for k, box in enumerate(("lock", "need", "open", "have", "max")):
             s.image("frames/tamer_n_%s.png" % box, x, y, 22, 22, visible="%s.state == %d" % (n, k))
         dim = [{"when": n + ".state == 0", "set": {"opacity": 0.35}}, {"when": n + ".state == 1", "set": {"opacity": 0.6}}]
-        s.image("frames/tamer_icons.png", x + 5, y + 5, 13, 13, frames={"grid": [len(icons()), 1]}, frame=n + ".icon", states=dim, visible=n + ".icon >= 0")
+        out = [once(n + ".pop == 3", 0.3, {"opacity": 2.8}, {"opacity": 1})]  # it closes: from its full colour
+        s.image("frames/tamer_icons.png", x + 5, y + 5, 13, 13, frames={"grid": [len(icons()), 1]}, frame=n + ".icon", states=dim, anim=out, visible=n + ".icon >= 0")
         for a, b in ((37, 50), (72, 99)):  # the game's own that the skills use
-            s.image("disc:menu/%d-%d" % (a, b), x + 5, y + 5, 12, 12, frames={"grid": [b - a + 1, 1]}, frame="-%d - %s.icon" % (a, n), states=dim,
+            s.image("disc:menu/%d-%d" % (a, b), x + 5, y + 5, 12, 12, frames={"grid": [b - a + 1, 1]}, frame="-%d - %s.icon" % (a, n), states=dim, anim=out,
                     visible="%s.icon <= -%d && %s.icon >= -%d" % (n, a, n, b))
         for r in range(3):
             at = dict(x_bind=n + ".ranks * -3")
             bx, there = cx + 0.5 + r * 6, "%s.ranks > %d" % (n, r)
             s.rect(bx, y + 25, 5, 3, "#000018", visible=there, **at)
             s.rect(bx + 0.5, y + 25.5, 4, 2, "#2c3478", visible="%s && %s.rank <= %d" % (there, n, r), **at)
-            s.rect(bx + 0.5, y + 25.5, 4, 2, "#34f0a8", visible="%s.rank > %d && %s.state != 4" % (n, r, n), **at)
+            s.add("bar", x=bx + 0.5, y=y + 25.5, w=4, h=2, bind="%s.rank - %d" % (n, r), max=1, dir="ltr", fill="#34f0a8",
+                  visible="%s.rank > %d && %s.state != 4" % (n, r, n), **at)
             s.rect(bx + 0.5, y + 25.5, 4, 2, "#ffd84a", visible="%s && %s.state == 4" % (there, n), **at)
-        s.image("frames/tamer_n_sel.png", x - 2, y - 2, 26, 26, visible="tamer.sel == %d" % i)
+        s.add("shape", points=NODE, x=x, y=y, w=22, h=22, fill="#ffffff", visible="%s.pop == 1 || %s.pop == 2" % (n, n), anim=[once("%s.pop == 1 || %s.pop == 2" % (n, n), 0.25, {"opacity": 0.8}, {"opacity": 0})])
+        for kind, colour, far in ((1, LINE_LIT, 1.45), (2, "#ffd84a", 1.8)):  # a ring going out
+            on = "%s.pop == %d" % (n, kind)
+            s.add("shape", points=NODE, x=x, y=y, w=22, h=22, fill="#00000000", border=[1, colour], visible=on, anim=[once(on, 0.33, {"scale": 1, "opacity": 1}, {"scale": far, "opacity": 0})])
 
     for i in range(count):
-        s.group("node%d" % i, lambda: skill(i), visible="tamer.node > %d" % i, **move(i))
+        n = "tamer.node[%d].pop" % i
+        s.group("node%d" % i, lambda: skill(i), visible="tamer.node > %d" % i, pivot=[round(cx / s.w, 5), round(cy / 240, 5)], **move(i),
+                anim=[once("%s == %d" % (n, kind), 0.24, {"scale": 1}, {"scale": big}, {"scale": 1}, ease="sine") for kind, big in ((1, 1.12), (2, 1.25))])
+    s.image("frames/tamer_n_sel.png", cx - 13, cy - 13, 26, 26, visible="tamer.sel >= 0", x_bind="(tamer.sel_tier - 1) * %g" % step, y_bind="tamer.sel_row * 7.5")
 
 
 def detail(s):
@@ -213,6 +256,10 @@ def detail(s):
     x, w = dx + 11, dw - 22
     name_h = "tamer.name_h" if s.wide else "tamer.name_hn"
     s.panel(dx, 31, dw, 150)
+    s.group("skill_in", lambda: about(s, x, w, name_h), anim=TURN)
+
+
+def about(s, x, w, name_h):
     s.text("{tamer.name}", x, 36, w, h=28, overflow="wrap", line_spacing=0.93)
 
     def values():
@@ -244,14 +291,23 @@ def detail(s):
         s.rule(x - 1, 158, w + 2)
         s.text("{tamer.cost_label}", x, 161, w - 20, color="$tag")
         s.text("{tamer.cost}", x, 161, w, "right", visible="tamer.can_pay == 1")
-        s.text("{tamer.cost}", x, 161, w, "right", "f1_purple", visible="tamer.can_pay == 0")
+        s.text("{tamer.cost}", x, 161, w, "right", "f1_purple", visible="tamer.can_pay == 0", anim=[SHAKE])
+        s.text("{tamer.cost}", x, 161, w, "right", visible="tamer.refuse == 1", anim=[SHAKE, once("tamer.refuse == 1", 0.4, {"opacity": 1}, {"opacity": 0})])
     s.group("cost", cost, visible="tamer.cost > 0")
 
 
 def summary(s):
-    px, pw = (8, 196) if s.wide else (4, 144)
-    x, w = px + 11, pw - 22
+    (px, pw), (ax, aw) = ((8, 196), (206, 212)) if s.wide else ((4, 144), (150, 166))
     s.panel(px, 31, pw, 150)
+    s.panel(ax, 31, aw, 150)
+
+    def inside():
+        progress(s, px + 11, pw - 22)
+        feats(s, ax + 11, aw - 22)
+    s.group("summary_in", inside, anim=TURN)
+
+
+def progress(s, x, w):
     s.text("{tamer.rank_name}", x, 36, w - 40, font="f1_yellow")
     s.text("{tamer.level}", x, 36, w, "right")
     s.text("{tamer.next_level_label}", x, 51, w, color="$tag")
@@ -274,13 +330,14 @@ def summary(s):
     y = 160 if s.wide else 163
     s.text("{tamer.prize_label}", x, y, w - 34, color="$tag")
     s.text("{tamer.prize}", x, y, w, "right")
-    ax, aw = (206, 212) if s.wide else (150, 166)
-    x, w = ax + 11, aw - 22
-    s.panel(ax, 31, aw, 150)
+
+
+def feats(s, x, w):
     s.text("{tamer.feats_label}", x, 36, w - 40, color="$tag")
     s.text("{tamer.feats}", x, 36, w, "right")
-    for i in range(9):
-        y, got = 51 + i * 13.6, "tamer.feat[%d].got" % i
+
+    def row(i):
+        y, got = i * 13.6, "tamer.feat[%d].got" % i
         if s.style == "edit":
             s.nine("frames/cd_field.png", x, y + 1.5, 11, 11, 3)
         else:
@@ -289,12 +346,18 @@ def summary(s):
         for on, font in ((1, "f1"), (0, "f1_grey")):
             s.text("{tamer.feat[%d].name}" % i, x + 15, y, w - 15 - 26, font=font, visible="%s == %d" % (got, on))
             s.text("+1", x, y, w - 9, "right", "f1_green" if on else font, visible="%s == %d" % (got, on))
+
+    def rows():
+        for i in range(9):
+            row(i)
+    # a step of the list moves it a row, under the edges of its box
+    s.add("group", x=0, y=51, w=s.w, h=123, clip=True, children=s.apart(lambda: s.group("feats", rows, y_bind="tamer.feat_scroll * 13.6")))
     if s.style == "edit":
         s.nine("frames/cd_track.png", x + w - 5, 52, 6, 120, 2)
-        s.nine("frames/cd_thumb.png", x + w - 5, 52, 6, 72, 2, y_bind="8 * tamer.feat_first")
+        s.nine("frames/cd_thumb.png", x + w - 5, 52, 6, 72, 2, y_bind="8 * tamer.feat_at")
     else:
         s.rect(x + w - 4, 52, 4, 120, "#10132e")
-        s.rect(x + w - 4, 52, 4, 72, "#6b6bd6", y_bind="8 * tamer.feat_first")
+        s.rect(x + w - 4, 52, 4, 72, "#6b6bd6", y_bind="8 * tamer.feat_at")
 
 
 def layout(style, wide, zones):

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The TAMER screen moves** (both interfaces). A skill's rank fills, the line from it lights up to the next skill and that one opens; taken back, the same the other way. The cursor slides, the pages come in from their side, the points count up and down, and the cost shakes when there are no points for it. The buttons never wait for it.
+
 ## v1.9.0
 
 - **Tamer level** (Mods tab and the launcher; `tamer_level`, off by default; #33). After justinrowe25-sudo's idea. The EXP of all your partners together levels up the Tamer, and the points go into a skill tree:

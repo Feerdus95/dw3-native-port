@@ -464,10 +464,15 @@ tamer.title	text	0	0	The title band, in the game's language
 tamer.page_name	text	0	0	The page's name
 tamer.page_points	text	0	0	The points spent in the branch, of all it takes; empty in the summary
 tamer.points_label	text	0	0	The word for the points
-tamer.points	number	0	114	The points free
+tamer.points	number	0	114	The points free, counting up or down to it
+tamer.points_flash	number	0	1	1: they just changed
+tamer.turned_on	number	0	9999	How many times the page went on: for an animation on its change
+tamer.turned_back	number	0	9999	And back
+tamer.refuse	number	0	1	1: it says there are no points for it
 tamer.help	text	0	0	The foot's text: the skill's, a question or a message, up to two lines
 tamer.ask	number	0	1	1: it asks, yes or no
 tamer.answer	number	0	1	The answer under the cursor: 0 yes, 1 no
+tamer.answer_y	number	0	1	Where its bar is, on its way from one to the other
 tamer.yes	text	0	0	The first answer
 tamer.no	text	0	0	The second answer
 tamer.arrows	text	0	0	The foot: the directions' icons, empty when they do nothing
@@ -489,9 +494,16 @@ tamer.tier	list	0	4	The tiers
 tamer.tier[].name	text	0	0	What opens it: the start or a badge
 tamer.node	list	0	11	The branch's skills, in the tree's order
 tamer.node[].state	number	0	4	0 closed, 1 missing a skill before it, 2 to buy, 3 with a rank, 4 with all
-tamer.node[].rank	number	0	3	Its rank
-tamer.node[].lit1	number	0	1	1: the line from the first skill it needs is lit
-tamer.node[].lit2	number	0	1	1: the second's
+tamer.node[].rank	number	0	3	Its rank, with a fraction while it fills
+tamer.node[].pop	number	0	3	For a moment: 1 it opened or has a rank more, 2 it has them all, 3 it closed
+tamer.node[].lit1	number	0	1	How much of the line from the first skill it needs is lit
+tamer.node[].lit2	number	0	1	The second's
+tamer.node[].run1	number	0	1	The same by its parts: across, out of that skill
+tamer.node[].climb1	number	0	1	Up or down
+tamer.node[].reach1	number	0	1	Across, into this one
+tamer.node[].run2	number	0	1	The second's
+tamer.node[].climb2	number	0	1	The second's
+tamer.node[].reach2	number	0	1	The second's
 tamer.node[].tier	number	1	4	The column it is in
 tamer.node[].row	number	0	12	How far down it is, in quarters of a row
 tamer.node[].ranks	number	1	3	The ranks it has
@@ -503,6 +515,8 @@ tamer.node[].from2	number	-12	12	The second's
 tamer.choice_row	number	0	12	The upper of the last tier's two skills, only one of which can be had, as its row
 tamer.choice_rows	number	0	12	How far down the other is
 tamer.sel	number	-1	10	The skill under the cursor, -1 none
+tamer.sel_tier	number	1	4	The cursor's column, on its way to the skill's
+tamer.sel_row	number	0	12	Its row, in quarters
 tamer.name	text	0	0	The chosen skill's name
 tamer.name_h	number	14	27	The height of its lines, 16:9
 tamer.name_hn	number	14	27	The height of its lines, 4:3
@@ -530,7 +544,7 @@ tamer.rank_name	text	0	0	The Tamer's rank, by the badges
 tamer.level	text	0	0	The Tamer's level
 tamer.next_level_label	text	0	0	The word for the next level
 tamer.next_level	text	0	0	The EXP to it
-tamer.progress	number	0	1000	How much of the level is done
+tamer.progress	number	0	1000	How much of the level is done; it fills when the page opens
 tamer.count	list	0	4	The points: from levels, from achievements, spent, free
 tamer.count[].label	text	0	0	Its words
 tamer.count[].value	number	0	114	How many
@@ -542,6 +556,8 @@ tamer.prize	text	0	0	Its level
 tamer.feats_label	text	0	0	The achievements' heading
 tamer.feats	text	0	0	How many are done, of all
 tamer.feat_first	number	0	6	The first achievement on the list
+tamer.feat_at	number	0	6	The same for the scroll bar, on its way
+tamer.feat_scroll	number	-1	1	How many rows the list still has to move
 tamer.feat	list	0	9	The achievements on the list
 tamer.feat[].name	text	0	0	Its name, or ????? until it is done
 tamer.feat[].got	number	0	1	1: it is done

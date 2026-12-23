@@ -66,9 +66,137 @@ static void place_keys(void) {
     }
 }
 
-void native_ui_tamer(const NativeUiTamer *t) {
+/* --- what is on screen while it moves to what was pushed ---
+   A skill bought: its rank fills, then its look changes and the lines from it fill, then the skills they reach change. Taken back, the same
+   the other way, faster. Nothing waits for it: another page, or the screen opened again, starts at the end */
+#define FADE_S 0.35f /* how long a pop's flag stays: longer than its animations (tools/ui_tamer.py) */
+#define RUN 32.0f    /* the parts of a line in 16:9: out of the skill before (and TIER more for each tier it skips), and into this one */
+#define TIER 62.5f
+#define REACH 8.0f
+
+typedef struct Tween {
+    float now, from, to, t, dur;
+} Tween;
+
+typedef struct Shown {
+    Tween tier, row;    /* the cursor */
+    Tween answer, list; /* the answer's bar, the achievements' first row */
+    Tween points, progress;
+    float rank[NUT_NODES], line[NUT_NODES][2], leg[NUT_NODES][2][3]; /* leg: how much of each part of the line is lit */
+    int look[NUT_NODES], gained[NUT_NODES], pop[NUT_NODES];          /* look: its state on screen; pop: 1 a rank more or open, 2 all of them, 3 closed */
+    float pop_t[NUT_NODES], flash_t, scroll;
+    int turned[2], flash, count[4], points_now; /* turned: how many times the page went on and back */
+    Uint64 at;
+} Shown;
+static Shown s_a;
+
+static void snap(Tween *w, float to) {
+    w->now = w->from = w->to = to, w->t = w->dur = 1;
+}
+
+static void aim(Tween *w, float to, float dur) {
+    if (to != w->to) w->from = w->now, w->to = to, w->t = 0, w->dur = dur;
+}
+
+static void step(Tween *w, float dt) {
+    float u;
+
+    w->t += dt;
+    u = 1 - SDL_clamp(w->t / w->dur, 0.0f, 1.0f);
+    w->now = w->to + (w->from - w->to) * u * u;
+}
+
+/* V nearer to TO, at UP or DOWN a second */
+static float near_to(float v, float to, float up, float down, float dt) {
+    return v < to ? SDL_min(v + up * dt, to) : SDL_max(v - down * dt, to);
+}
+
+static void pop(int i, int kind) {
+    s_a.pop[i] = kind, s_a.pop_t[i] = FADE_S;
+}
+
+/* the branch as it is, at once */
+static void settle(void) {
     int i, k;
 
+    for (i = 0; i < NUT_NODES; i++) {
+        s_a.rank[i] = (float)s_t.node_rank[i], s_a.look[i] = s_t.node_state[i], s_a.gained[i] = s_a.pop[i] = 0;
+        for (k = 0; k < 2; k++) s_a.line[i][k] = (float)s_t.node_lit[i][k];
+    }
+    if (s_t.sel >= 0) snap(&s_a.tier, (float)s_t.node_tier[s_t.sel]), snap(&s_a.row, (float)s_t.node_row[s_t.sel]);
+}
+
+/* a push came: WAS is the one before, OPENED it is the first */
+static void moved(const NativeUiTamer *was, int opened) {
+    int i;
+
+    if (opened) {
+        snap(&s_a.points, (float)s_t.points), s_a.flash = 0;
+        s_a.at = s_at;
+    } else if (s_t.points != was->points) {
+        aim(&s_a.points, (float)s_t.points, 0.3f), s_a.flash = 1, s_a.flash_t = 0.6f;
+    }
+    if (opened || s_t.page != was->page) {
+        if (!opened) s_a.turned[(s_t.page - was->page + 7) % 7 > 3]++;
+        settle();
+        snap(&s_a.progress, 0), snap(&s_a.list, (float)s_t.feat_first);
+    } else {
+        for (i = 0; i < s_t.nnodes; i++) s_a.gained[i] |= s_t.node_rank[i] > was->node_rank[i];
+    }
+    if (s_t.ask && !was->ask) snap(&s_a.answer, (float)s_t.answer);
+    if (s_t.sel >= 0) aim(&s_a.tier, (float)s_t.node_tier[s_t.sel], 0.09f), aim(&s_a.row, (float)s_t.node_row[s_t.sel], 0.09f);
+    aim(&s_a.answer, (float)s_t.answer, 0.08f);
+    aim(&s_a.list, (float)s_t.feat_first, 0.1f);
+    aim(&s_a.progress, (float)s_t.progress, 0.45f);
+}
+
+static void step_nodes(float dt) {
+    int i, k, busy = 0;
+
+    for (i = 0; i < s_t.nnodes; i++) {
+        s_a.rank[i] = near_to(s_a.rank[i], (float)s_t.node_rank[i], 1 / 0.16f, 1 / 0.05f, dt);
+        busy |= s_a.rank[i] != (float)s_t.node_rank[i];
+        if (s_a.pop[i] != 0 && (s_a.pop_t[i] -= dt) <= 0) s_a.pop[i] = 0;
+    }
+    for (i = 0; i < s_t.nnodes; i++) {
+        int there = !busy;
+
+        for (k = 0; k < 2; k++) {
+            float run = RUN + (float)(s_t.line_tiers[i][k] - 1) * TIER, climb = (float)SDL_abs(s_t.line_rows[i][k]) * 7.5f, at;
+
+            if (!busy) s_a.line[i][k] = near_to(s_a.line[i][k], (float)s_t.node_lit[i][k], 1 / 0.3f, 1 / 0.12f, dt);
+            there &= s_t.line_tiers[i][k] == 0 || s_a.line[i][k] == (float)s_t.node_lit[i][k];
+            at = s_a.line[i][k] * (run + climb + REACH);
+            s_a.leg[i][k][0] = SDL_clamp(at / run, 0.0f, 1.0f);
+            s_a.leg[i][k][1] = climb > 0 ? SDL_clamp((at - run) / climb, 0.0f, 1.0f) : 1.0f;
+            s_a.leg[i][k][2] = SDL_clamp((at - run - climb) / REACH, 0.0f, 1.0f);
+        }
+        if (there && (s_a.gained[i] || s_a.look[i] != s_t.node_state[i])) {
+            pop(i, s_t.node_state[i] < s_a.look[i] ? 3 : s_t.node_state[i] == NUT_FULL ? 2 : 1);
+            s_a.gained[i] = 0, s_a.look[i] = s_t.node_state[i];
+        }
+    }
+}
+
+static void animate(void) {
+    Uint64 now = SDL_GetTicks();
+    float dt = (float)SDL_min(now - s_a.at, 100) / 1000;
+
+    s_a.at = now;
+    step(&s_a.tier, dt), step(&s_a.row, dt), step(&s_a.answer, dt), step(&s_a.list, dt), step(&s_a.points, dt), step(&s_a.progress, dt);
+    step_nodes(dt);
+    if (s_a.flash && (s_a.flash_t -= dt) <= 0) s_a.flash = 0;
+    s_a.scroll = SDL_clamp((float)s_t.feat_first - s_a.list.now, -1.0f, 1.0f);
+    s_a.points_now = (int)(s_a.points.now + 0.5f);
+    SDL_memcpy(s_a.count, s_t.count, sizeof s_a.count);
+    s_a.count[2] += s_t.points - s_a.points_now, s_a.count[3] = s_a.points_now; /* spent and free */
+}
+
+void native_ui_tamer(const NativeUiTamer *t) {
+    static NativeUiTamer was;
+    int i, k, opened = s_at == 0 || SDL_GetTicks() - s_at >= SHOW_MS;
+
+    was = s_t;
     s_t = *t;
     s_at = SDL_GetTicks();
     place();
@@ -83,11 +211,16 @@ void native_ui_tamer(const NativeUiTamer *t) {
         }
     }
     place_keys();
+    moved(&was, opened);
 }
 
-enum { K_NUM, K_STR, K_NODES, K_NEEDS, K_FOUR, K_FEATS, K_HAS, K_BADGE };
+enum { K_NUM, K_INT, K_FLOAT, K_STR, K_NODES, K_NEEDS, K_FOUR, K_FEATS, K_HAS, K_BADGE };
 
 #define O(f) offsetof(NativeUiTamer, f)
+#define A(f) offsetof(Shown, f) /* K_INT and K_FLOAT: of what is on screen now */
+#define A1(name, lo, hi, kind, f, desc) X(name, UI_T_NUM, lo, hi, desc, kind, A(f), 0, 0)
+#define AN(name, lo, hi, kind, f, desc) X(name, UI_T_NUM, lo, hi, desc, kind, A(f), sizeof(s_a.look[0]), NUT_NODES)
+#define AL(name, k, part, desc) X(name, UI_T_NUM, 0, 1, desc, K_FLOAT, A(leg[0][k][part]), sizeof(s_a.leg[0]), NUT_NODES)
 #define N1(name, lo, hi, f, desc) X(name, UI_T_NUM, lo, hi, desc, K_NUM, O(f), 0, 0)
 #define S1(name, f, desc) X(name, UI_T_STR, 0, 0, desc, K_STR, O(f), 0, 0)
 #define NN(name, lo, hi, f, n, desc) X(name, UI_T_NUM, lo, hi, desc, K_NUM, O(f), sizeof(s_t.f[0]), n)
@@ -99,10 +232,15 @@ enum { K_NUM, K_STR, K_NODES, K_NEEDS, K_FOUR, K_FEATS, K_HAS, K_BADGE };
     S1("tamer.page_name", page_name, "The page's name") \
     S1("tamer.page_points", page_points, "The points spent in the branch, of all it takes; empty in the summary") \
     S1("tamer.points_label", points_label, "The word for the points") \
-    N1("tamer.points", 0, 114, points, "The points free") \
+    A1("tamer.points", 0, 114, K_INT, points_now, "The points free, counting up or down to it") \
+    A1("tamer.points_flash", 0, 1, K_INT, flash, "1: they just changed") \
+    A1("tamer.turned_on", 0, 9999, K_INT, turned[0], "How many times the page went on: for an animation on its change") \
+    A1("tamer.turned_back", 0, 9999, K_INT, turned[1], "And back") \
+    N1("tamer.refuse", 0, 1, refuse, "1: it says there are no points for it") \
     S1("tamer.help", help, "The foot's text: the skill's, a question or a message, up to two lines") \
     N1("tamer.ask", 0, 1, ask, "1: it asks, yes or no") \
     N1("tamer.answer", 0, 1, answer, "The answer under the cursor: 0 yes, 1 no") \
+    A1("tamer.answer_y", 0, 1, K_FLOAT, answer.now, "Where its bar is, on its way from one to the other") \
     S1("tamer.yes", yes, "The first answer") \
     S1("tamer.no", no, "The second answer") \
     S1("tamer.arrows", arrows, "The foot: the directions' icons, empty when they do nothing") \
@@ -123,10 +261,17 @@ enum { K_NUM, K_STR, K_NODES, K_NEEDS, K_FOUR, K_FEATS, K_HAS, K_BADGE };
     X("tamer.tier", UI_T_LIST, 0, 4, "The tiers", K_FOUR, 0, 0, 0) \
     SN("tamer.tier[].name", tier, 4, "What opens it: the start or a badge") \
     X("tamer.node", UI_T_LIST, 0, NUT_NODES, "The branch's skills, in the tree's order", K_NODES, 0, 0, 0) \
-    NN("tamer.node[].state", 0, 4, node_state, NUT_NODES, "0 closed, 1 missing a skill before it, 2 to buy, 3 with a rank, 4 with all") \
-    NN("tamer.node[].rank", 0, 3, node_rank, NUT_NODES, "Its rank") \
-    NN("tamer.node[].lit1", 0, 1, node_lit, NUT_NODES, "1: the line from the first skill it needs is lit") \
-    X("tamer.node[].lit2", UI_T_NUM, 0, 1, "1: the second's", K_NUM, O(node_lit[0][1]), sizeof(s_t.node_lit[0]), NUT_NODES) \
+    AN("tamer.node[].state", 0, 4, K_INT, look, "0 closed, 1 missing a skill before it, 2 to buy, 3 with a rank, 4 with all") \
+    AN("tamer.node[].rank", 0, 3, K_FLOAT, rank, "Its rank, with a fraction while it fills") \
+    AN("tamer.node[].pop", 0, 3, K_INT, pop, "For a moment: 1 it opened or has a rank more, 2 it has them all, 3 it closed") \
+    X("tamer.node[].lit1", UI_T_NUM, 0, 1, "How much of the line from the first skill it needs is lit", K_FLOAT, A(line), sizeof(s_a.line[0]), NUT_NODES) \
+    X("tamer.node[].lit2", UI_T_NUM, 0, 1, "The second's", K_FLOAT, A(line[0][1]), sizeof(s_a.line[0]), NUT_NODES) \
+    AL("tamer.node[].run1", 0, 0, "The same by its parts: across, out of that skill") \
+    AL("tamer.node[].climb1", 0, 1, "Up or down") \
+    AL("tamer.node[].reach1", 0, 2, "Across, into this one") \
+    AL("tamer.node[].run2", 1, 0, "The second's") \
+    AL("tamer.node[].climb2", 1, 1, "The second's") \
+    AL("tamer.node[].reach2", 1, 2, "The second's") \
     NN("tamer.node[].tier", 1, 4, node_tier, NUT_NODES, "The column it is in") \
     NN("tamer.node[].row", 0, 12, node_row, NUT_NODES, "How far down it is, in quarters of a row") \
     NN("tamer.node[].ranks", 1, 3, node_ranks, NUT_NODES, "The ranks it has") \
@@ -138,6 +283,8 @@ enum { K_NUM, K_STR, K_NODES, K_NEEDS, K_FOUR, K_FEATS, K_HAS, K_BADGE };
     N1("tamer.choice_row", 0, 12, choice_row, "The upper of the last tier's two skills, only one of which can be had, as its row") \
     N1("tamer.choice_rows", 0, 12, choice_rows, "How far down the other is") \
     N1("tamer.sel", -1, NUT_NODES - 1, sel, "The skill under the cursor, -1 none") \
+    A1("tamer.sel_tier", 1, 4, K_FLOAT, tier.now, "The cursor's column, on its way to the skill's") \
+    A1("tamer.sel_row", 0, 12, K_FLOAT, row.now, "Its row, in quarters") \
     S1("tamer.name", name, "The chosen skill's name") \
     N1("tamer.name_h", 14, 27, name_h[0], "The height of its lines, 16:9") \
     N1("tamer.name_hn", 14, 27, name_h[1], "The height of its lines, 4:3") \
@@ -165,10 +312,10 @@ enum { K_NUM, K_STR, K_NODES, K_NEEDS, K_FOUR, K_FEATS, K_HAS, K_BADGE };
     S1("tamer.level", level, "The Tamer's level") \
     S1("tamer.next_level_label", next_level_label, "The word for the next level") \
     S1("tamer.next_level", next_level, "The EXP to it") \
-    N1("tamer.progress", 0, 1000, progress, "How much of the level is done") \
+    A1("tamer.progress", 0, 1000, K_FLOAT, progress.now, "How much of the level is done; it fills when the page opens") \
     X("tamer.count", UI_T_LIST, 0, 4, "The points: from levels, from achievements, spent, free", K_FOUR, 0, 0, 0) \
     SN("tamer.count[].label", count_label, 4, "Its words") \
-    NN("tamer.count[].value", 0, 114, count, 4, "How many") \
+    X("tamer.count[].value", UI_T_NUM, 0, 114, "How many", K_INT, A(count), sizeof(int), 4) \
     X("tamer.badge", UI_T_LIST, 0, 4, "The badges", K_FOUR, 0, 0, 0) \
     SN("tamer.badge[].name", badge, 4, "Whose it is") \
     X("tamer.badge[].got", UI_T_NUM, 0, 1, "1: the player has it", K_BADGE, O(badges), 0, 4) \
@@ -177,6 +324,8 @@ enum { K_NUM, K_STR, K_NODES, K_NEEDS, K_FOUR, K_FEATS, K_HAS, K_BADGE };
     S1("tamer.feats_label", feats_label, "The achievements' heading") \
     S1("tamer.feats", feats, "How many are done, of all") \
     N1("tamer.feat_first", 0, 6, feat_first, "The first achievement on the list") \
+    A1("tamer.feat_at", 0, 6, K_FLOAT, list.now, "The same for the scroll bar, on its way") \
+    A1("tamer.feat_scroll", -1, 1, K_FLOAT, scroll, "How many rows the list still has to move") \
     X("tamer.feat", UI_T_LIST, 0, NUT_FEATS, "The achievements on the list", K_FEATS, 0, 0, 0) \
     SN("tamer.feat[].name", feat, NUT_FEATS, "Its name, or ????? until it is done") \
     NN("tamer.feat[].got", 0, 1, feat_got, NUT_FEATS, "1: it is done")
@@ -194,11 +343,13 @@ static const struct {
 
 static int get(int id, const int idx[2], UiValue *o) {
     int rows = META[id].rows ? META[id].rows : 1, r = SDL_clamp(idx[0], 0, rows - 1);
-    const char *at = (const char *)&s_t + META[id].off + (size_t)r * META[id].stride;
+    const char *at = (META[id].kind == K_INT || META[id].kind == K_FLOAT ? (const char *)&s_a : (const char *)&s_t) + META[id].off + (size_t)r * META[id].stride;
 
     o->type = DEFS[id].type == UI_T_STR ? UI_T_STR : UI_T_NUM;
     switch (META[id].kind) {
-    case K_NUM: o->num = *(const int *)at; break;
+    case K_NUM:
+    case K_INT: o->num = *(const int *)at; break;
+    case K_FLOAT: o->num = *(const float *)at; break;
     case K_STR: o->str = at; break;
     case K_NODES: o->num = s_t.nnodes; break;
     case K_NEEDS: o->num = s_t.nneeds; break;
@@ -211,6 +362,7 @@ static int get(int id, const int idx[2], UiValue *o) {
 }
 
 static void update(void) {
+    animate();
     ui_game_show("field_tamer", SDL_GetTicks() - s_at < SHOW_MS);
 }
 

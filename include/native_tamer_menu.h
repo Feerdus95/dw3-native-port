@@ -322,6 +322,7 @@ static void pushTamerAsk(NativeUiTamer *t, s32 ask, s32 answer, s32 id) {
         break;
     case TAMER_SAY_NO_POINTS:
         TAMER_TEXT(NTT_NO_POINTS, t->help);
+        t->refuse = 1;
         break;
     case TAMER_SAY_NEEDED:
         TAMER_TEXT(NTT_NEEDED, t->help);

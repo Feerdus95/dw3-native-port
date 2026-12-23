@@ -52,6 +52,7 @@ TESTS = {
     "sources": None,
     "renderers": ["platform/ui_gl.c"] + [f"platform/{d}/{p.name}" for d in ("gl", "d3d12") for p in sorted((NATIVE / "platform" / d).glob("*.c"))],
     "tamer": [],
+    "tamer_screen": [],  # the test includes platform/ui_field_tamer.c, on a clock of its own
     "launch_slots": [],  # the test includes platform/launch_slots.c, to reach its static editor
 }
 BY_HAND = {"renderers"}  # needs a graphics card, and --x64

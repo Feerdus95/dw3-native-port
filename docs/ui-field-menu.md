@@ -209,6 +209,9 @@ with what it is, is in `bindings.tsv` (`tamer.*`).
 | `tamer.node` | the branch's skills; `tier` is the column and `row` the place in it, in quarters of a row (`include/native_tamer_look.h`), `state` its look |
 | `tamer.node[].tiers1`, `.from1` (and `2`) | the line from a skill it needs: the tiers it crosses and the rows it climbs |
 | `tamer.name_h`, `.need[].y` and the ones in `n` | the skill's panel makes room for texts of two lines, 16:9 and 4:3 |
-| `tamer.feat` | the achievements on the list, `feat_first` the first |
+| `tamer.feat` | the achievements on the list, `feat_first` the first; `feat_scroll` the rows it still has to move and `feat_at` the scroll bar's place |
+| `tamer.node[].rank`, `.state`, `.lit1`, `.run1`, `.climb1`, `.reach1` (and `2`) | what is on screen, on its way to the game's: the rank fills, then the line by its three parts, then the skill it reaches changes. Another page, or opening the screen, starts at the end |
+| `tamer.node[].pop`, `.points_flash`, `.refuse`, `.turned_on`, `.turned_back` | what the animations start on (`when`, or `change` for the last two) |
+| `tamer.sel_tier`, `.sel_row`, `.answer_y` | the cursors, on their way |
 
 Its texts are 422 on in `packs_text` (`NTT_*`). The original interface's theme writes them in the game's own font, the Japanese ones too.

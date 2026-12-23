@@ -119,6 +119,7 @@ typedef struct NativeUiTamer {
     int points; /* free */
     char help[200];
     int ask, answer; /* 1: it asks, and the answer under the cursor (0 yes) */
+    int refuse; /* 1: it says there are no points for it */
     char yes[16], no[16];
     int can_upgrade, can_respec;
     char hint_upgrade[24], hint_respec[24], hint_back[24]; /* cross (also what it does while it asks), square, triangle */
