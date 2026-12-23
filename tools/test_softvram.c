@@ -336,6 +336,28 @@ static void test_shadows(void) {
     s_fight = g_depth = g_draw_layer = 0;
 }
 
+/* the cards' back (card_back.c): replaced in a texture with the game's palette in its place, and in no other */
+static void test_card_back(void) {
+    static const uint16_t GREEN[16] = {0, 0x1C20, 0x24A2, 0x2880, 0x1903, 0x3923, 0x1586, 0x49A4, 0x1DE8, 0x1228, 0x5A08, 0x2A8D, 0x4ED2, 0x52D4, 0x5F37, 0x6F9C};
+    static uint16_t tex[256 * 64];
+    RECT r = {0x280, 0, 64, 256};
+    int i, n = 0;
+
+    memset(tex, 0x11, sizeof tex);
+    LoadImage(&r, (uint32_t *)tex);
+    for (i = 0; i < 256 * 64; i++) n += g_vram[i / 64 * VRAM_W + 0x280 + i % 64] != tex[i];
+    assert(n == 0);
+    memcpy(&tex[244 * 64], GREEN, sizeof GREEN); /* the album's */
+    LoadImage(&r, (uint32_t *)tex);
+    for (i = 0; i < 256 * 64; i++) {
+        int x = i % 64, y = i / 64, back = x >= 47 && x < 57 && y < 46, clut = x > 0 && x < 16 && y >= 244 && y <= 246;
+
+        n += g_vram[y * VRAM_W + 0x280 + x] != tex[i];
+        assert(back || clut || g_vram[y * VRAM_W + 0x280 + x] == tex[i]);
+    }
+    assert(n > 400);
+}
+
 int main(int argc, char **argv) {
     static uint16_t eager[VRAM_W * VRAM_H], queued[VRAM_W * VRAM_H];
     int i, diff = 0;
@@ -344,6 +366,8 @@ int main(int argc, char **argv) {
     setvbuf(stdout, NULL, _IONBF, 0);
     test_hires();
     ResetGraph(0);
+    test_card_back();
+    ClearImage(&(RECT){0, 0, VRAM_W, VRAM_H}, 0, 0, 0);
     test_unseen();
     test_shadows();
     ResetGraph(0);

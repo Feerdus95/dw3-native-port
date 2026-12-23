@@ -31,14 +31,14 @@ TESTS = {
     "species": ["platform/ui_digimon.c", "platform/json.c"],
     "forms": ["platform/forms.c"],
     "layout": ["platform/layout.c"],
-    "ui": ["platform/ui_disc.c", "platform/ui_status.c", "platform/ui_doc.c", "platform/ui_expr.c", "platform/ui_geom.c", "platform/ui_text.c", "platform/ui_frame.c", "platform/ui_battle.c", "platform/json.c", "platform/ui_cards_data.c", "platform/ui_cards_deck_disc.c", "platform/ui_cards_shop_disc.c", "platform/ui_cards_duel_disc.c"],
+    "ui": ["platform/ui_disc.c", "platform/ui_status.c", "platform/ui_doc.c", "platform/ui_expr.c", "platform/ui_geom.c", "platform/ui_text.c", "platform/ui_frame.c", "platform/ui_battle.c", "platform/json.c", "platform/ui_cards_data.c", "platform/ui_cards_deck_disc.c", "platform/ui_cards_shop_disc.c", "platform/ui_cards_duel_disc.c", "platform/card_back.c"],
     "menuedit": [],  # the test includes platform/menuedit.c, to reach its static snap
     "memcard_forms": ["platform/memcard.c", "platform/forms.c"],
     "dw3x": ["platform/forms.c"],
     "gte": [],
     "ff": [],  # the test includes platform/etc.c
     "tween": [],  # the test includes platform/tween.c, on a clock of its own
-    "softvram": ["platform/gpu_draw.c", "platform/gpu.c"],
+    "softvram": ["platform/gpu_draw.c", "platform/gpu.c", "platform/card_back.c"],
     "technique_visuals": ["platform/technique_visuals.c"],
     "stagefx": ["platform/stagefx.c", "platform/json.c"],
     "propcache": ["platform/json.c"],  # the test includes platform/stagefx.c

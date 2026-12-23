@@ -14,7 +14,7 @@ OUT = NATIVE / ("build-uiedit-x64" if X64 else "build-uiedit")
 OBJ = OUT / "obj"
 SDL = NATIVE / f"third_party/SDL3-3.4.16/{ARCH}-w64-mingw32"
 IMGUI = NATIVE / "uiedit/vendor/imgui"
-RUNTIME = ["ui_disc", "ui_cards_data", "ui_cards_deck_disc", "ui_cards_shop_disc", "ui_cards_duel_disc", "ui_status", "ui_doc", "ui_expr", "ui_geom", "ui_text", "ui_frame", "ui_gl", "json"]
+RUNTIME = ["ui_disc", "ui_cards_data", "ui_cards_deck_disc", "ui_cards_shop_disc", "ui_cards_duel_disc", "card_back", "ui_status", "ui_doc", "ui_expr", "ui_geom", "ui_text", "ui_frame", "ui_gl", "json"]
 
 
 def tool(name):

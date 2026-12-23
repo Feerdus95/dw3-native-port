@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The cards have the back of the real ones**, blue with the Digimon logo: Digital Card Battle's picture, in the place of the original's green one. In the album (the cards not seen yet), in the card battle (face-down cards, and the little pile of the deck to match) and as Cardmon's sign on both minimaps and their legend. In both interfaces.
+
 ## v1.9.1
 
 - **The TAMER screen moves** (both interfaces). A skill's rank fills, the line from it lights up to the next skill and that one opens; taken back, the same the other way. The cursor slides, the pages come in from their side, the points count up and down, and the cost shakes when there are no points for it. The buttons never wait for it.

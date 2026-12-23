@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
+#include "card_back.h"
 
 uint16_t *g_vram;
 SAVED DISPENV g_disp;
@@ -79,6 +80,7 @@ int LoadImage(RECT *r, uint32_t *p) {
     for (y = 0; y < r->h && r->y + y < VRAM_H; y++) {
         memcpy(&g_vram[(r->y + y) * VRAM_W + r->x], src + y * r->w, (size_t)r->w * 2);
     }
+    card_back_load(g_vram, r->x, r->y, r->w, r->h);
     gfx_vram_dirty(r->x, r->y, r->w, r->h);
     gfx_refresh(r->x, r->y, r->w, r->h);
     return 0;

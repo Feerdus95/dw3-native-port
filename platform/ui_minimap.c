@@ -9,6 +9,7 @@
 #include "ui_int.h"
 #include "ui_cards.h"
 #include "platform.h"
+#include "card_back.h"
 #include "../include/native_ui_minimap.h"
 
 #define SHOW_MS 120  /* the screen outlives its last push by this */
@@ -179,8 +180,8 @@ static int in_tri(const float *t, float x, float y) {
     return (a >= 0 && b >= 0 && c >= 0) || (a <= 0 && b <= 0 && c <= 0);
 }
 
-enum { DISC, DIAMOND, CARD, TRIS };
-/* A shape round X, Y (units from the map's corner), r its reach (CARD: its half height); TRIS: n triangles of 6 numbers each in tri, units too */
+enum { DISC, DIAMOND, TRIS };
+/* A shape round X, Y (units from the map's corner), r its reach; TRIS: n triangles of 6 numbers each in tri, units too */
 static void shape(const View *v, int kind, float X, float Y, float r, const float *tri, int n, Col c) {
     int x0 = (int)SDL_floorf((X - r) * v->k) + v->lip, x1 = (int)SDL_ceilf((X + r) * v->k) + v->lip, y0 = (int)SDL_floorf((Y - r) * v->k) + v->lip,
         y1 = (int)SDL_ceilf((Y + r) * v->k) + v->lip, x, y, i, t;
@@ -194,7 +195,6 @@ static void shape(const View *v, int kind, float X, float Y, float r, const floa
 
                 if (kind == DISC) in += dx * dx + dy * dy <= r * r;
                 else if (kind == DIAMOND) in += SDL_fabsf(dx) + SDL_fabsf(dy) <= r;
-                else if (kind == CARD) in += SDL_fabsf(dx) <= r * 0.775f && SDL_fabsf(dy) <= r && SDL_fabsf(dx) + SDL_fabsf(dy) <= r * 1.65f;
                 else for (t = 0; t < n; t++) {
                     if (in_tri(tri + t * 6, ux, uy)) {
                         in++;
@@ -256,7 +256,7 @@ static int pulse(const NativeUiMinimap *m, int *level, float *phase, int *x, int
 }
 
 /* --- the smooth look --- */
-static const Col NIGHT = {8, 10, 48}, RIM = {142, 214, 255}, DARK = {0, 0, 41}, WHITE = {255, 255, 255}, GOLD = {255, 216, 74}, GOAL = {255, 112, 40}, CARDMON = {255, 118, 222}, CARD_MARK = {226, 62, 180};
+static const Col NIGHT = {8, 10, 48}, RIM = {142, 214, 255}, DARK = {0, 0, 41}, WHITE = {255, 255, 255}, GOLD = {255, 216, 74}, GOAL = {255, 112, 40}, CARDMON = {255, 118, 222};
 static const Col SENSOR[3] = {{52, 240, 168}, {255, 216, 74}, {255, 55, 13}};
 static const Col CLIMB = {64, 226, 196}, DROP = {186, 140, 255};
 
@@ -363,6 +363,33 @@ static void smooth_step(const View *v, float X, float Y, float h, int kind) {
     }
 }
 
+/* Cardmon's card: the back of the cards (card_back.c), w x h units round X, Y, in a dark rim */
+static void card(const View *v, float X, float Y, float w, float h, float rim) {
+    enum { N = 6 }; /* takes a pixel, each way */
+    float hw = w / 2 + rim, hh = h / 2 + rim;
+    int x0 = (int)SDL_floorf((X - hw) * v->k) + v->lip, x1 = (int)SDL_ceilf((X + hw) * v->k) + v->lip, y0 = (int)SDL_floorf((Y - hh) * v->k) + v->lip,
+        y1 = (int)SDL_ceilf((Y + hh) * v->k) + v->lip, x, y, i;
+
+    for (y = SDL_max(y0, v->lip); y < SDL_min(y1, v->h - v->lip); y++) {
+        for (x = SDL_max(x0, v->lip); x < SDL_min(x1, v->w - v->lip); x++) {
+            int n = 0, all = 0, r = 0, g = 0, b = 0;
+
+            for (i = 0; i < N * N; i++) {
+                float dx = (x - v->lip + (i % N + 0.5f) / N) / v->k - X, dy = (y - v->lip + (i / N + 0.5f) / N) / v->k - Y;
+                int u = (int)SDL_floorf((dx / w + 0.5f) * CARD_BACK_W), t = (int)SDL_floorf((dy / h + 0.5f) * CARD_BACK_H);
+                uint32_t c = u >= 0 && t >= 0 && u < CARD_BACK_W && t < CARD_BACK_H ? card_back_at(u, t) : 0xFFFFFFFFu;
+                int q;
+
+                if (SDL_fabsf(dx) > hw || SDL_fabsf(dy) > hh) continue;
+                if (c == 0xFFFFFFFFu) c = (uint32_t)(DARK.r << 16 | DARK.g << 8 | DARK.b);
+                q = c >> 16 > (c & 255) ? 3 : 1; /* the logo's yellow counts more: it is what is left of it at this size */
+                n++, all += q, r += (int)(c >> 16) * q, g += (int)(c >> 8 & 255) * q, b += (int)(c & 255) * q;
+            }
+            if (n) blend(v->px + ((size_t)y * v->w + x) * 4, (Col){(uint8_t)(r / all), (uint8_t)(g / all), (uint8_t)(b / all)}, n * 255 / (N * N));
+        }
+    }
+}
+
 static void smooth_signs(const View *v, const NativeUiMinimap *m) {
     float X, Y, b = 0.5f + 0.5f * SDL_sinf((float)(SDL_GetTicks() % 1000) / 1000.0f * 2 * SDL_PI_F);
     int i;
@@ -397,9 +424,9 @@ static void smooth_signs(const View *v, const NativeUiMinimap *m) {
     if (m->cardmon) {
         float Zx, Zy;
 
-        if (!card_at(v, m, 5.5f, 8, &X, &Y, &Zx, &Zy)) { /* a tip toward it, clear of the card's corners */
+        if (!card_at(v, m, 6.5f, 10, &X, &Y, &Zx, &Zy)) { /* a tip toward it, clear of the card's corners */
             float a = SDL_atan2f(Zy - Y, Zx - X), c = SDL_cosf(a), s = SDL_sinf(a), t[6];
-            static const float TIP[2][3] = {{7.8f, 3, 4.2f}, {6.9f, 3, 2.9f}}; /* its point, its foot and half the foot's width */
+            static const float TIP[2][3] = {{9.8f, 4, 5}, {8.8f, 4, 3.6f}}; /* its point, its foot and half the foot's width */
             int j;
 
             for (j = 0; j < 2; j++) {
@@ -407,10 +434,10 @@ static void smooth_signs(const View *v, const NativeUiMinimap *m) {
 
                 t[0] = X + c * q[0], t[1] = Y + s * q[0], t[2] = X + c * q[1] - s * q[2], t[3] = Y + s * q[1] + c * q[2];
                 t[4] = X + c * q[1] + s * q[2], t[5] = Y + s * q[1] - c * q[2];
-                shape(v, TRIS, X, Y, 8, t, 1, j ? CARDMON : DARK);
+                shape(v, TRIS, X, Y, 10, t, 1, j ? CARDMON : DARK);
             }
         }
-        shape(v, CARD, X, Y, 4, NULL, 0, DARK), shape(v, CARD, X, Y, 3.25f, NULL, 0, WHITE), shape(v, DIAMOND, X, Y, 1.8f, NULL, 0, CARD_MARK);
+        card(v, X, Y, 9, 10.35f, 0.6f);
     }
     X = unit_x(v, m->x), Y = unit_y(v, m->y);
     smooth_arrow(v, X, Y, m->dir, 5.4f, 4.7f, 1.7f, DARK), smooth_arrow(v, X, Y, m->dir, 4.1f, 3.4f, 1, WHITE);
@@ -454,7 +481,6 @@ static const char *const G_EXIT[] = {"..k..", ".kyk.", "kyyyk", ".kyk.", "..k.."
 static const char *const G_GOAL[2][7] = {{"..kkk..", ".krrrk.", "krwwwrk", "krwwwrk", "krwwwrk", ".krrrk.", "..kkk.."},
                                          {".......", "..kkk..", ".krrrk.", ".krwrk.", ".krrrk.", "..kkk..", "......."}};
 
-static const char *const G_CARD[] = {".kkkkk.", ".kwwwk.", ".kwbwk.", ".kbbbk.", ".kwbwk.", ".kwwwk.", ".kkkkk."};
 static const char *const G_DROP[] = {".....", "kkkkk", "kvvvk", ".kvk.", "..k.."};
 
 static void dot(const View *v, int x, int y, char c) {
@@ -578,8 +604,8 @@ static void pixel_signs(const View *v, const NativeUiMinimap *m) {
     if (m->cardmon) {
         float Zx, Zy;
 
-        card_at(v, m, 5, 5, &X, &Y, &Zx, &Zy);
-        glyph(v, X, Y, G_CARD, 7);
+        card_at(v, m, 7, 7, &X, &Y, &Zx, &Zy);
+        card(v, SDL_floorf(X) + 0.5f, SDL_floorf(Y), 9, 10, 1); /* whole pixels */
     }
     pixel_arrow(v, unit_x(v, m->x), unit_y(v, m->y), m->dir);
 }

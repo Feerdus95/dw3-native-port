@@ -400,14 +400,12 @@ def minimap():
     sign("mm_exit.png", [("diamond", 3.5, RULE_DARK), ("diamond", 2.5, 0xFFD84A)])
     sign("mm_person.png", [("disc", 2.2, RULE_DARK), ("disc", 1.5, 0xFFFFFF)])
     sign("mm_goal.png", [("disc", 3.7, RULE_DARK), ("disc", 3, 0xFF7028), ("disc", 1.4, 0xFFFFFF)])
-    sign("mm_cardmon.png", [("card", 4, RULE_DARK), ("card", 3.25, 0xFFFFFF), ("diamond", 1.8, 0xE23EB4)])
     sign("mm_climb.png", [("box", 3.5, RULE_DARK), ("ladder", 0, 0x40E2C4)])  # as platform/ui_minimap.c's smooth_step
     sign("mm_drop.png", [("down", 3.6, RULE_DARK), ("down", 2.5, 0xBA8CFF)])
 
     ink = {"k": rgba(0x180839), "y": rgba(0xFFDE00), "r": rgba(0xDE0000), "w": rgba(0xFFFFFF), "b": rgba(0x0094CE), "g": rgba(0x00E6A0), "v": rgba(0xBE78FF), ".": CLEAR}
     for name, rows in (("exit", ["..k..", ".kyk.", "kyyyk", ".kyk.", "..k.."]), ("person", ["kkkk", "kwwk", "kwwk", "kkkk"]),
                        ("goal", ["..kkk..", ".krrrk.", "krwwwrk", "krwwwrk", "krwwwrk", ".krrrk.", "..kkk.."]),
-                       ("cardmon", ["kkkkk", "kwwwk", "kwbwk", "kbbbk", "kwbwk", "kwwwk", "kkkkk"]),
                        ("climb", ["kkkkk", "kgkgk", "kgggk", "kgkgk", "kgggk", "kgkgk", "kkkkk"]), ("drop", ["kkkkk", "kvvvk", ".kvk.", "..k.."])):
         (OUT.parents[1] / "classic/frames").mkdir(parents=True, exist_ok=True)
         png(f"../../classic/frames/mm_{name}.png", [[ink[c] for c in row] for row in rows])

@@ -6,6 +6,7 @@
 #include <string.h>
 #include "ui_int.h"
 #include "ui_cards.h"
+#include "card_back.h"
 
 #define VW 1024
 #define VH 512
@@ -52,7 +53,10 @@ static void tim(const uint8_t *p, const uint8_t *end, int x, int y, int cx, int 
         if ((flag & 7) < 2) upload(cx, cy, u16le(p + 8), u16le(p + 10), p + 12, end);
         p += u32le(p);
     }
-    if (p + 12 <= end) upload(x, y, u16le(p + 8), u16le(p + 10), p + 12, end);
+    if (p + 12 <= end) {
+        upload(x, y, u16le(p + 8), u16le(p + 10), p + 12, end);
+        card_back_load(s_vram, x, y, u16le(p + 8), u16le(p + 10));
+    }
 }
 
 /* An archive of TIMs side by side, 0x40 halfwords apart, the RLEN ones unpacked (timLoaderLoadArchive) */

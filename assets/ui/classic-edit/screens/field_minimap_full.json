@@ -263,11 +263,11 @@
       {
        "type": "image",
        "id": "sign",
-       "src": "frames/mm_cardmon.png",
-       "x": 0,
-       "y": 3,
-       "w": 8,
-       "h": 8,
+       "src": "disc:deck/f/6",
+       "x": -1,
+       "y": 2,
+       "w": 9,
+       "h": 10.35,
        "filter": "linear"
       },
       {
@@ -621,11 +621,11 @@
       {
        "type": "image",
        "id": "sign",
-       "src": "frames/mm_cardmon.png",
-       "x": 0,
-       "y": 3,
-       "w": 8,
-       "h": 8,
+       "src": "disc:deck/f/6",
+       "x": -1,
+       "y": 2,
+       "w": 9,
+       "h": 10.35,
        "filter": "linear"
       },
       {

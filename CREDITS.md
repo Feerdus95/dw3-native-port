@@ -52,6 +52,7 @@ The native port of Digimon World 2003 builds on the work of others:
 - **[NVIDIA Streamline](https://github.com/NVIDIA-RTX/Streamline)** (headers MIT; © NVIDIA Corporation; its DLLs and the DLSS runtime under NVIDIA's own licence). The DLSS option calls it at run time from NVIDIA's DLLs, which the port does not ship (the launcher can download them from NVIDIA's release v2.14.16, checking their SHA-256); the layout of its structures is declared in `platform/d3d12/dlss_api.h`.
 
 - **Digimon World DS** (© Bandai / Bandai Namco). The battle HUD's portraits in the classic-edit theme are cut from its sprite sheets by `tools/ui_portraits.py`; BladeGarurumon, which it lacks, is other artwork of the Digimon made into a sprite by `tools/art2sprite.py`.
+- **Digimon Digital Card Battle** (© Bandai / Bandai Namco). The back of the cards, in `platform/card_back.c`, is its picture.
 
 PlayStation is a trademark of Sony Interactive Entertainment, Xbox of Microsoft and Nintendo Switch of Nintendo; the
 icons only show which button to press, and the project has no relation to them.
