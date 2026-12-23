@@ -44,3 +44,4 @@ jobs:
       - run: python build.py --selftest
       - run: python tools/package.py --selftest
       - run: python tools/discord_release.py --selftest
+      - run: python tools/release.py --selftest

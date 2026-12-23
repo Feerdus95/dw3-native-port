@@ -6,7 +6,8 @@ the disc or a save got in, or if the exe has any of the game's bytes
 (asset_scan.py). Run from anywhere: python native/tools/package.py
 (--x64: build-x64/'s exe, launcher and SDL3.dll into dist/dw2003-native-x64 and its zip;
 the vendors' DLLs the launcher downloads next to them are never taken). The UI Studio (dw3uiedit.exe,
-tools/build_uiedit.py) is not in the zip: --studio [--x64] makes its own, dist/dw2003-studio[-x64].zip."""
+tools/build_uiedit.py) is not in the zip: --studio [--x64] makes its own, dist/dw2003-studio[-x64].zip.
+--version vX.Y.Z puts it in the zip's name (tools/release.py)."""
 import shutil
 import subprocess
 import sys
@@ -17,6 +18,7 @@ import pe_release
 NATIVE = Path(__file__).resolve().parents[1]
 DIST = NATIVE / "dist"
 X64 = "--x64" in sys.argv
+SUFFIX = "-" + sys.argv[sys.argv.index("--version") + 1] if "--version" in sys.argv else ""  # of the zip's name
 BUILD = NATIVE / ("build-x64" if X64 else "build")
 OUT = DIST / ("dw2003-native-x64" if X64 else "dw2003-native")
 FILES = {
@@ -73,7 +75,7 @@ def studio():
     (out / "README.txt").write_text(f"UI Studio for the Digimon World 2003 native port ({'64' if X64 else '32'}-bit).\n"
                                     "Unzip it next to dw3launcher.exe, from the zip of the same bits (it uses that zip's SDL3.dll and its ui/ folder).\n"
                                     "The launcher's UI Studio button, or ui_live in native.ini, opens it. Credits: CREDITS.md.\n", encoding="utf-8")
-    print(f"OK {out} and {shutil.make_archive(str(out), 'zip', out)}")
+    print(f"OK {out} and {shutil.make_archive(str(out) + SUFFIX, 'zip', out)}")
 
 
 def main():
@@ -105,7 +107,7 @@ def main():
     if bad:
         shutil.rmtree(OUT)
         sys.exit(f"refused, game or player files: {bad}")
-    zip_path = shutil.make_archive(str(OUT), "zip", OUT)
+    zip_path = shutil.make_archive(str(OUT) + SUFFIX, "zip", OUT)
     print(f"OK {OUT} and {zip_path}")
 
 

@@ -436,7 +436,8 @@ Then:
 OpenGL and Direct3D 12 in one exe; `python tools/build_launcher.py --x64` its launcher, and
 `python tools/package.py --x64` its zip, `dist/dw2003-native-x64.zip`. The game's code is built with `-O2`;
 `--O0` builds it unoptimised, into a folder of its own (`build-o0/`, `build-x64-o0/`), to tell whether a bug is the
-optimiser's.
+optimiser's. `python tools/release.py X.Y.Z` does a whole release, from the changelog to the published zips
+(`--dry-run`: builds, packs and checks them alone).
 
 The first build has no `data/` yet, so its exe keeps the game's tables and can read the disc into `data/`; every build
 after that takes them out (`tools/asset_scan.py`) and writes `dw2003.fill`. `python tools/smoke.py` builds and boots the
