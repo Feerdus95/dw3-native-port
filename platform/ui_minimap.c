@@ -661,7 +661,7 @@ static UiTex *image(int id) {
     return t;
 }
 
-enum { B_SMOOTH, B_PIXEL, B_SMOOTH_FULL, B_PIXEL_FULL, B_WIDE, B_LEVEL, B_NAME, B_EXIT, B_PERSON, B_GOAL, B_HAS_GOAL, B_HIDE, B_HIDE_W, B_KEY, B_HAS_KEY, B_KEY_TEXT, B_HAS_CARDMON, B_CARDMON, B_LEGEND_X, B_LEGEND_Y, B_LEGEND_ROWS, B_HAS_CLIMB, B_CLIMB, B_HAS_DROP, B_DROP };
+enum { B_SMOOTH, B_PIXEL, B_SMOOTH_FULL, B_PIXEL_FULL, B_WIDE, B_LEVEL, B_NAME, B_EXIT, B_PERSON, B_GOAL, B_HAS_GOAL, B_HIDE, B_HIDE_W, B_KEY, B_HAS_KEY, B_KEY_TEXT, B_HAS_CARDMON, B_CARDMON, B_LEGEND_X, B_LEGEND_Y, B_LEGEND_ROWS, B_HAS_CLIMB, B_CLIMB, B_HAS_DROP, B_DROP, B_CARDMON_PACK, B_CARDMON_W };
 static const UiBindingDef DEFS[] = { /* get() reads them by place */
     {"minimap.smooth", UI_T_IMG, 0, 0, "The map round the player, 72 x 54 units and a unit round it for the sensor's line, smooth (222 x 168 pixels)"},
     {"minimap.pixel", UI_T_IMG, 0, 0, "The map round the player in the Tree Boots' radar's look, 70 x 56 units, a pixel each"},
@@ -688,6 +688,8 @@ static const UiBindingDef DEFS[] = { /* get() reads them by place */
     {"minimap.climb_label", UI_T_STR, 0, 0, "The legend's word for a ladder"},
     {"minimap.has_drop", UI_T_NUM, 0, 1, "1: the map has ledges to jump down from"},
     {"minimap.drop_label", UI_T_STR, 0, 0, "The legend's word for a ledge to jump down from"},
+    {"minimap.cardmon_pack", UI_T_STR, 0, 0, "The booster Cardmon gives in this map, by its number: 9b"},
+    {"minimap.cardmon_w", UI_T_NUM, 0, 120, "The width in units of minimap.cardmon_label and a space: where the booster goes after it"},
 };
 
 #define CARDMON_LABEL "Cardmon" /* the game's name for it, in every language a theme can show */
@@ -713,10 +715,12 @@ static int has_step(int drop) { /* 0 a ladder, 1 a ledge */
 /* The legend's entry n (a sign of 9 and its word): at fixed places with the first three alone; by their words with more, for them to fit
    the narrow window; in two rows when they don't fit in one. *row: 0, or -1 and 1 for the rows of two */
 static int legend_at(int n, int *row) {
-    const char *word[6] = {s_m.exit_label, s_m.person_label, has_goal() ? s_m.goal_label : NULL, s_m.cardmon ? CARDMON_LABEL : NULL,
+    char cardmon[sizeof CARDMON_LABEL + 1 + sizeof s_m.cardmon_pack];
+    const char *word[6] = {s_m.exit_label, s_m.person_label, has_goal() ? s_m.goal_label : NULL, s_m.cardmon ? cardmon : NULL,
                            has_step(0) ? s_m.climb_label : NULL, has_step(1) ? s_m.drop_label : NULL};
     int room = (s_ground != NULL && full_wide() ? FULL_WIDE : FULL_W) + 20 - 2 * 8, w = 0, count = 0, i, gap, x;
 
+    SDL_snprintf(cardmon, sizeof cardmon, CARDMON_LABEL " %s", s_m.cardmon_pack);
     *row = 0;
     if (word[3] == NULL && word[4] == NULL && word[5] == NULL) return 12 + 66 * n;
     for (i = 0; i < 6; i++) {
@@ -751,6 +755,8 @@ static int get(int id, const int idx[2], UiValue *o) {
     case B_HAS_GOAL: o->num = has_goal(); return 1;
     case B_HAS_CARDMON: o->num = s_m.cardmon; return 1;
     case B_CARDMON: o->str = CARDMON_LABEL; return 1;
+    case B_CARDMON_PACK: o->str = s_m.cardmon_pack; return 1;
+    case B_CARDMON_W: o->num = ui_game_text_width(CARDMON_LABEL " "); return 1;
     case B_LEGEND_X: case B_LEGEND_Y: {
         int row, x = legend_at(SDL_clamp(idx[0], 0, 5), &row);
 

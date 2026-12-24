@@ -16,6 +16,20 @@ void native_ui_log(const char *fmt, ...);
 int native_ui_map_wide(void);
 /* The game's text bytes as UTF-8 (names for the theme); stops at the end or a control code */
 void native_ui_utf8(const unsigned char *raw, char *out, int cap);
+/* Where a booster's own part of its NAME, in the game's bytes, starts: its number ("Booster 02a"), in Japanese, without one, what follows "Bo." */
+static inline int native_booster_number(const unsigned char *name) {
+    int dot = 0, i;
+
+    for (i = 0; name[i] != 0; i += name[i] == 1 && name[i + 1] != 0 ? 2 : 1) {
+        if (name[i] >= 0x04 && name[i] <= 0x0D) {
+            return i;
+        }
+        if (name[i] == 1 && name[i + 1] == 5) { /* '.' */
+            dot = i + 2;
+        }
+    }
+    return dot;
+}
 /* The same for a text of several lines (descriptions): line breaks and page breaks become spaces */
 void native_ui_text(const unsigned char *raw, char *out, int cap);
 

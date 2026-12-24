@@ -114,7 +114,7 @@
      FLAGS_00.applyAction(FIELD_VISITED_FLAG(GAME.funcs.getMode()), 1);
      mode = GAME.funcs.getPrevMode();
      /* from other than a field (0x2xx, 0x3xx), STDWTITL,
-@@ -559,6 +633,327 @@
+@@ -559,6 +633,345 @@
      }
  }
  
@@ -332,6 +332,23 @@
 +    return fighter >= FIELD_PRIZE_FIGHTERS && fighter < FIELD_PRIZE_FIGHTERS + FIELD_PRIZE_FIGHTER_COUNT ? &spots->pos : NULL;
 +}
 +
++static s32 commonPrize(s32 fighter, s32 mode);
++
++/* The booster that Cardmon gives in MODE, by its number as the item is named ("9b"): the common one; the rare one stays a surprise */
++static void minimapBooster(s32 mode) {
++    static s32 shown;
++    static s32 language;
++    s32 item = commonPrize(FIELDSTG_encounters[FIELDSTG_state.battles->battles[3]->battles[3]->encounter].enemies[0]->fighter, mode);
++    const u8 *name;
++
++    if (item != shown || language != LANGUAGE) {
++        shown = item;
++        language = LANGUAGE;
++        name = (const u8 *)getString(FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_NAMES)), item);
++        native_ui_utf8(name + native_booster_number(name), minimap.cardmon_pack, sizeof minimap.cardmon_pack);
++    }
++}
++
 +/* The characters that are things (chests, blocks, eggs, effects): not shown, a chest would give its place away */
 +static s32 minimapThing(s32 id) {
 +    static const s16 THINGS[][2] = {{33, 33}, {40, 40}, {77, 87}, {130, 131}, {153, 156}, {287, 292}, {316, 316}, {319, 319}, {328, 328},
@@ -388,6 +405,7 @@
 +    minimap.cardmon = cardmon != NULL;
 +    if (cardmon != NULL) {
 +        native_minimap_zone(cardmon->x, cardmon->y, &minimap.cardmon_x, &minimap.cardmon_y);
++        minimapBooster(mode);
 +    }
 +    minimap.nexits = 0;
 +    for (i = 0; slot != NULL && i < NUI_MM_EXITS && slot->type != 0; i++, slot++) {
@@ -442,7 +460,7 @@
  /*
   * The field's update: sets up the stage, creates the characters and the
   * NPCs, then runs the field and opens its menu. The match depends on two
-@@ -635,7 +1030,20 @@
+@@ -635,7 +1048,20 @@
          switch (task->substate) {
          case 0:
          default:
@@ -463,12 +481,13 @@
              break;
          case 1:
              if (children->menu == NULL) {
-@@ -712,11 +1120,23 @@
+@@ -712,10 +1138,24 @@
          BATTLE_SETUP.prize = rare;                                            \
      }
  
 +#ifdef NATIVE
 +s32 FIELDSTG_perfectCast;
++static s32 prizeAsked; /* the two below are asked for the common prize, by commonPrize: no roll is taken */
 +
 +/* The prize's ROLL with tamer_level: RARE_PACK takes the rolls next to 0 too, and PERFECT_CAST any of its battle */
 +static s32 rarePack(s32 roll) {
@@ -479,25 +498,53 @@
  /* The prize of an odd prize fighter in the stage of the mode: the rare item 1
     time in 32 */
  static inline void pickOddFighterPrize(s32 mode) {
-     s32 roll = RANDOM.next() & 0x1F;
- 
 +#ifdef NATIVE
-+    roll = rarePack(roll);
++    s32 roll = prizeAsked ? 1 : rarePack(RANDOM.next() & 0x1F);
++#else
+     s32 roll = RANDOM.next() & 0x1F;
 +#endif
+ 
      switch (mode) {
      case 0x21D: /* WSTAG330 */
-     default:
-@@ -844,6 +1264,9 @@
+@@ -842,7 +1282,11 @@
+ /* The prize of an even prize fighter in the stage of the mode: the rare item 1
+    time in 16 */
  static inline void pickEvenFighterPrize(s32 mode) {
-     s32 roll = RANDOM.next() & 0xF;
- 
 +#ifdef NATIVE
-+    roll = rarePack(roll);
++    s32 roll = prizeAsked ? 1 : rarePack(RANDOM.next() & 0xF);
++#else
+     s32 roll = RANDOM.next() & 0xF;
 +#endif
+ 
      switch (mode) {
      case 0x201: /* WSTAG202 */
-     default:
-@@ -974,6 +1397,9 @@
+@@ -955,6 +1399,25 @@
+     }
+ }
+ 
++#ifdef NATIVE
++/* The common prize of a prize fighter in MODE, with nothing changed */
++static s32 commonPrize(s32 fighter, s32 mode) {
++    s32 was = BATTLE_SETUP.prize;
++    s32 item;
++
++    prizeAsked = 1;
++    if (fighter & 1) {
++        pickOddFighterPrize(mode);
++    } else {
++        pickEvenFighterPrize(mode);
++    }
++    prizeAsked = 0;
++    item = BATTLE_SETUP.prize;
++    BATTLE_SETUP.prize = was;
++    return item;
++}
++#endif
++
+ /*
+  * Starts encounter FIELDSTG_encounters[encounter]: the field task
+  * (FIELD_TASK_FIELD) leaves for the battle (MODE_BATTLE, after a movie in the chapter
+@@ -974,6 +1437,9 @@
      if (task != NULL) {
          FIELDSTG_state.busy = 1;
          FIELDSTG_state.battleStarting = 1;
@@ -507,7 +554,7 @@
          next = MODE_BATTLE_MOVIE;
          if (GAME.progress != STORY_MOVIE_BATTLES) {
              next = MODE_BATTLE;
-@@ -1001,6 +1427,9 @@
+@@ -1001,6 +1467,9 @@
                  pickEvenFighterPrize(mode);
              }
          }
@@ -517,7 +564,7 @@
      }
  }
  
-@@ -1008,7 +1437,16 @@
+@@ -1008,7 +1477,16 @@
  
  /* Starts battle 5 of the fourth area: the end of the stages' events 9000 */
  void *FIELDSTG_startEventBattle5(void) {
@@ -534,7 +581,7 @@
  
      FIELDSTG_startBattle(battle);
      FLAGS_00.applyAction(FIELD_FLAG_ENCOUNTERED, 1);
-@@ -1020,7 +1458,12 @@
+@@ -1020,7 +1498,12 @@
      FieldTask *field = TASK_REGISTRY.funcs.find(FIELD_TASK_FIELD, -1, -1);
      FieldChildren *children = field->children;
  

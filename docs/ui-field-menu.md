@@ -191,6 +191,7 @@ Adapter `platform/ui_minimap.c`, fed by the patched field (`field.c`, `include/n
 | `minimap.level` | the sensor: 0 off or nothing here, 1 far, 2 near, 3 at hand |
 | `minimap.name`, `.exit_label`, `.person_label`, `.goal_label`, `.has_goal` | the place's name and the legend; 1 when an exit leads to the objective |
 | `minimap.has_cardmon`, `.cardmon_label`, `.legend_x[n]` | 1 when Cardmon's zone is in the map (`cardmon_zone`); its word; where the legend's entry n starts (0 exit, 1 person, 2 objective, 3 Cardmon): closer together when the four are there |
+| `minimap.cardmon_pack`, `.cardmon_w` | the booster Cardmon gives in this map (the common one), by its number as the item is named ("9b"; in Japanese its name), and where it goes: the width of the word and a space |
 | `minimap.has_climb`, `.climb_label`, `.has_drop`, `.drop_label` | 1 when the map has ladders open now (drawn as ladders, foot to top: the slot's x, y and (arg - 1) × 16), and its word; the same for ledges to jump down from (violet triangle down). Texts 273 and 274 of `packs_text`; the signs `frames/mm_climb.png` and `mm_drop.png` |
 | `minimap.legend_y[n]`, `.legend_rows` | the legend in two rows when its entries don't fit in one (n 4 ladder, 5 drop for `legend_x` too): -4 and 11 down; the panel is then 10 units taller (`mm_*_panel2.png`) and 5 higher |
 | `minimap.hide_label`, `.hide_w`, `.key`, `.has_key`, `.key_text` | what L2 does, that text's width, and L2's prompt (its text when it has no picture) |

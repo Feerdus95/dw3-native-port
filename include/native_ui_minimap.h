@@ -17,6 +17,7 @@ typedef struct {
     int level;      /* the encounter sensor: 0 nothing to find here (or off), 1 far, 2 near, 3 at hand */
     int cardmon;    /* Cardmon is in a tree of this map (the player has the Tree Boots): somewhere in the zone round the place below */
     int cardmon_x, cardmon_y;
+    char cardmon_pack[40]; /* the booster it gives here (the common one), by its number: "9b" */
     int nexits, npeople;
     struct {
         int x, y;
