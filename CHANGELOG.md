@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Menu cursor wraps in card battles** too (`menu_wrap`): left on the first card goes to the last and right on the last to the first, in your hand, when picking cards and on the table. Reported by Netska.
 - **Agunimon and AncientGreymon** (Mods tab and the launcher; `agunimon` and `ancientgreymon`, on by default): the other two DNA forms can be learnt. Agunimon with Dinohumon and Kyubimon, or Hookmon and Greymon, at level 40; AncientGreymon with Agunimon and MetalGreymon at level 40. Their models are made at start from your disc: Agunimon moves as GrapLeomon, AncientGreymon as Maildramon, each with its own attack as signature (Pyro Tornado, Omega Burst). Their progress is saved beside the card (`saves/card1.dw3x`).
 - **BladeGarurumon's paws stay on the floor**: in its digivolution, and in the motions it takes from MetalGarurumon, its legs went through the ground, also between one motion and the next.
 - **Win card battles** (Difficulty tab and the launcher; `card_auto_win`, off by default; #34): a card battle is won as it starts, with the win's jingle and its prize. No folder to choose, no card to play. After Aidilmuzar's idea.

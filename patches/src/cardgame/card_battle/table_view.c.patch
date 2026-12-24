@@ -1,0 +1,112 @@
+--- a/src/cardgame/card_battle/table_view.c	2026-12-24 11:22:21.621315900 -0300
++++ b/src/cardgame/card_battle/table_view.c	2026-12-24 11:22:23.054264100 -0300
+@@ -1,6 +1,9 @@
+ /* CARDGAME's table views: browsing the played cards and picking one. */
+ 
+ #include "cardgame/card_battle.h"
++#ifdef NATIVE
++#include "native.h" /* g_menu_wrap */
++#endif
+ 
+ /* Starts CARDGAME_viewTable */
+ void CARDGAME_startViewTable(CardBattle *battle, CardScreen *screen) {
+@@ -151,11 +154,19 @@
+     if ((PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT))) | (PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT)))) {
+         if (battle->effectStep.cursor < battle->players[0].slotCount - 1) {
+             CARDGAME_moveTableHighlight(battle, screen, 0, 1);
++#ifdef NATIVE
++        } else if (g_menu_wrap && battle->players[0].slotCount > 1) {
++            CARDGAME_moveTableHighlight(battle, screen, 0, 1 - battle->players[0].slotCount);
++#endif
+         }
+     }
+     if ((PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_LEFT))) | (PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_LEFT)))) {
+         if (battle->effectStep.cursor > 0) {
+             CARDGAME_moveTableHighlight(battle, screen, 0, -1);
++#ifdef NATIVE
++        } else if (g_menu_wrap && battle->players[0].slotCount > 1) {
++            CARDGAME_moveTableHighlight(battle, screen, 0, battle->players[0].slotCount - 1);
++#endif
+         }
+     }
+     CARDGAME_showTableCardInfo(battle, screen, 0);
+@@ -174,11 +185,19 @@
+     if ((PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT))) | (PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT)))) {
+         if (battle->effectStep.cursor < battle->players[1].slotCount - 1) {
+             CARDGAME_moveTableHighlight(battle, screen, 1, 1);
++#ifdef NATIVE
++        } else if (g_menu_wrap && battle->players[1].slotCount > 1) {
++            CARDGAME_moveTableHighlight(battle, screen, 1, 1 - battle->players[1].slotCount);
++#endif
+         }
+     }
+     if ((PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_LEFT))) | (PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_LEFT)))) {
+         if (battle->effectStep.cursor > 0) {
+             CARDGAME_moveTableHighlight(battle, screen, 1, -1);
++#ifdef NATIVE
++        } else if (g_menu_wrap && battle->players[1].slotCount > 1) {
++            CARDGAME_moveTableHighlight(battle, screen, 1, battle->players[1].slotCount - 1);
++#endif
+         }
+     }
+     CARDGAME_showTableCardInfo(battle, screen, 1);
+@@ -203,11 +222,19 @@
+     if ((PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT))) | (PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT)))) {
+         if (battle->effectStep.cursor < battle->record.playCount - 1) {
+             CARDGAME_moveTableHighlight(battle, screen, 2, 1);
++#ifdef NATIVE
++        } else if (g_menu_wrap && battle->record.playCount > 1) {
++            CARDGAME_moveTableHighlight(battle, screen, 2, 1 - battle->record.playCount);
++#endif
+         }
+     }
+     if ((PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_LEFT))) | (PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_LEFT)))) {
+         if (battle->effectStep.cursor > 0) {
+             CARDGAME_moveTableHighlight(battle, screen, 2, -1);
++#ifdef NATIVE
++        } else if (g_menu_wrap && battle->record.playCount > 1) {
++            CARDGAME_moveTableHighlight(battle, screen, 2, battle->record.playCount - 1);
++#endif
+         }
+     }
+     if (PAD_PRESSED(PAD_TRIANGLE)) {
+@@ -483,11 +510,19 @@
+     if ((PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT))) | (PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT)))) {
+         if (battle->effectStep.cursor < battle->players[0].slotCount - 1) {
+             CARDGAME_moveTableHighlight(battle, screen, 0, 1);
++#ifdef NATIVE
++        } else if (g_menu_wrap && battle->players[0].slotCount > 1) {
++            CARDGAME_moveTableHighlight(battle, screen, 0, 1 - battle->players[0].slotCount);
++#endif
+         }
+     }
+     if ((PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_LEFT))) | (PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_LEFT)))) {
+         if (battle->effectStep.cursor > 0) {
+             CARDGAME_moveTableHighlight(battle, screen, 0, -1);
++#ifdef NATIVE
++        } else if (g_menu_wrap && battle->players[0].slotCount > 1) {
++            CARDGAME_moveTableHighlight(battle, screen, 0, battle->players[0].slotCount - 1);
++#endif
+         }
+     }
+     CARDGAME_showTableCardInfo(battle, screen, 0);
+@@ -511,11 +546,19 @@
+     if ((PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT))) | (PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT)))) {
+         if (battle->effectStep.cursor < battle->players[1].slotCount - 1) {
+             CARDGAME_moveTableHighlight(battle, screen, 1, 1);
++#ifdef NATIVE
++        } else if (g_menu_wrap && battle->players[1].slotCount > 1) {
++            CARDGAME_moveTableHighlight(battle, screen, 1, 1 - battle->players[1].slotCount);
++#endif
+         }
+     }
+     if ((PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_LEFT))) | (PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_LEFT)))) {
+         if (battle->effectStep.cursor > 0) {
+             CARDGAME_moveTableHighlight(battle, screen, 1, -1);
++#ifdef NATIVE
++        } else if (g_menu_wrap && battle->players[1].slotCount > 1) {
++            CARDGAME_moveTableHighlight(battle, screen, 1, battle->players[1].slotCount - 1);
++#endif
+         }
+     }
+     CARDGAME_showTableCardInfo(battle, screen, 1);

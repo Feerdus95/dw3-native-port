@@ -1,0 +1,76 @@
+--- a/src/cardgame/card_battle/hand_pick.c	2026-12-24 11:22:17.844275700 -0300
++++ b/src/cardgame/card_battle/hand_pick.c	2026-12-24 11:22:19.253467100 -0300
+@@ -4,6 +4,9 @@
+    jump table would lose its alignment). */
+ 
+ #include "cardgame/card_battle.h"
++#ifdef NATIVE
++#include "native.h" /* g_menu_wrap */
++#endif
+ 
+ /* Starts a pick from pile's hand: flags (effectStep.eligible) the cards that can be
+    played, and opens the player's panel */
+@@ -175,11 +178,19 @@
+             (PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_LEFT)))) {
+             if (battle->effectStep.cursor > 0) {
+                 CARDGAME_movePileSelection(battle, screen, pile, -1);
++#ifdef NATIVE
++            } else if (g_menu_wrap && pile->handCount > 1) {
++                CARDGAME_movePileSelection(battle, screen, pile, pile->handCount - 1);
++#endif
+             }
+         } else if ((PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT))) |
+                    (PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT)))) {
+             if (battle->effectStep.cursor < pile->handCount - 1) {
+                 CARDGAME_movePileSelection(battle, screen, pile, 1);
++#ifdef NATIVE
++            } else if (g_menu_wrap && pile->handCount > 1) {
++                CARDGAME_movePileSelection(battle, screen, pile, 1 - pile->handCount);
++#endif
+             }
+         } else if (PAD_PRESSED(PAD_CROSS) && battle->effectStep.eligible[battle->effectStep.cursor] != 0) {
+             battle->effectStep.nextState = 5;
+@@ -204,11 +215,19 @@
+             (PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_LEFT)))) {
+             if (battle->effectStep.cursor > 0) {
+                 CARDGAME_movePileSelection(battle, screen, pile, -1);
++#ifdef NATIVE
++            } else if (g_menu_wrap && pile->handCount > 1) {
++                CARDGAME_movePileSelection(battle, screen, pile, pile->handCount - 1);
++#endif
+             }
+         } else if ((PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT))) |
+                    (PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT)))) {
+             if (battle->effectStep.cursor < pile->handCount - 1) {
+                 CARDGAME_movePileSelection(battle, screen, pile, 1);
++#ifdef NATIVE
++            } else if (g_menu_wrap && pile->handCount > 1) {
++                CARDGAME_movePileSelection(battle, screen, pile, 1 - pile->handCount);
++#endif
+             }
+         } else if (PAD_PRESSED(PAD_CROSS) && CARDGAME_togglePick(battle, screen, pile)) {
+             battle->effectStep.nextState = 4;
+@@ -228,13 +247,23 @@
+     if (count != 0) {
+         if (((PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_LEFT))) |
+              (PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_LEFT)))) &&
++#ifdef NATIVE
++            (battle->effectStep.cursor > 0 || (g_menu_wrap && count > 1))) {
++            CARDGAME_moveSelection(battle, screen, count, battle->effectStep.cursor > 0 ? -1 : count - 1);
++#else
+             battle->effectStep.cursor > 0) {
+             CARDGAME_moveSelection(battle, screen, count, -1);
++#endif
+         }
+         if (((PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT))) |
+              (PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT)))) &&
++#ifdef NATIVE
++            (battle->effectStep.cursor < count - 1 || (g_menu_wrap && count > 1))) {
++            CARDGAME_moveSelection(battle, screen, count, battle->effectStep.cursor < count - 1 ? 1 : 1 - count);
++#else
+             battle->effectStep.cursor < count - 1) {
+             CARDGAME_moveSelection(battle, screen, count, 1);
++#endif
+         }
+     }
+ }

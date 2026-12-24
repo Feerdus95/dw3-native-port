@@ -1,0 +1,31 @@
+--- a/src/cardgame/card_battle/card_choice.c	2026-12-24 11:22:13.545431700 -0300
++++ b/src/cardgame/card_battle/card_choice.c	2026-12-24 11:22:15.057429900 -0300
+@@ -2,6 +2,9 @@
+    the target slots, by the player or the computer. */
+ 
+ #include "cardgame/card_battle.h"
++#ifdef NATIVE
++#include "native.h" /* g_menu_wrap */
++#endif
+ 
+ /* Sets up CARDGAME_chooseCard's choice of one of a side's cards: kind 0 among
+    its hand, 1 and 2 among its deck, 3 among its discards */
+@@ -71,10 +74,18 @@
+     if ((PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_LEFT))) | (PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_LEFT)))) {
+         if (battle->effectStep.cursor > 0) {
+             CARDGAME_moveHandHighlight(battle, screen, -1);
++#ifdef NATIVE
++        } else if (g_menu_wrap && battle->effectStep.vars[3] > 1) {
++            CARDGAME_moveHandHighlight(battle, screen, battle->effectStep.vars[3] - 1);
++#endif
+         }
+     } else if ((PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT))) | (PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_RIGHT)))) {
+         if (battle->effectStep.cursor < battle->effectStep.vars[3] - 1) {
+             CARDGAME_moveHandHighlight(battle, screen, 1);
++#ifdef NATIVE
++        } else if (g_menu_wrap && battle->effectStep.vars[3] > 1) {
++            CARDGAME_moveHandHighlight(battle, screen, 1 - battle->effectStep.vars[3]);
++#endif
+         }
+     } else if (PAD_PRESSED(PAD_CROSS) && battle->effectStep.eligible[battle->effectStep.cursor] != 0) {
+         battle->effectStep.nextState = 3;
