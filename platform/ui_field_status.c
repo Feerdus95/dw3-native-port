@@ -24,7 +24,7 @@ void native_ui_fstatus(const NativeUiStatus *s) {
     native_ui_who(who, s->name_id, s->level, 0);
     s_species = who[0], s_element = who[2], s_attribute = who[3];
     s_health = s->hp <= 0 ? 2 : s->hp < s->hp_max;
-    s_at = SDL_GetTicks();
+    s_at = ui_ticks();
 }
 
 /* How a binding reads the pushed struct: a number or a text at an offset (a list's rows are STRIDE bytes apart), or something worked out */
@@ -132,7 +132,7 @@ static int get(int id, const int idx[2], UiValue *o) {
 }
 
 static void update(void) {
-    int fresh = SDL_GetTicks() - s_at < SHOW_MS;
+    int fresh = ui_ticks() - s_at < SHOW_MS;
 
     ui_game_show("field_status", fresh && s_st.mode == 1);
     ui_game_show("field_digivolve", fresh && s_st.mode == 2);

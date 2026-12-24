@@ -18,7 +18,7 @@ static Uint64 s_at;
 
 void native_ui_deck(const NativeUiDeck *d) {
     s_d = *d;
-    s_at = SDL_GetTicks();
+    s_at = ui_ticks();
 }
 
 /* L1 (bit 10) / R1 (11) as the keys or pad in use name them, in plain letters: the game's full-width ones (82 60+ A..Z, 82 4F+ 0..9) decoded */
@@ -231,7 +231,7 @@ static int get(int id, const int idx[2], UiValue *o) {
 
 static void update(void) {
     static const char *const SCREEN[NUD_SCREENS] = {NULL, "cards_deck_folders", "cards_deck_editor", "cards_deck_name", "cards_deck_album"};
-    int up = SDL_GetTicks() - s_at < SHOW_MS, i;
+    int up = ui_ticks() - s_at < SHOW_MS, i;
 
     for (i = 1; i < NUD_SCREENS; i++) ui_game_show(SCREEN[i], up && s_d.screen == i);
 }

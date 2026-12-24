@@ -34,7 +34,7 @@ void native_ui_map(const NativeUiMap *m) {
     const char *icon;
 
     s_m = *m;
-    s_at = SDL_GetTicks();
+    s_at = ui_ticks();
     /* from the Digilog: the game's own hint up to its button, then the port's label (every language's separator kept) */
     SDL_strlcpy(s_back, m->hint_back, sizeof s_back);
     if (m->digilog && m->back_label[0]) {
@@ -145,7 +145,7 @@ static int get(int id, const int idx[2], UiValue *o) {
 }
 
 static void update(void) {
-    ui_game_show("field_map", SDL_GetTicks() - s_at < MAP_MS && !s_m.leaving);
+    ui_game_show("field_map", ui_ticks() - s_at < MAP_MS && !s_m.leaving);
 }
 
 const UiAdapter UI_FIELD_MAP = {"field_map", DEFS, (int)SDL_arraysize(DEFS), get, update};

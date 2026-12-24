@@ -20,7 +20,7 @@ static int s_pic_mode = -1;
 
 void native_ui_journal(const NativeUiJournal *j) {
     s_j = *j;
-    s_at = SDL_GetTicks();
+    s_at = ui_ticks();
 }
 
 /* The chosen entry's field as a texture of its own, remade when the field changes */
@@ -125,7 +125,7 @@ static int get(int id, const int idx[2], UiValue *o) {
 }
 
 static void update(void) {
-    ui_game_show("field_journal", SDL_GetTicks() - s_at < SHOW_MS);
+    ui_game_show("field_journal", ui_ticks() - s_at < SHOW_MS);
 }
 
 const UiAdapter UI_FIELD_JOURNAL = {"field_journal", DEFS, (int)SDL_arraysize(DEFS), get, update};

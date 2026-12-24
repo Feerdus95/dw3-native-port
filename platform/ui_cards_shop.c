@@ -19,21 +19,21 @@ static Uint64 s_shop_at, s_buy_at, s_packs_at;
 
 void native_ui_cardshop(const NativeUiCardShop *s) {
     s_shop = *s;
-    s_shop_at = SDL_GetTicks();
+    s_shop_at = ui_ticks();
 }
 
 void native_ui_cardshop_buy(const NativeUiCardBuy *b) {
     s_buy = *b;
-    s_buy_at = SDL_GetTicks();
+    s_buy_at = ui_ticks();
 }
 
 void native_ui_cardshop_packs(const NativeUiCardPacks *p) {
     s_packs = *p;
-    s_packs_at = SDL_GetTicks();
+    s_packs_at = ui_ticks();
 }
 
 static int fresh(Uint64 at) {
-    return at != 0 && SDL_GetTicks() - at < SHOW_MS;
+    return at != 0 && ui_ticks() - at < SHOW_MS;
 }
 
 /* The card on show: the buy screen's, else the opened pack's (the two never run together) */

@@ -13,7 +13,7 @@ static Uint64 s_at;
 
 void native_ui_battle(const NativeUiBattle *b) {
     s_b = *b;
-    s_at = SDL_GetTicks();
+    s_at = ui_ticks();
 }
 
 static NativeUiMenu s_menu[NUI_MENU_COUNT];
@@ -23,7 +23,7 @@ static const char *const MENU_SCREEN[NUI_MENU_COUNT] = {"battle_commands", "batt
 void native_ui_menu(int menu, const NativeUiMenu *m) {
     if (menu < 0 || menu >= NUI_MENU_COUNT) return;
     s_menu[menu] = *m;
-    s_menu_at[menu] = SDL_GetTicks();
+    s_menu_at[menu] = ui_ticks();
 }
 
 static NativeUiReport s_rep;
@@ -32,13 +32,13 @@ static Uint64 s_rep_at, s_rp_at[3];
 
 void native_ui_report(const NativeUiReport *r) {
     s_rep = *r;
-    s_rep_at = SDL_GetTicks();
+    s_rep_at = ui_ticks();
 }
 
 void native_ui_report_partner(int index, const NativeUiReportPartner *p) {
     if (index < 0 || index > 2) return;
     s_rp[index] = *p;
-    s_rp_at[index] = SDL_GetTicks();
+    s_rp_at[index] = ui_ticks();
 }
 
 /* The Scan panel (screen "battle_scan"): the enemy as the game code pushes it, with each resistance's grade and the drop's chance worked out */
@@ -67,13 +67,13 @@ void native_ui_scan(const NativeUiScan *s) {
     tenths = (s_scan.steal_odds + 5) / 10;
     if (s_scan.has_steal) SDL_snprintf(s_steal_pct, sizeof s_steal_pct, "%d.%d%%", tenths / 10, tenths % 10);
     if (s_scan.has_steal && s_scan.steal_bonus > 0) SDL_snprintf(s_steal_bonus, sizeof s_steal_bonus, "+%d%%", (s_scan.steal_bonus + 50) / 100);
-    s_scan_at = SDL_GetTicks();
+    s_scan_at = ui_ticks();
 }
 
 static NativeUiInfo s_info;
 static Uint64 s_view_at; /* the partner view's frame was asked for */
 void native_ui_view(void) {
-    s_view_at = SDL_GetTicks();
+    s_view_at = ui_ticks();
 }
 
 static Uint64 s_info_at;
@@ -82,12 +82,12 @@ static int s_blast;
 static Uint64 s_blast_at; /* its button was last up */
 void native_ui_blast(int button) {
     s_blast = button;
-    if (button) s_blast_at = SDL_GetTicks();
+    if (button) s_blast_at = ui_ticks();
 }
 
 void native_ui_partner_info(const NativeUiInfo *i) {
     s_info = *i;
-    s_info_at = SDL_GetTicks();
+    s_info_at = ui_ticks();
 }
 
 enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_BLAST_BUTTON, B_NAME, B_FOE_NAME, B_FLAG, B_FOE_FLAG = B_FLAG + 6, B_ALLY = B_FOE_FLAG + 6, B_ALLY_STATE, B_ALLY_ACTIVE, B_PARTY, B_PARTY_HEALTH, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_FOE_PARTY, B_FOE_PARTY_HEALTH, B_TAGS, B_ATTRIBUTE, B_ELEMENT, B_WEAKS, B_WEAK, B_WEAK_LABEL, B_FOE_TAGS, B_FOE_ATTRIBUTE, B_FOE_ELEMENT, B_FOE_WEAKS, B_FOE_WEAK, B_FOE_WEAK_LABEL, B_MATCHUP, B_MATCHUP_LABEL, B_ELEMENT_ID, B_FOE_ELEMENT_ID, B_ATTRIBUTE_ID, B_FOE_ATTRIBUTE_ID, B_SPECIES, B_FOE_SPECIES, B_FOE_WEAK_ELEM, B_FOE_WEAK_ELEM_ICON, B_FOE_WEAK_ELEM_ID, B_HP_LABEL, B_MP_LABEL, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_DV_GAIN, B_REP_DV_MIXED, B_REP_DV_STYLE, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 32 };
@@ -388,7 +388,7 @@ static int get(int id, const int idx[2], UiValue *o) {
         case B_REP_PARTNER: o->num = 3; return 1;
         }
         if (n < 0 || n >= 32) return 0;
-        if (SDL_GetTicks() - s_rp_at[r > 2 ? 2 : r] > HUD_MS) p = &NONE;
+        if (ui_ticks() - s_rp_at[r > 2 ? 2 : r] > HUD_MS) p = &NONE;
         if (n >= 29) {
             o->num = p->slot_dv_next[n - 29];
             return 1;
@@ -551,16 +551,16 @@ static int get(int id, const int idx[2], UiValue *o) {
 static void update(void) {
     int m;
 
-    ui_game_show("battle_hud", SDL_GetTicks() - s_at < HUD_MS);
-    ui_game_show("battle_blast", s_blast && SDL_GetTicks() - s_blast_at < HUD_MS); /* the blast's button over the game's own HUD (theme "classic") */
-    ui_game_show("battle_back", SDL_GetTicks() - s_rep_at < REP_MS);
-    ui_game_show("battle_report", SDL_GetTicks() - s_rep_at < REP_MS);
-    ui_game_show("battle_view", SDL_GetTicks() - s_view_at < HUD_MS);
+    ui_game_show("battle_hud", ui_ticks() - s_at < HUD_MS);
+    ui_game_show("battle_blast", s_blast && ui_ticks() - s_blast_at < HUD_MS); /* the blast's button over the game's own HUD (theme "classic") */
+    ui_game_show("battle_back", ui_ticks() - s_rep_at < REP_MS);
+    ui_game_show("battle_report", ui_ticks() - s_rep_at < REP_MS);
+    ui_game_show("battle_view", ui_ticks() - s_view_at < HUD_MS);
     /* a frame over the game's own view, whose tinted glass stays under the partner's model (a theme without battle_view) */
-    ui_game_show("battle_view_frame", SDL_GetTicks() - s_view_at < HUD_MS);
-    ui_game_show("battle_partner_info", SDL_GetTicks() - s_info_at < HUD_MS);
-    ui_game_show("battle_scan", SDL_GetTicks() - s_scan_at < HUD_MS);
-    for (m = 0; m < NUI_MENU_COUNT; m++) ui_game_show(MENU_SCREEN[m], SDL_GetTicks() - s_menu_at[m] < HUD_MS);
+    ui_game_show("battle_view_frame", ui_ticks() - s_view_at < HUD_MS);
+    ui_game_show("battle_partner_info", ui_ticks() - s_info_at < HUD_MS);
+    ui_game_show("battle_scan", ui_ticks() - s_scan_at < HUD_MS);
+    for (m = 0; m < NUI_MENU_COUNT; m++) ui_game_show(MENU_SCREEN[m], ui_ticks() - s_menu_at[m] < HUD_MS);
 }
 
 const UiAdapter UI_BATTLE = {"battle", DEFS, (int)SDL_arraysize(DEFS), get, update};

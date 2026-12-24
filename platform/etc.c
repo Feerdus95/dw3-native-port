@@ -31,6 +31,11 @@ int native_real_time(void) {
     return (int)(s_real_time >> 8);
 }
 
+/* ui_game.h; starts past 0 by more than any screen's lifetime, so that a time never set reads as long ago */
+uint64_t ui_ticks(void) {
+    return 10000 + (uint64_t)s_real_time * 1000 / (60 * 256);
+}
+
 int native_real_vsync(void) {
     return s_real;
 }

@@ -179,7 +179,7 @@ static void step_nodes(float dt) {
 }
 
 static void animate(void) {
-    Uint64 now = SDL_GetTicks();
+    Uint64 now = ui_ticks();
     float dt = (float)SDL_min(now - s_a.at, 100) / 1000;
 
     s_a.at = now;
@@ -194,11 +194,11 @@ static void animate(void) {
 
 void native_ui_tamer(const NativeUiTamer *t) {
     static NativeUiTamer was;
-    int i, k, opened = s_at == 0 || SDL_GetTicks() - s_at >= SHOW_MS;
+    int i, k, opened = s_at == 0 || ui_ticks() - s_at >= SHOW_MS;
 
     was = s_t;
     s_t = *t;
-    s_at = SDL_GetTicks();
+    s_at = ui_ticks();
     place();
     s_t.values_h = 14 * ((t->now[0] != 0) + (t->next[0] != 0));
     for (k = 0; k < 2; k++) {
@@ -363,7 +363,7 @@ static int get(int id, const int idx[2], UiValue *o) {
 
 static void update(void) {
     animate();
-    ui_game_show("field_tamer", SDL_GetTicks() - s_at < SHOW_MS);
+    ui_game_show("field_tamer", ui_ticks() - s_at < SHOW_MS);
 }
 
 const UiAdapter UI_FIELD_TAMER = {"field_tamer", DEFS, (int)SDL_arraysize(DEFS), get, update};

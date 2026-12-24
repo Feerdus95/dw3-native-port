@@ -319,7 +319,7 @@ int native_ui_hides(const char *screen) {
 }
 
 void native_ui_hide_window(const void *w) {
-    Uint64 now = SDL_GetTicks();
+    Uint64 now = ui_ticks();
     int i, free_slot = -1;
 
     for (i = 0; i < MAX_HIDDEN; i++) {
@@ -333,7 +333,7 @@ void native_ui_hide_window(const void *w) {
 }
 
 int native_ui_window_hidden(const void *w) {
-    Uint64 now = SDL_GetTicks();
+    Uint64 now = ui_ticks();
     int i;
 
     if (native_ui_field_windows_hidden()) return 1; /* a field menu screen the theme draws: every text window is hidden */

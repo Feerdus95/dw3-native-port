@@ -35,7 +35,7 @@ static void panel_from(NativeUiField *to, const NativeUiField *from) {
 }
 
 void native_ui_field(const NativeUiField *f) {
-    Uint64 now = SDL_GetTicks();
+    Uint64 now = ui_ticks();
 
     if (f->kind <= NUF_NONE || f->kind >= NUF_KINDS) return;
     s_f = *f;
@@ -60,15 +60,15 @@ static Uint64 s_bg_at;
 void native_ui_field_bg(int scroll) {
     s_bg_scroll = scroll;
     native_ui_log("status backdrop scroll %d", scroll);
-    s_bg_at = SDL_GetTicks();
+    s_bg_at = ui_ticks();
 }
 
 void native_ui_field_hide_windows(void) {
-    s_hide_at = SDL_GetTicks();
+    s_hide_at = ui_ticks();
 }
 
 int native_ui_field_windows_hidden(void) {
-    return s_hide_at != 0 && SDL_GetTicks() - s_hide_at <= SHOW_MS;
+    return s_hide_at != 0 && ui_ticks() - s_hide_at <= SHOW_MS;
 }
 
 /* The text of a window of up to two lines: the raw bytes are split at control code 02 01 (a code of two bytes: 01 nn an icon, 02 nn
@@ -177,10 +177,10 @@ static int get(int id, const int idx[2], UiValue *o) {
     const NativeUiField *f = &s_f;
     int c = SDL_clamp(idx[0], 0, NUF_CARDS - 1), r = SDL_clamp(idx[0], 0, NUF_ROWS - 1), i = SDL_clamp(idx[0], 0, NUF_PAGE - 1);
 
-    if (SDL_GetTicks() - s_at[f->kind] > SHOW_MS + HIDE_MS) f = &NONE;
+    if (ui_ticks() - s_at[f->kind] > SHOW_MS + HIDE_MS) f = &NONE;
     o->type = UI_T_NUM;
     switch (id) {
-    case B_BG: o->num = SDL_GetTicks() - s_bg_at <= SHOW_MS + HIDE_MS; break;
+    case B_BG: o->num = ui_ticks() - s_bg_at <= SHOW_MS + HIDE_MS; break;
     case B_BG_SCROLL: o->num = s_bg_scroll; break;
     case B_PANEL_CLOSING: o->num = f != &NONE && s_close_at != 0 && s_keep.panel != 0 && f->panel == s_keep.panel && f->kind != NUF_LIST; break;
     case B_PRICE: o->num = f->price; break;
@@ -251,7 +251,7 @@ static int get(int id, const int idx[2], UiValue *o) {
 }
 
 static void update(void) {
-    Uint64 now = SDL_GetTicks();
+    Uint64 now = ui_ticks();
 
     int menu = now - s_at[NUF_MENU] < SHOW_MS, list = now - s_at[NUF_LIST] < SHOW_MS;
 

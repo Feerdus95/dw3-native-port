@@ -3,6 +3,7 @@
 #ifndef DW3_UI_GAME_H
 #define DW3_UI_GAME_H
 
+#include <stdint.h>
 #include "ui.h"
 
 /* What a part of the game tells the UI: its bindings (UiBindingDef names are the contract with themes) and the screens it shows */
@@ -20,6 +21,10 @@ extern int g_ui_live;       /* native.ini ui_live: the UI Studio's live link (ui
 int ui_live_theme_dir(char *dir, size_t n);  /* the theme the editor pushed to data/ui/.live/theme, when there is one */
 int ui_live_changed(void);                   /* the editor wrote a new version */
 void ui_live_write(const UiProvider *p); /* the bindings' values, 10 Hz, to data/ui/.live/state.json */
+
+/* Milliseconds of game shown (etc.c): the clock of the screens' lifetimes and animations. It stands still while the game does (the
+   window out of focus, the options menu, a hitch), so no screen is taken for closed and opened again */
+uint64_t ui_ticks(void);
 
 /* The backends' present: the list to draw over the picture (NULL: nothing), vp the picture's rectangle in the window (x, y from the top, w, h) */
 const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]);

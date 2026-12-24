@@ -60,7 +60,7 @@ static const float PERIOD[3] = {2.0f, 1.0f, 0.5f};
 
 void native_ui_minimap(const NativeUiMinimap *m) {
     s_m = *m;
-    s_at = SDL_GetTicks();
+    s_at = ui_ticks();
 }
 
 unsigned char *native_minimap_ground(int w, int h) {
@@ -74,11 +74,11 @@ unsigned char *native_minimap_ground(int w, int h) {
 }
 
 static int up(void) {
-    return s_at != 0 && SDL_GetTicks() - s_at < SHOW_MS && s_ground != NULL;
+    return s_at != 0 && ui_ticks() - s_at < SHOW_MS && s_ground != NULL;
 }
 
 int native_minimap_hint(int level, int x, int y) {
-    Uint64 now = SDL_GetTicks();
+    Uint64 now = ui_ticks();
 
     if (!s_up) return 0;
     if (now - s_hint_at > 100 || x != s_hint_x || y != s_hint_y) s_hint_start = now;
@@ -87,7 +87,7 @@ int native_minimap_hint(int level, int x, int y) {
 }
 
 static int hinting(void) {
-    Uint64 now = SDL_GetTicks();
+    Uint64 now = ui_ticks();
 
     return now - s_hint_at < 100 && now - s_hint_start < HINT_MS;
 }
@@ -245,7 +245,7 @@ static int card_at(const View *v, const NativeUiMinimap *m, float margin, float 
 /* what pulses: the boots' tree or the sensor, 0 for nothing. level 0-2, phase 0-1 and the place */
 static int pulse(const NativeUiMinimap *m, int *level, float *phase, int *x, int *y) {
     if (hinting()) {
-        float t = (float)(SDL_GetTicks() - s_hint_start) / 1000.0f / PERIOD[s_hint_level];
+        float t = (float)(ui_ticks() - s_hint_start) / 1000.0f / PERIOD[s_hint_level];
 
         *level = s_hint_level, *phase = t - SDL_floorf(t), *x = s_hint_x, *y = s_hint_y;
         return 2;
@@ -785,7 +785,7 @@ static int get(int id, const int idx[2], UiValue *o) {
 
 static void update(void) {
     static Uint64 last;
-    Uint64 now = SDL_GetTicks();
+    Uint64 now = ui_ticks();
 
     if (s_up && menu_active()) s_at = now; /* the game stands still behind the options menu: the map stays */
     s_up = up();

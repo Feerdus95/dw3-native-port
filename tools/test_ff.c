@@ -33,6 +33,7 @@ void perf_reset(void) {}
 void native_effects_warm(void) {}
 void state_frame(void) {}
 void native_log(const char *fmt, ...) {}
+uint64_t ui_ticks(void); /* etc.c */
 void tween_wait(void) {}
 void tween_vsync(uint64_t from, uint64_t until, int plain) {}
 int tween_on(void) { return 0; }
@@ -56,6 +57,17 @@ int main(void) {
             s_game++;
         }
         assert(s_shown >= 12);
+    }
+    { /* the UI's clock runs with the vsyncs shown, not while the game is held */
+        uint64_t t = ui_ticks();
+
+        SDL_Delay(200);
+        assert(ui_ticks() == t);
+        g_ff_speed = 1;
+        VSyncCallback(NULL);
+        s_game = 0; /* nothing is drawn here: no frames to check */
+        native_wait_vblank();
+        assert(ui_ticks() > t);
     }
     return 0;
 }

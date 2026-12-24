@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The interface no longer opens itself again after the game stands still** (the window out of focus, the options menu, a hitch): its screens stay as they were.
 - **The cards have the back of the real ones**, blue with the Digimon logo: Digital Card Battle's picture, in the place of the original's green one. In the album (the cards not seen yet), in the card battle (face-down cards, and the little pile of the deck to match) and as Cardmon's sign on both minimaps and their legend. In both interfaces.
 - **The album says which boosters a card comes in** ("Booster 02a, 3b, R01"), or that none has it, under its details. In both interfaces and every language, and with the randomizer's boosters in a run. Suggested by Netska.
 - **The whole map's legend says which booster Cardmon gives there** ("Cardmon 9b"), with the minimap and the Tree Boots. It is the map's usual one, in the post-game too; the rare R boosters are not told. In both interfaces.

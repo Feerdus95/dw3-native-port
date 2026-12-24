@@ -65,7 +65,7 @@ void native_ui_cards_duel(const NativeUiDuel *d) {
     char a[48], b[48];
     int i, banner = d->banner == 1 && d->banner_id == 0x41 ? 0 : d->banner; /* "Choose a folder" is the folder screen's title (cards_deck_folders) */
 
-    s_at = SDL_GetTicks();
+    s_at = ui_ticks();
     for (i = 0; i < 2; i++) {
         const NativeUiDuelSide *p = &d->side[i];
 
@@ -222,7 +222,7 @@ static int get(int id, const int idx[2], UiValue *o) {
 }
 
 static void update(void) {
-    ui_game_show("cards_duel", SDL_GetTicks() - s_at < SHOW_MS);
+    ui_game_show("cards_duel", ui_ticks() - s_at < SHOW_MS);
 }
 
 const UiAdapter UI_CARDS_DUEL = {"cards_duel", DEFS, (int)SDL_arraysize(DEFS), get, update};

@@ -10,6 +10,7 @@
 #include "../include/native_ui.h"
 #include "../platform/ui_int.h"
 
+Uint64 ui_ticks(void) { return SDL_GetTicks(); } /* etc.c's */
 int g_dv_indicator; /* mods.c's, which ui_battle.c reads */
 
 /* --- the data: what the game's adapters would give --- */

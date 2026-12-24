@@ -5,6 +5,7 @@
 
 static Uint64 s_clock = 1000;
 #define SDL_GetTicks() s_clock
+Uint64 ui_ticks(void) { return s_clock; } /* etc.c's */
 #include "../platform/ui_field_tamer.c"
 
 void ui_game_show(const char *screen, int on) {

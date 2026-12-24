@@ -11,7 +11,7 @@ static Uint64 s_at;
 
 void native_ui_banner(const NativeUiBanner *b) {
     s_b = *b;
-    s_at = SDL_GetTicks();
+    s_at = ui_ticks();
 }
 
 enum { B_DARK_UP, B_DARK_DOWN, B_LIGHT_UP, B_LIGHT_DOWN, B_LINE, B_THIN };
@@ -40,7 +40,7 @@ static int get(int id, const int idx[2], UiValue *o) {
 }
 
 static void update(void) {
-    ui_game_show("field_banner", s_at != 0 && SDL_GetTicks() - s_at < SHOW_MS);
+    ui_game_show("field_banner", s_at != 0 && ui_ticks() - s_at < SHOW_MS);
 }
 
 const UiAdapter UI_BANNER = {"banner", DEFS, (int)SDL_arraysize(DEFS), get, update};
