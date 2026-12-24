@@ -274,6 +274,7 @@ extern int g_encounter_rate, g_always_drop, g_gym_always_works, g_dv_exp_uncappe
 extern int g_tamer_level; /* tamer_level = 1 (mods.c) */
 extern int g_boosters_anywhere, g_sell_cards; /* boosters_anywhere, sell_cards (native.h; mods.c) */
 extern int g_tech_power; /* tech_power = 1: an attack's description says its power (native.h; mods.c) */
+extern int g_turn_order; /* turn_order = 1: the battle shows who acts next (native.h; mods.c) */
 extern int g_fishing_precise; /* fishing_precise = 1: X stops the fishing gauge at once (mods.c) */
 extern int g_steal_pity; /* steal_pity = 1: failed steals add to the next (mods.c) */
 extern int g_battle_form_name; /* battle_form_name = 1: the battle HUD names the current form (mods.c) */

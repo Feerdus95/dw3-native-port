@@ -530,6 +530,7 @@ enum { NTC_SELL /* the shop's option */, NTC_NONE /* no card to sell */, NTC_ANS
 /* boosters_anywhere = 1: the CARDS menu opens the bag's boosters; sell_cards = 1: the card shops buy the spare ones (mods.c) */
 extern int g_boosters_anywhere, g_sell_cards;
 extern int g_tech_power; /* tech_power = 1: an attack's description says its power (mods.c; engine/game/stats.c's native_tech_help) */
+extern int g_turn_order; /* turn_order = 1: the battle shows who acts next (mods.c; battle/battle_mode/player_turn.c) */
 #define NATIVE_POWER_TEXT 524 /* in native_packs_text: its word */
 /* engine/menu/field_menu.c: SHEET's FRAME as a sheet of its own, ADD px taller: its rows from CUT to CUT + ADD, twice. Good until the next call */
 void *native_tall_panel(void *sheet, int frame, int cut, int add);

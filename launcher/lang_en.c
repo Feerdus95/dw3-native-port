@@ -260,6 +260,7 @@ const Lang LANG_EN = {
         [O_BLAST_PER_TURN] = {"Blast gauge per turn", "Each turn of a partner charges its blast gauge a little. Only a hit takes it to full and starts the blast, as with the Blast items."},
         [O_BLAST_MANUAL] = {"Manual blast (R2)", "A full blast gauge waits for you: R2 on the battle menu starts the blast, without using the turn. No hit starts it on its own."},
         [O_TECH_POWER] = {"Technique power", "An attack's description also says its power, and how many times it hits: Power 240x3. In battles and in the partners' menus."},
+        [O_TURN_ORDER] = {"Turn order", "In battles, under the partner's picture: who acts now and the next three turns. On a command that changes speed, arrows show who moves."},
         [O_TECH_VISUALS] = {"Tech visual upgrade", "Your partners' magic techniques use new projectile, launch and impact visuals instead of the generic light ball. Off plays the game's own."},
         [O_SOBER_DISK] = {"Items while confused", "Wizardmon sells Sober Disk in every city shop, and a confused partner can pick Item below the six confused commands to cure itself."},
         [O_HEAL_LEVELUP] = {"Heal on level up", "A partner that levels up in a battle gets its HP and MP back in full."},

@@ -1,9 +1,13 @@
 --- a/src/battle/battle_mode/player_turn.c
 +++ b/src/battle/battle_mode/player_turn.c
-@@ -3,6 +3,38 @@
+@@ -2,6 +2,41 @@
+    turn's action is picked. */
  
  #include "battle/battle_mode.h"
- 
++#ifdef NATIVE
++#include "native_turns.h"
++#endif
++
 +#ifdef NATIVE
 +/* blast_manual: whether the partner in front has its gauge full and can blast */
 +static s32 blastReady(void) {
@@ -35,11 +39,10 @@
 +    return turn != NULL && turn->state == TASK_RUN && ((turn->substate == 2 && turn->step == 0) || turn->substate == 3) ? 2 : 1;
 +}
 +#endif
-+
+ 
  /* Opens the command menu with the HUD, the partner view and the shot camera,
     then goes to the menu of the command picked */
- static inline void runCommandMenu(PlayerTurn *task, PlayerTurnChild *children) {
-@@ -25,6 +57,11 @@
+@@ -25,6 +60,11 @@
          task->tickCounter(task);
          /* fallthrough */
      case 1:
@@ -51,7 +54,7 @@
          if (task->result != -1) {
              task->command = task->result;
              switch (task->result) {
-@@ -49,11 +86,196 @@
+@@ -49,11 +89,196 @@
                  task->action = 1;
                  task->setSubstate(task, 0);
                  break;
@@ -248,7 +251,7 @@
  
  /* Opens the digivolve menu for the active partner and, once a Digimon is
     picked, makes digivolving the action */
-@@ -97,7 +319,12 @@
+@@ -97,7 +322,12 @@
          case -1:
              break;
          case -2:
@@ -261,7 +264,7 @@
              break;
          default:
              task->action = 3;
-@@ -202,6 +429,11 @@
+@@ -202,6 +432,11 @@
          task->tickCounter(task);
          /* fallthrough */
      case 1:
@@ -273,7 +276,7 @@
          switch (task->result) {
          case -1:
              break;
-@@ -209,6 +441,11 @@
+@@ -209,6 +444,11 @@
              task->action = 0;
              task->setSubstate(task, 0);
              break;
@@ -285,8 +288,97 @@
          default:
              task->action = -1;
              task->setSubstate(task, 0);
-@@ -261,8 +498,9 @@
+@@ -259,10 +499,98 @@
+     }
+ }
  
++#ifdef NATIVE
++/* The boost of SIDE's speed after a change of PERCENT 128ths of the speed without it, as FIGHTSTG_changeBoost leaves it */
++static void previewBoost(NativeTurns *t, s32 side, s32 percent) {
++    s32 value = t->boost[side] + t->speed[side] * percent / 128;
++
++    t->after[side] = value < -(t->speed[side] / 2) ? -(t->speed[side] / 2) : value > t->speed[side] ? t->speed[side] : value;
++}
++
++/* What the technique does to the speeds (tech_action.c boostFighterStat and boostSideStat), when the partner has the MP for it */
++static void previewTech(NativeTurns *t, s32 id) {
++    BattleFighter *fighter = ACTIVE_FIGHTER(0);
++    s32 tech = id & SKILL_ID;
++    TechBoost *boost;
++    s32 i;
++
++    if (tech == 0 || (fighter->temporary == 0 && fighter->mp < FIGHTSTG_battleFuncs.getTechCost(0, id))) {
++        return;
++    }
++    for (i = 0; i < 2; i++) {
++        for (boost = i == 0 ? FIGHTSTG_techBoosts : FIGHTSTG_sideBoosts; boost->tech != -1; boost++) {
++            if (boost->tech == tech && boost->stat == 2 && (boost->amount > 0 || BATTLE_SETUP.blocks[BATTLE_BLOCK_LOWER_ATTACK + 2] == 0)) {
++                previewBoost(t, boost->amount <= 0, boost->amount * TECHS[tech - 1].effectPower);
++            }
++        }
++    }
++}
++
++/* turn_order: the turns that come, for the interface (native_ui.h), while the turn's commands, items or techniques are up; the other
++   menus use its place. The enemy's next is in the queue */
++static void pushTurns(PlayerTurn *task, PlayerTurnChild *children) {
++    s32 items = (task->substate == 2 && task->step == 2) || task->substate == 5;
++    s32 techs = task->substate == 2 && task->step == 3;
++    BattleStats saved[2];
++    NativeTurns t;
++    QueuedEvent *event;
++    BattleFighter *fighter;
++    s32 names[2];
++    s32 species[NATIVE_TURNS];
++    s32 side[NATIVE_TURNS];
++    s32 move[NATIVE_TURNS];
++    s32 id;
++    s32 i;
++    s32 j;
++
++    if (!g_turn_order || !(items || techs || task->substate == 3 || (task->substate == 2 && task->step == 0)) || ACTIVE_FIGHTER(0)->id == 0 || ACTIVE_FIGHTER(1)->id == 0) {
++        return;
++    }
++    __builtin_memcpy(saved, FIGHTSTG_battleFuncs.stats, sizeof saved);
++    t.enemy_at = 0;
++    for (i = 0; i < 2; i++) {
++        fighter = ACTIVE_FIGHTER(i);
++        t.boost[i] = t.after[i] = fighter->boosts[2];
++        t.speed[i] = FIGHTSTG_computeStats(i == 0 ? SIDE_PLAYER : SIDE_ENEMY, i == 0, FIGHTSTG_battle.state.active[i])->stats[BATTLE_STAT_SPEED] - t.boost[i];
++        t.boost_end[i] = -1;
++        for (j = 0; j < 99; j++) {
++            event = &FIGHTSTG_events.events[j];
++            if (event->type == EVENT_BOOST_END + 2 && event->args[0] == (i == 0 ? SIDE_PLAYER : SIDE_ENEMY) && event->args[1] == FIGHTSTG_battle.state.active[i]) {
++                t.boost_end[i] = event->time;
++            } else if (event->type == EVENT_ENEMY_TURN) {
++                t.enemy_at = event->time;
++            }
++        }
++    }
++    __builtin_memcpy(FIGHTSTG_battleFuncs.stats, saved, sizeof saved);
++    t.div = FIGHTSTG_eventDelays[0].div;
++    t.min = FIGHTSTG_eventDelays[0].min;
++    t.max = FIGHTSTG_eventDelays[0].max;
++    if (techs && children[3].techMenu != NULL && children[3].techMenu->state == TASK_RUN && children[3].techMenu->count != 0) {
++        previewTech(&t, children[3].techMenu->techs[children[3].techMenu->page * TECH_MENU_LINES + children[3].techMenu->sel]);
++    } else if (items && children[3].itemMenu != NULL && children[3].itemMenu->state == TASK_RUN && children[3].itemMenu->count != 0) {
++        id = children[3].itemMenu->usable[children[3].itemMenu->page * ITEM_MENU_LINES + children[3].itemMenu->sel];
++        if (id == 0x48) { /* item.c boostSpeed */
++            previewBoost(&t, 0, ITEM_FUNCS.get(id)->data.effect->amount);
++        } else if (id == 0x59 && BATTLE_SETUP.blocks[BATTLE_BLOCK_LOWER_SPEED] == 0) { /* lowerEnemySpeed */
++            previewBoost(&t, 1, -(s32)ITEM_FUNCS.get(id)->data.effect->amount);
++        }
++    }
++    native_turn_order(&t, side, move);
++    names[0] = GET_DIGIMON(ACTIVE_FIGHTER(0)->id)->nameId;
++    names[1] = FIGHTSTG_battleTableFunc(ACTIVE_FIGHTER(1)->id)->nameId;
++    for (i = 0; i < NATIVE_TURNS; i++) {
++        species[i] = names[side[i]] > 0 && names[side[i]] < 256 ? names[side[i]] : 0;
++    }
++    native_ui_turns(species, side, move);
++}
++#endif
++
  /* The player's turn: substate 2 opens the command menu (runCommandMenu)
     and then the menu of its command (runDigivolveMenu, runItemMenu,
 -   runTechMenu, runSwitchMenu), 3 the confused menu (runConfusedMenu) and 4
@@ -297,7 +389,7 @@
     and goes back to substate 0, which closes the children. The match depends on the menus'
     results being switches with case -1 first and on each of the two endings
     of the command menu's last step being written out. */
-@@ -272,6 +510,9 @@
+@@ -272,6 +600,9 @@
      switch (task->state) {
      case TASK_INIT:
      default:
@@ -307,7 +399,7 @@
          task->nextState(task);
          break;
      case TASK_RUN:
-@@ -281,7 +522,14 @@
+@@ -281,7 +612,14 @@
              switch (task->step) {
              case 0:
              default:
@@ -322,7 +414,7 @@
                  for (i = 1; i < 7; i++) {
                      if (children[i].task != NULL) {
                          children[i].task->setState(children[i].task, 3);
-@@ -317,6 +565,11 @@
+@@ -317,6 +655,11 @@
              case 4:
                  runSwitchMenu(task, children);
                  break;
@@ -334,15 +426,20 @@
              }
              break;
          case 3:
-@@ -325,6 +578,11 @@
+@@ -325,7 +668,15 @@
          case 4:
              runKnockOutSwitchMenu(task, children);
              break;
+-        }
 +#ifdef NATIVE
 +        case 5:
 +            runItemMenu(task, children);
 +            break;
 +#endif
-         }
++        }
++#ifdef NATIVE
++        pushTurns(task, children);
++#endif
          break;
      case 2:
+     case 3:

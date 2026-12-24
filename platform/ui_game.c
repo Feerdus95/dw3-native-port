@@ -61,10 +61,10 @@ static const char *wanted(void) {
     return e != NULL && e[0] ? e : g_ui_theme;
 }
 
-/* "classic" is a theme too, of the minimap, the blast's button and the Tamer's screen alone: read only while one is on, and every other screen
+/* "classic" is a theme too, of the minimap, the blast's button, the turn order and the Tamer's screen alone: read only while one is on, and every other screen
    stays the game's own */
 static int active_name(const char *n) {
-    return n[0] != 0 && (strcmp(n, "classic") != 0 || g_minimap || g_blast_manual || g_tamer_level);
+    return n[0] != 0 && (strcmp(n, "classic") != 0 || g_minimap || g_blast_manual || g_tamer_level || g_turn_order);
 }
 
 static void drop(void) {

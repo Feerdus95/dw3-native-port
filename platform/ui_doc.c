@@ -418,7 +418,12 @@ static UiTex *image(Ctx *c, const char *rel, const char *k) {
     }
     SDL_snprintf(path, sizeof path, "%s/%s", c->t->dir, rel);
     if (strlen(rel) > 4 && strcmp(rel + strlen(rel) - 4, ".uit") == 0) {
-        if ((tx = tex_uit(path)) == NULL) {
+        tx = tex_uit(path);
+        if (tx == NULL && strncmp(rel, "portraits/", 10) == 0) { /* the Digimon's, which a theme without its own shares with classic-edit, beside it */
+            SDL_snprintf(path, sizeof path, "%s/../classic-edit/%s", c->t->dir, rel);
+            tx = tex_uit(path);
+        }
+        if (tx == NULL) {
             ERR(c, "%s: %s: %s: can't read '%s' (%s)", c->file, c->path, k, rel, SDL_GetError());
             return NULL;
         }
