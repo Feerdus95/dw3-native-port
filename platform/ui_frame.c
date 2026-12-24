@@ -723,7 +723,7 @@ static void walk(Fr *f, int ni, const float pm[6], float pw, float ph, const int
     UiXf xf;
 
     n->shown = 0;
-    if (n->depth > UI_MAX_DEPTH || !vis(t, n)) return;
+    if (n->depth > UI_MAX_DEPTH || (!vis(t, n) && !n->closing)) return;
     update_value(f, n, first);
     if (inset) {
         pw -= t->safe[0] + t->safe[2], ph -= t->safe[1] + t->safe[3];
@@ -859,6 +859,16 @@ static void anim_run(UiTheme *t, UiAnim *a, int shown, int hiding, float dt) {
     case TR_WHEN: {
         int c = a->expr >= 0 && ui_expr_num(t, a->expr) != 0;
 
+        if (a->out > 0 && !a->loop) { /* played back from where it was */
+            if (!c) {
+                a->time = SDL_min(a->time, a->dur) - dt * a->dur / a->out;
+                a->running = n->closing = a->time > 0;
+                if (!a->running) a->time = 0;
+                dt = 0;
+            } else a->running = 1;
+            a->was = c;
+            break;
+        }
         if (c && !a->was) a->time = 0;
         a->running = c, a->was = c;
         break;
@@ -914,7 +924,7 @@ void ui_frame(UiTheme *t, const UiView *view, float dt, UiDrawList *out) {
         for (i = a; i < b; i++) {
             UiNode *n = &t->node[i];
 
-            n->cur = n->base;
+            n->cur = n->base, n->closing = 0;
             n->anim_dx = n->anim_dy = n->anim_rot = 0, n->anim_op = n->anim_sc = n->anim_sx = n->anim_sy = 1;
         }
     }
@@ -1054,6 +1064,7 @@ void ui_screen_show(UiTheme *t, int s, int on) {
 
         if (an->node < a || an->node >= b) continue;
         if (an->trigger == TR_SHOW) an->running = on, an->time = 0;
+        if (an->trigger == TR_WHEN && an->out > 0 && on) an->time = 0;
         if (an->trigger == TR_HIDE) {
             an->running = !on, an->time = 0;
             if (!on && an->dur > sr->hide_dur) sr->hide_dur = an->dur;

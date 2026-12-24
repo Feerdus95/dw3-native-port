@@ -117,6 +117,8 @@ int main(void) {
         "{\"type\":\"shape\",\"id\":\"tag\",\"preset\":\"cut-corner\",\"cut\":4,\"x\":10,\"y\":24,\"w\":50,\"h\":16,\"fill\":\"#a03060\"},"
         "{\"type\":\"group\",\"id\":\"list\",\"x\":10,\"y\":42,\"w\":120,\"h\":20,\"children\":["
         " {\"type\":\"repeat\",\"id\":\"rows\",\"list\":\"tech.list\",\"component\":\"techrow\",\"max\":4,\"gap\":1}]},"
+        "{\"type\":\"rect\",\"id\":\"pop\",\"x\":200,\"y\":100,\"w\":20,\"h\":20,\"fill\":\"#ffffff\",\"visible\":\"player.hp >= 30\","
+        " \"anim\":[{\"on\":\"when\",\"when\":\"player.hp >= 30\",\"loop\":false,\"dur\":0.2,\"out\":0.1,\"keys\":[{\"t\":0,\"sx\":0},{\"t\":1,\"sx\":1}]}]},"
         "{\"type\":\"rect\",\"id\":\"corner\",\"anchor\":\"br\",\"x\":-4,\"y\":-4,\"w\":20,\"h\":20,\"fill\":\"#ffcc00\","
         " \"states\":[{\"when\":\"player.hp < 30\",\"set\":{\"fill\":\"#ff0000\"}}]}"
         "]}");
@@ -161,6 +163,20 @@ int main(void) {
     for (i = 0; i < 640 * 480; i++) px[i * 4 + 3] = 255, px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 40;
     ui_rasterize(&dl, px, 640, 480);
     assert((pix(px, 640, 150, 30) & 0xFFFFFF) == 0xFFFFFF); /* white trail still between 20% and what it fell to */
+
+    /* a "when" animation with "out": its node leaves playing it back, then is gone; the screen cut doesn't bring it back */
+    {
+        int pop = find(t, "pop");
+
+        s_hp = 50;
+        ui_frame(t, &v, 1.0f, &dl);
+        assert(ui_node_box(t, pop, box) && fabsf(box[2] - 40) < 0.01f);
+        s_hp = 20;
+        ui_frame(t, &v, 0.05f, &dl);
+        assert(ui_node_box(t, pop, box) && fabsf(box[2] - 20) < 0.5f); /* half way out */
+        ui_frame(t, &v, 0.06f, &dl);
+        assert(!ui_node_box(t, pop, box));
+    }
 
     /* the list: three rows, a fourth appears with the data */
     s_ntech = 3;

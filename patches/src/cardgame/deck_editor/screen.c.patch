@@ -83,12 +83,15 @@
      sprite.draw(FILE_CACHE.getEntry(STCRDDEK_SPRITES), 8, task->scroll, task->scroll);
      sprite.setLayerId(task->layer, task->depth - 1);
      if (task->panels[0].level != 0) {
-@@ -394,6 +463,9 @@
+@@ -394,6 +463,12 @@
      case TASK_RUN:
          STCRDDEK_stepScreen(task, children);
          STCRDDEK_drawScreen(task);
 +#ifdef NATIVE
 +        STCRDDEK_pushFolders(task);
++        if (children->fader != NULL) {
++            native_ui_dim(children->fader->level >> 8);
++        }
 +#endif
          break;
      case TASK_DONE:

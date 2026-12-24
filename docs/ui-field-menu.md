@@ -130,6 +130,10 @@ data outlives its last push by 80 + 300 ms). The flat screens (list, Status, dig
 `z_mid`, `z_right`, `z_help` for it. The row cursor's ball slides in and the selection bar fades in on `change` of `field.row_sel`.
 `field_menu` and `field_list` replace each other without hide animations (`ui_screen_cut`).
 
+A `when` animation with `out` (seconds) plays back once its condition no longer holds, and its node is drawn until then though its `visible`
+no longer holds. Where the game fades the screen to black, the patched code calls `native_ui_dim(level)` every frame: the theme goes dark
+with it, and at full black its closing screens are cut. The CARDS page, the album, the folders and the card shops do.
+
 Components: `fm_card`, `fm_card_n`, `fm_row`, `fm_row_n`, `fm_tech`, `fm_tech_n`, `fm_choice`, `fm_item`. Frames: `fm_list_items.png`,
 `fm_list_techs.png` (the mockups' panels; `g2_list_*` stay the battle's), `fb_card_first.png`.
 

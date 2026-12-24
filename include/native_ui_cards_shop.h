@@ -36,7 +36,6 @@ typedef struct {
     int notice;                    /* 1: "no packs" is up */
     char notice_text[48];
     char help[64];                 /* "[triangle] Button: Back" */
-    int leaving;                   /* 1: the screen fades to black (to the deck editor or the field) */
     int scroll;                    /* the scrolling background's offset, 0..95, down and right (the theme fills the sides of a 16:9 view with it) */
 } NativeUiCardShop;
 void native_ui_cardshop(const NativeUiCardShop *s);

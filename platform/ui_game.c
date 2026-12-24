@@ -253,6 +253,33 @@ static int field_screen_up(void) {
     return 0;
 }
 
+#define DIM_MS 130 /* the dark outlives the last call by this: longer than a screen outlives its last push (SHOW_MS) */
+static int s_dim;
+static Uint64 s_dim_at;
+
+void native_ui_dim(int level) {
+    s_dim = SDL_clamp(level, 0, 255), s_dim_at = ui_ticks();
+}
+
+static void dim_screens(void) {
+    int i, n = ui_screen_count(s_theme);
+
+    if (s_dim > 0 && ui_ticks() - s_dim_at > DIM_MS) s_dim = 0;
+    for (i = 0; s_dim == 255 && i < n; i++) {
+        if (!ui_screen_shown(s_theme, i)) ui_screen_cut(s_theme, i);
+    }
+}
+
+static void dim_picture(UiDrawList *d) {
+    int i;
+
+    for (i = 0; s_dim > 0 && i < d->nv; i++) { /* premultiplied: the colour goes, what it covers stays covered */
+        uint32_t c = d->v[i].c, k = (uint32_t)(255 - s_dim);
+
+        d->v[i].c = (c & 0xFF000000u) | ((c >> 16 & 255) * k / 255) << 16 | ((c >> 8 & 255) * k / 255) << 8 | (c & 255) * k / 255;
+    }
+}
+
 const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
     UiView v;
     Uint64 now = SDL_GetTicksNS();
@@ -272,6 +299,7 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
     for (a = 0; a < s_nad; a++) {
         if (UI_ADAPTERS[a]->update) UI_ADAPTERS[a]->update();
     }
+    dim_screens();
     v.x = (float)vp[0], v.y = (float)vp[1], v.w = (float)vp[2], v.h = (float)vp[3];
     v.win_w = win_w, v.win_h = win_h, v.wide = gte_widescreen();
     if (!v.wide && g_widescreen && field_screen_up()) {
@@ -287,6 +315,7 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
         double ms;
 
         ui_frame(s_theme, &v, (float)((now - s_last) / 1e9), &s_dl);
+        dim_picture(&s_dl);
         ms = (SDL_GetPerformanceCounter() - t0) * 1000.0 / (double)SDL_GetPerformanceFrequency();
         if (s_dbg && (s_dl.nv > 0 || ms > 1.0)) {
 

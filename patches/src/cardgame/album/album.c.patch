@@ -267,7 +267,21 @@
      initSpriteDrawer(&sprite);
      sprite.setLayerId(grid->layer, grid->depth - 1);
      sprite.setTexture(0x280, 0);
-@@ -272,6 +512,11 @@
+@@ -186,6 +426,13 @@
+         switch (grid->substate) {
+         case 0:
+         default:
++#ifdef NATIVE
++            if (native_ui_hides("cards_deck_album")) { /* the theme turns nothing: straight to the new cards */
++                grid->substate = 2;
++                break;
++            }
++            grid->turned += 2; /* three slots a step, not one: the cursor waits for them */
++#endif
+             if (++grid->turned < ALBUM_PAGE_CARDS) {
+                 grid->nextSubstate(grid);
+                 grid->counter = GFX.funcs.getTime();
+@@ -272,6 +519,11 @@
      win->stat1 = createTextWindow(album->layer, 1, 0xF0, 0xB8);
      win->stat2Label = createTextWindow(album->layer, 1, 0xCE, 0xC5);
      win->stat2 = createTextWindow(album->layer, 1, 0xF0, 0xC5);
@@ -279,7 +293,7 @@
      for (i = 0, items = album->children; i < album->childCount - 2; i++, items++) {
          (*items)->setDepth(*items, album->depth - 3);
      }
-@@ -328,6 +573,20 @@
+@@ -328,6 +580,20 @@
          win->countLabel->setString(win->countLabel, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_ALBUM)), 8);
          win->count->setNumber(win->count, 0, GAME.cards[album->card]);
          win->count->setRightAlign(win->count, 1);
@@ -300,7 +314,7 @@
          if (icon.getKind() != 0) {
              win->levelLabel->setVisible(win->levelLabel, 0);
              win->level->setVisible(win->level, 0);
-@@ -361,6 +620,10 @@
+@@ -361,6 +627,10 @@
          win->name->setVisible(win->name, 0);
          win->countLabel->setVisible(win->countLabel, 0);
          win->count->setVisible(win->count, 0);
@@ -311,7 +325,7 @@
          win->levelLabel->setVisible(win->levelLabel, 0);
          win->level->setVisible(win->level, 0);
          win->text->setVisible(win->text, 0);
-@@ -389,6 +652,11 @@
+@@ -389,6 +659,11 @@
      } else {
          album->frameToggle = 1;
      }
@@ -323,7 +337,7 @@
      sprite.draw(FILE_CACHE.getEntry(STCRDABM_SPRITES), 8, album->frame, album->frame);
      sprite.setLayerId(album->layer, album->depth - 2);
      if (album->fade.level != 0) {
-@@ -455,6 +723,16 @@
+@@ -455,6 +730,16 @@
              sprite.setPivot(0x140, 0xA8);
          }
          sprite.draw(FILE_CACHE.getEntry(STCRDABM_SPRITES), 0xA, 0x82, 0x9D);
@@ -340,7 +354,28 @@
          if (album->infoFade.level != ONE) {
              sprite.setPivot(0x140, 0xD0);
          }
-@@ -574,10 +852,55 @@
+@@ -499,6 +784,20 @@
+     album->active = 0;
+     album->slot = 0;
+     STCRDABM_findPageCards(album);
++#ifdef NATIVE
++    if (native_ui_hides("cards_deck_album")) { /* the theme draws neither the slots turning nor the panel closing: nothing to wait for */
++        win->grid->setPage(win->grid, album->page * ALBUM_PAGE_CARDS | 1);
++        album->active = 1;
++        album->infoFade.active = 0;
++        album->infoFade.level = album->pageHasCards != 0 ? ONE : 0;
++        while (album->pageHasCards != 0 && album->slotHasCard[album->slot] == 0) {
++            album->slot++;
++        }
++        STCRDABM_showPageInfo(album, win, 1);
++        STCRDABM_showCardInfo(album, win, album->pageHasCards);
++        return;
++    }
++#endif
+     STCRDABM_showPageInfo(album, win, 1);
+     if (album->infoFade.level == 0) {
+         if (album->pageHasCards != 0) {
+@@ -574,10 +873,55 @@
      }
  }
  
@@ -396,7 +431,7 @@
  
      prev = album->page;
      if ((!PAD_HELD(PAD_R1) && PAD_PRESSED(PAD_L1)) || (!PAD_HELD(PAD_R1) && PAD_REPEATED(PAD_L1))) {
-@@ -590,9 +913,18 @@
+@@ -590,9 +934,18 @@
          }
      }
      if (prev != album->page) {
@@ -415,17 +450,34 @@
      }
      if (PAD_PRESSED(PAD_TRIANGLE)) {
          SOUND.playSound(SOUND_MENU_CANCEL);
-@@ -711,6 +1043,9 @@
+@@ -644,8 +997,13 @@
+         }
+         break;
+     case 15:
++#ifdef NATIVE
++        if (win->grid->state == TASK_RUN || win->grid->substate == 3) { /* the new cards are there: their flash doesn't hold the cursor */
++            album->active = 1;
++#else
+         if (win->grid->state == TASK_RUN) {
+             album->active = win->grid->state;
++#endif
+             STCRDABM_showPageInfo(album, win, 1);
+             if (album->infoFade.level != 0) {
+                 while (1) {
+@@ -711,6 +1069,12 @@
      case TASK_RUN:
          STCRDABM_runAlbum(album, win);
          STCRDABM_drawAlbum(album);
 +#ifdef NATIVE
 +        STCRDABM_pushAlbum(album);
++        if (win->fader != NULL) {
++            native_ui_dim(win->fader->level >> 8);
++        }
 +#endif
          break;
      case TASK_DONE:
          break;
-@@ -745,6 +1080,9 @@
+@@ -745,6 +1109,9 @@
      FILE_CACHE.request(TEXT_FILE(TEXT_CARD_NAMES));
      FILE_CACHE.request(TEXT_FILE(TEXT_CARD_EFFECTS));
      FILE_CACHE.request(TEXT_FILE(TEXT_CARD_ALBUM));
@@ -435,7 +487,7 @@
  }
  
  /* Whether the card data or the strings are still loading */
-@@ -770,6 +1108,11 @@
+@@ -770,6 +1137,11 @@
      if (FILE_CACHE.isLoading(TEXT_FILE(TEXT_CARD_EFFECTS)) != 0) {
          return 1;
      }

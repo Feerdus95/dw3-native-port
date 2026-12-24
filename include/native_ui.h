@@ -9,6 +9,9 @@ int native_ui_hides(const char *screen);
    the mark lapses on its own a moment after the calls stop */
 void native_ui_hide_window(const void *window);
 int native_ui_window_hidden(const void *window);
+/* The game fades the screen to black (level 0..255, every frame of the fade): the theme, drawn above it, goes dark with it. At the end its
+   screens go without their closing animations: they must not come back over the black */
+void native_ui_dim(int level);
 /* Diagnostics (DW3_UI_DEBUG=1 writes ui_debug.log next to the exe): native_ui_sample() is 1 for the frames that are logged (one in 30) */
 int native_ui_sample(void);
 void native_ui_log(const char *fmt, ...);

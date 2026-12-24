@@ -184,7 +184,19 @@
      } else {
          screen->state = 3;
      }
-@@ -445,7 +548,11 @@
+@@ -435,6 +538,11 @@
+     case TASK_RUN:
+         STSTATUS_runCardScreen(screen, windows);
+         STSTATUS_drawCardScreen(screen);
++#ifdef NATIVE
++        if (windows->fader != NULL) {
++            native_ui_dim(windows->fader->level >> 8);
++        }
++#endif
+         break;
+     case TASK_DONE:
+     case TASK_KILL:
+@@ -445,7 +553,11 @@
  /* Creates the screen with the party's pages (task) whose two options go to the
     card album (MODE_CARD_ALBUM) or the deck editor (MODE_DECK_EDITOR) */
  Task *STSTATUS_createCardScreen(FieldMenuScreen *menu, s32 extra) {

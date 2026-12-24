@@ -135,7 +135,7 @@ typedef struct {
 enum { TR_ALWAYS, TR_SHOW, TR_HIDE, TR_WHEN, TR_CHANGE };
 typedef struct {
     int node, trigger, expr, loop, ease, nk;
-    float dur;
+    float dur, out; /* out: a "when" one plays back in this many seconds once it no longer holds, its node still drawn */
     struct {
         float t, dx, dy, opacity, scale, rot, sx, sy;
         uint8_t mask; /* 1 dx 2 dy 4 opacity 8 scale 16 rot 32 sx 64 sy (the width and the height alone, about the node's pivot) */
@@ -169,6 +169,7 @@ typedef struct UiNode {
     float lbox[4];  /* design units: x, y, w, h in the screen */
     int drawn;      /* the frame number it was drawn in */
     uint8_t shown;  /* visible this frame */
+    int closing;    /* an animation with "out" is taking it away: drawn though not visible */
     int seq;        /* its place in the frame's drawing order */
     float slot[2];  /* where its parent's layout put it */
 } UiNode;

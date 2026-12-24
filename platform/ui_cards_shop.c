@@ -158,7 +158,7 @@ static int get(int id, const int idx[2], UiValue *o) {
 }
 
 static void update(void) {
-    int up = fresh(s_shop_at) && !s_shop.leaving;
+    int up = fresh(s_shop_at);
 
     ui_game_show("cards_shop", up);
     ui_game_show("cards_shop_buy", up && fresh(s_buy_at));

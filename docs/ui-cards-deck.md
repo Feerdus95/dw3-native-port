@@ -24,3 +24,6 @@ keys 60/68/76 + LANGUAGE, CLUT row 4 as the game draws them), `grid/K` and `tile
 draw them, 8x8 cells; bindings `*.sheet` / `*.cell` pick them). The grid's corner cards (0, 8, 36) are separate images cut 5 px to the
 panel's corners. Frames `cd_*.png`: `tools/ui_frames_cards_deck.py`. L1/R1 are the prompt pictures (`deck.l1_img`/`r1_img`), their text
 when there is none.
+
+Album pages: when the theme draws it, `STCRDABM_turnAlbumPage` takes the new page at once (no slots turning, no panel closing); the cards fade in on
+`change` of `deck.page`. The panels' heads are `cd_head.png`, 3 px inside the frame, 18 high, with the frame's stepped corners.

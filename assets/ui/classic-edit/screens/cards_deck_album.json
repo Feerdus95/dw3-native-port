@@ -298,7 +298,25 @@
        "y": 38,
        "layout": "grid",
        "cols": 6,
-       "gap": 3
+       "gap": 3,
+       "anim": [
+        {
+         "on": "change",
+         "change": "deck.page",
+         "dur": 0.16,
+         "ease": "sine",
+         "keys": [
+          {
+           "t": 0,
+           "opacity": 0.15
+          },
+          {
+           "t": 1,
+           "opacity": 1
+          }
+         ]
+        }
+       ]
       },
       {
        "type": "repeat",
@@ -310,7 +328,25 @@
        "y": 38,
        "layout": "grid",
        "cols": 6,
-       "gap": 3
+       "gap": 3,
+       "anim": [
+        {
+         "on": "change",
+         "change": "deck.page",
+         "dur": 0.16,
+         "ease": "sine",
+         "keys": [
+          {
+           "t": 0,
+           "opacity": 0.15
+          },
+          {
+           "t": 1,
+           "opacity": 1
+          }
+         ]
+        }
+       ]
       },
       {
        "type": "repeat",
@@ -625,30 +661,44 @@
        "y": 0,
        "children": [
         {
-         "type": "rect",
+         "type": "nine",
          "id": "name_bar_0",
-         "x": 14,
-         "y": 151,
-         "w": 398,
-         "h": 16,
-         "fill": "#1c2ca8",
+         "src": "frames/cd_head.png",
+         "x": 11,
+         "y": 149,
+         "w": 404,
+         "h": 18,
+         "slice": [
+          8,
+          8,
+          8,
+          8
+         ],
+         "filter": "nearest",
          "visible": "deck.ranks == 0"
         },
         {
-         "type": "rect",
+         "type": "nine",
          "id": "name_bar",
-         "x": 14,
-         "y": 151,
-         "w": 258,
-         "h": 16,
-         "fill": "#1c2ca8",
+         "src": "frames/cd_head.png",
+         "x": 11,
+         "y": 149,
+         "w": 264,
+         "h": 18,
+         "slice": [
+          8,
+          8,
+          8,
+          8
+         ],
+         "filter": "nearest",
          "visible": "deck.ranks == 1"
         },
         {
          "type": "rect",
          "id": "src_line_0",
          "x": 19,
-         "y": 197,
+         "y": 195,
          "w": 388,
          "h": 1,
          "fill": "$rule_hi",
@@ -658,7 +708,7 @@
          "type": "rect",
          "id": "src_line",
          "x": 19,
-         "y": 197,
+         "y": 195,
          "w": 248,
          "h": 1,
          "fill": "$rule_hi",
@@ -681,7 +731,7 @@
          "type": "text",
          "id": "t409",
          "x": 19,
-         "y": 169,
+         "y": 168,
          "w": 18,
          "h": 14,
          "text": "{deck.ap_label}",
@@ -695,7 +745,7 @@
          "type": "text",
          "id": "t410",
          "x": 39,
-         "y": 169,
+         "y": 168,
          "w": 28,
          "h": 14,
          "text": "{deck.card_ap}",
@@ -710,7 +760,7 @@
          "type": "text",
          "id": "t411",
          "x": 77,
-         "y": 169,
+         "y": 168,
          "w": 18,
          "h": 14,
          "text": "{deck.hp_label}",
@@ -724,7 +774,7 @@
          "type": "text",
          "id": "t412",
          "x": 97,
-         "y": 169,
+         "y": 168,
          "w": 28,
          "h": 14,
          "text": "{deck.card_hp}",
@@ -739,7 +789,7 @@
          "type": "text",
          "id": "t413",
          "x": 19,
-         "y": 169,
+         "y": 168,
          "w": 248,
          "h": 14,
          "text": "{deck.card_effect1}",
@@ -753,7 +803,7 @@
          "type": "text",
          "id": "t414",
          "x": 19,
-         "y": 182,
+         "y": 181,
          "w": 248,
          "h": 14,
          "text": "{deck.card_effect2}",
@@ -767,7 +817,7 @@
          "type": "text",
          "id": "t459",
          "x": 19,
-         "y": 200,
+         "y": 198,
          "w": 248,
          "h": 14,
          "text": "{deck.card_packs}",
@@ -791,13 +841,20 @@
        "visible": "deck.has_card == 1 && deck.ranks == 1",
        "children": [
         {
-         "type": "rect",
+         "type": "nine",
          "id": "fw_bar",
-         "x": 288,
-         "y": 151,
-         "w": 124,
-         "h": 16,
-         "fill": "#1c2ca8"
+         "src": "frames/cd_head.png",
+         "x": 285,
+         "y": 149,
+         "w": 130,
+         "h": 18,
+         "slice": [
+          8,
+          8,
+          8,
+          8
+         ],
+         "filter": "nearest"
         },
         {
          "type": "text",
@@ -830,7 +887,7 @@
          "component": "cd_pip",
          "max": 9,
          "x": 293,
-         "y": 171,
+         "y": 170,
          "layout": "grid",
          "cols": 9,
          "gap": 3
@@ -839,7 +896,7 @@
          "type": "text",
          "id": "fw_top",
          "x": 293,
-         "y": 183,
+         "y": 182,
          "w": 114,
          "h": 14,
          "text": "{deck.fuse}",
@@ -853,7 +910,7 @@
          "type": "text",
          "id": "fw_keep",
          "x": 293,
-         "y": 183,
+         "y": 182,
          "w": 114,
          "h": 14,
          "text": "{deck.fuse_keep}",
@@ -867,7 +924,7 @@
          "type": "text",
          "id": "fw_q",
          "x": 293,
-         "y": 183,
+         "y": 182,
          "w": 114,
          "h": 14,
          "text": "{deck.fuse}",
@@ -881,7 +938,7 @@
          "type": "text",
          "id": "fw_done",
          "x": 293,
-         "y": 191,
+         "y": 190,
          "w": 114,
          "h": 14,
          "text": "{deck.fuse}",
@@ -895,7 +952,7 @@
          "type": "text",
          "id": "fw_miss",
          "x": 293,
-         "y": 199,
+         "y": 197,
          "w": 114,
          "h": 14,
          "text": "{deck.fuse}",
@@ -909,7 +966,7 @@
          "type": "group",
          "id": "fw_go",
          "x": 289,
-         "y": 197,
+         "y": 195,
          "w": 122,
          "h": 16,
          "visible": "deck.fuse_on == 2",
@@ -982,7 +1039,7 @@
          "type": "group",
          "id": "fw_ask",
          "x": 293,
-         "y": 199,
+         "y": 197,
          "w": 114,
          "h": 14,
          "visible": "deck.fuse_on == 3",
@@ -1066,8 +1123,9 @@
        "on": "when",
        "when": "deck.open == 1",
        "loop": false,
-       "dur": 0.12,
+       "dur": 0.2,
        "ease": "sine",
+       "out": 0.12,
        "keys": [
         {
          "t": 0,
@@ -1091,8 +1149,8 @@
    "anim": [
     {
      "on": "show",
-     "dur": 0.12,
-     "ease": "linear",
+     "dur": 0.28,
+     "ease": "sine",
      "keys": [
       {
        "t": 0,
@@ -1107,7 +1165,7 @@
     {
      "on": "hide",
      "dur": 0.15,
-     "ease": "linear",
+     "ease": "sine",
      "keys": [
       {
        "t": 0,
@@ -1418,7 +1476,25 @@
        "y": 38,
        "layout": "grid",
        "cols": 6,
-       "gap": 3
+       "gap": 3,
+       "anim": [
+        {
+         "on": "change",
+         "change": "deck.page",
+         "dur": 0.16,
+         "ease": "sine",
+         "keys": [
+          {
+           "t": 0,
+           "opacity": 0.15
+          },
+          {
+           "t": 1,
+           "opacity": 1
+          }
+         ]
+        }
+       ]
       },
       {
        "type": "repeat",
@@ -1430,7 +1506,25 @@
        "y": 38,
        "layout": "grid",
        "cols": 6,
-       "gap": 3
+       "gap": 3,
+       "anim": [
+        {
+         "on": "change",
+         "change": "deck.page",
+         "dur": 0.16,
+         "ease": "sine",
+         "keys": [
+          {
+           "t": 0,
+           "opacity": 0.15
+          },
+          {
+           "t": 1,
+           "opacity": 1
+          }
+         ]
+        }
+       ]
       },
       {
        "type": "repeat",
@@ -1485,13 +1579,20 @@
        "y": 0,
        "children": [
         {
-         "type": "rect",
+         "type": "nine",
          "id": "name_bar_n",
-         "x": 60,
-         "y": 151,
-         "w": 192,
-         "h": 16,
-         "fill": "#1c2ca8"
+         "src": "frames/cd_head.png",
+         "x": 7,
+         "y": 149,
+         "w": 306,
+         "h": 18,
+         "slice": [
+          8,
+          8,
+          8,
+          8
+         ],
+         "filter": "nearest"
         },
         {
          "type": "rect",
@@ -1653,7 +1754,7 @@
          "id": "i445",
          "src": "disc:deck/s/20-25",
          "x": 256,
-         "y": 154,
+         "y": 150,
          "w": 14,
          "h": 16,
          "filter": "nearest",
@@ -1700,7 +1801,7 @@
          "id": "i448",
          "src": "disc:deck/f/18",
          "x": 286,
-         "y": 154,
+         "y": 150,
          "w": 16,
          "h": 16,
          "filter": "nearest",
@@ -1711,7 +1812,7 @@
          "id": "i449",
          "src": "disc:deck/f/19",
          "x": 268,
-         "y": 154,
+         "y": 150,
          "w": 34,
          "h": 16,
          "filter": "nearest",
@@ -2109,8 +2210,9 @@
        "on": "when",
        "when": "deck.open == 1",
        "loop": false,
-       "dur": 0.12,
+       "dur": 0.2,
        "ease": "sine",
+       "out": 0.12,
        "keys": [
         {
          "t": 0,
@@ -2134,8 +2236,8 @@
    "anim": [
     {
      "on": "show",
-     "dur": 0.12,
-     "ease": "linear",
+     "dur": 0.28,
+     "ease": "sine",
      "keys": [
       {
        "t": 0,
@@ -2150,7 +2252,7 @@
     {
      "on": "hide",
      "dur": 0.15,
-     "ease": "linear",
+     "ease": "sine",
      "keys": [
       {
        "t": 0,

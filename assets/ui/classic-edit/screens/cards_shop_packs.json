@@ -13,8 +13,8 @@
    "anim": [
     {
      "on": "show",
-     "dur": 0.12,
-     "ease": "linear",
+     "dur": 0.28,
+     "ease": "sine",
      "keys": [
       {
        "t": 0,
@@ -29,7 +29,7 @@
     {
      "on": "hide",
      "dur": 0.15,
-     "ease": "linear",
+     "ease": "sine",
      "keys": [
       {
        "t": 0,
@@ -60,8 +60,9 @@
        "on": "when",
        "when": "cardshop.list == 1",
        "loop": false,
-       "dur": 0.12,
+       "dur": 0.2,
        "ease": "sine",
+       "out": 0.12,
        "keys": [
         {
          "t": 0,
@@ -274,8 +275,9 @@
        "on": "when",
        "when": "cardshop.chosen == 1",
        "loop": false,
-       "dur": 0.12,
+       "dur": 0.2,
        "ease": "sine",
+       "out": 0.12,
        "keys": [
         {
          "t": 0,
@@ -373,8 +375,9 @@
        "on": "when",
        "when": "cardshop.opened == 1 && cardshop.seen == 1",
        "loop": false,
-       "dur": 0.12,
+       "dur": 0.2,
        "ease": "sine",
+       "out": 0.12,
        "keys": [
         {
          "t": 0,
@@ -656,8 +659,8 @@
    "anim": [
     {
      "on": "show",
-     "dur": 0.12,
-     "ease": "linear",
+     "dur": 0.28,
+     "ease": "sine",
      "keys": [
       {
        "t": 0,
@@ -672,7 +675,7 @@
     {
      "on": "hide",
      "dur": 0.15,
-     "ease": "linear",
+     "ease": "sine",
      "keys": [
       {
        "t": 0,
@@ -703,8 +706,9 @@
        "on": "when",
        "when": "cardshop.list == 1",
        "loop": false,
-       "dur": 0.12,
+       "dur": 0.2,
        "ease": "sine",
+       "out": 0.12,
        "keys": [
         {
          "t": 0,
@@ -917,8 +921,9 @@
        "on": "when",
        "when": "cardshop.chosen == 1",
        "loop": false,
-       "dur": 0.12,
+       "dur": 0.2,
        "ease": "sine",
+       "out": 0.12,
        "keys": [
         {
          "t": 0,
@@ -1016,8 +1021,9 @@
        "on": "when",
        "when": "cardshop.opened == 1 && cardshop.seen == 1",
        "loop": false,
-       "dur": 0.12,
+       "dur": 0.2,
        "ease": "sine",
+       "out": 0.12,
        "keys": [
         {
          "t": 0,

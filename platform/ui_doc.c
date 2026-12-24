@@ -896,6 +896,7 @@ static int extras(Ctx *c, Json *e, int id) {
                 an->loop = lp;
             } else an->loop = an->trigger == TR_ALWAYS || an->trigger == TR_WHEN;
             num(c, get(c, a, "dur"), "anim.dur", &an->dur, NULL);
+            num(c, get(c, a, "out"), "anim.out", &an->out, NULL);
             if (get(c, a, "ease") != NULL && pick(c, get(c, a, "ease"), "anim.ease", EASES, &b)) an->ease = b;
             keys = get(c, a, "keys");
             for (k = 0; keys != NULL && k < json_len(keys) && k < 8; k++) {
