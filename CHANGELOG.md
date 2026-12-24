@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The Digilog tells of the trophies and the one-off chains.** New side quests for the Sun Trophy (with Etemon's Mic step by step: Duel Island, the BK Agumon in Jungle Grave, the BKZ Leader, back to Etemon), the Asuka and KoC trophies, the Platinum Card, the Fishing Pole and the El Dorado ID. The Tree Boots and Folder Bag entries close when the extra chapter gives the item. The mic quest reported by Netska.
+
 ## v2.1.0
 
 - **The Digilog tracks the 15 legendary cards**: a quest for each card no booster gives, with who to beat, where, and the Charisma the player asks for (2277 or 2472 between your three Digimon; the game never says it). Before the post-game a card appears once you hold the Folder Bag and the Duel Island trophy its player wants; each shows the area to go to (for the Circuit Board players, the field with the hole that leads to them, on its server). In the post-game all of their players are in the deep tunnel and each entry shows the nearest way down, on the Amaterasu server.

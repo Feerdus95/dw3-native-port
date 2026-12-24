@@ -81,7 +81,7 @@
          STSTATUS_drawItemList(panel);
          break;
      case TASK_DONE:
-@@ -367,3 +422,1297 @@
+@@ -367,3 +422,1320 @@
      panel->list = list;
      return panel;
  }
@@ -124,6 +124,7 @@
 +#define TEXT_EXTRA_LEADER 294
 +#define TEXT_EXTRA_KURT 295
 +#define TEXT_CARD(n) (525 + (n)) /* the legendary cards' quests */
++#define TEXT_MORE(n) (537 + (n)) /* the trophies' and one-off items' */
 +#define TEXT_NEEDS 148 /* "NEEDS", above the item */
 +/* the port's own labels, a tab's each */
 +#define TEXT_LIST_LABEL(tab) (149 + (tab)) /* "QUEST LOG", "QUEST ARCHIVE" */
@@ -255,8 +256,8 @@
 +    { 0x033, 0x2D3, FLAG(0x40, 0x85) }, /* Mind Chip, Fire Master */
 +    { 0x141, 0x2D4, FLAG(0x40, 0x87) }, /* EXP Adapter, Dark Master */
 +    { 0x18C, 0x293, FLAG(0x40, 0x1D), 0x1B, 0, 0, 0x1B }, /* Crony ID, Kenny: only at that step, its event's */
-+    { 0x004, 0x229, FLAG(0x1A, 0x28), 0, 0x192, 0x220 }, /* Tree Boots, Veemon (Hide's event, at Plug Cape, needs the Folder Bag) */
-+    { 0x192, 0x211, FLAG(0x40, 0xA1) }, /* Folder Bag, the tamers */
++    { 0x004, 0x229, FLAG(0x1A, 0x28), 0, 0x192, 0x220 , .owned = ITEM(0, 4) }, /* Tree Boots, Veemon (Hide's event, at Plug Cape, needs the Folder Bag) */
++    { 0x192, 0x211, FLAG(0x40, 0xA1) , .owned = ITEM(0, 0x192) }, /* Folder Bag, the tamers */
 +    { 0x02A, 0x28B, FLAG(0x40, 0x77) }, /* Platinum ID, BK WarGreymon */
 +    { 0x0F2, 0x295, FLAG(0x40, 0x79) }, /* Wild Helmet, BK MegaGargomon */
 +    { 0x0F5, 0x29A, FLAG(0x40, 0x7B) }, /* Hazard Helmet, BK Imperialdramon */
@@ -290,6 +291,13 @@
 +    { 0, 0x262, CARD(241), .card = 241, .trophy = 0x14, .text = TEXT_CARD(8) },
 +    { 0, 0x2C9, CARD(155), .card = 155, .trophy = 0x14, .text = TEXT_CARD(11) },
 +    { 0, 0x2CC, CARD(198), .card = 198, .trophy = 0x14, .text = TEXT_CARD(11) },
++    /* the trophies, one-off items and chains nothing in the game points to */
++    { 0x14, 0x297, ITEM(0, 0x14), .req = 0x192, .text = TEXT_MORE(0) },                /* Sun Trophy, behind Etemon's Mic */
++    { 0x12, 0x228, ITEM(0, 0x12), .req = 0x192, .text = TEXT_MORE(7) },                /* Asuka Trophy, KingDivermon */
++    { 0x24, 0x297, ITEM(0, 0x24), .req = 0x14, .since = STORY_EXTRA, .text = TEXT_MORE(8) }, /* KoC Trophy, Keith */
++    { 0x25, 0x281, FLAG(0x18, 7), .since = STORY_EXTRA, .text = TEXT_MORE(9) },        /* Platinum Card, then Mr. Wedge */
++    { 0x05, 0x21F, ITEM(0, 5), .req = 0x192, .since = STORY_GENJI_BEATEN, .text = TEXT_MORE(11) }, /* Fishing Pole, Tai Kong Wang */
++    { 0x08, 0x213, FLAG_SMITH_EL_DORADO_ID_SHOWN, .text = TEXT_MORE(15) },             /* El Dorado ID, Ponchomon */
 +};
 +#define SIDE_QUEST_COUNT (s32)(sizeof SIDE_QUESTS / sizeof SIDE_QUESTS[0])
 +
@@ -337,6 +345,21 @@
 +
 +#define CARD_KEY(card) (0x400 + (card)) /* a card quest's in JournalRule.entry, past the items */
 +static const JournalRule JOURNAL_RULES[] = {
++    /* the Sun Trophy: the fourth Etemon's mic is with the Black Kingz (in the
++       post-game their leader is where BK Agumon was), then the last two duels */
++    { -0x014, FLAG(0x1A, 0x3F), 1, 0x297, TEXT_MORE(6) },
++    { -0x014, ITEM(0, 0x18D), 1, 0x297, TEXT_MORE(5) },
++    { -0x014, FLAG_BK_AGUMON_BEATEN, 1, 0x23A, TEXT_MORE(4), PROGRESS(STORY_EXTRA), 1 },
++    { -0x014, FLAG_BK_AGUMON_BEATEN, 1, 0x28C, TEXT_MORE(3) },
++    { -0x014, FLAG_ETEMON_MIC_STOLEN_TALKED, 1, 0x23A, TEXT_MORE(2) },
++    { -0x014, FLAG(0x1A, 0x3E), 1, 0x297, TEXT_MORE(1) },
++    /* the Platinum Card, found: show it */
++    { -0x025, ITEM(0, 0x25), 1, 0x27C, TEXT_MORE(10) },
++    /* the Fishing Pole: free in the extra chapter; before it, three parts */
++    { -0x005, PROGRESS(STORY_EXTRA), 1, 0x28E, TEXT_MORE(14) },
++    { -0x005, FLAG_TAI_KONG_WANG_POLE_TALKED, 1, 0x227, TEXT_MORE(12), ITEM(0, 7), 0 },
++    { -0x005, FLAG_TAI_KONG_WANG_POLE_TALKED, 1, 0x21F, TEXT_MORE(13) },
++    { -0x008, ITEM(0, 8), 1, 0x20D, TEXT_MORE(16) }, /* the El Dorado ID: Mr. Smith */
 +    /* the Tree Boots: Hide's card, Debbie, then Veemon's hide and seek (given up, back to Debbie) */
 +    { -0x004, FLAG(0x1A, 0x22), 0, 0x220, TEXT_RULE(0) }, /* Hide, Plug Cape (with the Folder Bag) */
 +    { -0x004, FLAG(0x1A, 0x23), 0, 0x20A, TEXT_RULE(1) }, /* the Gabumon card, Asuka Inn */
