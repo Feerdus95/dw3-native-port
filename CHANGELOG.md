@@ -4,6 +4,12 @@
 
 - **The cards have the back of the real ones**, blue with the Digimon logo: Digital Card Battle's picture, in the place of the original's green one. In the album (the cards not seen yet), in the card battle (face-down cards, and the little pile of the deck to match) and as Cardmon's sign on both minimaps and their legend. In both interfaces.
 - **The album says which boosters a card comes in** ("Booster 02a, 3b, R01"), or that none has it, under its details. In both interfaces and every language, and with the randomizer's boosters in a run. Suggested by Netska.
+- **Tamer level: texts that said the wrong thing**, in every language. What the skills do is the same.
+  - "Card packs" is now **Card shops**: it lowers the price of the cards those shops sell. Packs are never on sale.
+  - Shops and Wholesaler are for the item shops.
+  - Streak counts every battle won until you sleep at the inn; escaping doesn't end it.
+  - Catch-up is for 10 levels or more below your highest partner.
+  - An achievement named BK MegaGargomon "BK MagnaGargomon".
 
 ## v1.9.1
 
