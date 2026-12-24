@@ -14,6 +14,7 @@ shows and nothing is lost.
 
 - 14 copies in all. 4 always stay (`NATIVE_CARD_KEEP`, as many as a folder holds), so the last step needs the 9 the game lets the player have.
 - A booster's card that comes with a rank raises the card to it, never lowers it.
+- The legendary cards, the 15 that no booster gives (1, 7, 13, 19, 25, 31 to 35, 69, 112, 155, 198 and 241), are UR from the start. Nothing is saved for them.
 - The album has the cards 1 to 314 (its `CARD_COUNT`); 315 has no rank.
 
 ## Where

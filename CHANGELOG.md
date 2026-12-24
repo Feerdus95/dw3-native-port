@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The legendary cards are UR from the start** (with card ranks on): the 15 that no booster gives (Sacred Spear, Tidal Wave, Wield Aura, Volcanic Cannon, Darkness Gale, Delete Matrix, Fortune Gate, Misery Gate, Desire Access, Anti-Power, RosemonII, MarineAngemon, SaberLeomon, Gryphonmon and Creepymon). Nothing to fuse.
 - **Card texts stay in their boxes**: in a card battle, long effects (Gold Aura's) and card names ran past the card's panel, and in 4:3 the last row touched its border. A long list of boosters in the album scrolls instead of being cut. Reported by Netska.
 - **Ranked card shine** (Mods tab and the launcher; `card_shine`, off by default): with card ranks on, a soft glint crosses the ranked cards of the folder editor every 7 seconds. After Netska's idea.
 - **Menu cursor wraps in card battles** too (`menu_wrap`): left on the first card goes to the last and right on the last to the first, in your hand, when picking cards and on the table. Reported by Netska.
