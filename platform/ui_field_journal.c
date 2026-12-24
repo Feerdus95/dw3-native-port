@@ -61,8 +61,8 @@ enum { K_NUM, K_STR, K_ROWS, K_PICTURE, K_HAS_PLACE, K_KEY0, K_KEY1, K_HAS_KEY0,
     X("journal.tab_label", UI_T_STR, 0, 0, "The tab's name with its arrows", K_STR, O(tab_label), 0, 0) \
     X("journal.list_label", UI_T_STR, 0, 0, "The list's heading", K_STR, O(list_label), 0, 0) \
     X("journal.count", UI_T_NUM, 0, 99, "How many entries the tab has", K_NUM, O(count), 0, 0) \
-    X("journal.page", UI_T_NUM, 1, 10, "The page shown, from 1", K_NUM, O(page), 0, 0) \
-    X("journal.pages", UI_T_NUM, 1, 10, "How many pages there are", K_NUM, O(pages), 0, 0) \
+    X("journal.page", UI_T_NUM, 1, 13, "The page shown, from 1", K_NUM, O(page), 0, 0) \
+    X("journal.pages", UI_T_NUM, 1, 13, "How many pages there are", K_NUM, O(pages), 0, 0) \
     X("journal.has_prev", UI_T_NUM, 0, 1, "1: there is a page before", K_NUM, O(has_prev), 0, 0) \
     X("journal.has_next", UI_T_NUM, 0, 1, "1: there is a page after", K_NUM, O(has_next), 0, 0) \
     X("journal.row", UI_T_LIST, 0, NUJ_ROWS, "The page's entries", K_ROWS, 0, 0, 0) \

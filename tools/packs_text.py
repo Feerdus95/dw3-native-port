@@ -16,6 +16,7 @@ then from 113 each side quest's text (ststatus/item_list.c's SIDE_QUESTS).
 journal's rules (JOURNAL_RULES' TEXT_RULE), 272 the Staff Pass step's title
 until the pass is asked for; 296-301 the randomizer's chests and auctions
 (platform/rando_chests.c); 506 the card album's card no booster has; 524 tech_power's word; 292, 302 and 303 the post-game's smiths (Shadramon, Depthmon, Ponchomon), 304 a leader's field whose BK boss is still there.
+525-534 are the legendary cards' quests (TEXT_CARD).
 lat.toml is RETRAD's: only the indices whose text differs from spn.toml's.
 """
 import json

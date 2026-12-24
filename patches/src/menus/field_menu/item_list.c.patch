@@ -81,7 +81,7 @@
          STSTATUS_drawItemList(panel);
          break;
      case TASK_DONE:
-@@ -367,3 +422,1236 @@
+@@ -367,3 +422,1294 @@
      panel->list = list;
      return panel;
  }
@@ -123,6 +123,7 @@
 +#define TEXT_EXTRA_WEAPONS 293
 +#define TEXT_EXTRA_LEADER 294
 +#define TEXT_EXTRA_KURT 295
++#define TEXT_CARD(n) (525 + (n)) /* the legendary cards' quests */
 +#define TEXT_NEEDS 148 /* "NEEDS", above the item */
 +/* the port's own labels, a tab's each */
 +#define TEXT_LIST_LABEL(tab) (149 + (tab)) /* "QUEST LOG", "QUEST ARCHIVE" */
@@ -217,6 +218,9 @@
 +    u16 gate; /* 1 + the DRI_WINDOWS entry that finds it while the agent is there (0 for none) */
 +    u16 also; /* its field later in the story, when another takes its place */
 +    u16 forge; /* an Epic Weapon: found while one of the three pieces before it is held */
++    u16 card;   /* a legendary card, its reward instead of an item */
++    u16 trophy; /* a card's: the Duel Island trophy its player wants before the post-game (0: the post-game's alone) */
++    u16 text;   /* its text, when not TEXT_SIDE_QUEST's */
 +} SideQuest;
 +#define ANY_STEP 0xFF
 +
@@ -270,6 +274,22 @@
 +    { 0x077, 0x2D1, ITEM(3, 0x077), .forge = 1 }, /* Super Nova: the Rusty Glove's */
 +    { 0x083, 0x2D1, ITEM(3, 0x083), .forge = 1 }, /* Punishment: the Rusty Rifle's */
 +    { 0x069, 0x2D1, ITEM(3, 0x069), .forge = 1 }, /* Muramasa: the Rusty Katana's */
++    /* the legendary cards, that no booster gives: a card player each (JOURNAL_RULES: the post-game's, one place) */
++    { 0, 0x2EC, CARD(1), .card = 1, .text = TEXT_CARD(0) },
++    { 0, 0x21E, CARD(13), 0x26, .card = 13, .trophy = 0x12, .text = TEXT_CARD(3) },
++    { 0, 0x22A, CARD(7), 0x26, .card = 7, .trophy = 0x12, .text = TEXT_CARD(4) },
++    { 0, 0x237, CARD(19), 0x26, .card = 19, .trophy = 0x12, .text = TEXT_CARD(5) },
++    { 0, 0x268, CARD(25), 0x26, .card = 25, .trophy = 0x12, .text = TEXT_CARD(6) },
++    { 0, 0x2EA, CARD(31), .card = 31, .trophy = 0x14, .text = TEXT_CARD(7) },
++    { 0, 0x2EA, CARD(32), .card = 32, .trophy = 0x14, .text = TEXT_CARD(7) },
++    { 0, 0x2EA, CARD(34), .card = 34, .trophy = 0x14, .text = TEXT_CARD(7) },
++    { 0, 0x2EC, CARD(33), .card = 33, .trophy = 0x14, .text = TEXT_CARD(9) },
++    { 0, 0x2EC, CARD(35), .card = 35, .trophy = 0x14, .text = TEXT_CARD(9) },
++    { 0, 0x2EA, CARD(69), .card = 69, .trophy = 0x14, .text = TEXT_CARD(8) },
++    { 0, 0x2EA, CARD(112), .card = 112, .trophy = 0x14, .text = TEXT_CARD(8) },
++    { 0, 0x2EA, CARD(241), .card = 241, .trophy = 0x14, .text = TEXT_CARD(8) },
++    { 0, 0x2EC, CARD(155), .card = 155, .trophy = 0x14, .text = TEXT_CARD(2) },
++    { 0, 0x2EC, CARD(198), .card = 198, .trophy = 0x14, .text = TEXT_CARD(2) },
 +};
 +#define SIDE_QUEST_COUNT (s32)(sizeof SIDE_QUESTS / sizeof SIDE_QUESTS[0])
 +
@@ -315,6 +335,7 @@
 +   the door again, which is on the way */
 +s32 STSTATUS_asukaShut;
 +
++#define CARD_KEY(card) (0x400 + (card)) /* a card quest's in JournalRule.entry, past the items */
 +static const JournalRule JOURNAL_RULES[] = {
 +    /* the Tree Boots: Hide's card, Debbie, then Veemon's hide and seek (given up, back to Debbie) */
 +    { -0x004, FLAG(0x1A, 0x22), 0, 0x220, TEXT_RULE(0) }, /* Hide, Plug Cape (with the Folder Bag) */
@@ -467,6 +488,19 @@
 +    { 0x2D, FLAG_XUAN_WU_LEADER_FOUGHT, 0, 0x29A, TEXT_EXTRA_BOSS, FLAG(0x40, 0x7B), 0 }, /* Tyranno Valley, BK Imperialdramon first */
 +    { 0x2D, FLAG_XUAN_WU_LEADER_FOUGHT, 0, 0x29A, TEXT_EXTRA_LEADER },
 +    { 0x2D, FLAG_KURT_ARENA_WIN_SEEN, 0, 0x277, TEXT_EXTRA_KURT },
++    /* the legendary cards in the post-game: the deep tunnel of the extra chapter has all their players */
++    { -CARD_KEY(13), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(0) },
++    { -CARD_KEY(7), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(0) },
++    { -CARD_KEY(19), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(0) },
++    { -CARD_KEY(25), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(0) },
++    { -CARD_KEY(31), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(1) },
++    { -CARD_KEY(32), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(1) },
++    { -CARD_KEY(33), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(1) },
++    { -CARD_KEY(34), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(1) },
++    { -CARD_KEY(35), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(1) },
++    { -CARD_KEY(69), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(2) },
++    { -CARD_KEY(112), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(2) },
++    { -CARD_KEY(241), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(2) },
 +};
 +
 +static s32 sideQuestDone(s32 quest);
@@ -493,7 +527,8 @@
 +
 +/* An entry's rule now, or NULL: none, or one without a text (the entry's own) */
 +static const JournalRule *journalRule(s32 entry) {
-+    s32 key = entry >= 0 ? entry : -SIDE_QUESTS[-1 - entry].item;
++    const SideQuest *q = entry < 0 ? &SIDE_QUESTS[-1 - entry] : NULL;
++    s32 key = q == NULL ? entry : -(q->card != 0 ? CARD_KEY(q->card) : q->item);
 +    s32 i;
 +
 +    if (entry >= 0 ? entry != GAME.progress : sideQuestDone(-1 - entry)) {
@@ -581,6 +616,16 @@
 +static s32 sideQuestFound(s32 quest) {
 +    const SideQuest *q = &SIDE_QUESTS[quest];
 +
++    if (q->card != 0) {
++        /* with the Folder Bag, once its player is willing: the trophy before the post-game, nothing in it */
++        if (FLAGS_00.checkCondition(ITEM(0, 0x192), 1) != 1) {
++            return 0;
++        }
++        if (GAME.progress == STORY_EXTRA) {
++            return 1;
++        }
++        return q->trophy != 0 && FLAGS_00.checkCondition(ITEM(0, q->trophy), 1) == 1 && GAME.progress <= (q->last ? q->last : ANY_STEP);
++    }
 +    if (q->forge) {
 +        return FLAGS_00.checkCondition(HOLD(q->item - 1), 1) == 1 || FLAGS_00.checkCondition(HOLD(q->item - 2), 1) == 1 ||
 +               FLAGS_00.checkCondition(HOLD(q->item - 3), 1) == 1;
@@ -676,9 +721,21 @@
 +    return mode >= 0x200 && mode <= 0x2D6;
 +}
 +
-+/* A side quest's item, or 0 */
++/* A side quest's item or card, or 0 */
 +static s32 journalReward(s32 entry) {
-+    return entry < 0 ? SIDE_QUESTS[-1 - entry].item : 0;
++    if (entry >= 0) {
++        return 0;
++    }
++    return SIDE_QUESTS[-1 - entry].card != 0 ? SIDE_QUESTS[-1 - entry].card : SIDE_QUESTS[-1 - entry].item;
++}
++
++/* The names' file its number is in */
++static void *journalRewardNames(s32 entry) {
++    return FILE_CACHE.load(SIDE_QUESTS[-1 - entry].card != 0 ? TEXT_FILE(TEXT_CARD_NAMES) : TEXT_FILE(TEXT_ITEM_NAMES));
++}
++
++static s32 journalSideText(s32 entry) {
++    return SIDE_QUESTS[-1 - entry].text != 0 ? SIDE_QUESTS[-1 - entry].text : TEXT_SIDE_QUEST(-1 - entry);
 +}
 +
 +/* Centres a window's text on x */
@@ -767,7 +824,7 @@
 +    if (entry >= 0) {
 +        windows->questTitle->setString(windows->questTitle, journalTexts(), journalTitle(entry));
 +    } else {
-+        windows->questTitle->setString(windows->questTitle, items, journalReward(entry));
++        windows->questTitle->setString(windows->questTitle, journalRewardNames(entry), journalReward(entry));
 +    }
 +    journal->titleWidth = journalTextWidth(windows->questTitle);
 +    journal->tick = 0;
@@ -788,13 +845,13 @@
 +    }
 +    if (journalReward(entry) != 0) {
 +        setJournalLabel(windows->rewardLabel, TEXT_REWARD_LABEL(journal->tab));
-+        windows->reward->setString(windows->reward, items, journalReward(entry));
++        windows->reward->setString(windows->reward, journalRewardNames(entry), journalReward(entry));
 +        windows->reward->setPalette(windows->reward, PALETTE_GREEN);
 +    }
 +    windows->help->setString(windows->help, journalTexts(),
 +                             journalRule(entry) != NULL ? journalRule(entry)->text
 +                             : entry >= 0               ? TEXT_STEP(entry) + 1
-+                                                        : TEXT_SIDE_QUEST(-1 - entry));
++                                                        : journalSideText(entry));
 +}
 +
 +/* The page's titles, the story's highlighted; its number */
@@ -812,7 +869,7 @@
 +            window->setString(window, journalTexts(), journalTitle(journal->entries[n]));
 +            window->setPalette(window, journal->tab == TAB_ACTIVE ? PALETTE_BLUE : PALETTE_WHITE);
 +        } else {
-+            window->setString(window, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_NAMES)), journalReward(journal->entries[n]));
++            window->setString(window, journalRewardNames(journal->entries[n]), journalReward(journal->entries[n]));
 +            window->setPalette(window, PALETTE_WHITE);
 +        }
 +        journal->rowWidth[i] = n < journal->count ? journalTextWidth(window) : 0;
@@ -1183,7 +1240,7 @@
 +            journalString(journalTexts(), journalTitle(journal->entries[n]), j.row[i], sizeof j.row[0]);
 +            j.row_main[i] = journal->tab == TAB_ACTIVE;
 +        } else {
-+            journalString(items, journalReward(journal->entries[n]), j.row[i], sizeof j.row[0]);
++            journalString(journalRewardNames(journal->entries[n]), journalReward(journal->entries[n]), j.row[i], sizeof j.row[0]);
 +        }
 +    }
 +    j.nrows = i;
@@ -1200,7 +1257,7 @@
 +        if (entry >= 0) {
 +            journalString(journalTexts(), journalTitle(entry), j.name, sizeof j.name);
 +        } else {
-+            journalString(items, reward, j.name, sizeof j.name);
++            journalString(journalRewardNames(entry), reward, j.name, sizeof j.name);
 +        }
 +        if (place != 0) {
 +            journalString(stages, place, j.place, sizeof j.place);
@@ -1213,12 +1270,12 @@
 +            journalString(items, need, j.need, sizeof j.need);
 +        }
 +        if (reward != 0) {
-+            journalString(items, reward, j.reward, sizeof j.reward);
++            journalString(journalRewardNames(entry), reward, j.reward, sizeof j.reward);
 +            journalString(journalTexts(), TEXT_REWARD_LABEL(journal->tab), j.reward_label, sizeof j.reward_label);
-+            j.reward_icon = ITEM_FUNCS.getCategory(reward);
++            j.reward_icon = ITEM_FUNCS.getCategory(SIDE_QUESTS[-1 - entry].card != 0 ? 0x192 : reward); /* a card: the Folder Bag's */
 +        }
 +        initTextTools(&tools);
-+        n = journalRule(entry) != NULL ? journalRule(entry)->text : entry >= 0 ? TEXT_STEP(entry) + 1 : TEXT_SIDE_QUEST(-1 - entry);
++        n = journalRule(entry) != NULL ? journalRule(entry)->text : entry >= 0 ? TEXT_STEP(entry) + 1 : journalSideText(entry);
 +        if (journalTexts() != NULL && (str = tools.getString(journalTexts(), n)) != NULL) {
 +            native_ui_field_lines((const unsigned char *)str, sub, sublen, j.help[0], j.help[1], sizeof j.help[0]);
 +        }
@@ -1235,7 +1292,7 @@
 +    switch (journal->state) {
 +    case TASK_INIT:
 +    default:
-+        if (FILE_CACHE.isLoading(TEXT_FILE(TEXT_STAGE_NAMES)) || FILE_CACHE.isLoading(TEXT_FILE(TEXT_ITEM_NAMES))) {
++        if (FILE_CACHE.isLoading(TEXT_FILE(TEXT_STAGE_NAMES)) || FILE_CACHE.isLoading(TEXT_FILE(TEXT_ITEM_NAMES)) || FILE_CACHE.isLoading(TEXT_FILE(TEXT_CARD_NAMES))) {
 +            break;
 +        }
 +        windows->title = createTextWindow(journal->layer, 1, LIST_X + 6, HEAD_Y + 2);
@@ -1313,6 +1370,7 @@
 +    STSTATUS_journalMap = 0;
 +    FILE_CACHE.request(TEXT_FILE(TEXT_STAGE_NAMES));
 +    FILE_CACHE.request(TEXT_FILE(TEXT_ITEM_NAMES));
++    FILE_CACHE.request(TEXT_FILE(TEXT_CARD_NAMES));
 +    return (Task *)journal;
 +}
 +

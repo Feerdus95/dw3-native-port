@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The Digilog tracks the 15 legendary cards**: a quest for each card no booster gives, with who to beat, where, and the Charisma the player asks for (2277 or 2472 between your three Digimon; the game never says it). Before the post-game a card appears once you hold the Folder Bag and the Duel Island trophy its player wants; in the post-game all of them point to the Circuit Board's deep tunnel.
 - **The legendary cards are UR from the start** (with card ranks on): the 15 that no booster gives (Sacred Spear, Tidal Wave, Wield Aura, Volcanic Cannon, Darkness Gale, Delete Matrix, Fortune Gate, Misery Gate, Desire Access, Anti-Power, RosemonII, MarineAngemon, SaberLeomon, Gryphonmon and Creepymon). Nothing to fuse.
 - **Card texts stay in their boxes**: in a card battle, long effects (Gold Aura's) and card names ran past the card's panel, and in 4:3 the last row touched its border. A long list of boosters in the album scrolls instead of being cut. Reported by Netska.
 - **Ranked card shine** (Mods tab and the launcher; `card_shine`, off by default): with card ranks on, a soft glint crosses the ranked cards of the folder editor every 7 seconds. After Netska's idea.
