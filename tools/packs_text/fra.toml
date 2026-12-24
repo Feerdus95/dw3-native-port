@@ -553,6 +553,6 @@ strings = [
 	"Tai Kong offre une canne ici.\nParle-lui avec le Folder Bag.",
 	"Ponchomon récompense 210 de Charisme\nau total. Parle-lui deux fois.",
 	"Montre l'El Dorado ID\nà Mr. Smith ici.",
-	"Enchères : {1}\nCargo Tower, {2} BIT",
+	"[name]Mr. Smith[name]Enchères à la Cargo Tower :\n{1}, {2} BIT.",
 	"Mr. Smith le met aux enchères ici.\nApporte assez de BIT.",
 ]

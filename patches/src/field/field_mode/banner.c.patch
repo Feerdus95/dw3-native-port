@@ -22,19 +22,20 @@
      for (i = 0; FIELDSTG_areaNames[i].mode != 0; i++) {
          if (FIELDSTG_areaNames[i].mode == mode) {
              windows->area = createTextWindow(FIELD_LAYER_BANNER, 1, 0x80, 0x1A);
-@@ -23,6 +38,53 @@
+@@ -23,6 +38,72 @@
      }
  }
  
 +#ifdef NATIVE
 +/* auction_alert: an auction of this story step not seen yet, told once a run:
-+   the satellite's animation over the player and a card at the top that goes by
-+   itself, the player free all along.
++   the satellite's animation over the player and the game's own message box,
++   which opens, types and fades by itself, the player free all along.
 +   ponytail: kept in memory, not in the save */
-+#define ALERT_FRAMES 360
-+#define ALERT_KEY 4 /* key1: the card is up, and the player freed already */
++#define ALERT_FRAMES 420 /* typed in about 3 s, then there to read */
++#define ALERT_KEY 4 /* key1: the box is up, the player freed, the banner's boxes gone */
 +
-+static s32 auctionAlert(AreaBanner *task, void **window) {
++/* children: the banner's two name windows, then the box's text and frame */
++static s32 auctionAlert(void **children) {
 +    static s32 told;
 +    TextWindow *text;
 +    Task *icon;
@@ -53,30 +54,48 @@
 +            }
 +            told |= 1 << i;
 +            icon->setSubstate(icon, 3);
-+            text = createTextWindow(FIELD_LAYER_TEXT, 1, 0x10, 0xC);
++            /* as createMessageBox's children: the text before the frame, to be
++               drawn over it */
++            text = createTextWindow(FIELD_LAYER_TEXT, 1, 0x12, 0xB0);
++            text->setLines(text, 3);
 +            text->setString(text, native_auction_alert(i), 0);
-+            *window = text;
++            text->setVisible(text, 0);
++            text->setTypeDelay(text, 2);
++            children[2] = text;
++            children[3] = createMessageBoxFrame(FIELD_LAYER_TEXT);
 +            return 1;
 +        }
 +    }
 +    return 0;
 +}
 +
-+/* The card behind the message: the talk boxes' layer, the banner's own would
-+   clear the screen black if opened again */
-+static void drawAlert(AreaBanner *task) {
-+    Layer *layer = GFX.funcs.getLayer(FIELD_LAYER_TEXT);
-+    DVECTOR pos = { 8, 8 };
-+    DVECTOR size = { 232, 36 };
++/* The box's frame by frame: the text once it is open, both gone after
++   ALERT_FRAMES, or at once for a talk or a menu; done when the frame has faded */
++static s32 auctionAlertDone(AreaBanner *task, void **children) {
++    TextWindow *text = children[2];
++    MessageBoxFrame *frame = children[3];
 +
-+    FIELDSTG_drawBannerBox(task, layer->getOtEntry(layer, 1), pos, size, 0x481808); /* navy (B, G, R) */
++    if (frame == NULL) {
++        return 1;
++    }
++    if (frame->substate == 1) {
++        task->step += GFX.funcs.getFrameTime();
++        if (task->step >= ALERT_FRAMES || FIELDSTG_state.busy != 0 || FIELDSTG_state.menuOpen != 0) {
++            frame->substate = 2; /* it fades, then ends itself */
++            text->setVisible(text, 0);
++            SOUND.playSound(SOUND_MENU_CLOSE);
++        } else if (text->isVisible(text) == 0) {
++            text->setVisible(text, 1);
++        }
++    }
++    return 0;
 +}
 +#endif
 +
  /* Stretches a box toward from-to along one axis. The match depends on each
     case having its own variables. */
  void FIELDSTG_stretchBannerBox(AreaBanner *task, BannerBox *box) {
-@@ -136,6 +198,13 @@
+@@ -136,6 +217,13 @@
      switch (task->state) {
      default:
      case TASK_INIT:
@@ -90,7 +109,7 @@
          if (task->key1 != 0) {
              s32 j;
  
-@@ -143,6 +212,16 @@
+@@ -143,6 +231,16 @@
                  task->boxes[j] = FIELDSTG_bannerBoxes[j];
              }
              FIELDSTG_showAreaName(task, windows);
@@ -107,7 +126,7 @@
              task->nextState(task);
          } else {
              task->setState(task, TASK_DONE);
-@@ -190,6 +269,23 @@
+@@ -190,6 +288,23 @@
          break;
      case TASK_DONE:
          layer = GFX.funcs.getLayer(FIELD_LAYER_BANNER);
@@ -131,12 +150,12 @@
          /* the match depends on the empty case 0 */
          switch (task->substate) {
          case 0:
-@@ -214,12 +310,35 @@
+@@ -214,16 +329,41 @@
              layer->setClipPos(layer, task->clip.x, task->clip.y);
              layer->setClipSize(layer, task->clip.w, task->clip.h);
              if (task->clip.h == 0) {
 +#ifdef NATIVE
-+                if (auctionAlert(task, &((void **)windows)[2])) { /* its window, the third child */
++                if (auctionAlert((void **)windows)) {
 +                    task->nextSubstate(task);
 +                    task->step = 0;
 +                    task->key1 = ALERT_KEY;
@@ -144,17 +163,15 @@
 +                    break;
 +                }
 +#endif
-                 task->setState(task, TASK_KILL);
-             }
-             break;
-+#ifdef NATIVE
-+        case 4:
-+            drawAlert(task);
-+            task->step += GFX.funcs.getFrameTime();
-+            if (task->step >= ALERT_FRAMES) {
 +                task->setState(task, TASK_KILL);
 +            }
 +            break;
++#ifdef NATIVE
++        case 4:
++            if (auctionAlertDone(task, (void **)windows)) {
+                 task->setState(task, TASK_KILL);
+             }
+             break;
 +#endif
          }
          break;
@@ -167,7 +184,15 @@
          FIELDSTG_state.frozen = 0;
          break;
      }
-@@ -233,13 +352,38 @@
++#ifdef NATIVE
++    if (task->state >= 1 && task->state <= 2 && task->key1 != 0 && task->key1 != ALERT_KEY) {
++#else
+     if (task->state >= 1 && task->state <= 2 && task->key1 != 0) {
++#endif
+         Layer *top = GFX.funcs.getLayer(FIELD_LAYER_BANNER);
+ 
+         ot = top->getOtEntry(top, 1);
+@@ -233,13 +373,38 @@
                  FIELDSTG_drawBannerBox(task, ot, task->boxes[i].pos, task->boxes[i].size, task->boxes[i].color);
              }
          }
@@ -198,8 +223,8 @@
     player is frozen until it ends */
  Task *FIELDSTG_createBanner(s32 show) {
 +    #ifdef NATIVE
-+    /* a third child: auctionAlert's message */
-+    Task *task = createTaskWithId(FIELDSTG_updateBanner, sizeof(AreaBanner), 12, FIELD_TASK_BANNER);
++    /* two more children: auctionAlert's box */
++    Task *task = createTaskWithId(FIELDSTG_updateBanner, sizeof(AreaBanner), 16, FIELD_TASK_BANNER);
 +#else
      Task *task = createTaskWithId(FIELDSTG_updateBanner, sizeof(AreaBanner), 8, FIELD_TASK_BANNER);
 +#endif
