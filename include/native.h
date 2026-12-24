@@ -220,6 +220,11 @@ void native_quit(void); /* the field menu's Quit: saves the options menu's chang
    g_bladegarurumon is on (stfgtrep/growth.c) */
 #define NATIVE_BLADEGARURUMON 471
 #define NATIVE_BLADEGARURUMON_DATA 53
+#define NATIVE_BLADEGARURUMON_NODES 35 /* model 471's bones past the control block */
+#define NATIVE_BLADEGARURUMON_FILE 1   /* the file model 471 is (bladegaru.c) */
+/* how far BladeGarurumon's legs are under the floor in a pose the engine blended (model_mesh.c lifts the body that much):
+   each bone's position, rotation and scale */
+int native_bladegarurumon_depth(const int (*pose)[3][3], int count);
 #define NATIVE_SOLAR_LASER 444 /* its signature: a technique past the game's 443 */
 extern int g_bladegarurumon;
 void native_bladegarurumon_setup(void);

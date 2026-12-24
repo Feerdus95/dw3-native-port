@@ -18,7 +18,7 @@
 #include "../include/native.h"
 
 #define FIGHTERS_FILE NATIVE_FIGHTERS_FILE
-#define NEW_FID 1           /* the Japanese MSAMTMAP, which the European game never reads */
+#define NEW_FID NATIVE_BLADEGARURUMON_FILE /* the Japanese MSAMTMAP, which the European game never reads */
 #define NEW_MODEL 471
 #define OLD_MODEL 469 /* BladeGarurumon's DNA form */
 #define MG_MODEL 196  /* MetalGarurumon */
@@ -332,11 +332,14 @@ static void free_keys(Keys k[4]) {
 
 /* MetalGarurumon's turns, added to BladeGarurumon's longer and more bent legs, fold them through the floor: in each tick of
    the retargeted timeline where a lower leg or a paw goes under its lowest point at rest, the leg's three joints are solved
-   again (two bones to the ankle, lifted by that depth, the knee bent as at rest; the paw turned flat as at rest) */
+   again (two bones to the ankle, lifted by that depth, the knee bent as at rest; the paw keeping its angle) */
 #define PLANT_END ATK_SHIFT /* past the retargeted motions: the DNA's own attack stays as it is */
-#define PLANT_FADE 16       /* ticks in and out of a correction */
-#define PLANT_TOL 12        /* how far a written turn may be from the solved one, in 4096ths of a turn */
+#define PLANT_TOL 4         /* how far a written turn may be from the solved one, in 4096ths of a turn */
 #define TURN (6.283185307179586 / 4096)
+#define TURNS 49            /* the hip turns weighed for a leg in a tick, HIP_STEP apart */
+#define HIP_STEP 48
+#define PLANT_SNAP 24       /* the turn from one tick to the next that costs as much as 10 units under the floor */
+#define NODES NATIVE_BLADEGARURUMON_NODES
 
 typedef struct {
     int joint[3], paw[2]; /* skeleton nodes: hip, knee, ankle, and the ankle's claws */
@@ -346,24 +349,32 @@ static const Leg LEGS[4] = {{{17, 18, 19}, {20, 21}}, {{22, 23, 24}, {25, 26}}, 
 
 typedef struct {
     int parent; /* skeleton node, -1 for the control block */
-    Keys keys[4];
     Blob verts; /* the mesh's first entry: s16 count, then from byte 6 the vertices, 3 s16 each */
 } Node;
+
+typedef int Pose[3][3]; /* a node's position, rotation and scale */
+
+/* what a leg is solved against: the nodes, their pose at rest, and the pose to solve */
+typedef struct {
+    Node nodes[NODES];
+    Pose rest[NODES], now[NODES];
+    int count;
+    double floor_y, thigh_y[4];
+} Body;
 
 typedef struct {
     double m[3][3], p[3];
 } World;
 
-/* NODE's matrix at T under its parents', the leg's joints turned by D (NULL: as the keys have them) */
-static World world(const Node *nodes, int node, int t, const Leg *leg, const int *d) {
-    const Node *n = &nodes[node];
+/* NODE's matrix in POSE under its parents', the leg's joints turned by D (NULL: none) */
+static World world(const Body *body, const Pose *pose, int node, const Leg *leg, const int *d) {
+    const Node *n = &body->nodes[node];
+    const int *pos = pose[node][0], *scale = pose[node][2];
     World w, up;
-    int pos[3], rot[3], scale[3], i, j;
+    int rot[3], i, j;
     double cx, sx, cy, sy, cz, sz;
 
-    sample(&n->keys[0], t, pos);
-    sample(&n->keys[1], t, rot);
-    sample(&n->keys[2], t, scale);
+    memcpy(rot, pose[node][1], sizeof rot);
     for (i = 0; d != NULL && i < 3; i++) {
         rot[0] += leg->joint[i] == node ? d[i] : 0;
     }
@@ -384,7 +395,7 @@ static World world(const Node *nodes, int node, int t, const Leg *leg, const int
     if (n->parent < 0) {
         return w;
     }
-    up = world(nodes, n->parent, t, leg, d);
+    up = world(body, pose, n->parent, leg, d);
     {
         World out;
 
@@ -398,16 +409,16 @@ static World world(const Node *nodes, int node, int t, const Leg *leg, const int
     }
 }
 
-/* the lowest point (y points down) of the leg's lower bone, ankle and claws */
-static double lowest(const Node *nodes, const Leg *leg, int t, const int *d) {
-    const int set[4] = {leg->joint[1], leg->joint[2], leg->paw[0], leg->paw[1]};
+/* the lowest point (y points down) of the leg's meshes from FIRST on: 0 the thigh, 1 the lower bone, then ankle and claws */
+static double lowest(const Body *body, const Pose *pose, const Leg *leg, int first, const int *d) {
+    const int set[5] = {leg->joint[0], leg->joint[1], leg->joint[2], leg->paw[0], leg->paw[1]};
     double low = -1e9;
     int k, i;
 
-    for (k = 0; k < 4; k++) {
-        const Blob v = nodes[set[k]].verts;
+    for (k = first; k < 5; k++) {
+        const Blob v = body->nodes[set[k]].verts;
         int count = v.n >= 6 ? v.p[0] | v.p[1] << 8 : 0;
-        World w = world(nodes, set[k], t, leg, d);
+        World w = world(body, pose, set[k], leg, d);
 
         for (i = 0; i < count && 6 + 6 * (uint32_t)(i + 1) <= v.n; i++) {
             const uint8_t *p = v.p + 6 + 6 * i;
@@ -424,22 +435,35 @@ static int wrap_turn(double a) {
     return (int)(a - 4096 * floor(a / 4096 + 0.5));
 }
 
-/* the turns (about X) that put the leg's paw back on the floor at T; 0 when it isn't under it */
-static void solve_leg(const Node *nodes, const Leg *leg, int t, double floor_y, int d[3]) {
-    double depth = lowest(nodes, leg, t, NULL) - floor_y, lift = depth, turn, u, v, bend, at[3][2], rest[3][2];
-    World foot, flat;
+/* how far the leg is under the floor at T with D: the lower leg and paw under FLOOR_Y, the thigh (it has a spur behind) under THIGH_Y */
+static double under(const Body *body, const Pose *pose, const Leg *leg, const int *d, double floor_y, double thigh_y) {
+    World w = world(body, pose, leg->joint[0], leg, d);
+    const Blob v = body->nodes[leg->joint[0]].verts;
+    int count = v.n >= 6 ? v.p[0] | v.p[1] << 8 : 0, i;
+    double over = lowest(body, pose, leg, 1, d) - floor_y;
+
+    for (i = 0; i < count && 6 + 6 * (uint32_t)(i + 1) <= v.n; i++) {
+        const uint8_t *p = v.p + 6 + 6 * i;
+        double y = w.p[1] + w.m[1][0] * (int16_t)(p[0] | p[1] << 8) + w.m[1][1] * (int16_t)(p[2] | p[3] << 8) +
+                   w.m[1][2] * (int16_t)(p[4] | p[5] << 8);
+
+        over = y - thigh_y > over ? y - thigh_y : over;
+    }
+    return over;
+}
+
+/* the turns (about X) that put the leg's paw back on the floor; 0 when it isn't under it */
+static void plant_paw(const Body *body, const Leg *leg, int d[3]) {
+    const Pose *now = body->now, *at_rest = body->rest;
+    double floor_y = body->floor_y, depth = lowest(body, now, leg, 1, NULL) - floor_y, lift = depth, u, v, bend, at[3][2], rest[3][2];
     int i, k;
 
     d[0] = d[1] = d[2] = 0;
     if (depth <= 0) {
         return;
     }
-    foot = world(nodes, leg->joint[2], t, leg, NULL);
-    flat = world(nodes, leg->joint[2], REF_T, leg, NULL);
-    turn = wrap_turn((atan2(flat.m[2][1], flat.m[1][1]) - atan2(foot.m[2][1], foot.m[1][1])) / TURN) *
-           (depth < 300 ? depth / 300 : 1);
     for (i = 0; i < 3; i++) { /* hip, knee and ankle, seen from the side: (y, z) */
-        World a = world(nodes, leg->joint[i], t, leg, NULL), b = world(nodes, leg->joint[i], REF_T, leg, NULL);
+        World a = world(body, now, leg->joint[i], leg, NULL), b = world(body, at_rest, leg->joint[i], leg, NULL);
 
         at[i][0] = a.p[1], at[i][1] = a.p[2];
         rest[i][0] = b.p[1], rest[i][1] = b.p[2];
@@ -458,13 +482,75 @@ static void solve_leg(const Node *nodes, const Leg *leg, int t, double floor_y, 
 
         d[0] = wrap_turn((hip - atan2(at[1][1] - at[0][1], at[1][0] - at[0][0])) / TURN);
         d[1] = wrap_turn((knee - atan2(at[2][1] - at[1][1], at[2][0] - at[1][0])) / TURN - d[0]);
-        d[2] = wrap_turn(turn - d[0] - d[1]);
-        over = lowest(nodes, leg, t, d) - floor_y;
+        d[2] = wrap_turn(-d[0] - d[1]); /* the paw keeps the angle the pose gives it */
+        over = lowest(body, now, leg, 1, d) - floor_y;
         if (over <= 6) {
             break;
         }
         lift += over;
     }
+}
+
+/* The turns a leg can take in a tick: the paw put back on the floor, and from that the hip turned a step at a time either
+   way, the knee turning back (a thigh clear of the floor too). OVER: how far each leaves the leg under the floor */
+static void candidates(const Body *body, int i, int d[TURNS][3], float over[TURNS]) {
+    const Leg *leg = &LEGS[i];
+    int k, paw[3];
+
+    plant_paw(body, leg, paw);
+    for (k = 0; k < TURNS; k++) {
+        int turn = (k - TURNS / 2) * HIP_STEP; /* TURNS is odd: the middle one is the paw solve */
+        double under_floor;
+
+        d[k][0] = wrap_turn(paw[0] + turn), d[k][1] = wrap_turn(paw[1] - turn), d[k][2] = wrap_turn(paw[2]);
+        under_floor = under(body, body->now, leg, d[k], body->floor_y, body->thigh_y[i]) - 8;
+        over[k] = (float)(under_floor > 0 ? under_floor : 0);
+    }
+}
+
+/* HIT[FROM..LAST]: each tick's turns, chosen over the whole line (Viterbi): a leg out of the floor, its hip turned as little
+   as it can be, no joint snapping from one tick to the next */
+static void plant_line(Body *body, int i, Keys (*keys)[4], int from, int last, int (*hit)[3]) {
+    int ticks = last - from + 1, t, k, j, n, c;
+    int (*d)[TURNS][3] = native_must(malloc(ticks * sizeof *d), "a leg's turns");
+    uint8_t (*back)[TURNS] = native_must(malloc(ticks * sizeof *back), "a leg's turns");
+    float over[TURNS], cost[TURNS], before[TURNS];
+
+    for (t = 0; t < ticks; t++) {
+        for (n = 0; n < body->count; n++) {
+            for (k = 0; k < 3; k++) {
+                sample(&keys[n][k], from + t, body->now[n][k]);
+            }
+        }
+        candidates(body, i, d[t], over);
+        for (k = 0; k < TURNS; k++) {
+            float off = (float)(k - (TURNS / 2)), best = t ? 1e30f : 0;
+
+            for (j = 0; t && j < TURNS; j++) {
+                float snap = 0;
+
+                for (c = 0; c < 3; c++) {
+                    float turn = (float)wrap_turn(d[t][k][c] - d[t - 1][j][c]) / PLANT_SNAP;
+
+                    snap += turn * turn;
+                }
+                if (before[j] + snap < best) {
+                    best = before[j] + snap, back[t][k] = (uint8_t)j;
+                }
+            }
+            cost[k] = best + over[k] * over[k] / 100 + off * off;
+        }
+        memcpy(before, cost, sizeof before);
+    }
+    for (k = TURNS / 2, j = 0; j < TURNS; j++) {
+        k = before[j] < before[k] ? j : k;
+    }
+    for (t = ticks - 1; t >= 0; t--) {
+        memcpy(hit[from + t], d[t][k], sizeof d[t][k]);
+        k = t ? back[t][k] : 0;
+    }
+    free(d);
+    free(back);
 }
 
 /* marks in KEEP the ticks between LO and HI that a straight line can't give within PLANT_TOL */
@@ -490,10 +576,14 @@ static Keys turned(const Keys *old, int (*want)[3], int which, int last) {
     int *value = native_must(calloc(last + 1, sizeof(int)), "a leg's turns"), v[3], i, t, from = IDLE_END;
     uint8_t *keep = native_must(calloc(last + 1, 1), "a leg's keys");
     Keys out = {0};
+    int rest[3];
 
+    sample(old, REF_T, rest);
     for (t = IDLE_END; t <= last; t++) {
         sample(old, t, v);
-        value[t] = v[0] + want[t][which];
+        /* the same pose, written within half a turn of the rest's: a blend goes from one pose to another through the
+           angles between them, so never round the back of the joint and through the floor */
+        value[t] = rest[0] + wrap_turn(v[0] + want[t][which] - rest[0]);
     }
     keep[IDLE_END] = keep[last] = 1;
     for (i = 0; i < old->n; i++) {
@@ -528,88 +618,113 @@ static Keys turned(const Keys *old, int (*want)[3], int which, int last) {
     return out;
 }
 
-/* OUT's leg tracks solved again, BG the model they are of */
-static void plant_legs(Blob *out, int nb, Blob skel) {
-    Node *nodes;
-    int count, n, i, k, t;
-    double floor_y = -1e9;
+/* The body of a model's entries (SUBS, NB of them, BG's bone list SKEL), its rest pose read from the tracks into KEYS
+   (NODES x 4); 0 when it isn't the model this is for */
+static int read_body(Body *body, Keys (*keys)[4], const Blob *subs, int nb, Blob skel) {
+    int n, i;
 
-    for (count = 0; skeleton(skel, count, 2) >= 0; count++) {
-    }
-    if (count <= 26) {
-        return;
-    }
-    nodes = native_must(calloc(count, sizeof *nodes), "a model's nodes");
-    for (n = 0; n < count; n++) {
+    for (n = 0; n < NODES && skeleton(skel, n, 2) >= 0; n++) {
         int parent = skeleton(skel, n, 0), geo = skeleton(skel, n, 1), trk = skeleton(skel, n, 2);
 
-        nodes[n].parent = parent - 1;
-        if (parent > n || geo <= 0 || geo >= nb || trk <= 0 || trk >= nb || !parse_track(out[trk], nodes[n].keys) ||
-            !nodes[n].keys[1].n || !nodes[n].keys[2].n) {
-            goto done;
+        body->count = n + 1;
+        body->nodes[n].parent = parent - 1;
+        if (parent > n || geo <= 0 || geo >= nb || trk <= 0 || trk >= nb || !parse_track(subs[trk], keys[n]) || !keys[n][1].n ||
+            !keys[n][2].n) {
+            return 0;
         }
-        if (out[geo].n >= 8 && rd32(out[geo].p) < rd32(out[geo].p + 4) && rd32(out[geo].p + 4) <= out[geo].n) {
-            nodes[n].verts.p = out[geo].p + rd32(out[geo].p);
-            nodes[n].verts.n = rd32(out[geo].p + 4) - rd32(out[geo].p);
+        for (i = 0; i < 3; i++) {
+            sample(&keys[n][i], REF_T, body->rest[n][i]);
+        }
+        if (subs[geo].n >= 8 && rd32(subs[geo].p) < rd32(subs[geo].p + 4) && rd32(subs[geo].p + 4) <= subs[geo].n) {
+            body->nodes[n].verts.p = subs[geo].p + rd32(subs[geo].p);
+            body->nodes[n].verts.n = rd32(subs[geo].p + 4) - rd32(subs[geo].p);
         }
     }
+    if (body->count <= 26) {
+        return 0;
+    }
+    body->floor_y = -1e9;
     for (i = 0; i < 4; i++) {
-        double y = lowest(nodes, &LEGS[i], REF_T, NULL);
+        double y = lowest(body, body->rest, &LEGS[i], 2, NULL); /* ankle and claws: what stands */
 
-        floor_y = y > floor_y ? y : floor_y;
+        body->floor_y = y > body->floor_y ? y : body->floor_y;
+    }
+    for (i = 0; i < 4; i++) { /* what dips at rest is the model's own */
+        body->thigh_y[i] = fmax(body->floor_y, under(body, body->rest, &LEGS[i], NULL, 1e9, 0));
+    }
+    return 1;
+}
+
+/* OUT's leg tracks solved again, BG's bone list SKEL */
+static void plant_legs(Blob *out, int nb, Blob skel) {
+    Body *body = native_must(calloc(1, sizeof *body), "a model's nodes");
+    Keys (*keys)[4] = native_must(calloc(NODES, sizeof *keys), "a model's keys");
+    int n, i, k;
+
+    if (!read_body(body, keys, out, nb, skel)) {
+        goto done;
     }
     for (i = 0; i < 4; i++) {
         const Leg *leg = &LEGS[i];
-        int (*hit)[3], (*want)[3], last = IDLE_END, before = -PLANT_FADE, after;
+        int (*want)[3], last = IDLE_END;
         Keys now[3];
 
         for (k = 0; k < 3; k++) {
-            const Keys *s = &nodes[leg->joint[k]].keys[1];
+            const Keys *s = &keys[leg->joint[k]][1];
 
             for (n = 0; n < s->n; n++) {
                 last = s->k[n].v[3] < PLANT_END && s->k[n].v[3] > last ? s->k[n].v[3] : last;
             }
         }
-        hit = native_must(calloc(last + 1, sizeof *hit), "a leg's poses");
         want = native_must(calloc(last + 1, sizeof *want), "a leg's poses");
-        for (t = IDLE_END; t <= last; t++) {
-            solve_leg(nodes, leg, t, floor_y, hit[t]);
-        }
-        /* a tick on its own feet takes the nearest correction, dying away: no leg snaps into place */
-        for (t = IDLE_END, after = IDLE_END; t <= last; t++) {
-            int near, gap;
-
-            if (hit[t][0] || hit[t][1] || hit[t][2]) {
-                before = t;
-                memcpy(want[t], hit[t], sizeof want[t]);
-                continue;
-            }
-            for (after = after > t ? after : t; after < last && !(hit[after][0] || hit[after][1] || hit[after][2]); after++) {
-            }
-            near = hit[after][0] || hit[after][1] || hit[after][2] ? after : -PLANT_FADE;
-            near = before >= IDLE_END && (near < 0 || t - before <= near - t) ? before : near;
-            gap = near < 0 ? PLANT_FADE : abs(near - t);
-            for (k = 0; k < 3 && gap < PLANT_FADE; k++) {
-                want[t][k] = hit[near][k] * (PLANT_FADE - gap) / PLANT_FADE;
-            }
+        plant_line(body, i, keys, IDLE_END, last, want);
+        for (k = 0; k < 3; k++) {
+            now[k] = turned(&keys[leg->joint[k]][1], want, k, last);
         }
         for (k = 0; k < 3; k++) {
-            now[k] = turned(&nodes[leg->joint[k]].keys[1], want, k, last);
-        }
-        for (k = 0; k < 3; k++) {
-            Keys *s = &nodes[leg->joint[k]].keys[1];
+            Keys *s = &keys[leg->joint[k]][1];
 
             free(s->k), *s = now[k];
-            out[skeleton(skel, leg->joint[k], 2)] = build_track(nodes[leg->joint[k]].keys);
+            out[skeleton(skel, leg->joint[k], 2)] = build_track(keys[leg->joint[k]]);
         }
-        free(hit);
         free(want);
     }
 done:
-    for (n = 0; n < count; n++) {
-        free_keys(nodes[n].keys);
+    for (n = 0; n < NODES; n++) {
+        free_keys(keys[n]);
     }
-    free(nodes);
+    free(keys);
+    free(body);
+}
+
+/* The engine blends two poses into one of its own (FIGHTSTG_blendBone), which a leg can go through the floor on. MODEL's
+   file as made, POSE its bones' positions, rotations and scales (node 0 is the model's first bone past the control block):
+   how far the legs are under the floor in it */
+static int pose_depth(const uint8_t *model, long size, const Pose *pose, int count) {
+    static Body body;
+    static int ready;
+    double depth = 0;
+    int i;
+
+    if (!ready) {
+        Blob *subs = NULL;
+        Keys (*keys)[4] = native_must(calloc(NODES, sizeof *keys), "a model's keys");
+        int nb = split(model, size, &subs);
+
+        ready = nb > BG_SKEL && read_body(&body, keys, subs, nb, subs[BG_SKEL]) ? 1 : -1;
+        for (i = 0; i < NODES; i++) {
+            free_keys(keys[i]);
+        }
+        free(keys);
+        free(subs);
+    }
+    if (ready < 0 || count != body.count) {
+        return 0;
+    }
+    for (i = 0; i < 4; i++) {
+        depth = fmax(depth, under(&body, pose, &LEGS[i], NULL, body.floor_y, body.thigh_y[i]));
+    }
+    return (int)depth;
 }
 
 /* The model 471: M469GARM's subs with the tracks, motions and scripts made anew */
@@ -1077,11 +1192,18 @@ static uint8_t *glyphs(const char *s, uint8_t *out) {
 
 #define DIGIMON_NAMES 0x4E /* DIGNAM: the files 78-84, of which the languages are some */
 
+static uint8_t *model;
+static long model_size;
+
+int native_bladegarurumon_depth(const int (*pose)[3][3], int count) {
+    return model != NULL ? pose_depth(model, model_size, (const Pose *)pose, count) : 0;
+}
+
 /* The fighters' file and model 471, made the first time either is read;
    NULL for the game's own (or when they can't be made: logged) */
 const uint8_t *bladegaru_file(int fid, long *size) {
-    static uint8_t *fighters, *model, *texts[20];
-    static long fighters_size, model_size, texts_size[20];
+    static uint8_t *fighters, *texts[20];
+    static long fighters_size, texts_size[20];
     static int tried, made[20];
     int t = fid >= SKILL_NAMES && fid < SKILL_NAMES + 5 ? fid - SKILL_NAMES
           : fid >= SKILL_INFO && fid < SKILL_INFO + 5 ? 5 + fid - SKILL_INFO

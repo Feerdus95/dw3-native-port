@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **BladeGarurumon's paws stay on the floor**: in its digivolution, and in most of the other motions it takes from MetalGarurumon, its legs went through the ground.
+- **BladeGarurumon's paws stay on the floor**: in its digivolution, and in the motions it takes from MetalGarurumon, its legs went through the ground, also between one motion and the next.
 - **Win card battles** (Difficulty tab and the launcher; `card_auto_win`, off by default; #34): a card battle is won as it starts, with the win's jingle and its prize. No folder to choose, no card to play. After Aidilmuzar's idea.
 
 ## v2.0.0
