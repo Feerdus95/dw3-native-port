@@ -16,6 +16,7 @@
 #include <string.h>
 #include "platform.h"
 #include "../include/native.h"
+#include "model_file.h"
 
 #define FIGHTERS_FILE NATIVE_FIGHTERS_FILE
 #define NEW_FID NATIVE_BLADEGARURUMON_FILE /* the Japanese MSAMTMAP, which the European game never reads */
@@ -49,7 +50,7 @@ static const int16_t MG_SIG_SEGS[8] = {0, 10, 0, 0, 10, 51, 1450, 1500};
 static const int16_t BG_ATK_SEGS[8] = {0, 15, 0, 0, 15, 50, 230, 279};
 /* the record's cameras the DNA forms have at 0 (6, 7, 10, 11: the portrait,
    the views out of battle), in bytes: MetalGarurumon's, whose others match */
-static const int CAM_FILL[][2] = {{62, 74}, {86, 98}, {136, 146}, {158, 170}, {182, 186}, {190, 194}};
+const int MODEL_CAM_FILL[MODEL_CAM_FILLS][2] = {{62, 74}, {86, 98}, {136, 146}, {158, 170}, {182, 186}, {190, 194}};
 
 /* Action script 11, the signature: Solar Laser. The signatures' common start
    (the attacker close, sprites 1020 and 1009, the dark stage 55), then the
@@ -91,18 +92,21 @@ static void wr32(uint8_t *p, uint32_t v) {
 
 /* --- a file of subs: u32 offsets, then the subs one after another --- */
 
-typedef struct {
-    uint8_t *p;
-    uint32_t n;
-} Blob;
-
-static int split(const uint8_t *b, long size, Blob **out) {
+int model_split(const uint8_t *b, long size, Blob **out) {
     uint32_t n = size >= 4 ? rd32(b) / 4 : 0, i, from, to;
 
     *out = native_must(calloc(n ? n : 1, sizeof(Blob)), "a model's entries");
     for (i = 0; i < n; i++) {
+        uint32_t k = i + 1;
+
         from = rd32(b + 4 * i);
-        to = i + 1 < n ? rd32(b + 4 * (i + 1)) : (uint32_t)size;
+        if (from == 0) { /* a null entry */
+            continue;
+        }
+        while (k < n && rd32(b + 4 * k) == 0) {
+            k++;
+        }
+        to = k < n ? rd32(b + 4 * k) : (uint32_t)size;
         if (from > to || to > (uint32_t)size) {
             return -1;
         }
@@ -112,7 +116,7 @@ static int split(const uint8_t *b, long size, Blob **out) {
     return (int)n;
 }
 
-static uint8_t *join(const Blob *subs, int n, long *size) {
+uint8_t *model_join(const Blob *subs, int n, long *size) {
     uint32_t at = 4 * n;
     int i;
     uint8_t *out;
@@ -133,16 +137,7 @@ static uint8_t *join(const Blob *subs, int n, long *size) {
 
 /* --- keyframe tracks: 4 sections (translation, rotation, scale, extra) of {x, y, z, t} --- */
 
-typedef struct {
-    int v[4];
-} Key;
-
-typedef struct {
-    Key *k;
-    int n, cap;
-} Keys;
-
-static void push(Keys *s, int x, int y, int z, int t) {
+void model_push(Keys *s, int x, int y, int z, int t) {
     if (s->n == s->cap) {
         s->cap = s->cap ? s->cap * 2 : 16;
         s->k = native_must(realloc(s->k, s->cap * sizeof(Key)), "a motion's keys");
@@ -151,7 +146,7 @@ static void push(Keys *s, int x, int y, int z, int t) {
     s->n++;
 }
 
-static int parse_track(Blob b, Keys out[4]) {
+int model_parse_track(Blob b, Keys out[4]) {
     uint32_t h[5], p;
     int k;
 
@@ -165,14 +160,14 @@ static int parse_track(Blob b, Keys out[4]) {
     h[4] = b.n;
     for (k = 0; k < 4; k++) {
         for (p = h[k]; p + 8 <= h[k + 1] && h[k + 1] <= b.n; p += 8) {
-            push(&out[k], (int16_t)(b.p[p] | b.p[p + 1] << 8), (int16_t)(b.p[p + 2] | b.p[p + 3] << 8),
+            model_push(&out[k], (int16_t)(b.p[p] | b.p[p + 1] << 8), (int16_t)(b.p[p + 2] | b.p[p + 3] << 8),
                  (int16_t)(b.p[p + 4] | b.p[p + 5] << 8), (int16_t)(b.p[p + 6] | b.p[p + 7] << 8));
         }
     }
     return out[0].n > 0;
 }
 
-static Blob build_track(Keys secs[4]) {
+Blob model_build_track(Keys secs[4]) {
     Blob b;
     uint32_t at = 16;
     int k, i, j;
@@ -203,7 +198,7 @@ static int to_int(int a, int d, double f) {
 }
 
 /* a section's value at t, between its keys */
-static void sample(const Keys *s, int t, int out[3]) {
+void model_sample(const Keys *s, int t, int out[3]) {
     const Key *prev = &s->k[0];
     int i, j;
 
@@ -232,18 +227,18 @@ static Keys splice(const Keys *bg, const Keys *mg, double scale) {
     Keys out = {0};
     int bref[3], mref[3], i;
 
-    sample(bg, REF_T, bref);
-    sample(mg, REF_T, mref);
+    model_sample(bg, REF_T, bref);
+    model_sample(mg, REF_T, mref);
     for (i = 0; i < bg->n; i++) {
         if (bg->k[i].v[3] < IDLE_END) {
-            push(&out, bg->k[i].v[0], bg->k[i].v[1], bg->k[i].v[2], bg->k[i].v[3]);
+            model_push(&out, bg->k[i].v[0], bg->k[i].v[1], bg->k[i].v[2], bg->k[i].v[3]);
         }
     }
     for (i = 0; i < mg->n; i++) {
         const int *m = mg->k[i].v;
 
         if (m[3] >= IDLE_END) {
-            push(&out, to_int(bref[0], m[0] - mref[0], scale), to_int(bref[1], m[1] - mref[1], scale),
+            model_push(&out, to_int(bref[0], m[0] - mref[0], scale), to_int(bref[1], m[1] - mref[1], scale),
                  to_int(bref[2], m[2] - mref[2], scale), m[3]);
         }
     }
@@ -255,14 +250,14 @@ static Keys hold(const Keys *bg) {
     Keys out = {0};
     int ref[3], i;
 
-    sample(bg, REF_T, ref);
+    model_sample(bg, REF_T, ref);
     for (i = 0; i < bg->n; i++) {
         if (bg->k[i].v[3] < IDLE_END) {
-            push(&out, bg->k[i].v[0], bg->k[i].v[1], bg->k[i].v[2], bg->k[i].v[3]);
+            model_push(&out, bg->k[i].v[0], bg->k[i].v[1], bg->k[i].v[2], bg->k[i].v[3]);
         }
     }
-    push(&out, ref[0], ref[1], ref[2], IDLE_END);
-    push(&out, ref[0], ref[1], ref[2], END);
+    model_push(&out, ref[0], ref[1], ref[2], IDLE_END);
+    model_push(&out, ref[0], ref[1], ref[2], END);
     return out;
 }
 
@@ -273,28 +268,28 @@ static Keys graft(const Keys *keys, const Keys *orig) {
 
     for (i = 0; i < keys->n; i++) {
         if (keys->k[i].v[3] < END) {
-            push(&out, keys->k[i].v[0], keys->k[i].v[1], keys->k[i].v[2], keys->k[i].v[3]);
+            model_push(&out, keys->k[i].v[0], keys->k[i].v[1], keys->k[i].v[2], keys->k[i].v[3]);
         }
     }
-    sample(orig, ATK_FROM, v);
-    push(&out, v[0], v[1], v[2], ATK_FROM + ATK_SHIFT);
+    model_sample(orig, ATK_FROM, v);
+    model_push(&out, v[0], v[1], v[2], ATK_FROM + ATK_SHIFT);
     for (i = 0; i < orig->n; i++) {
         if (orig->k[i].v[3] > ATK_FROM && orig->k[i].v[3] < ATK_TO) {
-            push(&out, orig->k[i].v[0], orig->k[i].v[1], orig->k[i].v[2], orig->k[i].v[3] + ATK_SHIFT);
+            model_push(&out, orig->k[i].v[0], orig->k[i].v[1], orig->k[i].v[2], orig->k[i].v[3] + ATK_SHIFT);
         }
     }
-    sample(orig, ATK_TO, v);
-    push(&out, v[0], v[1], v[2], ATK_TO + ATK_SHIFT);
+    model_sample(orig, ATK_TO, v);
+    model_push(&out, v[0], v[1], v[2], ATK_TO + ATK_SHIFT);
     for (i = 0; i < keys->n; i++) {
         if (keys->k[i].v[3] >= END) {
-            push(&out, keys->k[i].v[0], keys->k[i].v[1], keys->k[i].v[2], keys->k[i].v[3]);
+            model_push(&out, keys->k[i].v[0], keys->k[i].v[1], keys->k[i].v[2], keys->k[i].v[3]);
         }
     }
     return out;
 }
 
 /* a skeleton's node: {parent + 1, geometry sub, track sub} */
-static int skeleton(Blob b, uint32_t node, int what) {
+int model_skeleton(Blob b, uint32_t node, int what) {
     uint32_t i = 2 + 3 * node + what;
 
     return b.n >= 8 && node < rd32(b.p + 4) && 4 * i + 4 <= b.n ? (int)rd32(b.p + 4 * i) : -1;
@@ -320,7 +315,7 @@ static long segments(Blob b, const int16_t head[8]) {
     return at;
 }
 
-static void free_keys(Keys k[4]) {
+void model_free_keys(Keys k[4]) {
     int i;
 
     for (i = 0; i < 4; i++) {
@@ -519,7 +514,7 @@ static void plant_line(Body *body, int i, Keys (*keys)[4], int from, int last, i
     for (t = 0; t < ticks; t++) {
         for (n = 0; n < body->count; n++) {
             for (k = 0; k < 3; k++) {
-                sample(&keys[n][k], from + t, body->now[n][k]);
+                model_sample(&keys[n][k], from + t, body->now[n][k]);
             }
         }
         candidates(body, i, d[t], over);
@@ -554,7 +549,7 @@ static void plant_line(Body *body, int i, Keys (*keys)[4], int from, int last, i
 }
 
 /* marks in KEEP the ticks between LO and HI that a straight line can't give within PLANT_TOL */
-static void keep_keys(const int *value, uint8_t *keep, int lo, int hi) {
+void model_keep_keys(const int *value, uint8_t *keep, int lo, int hi) {
     double worst = PLANT_TOL, error;
     int t, at = 0;
 
@@ -566,8 +561,8 @@ static void keep_keys(const int *value, uint8_t *keep, int lo, int hi) {
     }
     if (at) {
         keep[at] = 1;
-        keep_keys(value, keep, lo, at);
-        keep_keys(value, keep, at, hi);
+        model_keep_keys(value, keep, lo, at);
+        model_keep_keys(value, keep, at, hi);
     }
 }
 
@@ -578,9 +573,9 @@ static Keys turned(const Keys *old, int (*want)[3], int which, int last) {
     Keys out = {0};
     int rest[3];
 
-    sample(old, REF_T, rest);
+    model_sample(old, REF_T, rest);
     for (t = IDLE_END; t <= last; t++) {
-        sample(old, t, v);
+        model_sample(old, t, v);
         /* the same pose, written within half a turn of the rest's: a blend goes from one pose to another through the
            angles between them, so never round the back of the joint and through the floor */
         value[t] = rest[0] + wrap_turn(v[0] + want[t][which] - rest[0]);
@@ -593,24 +588,24 @@ static Keys turned(const Keys *old, int (*want)[3], int which, int last) {
     }
     for (t = IDLE_END + 1; t <= last; t++) {
         if (keep[t]) {
-            keep_keys(value, keep, from, t);
+            model_keep_keys(value, keep, from, t);
             from = t;
         }
     }
     for (i = 0; i < old->n; i++) {
         if (old->k[i].v[3] < IDLE_END) {
-            push(&out, old->k[i].v[0], old->k[i].v[1], old->k[i].v[2], old->k[i].v[3]);
+            model_push(&out, old->k[i].v[0], old->k[i].v[1], old->k[i].v[2], old->k[i].v[3]);
         }
     }
     for (t = IDLE_END; t <= last; t++) {
         if (keep[t]) {
-            sample(old, t, v);
-            push(&out, value[t], v[1], v[2], t);
+            model_sample(old, t, v);
+            model_push(&out, value[t], v[1], v[2], t);
         }
     }
     for (i = 0; i < old->n; i++) {
         if (old->k[i].v[3] > last) {
-            push(&out, old->k[i].v[0], old->k[i].v[1], old->k[i].v[2], old->k[i].v[3]);
+            model_push(&out, old->k[i].v[0], old->k[i].v[1], old->k[i].v[2], old->k[i].v[3]);
         }
     }
     free(value);
@@ -623,17 +618,17 @@ static Keys turned(const Keys *old, int (*want)[3], int which, int last) {
 static int read_body(Body *body, Keys (*keys)[4], const Blob *subs, int nb, Blob skel) {
     int n, i;
 
-    for (n = 0; n < NODES && skeleton(skel, n, 2) >= 0; n++) {
-        int parent = skeleton(skel, n, 0), geo = skeleton(skel, n, 1), trk = skeleton(skel, n, 2);
+    for (n = 0; n < NODES && model_skeleton(skel, n, 2) >= 0; n++) {
+        int parent = model_skeleton(skel, n, 0), geo = model_skeleton(skel, n, 1), trk = model_skeleton(skel, n, 2);
 
         body->count = n + 1;
         body->nodes[n].parent = parent - 1;
-        if (parent > n || geo <= 0 || geo >= nb || trk <= 0 || trk >= nb || !parse_track(subs[trk], keys[n]) || !keys[n][1].n ||
+        if (parent > n || geo <= 0 || geo >= nb || trk <= 0 || trk >= nb || !model_parse_track(subs[trk], keys[n]) || !keys[n][1].n ||
             !keys[n][2].n) {
             return 0;
         }
         for (i = 0; i < 3; i++) {
-            sample(&keys[n][i], REF_T, body->rest[n][i]);
+            model_sample(&keys[n][i], REF_T, body->rest[n][i]);
         }
         if (subs[geo].n >= 8 && rd32(subs[geo].p) < rd32(subs[geo].p + 4) && rd32(subs[geo].p + 4) <= subs[geo].n) {
             body->nodes[n].verts.p = subs[geo].p + rd32(subs[geo].p);
@@ -685,13 +680,13 @@ static void plant_legs(Blob *out, int nb, Blob skel) {
             Keys *s = &keys[leg->joint[k]][1];
 
             free(s->k), *s = now[k];
-            out[skeleton(skel, leg->joint[k], 2)] = build_track(keys[leg->joint[k]]);
+            out[model_skeleton(skel, leg->joint[k], 2)] = model_build_track(keys[leg->joint[k]]);
         }
         free(want);
     }
 done:
     for (n = 0; n < NODES; n++) {
-        free_keys(keys[n]);
+        model_free_keys(keys[n]);
     }
     free(keys);
     free(body);
@@ -709,11 +704,11 @@ static int pose_depth(const uint8_t *model, long size, const Pose *pose, int cou
     if (!ready) {
         Blob *subs = NULL;
         Keys (*keys)[4] = native_must(calloc(NODES, sizeof *keys), "a model's keys");
-        int nb = split(model, size, &subs);
+        int nb = model_split(model, size, &subs);
 
         ready = nb > BG_SKEL && read_body(&body, keys, subs, nb, subs[BG_SKEL]) ? 1 : -1;
         for (i = 0; i < NODES; i++) {
-            free_keys(keys[i]);
+            model_free_keys(keys[i]);
         }
         free(keys);
         free(subs);
@@ -730,7 +725,7 @@ static int pose_depth(const uint8_t *model, long size, const Pose *pose, int cou
 /* The model 471: M469GARM's subs with the tracks, motions and scripts made anew */
 static uint8_t *build_model(const uint8_t *bgf, long bgsize, const uint8_t *mgf, long mgsize, long *size) {
     Blob *bg = NULL, *mg = NULL, *out = NULL, ev, scripts;
-    int nb = split(bgf, bgsize, &bg), nm = split(mgf, mgsize, &mg), node, i, k, mapped;
+    int nb = model_split(bgf, bgsize, &bg), nm = model_split(mgf, mgsize, &mg), node, i, k, mapped;
     uint8_t *made = NULL;
     long mi, bi;
     double scale;
@@ -740,33 +735,33 @@ static uint8_t *build_model(const uint8_t *bgf, long bgsize, const uint8_t *mgf,
     if (nb <= BG_SKEL || nm <= MG_SKEL || nb <= BG_ANIM || nm <= MG_ANIM) {
         goto done;
     }
-    if (!parse_track(bg[skeleton(bg[BG_SKEL], 0, 2)], t0) || !parse_track(mg[skeleton(mg[MG_SKEL], 0, 2)], m0) ||
+    if (!model_parse_track(bg[model_skeleton(bg[BG_SKEL], 0, 2)], t0) || !model_parse_track(mg[model_skeleton(mg[MG_SKEL], 0, 2)], m0) ||
         m0[0].k[0].v[1] == 0) {
         goto done;
     }
     height = (double)t0[0].k[0].v[1] / m0[0].k[0].v[1]; /* the roots' heights, a double */
     scale = height;
-    free_keys(t0), free_keys(m0);
+    model_free_keys(t0), model_free_keys(m0);
     out = native_must(calloc(nb, sizeof(Blob)), "BladeGarurumon's model");
     memcpy(out, bg, nb * sizeof(Blob));
-    for (node = 0; skeleton(bg[BG_SKEL], node, 2) >= 0; node++) {
-        int trk = skeleton(bg[BG_SKEL], node, 2);
+    for (node = 0; model_skeleton(bg[BG_SKEL], node, 2) >= 0; node++) {
+        int trk = model_skeleton(bg[BG_SKEL], node, 2);
         Keys orig[4], now[4], m[4], g[4];
 
-        if (trk <= 0 || trk >= nb || !parse_track(bg[trk], orig)) {
+        if (trk <= 0 || trk >= nb || !model_parse_track(bg[trk], orig)) {
             goto done;
         }
-        parse_track(bg[trk], now);
+        model_parse_track(bg[trk], now);
         for (mapped = -1, i = 0; i < (int)(sizeof NODE_MAP / sizeof NODE_MAP[0]); i++) {
             if (NODE_MAP[i][0] == node) {
                 mapped = NODE_MAP[i][1];
             }
         }
         if (mapped >= 0) {
-            int mtrk = skeleton(mg[MG_SKEL], mapped, 2);
+            int mtrk = model_skeleton(mg[MG_SKEL], mapped, 2);
             Keys spliced;
 
-            if (mtrk <= 0 || mtrk >= nm || !parse_track(mg[mtrk], m)) {
+            if (mtrk <= 0 || mtrk >= nm || !model_parse_track(mg[mtrk], m)) {
                 goto done;
             }
             if (node == 0 || node == 16) { /* the roots */
@@ -775,7 +770,7 @@ static uint8_t *build_model(const uint8_t *bgf, long bgsize, const uint8_t *mgf,
             }
             spliced = splice(&now[1], &m[1], 1.0);
             free(now[1].k), now[1] = spliced;
-            free_keys(m);
+            model_free_keys(m);
         } else {
             /* scale too: the DNA's effect nodes (29-34) are hidden at t 10 and only show in its attack */
             for (k = 0; k < 3; k++) {
@@ -788,12 +783,12 @@ static uint8_t *build_model(const uint8_t *bgf, long bgsize, const uint8_t *mgf,
             g[k] = graft(&now[k], &orig[k]);
         }
         g[3] = now[3];
-        out[trk] = build_track(g);
+        out[trk] = model_build_track(g);
         for (k = 0; k < 3; k++) {
             free(g[k].k), free(now[k].k);
         }
         free(now[3].k);
-        free_keys(orig);
+        model_free_keys(orig);
     }
     /* the motions: MetalGarurumon's table, with BladeGarurumon's idle (motion 0)
        and its DNA attack, moved, in place of the signature's segments */
@@ -852,7 +847,7 @@ static uint8_t *build_model(const uint8_t *bgf, long bgsize, const uint8_t *mgf,
         }
         out[BG_ANIM] = scripts;
     }
-    made = join(out, nb, size);
+    made = model_join(out, nb, size);
 done:
     if (made == NULL) {
         LOG("bladegarurumon: its model can't be made from M469GARM and M196MGAR");
@@ -866,7 +861,7 @@ done:
 /* --- the fighters' file: an entry and a partner's record for 471 --- */
 
 /* the key {s16 model, u8 index, u8 kind} of a model, its offset, or -1; *end: the list's end */
-static long find_key(const uint8_t *f, long size, int model, uint32_t *end) {
+long model_find_key(const uint8_t *f, long size, int model, uint32_t *end) {
     uint32_t at = rd32(f + 4);
     long found = -1;
 
@@ -881,12 +876,12 @@ static long find_key(const uint8_t *f, long size, int model, uint32_t *end) {
 
 /* The fighters' file with a partner's record for MODEL, REC, past the partners' table, and a key for it
    past the list's last. The records' face pointers past the keys move with the 4 bytes inserted */
-static uint8_t *insert_record(const uint8_t *f, long size, long *out_size, int model, const uint8_t *rec, int kind) {
+uint8_t *model_insert_record(const uint8_t *f, long size, long *out_size, int model, const uint8_t *rec, int kind) {
     uint32_t base = rd32(f), o2 = rd32(f + 8), o3 = rd32(f + 12), end, off, ptr, n_player = (o3 - o2) / RECORD;
     uint8_t *out;
     int i;
 
-    if (find_key(f, size, model, &end) >= 0 || n_player > 255) { /* a key's record index is a byte */
+    if (model_find_key(f, size, model, &end) >= 0 || n_player > 255) { /* a key's record index is a byte */
         return NULL;
     }
     *out_size = size + 4 + RECORD;
@@ -925,24 +920,24 @@ static uint8_t *build_fighters(const uint8_t *f, long size, long *out_size, int 
         return NULL;
     }
     o1 = rd32(f + 4), o2 = rd32(f + 8), o3 = rd32(f + 12);
-    old = find_key(f, size, OLD_MODEL, &end);
-    donor = find_key(f, size, MG_MODEL, &end);
-    if (o1 >= o2 || o2 >= o3 || o3 > (uint32_t)size || old < 0 || donor < 0 || find_key(f, size, NEW_MODEL, &end) >= 0) {
+    old = model_find_key(f, size, OLD_MODEL, &end);
+    donor = model_find_key(f, size, MG_MODEL, &end);
+    if (o1 >= o2 || o2 >= o3 || o3 > (uint32_t)size || old < 0 || donor < 0 || model_find_key(f, size, NEW_MODEL, &end) >= 0) {
         return NULL;
     }
     if (o2 + (f[old + 2] + 1) * RECORD > o3 || o2 + (f[donor + 2] + 1) * RECORD > o3) {
         return NULL;
     }
     memcpy(rec, f + o2 + f[old + 2] * RECORD, RECORD);
-    for (i = 0; i < (int)(sizeof CAM_FILL / sizeof CAM_FILL[0]); i++) {
-        memcpy(rec + CAM_FILL[i][0], f + o2 + f[donor + 2] * RECORD + CAM_FILL[i][0], CAM_FILL[i][1] - CAM_FILL[i][0]);
+    for (i = 0; i < MODEL_CAM_FILLS; i++) {
+        memcpy(rec + MODEL_CAM_FILL[i][0], f + o2 + f[donor + 2] * RECORD + MODEL_CAM_FILL[i][0], MODEL_CAM_FILL[i][1] - MODEL_CAM_FILL[i][0]);
     }
     *bg_fid = (int)(rd32(rec) >> 16);
     *mg_fid = (int)(rd32(f + o2 + f[donor + 2] * RECORD) >> 16);
     for (i = 0; i < 3; i++) { /* its skeleton, motions and effects: (fid, sub) */
         wr32(rec + 4 * i, NEW_FID << 16 | (rd32(rec + 4 * i) & 0xFFFF));
     }
-    return insert_record(f, size, out_size, NEW_MODEL, rec, f[old + 3]);
+    return model_insert_record(f, size, out_size, NEW_MODEL, rec, f[old + 3]);
 }
 
 /* The key of MODEL in the fighters' file F when a whole partner's record is there for it (what a mod's "like" copies), else -1 */
@@ -954,7 +949,7 @@ static long partner_key(const uint8_t *f, long size, int model) {
         return -1;
     }
     o2 = rd32(f + 8), o3 = rd32(f + 12);
-    k = find_key(f, size, model, &end);
+    k = model_find_key(f, size, model, &end);
     return k >= 0 && o3 <= (uint32_t)size && (uint64_t)o2 + (f[k + 2] + 1) * RECORD <= o3 ? k : -1;
 }
 
@@ -990,7 +985,7 @@ static uint8_t *add_mod(const uint8_t *f, long size, long *out_size, const Nativ
             rec[at] = (uint8_t)z, rec[at + 1] = (uint8_t)(z >> 8);
         }
     }
-    out = insert_record(f, size, out_size, mod->id, rec, f[ex + 3]);
+    out = model_insert_record(f, size, out_size, mod->id, rec, f[ex + 3]);
     if (out != NULL && mod->face_n > 0) {
         /* the like model's face parts are rectangles of its own image: over this model's they would paint the wrong place. The mod's own
            face (Flamedramon's is its eyes, dw2-extractor's blink.py: a part of the model's image with the open, half shut and shut frames
@@ -1239,7 +1234,7 @@ const uint8_t *bladegaru_file(int fid, long *size) {
         *size = texts_size[t];
         return texts[t];
     }
-    if (fid != FIGHTERS_FILE && fid != NEW_FID) {
+    if (fid != FIGHTERS_FILE && fid != NEW_FID && fid != NATIVE_AGUNIMON_FILE && fid != NATIVE_ANCIENTGREYMON_FILE) {
         return NULL;
     }
     if (!tried) {
@@ -1266,13 +1261,16 @@ const uint8_t *bladegaru_file(int fid, long *size) {
         }
         for (int k = 0; fsize > 0 && k < native_mods_count(); k++) { /* and the Digimon mods', past BladeGarurumon's */
             long gsize;
-            uint8_t *g = native_mod_at(k) == NULL ? NULL : add_mod(fighters != NULL ? fighters : f, fighters != NULL ? fighters_size : fsize, &gsize, native_mod_at(k));
+            const NativeMod *m = native_mod_at(k);
+            const uint8_t *now = fighters != NULL ? fighters : f;
+            long now_size = fighters != NULL ? fighters_size : fsize;
+            uint8_t *g = m->builtin ? native_dnaforms_record(f, fsize, now, now_size, &gsize, m) : add_mod(now, now_size, &gsize, m);
 
             if (g != NULL) {
                 free(fighters);
                 fighters = g, fighters_size = gsize;
-            } else if (native_mod_at(k) != NULL) {
-                LOG("digimon mod %s: its record can't be added to the fighters' file", native_mod_at(k)->name);
+            } else {
+                LOG("digimon mod %s: its record can't be added to the fighters' file", m->name);
             }
         }
         free(f);
@@ -1280,6 +1278,9 @@ const uint8_t *bladegaru_file(int fid, long *size) {
     if (fid == FIGHTERS_FILE) {
         *size = fighters_size;
         return fighters;
+    }
+    if (fid != NEW_FID) {
+        return native_dnaforms_file(fid, size);
     }
     *size = model_size;
     return model;

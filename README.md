@@ -106,7 +106,7 @@ page shows what each of the card's slots holds, and can **Export** the card (a b
 restore first keeps the card you had in `saves/backups/`.
 
 **Extra Digimon and your saves.** The game's slots stay as the original game writes them, so a card from the port loads
-in the original game or an emulator. The Digimon the port adds beyond the game's 44 (BladeGarurumon and the Digimon mods) are
+in the original game or an emulator. The Digimon the port adds beyond the game's 44 (BladeGarurumon, Agunimon, AncientGreymon and the Digimon mods) are
 kept beside the card in `saves/card1.dw3x`, tied to the save they were made with, so the original game doesn't see them
 (BladeGarurumon and the mods of ids 472 to 475 also in a separate area of the card file, where older versions of the port
 look). A Digimon mod that isn't installed keeps its Digimon in the saves until it is back.
@@ -190,6 +190,8 @@ button can be changed in the options menu's Input tab, **Controls**.
 | Fast forward | x2, x3 or x5 (Tab or R3 while playing); the music keeps its speed. Not saved |
 | Extra starter packs | three more packs to pick in a new game: Dragon (Agumon, Guilmon, Veemon), Tactical (Kotemon, Monmon, Patamon), Mystic (Kumamon, Renamon, Veemon) |
 | BladeGarurumon | a 45th Digimon every partner can learn, with Growlmon and Grizzmon at level 40: its own model (made at start from your disc's), techniques and signature, Solar Laser. Saves stay standard memory cards: its progress sits in the card file's spare space (see *Extra Digimon and your saves*), and an older save is carried over |
+| Agunimon | a Digimon every partner can learn, with Dinohumon and Kyubimon, or Hookmon and Greymon, at level 40: its own model (made at start from your disc's), techniques and signature, Pyro Tornado |
+| AncientGreymon | the same, with Agunimon and MetalGreymon at level 40; its signature is Omega Burst |
 | Full EXP Share | every party partner still above 0 HP at battle end gets the full partner EXP, even if benched; its selected or used digivolutions get full Digimon EXP. Knocked-out partners get neither. Each partner gets the whole reward, not a share, so with three partners the party earns three times the EXP. Off by default |
 | Tamer level | the EXP of all your partners together levels up the Tamer (up to 99): a point a level, and more for achievements, for a tree of 58 skills in six branches (combat, technique, raising, exploration, trade, fishing). TAMER, a row of the field menu, shows it; the badges open the tree's four tiers and give the Tamer's rank, some levels bring a gift, and the points can be taken back for BIT. Stats and resistances then go up to 9999, HP, MP and damage to 30000, TP to 999. The memory card stays one the original loads: the skills and what is past its limits are in `card1.dw3x`. Off by default; turned off, the game is the original again. `tamer_level` |
 | Fishing stops at once | X stops the fishing gauge's cursor where it is; the original lets it slide on first, sometimes longer. `fishing_precise`, off by default |
@@ -256,6 +258,8 @@ own Digimon World 2 and Digimon World discs. A file in `data/mods/` still wins. 
     cardmon_zone = 1 ; 0: the minimap without the zone of the tree Cardmon is in
     extra_packs = 1      ; 0: only the game's three starter packs
     bladegarurumon = 1   ; 0: partners don't learn BladeGarurumon
+    agunimon = 1         ; 0: partners don't learn Agunimon
+    ancientgreymon = 1   ; 0: partners don't learn AncientGreymon
     full_exp_share = 0   ; 1: full EXP and Digimon EXP for non-KO party members
     scan_enemy = 0       ; 1: the Scan battle command (needs ui_theme = classic-edit)
     dv_exp_share = 0     ; 1: Digimon EXP for the selected digivolution of non-KO partners that did not fight

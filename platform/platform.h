@@ -241,6 +241,7 @@ extern int g_journal;       /* journal = 1: the field menu's journal row (mods.c
 extern int g_fast_travel;   /* fast_travel = 1: X on the map screen travels there (mods.c) */
 extern int g_extra_packs;   /* extra_packs = 0: the starter choice has the game's three (packs.c) */
 extern int g_bladegarurumon; /* bladegarurumon = 0: partners don't learn it (mods.c) */
+extern int g_agunimon, g_ancientgreymon; /* the same for the other two DNA forms (dnaforms.c) */
 extern int g_custom_effects; /* custom_effects = 0: no effect images of data/mods/effects (effects.c) */
 extern int g_effect_recipes; /* effect_recipes = 1: the battle impacts made by recipe (fxrecipe.c) */
 int native_recipe_draw(int set, int tick, float x, float y, float xs, int cx1, int cy1, int cx2, int cy2);
@@ -321,6 +322,10 @@ void *native_must(void *p, const char *what);
 int native_fighter_has_record(const unsigned char *f, long size, int model); /* bladegaru.c: MODEL is a partner of that file (a mod's "like") */
 const uint8_t *packs_file(int fid, long *size);
 const uint8_t *bladegaru_file(int fid, long *size);
+/* dnaforms.c: the fighters' file F with built-in mod M's record (GAME: the game's own, what the model is made from), and its file */
+struct NativeMod;
+uint8_t *native_dnaforms_record(const uint8_t *game, long game_size, const uint8_t *f, long size, long *out_size, const struct NativeMod *m);
+const uint8_t *native_dnaforms_file(int fid, long *size);
 long native_read_raw(int fid, uint8_t **out); /* files.c: a file on disk whole, malloc'd; its size */
 void native_read_wait(void); /* files.c: waits for the disc read in flight (state.c) */
 #define NATIVE_MAX_FIDS 8320 /* the file ids files.c keeps: the disc's, the field editor's and the mods', the NPC models' (8180-8202) and the field model's (8300) */

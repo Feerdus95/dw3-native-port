@@ -87,7 +87,7 @@
      return leveled;
  }
  
-@@ -137,9 +163,44 @@
+@@ -137,9 +163,48 @@
      s32 id;
      s32 i;
      s32 j;
@@ -101,7 +101,7 @@
 +       Grizzmon's DNA partner, learnt with both at level 40; then the Digimon mods
 +       (platform/digimon_mods.c), each learnt with the two Digimon its manifest names */
 +    {
-+        Evolution *all = native_room(NATIVE_ROOM_GROWTH, (PARTNER_ENTRY_COUNT + native_extra_forms()) * sizeof(Evolution));
++        Evolution *all = native_room(NATIVE_ROOM_GROWTH, (PARTNER_ENTRY_COUNT + 2 * native_extra_forms()) * sizeof(Evolution)); /* two pairs for some */
 +
 +        total = 44;
 +        memcpy(all, list, 44 * sizeof(Evolution));
@@ -115,12 +115,16 @@
 +        for (n = 0; n < native_mods_count(); n++) { /* the Digimon mods': each learnt with the two Digimon its manifest names */
 +            const NativeMod *m = native_mod_at(n);
 +
-+            if (m->needs[0] > 0 && m->needs[2] > 0) {
-+                all[total].digimon = m->slot + 1;
-+                all[total].needs[0].digimon = m->needs[0], all[total].needs[0].level = m->needs[1];
-+                all[total].needs[1].digimon = m->needs[2], all[total].needs[1].level = m->needs[3];
-+                all[total].stat = 0, all[total].value = 1;
-+                total++;
++            for (i = 0; i < 2; i++) { /* a built-in (Agunimon, AncientGreymon) may have a second pair */
++                const int *needs = i ? m->needs2 : m->needs;
++
++                if (needs[0] > 0 && needs[2] > 0 && (!m->builtin || native_dnaforms_on(m->builtin))) {
++                    all[total].digimon = m->slot + 1;
++                    all[total].needs[0].digimon = needs[0], all[total].needs[0].level = needs[1];
++                    all[total].needs[1].digimon = needs[2], all[total].needs[1].level = needs[3];
++                    all[total].stat = 0, all[total].value = 1;
++                    total++;
++                }
 +            }
 +        }
 +        list = all;
@@ -132,7 +136,7 @@
          id = DIGIMON_DATA[list[n].digimon - 1].id;
          if (GAME.funcs.getPartnerEntry(partner, id, &entry) >= 0 || id <= 0) {
              continue;
-@@ -282,6 +343,11 @@
+@@ -282,6 +347,11 @@
      s32 share;
      s32 n;
      s32 tenfold;
@@ -144,7 +148,7 @@
  
      /* computed apart: the match depends on it, since the original multiplies
         before it compares the level */
-@@ -303,16 +369,23 @@
+@@ -303,16 +373,23 @@
          share = n / used;
          break;
      }

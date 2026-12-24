@@ -51,6 +51,8 @@ OPTION(ENCOUNTER_SENSOR, "encounter_sensor", K_BOOL, g_encounter_sensor, 1, 0, 1
 OPTION(CARDMON_ZONE, "cardmon_zone", K_BOOL, g_cardmon_zone, 1, 0, 1, 1)
 OPTION(PACKS, "extra_packs", K_BOOL, g_extra_packs, 1, 0, 1, 1)
 OPTION(BLADEGARURUMON, "bladegarurumon", K_BOOL, g_bladegarurumon, 1, 0, 1, 1)
+OPTION(AGUNIMON, "agunimon", K_BOOL, g_agunimon, 1, 0, 1, 1)
+OPTION(ANCIENTGREYMON, "ancientgreymon", K_BOOL, g_ancientgreymon, 1, 0, 1, 1)
 OPTION(FULL_EXP_SHARE, "full_exp_share", K_BOOL, g_full_exp_share, 0, 0, 1, 1)
 OPTION(DV_EXP_SHARE, "dv_exp_share", K_BOOL, g_dv_exp_share, 0, 0, 1, 1)
 OPTION(BLAST_PER_TURN, "blast_per_turn", K_BOOL, g_blast_per_turn, 0, 0, 1, 1)

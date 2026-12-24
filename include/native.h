@@ -221,7 +221,10 @@ void native_quit(void); /* the field menu's Quit: saves the options menu's chang
 #define NATIVE_BLADEGARURUMON 471
 #define NATIVE_BLADEGARURUMON_DATA 53
 #define NATIVE_BLADEGARURUMON_NODES 35 /* model 471's bones past the control block */
-#define NATIVE_BLADEGARURUMON_FILE 1   /* the file model 471 is (bladegaru.c) */
+#define NATIVE_BLADEGARURUMON_FILE 1
+/* Agunimon and AncientGreymon (platform/dnaforms.c): the files made for their models, ids the game doesn't use */
+#define NATIVE_AGUNIMON_FILE 8310
+#define NATIVE_ANCIENTGREYMON_FILE 8311   /* the file model 471 is (bladegaru.c) */
 /* how far BladeGarurumon's legs are under the floor in a pose the engine blended (model_mesh.c lifts the body that much):
    each bone's position, rotation and scale */
 int native_bladegarurumon_depth(const int (*pose)[3][3], int count);
@@ -294,6 +297,8 @@ typedef struct NativeMod {
     int subs[3];     /* its skeleton, motions and effects in its file */
     int stats[5], resists[7], status[5], learn[6], known[5];
     int needs[4];    /* learnt with DIGIMON_DATA entries needs[0] and needs[2] (1-based) at levels needs[1] and needs[3] */
+    int needs2[4];   /* or with these (a built-in's second pair) */
+    int builtin;     /* 0: a folder's; 1, 2: Agunimon, AncientGreymon (platform/dnaforms.c) */
     NativeModTech techs[6];
     int pair[2], pair_element, pair_element_power, pair_shift; /* a pair that fuses into it (none while 0): both ids, the fusion's element, how much farther the second flies */
     int dna_scripts[3], dna_motions[3]; /* the fusion's finale: a script of its file and its motion, one of three at random */
@@ -306,6 +311,12 @@ typedef struct NativeMod {
     unsigned char *fin; /* its file, read for the fusion's finale (digimon_mods.c) */
     long fin_size;
 } NativeMod;
+/* platform/dnaforms.c: how far a posed Agunimon or AncientGreymon (its model's file FID) is under the floor */
+int native_dnaforms_depth(int fid, const int (*pose)[3][3], int count);
+int native_dnaforms_on(int builtin); /* its option on and its model made */
+void native_dnaforms_register(void);
+int native_mods_append(const NativeMod *m); /* a built-in mod after the folders' (digimon_mods.c): its DIGIMON_DATA entry */
+unsigned native_uid_identity(const char *uid);
 /* What the loader made of each folder of data/mods/digimon, in the order of their names (native_mods_report) */
 enum { NATIVE_MOD_LOADED, NATIVE_MOD_DISABLED, NATIVE_MOD_REJECTED, NATIVE_MOD_SKIPPED /* no digimon.json in it */ };
 #define NATIVE_MOD_REPORTS 256 /* the report's room: the folders past it are read all the same, only left out of it (dropped) */

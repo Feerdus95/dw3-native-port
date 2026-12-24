@@ -855,6 +855,22 @@ const NativeModReport *native_mods_report(int *count, int *dropped) {
     return s_report;
 }
 
+/* A built-in mod (dnaforms.c) after the folders': its places, as theirs, and a game id. Returns its DIGIMON_DATA entry */
+int native_mods_append(const NativeMod *m) {
+    NativeMod *w;
+    int k = s_mod_n;
+
+    s_mods = must(SDL_realloc(s_mods, (k + 2) * sizeof *s_mods), "the Digimon mods");
+    s_dyn = must(SDL_realloc(s_dyn, (s_dyn_n + 2) * sizeof *s_dyn), "the Digimon mods");
+    w = &s_mods[k];
+    *w = *m;
+    w->slot = NATIVE_MOD_DATA + k, w->name_id = NATIVE_MOD_NAME + k, w->tech = NATIVE_MOD_TECH + 7 * k;
+    w->id = NATIVE_ID_DYN_FIRST + s_dyn_n;
+    s_dyn[s_dyn_n++] = k;
+    s_mod_n++;
+    return w->slot;
+}
+
 const NativeMod *native_mod_at(int k) {
     return k >= 0 && k < s_mod_n ? &s_mods[k] : NULL;
 }

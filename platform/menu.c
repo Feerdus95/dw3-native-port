@@ -15,20 +15,21 @@
 extern int NTSC_MODE; /* the game's: 60 Hz (its NTSC mode) rather than 50 */
 void SsSetTickMode(long mode);
 
-enum { FPS, SCALE, SUBPIXEL, DEPTH, WIDESCREEN, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, MOVIES, VSYNC, FULLSCREEN, WINDOW, INACTIVE, RUMBLE, DEADZONE, FAST_TEXT, FAST_FORWARD, FF_MENUS, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, CARDMON_ZONE, EXTRA_PACKS, BLADEGARURUMON, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, BLAST_MANUAL, SCAN_ENEMY, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, FIX_BUGS, STEAL_PITY, CUSTOM_EFFECTS, EFFECT_RECIPES, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, ICONS, CONTROLS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, BATTLE_CURSOR, QUIT_GAME, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, INTEGER_SCALE, SMAA, FSR, PRESET, UP_MODE, RENDERER, UI_THEME, DV_INDICATOR, DISPLAY_FPS, VRR, ENCOUNTER_RATE, ALWAYS_DROP, GYM_ALWAYS, DV_UNCAPPED, EXP_RATE, BIT_RATE, PROXY_PERCENT, TAMER_LEVEL, FISHING_PRECISE, CARD_RARITIES, BOOSTERS_ANYWHERE, SELL_CARDS, CARD_AUTO_WIN, TECH_POWER, TURN_ORDER, ITEMS };
+enum { FPS, SCALE, SUBPIXEL, DEPTH, WIDESCREEN, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, MOVIES, VSYNC, FULLSCREEN, WINDOW, INACTIVE, RUMBLE, DEADZONE, FAST_TEXT, FAST_FORWARD, FF_MENUS, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, CARDMON_ZONE, EXTRA_PACKS, BLADEGARURUMON, AGUNIMON, ANCIENTGREYMON, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, BLAST_MANUAL, SCAN_ENEMY, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, FIX_BUGS, STEAL_PITY, CUSTOM_EFFECTS, EFFECT_RECIPES, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, ICONS, CONTROLS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, BATTLE_CURSOR, QUIT_GAME, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, INTEGER_SCALE, SMAA, FSR, PRESET, UP_MODE, RENDERER, UI_THEME, DV_INDICATOR, DISPLAY_FPS, VRR, ENCOUNTER_RATE, ALWAYS_DROP, GYM_ALWAYS, DV_UNCAPPED, EXP_RATE, BIT_RATE, PROXY_PERCENT, TAMER_LEVEL, FISHING_PRECISE, CARD_RARITIES, BOOSTERS_ANYWHERE, SELL_CARDS, CARD_AUTO_WIN, TECH_POWER, TURN_ORDER, ITEMS };
 
 /* the interfaces the menu offers, those whose folder is there; "classic" is the game's own */
 static const char *const THEMES[] = {"classic", "classic-edit"};
 static const char *const THEME_NAMES[] = {"Original", "Classic-edit"};
 
-static const char *LABELS[ITEMS] = {
+static const char *const LABELS[] = {
     "Frame rate", "Resolution", "Sub-pixel 3D", "Depth buffer", "Widescreen battles", "Perspective 3D", "Smooth 3D textures", "True colour", "Dithering", "Soft shadows", "Battle shadows", "Battle sky and fog", "Form name in battle", "Smooth movies", "VSync", "Fullscreen", "Window size", "Inactive window", "Vibration", "Stick deadzone",
-    "Fast text (hold X)", "Fast forward (Tab/R3)", "Menus in fast forward", "Fast travel (map, X)", "Objective on map", "Digilog (field menu)", "Minimap (L2)", "  Encounter sensor", "  Cardmon zone", "Extra starter packs", "BladeGarurumon", "Full EXP Share", "DV EXP for the bench", "Blast gauge per turn", "Manual blast (R2)", "Scan command", "Tech visual upgrade", "Items while confused", "Heal on level up", "Save anywhere", "Crest fix", "Original bug fixes", "Steal pity", "Custom effects", "Dynamic impacts", "Custom sounds", "Custom scripts", "3D Agumon (field)", "Custom Battle Digimons", "  Custom Agumon", "  Custom Veemon", "3D NPCs (field)",
+    "Fast text (hold X)", "Fast forward (Tab/R3)", "Menus in fast forward", "Fast travel (map, X)", "Objective on map", "Digilog (field menu)", "Minimap (L2)", "  Encounter sensor", "  Cardmon zone", "Extra starter packs", "BladeGarurumon", "Agunimon", "AncientGreymon", "Full EXP Share", "DV EXP for the bench", "Blast gauge per turn", "Manual blast (R2)", "Scan command", "Tech visual upgrade", "Items while confused", "Heal on level up", "Save anywhere", "Crest fix", "Original bug fixes", "Steal pity", "Custom effects", "Dynamic impacts", "Custom sounds", "Custom scripts", "3D Agumon (field)", "Custom Battle Digimons", "  Custom Agumon", "  Custom Veemon", "3D NPCs (field)",
     "Button icons", "Controls", "Skip PRESS START", "Skip scenes (hold Sq)", "Game language", "Menu cursor wraps", "Remember battle command", "Quit game",
     "Sharpen", "Brightness", "Gamma", "Saturation", "Scanlines", "Integer scaling", "SMAA anti-aliasing", "Upscaling", "Preset", "Upscaler mode", "Renderer", "Interface", "DV EXP display", "Picture frame rate", "VRR (G-Sync / FreeSync)",
     "Random battles", "Always drop items", "Gym always works", "No DV EXP cap", "EXP multiplier", "BIT multiplier", "Proxy cuts in %",
-    "Tamer level", "Fishing stops at once", "Card ranks", "Boosters from CARDS", "Sell spare cards", "Win card battles", "Technique power",
+    "Tamer level", "Fishing stops at once", "Card ranks", "Boosters from CARDS", "Sell spare cards", "Win card battles", "Technique power", "Turn order",
 };
+_Static_assert(sizeof LABELS / sizeof *LABELS == ITEMS, "an option without its label");
 
 /* the tabs and their options, each list ending with -1 */
 #define TABS 5
@@ -44,7 +45,7 @@ static const int TAB_ITEMS[TABS][MAX_ITEMS + 1] = {
     {PRESET, SCALE, SUBPIXEL, DEPTH, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, SMAA, FSR, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, -1},
 #endif
     {ICONS, CONTROLS, FAST_FORWARD, FF_MENUS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, BATTLE_CURSOR, RUMBLE, DEADZONE, -1},
-    {FAST_TEXT, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, CARDMON_ZONE, EXTRA_PACKS, CARD_RARITIES, BOOSTERS_ANYWHERE, SELL_CARDS, BLADEGARURUMON, TAMER_LEVEL, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, BLAST_MANUAL, SCAN_ENEMY, TECH_POWER, TURN_ORDER, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, FIX_BUGS, STEAL_PITY, FISHING_PRECISE, CUSTOM_EFFECTS, EFFECT_RECIPES, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, -1},
+    {FAST_TEXT, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, CARDMON_ZONE, EXTRA_PACKS, CARD_RARITIES, BOOSTERS_ANYWHERE, SELL_CARDS, BLADEGARURUMON, AGUNIMON, ANCIENTGREYMON, TAMER_LEVEL, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, BLAST_MANUAL, SCAN_ENEMY, TECH_POWER, TURN_ORDER, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, FIX_BUGS, STEAL_PITY, FISHING_PRECISE, CUSTOM_EFFECTS, EFFECT_RECIPES, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, -1},
     {ENCOUNTER_RATE, ALWAYS_DROP, GYM_ALWAYS, DV_UNCAPPED, EXP_RATE, BIT_RATE, PROXY_PERCENT, CARD_AUTO_WIN, -1},
 };
 
@@ -149,7 +150,7 @@ static int *const SWITCHES[ITEMS] = {
     [BATTLE_FORM_NAME] = &g_battle_form_name, [MOVIES] = &g_smooth_movies, [VSYNC] = &g_vsync, [RUMBLE] = &g_rumble, [FAST_TEXT] = &g_fast_text,
     [FF_MENUS] = &g_ff_menu_speed, [FAST_TRAVEL] = &g_fast_travel, [MAP_OBJECTIVE] = &g_map_objective, [JOURNAL] = &g_journal,
     [MINIMAP] = &g_minimap, [ENCOUNTER_SENSOR] = &g_encounter_sensor, [CARDMON_ZONE] = &g_cardmon_zone,
-    [EXTRA_PACKS] = &g_extra_packs, [BLADEGARURUMON] = &g_bladegarurumon, [FULL_EXP_SHARE] = &g_full_exp_share, [DV_EXP_SHARE] = &g_dv_exp_share,
+    [EXTRA_PACKS] = &g_extra_packs, [BLADEGARURUMON] = &g_bladegarurumon, [AGUNIMON] = &g_agunimon, [ANCIENTGREYMON] = &g_ancientgreymon, [FULL_EXP_SHARE] = &g_full_exp_share, [DV_EXP_SHARE] = &g_dv_exp_share,
     [BLAST_PER_TURN] = &g_blast_per_turn, [BLAST_MANUAL] = &g_blast_manual, [SCAN_ENEMY] = &g_scan_enemy, [TECHNIQUE_VISUALS] = &g_technique_visuals,
     [SOBER_DISK_SHOPS] = &g_sober_disk_shops, [HEAL_LEVELUP] = &g_heal_on_levelup, [SAVE_ANYWHERE] = &g_save_anywhere,
     [FIX_EQUIP] = &g_fix_equip_stacking, [FIX_BUGS] = &g_fix_original_bugs, [STEAL_PITY] = &g_steal_pity, [FISHING_PRECISE] = &g_fishing_precise, [CARD_RARITIES] = &g_card_rarities, [BOOSTERS_ANYWHERE] = &g_boosters_anywhere, [SELL_CARDS] = &g_sell_cards, [TAMER_LEVEL] = &g_tamer_level, [CUSTOM_EFFECTS] = &g_custom_effects, [EFFECT_RECIPES] = &g_effect_recipes, [CUSTOM_SOUNDS] = &g_custom_sounds,

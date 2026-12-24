@@ -285,6 +285,7 @@ int main(int argc, char **argv) {
     if (argc == 2 && SDL_strcmp(argv[1], "--check-mods") == 0) {
         return check_mods_cli();
     }
+    native_dnaforms_register(); /* Agunimon and AncientGreymon, after the folders' (dnaforms.c) */
     native_tables_alloc(native_mods_count()); /* DIGIMON_DATA and TECHS with room for them */
     native_bladegarurumon_setup(); /* the game's tables as read, then its own */
     native_mods_setup();

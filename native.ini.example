@@ -157,6 +157,15 @@ extra_packs = 1
 # at level 40), with its signature Solar Laser
 bladegarurumon = 1
 
+# 1: partners can learn Agunimon (Dinohumon and Kyubimon, or Hookmon and
+# Greymon, at level 40; signature Pyro Tornado), with its model made from your
+# disc
+agunimon = 1
+
+# 1: partners can learn AncientGreymon (Agunimon and MetalGreymon at level 40;
+# signature Omega Burst), with its model made from your disc
+ancientgreymon = 1
+
 # What the game does while its window is not the one in front (minimised, or
 # another window has the focus): 0 nothing, 1 mute the sound, 2 pause it all.
 inactive_window = 0

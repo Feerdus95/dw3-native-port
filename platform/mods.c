@@ -31,6 +31,7 @@ void native_tamer_given(unsigned char *ranks) {
 }
 int g_dna_other; /* native.h */
 int g_bladegarurumon = 1; /* bladegarurumon = 0: partners don't learn it (stfgtrep's growth.c) */
+int g_agunimon = 1, g_ancientgreymon = 1; /* the same for the other two DNA forms (dnaforms.c) */
 int g_save_anywhere = 0; /* save_anywhere = 1: a SAVE row in the field menu (patches: main/menu/field_menu.c) */
 int g_save_from_menu = 0; /* the memory card screen was opened from that row: it goes back to the field */
 int g_fix_equip_stacking = 0; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (patches: battle/battle_mode/stats.c) */
