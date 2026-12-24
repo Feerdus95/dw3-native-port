@@ -59,6 +59,8 @@ int native_encounter_step(int rate, int faster) {
     return rate;
 }
 
+int g_boosters_anywhere = 0; /* boosters_anywhere = 1: CARDS in the field menu opens the bag's boosters (patches: menus/field_menu/card_screen.c, card_packs/shop.c) */
+int g_sell_cards = 0; /* sell_cards = 1: the card shops buy the spare cards (patches: cardgame/card_packs/shop.c, buy.c) */
 int g_fishing_precise = 0; /* fishing_precise = 1: X stops the fishing gauge at once (patches: field/field_mode/gauge.c) */
 int g_steal_pity = 0; /* steal_pity = 1: each failed steal against a species adds 1% to the next try against it (patches: battle/battle_mode/rolls.c) */
 unsigned short g_steal_misses[NATIVE_STEAL_IDS]; /* steal_pity: the failed steals by the enemy's battle id since the last steal; memory only, never saved */

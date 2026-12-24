@@ -48,8 +48,8 @@ static const char *without_key(const char *s) {
     return out;
 }
 
-enum { K_NUM, K_NUM2, K_STR, K_LIST, K_IMG, K_HAS_IMG, K_SHOULDER, K_NOKEY, K_HAS_UP, K_HAS_DOWN, K_SCROLLS, K_CARD, K_ROW_CARD, K_SET, K_SHEET, K_CELL, K_GRID_SHEET, K_TILE_SHEET, K_FX };
-enum { FX_CARD, FX_TILE, FX_BIG, FX_BADGE, FX_FLASH, FX_RAYS }; /* K_FX's (the offset's place) */
+enum { K_NUM, K_NUM2, K_STR, K_LIST, K_IMG, K_HAS_IMG, K_SHOULDER, K_NOKEY, K_HAS_UP, K_HAS_DOWN, K_SCROLLS, K_CARD, K_ROW_CARD, K_SET, K_SHEET, K_CELL, K_GRID_SHEET, K_TILE_SHEET, K_FX, K_PIP };
+enum { FX_CARD, FX_TILE, FX_BIG, FX_BADGE, FX_FLASH, FX_RAYS, FX_CHIP, FX_NEXT }; /* K_FX's (the offset's place) */
 enum { C_COLOR, C_KIND, C_POINTS, C_AP, C_HP, C_STATS }; /* K_CARD / K_ROW_CARD: what of the card (the offset's place) */
 
 /* The five Digimon cards that show their effect where the others show AP and HP (STCRDDEK_showEditorWindows) */
@@ -119,6 +119,7 @@ static int card_value(int id, int what) {
     X("deck.card_effect2", UI_T_STR, 0, 0, "Its effect, second line", K_STR, O(card_effect[1]), 0, 0, 0) \
     X("deck.ranks", UI_T_NUM, 0, 1, "1: card_rarities is on", K_NUM, O(ranks), 0, 0, 0) \
     X("deck.x_img", UI_T_IMG, 0, 0, "The cross's prompt as the rest of the menus show it", K_IMG, 14, 0, 0, 0) \
+    X("deck.tri_img", UI_T_IMG, 0, 0, "The triangle's", K_IMG, 12, 0, 0, 0) \
     X("deck.card[].rank", UI_T_NUM, 0, 4, "Its rank (card_rarities): 0 none, 1 R, 2 SR, 3 SSR, 4 UR", K_NUM, O(rank), sizeof(int), NUD_DECK, 0) \
     X("deck.card[].rank_img", UI_T_IMG, 0, 0, "Its rank's look, over the grid's picture: 32 x 32, moving", K_FX, FX_CARD, 0, NUD_DECK, 0) \
     X("deck.tile[].rank", UI_T_NUM, 0, 4, "The rank of a slot's card, 0 none or not seen", K_NUM, O(tile_rank), sizeof(int), NUD_PAGE, 0) \
@@ -129,8 +130,18 @@ static int card_value(int id, int what) {
     X("deck.reveal", UI_T_NUM, 0, 15, "A fusion's light on the card under the cursor: its step, from 1; 0 none", K_NUM, O(reveal), 0, 0, 0) \
     X("deck.flash_img", UI_T_IMG, 0, 0, "The light over that card, 56 x 62 as its look", K_FX, FX_FLASH, 0, 0, 0) \
     X("deck.rays_img", UI_T_IMG, 0, 0, "Its rays, 128 x 134: 44 px round the card", K_FX, FX_RAYS, 0, 0, 0) \
-    X("deck.fuse_on", UI_T_NUM, 0, 4, "The album's fusion: 0 none, 1 too few copies, 2 cross asks, 3 it asks (cross, triangle), 4 it tells how it went", K_NUM, O(fuse_on), 0, 0, 0) \
-    X("deck.fuse", UI_T_STR, 0, 0, "Its text", K_STR, O(fuse), 0, 0, 0) \
+    X("deck.tile[].fuse", UI_T_NUM, 0, 1, "1: the slot's card can be fused", K_NUM, O(tile_fuse), sizeof(int), NUD_PAGE, 0) \
+    X("deck.tile[].fuse_img", UI_T_IMG, 0, 0, "The mark for it, 11 x 11: a green arrow that hops", K_FX, FX_CHIP, 0, NUD_PAGE, 0) \
+    X("deck.fuse_on", UI_T_NUM, 0, 4, "The album's fusion: 0 none (the last rank), 1 too few copies, 2 cross asks, 3 it asks (cross, triangle), 4 done", K_NUM, O(fuse_on), 0, 0, 0) \
+    X("deck.fuse", UI_T_STR, 0, 0, "By fuse_on: the last rank, how many are missing, cross's action, the question, the new rank", K_STR, O(fuse), 0, 0, 0) \
+    X("deck.fuse_few", UI_T_NUM, 0, 1, "1: cross was pressed without enough copies, until the cursor moves", K_NUM, O(fuse_few), 0, 0, 0) \
+    X("deck.fuse_title", UI_T_STR, 0, 0, "The fusion's name", K_STR, O(fuse_title), 0, 0, 0) \
+    X("deck.fuse_keep", UI_T_STR, 0, 0, "That 4 copies always stay", K_STR, O(fuse_keep), 0, 0, 0) \
+    X("deck.fuse_yes", UI_T_STR, 0, 0, "Yes", K_STR, O(fuse_yes), 0, 0, 0) \
+    X("deck.fuse_no", UI_T_STR, 0, 0, "No", K_STR, O(fuse_no), 0, 0, 0) \
+    X("deck.next_img", UI_T_IMG, 0, 0, "The letters of the next rank, 24 x 11", K_FX, FX_NEXT, 0, 0, 0) \
+    X("deck.pip", UI_T_LIST, 0, 9, "The copies the next rank needs, one each", K_LIST, 0, 0, 0, 0) \
+    X("deck.pip[].state", UI_T_NUM, 0, 2, "0 missing, 1 one of the 4 that stay, 2 one it takes", K_PIP, 0, 0, 9, 0) \
     X("deck.copies", UI_T_NUM, 0, 99, "The album: how many of it the player has", K_NUM, O(copies), 0, 0, 0) \
     X("deck.card_packs", UI_T_STR, 0, 0, "The album: the boosters it comes in, or that none has it", K_STR, O(card_packs), 0, 0, 0) \
     X("deck.x_label", UI_T_STR, 0, 0, "The game's 'X' before a count", K_STR, O(x_label), 0, 0, 0) \
@@ -206,6 +217,7 @@ static int list_len(const char *name) {
     if (strcmp(name, "deck.slot") == 0) return SDL_clamp(s_d.name_max, 0, NUD_SLOTS);
     if (strcmp(name, "deck.key_a") == 0 || strcmp(name, "deck.key_b") == 0) return 30;
     if (strcmp(name, "deck.key_c") == 0) return 15;
+    if (strcmp(name, "deck.pip") == 0) return SDL_clamp(s_d.fuse_need, 0, 9);
     if (strcmp(name, "deck.tile") == 0) return SDL_clamp(s_d.tiles, 0, NUD_PAGE);
     return 0;
 }
@@ -213,7 +225,9 @@ static int list_len(const char *name) {
 /* a rank's picture; the card just fused keeps the one it had until the light covers it */
 static UiTex *rank_tex(int what, int r) {
     int step = s_d.reveal > 0 ? s_d.reveal - 1 : NATIVE_REVEAL_STEPS, fresh = what == FX_TILE ? r == s_d.slot_sel : what != FX_CARD;
-    int rank = what == FX_CARD ? s_d.rank[r] : what == FX_TILE ? s_d.tile_rank[r] : s_d.card_rank;
+    int rank = what == FX_CARD ? s_d.rank[r] : what == FX_TILE || what == FX_CHIP ? s_d.tile_rank[r] : s_d.card_rank;
+
+    if (what == FX_CHIP || what == FX_NEXT) return rank < NCR_UR ? ui_card_fx(NATIVE_CARD_FX(what == FX_CHIP ? NCF_CHIP : NCF_BADGE, rank + 1, 0, 0)) : NULL;
 
     if (fresh && step < 4 && what <= FX_BADGE) rank--;
     if (rank <= NCR_NONE) return NULL;
@@ -247,6 +261,7 @@ static int get(int id, const int idx[2], UiValue *o) {
         return 1;
     case K_TILE_SHEET: o->num = s_d.tile_seen[r] && s_d.tile_id[r] > 0 ? (s_d.tile_id[r] - 1) / 64 : -1; return 1;
     case K_FX: o->img = rank_tex((int)META[id].off, r); return 1;
+    case K_PIP: o->num = r >= s_d.copies ? 0 : r < NATIVE_CARD_KEEP ? 1 : 2; return 1;
     case K_SET: o->num = base[META[id].off + (size_t)r * META[id].stride] != 0; return 1;
     case K_NOKEY: o->str = without_key(base + META[id].off); return 1;
     case K_LIST: o->num = list_len(DEFS[id].name); return 1;

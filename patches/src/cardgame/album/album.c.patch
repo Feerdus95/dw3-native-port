@@ -1,6 +1,6 @@
 --- a/src/cardgame/album/album.c
 +++ b/src/cardgame/album/album.c
-@@ -1,5 +1,214 @@
+@@ -1,5 +1,229 @@
  #include "cardgame/album.h"
  
 +#ifdef NATIVE
@@ -106,6 +106,10 @@
 +        sub[1] = need, sub[2] = STCRDABM_rankName(rank + 1);
 +    } else if (text == NFT_FEW) {
 +        sub[1] = need;
++    } else if (text == NFT_USE) {
++        sub[1] = STCRDABM_number(cost, need);
++    } else if (text == NFT_MISSING) {
++        sub[1] = STCRDABM_number(cost + NATIVE_CARD_KEEP > GAME.cards[card] ? cost + NATIVE_CARD_KEEP - GAME.cards[card] : 0, need);
 +    } else if (text == NFT_DONE) {
 +        sub[1] = STCRDABM_rankName(rank);
 +    } else {
@@ -127,6 +131,11 @@
 +    }
 +    out[n] = 0;
 +    return out;
++}
++
++/* 1: it has the copies its next rank takes */
++static s32 STCRDABM_canFuse(s32 card) {
++    return native_card_cost(card) != 0 && GAME.cards[card] >= native_card_cost(card) + NATIVE_CARD_KEEP;
 +}
 +
 +static s32 STCRDABM_fuseStep(s32 card) {
@@ -178,6 +187,7 @@
 +    }
 +    for (i = 0; i < NUD_PAGE; i++) {
 +        d.tile_rank[i] = d.tile_seen[i] ? native_card_rank(d.tile_id[i]) : 0;
++        d.tile_fuse[i] = d.tile_seen[i] && STCRDABM_canFuse(d.tile_id[i]);
 +        if (fuseCard != 0 && d.tile_id[i] == fuseCard) {
 +            d.reveal = STCRDABM_fuseStep(fuseCard) + 1;
 +        }
@@ -195,12 +205,17 @@
 +        native_ui_utf8(STCRDABM_packNames(card), d.card_packs, sizeof d.card_packs);
 +        d.card_rank = native_card_rank(card);
 +        d.ranks = g_card_rarities;
-+        if (fuseAsk || fuseSay) {
-+            d.fuse_on = fuseAsk ? 3 : 4;
-+            native_ui_utf8(STCRDABM_fuseText(fuseAsk ? NFT_ASK : fuseSay, card), d.fuse, sizeof d.fuse);
-+        } else if (native_card_cost(card) != 0) {
-+            d.fuse_on = GAME.cards[card] >= native_card_cost(card) + NATIVE_CARD_KEEP ? 2 : 1;
-+            native_ui_utf8(STCRDABM_fuseText(NFT_HINT, card), d.fuse, sizeof d.fuse);
++        if (g_card_rarities) {
++            static const u8 TEXT[] = {NFT_TOP, NFT_MISSING, NFT_GO, NFT_USE, NFT_DONE};
++
++            d.fuse_on = fuseAsk ? 3 : fuseSay == NFT_DONE ? 4 : native_card_cost(card) == 0 ? 0 : STCRDABM_canFuse(card) ? 2 : 1;
++            d.fuse_need = native_card_cost(card) != 0 ? native_card_cost(card) + NATIVE_CARD_KEEP : 0;
++            d.fuse_few = fuseSay == NFT_FEW;
++            native_ui_utf8(STCRDABM_fuseText(TEXT[d.fuse_on], card), d.fuse, sizeof d.fuse);
++            native_ui_utf8(STCRDABM_fuseText(NFT_TITLE, card), d.fuse_title, sizeof d.fuse_title);
++            native_ui_utf8(STCRDABM_fuseText(NFT_KEEP, card), d.fuse_keep, sizeof d.fuse_keep);
++            native_ui_utf8(STCRDABM_fuseText(NFT_YES, card), d.fuse_yes, sizeof d.fuse_yes);
++            native_ui_utf8(STCRDABM_fuseText(NFT_NO, card), d.fuse_no, sizeof d.fuse_no);
 +        }
 +        texts = FILE_CACHE.load(TEXT_FILE(TEXT_CARD_EFFECTS));
 +        if (texts != NULL && (s = getString(texts, card)) != NULL) {
@@ -215,7 +230,7 @@
  /* The cursor's CLUT row on each frame of its blink */
  s32 STCRDABM_cursorBlink[6] = {0, 1, 2, 3, 2, 1};
  
-@@ -53,6 +262,11 @@
+@@ -53,6 +277,11 @@
      SpriteDrawer sprite;
      CardDrawer icon;
      s32 digits[5];
@@ -227,17 +242,20 @@
      s32 i;
      s32 j;
      s32 card;
-@@ -84,6 +298,9 @@
+@@ -84,6 +313,12 @@
          x = col * 42;
          y = row * 54;
          if (GAME.cardsSeen[card] != 0) {
 +#ifdef NATIVE
++            if (STCRDABM_canFuse(card)) { /* the mark goes over the rank's look */
++                native_card_draw(grid->layer, grid->depth, NATIVE_CARD_FX(NCF_CHIP, native_card_rank(card) + 1, 0, 0), x + 0x23 + 28, y + 0x32 + 1, ONE, ONE);
++            }
 +            native_card_show(grid->layer, grid->depth, native_card_rank(card), native_card_rank(card) - 1, i, x + 0x23, y + 0x32, STCRDABM_fuseStep(card));
 +#endif
              icon.setCard(card);
              icon.setCell(col, row);
              icon.draw(x + 0x27, y + 0x34);
-@@ -135,6 +352,11 @@
+@@ -135,6 +370,11 @@
      s32 col;
      s32 row;
  
@@ -249,7 +267,7 @@
      initSpriteDrawer(&sprite);
      sprite.setLayerId(grid->layer, grid->depth - 1);
      sprite.setTexture(0x280, 0);
-@@ -272,6 +494,11 @@
+@@ -272,6 +512,11 @@
      win->stat1 = createTextWindow(album->layer, 1, 0xF0, 0xB8);
      win->stat2Label = createTextWindow(album->layer, 1, 0xCE, 0xC5);
      win->stat2 = createTextWindow(album->layer, 1, 0xF0, 0xC5);
@@ -261,7 +279,7 @@
      for (i = 0, items = album->children; i < album->childCount - 2; i++, items++) {
          (*items)->setDepth(*items, album->depth - 3);
      }
-@@ -328,6 +555,20 @@
+@@ -328,6 +573,20 @@
          win->countLabel->setString(win->countLabel, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_ALBUM)), 8);
          win->count->setNumber(win->count, 0, GAME.cards[album->card]);
          win->count->setRightAlign(win->count, 1);
@@ -282,7 +300,7 @@
          if (icon.getKind() != 0) {
              win->levelLabel->setVisible(win->levelLabel, 0);
              win->level->setVisible(win->level, 0);
-@@ -361,6 +602,10 @@
+@@ -361,6 +620,10 @@
          win->name->setVisible(win->name, 0);
          win->countLabel->setVisible(win->countLabel, 0);
          win->count->setVisible(win->count, 0);
@@ -293,7 +311,7 @@
          win->levelLabel->setVisible(win->levelLabel, 0);
          win->level->setVisible(win->level, 0);
          win->text->setVisible(win->text, 0);
-@@ -389,6 +634,11 @@
+@@ -389,6 +652,11 @@
      } else {
          album->frameToggle = 1;
      }
@@ -305,7 +323,7 @@
      sprite.draw(FILE_CACHE.getEntry(STCRDABM_SPRITES), 8, album->frame, album->frame);
      sprite.setLayerId(album->layer, album->depth - 2);
      if (album->fade.level != 0) {
-@@ -455,6 +705,16 @@
+@@ -455,6 +723,16 @@
              sprite.setPivot(0x140, 0xA8);
          }
          sprite.draw(FILE_CACHE.getEntry(STCRDABM_SPRITES), 0xA, 0x82, 0x9D);
@@ -322,7 +340,7 @@
          if (album->infoFade.level != ONE) {
              sprite.setPivot(0x140, 0xD0);
          }
-@@ -574,10 +834,55 @@
+@@ -574,10 +852,55 @@
      }
  }
  
@@ -378,7 +396,7 @@
  
      prev = album->page;
      if ((!PAD_HELD(PAD_R1) && PAD_PRESSED(PAD_L1)) || (!PAD_HELD(PAD_R1) && PAD_REPEATED(PAD_L1))) {
-@@ -590,9 +895,18 @@
+@@ -590,9 +913,18 @@
          }
      }
      if (prev != album->page) {
@@ -397,7 +415,7 @@
      }
      if (PAD_PRESSED(PAD_TRIANGLE)) {
          SOUND.playSound(SOUND_MENU_CANCEL);
-@@ -711,6 +1025,9 @@
+@@ -711,6 +1043,9 @@
      case TASK_RUN:
          STCRDABM_runAlbum(album, win);
          STCRDABM_drawAlbum(album);
@@ -407,7 +425,7 @@
          break;
      case TASK_DONE:
          break;
-@@ -745,6 +1062,9 @@
+@@ -745,6 +1080,9 @@
      FILE_CACHE.request(TEXT_FILE(TEXT_CARD_NAMES));
      FILE_CACHE.request(TEXT_FILE(TEXT_CARD_EFFECTS));
      FILE_CACHE.request(TEXT_FILE(TEXT_CARD_ALBUM));
@@ -417,7 +435,7 @@
  }
  
  /* Whether the card data or the strings are still loading */
-@@ -770,6 +1090,11 @@
+@@ -770,6 +1108,11 @@
      if (FILE_CACHE.isLoading(TEXT_FILE(TEXT_CARD_EFFECTS)) != 0) {
          return 1;
      }

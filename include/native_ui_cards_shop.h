@@ -29,8 +29,9 @@ typedef struct {
     int money;
     int top;                       /* 1: the title's and the money's panels are open */
     int menu;                      /* 1: the options' panel is open, with its texts */
-    char option[3][40];            /* buy, open a pack, edit the folders */
-    int cursor;                    /* 0..2 */
+    int options;                   /* 3, or 4 with sell_cards */
+    char option[4][40];            /* buy, (sell,) open a pack, edit the folders */
+    int cursor;                    /* 0..options - 1 */
     int grey;                      /* 1: the cursor waits, grey (the message below is up) */
     int notice;                    /* 1: "no packs" is up */
     char notice_text[48];

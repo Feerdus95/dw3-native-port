@@ -61,9 +61,9 @@ enum { K_BADGE, K_NUM, K_STR, K_OPTIONS, K_PACKS, K_CARD_NUM, K_CARD_STR, K_CUBE
     X("cardshop.money", UI_T_NUM, 0, 9999999, "The player's money", K_NUM, 0, SH(money), 0, 0) \
     X("cardshop.top", UI_T_NUM, 0, 1, "1: the title's and the money's panels are open", K_NUM, 0, SH(top), 0, 0) \
     X("cardshop.menu", UI_T_NUM, 0, 1, "1: the options' panel is open", K_NUM, 0, SH(menu), 0, 0) \
-    X("cardshop.option", UI_T_LIST, 0, 3, "The options: buy, open a pack, edit the folders", K_OPTIONS, 0, 0, 0, 0) \
-    X("cardshop.option[].text", UI_T_STR, 0, 0, "An option's text", K_STR, 0, SH(option), sizeof s_shop.option[0], 3) \
-    X("cardshop.cursor", UI_T_NUM, 0, 2, "The option under the cursor", K_NUM, 0, SH(cursor), 0, 0) \
+    X("cardshop.option", UI_T_LIST, 0, 4, "The options: buy, (sell,) open a pack, edit the folders", K_OPTIONS, 0, 0, 0, 0) \
+    X("cardshop.option[].text", UI_T_STR, 0, 0, "An option's text", K_STR, 0, SH(option), sizeof s_shop.option[0], 4) \
+    X("cardshop.cursor", UI_T_NUM, 0, 3, "The option under the cursor", K_NUM, 0, SH(cursor), 0, 0) \
     X("cardshop.grey", UI_T_NUM, 0, 1, "1: the cursor waits, grey (the message is up)", K_NUM, 0, SH(grey), 0, 0) \
     X("cardshop.notice", UI_T_NUM, 0, 1, "1: the message that the bag has no pack is up", K_NUM, 0, SH(notice), 0, 0) \
     X("cardshop.notice_text", UI_T_STR, 0, 0, "That message", K_STR, 0, SH(notice_text), 0, 0) \
@@ -78,8 +78,8 @@ enum { K_BADGE, K_NUM, K_STR, K_OPTIONS, K_PACKS, K_CARD_NUM, K_CARD_STR, K_CUBE
     X("cardshop.no", UI_T_STR, 0, 0, "Buying: the answer that does not", K_STR, 1, BU(no), 0, 0) \
     X("cardshop.choice", UI_T_NUM, 0, 1, "Buying: the answer under the cursor, 0 buy", K_NUM, 1, BU(choice), 0, 0) \
     X("cardshop.buy_help", UI_T_STR, 0, 0, "Buying: the help", K_STR, 1, BU(help), 0, 0) \
-    X("cardshop.page", UI_T_NUM, 1, 50, "The page shown, from 1 (the stock's, the bag's packs)", K_PAGE, 0, 0, 0, 0) \
-    X("cardshop.pages", UI_T_NUM, 1, 50, "How many pages", K_PAGES, 0, 0, 0, 0) \
+    X("cardshop.page", UI_T_NUM, 1, 53, "The page shown, from 1 (the stock's, the bag's packs)", K_PAGE, 0, 0, 0, 0) \
+    X("cardshop.pages", UI_T_NUM, 1, 53, "How many pages", K_PAGES, 0, 0, 0, 0) \
     X("cardshop.has_pages", UI_T_NUM, 0, 1, "1: two pages or more (the arrows show)", K_HAS_PAGES, 0, 0, 0, 0) \
     X("cardshop.has_prev", UI_T_NUM, 0, 1, "1: there is a page before", K_HAS_PREV, 0, 0, 0, 0) \
     X("cardshop.has_next", UI_T_NUM, 0, 1, "1: there is a page after", K_HAS_NEXT, 0, 0, 0, 0) \
@@ -140,7 +140,7 @@ static int get(int id, const int idx[2], UiValue *o) {
     case K_NUM: o->num = *(const int *)(base + META[id].off + (size_t)r * META[id].stride); return 1;
     case K_STR: o->str = base + META[id].off + (size_t)r * META[id].stride; return 1;
     case K_BADGE: o->img = ui_card_fx(NATIVE_CARD_FX(NCF_BADGE, s_packs.rank, 0, 0)); return 1;
-    case K_OPTIONS: o->num = 3; return 1;
+    case K_OPTIONS: o->num = s_shop.options; return 1;
     case K_PACKS: o->num = s_packs.count; return 1;
     case K_CARD_NUM: o->num = *(const int *)((const char *)c + META[id].off); return 1;
     case K_CARD_STR: o->str = (const char *)c + META[id].off; return 1;

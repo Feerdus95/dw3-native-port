@@ -7,6 +7,8 @@
   - A booster's card can come with a rank. From SR up it stays face down to the end and is turned with a flash.
   - They show in the album, the folders, the boosters and your cards in the card battle, in both interfaces. Only the looks change: the cards are as strong as before.
   - **Saves**: the memory card stays the original's. The ranks go to `saves/card1.dw3x`: keep it with the card.
+- **Open boosters anywhere** (Mods tab and the launcher; `boosters_anywhere`, off by default): CARDS, in the field menu, opens the boosters in the bag, without going to a card shop.
+- **Sell spare cards** (Mods tab and the launcher; `sell_cards`, off by default): the card shops buy cards, at 10% of their price or 100 BIT for those they don't sell. Left and right choose how many. One of each always stays, and so do the copies in your folders.
 - **The interface no longer opens itself again after the game stands still** (the window out of focus, the options menu, a hitch): its screens stay as they were.
 - **The cards have the back of the real ones**, blue with the Digimon logo: Digital Card Battle's picture, in the place of the original's green one. In the album (the cards not seen yet), in the card battle (face-down cards, and the little pile of the deck to match) and as Cardmon's sign on both minimaps and their legend. In both interfaces.
 - **The album says which boosters a card comes in** ("Booster 02a, 3b, R01"), or that none has it, under its details. In both interfaces and every language, and with the randomizer's boosters in a run. Suggested by Netska.

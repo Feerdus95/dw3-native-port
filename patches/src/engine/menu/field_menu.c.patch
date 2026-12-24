@@ -239,7 +239,7 @@
          if (GAME.funcs.getMode() == MODE_STATUS) {
              GAME.funcs.requestMode(GAME.fieldMode, 0);
          } else {
-@@ -320,6 +484,94 @@
+@@ -320,6 +484,141 @@
      }
  }
  
@@ -304,6 +304,53 @@
 +#ifdef NATIVE
 +#include "native_field_ui.h"
 +
++void *native_tall_panel(void *sheet, s32 id, s32 cut, s32 add) {
++    static s32 tall[192];
++    s32 *orig = sheet;
++    u8 *ids = (u8 *)orig + orig[1];
++    SpritePart *from = (SpritePart *)((u8 *)orig + orig[0]);
++    SpritePart *to;
++    s16 *frame;
++    s16 *out = (s16 *)&tall[4];
++    s32 n = 0;
++    s32 i;
++
++    for (i = 0; ids[i] != id; i++) {
++    }
++    frame = (s16 *)((u8 *)orig + orig[i + 2]);
++    if (frame[0] > 16) {
++        return sheet;
++    }
++    tall[0] = (16 + (3 + frame[0] * 2 * 3) * 2 + 3) & ~3; /* a frame of up to two parts for each of its own */
++    tall[1] = 12;
++    tall[2] = 16;
++    ((u8 *)tall)[12] = id;
++    to = (SpritePart *)((u8 *)tall + tall[0]);
++    for (i = 0; i < frame[0]; i++) {
++        SpritePart part = from[frame[3 + i * 3]];
++        s32 x = frame[4 + i * 3];
++        s32 y = frame[5 + i * 3];
++        s32 half;
++
++        for (half = 0; half < 2; half++) { /* what is above the second copy's end, then what is below the first one's start */
++            s32 top = half && y < cut ? cut : y;
++            s32 end = !half && y + part.h > cut + add ? cut + add : y + part.h;
++
++            if (top < end) {
++                to[n] = part;
++                to[n].v += top - y;
++                to[n].h = end - top;
++                out[3 + n * 3] = n, out[4 + n * 3] = x, out[5 + n * 3] = top + (half ? add : 0);
++                n++;
++            }
++        }
++    }
++    out[0] = n;
++    out[1] = frame[1];
++    out[2] = frame[2];
++    return tall;
++}
++
 +/* The interface theme's "field_menu" screen draws the menu (native_ui_field.h): what the cards, the rows and the money show is told to it,
 +   and the game's panels, portraits and windows are not drawn. 1 when it does */
 +static s32 pushFieldMenu(FieldMenu *task, FieldMenuWindows *win) {
@@ -334,7 +381,7 @@
  /* Runs the field menu: opens its panels, moves the cursor and switches mode on a choice */
  void updateFieldMenu(FieldMenu *task, FieldMenuWindows *win) {
      SpriteDrawer obj;
-@@ -387,6 +639,11 @@
+@@ -387,6 +686,11 @@
              }
              break;
          }
@@ -346,7 +393,7 @@
          initSpriteDrawer(&obj);
          obj.setTexture(0x140, 0);
          obj.setLayerId(task->layerId, task->depth);
-@@ -406,6 +663,13 @@
+@@ -406,6 +710,13 @@
          }
          if (task->panels[1].level != 0) {
              STRETCH_SPRITE(obj, task->panels[1].level, 0x140, 0x52);

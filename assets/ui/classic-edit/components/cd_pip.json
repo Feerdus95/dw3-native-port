@@ -1,0 +1,80 @@
+{
+ "component": "cd_pip",
+ "size": [
+  9,
+  9
+ ],
+ "elements": [
+  {
+   "type": "rect",
+   "id": "edge",
+   "x": 0,
+   "y": 0,
+   "w": 9,
+   "h": 9,
+   "fill": "#343c88"
+  },
+  {
+   "type": "rect",
+   "id": "empty",
+   "x": 1,
+   "y": 1,
+   "w": 7,
+   "h": 7,
+   "fill": "#000018",
+   "visible": "{item}.state == 0"
+  },
+  {
+   "type": "rect",
+   "id": "kept",
+   "x": 1,
+   "y": 1,
+   "w": 7,
+   "h": 7,
+   "fill": "$lv_ally",
+   "visible": "{item}.state == 1"
+  },
+  {
+   "type": "rect",
+   "id": "spare",
+   "x": 1,
+   "y": 1,
+   "w": 7,
+   "h": 7,
+   "fill": "$warn",
+   "visible": "{item}.state == 2"
+  },
+  {
+   "type": "rect",
+   "id": "used",
+   "x": 1,
+   "y": 1,
+   "w": 7,
+   "h": 7,
+   "fill": "#ffffff",
+   "visible": "{item}.state == 2 && deck.fuse_on == 3",
+   "anim": [
+    {
+     "on": "always",
+     "loop": true,
+     "dur": 0.5,
+     "ease": "sine",
+     "keys": [
+      {
+       "t": 0,
+       "opacity": 1
+      },
+      {
+       "t": 0.5,
+       "opacity": 0
+      },
+      {
+       "t": 1,
+       "opacity": 1
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

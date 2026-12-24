@@ -277,12 +277,36 @@ static void draw_badge(Canvas *v, int rank, int frame) {
     }
 }
 
+/* The mark of a card that can be fused: a green arrow up that hops, whatever the rank, so that none of their looks hides it */
+static void draw_chip(Canvas *v, int frame) {
+    static const uint8_t ARROW[6] = {0x04, 0x0E, 0x1F, 0x0E, 0x0E, 0x0E}; /* a bit a pixel */
+    const Px dark = {0, 3 / 31.0f, 4 / 31.0f, 1}, green = {1 / 31.0f, 17 / 31.0f, 9 / 31.0f, 1}, rim = {14 / 31.0f, 1, 20 / 31.0f, 1}, white = {1, 1, 1, 1};
+    int hop = frame % 24 < 6, x, y;
+
+    for (y = 0; y < 11; y++) {
+        for (x = 0; x < 11; x++) {
+            int cut = SDL_min(x, 10 - x) + SDL_min(y, 10 - y), side = SDL_min(SDL_min(x, 10 - x), SDL_min(y, 10 - y));
+
+            if (cut >= 1) {
+                put(v, x, y, side == 0 || cut == 2 ? dark : side == 1 || cut == 3 ? rim : green, 1);
+            }
+        }
+    }
+    for (y = 0; y < 6; y++) {
+        for (x = 0; x < 5; x++) {
+            if (ARROW[y] >> x & 1) {
+                put(v, x + 3, y + 3 - hop, white, 1);
+            }
+        }
+    }
+}
+
 void card_fx_size(int fx, int *w, int *h, int *margin) {
     int kind = NATIVE_CARD_FX_KIND(fx);
 
-    *margin = kind == NCF_RAYS ? RAYS_MARGIN : kind == NCF_BADGE || kind == NCF_SMALL ? 0 : MARGIN;
-    *w = (kind == NCF_SMALL ? 32 : kind == NCF_BADGE ? 24 : 40) + 2 * *margin;
-    *h = (kind == NCF_SMALL ? 32 : kind == NCF_BADGE ? 11 : 46) + 2 * *margin;
+    *margin = kind == NCF_RAYS ? RAYS_MARGIN : kind == NCF_BADGE || kind == NCF_CHIP || kind == NCF_SMALL ? 0 : MARGIN;
+    *w = (kind == NCF_SMALL ? 32 : kind == NCF_BADGE ? 24 : kind == NCF_CHIP ? 11 : 40) + 2 * *margin;
+    *h = (kind == NCF_SMALL ? 32 : kind == NCF_BADGE || kind == NCF_CHIP ? 11 : 46) + 2 * *margin;
 }
 
 void card_fx_pixels(int fx, int step, unsigned char *rgba, int pitch) {
@@ -303,6 +327,7 @@ void card_fx_pixels(int fx, int step, unsigned char *rgba, int pitch) {
         case NCF_FLASH: draw_flash(v, rank, frame, level); break;
         case NCF_RAYS: draw_rays(v, rank, level); break;
         case NCF_BADGE: draw_badge(v, rank, frame); break;
+        case NCF_CHIP: draw_chip(v, frame); break;
         }
     }
     for (y = 0; y < h; y++) {
@@ -334,7 +359,8 @@ void card_fx_draw(int fx, float x, float y, float sx, float sy, int cx1, int cy1
     } *slots;
     static Uint64 clock;
     int step = card_fx_step(), i, at = 0, w, h, margin;
-    float px = NATIVE_CARD_FX_KIND(fx) == NCF_BADGE ? 0 : 20, py = NATIVE_CARD_FX_KIND(fx) == NCF_BADGE ? 0 : 23;
+    int whole = NATIVE_CARD_FX_KIND(fx) != NCF_BADGE && NATIVE_CARD_FX_KIND(fx) != NCF_CHIP;
+    float px = whole ? 20 : 0, py = whole ? 23 : 0;
 
     if (slots == NULL && (slots = SDL_calloc(SLOTS, sizeof *slots)) == NULL) {
         return;

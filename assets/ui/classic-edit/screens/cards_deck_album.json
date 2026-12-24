@@ -509,7 +509,7 @@
          "type": "image",
          "id": "badge_w",
          "x": 376,
-         "y": 86,
+         "y": 99,
          "w": 24,
          "h": 11,
          "filter": "nearest",
@@ -537,6 +537,30 @@
          "h": 16,
          "filter": "nearest",
          "visible": "deck.card_kind == 2"
+        },
+        {
+         "type": "image",
+         "id": "i415",
+         "src": "disc:deck/f/16",
+         "x": 377,
+         "y": 78,
+         "w": 11,
+         "h": 14,
+         "filter": "nearest"
+        },
+        {
+         "type": "text",
+         "id": "t416",
+         "x": 388,
+         "y": 79,
+         "w": 20,
+         "h": 14,
+         "text": "{deck.copies}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "visible",
+         "align": "right"
         }
        ],
        "w": 426,
@@ -557,7 +581,42 @@
         10,
         10
        ],
-       "filter": "nearest"
+       "filter": "nearest",
+       "visible": "deck.ranks == 0"
+      },
+      {
+       "type": "nine",
+       "id": "n407r",
+       "src": "frames/band.png",
+       "x": 8,
+       "y": 146,
+       "w": 270,
+       "h": 72,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest",
+       "visible": "deck.ranks == 1"
+      },
+      {
+       "type": "nine",
+       "id": "fuse_panel",
+       "src": "frames/g2_list_items.png",
+       "x": 282,
+       "y": 146,
+       "w": 136,
+       "h": 72,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest",
+       "visible": "deck.ranks == 1"
       },
       {
        "type": "group",
@@ -565,6 +624,46 @@
        "x": 0,
        "y": 0,
        "children": [
+        {
+         "type": "rect",
+         "id": "name_bar_0",
+         "x": 14,
+         "y": 151,
+         "w": 398,
+         "h": 16,
+         "fill": "#1c2ca8",
+         "visible": "deck.ranks == 0"
+        },
+        {
+         "type": "rect",
+         "id": "name_bar",
+         "x": 14,
+         "y": 151,
+         "w": 258,
+         "h": 16,
+         "fill": "#1c2ca8",
+         "visible": "deck.ranks == 1"
+        },
+        {
+         "type": "rect",
+         "id": "src_line_0",
+         "x": 19,
+         "y": 197,
+         "w": 388,
+         "h": 1,
+         "fill": "$rule_hi",
+         "visible": "deck.ranks == 0"
+        },
+        {
+         "type": "rect",
+         "id": "src_line",
+         "x": 19,
+         "y": 197,
+         "w": 248,
+         "h": 1,
+         "fill": "$rule_hi",
+         "visible": "deck.ranks == 1"
+        },
         {
          "type": "text",
          "id": "t408",
@@ -580,39 +679,9 @@
         },
         {
          "type": "text",
-         "h": 14,
-         "font": "f1",
-         "size": 12,
-         "overflow": "clip",
-         "align": "right",
-         "id": "fuse_w0",
-         "x": 176,
-         "y": 153,
-         "w": 234,
-         "text": "{deck.fuse}",
-         "color": "$tag",
-         "visible": "deck.fuse_on == 1 || deck.fuse_on == 4"
-        },
-        {
-         "type": "text",
-         "h": 14,
-         "font": "f1",
-         "size": 12,
-         "overflow": "clip",
-         "align": "right",
-         "id": "fuse_w1",
-         "x": 176,
-         "y": 153,
-         "w": 234,
-         "text": "{deck.x_img} {deck.fuse}",
-         "color": "$ink",
-         "visible": "deck.fuse_on == 2 || deck.fuse_on == 3"
-        },
-        {
-         "type": "text",
          "id": "t409",
          "x": 19,
-         "y": 167,
+         "y": 169,
          "w": 18,
          "h": 14,
          "text": "{deck.ap_label}",
@@ -626,7 +695,7 @@
          "type": "text",
          "id": "t410",
          "x": 39,
-         "y": 167,
+         "y": 169,
          "w": 28,
          "h": 14,
          "text": "{deck.card_ap}",
@@ -641,7 +710,7 @@
          "type": "text",
          "id": "t411",
          "x": 77,
-         "y": 167,
+         "y": 169,
          "w": 18,
          "h": 14,
          "text": "{deck.hp_label}",
@@ -655,7 +724,7 @@
          "type": "text",
          "id": "t412",
          "x": 97,
-         "y": 167,
+         "y": 169,
          "w": 28,
          "h": 14,
          "text": "{deck.card_hp}",
@@ -670,13 +739,13 @@
          "type": "text",
          "id": "t413",
          "x": 19,
-         "y": 167,
-         "w": 349,
+         "y": 169,
+         "w": 248,
          "h": 14,
          "text": "{deck.card_effect1}",
          "font": "f1",
          "size": 12,
-         "color": "$ink",
+         "color": "$tag",
          "overflow": "clip",
          "visible": "deck.card_stats == 0"
         },
@@ -684,13 +753,13 @@
          "type": "text",
          "id": "t414",
          "x": 19,
-         "y": 181,
-         "w": 349,
+         "y": 182,
+         "w": 248,
          "h": 14,
          "text": "{deck.card_effect2}",
          "font": "f1",
          "size": 12,
-         "color": "$ink",
+         "color": "$tag",
          "overflow": "clip",
          "visible": "deck.card_stats == 0"
         },
@@ -698,43 +767,291 @@
          "type": "text",
          "id": "t459",
          "x": 19,
-         "y": 195,
-         "w": 349,
+         "y": 200,
+         "w": 248,
          "h": 14,
          "text": "{deck.card_packs}",
          "font": "f1",
          "size": 12,
-         "color": "$tag",
+         "color": "$lv_ally",
          "overflow": "clip"
-        },
-        {
-         "type": "image",
-         "id": "i415",
-         "src": "disc:deck/f/16",
-         "x": 378,
-         "y": 194,
-         "w": 11,
-         "h": 14,
-         "filter": "nearest"
-        },
-        {
-         "type": "text",
-         "id": "t416",
-         "x": 390,
-         "y": 195,
-         "w": 20,
-         "h": 14,
-         "text": "{deck.copies}",
-         "font": "f1",
-         "size": 12,
-         "color": "$ink",
-         "overflow": "visible",
-         "align": "right"
         }
        ],
        "w": 426,
        "h": 240,
        "visible": "deck.has_card == 1"
+      },
+      {
+       "type": "group",
+       "id": "fuse_w",
+       "x": 0,
+       "y": 0,
+       "w": 426,
+       "h": 240,
+       "visible": "deck.has_card == 1 && deck.ranks == 1",
+       "children": [
+        {
+         "type": "rect",
+         "id": "fw_bar",
+         "x": 288,
+         "y": 151,
+         "w": 124,
+         "h": 16,
+         "fill": "#1c2ca8"
+        },
+        {
+         "type": "text",
+         "id": "fw_title",
+         "x": 293,
+         "y": 153,
+         "w": 80,
+         "h": 14,
+         "text": "{deck.fuse_title}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip"
+        },
+        {
+         "type": "image",
+         "id": "fw_next",
+         "x": 383,
+         "y": 154,
+         "w": 24,
+         "h": 11,
+         "filter": "nearest",
+         "bind": "deck.next_img",
+         "visible": "deck.card_rank < 4"
+        },
+        {
+         "type": "repeat",
+         "id": "fw_pips",
+         "list": "deck.pip",
+         "component": "cd_pip",
+         "max": 9,
+         "x": 293,
+         "y": 171,
+         "layout": "grid",
+         "cols": 9,
+         "gap": 3
+        },
+        {
+         "type": "text",
+         "id": "fw_top",
+         "x": 293,
+         "y": 183,
+         "w": 114,
+         "h": 14,
+         "text": "{deck.fuse}",
+         "font": "f1",
+         "size": 12,
+         "color": "$warn",
+         "overflow": "clip",
+         "visible": "deck.fuse_on == 0"
+        },
+        {
+         "type": "text",
+         "id": "fw_keep",
+         "x": 293,
+         "y": 183,
+         "w": 114,
+         "h": 14,
+         "text": "{deck.fuse_keep}",
+         "font": "f1",
+         "size": 12,
+         "color": "#8890a8",
+         "overflow": "clip",
+         "visible": "deck.fuse_on == 1 || deck.fuse_on == 2"
+        },
+        {
+         "type": "text",
+         "id": "fw_q",
+         "x": 293,
+         "y": 183,
+         "w": 114,
+         "h": 14,
+         "text": "{deck.fuse}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip",
+         "visible": "deck.fuse_on == 3"
+        },
+        {
+         "type": "text",
+         "id": "fw_done",
+         "x": 293,
+         "y": 191,
+         "w": 114,
+         "h": 14,
+         "text": "{deck.fuse}",
+         "font": "f1",
+         "size": 12,
+         "color": "$warn",
+         "overflow": "clip",
+         "visible": "deck.fuse_on == 4"
+        },
+        {
+         "type": "text",
+         "id": "fw_miss",
+         "x": 293,
+         "y": 199,
+         "w": 114,
+         "h": 14,
+         "text": "{deck.fuse}",
+         "font": "f1",
+         "size": 12,
+         "color": "#8890a8",
+         "overflow": "clip",
+         "visible": "deck.fuse_on == 1"
+        },
+        {
+         "type": "group",
+         "id": "fw_go",
+         "x": 289,
+         "y": 197,
+         "w": 122,
+         "h": 16,
+         "visible": "deck.fuse_on == 2",
+         "children": [
+          {
+           "type": "nine",
+           "id": "fw_go_bar",
+           "src": "frames/sel_bar.png",
+           "x": 0,
+           "y": 0,
+           "w": 122,
+           "h": 16,
+           "slice": [
+            4,
+            4,
+            4,
+            4
+           ],
+           "filter": "nearest",
+           "anim": [
+            {
+             "on": "always",
+             "loop": true,
+             "dur": 0.8,
+             "ease": "sine",
+             "keys": [
+              {
+               "t": 0,
+               "opacity": 1
+              },
+              {
+               "t": 0.5,
+               "opacity": 0.55
+              },
+              {
+               "t": 1,
+               "opacity": 1
+              }
+             ]
+            }
+           ]
+          },
+          {
+           "type": "image",
+           "id": "fw_go_key",
+           "x": 5,
+           "y": 2,
+           "w": 12,
+           "h": 12,
+           "filter": "linear",
+           "bind": "deck.x_img",
+           "fit": "contain"
+          },
+          {
+           "type": "text",
+           "id": "fw_go_txt",
+           "x": 22,
+           "y": 2,
+           "w": 96,
+           "h": 14,
+           "text": "{deck.fuse}",
+           "font": "f1",
+           "size": 12,
+           "color": "$ink",
+           "overflow": "clip"
+          }
+         ]
+        },
+        {
+         "type": "group",
+         "id": "fw_ask",
+         "x": 293,
+         "y": 199,
+         "w": 114,
+         "h": 14,
+         "visible": "deck.fuse_on == 3",
+         "children": [
+          {
+           "type": "image",
+           "id": "fw_yes_key",
+           "x": 1,
+           "y": 0,
+           "w": 12,
+           "h": 12,
+           "filter": "linear",
+           "bind": "deck.x_img",
+           "fit": "contain"
+          },
+          {
+           "type": "text",
+           "id": "fw_yes",
+           "x": 18,
+           "y": 0,
+           "w": 30,
+           "h": 14,
+           "text": "{deck.fuse_yes}",
+           "font": "f1",
+           "size": 12,
+           "color": "$ink",
+           "overflow": "clip"
+          },
+          {
+           "type": "image",
+           "id": "fw_no_key",
+           "x": 55,
+           "y": 0,
+           "w": 12,
+           "h": 12,
+           "filter": "linear",
+           "bind": "deck.tri_img",
+           "fit": "contain"
+          },
+          {
+           "type": "text",
+           "id": "fw_no",
+           "x": 72,
+           "y": 0,
+           "w": 30,
+           "h": 14,
+           "text": "{deck.fuse_no}",
+           "font": "f1",
+           "size": 12,
+           "color": "$ink",
+           "overflow": "clip"
+          }
+         ]
+        },
+        {
+         "type": "text",
+         "id": "fw_to",
+         "x": 371,
+         "y": 153,
+         "w": 12,
+         "h": 14,
+         "text": "",
+         "font": "f1",
+         "size": 12,
+         "color": "$tag",
+         "overflow": "clip",
+         "visible": "deck.card_rank < 4"
+        }
+       ]
       }
      ],
      "w": 426,
@@ -1151,7 +1468,7 @@
        "x": 4,
        "y": 146,
        "w": 312,
-       "h": 86,
+       "h": 88,
        "slice": [
         10,
         10,
@@ -1167,6 +1484,34 @@
        "x": 0,
        "y": 0,
        "children": [
+        {
+         "type": "rect",
+         "id": "name_bar_n",
+         "x": 60,
+         "y": 151,
+         "w": 192,
+         "h": 16,
+         "fill": "#1c2ca8"
+        },
+        {
+         "type": "rect",
+         "id": "src_line_n",
+         "x": 64,
+         "y": 196,
+         "w": 244,
+         "h": 1,
+         "fill": "$rule_hi"
+        },
+        {
+         "type": "rect",
+         "id": "fuse_line_n",
+         "x": 64,
+         "y": 212,
+         "w": 244,
+         "h": 1,
+         "fill": "$rule_hi",
+         "visible": "deck.ranks == 1"
+        },
         {
          "type": "image",
          "id": "i439",
@@ -1283,7 +1628,7 @@
          "type": "image",
          "id": "badge_n",
          "x": 22,
-         "y": 209,
+         "y": 206,
          "w": 24,
          "h": 11,
          "filter": "nearest",
@@ -1376,7 +1721,7 @@
          "type": "text",
          "id": "t450",
          "x": 64,
-         "y": 167,
+         "y": 168,
          "w": 18,
          "h": 14,
          "text": "{deck.ap_label}",
@@ -1390,7 +1735,7 @@
          "type": "text",
          "id": "t451",
          "x": 84,
-         "y": 167,
+         "y": 168,
          "w": 28,
          "h": 14,
          "text": "{deck.card_ap}",
@@ -1405,7 +1750,7 @@
          "type": "text",
          "id": "t452",
          "x": 122,
-         "y": 167,
+         "y": 168,
          "w": 18,
          "h": 14,
          "text": "{deck.hp_label}",
@@ -1419,7 +1764,7 @@
          "type": "text",
          "id": "t453",
          "x": 142,
-         "y": 167,
+         "y": 168,
          "w": 28,
          "h": 14,
          "text": "{deck.card_hp}",
@@ -1434,13 +1779,13 @@
          "type": "text",
          "id": "t454",
          "x": 64,
-         "y": 167,
+         "y": 168,
          "w": 202,
          "h": 14,
          "text": "{deck.card_effect1}",
          "font": "f1",
          "size": 12,
-         "color": "$ink",
+         "color": "$tag",
          "overflow": "clip",
          "visible": "deck.card_stats == 0"
         },
@@ -1454,7 +1799,7 @@
          "text": "{deck.card_effect2}",
          "font": "f1",
          "size": 12,
-         "color": "$ink",
+         "color": "$tag",
          "overflow": "clip",
          "visible": "deck.card_stats == 0"
         },
@@ -1462,51 +1807,22 @@
          "type": "text",
          "id": "t460",
          "x": 64,
-         "y": 195,
-         "w": 215,
+         "y": 198,
+         "w": 244,
          "h": 14,
          "text": "{deck.card_packs}",
          "font": "f1",
          "size": 12,
-         "color": "$tag",
-         "overflow": "clip"
-        },
-        {
-         "type": "text",
-         "h": 14,
-         "font": "f1",
-         "size": 12,
+         "color": "$lv_ally",
          "overflow": "clip",
-         "align": "left",
-         "id": "fuse_n0",
-         "x": 64,
-         "y": 209,
-         "w": 244,
-         "text": "{deck.fuse}",
-         "color": "$tag",
-         "visible": "deck.fuse_on == 1 || deck.fuse_on == 4"
-        },
-        {
-         "type": "text",
-         "h": 14,
-         "font": "f1",
-         "size": 12,
-         "overflow": "clip",
-         "align": "left",
-         "id": "fuse_n1",
-         "x": 64,
-         "y": 209,
-         "w": 244,
-         "text": "{deck.x_img} {deck.fuse}",
-         "color": "$ink",
-         "visible": "deck.fuse_on == 2 || deck.fuse_on == 3"
+         "visible": "deck.fuse_on < 3 && deck.fuse_few == 0"
         },
         {
          "type": "image",
          "id": "i456",
          "src": "disc:deck/f/16",
          "x": 281,
-         "y": 194,
+         "y": 180,
          "w": 11,
          "h": 14,
          "filter": "nearest"
@@ -1515,7 +1831,7 @@
          "type": "text",
          "id": "t457",
          "x": 291,
-         "y": 195,
+         "y": 181,
          "w": 17,
          "h": 14,
          "text": "{deck.copies}",
@@ -1524,6 +1840,256 @@
          "color": "$ink",
          "overflow": "visible",
          "align": "right"
+        },
+        {
+         "type": "text",
+         "id": "fn_q",
+         "x": 64,
+         "y": 198,
+         "w": 240,
+         "h": 14,
+         "text": "{deck.fuse}",
+         "font": "f1",
+         "size": 12,
+         "color": "$ink",
+         "overflow": "clip",
+         "visible": "deck.fuse_on == 3"
+        },
+        {
+         "type": "text",
+         "id": "fn_done",
+         "x": 64,
+         "y": 198,
+         "w": 240,
+         "h": 14,
+         "text": "{deck.fuse}",
+         "font": "f1",
+         "size": 12,
+         "color": "$warn",
+         "overflow": "clip",
+         "visible": "deck.fuse_on == 4"
+        },
+        {
+         "type": "text",
+         "id": "fn_few",
+         "x": 64,
+         "y": 198,
+         "w": 240,
+         "h": 14,
+         "text": "{deck.fuse_keep}",
+         "font": "f1",
+         "size": 12,
+         "color": "$warn",
+         "overflow": "clip",
+         "visible": "deck.fuse_on < 3 && deck.fuse_few == 1"
+        },
+        {
+         "type": "group",
+         "id": "fuse_n",
+         "x": 0,
+         "y": 0,
+         "w": 320,
+         "h": 240,
+         "visible": "deck.ranks == 1",
+         "children": [
+          {
+           "type": "image",
+           "id": "fn_next",
+           "x": 74,
+           "y": 216,
+           "w": 24,
+           "h": 11,
+           "filter": "nearest",
+           "bind": "deck.next_img",
+           "visible": "deck.card_rank < 4"
+          },
+          {
+           "type": "repeat",
+           "id": "fn_pips",
+           "list": "deck.pip",
+           "component": "cd_pip",
+           "max": 9,
+           "x": 101,
+           "y": 216,
+           "layout": "grid",
+           "cols": 9,
+           "gap": 2
+          },
+          {
+           "type": "text",
+           "id": "fn_top",
+           "x": 64,
+           "y": 215,
+           "w": 240,
+           "h": 14,
+           "text": "{deck.fuse}",
+           "font": "f1",
+           "size": 12,
+           "color": "$warn",
+           "overflow": "clip",
+           "visible": "deck.fuse_on == 0"
+          },
+          {
+           "type": "text",
+           "id": "fn_miss",
+           "x": 204,
+           "y": 215,
+           "w": 100,
+           "h": 14,
+           "text": "{deck.fuse}",
+           "font": "f1",
+           "size": 12,
+           "color": "#8890a8",
+           "overflow": "clip",
+           "visible": "deck.fuse_on == 1"
+          },
+          {
+           "type": "group",
+           "id": "fn_go",
+           "x": 200,
+           "y": 213,
+           "w": 108,
+           "h": 16,
+           "visible": "deck.fuse_on == 2",
+           "children": [
+            {
+             "type": "nine",
+             "id": "fn_go_bar",
+             "src": "frames/sel_bar.png",
+             "x": 0,
+             "y": 0,
+             "w": 108,
+             "h": 16,
+             "slice": [
+              4,
+              4,
+              4,
+              4
+             ],
+             "filter": "nearest",
+             "anim": [
+              {
+               "on": "always",
+               "loop": true,
+               "dur": 0.8,
+               "ease": "sine",
+               "keys": [
+                {
+                 "t": 0,
+                 "opacity": 1
+                },
+                {
+                 "t": 0.5,
+                 "opacity": 0.55
+                },
+                {
+                 "t": 1,
+                 "opacity": 1
+                }
+               ]
+              }
+             ]
+            },
+            {
+             "type": "image",
+             "id": "fn_go_key",
+             "x": 5,
+             "y": 2,
+             "w": 12,
+             "h": 12,
+             "filter": "linear",
+             "bind": "deck.x_img",
+             "fit": "contain"
+            },
+            {
+             "type": "text",
+             "id": "fn_go_txt",
+             "x": 22,
+             "y": 2,
+             "w": 82,
+             "h": 14,
+             "text": "{deck.fuse}",
+             "font": "f1",
+             "size": 12,
+             "color": "$ink",
+             "overflow": "clip"
+            }
+           ]
+          },
+          {
+           "type": "group",
+           "id": "fn_ask",
+           "x": 204,
+           "y": 215,
+           "w": 100,
+           "h": 14,
+           "visible": "deck.fuse_on == 3",
+           "children": [
+            {
+             "type": "image",
+             "id": "fn_yes_key",
+             "x": 1,
+             "y": 0,
+             "w": 12,
+             "h": 12,
+             "filter": "linear",
+             "bind": "deck.x_img",
+             "fit": "contain"
+            },
+            {
+             "type": "text",
+             "id": "fn_yes",
+             "x": 18,
+             "y": 0,
+             "w": 30,
+             "h": 14,
+             "text": "{deck.fuse_yes}",
+             "font": "f1",
+             "size": 12,
+             "color": "$ink",
+             "overflow": "clip"
+            },
+            {
+             "type": "image",
+             "id": "fn_no_key",
+             "x": 55,
+             "y": 0,
+             "w": 12,
+             "h": 12,
+             "filter": "linear",
+             "bind": "deck.tri_img",
+             "fit": "contain"
+            },
+            {
+             "type": "text",
+             "id": "fn_no",
+             "x": 72,
+             "y": 0,
+             "w": 30,
+             "h": 14,
+             "text": "{deck.fuse_no}",
+             "font": "f1",
+             "size": 12,
+             "color": "$ink",
+             "overflow": "clip"
+            }
+           ]
+          },
+          {
+           "type": "text",
+           "id": "fn_to",
+           "x": 62,
+           "y": 215,
+           "w": 12,
+           "h": 14,
+           "text": "",
+           "font": "f1",
+           "size": 12,
+           "color": "$tag",
+           "overflow": "clip",
+           "visible": "deck.card_rank < 4"
+          }
+         ]
         }
        ],
        "w": 320,

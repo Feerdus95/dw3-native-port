@@ -20,10 +20,12 @@ shows and nothing is lost.
 
 | | Original interface | classic-edit |
 |---|---|---|
-| Album | `album/album.c`: the cards, the badge, X's hint in the title's panel; the question and the answer go in the boosters' line | `cards_deck_album`: `deck.tile[].rank_img`, `deck.fuse*`, `deck.badge_img` |
+| Album | `album/album.c`: the cards, the badge, X's hint in the title's panel; the question and the answer go in the boosters' line | `cards_deck_album`: `deck.tile[].rank_img`, `deck.badge_img`; the fusion has a panel of its own: the next rank, `deck.pip[]` (a square for each copy it needs: blue the 4 that stay, yellow the ones it takes), and cross's action, how many are missing or the question (`deck.fuse*`) |
 | Folder editor | `deck_editor/deck_cards.c` | `cards_deck_editor`: `deck.card[].rank_img`, `deck.card_rank_img` |
 | Opening a booster | `card_packs/card_grid.c` (the cards, in both), `pack_open.c` (the badge) | `cards_shop_packs`: `cardshop.badge_img` |
 | Card battle | `card_battle/sprites.c`: the player's cards only | the same |
+
+A green arrow that hops (`NCF_CHIP`) marks each card of the album that has the copies for its next rank, in both interfaces.
 
 A booster's card that comes with SR or more stays face down until the others show; then they turn one after the other, the least first. X or
 triangle turns them all. The card's name doesn't show before.

@@ -57,8 +57,12 @@ typedef struct {
     /* card_rarities (native_cards.h) */
     int ranks;                            /* the option */
     int rank[NUD_DECK], tile_rank[NUD_PAGE], card_rank; /* the ranks of card, tile_id and card_id */
-    int fuse_on;                          /* the album's fusion: 0 none, 1 too few copies, 2 it can be done, 3 it asks, 4 it tells */
-    char fuse[96];
+    int tile_fuse[NUD_PAGE];              /* 1: the slot's card can be fused */
+    int fuse_on;                          /* the album's fusion: 0 none (the last rank), 1 too few copies, 2 it can be done, 3 it asks, 4 done */
+    int fuse_need;                        /* the copies the next rank needs, those that stay too */
+    int fuse_few;                         /* cross was pressed without enough of them, until the cursor moves */
+    char fuse[64];                        /* what is missing, cross's action, the question or the news, by fuse_on */
+    char fuse_title[32], fuse_keep[48], fuse_yes[16], fuse_no[16];
     int reveal;                           /* the card under the cursor has just been fused: the reveal's step + 1, 0 none */
     char x_label[8], ap_label[8], hp_label[8];
     int list_n;                           /* the list's page: its rows */

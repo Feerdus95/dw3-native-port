@@ -11,8 +11,8 @@ enum { NCR_NONE, NCR_R, NCR_SR, NCR_SSR, NCR_UR };
 
 /* A look to draw: NCF_CARD the rank over a card of 40 x 46 (LEVEL 0..4: a reveal's glow round it), NCF_SMALL over a folder's 32 x 32
    picture; a reveal's NCF_FLASH (LEVEL 0..12, how much of the card it covers) and NCF_RAYS (0..4, as they go out); NCF_BADGE its letters,
-   24 x 11. VARIANT (0..7) keeps cards side by side from moving as one. NCF_NARROW: nothing past the card's right side */
-enum { NCF_CARD, NCF_SMALL, NCF_FLASH, NCF_RAYS, NCF_BADGE, NCF_NARROW = 0x2000 };
+   24 x 11; NCF_CHIP the mark on a card that can be fused, 11 x 11, the same for any rank. VARIANT (0..7) keeps cards side by side from moving as one. NCF_NARROW: nothing past the card's right side */
+enum { NCF_CARD, NCF_SMALL, NCF_FLASH, NCF_RAYS, NCF_BADGE, NCF_CHIP, NCF_NARROW = 0x2000 };
 #define NATIVE_CARD_FX(kind, rank, variant, level) ((rank) | ((variant) & 7) << 3 | (level) << 6 | (kind) << 10)
 #define NATIVE_CARD_FX_KIND(fx) ((fx) >> 10 & 7)
 
@@ -32,6 +32,8 @@ int native_card_rank(int card);       /* its rank, 0 with the option off */
 int native_card_cost(int card);       /* the copies the next rank takes, 0 at the last one (or the option off); 4 are always left */
 int native_card_fuse(int card);       /* 1: done */
 int native_card_pull(int card);       /* a booster gave it: 1 when it came with a higher rank than it had */
+int native_card_spare(int card);      /* the copies that can be sold: all but one, or but those a folder has */
+int native_has_boosters(void);        /* 1: the bag has one */
 void native_cards_load(const unsigned char *ranks); /* NATIVE_CARD_IDS of them; NULL: a new game */
 void native_cards_save(unsigned char *ranks);
 #define NATIVE_CARD_KEEP 4            /* a folder holds as many of one card */

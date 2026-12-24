@@ -1,10 +1,114 @@
 --- a/src/cardgame/card_packs/buy.c
 +++ b/src/cardgame/card_packs/buy.c
-@@ -2,6 +2,77 @@
+@@ -2,6 +2,189 @@
  
  #include "cardgame/card_packs.h"
  
 +#ifdef NATIVE
++/* sell_cards: the same screen with the player's spare cards. X asks how many of the card (left and right) at the shop's price */
++static s32 selling;
++static s32 sellCount;
++static s32 sold; /* the spare cards are to be listed again */
++static s16 spareCards[CARD_PACK_IDS + 6];
++static CardShopStock spareStock;
++
++static s32 listSpares(void) {
++    s32 count = 0;
++    s32 i;
++
++    for (i = 1; i < CARD_PACK_IDS; i++) {
++        if (native_card_spare(i) > 0) {
++            spareCards[count++] = i;
++        }
++    }
++    for (i = count; i < CARD_PACK_IDS + 6; i++) {
++        spareCards[i] = 0;
++    }
++    spareStock.cards = spareCards;
++    spareStock.count = count;
++    return count;
++}
++
++static s32 cardPrice(s32 card) {
++    return selling ? STCRDSHP_sellPrice(card) : STCRDSHP_funcs.getPrice(card);
++}
++
++static char *answerText(void) {
++    return getString((void *)native_packs_text(LANGUAGE), NATIVE_TRADE_TEXTS + NTC_ANSWER);
++}
++
++/* The question's money and copies */
++static void showSellCount(CardShopBuy *buy, CardShopBuyWindows *win) {
++    win->message->setString(win->message, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 0xC);
++    win->message->setNumber(win->message, 1, buy->price * sellCount);
++    win->yes->setString(win->yes, answerText(), -1);
++    win->yes->setNumber(win->yes, 1, sellCount);
++}
++
++static void chooseSellCount(CardShopBuy *buy, CardShopBuyWindows *win) {
++    s32 count = sellCount;
++
++    if (buy->choice != 0) {
++        return;
++    }
++    if (PAD_PRESSED(PAD_LEFT) || PAD_REPEATED(PAD_LEFT)) {
++        count--;
++    } else if (PAD_PRESSED(PAD_RIGHT) || PAD_REPEATED(PAD_RIGHT)) {
++        count++;
++    }
++    if (count != sellCount && count >= 1 && count <= native_card_spare(buy->chosen)) {
++        SOUND.playSound(SOUND_CURSOR);
++        sellCount = count;
++        showSellCount(buy, win);
++    }
++}
++
++static void sellCards(CardShopBuy *buy) {
++    GAME.cards[buy->chosen] -= sellCount;
++    GAME.money += buy->price * sellCount;
++    if (GAME.money > MONEY_MAX) {
++        GAME.money = MONEY_MAX;
++    }
++    buy->shop->showMoney(buy->shop);
++    sold = 1;
++}
++
++/* After a sale: a card without spares left goes, and the ones after it move up; without any the screen closes */
++static void listAfterSale(CardShopBuy *buy, CardShopBuyWindows *win) {
++    s32 changed = 0;
++    s32 i;
++
++    sold = 0;
++    buy->substate = 1;
++    if (native_card_spare(buy->chosen) > 0) {
++        return;
++    }
++    if (buy->stock->count <= 1) { /* it was the last: the list stays, the closing screen still reads it */
++        buy->substate = 50;
++        return;
++    }
++    buy->count = listSpares();
++    buy->pages = (buy->count + 5) / 6;
++    if (buy->page > buy->pages - 1) {
++        buy->page = buy->pages - 1;
++    }
++    while (buy->column > 0 && spareCards[buy->page * 6 + buy->column] == 0) {
++        buy->column--;
++    }
++    for (i = 0; i < 6; i++) {
++        changed |= buy->cards[i] != spareCards[buy->page * 6 + i];
++        buy->cards[i] = spareCards[buy->page * 6 + i];
++    }
++    win->next->setVisible(win->next, 0); /* STCRDSHP_openBuyCard shows it */
++    if (buy->page == 0) {
++        win->prev->setVisible(win->prev, 0);
++    }
++    if (changed) {
++        buy->cursorShown = 0;
++        win->grid->setCards(win->grid, buy->cards);
++    }
++}
++
 +/* The buy screen's part for the interface theme's "cards_shop_buy" (shop.c, STCRDSHP_nativeCard): the card under the cursor, the page and
 +   the price's question or message, as STCRDSHP_runBuy shows them */
 +static void pushBuy(CardShopBuy *buy) {
@@ -24,13 +128,13 @@
 +    b.info = buy->fades[0].level == ONE && state >= 1 && state < 50;
 +    STCRDSHP_nativeCard(&b.card, card);
 +    STCRDSHP_nativeString(TEXT_CARD_SHOP, 3, b.price_label, sizeof b.price_label);
-+    b.price = STCRDSHP_funcs.getPrice(card);
++    b.price = cardPrice(card);
 +    b.page = buy->page + 1;
 +    b.pages = buy->pages;
 +    if (state == 7) { /* the price, with buy and no (STCRDSHP_openBuyTotal) */
 +        b.dialog = 1;
 +        __builtin_memset(digits, 0, sizeof digits);
-+        formatNumber(digits, buy->price);
++        formatNumber(digits, selling ? buy->price * sellCount : buy->price);
 +        for (i = 0; digits[i] != 0; i++) {
 +            digits[i] -= 0x2C; /* the font's digits, as textWindowSetNumber */
 +        }
@@ -45,7 +149,15 @@
 +        b.dialog = 2;
 +        STCRDSHP_nativeString(TEXT_CARD_SHOP, buy->step, b.dialog_text, sizeof b.dialog_text);
 +    }
-+    STCRDSHP_nativeString(TEXT_CARD_SHOP, 0xD, b.yes, sizeof b.yes);
++    if (selling) {
++        digits[0] = 4 + sellCount; /* the font's digit: nine at most */
++        digits[1] = 0;
++        sub[1] = digits;
++        sublen[1] = 1;
++        native_ui_text_sub((const unsigned char *)answerText(), sub, sublen, b.yes, sizeof b.yes);
++    } else {
++        STCRDSHP_nativeString(TEXT_CARD_SHOP, 0xD, b.yes, sizeof b.yes);
++    }
 +    STCRDSHP_nativeString(TEXT_CARD_SHOP, 0xE, b.no, sizeof b.no);
 +    b.choice = buy->choice;
 +    STCRDSHP_nativeString(TEXT_CARD_SHOP, 4, b.help, sizeof b.help);
@@ -78,7 +190,19 @@
  /* Creates the screen's windows and its cursor */
  void STCRDSHP_createBuyWindows(CardShopBuy *buy, CardShopBuyWindows *win) {
      win->name = createTextWindow(buy->layer, 1, 0x88, 0x80);
-@@ -96,6 +167,13 @@
+@@ -38,7 +221,11 @@
+         drawer.setCard(card);
+         win->name->setString(win->name, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_NAMES)), card);
+         win->priceLabel->setString(win->priceLabel, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 3);
++#ifdef NATIVE
++        win->price->setNumber(win->price, 0, cardPrice(card));
++#else
+         win->price->setNumber(win->price, 0, STCRDSHP_funcs.getPrice(card));
++#endif
+         win->price->setRightAlign(win->price, 1);
+         win->countLabel->setString(win->countLabel, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 8);
+         win->count->setNumber(win->count, 0, GAME.cards[card]);
+@@ -96,6 +283,13 @@
      s32 kind;
      s32 frame;
  
@@ -92,3 +216,114 @@
      initSpriteDrawer(&sprite);
      sprite.setTexture(0x280, 0);
      sprite.setLayerId(buy->layer, buy->depth);
+@@ -276,9 +470,18 @@
+         initCardDrawer(&drawer);
+         buy->chosen = buy->stock->cards[buy->page * 6 + buy->column];
+         drawer.setCard(buy->chosen);
++#ifdef NATIVE
++        buy->price = cardPrice(buy->chosen);
++        SOUND.playSound(SOUND_MENU_CONFIRM);
++        sellCount = 1;
++        if (selling) {
++            buy->substate = 5;
++        } else if (GAME.money < buy->price) {
++#else
+         buy->price = STCRDSHP_funcs.getPrice(buy->chosen);
+         SOUND.playSound(SOUND_MENU_CONFIRM);
+         if (GAME.money < buy->price) {
++#endif
+             buy->substate = 10;
+             buy->step = 0x13;
+         } else if (GAME.cards[buy->chosen] == 9) {
+@@ -302,6 +505,11 @@
+         win->message->setNumber(win->message, 1, buy->price);
+         win->yes->setString(win->yes, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 0xD);
+         win->no->setString(win->no, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 0xE);
++#ifdef NATIVE
++        if (selling) {
++            showSellCount(buy, win);
++        }
++#endif
+         win->cursor->setPos(win->cursor, 0xB8, buy->choice * 0x10 + 0x56);
+         win->cursor->setVisible(win->cursor, 1);
+         buy->substate++;
+@@ -322,8 +530,18 @@
+         SOUND.playSound(SOUND_CURSOR);
+         win->cursor->setPos(win->cursor, 0xB8, buy->choice * 0x10 + 0x56);
+     }
++#ifdef NATIVE
++    if (selling) {
++        chooseSellCount(buy, win);
++    }
++#endif
+     if (PAD_PRESSED(PAD_CROSS)) {
+         SOUND.playSound(SOUND_SELECT);
++#ifdef NATIVE
++        if (buy->choice == 0 && selling) {
++            sellCards(buy);
++        } else
++#endif
+         if (buy->choice == 0) {
+             GAME.funcs.addCards(buy->chosen, 1);
+             GAME.money -= buy->price;
+@@ -414,6 +632,11 @@
+     case 13:
+         if (STCRDSHP_funcs.updateFade(&buy->fades[1])) {
+             buy->substate = 1;
++#ifdef NATIVE
++            if (sold) {
++                listAfterSale(buy, win);
++            }
++#endif
+         }
+         break;
+     case 50:
+@@ -441,6 +664,12 @@
+     default:
+         buy->nextState(buy);
+         buy->stock = STCRDSHP_funcs.getStock(buy->shopId);
++#ifdef NATIVE
++        if (selling) {
++            listSpares();
++            buy->stock = &spareStock;
++        }
++#endif
+         for (i = 0; i < 6; i++) {
+             buy->cards[i] = buy->stock->cards[i];
+         }
+@@ -450,6 +679,13 @@
+         pages = buy->count / 6 + extra;
+         buy->pages = pages;
+         win->grid = STCRDSHP_createGrid(buy->shop, buy->cards);
++#ifdef NATIVE
++        if (selling && g_card_rarities) { /* the player's cards show their ranks */
++            static const u8 none[6];
++
++            STCRDSHP_nativePack(none);
++        }
++#endif
+         STCRDSHP_createBuyWindows(buy, win);
+         buy->fades[0].duration = 10;
+         buy->fades[1].duration = 10;
+@@ -477,8 +713,21 @@
+     buy->depth = 6;
+     buy->shop = shop;
+     buy->shopId = shopId;
++#ifdef NATIVE
++    selling = 0;
++    sold = 0;
++#endif
++    return buy;
++}
++
++#ifdef NATIVE
++CardShopBuy *STCRDSHP_createSell(CardShop *shop) {
++    CardShopBuy *buy = STCRDSHP_createBuy(shop, 0);
++
++    selling = 1;
+     return buy;
+ }
++#endif
+ 
+ /* The CLUT rows of the cursor's frames */
+ s32 STCRDSHP_cursorRows[] = {

@@ -520,7 +520,15 @@ const unsigned char *rando_party_file(int fid, long *size); /* packs_file's: the
 /* rando: chests */
 #define NATIVE_NO_BOOSTER 506 /* in native_packs_text: the album, a card no booster has */
 #define NATIVE_FUSE_TEXTS 507 /* in native_packs_text: the album's fusion (NFT_*). {1} the rank, {2} the copies had, {3} the ones it takes; or as said */
-enum { NFT_HINT, NFT_BUTTON /* with X's picture */, NFT_ASK /* {1} copies into {2} */, NFT_FEW /* it takes {1} */, NFT_DONE /* now it is {1} */ };
+#define NATIVE_TRADE_TEXTS 512 /* in native_packs_text: sell_cards and boosters_anywhere (NTC_*) */
+enum { NTC_SELL /* the shop's option */, NTC_NONE /* no card to sell */, NTC_ANSWER /* sell {1} */, NTC_OPEN /* the CARDS menu's option */ };
+/* boosters_anywhere = 1: the CARDS menu opens the bag's boosters; sell_cards = 1: the card shops buy the spare ones (mods.c) */
+extern int g_boosters_anywhere, g_sell_cards;
+/* engine/menu/field_menu.c: SHEET's FRAME as a sheet of its own, ADD px taller: its rows from CUT to CUT + ADD, twice. Good until the next call */
+void *native_tall_panel(void *sheet, int frame, int cut, int add);
+enum { NFT_HINT, NFT_BUTTON /* with X's picture */, NFT_ASK /* {1} copies into {2} */, NFT_FEW /* it takes {1} */, NFT_DONE /* now it is {1} */,
+       NFT_TITLE = 9 /* 516 on, past sell_cards' */, NFT_GO, NFT_MISSING /* {1} more copies */, NFT_USE /* use {1} copies? */, NFT_KEEP, NFT_YES, NFT_NO,
+       NFT_TOP };
 #define NATIVE_RANDO_TEXTS 296 /* in native_packs_text: a chest's item, its bits, an auction's opening and sale, the last auction's */
 void *native_rando_talk(int entry); /* a changed chest's text, its line 0; NULL: ENTRY is the game's (rando_chests.c) */
 void *native_gain_line(const void *text, int entry, int now); /* line ENTRY of TEXT with its amount of BIT changed to NOW (rando_chests.c) */

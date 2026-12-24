@@ -605,6 +605,7 @@ deck.card_effect1	text	0	0	Its effect, first line
 deck.card_effect2	text	0	0	Its effect, second line
 deck.ranks	number	0	1	1: card_rarities is on
 deck.x_img	image	0	0	The cross's prompt as the rest of the menus show it
+deck.tri_img	image	0	0	The triangle's
 deck.card[].rank	number	0	4	Its rank (card_rarities): 0 none, 1 R, 2 SR, 3 SSR, 4 UR
 deck.card[].rank_img	image	0	0	Its rank's look, over the grid's picture: 32 x 32, moving
 deck.tile[].rank	number	0	4	The rank of a slot's card, 0 none or not seen
@@ -615,8 +616,18 @@ deck.badge_img	image	0	0	The letters of its rank, 24 x 11
 deck.reveal	number	0	15	A fusion's light on the card under the cursor: its step, from 1; 0 none
 deck.flash_img	image	0	0	The light over that card, 56 x 62 as its look
 deck.rays_img	image	0	0	Its rays, 128 x 134: 44 px round the card
-deck.fuse_on	number	0	4	The album's fusion: 0 none, 1 too few copies, 2 cross asks, 3 it asks (cross, triangle), 4 it tells how it went
-deck.fuse	text	0	0	Its text
+deck.tile[].fuse	number	0	1	1: the slot's card can be fused
+deck.tile[].fuse_img	image	0	0	The mark for it, 11 x 11: a green arrow that hops
+deck.fuse_on	number	0	4	The album's fusion: 0 none (the last rank), 1 too few copies, 2 cross asks, 3 it asks (cross, triangle), 4 done
+deck.fuse	text	0	0	By fuse_on: the last rank, how many are missing, cross's action, the question, the new rank
+deck.fuse_few	number	0	1	1: cross was pressed without enough copies, until the cursor moves
+deck.fuse_title	text	0	0	The fusion's name
+deck.fuse_keep	text	0	0	That 4 copies always stay
+deck.fuse_yes	text	0	0	Yes
+deck.fuse_no	text	0	0	No
+deck.next_img	image	0	0	The letters of the next rank, 24 x 11
+deck.pip	list	0	9	The copies the next rank needs, one each
+deck.pip[].state	number	0	2	0 missing, 1 one of the 4 that stay, 2 one it takes
 deck.copies	number	0	99	The album: how many of it the player has
 deck.card_packs	text	0	0	The album: the boosters it comes in, or that none has it
 deck.x_label	text	0	0	The game's 'X' before a count
@@ -678,9 +689,9 @@ cardshop.money_label	text	0	0	The money's word (BIT)
 cardshop.money	number	0	1e+07	The player's money
 cardshop.top	number	0	1	1: the title's and the money's panels are open
 cardshop.menu	number	0	1	1: the options' panel is open
-cardshop.option	list	0	3	The options: buy, open a pack, edit the folders
+cardshop.option	list	0	4	The options: buy, (sell,) open a pack, edit the folders
 cardshop.option[].text	text	0	0	An option's text
-cardshop.cursor	number	0	2	The option under the cursor
+cardshop.cursor	number	0	3	The option under the cursor
 cardshop.grey	number	0	1	1: the cursor waits, grey (the message is up)
 cardshop.notice	number	0	1	1: the message that the bag has no pack is up
 cardshop.notice_text	text	0	0	That message
@@ -695,8 +706,8 @@ cardshop.yes	text	0	0	Buying: the answer that buys
 cardshop.no	text	0	0	Buying: the answer that does not
 cardshop.choice	number	0	1	Buying: the answer under the cursor, 0 buy
 cardshop.buy_help	text	0	0	Buying: the help
-cardshop.page	number	1	50	The page shown, from 1 (the stock's, the bag's packs)
-cardshop.pages	number	1	50	How many pages
+cardshop.page	number	1	53	The page shown, from 1 (the stock's, the bag's packs)
+cardshop.pages	number	1	53	How many pages
 cardshop.has_pages	number	0	1	1: two pages or more (the arrows show)
 cardshop.has_prev	number	0	1	1: there is a page before
 cardshop.has_next	number	0	1	1: there is a page after

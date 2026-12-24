@@ -190,7 +190,7 @@
      "x": 264,
      "y": 31,
      "w": 154,
-     "h": 64,
+     "h": 80,
      "pivot": [
       1,
       0.5
@@ -232,14 +232,32 @@
         10,
         10
        ],
-       "filter": "nearest"
+       "filter": "nearest",
+       "visible": "!(cardshop.option > 3)"
+      },
+      {
+       "type": "nine",
+       "id": "menu_frame_tall",
+       "src": "frames/g2_list_techs.png",
+       "x": 0,
+       "y": 0,
+       "w": 154,
+       "h": 80,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest",
+       "visible": "cardshop.option > 3"
       },
       {
        "type": "repeat",
        "id": "options",
        "list": "cardshop.option",
        "component": "cs_option",
-       "max": 3,
+       "max": 4,
        "x": 4,
        "y": 8,
        "layout": "column",
@@ -483,7 +501,7 @@
      "x": 170,
      "y": 31,
      "w": 146,
-     "h": 64,
+     "h": 80,
      "pivot": [
       1,
       0.5
@@ -525,14 +543,32 @@
         10,
         10
        ],
-       "filter": "nearest"
+       "filter": "nearest",
+       "visible": "!(cardshop.option > 3)"
+      },
+      {
+       "type": "nine",
+       "id": "menu_frame_tall",
+       "src": "frames/g2_list_techs.png",
+       "x": 0,
+       "y": 0,
+       "w": 146,
+       "h": 80,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest",
+       "visible": "cardshop.option > 3"
       },
       {
        "type": "repeat",
        "id": "options",
        "list": "cardshop.option",
        "component": "cs_option_n",
-       "max": 3,
+       "max": 4,
        "x": 4,
        "y": 8,
        "layout": "column",

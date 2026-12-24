@@ -1,6 +1,44 @@
 --- a/src/menus/field_menu/card_screen.c
 +++ b/src/menus/field_menu/card_screen.c
-@@ -69,7 +69,7 @@
+@@ -17,6 +17,19 @@
+ #include "shared/update_scene.inc.c"
+ #include "shared/start.inc.c"
+ 
++#ifdef NATIVE
++/* boosters_anywhere: a third option, that opens the bag's boosters (the card shop's screen for it); grey without any */
++typedef struct {
++    PartyScreenWindows party; /* the other screens' too: the window goes after it */
++    TextWindow *booster;
++} CardScreenWindows;
++#define BOOSTER(windows) (((CardScreenWindows *)(windows))->booster)
++
++static s32 optionCount(void) {
++    return g_boosters_anywhere ? 3 : 2;
++}
++#endif
++
+ /* Creates the windows of a screen with the party's pages */
+ void STSTATUS_createCardWindows(PartyScreen *screen, PartyScreenWindows *windows) {
+     s32 i;
+@@ -47,7 +60,17 @@
+     windows->cursor = createCursor(screen->layer, screen->depth - 1, 0xB8, 0x3A);
+     windows->cursor->setVisible(windows->cursor, 0);
+     children = screen->children;
++#ifdef NATIVE
++    BOOSTER(windows) = createTextWindow(screen->layer, 1, 0xC5, 0x3A + 2 * 14);
++    BOOSTER(windows)->setDepth(BOOSTER(windows), screen->depth - 1);
++    if (g_boosters_anywhere && GAME.funcs.getPrevMode() == MODE_CARD_SHOP) { /* back from it */
++        screen->choice = 2;
++        windows->cursor->setPos(windows->cursor, 0xB8, 2 * 14 + 0x3A);
++    }
++    for (i = 0; i < screen->childCount - 3; i++, children++) {
++#else
+     for (i = 0; i < screen->childCount - 2; i++, children++) {
++#endif
+         (*children)->setDepth(*children, screen->depth - 1);
+     }
+ }
+@@ -69,7 +92,7 @@
                                                          FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), layout->string);
          }
          for (i = 0; i < 5; i++) {
@@ -9,7 +47,27 @@
              windows->pages[member].values[i]->setRightAlign(windows->pages[member].values[i], 1);
          }
      } else {
-@@ -102,6 +102,37 @@
+@@ -92,8 +115,19 @@
+         for (i = 0; i < 2; i++) {
+             windows->options[i]->setString(windows->options[i], FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), i + 0x4A);
+         }
++#ifdef NATIVE
++        if (g_boosters_anywhere) {
++            TextWindow *booster = BOOSTER(windows);
++
++            booster->setString(booster, getString((void *)native_packs_text(LANGUAGE), NATIVE_TRADE_TEXTS + NTC_OPEN), -1);
++            booster->setPalette(booster, native_has_boosters() ? PALETTE_WHITE : PALETTE_GREY);
++        }
++#endif
+         windows->cursor->setVisible(windows->cursor, 1);
+     } else {
++#ifdef NATIVE
++        BOOSTER(windows)->setVisible(BOOSTER(windows), 0);
++#endif
+         windows->choiceTitle->setVisible(windows->choiceTitle, 0);
+         for (i = 0; i < 2; i++) {
+             windows->options[i]->setVisible(windows->options[i], 0);
+@@ -102,6 +136,42 @@
      }
  }
  
@@ -37,6 +95,11 @@
 +            f.row_enabled[i] = 1;
 +        }
 +        f.nrows = 2;
++        if (g_boosters_anywhere) {
++            nufText(BOOSTER(windows), f.row[2], sizeof f.row[2]);
++            f.row_enabled[2] = native_has_boosters();
++            f.nrows = 3;
++        }
 +        f.row_sel = windows->cursor->visible ? screen->choice : -1;
 +    }
 +    nufEnd(&f);
@@ -47,7 +110,7 @@
  /* Draws the party's portraits and their pages' panels */
  void STSTATUS_drawCardScreen(PartyScreen *screen) {
      SpriteDrawer sprite;
-@@ -109,6 +140,11 @@
+@@ -109,6 +179,11 @@
      s32 level;
      s32 i;
  
@@ -59,3 +122,77 @@
      initSpriteDrawer(&sprite);
      sprite.setLayerId(screen->layer, screen->depth);
      if (GFX.funcs.getTime() - screen->frameTime >= 13) {
+@@ -148,7 +223,12 @@
+             sprite.setScale(level, ONE, ONE);
+             sprite.setPivot(0x140, 0x40);
+         }
++#ifdef NATIVE
++        sprite.draw(g_boosters_anywhere ? native_tall_panel(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x3A, 17, 14)
++                                        : FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x3A, 0xA8, 0x28);
++#else
+         sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x3A, 0xA8, 0x28);
++#endif
+     }
+ }
+ 
+@@ -242,18 +322,37 @@
+     s32 choice;
+ 
+     choice = screen->choice;
++#ifdef NATIVE
++    if ((PAD_PRESSED(PAD_UP) || PAD_REPEATED(PAD_UP)) && screen->choice > 0) {
++        screen->choice--;
++    } else if ((PAD_PRESSED(PAD_DOWN) || PAD_REPEATED(PAD_DOWN)) && screen->choice < optionCount() - 1) {
++        screen->choice++;
++    }
++#else
+     if (PAD_PRESSED(PAD_UP) || PAD_REPEATED(PAD_UP)) {
+         screen->choice = 0;
+     } else if (PAD_PRESSED(PAD_DOWN) || PAD_REPEATED(PAD_DOWN)) {
+         screen->choice = 1;
+     }
++#endif
+     if (choice != screen->choice) {
+         SOUND.playSound(SOUND_CURSOR);
+         windows->cursor->setPos(windows->cursor, 0xB8, screen->choice * 14 + 0x3A);
+     }
++#ifdef NATIVE
++    if (PAD_PRESSED(PAD_CROSS) && screen->choice == 2 && !native_has_boosters()) {
++        SOUND.playSound(SOUND_MENU_CANCEL);
++        return;
++    }
++#endif
+     if (PAD_PRESSED(PAD_CROSS)) {
+         SOUND.playSound(SOUND_SELECT);
+         screen->setSubstate(screen, 100);
++#ifdef NATIVE
++        if (screen->choice == 2) {
++            screen->step = 3;
++        } else
++#endif
+         if (screen->choice == 0) {
+             screen->step = 1;
+         } else {
+@@ -334,6 +433,10 @@
+         GAME.funcs.requestMode(MODE_CARD_ALBUM, 0);
+     } else if (screen->step == 2) {
+         GAME.funcs.requestMode(MODE_DECK_EDITOR, 0);
++#ifdef NATIVE
++    } else if (screen->step == 3) {
++        GAME.funcs.requestMode(MODE_CARD_SHOP, 0);
++#endif
+     } else {
+         screen->state = 3;
+     }
+@@ -445,7 +548,11 @@
+ /* Creates the screen with the party's pages (task) whose two options go to the
+    card album (MODE_CARD_ALBUM) or the deck editor (MODE_DECK_EDITOR) */
+ Task *STSTATUS_createCardScreen(FieldMenuScreen *menu, s32 extra) {
++#ifdef NATIVE
++    PartyScreen *screen = createTask(STSTATUS_updateCardScreen, sizeof(PartyScreen), sizeof(CardScreenWindows));
++#else
+     PartyScreen *screen = createTask(STSTATUS_updateCardScreen, sizeof(PartyScreen), sizeof(PartyScreenWindows));
++#endif
+ 
+     screen->layer = SCREEN_LAYER;
+     screen->depth = 6;

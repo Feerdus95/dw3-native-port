@@ -1,6 +1,6 @@
 --- a/src/engine/game/party.c
 +++ b/src/engine/game/party.c
-@@ -46,18 +46,189 @@
+@@ -46,18 +46,216 @@
      return GAME.party[index];
  }
  
@@ -107,6 +107,33 @@
 +#ifdef NATIVE
 +/* card_rarities (native_cards.h). A rank belongs to a card's number, so to all its copies, in the folders too */
 +static u8 cardRanks[NATIVE_CARD_IDS];
++
++s32 native_card_spare(s32 card) {
++    s32 keep = 1;
++    s32 i;
++    s32 j;
++
++    for (i = 0; i < DECK_COUNT; i++) { /* the folders share the copies: the one with most of it counts */
++        s32 used = 0;
++
++        for (j = 0; j < DECK_SIZE; j++) {
++            used += GAME.decks[i].cards[j] == card;
++        }
++        keep = used > keep ? used : keep;
++    }
++    return GAME.cards[card] > keep ? GAME.cards[card] - keep : 0;
++}
++
++s32 native_has_boosters(void) {
++    s32 i;
++
++    for (i = 1; i < (s32)(sizeof(GAME.items) / sizeof(GAME.items[0])); i++) {
++        if (GAME.items[i] > 0 && ITEM_FUNCS.getCategory(i) == 0x62) { /* CARD_PACK_CATEGORY */
++            return 1;
++        }
++    }
++    return 0;
++}
 +
 +void native_cards_load(const u8 *ranks) {
 +    s32 i;

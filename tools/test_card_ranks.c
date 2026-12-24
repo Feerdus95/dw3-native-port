@@ -35,6 +35,7 @@ int main(int argc, char **argv) {
                 draw(s_a, NATIVE_CARD_FX(NCF_CARD, rank, 0, 4 - step % 5), step), fwrite(s_a, 1, sizeof s_a, f);
                 draw(s_a, NATIVE_CARD_FX(NCF_RAYS, rank, 0, step % 5), step), fwrite(s_a, 1, sizeof s_a, f);
                 draw(s_a, NATIVE_CARD_FX(NCF_BADGE, rank, 0, 0), step), fwrite(s_a, 1, sizeof s_a, f);
+                draw(s_a, NATIVE_CARD_FX(NCF_CHIP, rank, 0, 0), step), fwrite(s_a, 1, sizeof s_a, f);
             }
         }
         fclose(f);

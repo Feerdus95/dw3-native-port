@@ -1,6 +1,18 @@
 --- a/include/cardgame/card_packs.h
 +++ b/include/cardgame/card_packs.h
-@@ -283,5 +283,14 @@
+@@ -100,7 +100,11 @@
+     /* 0x08 */ TextWindow *message;
+     /* 0x0C */ TextWindow *moneyLabel;
+     /* 0x10 */ TextWindow *money;
++#ifdef NATIVE
++    TextWindow *options[4]; /* and to sell cards */
++#else
+     /* 0x14 */ TextWindow *options[3];
++#endif
+     /* 0x20 */ Cursor *cursor;
+     /* 0x24 */ Task *dialog; /* buying cards or opening a pack */
+     /* 0x28 */ ScreenFade *fade;
+@@ -283,5 +287,17 @@
  s32 STCRDSHP_updateLerp(MenuLerp *lerp);
  CardShopStock *STCRDSHP_getStock(s32 shop);
  s16 STCRDSHP_getPrice(s32 card);
@@ -12,6 +24,9 @@
 +/* card_grid.c: the grid just made is an opened pack's, RAISED the cards that came with a higher rank; whether its cards all show */
 +void STCRDSHP_nativePack(const u8 *raised);
 +s32 STCRDSHP_nativeShown(CardPackGrid *grid);
++/* sell_cards: buy.c's screen with the player's spare cards, and what a shop gives for one: 10% of its price, 100 BIT for one without a price */
++CardShopBuy *STCRDSHP_createSell(CardShop *shop);
++s32 STCRDSHP_sellPrice(s32 card);
 +#endif
  
  #endif

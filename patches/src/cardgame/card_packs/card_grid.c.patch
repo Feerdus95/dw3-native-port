@@ -95,8 +95,8 @@
          x = col * 0x2A;
          y = row * 0x36;
 +#ifdef NATIVE
-+        if (packShown && !previous) {
-+            s32 step = revealStep(grid, i);
++        if (packShown) {
++            s32 step = previous ? NATIVE_REVEAL_STEPS : revealStep(grid, i);
 +
 +            if (step < 4) { /* still its back */
 +                if (step >= 0) {

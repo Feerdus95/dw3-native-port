@@ -1,6 +1,6 @@
 --- a/src/cardgame/card_packs/shop.c
 +++ b/src/cardgame/card_packs/shop.c
-@@ -3,6 +3,120 @@
+@@ -3,6 +3,153 @@
  
  #include "cardgame/card_packs.h"
  
@@ -91,6 +91,26 @@
 +    }
 +}
 +
++/* boosters_anywhere: opened from the CARDS menu (MODE_STATUS), the shop goes straight to the bag's boosters and back */
++static s32 onlyBag;
++
++static char *tradeText(s32 text) {
++    return getString((void *)native_packs_text(LANGUAGE), NATIVE_TRADE_TEXTS + text);
++}
++
++/* The options shown, and which of the shop's each one is: 0 buy, 1 open a pack, 2 edit the folders, 3 sell (sell_cards) */
++static s32 optionCount(void) {
++    return g_sell_cards ? 4 : 3;
++}
++
++static s32 optionAt(s32 row) {
++    static const u8 SELLING[] = {0, 3, 1, 2};
++
++    return g_sell_cards ? SELLING[row] : row;
++}
++
++static s32 noSpares; /* the message is that there is nothing to sell */
++
 +/* The shop's part: its title, its money and the options, as STCRDSHP_runShop shows them */
 +static void pushShop(CardShop *shop, CardShopWindows *win) {
 +    static NativeUiCardShop s;
@@ -98,18 +118,31 @@
 +    s32 i;
 +
 +    __builtin_memset(&s, 0, sizeof s);
-+    STCRDSHP_nativeString(TEXT_SHOP_NAMES, shop->title, s.title, sizeof s.title);
++    if (onlyBag) {
++        native_ui_utf8((const unsigned char *)tradeText(NTC_OPEN), s.title, sizeof s.title);
++    } else {
++        STCRDSHP_nativeString(TEXT_SHOP_NAMES, shop->title, s.title, sizeof s.title);
++    }
 +    STCRDSHP_nativeString(TEXT_CARD_SHOP, 3, s.money_label, sizeof s.money_label);
 +    s.money = GAME.money;
 +    s.top = shop->fades[0].level == ONE && sub != 52;
 +    s.menu = shop->fades[1].level == ONE && (sub == 3 || (sub >= 20 && sub <= 23));
-+    for (i = 0; i < 3; i++) {
-+        STCRDSHP_nativeString(TEXT_CARD_SHOP, i + 5, s.option[i], sizeof s.option[i]);
++    s.options = optionCount();
++    for (i = 0; i < s.options; i++) {
++        if (optionAt(i) == 3) {
++            native_ui_utf8((const unsigned char *)tradeText(NTC_SELL), s.option[i], sizeof s.option[i]);
++        } else {
++            STCRDSHP_nativeString(TEXT_CARD_SHOP, optionAt(i) + 5, s.option[i], sizeof s.option[i]);
++        }
 +    }
 +    s.cursor = shop->cursor;
 +    s.grey = sub >= 20 && sub <= 23;
 +    s.notice = sub == 22;
-+    STCRDSHP_nativeString(TEXT_CARD_SHOP, 0x15, s.notice_text, sizeof s.notice_text);
++    if (noSpares) {
++        native_ui_utf8((const unsigned char *)tradeText(NTC_NONE), s.notice_text, sizeof s.notice_text);
++    } else {
++        STCRDSHP_nativeString(TEXT_CARD_SHOP, 0x15, s.notice_text, sizeof s.notice_text);
++    }
 +    STCRDSHP_nativeString(TEXT_CARD_SHOP, 4, s.help, sizeof s.help);
 +    s.leaving = win->fade != NULL;
 +    s.scroll = shop->scroll;
@@ -121,7 +154,67 @@
  /* Creates the shop's windows and its cursor */
  void STCRDSHP_createShopWindows(CardShop *shop, CardShopWindows *win) {
      TextWindow **windows;
-@@ -61,6 +175,10 @@
+@@ -13,12 +160,20 @@
+     win->help = createTextWindow(shop->layer, 1, 0xD3, 0xCC);
+     win->money = createTextWindow(shop->layer, 3, 0x117, 0x1C);
+     win->moneyLabel = createTextWindow(shop->layer, 3, 0x11A, 0x1C);
++#ifdef NATIVE
++    for (i = 0; i < 4; i++) {
++#else
+     for (i = 0; i < 3; i++) {
++#endif
+         win->options[i] = createTextWindow(shop->layer, 1, 0xA7, i * 14 + 0x35);
+     }
+     win->cursor = createCursor(shop->layer, shop->depth - 2, 0xA7, shop->cursor * 14 + 0x35);
+     win->cursor->setVisible(win->cursor, 0);
++#ifdef NATIVE
++    win->message = createTextWindow(shop->layer, 1, 0x9A, 0x71 + (optionCount() - 3) * 14); /* under the options' panel */
++#else
+     win->message = createTextWindow(shop->layer, 1, 0x9A, 0x71);
++#endif
+     windows = shop->children;
+     /* the match depends on this loop having a counter of its own: sharing i
+        swaps the registers of the options loop's counter and y */
+@@ -31,6 +186,11 @@
+ void STCRDSHP_showTitle(CardShop *shop, CardShopWindows *win, s32 show) {
+     if (show) {
+         win->title->setString(win->title, FILE_CACHE.load(TEXT_FILE(TEXT_SHOP_NAMES)), shop->title);
++#ifdef NATIVE
++        if (onlyBag) {
++            win->title->setString(win->title, tradeText(NTC_OPEN), -1);
++        }
++#endif
+         win->moneyLabel->setString(win->moneyLabel, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 3);
+         win->money->setNumber(win->money, 0, GAME.money);
+         win->money->setRightAlign(win->money, 1);
+@@ -46,12 +206,26 @@
+     s32 i;
+ 
+     if (show) {
++#ifdef NATIVE
++        for (i = 0; i < optionCount(); i++) {
++            if (optionAt(i) == 3) {
++                win->options[i]->setString(win->options[i], tradeText(NTC_SELL), -1);
++            } else {
++                win->options[i]->setString(win->options[i], FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), optionAt(i) + 5);
++            }
++        }
++#else
+         for (i = 0; i < 3; i++) {
+             win->options[i]->setString(win->options[i], FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), i + 5);
+         }
++#endif
+         win->help->setString(win->help, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 4);
+     } else {
++#ifdef NATIVE
++        for (i = 0; i < 4; i++) {
++#else
+         for (i = 0; i < 3; i++) {
++#endif
+             win->options[i]->setVisible(win->options[i], 0);
+         }
+         win->help->setVisible(win->help, 0);
+@@ -61,6 +235,10 @@
  /* Draws the scrolling background and the panels as they open */
  void STCRDSHP_drawShop(CardShop *shop) {
      SpriteDrawer sprite;
@@ -132,7 +225,7 @@
  
      initSpriteDrawer(&sprite);
      sprite.setLayerId(shop->layer, 7);
-@@ -73,13 +191,31 @@
+@@ -73,13 +251,31 @@
          shop->scrollWait = 1;
      }
      sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 8, shop->scroll, shop->scroll);
@@ -164,7 +257,147 @@
          if (shop->fades[0].level != ONE) {
              sprite.setPivot(0x140, 0x1D);
          }
-@@ -424,7 +560,11 @@
+@@ -90,7 +286,12 @@
+             sprite.setScale(shop->fades[1].level, ONE, ONE);
+             sprite.setPivot(0x140, 0x49);
+         }
++#ifdef NATIVE
++        sprite.draw(optionCount() > 3 ? native_tall_panel(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x2F, 20, 14)
++                                      : FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x2F, 0x92, 0x2E);
++#else
+         sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x2F, 0x92, 0x2E);
++#endif
+         if (shop->fades[1].level != ONE) {
+             sprite.setPivot(0x140, 0xD2);
+         }
+@@ -101,7 +302,11 @@
+             sprite.setScale(shop->fades[2].level, ONE, ONE);
+             sprite.setPivot(0x140, 0x77);
+         }
++#ifdef NATIVE
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x2C, 0x7B, 0x6B + (optionCount() - 3) * 14);
++#else
+         sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x2C, 0x7B, 0x6B);
++#endif
+     }
+ }
+ 
+@@ -116,9 +321,15 @@
+             shop->cursor = 0;
+         }
+     } else if (PAD_PRESSED(PAD_DOWN) || PAD_REPEATED(PAD_DOWN)) {
++#ifdef NATIVE
++        if (++shop->cursor >= optionCount()) {
++            shop->cursor = optionCount() - 1;
++        }
++#else
+         if (++shop->cursor >= 3) {
+             shop->cursor = 2;
+         }
++#endif
+     }
+     if (cursor != shop->cursor) {
+         SOUND.playSound(SOUND_CURSOR);
+@@ -141,7 +352,23 @@
+     s32 i;
+ 
+     shop->step = 1;
++#ifdef NATIVE
++    noSpares = 0;
++    switch (optionAt(shop->cursor)) {
++    case 3:
++        for (i = 1; i < CARD_PACK_IDS; i++) {
++            if (native_card_spare(i) > 0) {
++                win->dialog = (Task *)STCRDSHP_createSell(shop);
++                shop->substate = 50;
++                return;
++            }
++        }
++        noSpares = 1;
++        shop->setSubstate(shop, 20);
++        break;
++#else
+     switch (shop->cursor) {
++#endif
+     case 0:
+     default:
+         win->dialog = (Task *)STCRDSHP_createBuy(shop, shop->shop);
+@@ -206,6 +433,13 @@
+     case 1:
+         if (STCRDSHP_funcs.updateFade(&shop->fades[0]) != 0) {
+             STCRDSHP_showTitle(shop, win, 1);
++#ifdef NATIVE
++            if (onlyBag) {
++                win->dialog = (Task *)STCRDSHP_createPackOpen(shop);
++                shop->substate = 11;
++                break;
++            }
++#endif
+             STCRDSHP_funcs.startFade(&shop->fades[1], 1);
+             shop->substate++;
+         }
+@@ -225,6 +459,17 @@
+         STCRDSHP_startOption(shop, win);
+         break;
+     case 11:
++#ifdef NATIVE
++        if (win->dialog == NULL && onlyBag) { /* leaves, as STCRDSHP_closeOptions and STCRDSHP_endOptions do */
++            win->fade = STCRDSHP_createFader();
++            win->fade->start(win->fade, 0, 10);
++            win->fade->depth = 6;
++            STCRDSHP_showTitle(shop, win, 0);
++            STCRDSHP_funcs.startFade(&shop->fades[0], 0);
++            shop->substate = 52;
++            break;
++        }
++#endif
+         if (win->dialog == NULL) {
+             shop->substate = 1;
+         }
+@@ -238,6 +483,11 @@
+     case 21:
+         if (STCRDSHP_funcs.updateFade(&shop->fades[2]) != 0) {
+             win->message->setString(win->message, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 0x15);
++#ifdef NATIVE
++            if (noSpares) {
++                win->message->setString(win->message, tradeText(NTC_NONE), -1);
++            }
++#endif
+             shop->substate++;
+         }
+         break;
+@@ -318,6 +568,12 @@
+     case TASK_DONE:
+         break;
+     case TASK_KILL:
++#ifdef NATIVE
++        if (onlyBag) {
++            GAME.funcs.requestMode(MODE_STATUS, 0);
++            break;
++        }
++#endif
+         if (shop->toDeckEditor != 0) {
+             GAME.funcs.requestMode(MODE_DECK_EDITOR, GAME.funcs.getModeArg());
+         } else {
+@@ -348,9 +604,17 @@
+     if (shop->title == 0) {
+         shop->title = 0x1F;
+     }
++#ifdef NATIVE
++    onlyBag = GAME.funcs.getPrevMode() == MODE_STATUS;
++    noSpares = 0;
++    if (GAME.funcs.getPrevMode() == MODE_DECK_EDITOR) {
++        shop->cursor = optionCount() - 1;
++    }
++#else
+     if (GAME.funcs.getPrevMode() == MODE_DECK_EDITOR) {
+         shop->cursor = 2;
+     }
++#endif
+     FILE_CACHE.request(FILE_CARD_DATA);
+     FILE_CACHE.request(FILE_CARD_DATA + 1);
+     FILE_CACHE.request(FILE_CARD_DATA + 2);
+@@ -424,12 +688,29 @@
  
      for (i = 0; STCRDSHP_prices[i].card != 0; i++) {
          if (STCRDSHP_prices[i].card == card) {
@@ -176,3 +409,21 @@
          }
      }
      return 1;
+ }
+ 
++#ifdef NATIVE
++s32 STCRDSHP_sellPrice(s32 card) {
++    s32 i;
++
++    for (i = 0; STCRDSHP_prices[i].card != 0; i++) {
++        if (STCRDSHP_prices[i].card == card) {
++            return STCRDSHP_prices[i].price / 10;
++        }
++    }
++    return 100;
++}
++#endif
++
+ /* The shop's title for each field it is opened from, up to mode 0 */
+ CardShopTitle STCRDSHP_titles[] = {
+     { 529, 31 }, { 640, 32 }, { 559, 33 }, { 669, 34 }, { 574, 35 },

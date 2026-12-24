@@ -1375,7 +1375,25 @@
         10,
         10
        ],
-       "filter": "nearest"
+       "filter": "nearest",
+       "visible": "!(field.row > 2)"
+      },
+      {
+       "type": "nine",
+       "id": "frame_tall",
+       "src": "frames/fm_list_items.png",
+       "x": 260,
+       "y": 31,
+       "w": 158,
+       "h": 81,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest",
+       "visible": "field.row > 2"
       },
       {
        "type": "text",
@@ -1394,7 +1412,7 @@
        "id": "row",
        "list": "field.row",
        "component": "fm_choice",
-       "max": 2,
+       "max": 3,
        "x": 266,
        "y": 56,
        "layout": "column",
@@ -3959,7 +3977,25 @@
         10,
         10
        ],
-       "filter": "nearest"
+       "filter": "nearest",
+       "visible": "!(field.row > 2)"
+      },
+      {
+       "type": "nine",
+       "id": "frame_tall",
+       "src": "frames/fm_list_items.png",
+       "x": 158,
+       "y": 31,
+       "w": 158,
+       "h": 81,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest",
+       "visible": "field.row > 2"
       },
       {
        "type": "text",
@@ -3978,7 +4014,7 @@
        "id": "row",
        "list": "field.row",
        "component": "fm_choice",
-       "max": 2,
+       "max": 3,
        "x": 164,
        "y": 56,
        "layout": "column",
