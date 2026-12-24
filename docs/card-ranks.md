@@ -32,7 +32,7 @@ triangle turns them all. The card's name doesn't show before.
 
 ## Pictures (`platform/card_ranks.c`)
 
-Made by code, at the game's own pixels, 48 steps that loop. `NATIVE_CARD_FX` (`include/native_cards.h`) packs which: kind, rank, variant (cards side by
+Made by code, at the game's own pixels, 48 steps that loop (`card_shine` adds a one-second sweep every 144 steps to the folder's small pictures). `NATIVE_CARD_FX` (`include/native_cards.h`) packs which: kind, rank, variant (cards side by
 side don't move as one) and level (a reveal's step). The game asks for them with a primitive of the port's, 0x1A (`native_card_draw`,
 `gpu_draw.c`); the themes with image bindings (`ui_card_fx`, `ui_cards.c`). Pixels are premultiplied; alpha 0 with colour is light added.
 

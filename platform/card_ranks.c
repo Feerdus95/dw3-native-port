@@ -18,6 +18,8 @@
 #define SLOTS 64      /* the pictures kept: every rank at every phase, small ones and reveals too */
 
 int g_card_rarities = 0; /* native_cards.h */
+int g_card_shine = 0;    /* card_shine = 1: a soft sweep now and then over the folder editor's ranked cards */
+#define SHINE_PERIOD 144 /* steps of 50 ms: one sweep every 7.2 s. A multiple of LOOP, so the ranks' looks don't jump */
 
 /* UR's foil, over the card's picture: a bit a pixel, x from the lowest */
 static const uint32_t CIRCUIT[32] = {
@@ -301,6 +303,18 @@ static void draw_chip(Canvas *v, int frame) {
     }
 }
 
+/* card_shine: a soft diagonal band that crosses a folder's picture in a second, then nothing for six: no flashes */
+static void draw_shine(Canvas *v, int t) {
+    const Px white = {1, 1, 1, 1};
+    int x, y;
+
+    for (y = 1; t < 20 && y < 31; y++) {
+        for (x = 1; x < 31; x++) {
+            light(v, x, y, white, band(2 * x + y, -16 + t * 6.0f, 20, .2f));
+        }
+    }
+}
+
 void card_fx_size(int fx, int *w, int *h, int *margin) {
     int kind = NATIVE_CARD_FX_KIND(fx);
 
@@ -323,7 +337,10 @@ void card_fx_pixels(int fx, int step, unsigned char *rgba, int pitch) {
     if (rank >= NCR_R && rank <= NCR_UR) {
         switch (NATIVE_CARD_FX_KIND(fx)) {
         case NCF_CARD: draw_rank(v, 40, 46, rank, variant, frame, level); break;
-        case NCF_SMALL: draw_rank(v, 32, 32, rank, variant, frame, 0); break;
+        case NCF_SMALL:
+            draw_rank(v, 32, 32, rank, variant, frame, 0);
+            if (g_card_shine) draw_shine(v, step % SHINE_PERIOD);
+            break;
         case NCF_FLASH: draw_flash(v, rank, frame, level); break;
         case NCF_RAYS: draw_rays(v, rank, level); break;
         case NCF_BADGE: draw_badge(v, rank, frame); break;
@@ -345,7 +362,7 @@ void card_fx_pixels(int fx, int step, unsigned char *rgba, int pitch) {
 }
 
 int card_fx_step(void) {
-    return (int)(ui_ticks() / 50 % LOOP);
+    return (int)(ui_ticks() / 50 % SHINE_PERIOD);
 }
 
 /* The picture of FX as it is now, on the card, over the drawing area: X, Y the card's own corner, scaled about its middle as the game's

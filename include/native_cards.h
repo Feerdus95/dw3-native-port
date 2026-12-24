@@ -28,6 +28,7 @@ static inline int native_reveal_halo(int step) { /* NCF_CARD's */
 }
 
 extern int g_card_rarities;           /* card_rarities = 1 (platform/card_ranks.c) */
+extern int g_card_shine;              /* card_shine = 1: the sweep over the folder editor's ranked cards (card_ranks.c) */
 int native_card_rank(int card);       /* its rank, 0 with the option off */
 int native_card_cost(int card);       /* the copies the next rank takes, 0 at the last one (or the option off); 4 are always left */
 int native_card_fuse(int card);       /* 1: done */

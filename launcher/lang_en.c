@@ -272,6 +272,7 @@ const Lang LANG_EN = {
         [O_TAMER_LEVEL] = {"Tamer level", "The partners' EXP levels up the Tamer: points for a skill tree (TAMER, field menu). Stats go up to 9999, HP and MP to 30000."},
         [O_FISHING_PRECISE] = {"Fishing stops at once", "The fishing cursor stops where it is when you press X. In the original it slides on a little."},
         [O_CARD_RARITIES] = {"Card ranks", "Spare copies of a card can be fused in the album into R, SR, SSR and UR. Only its looks change."},
+        [O_CARD_SHINE] = {"Ranked card shine", "Needs card ranks. A soft glint crosses the ranked cards in the folder editor every few seconds."},
         [O_BOOSTERS_ANYWHERE] = {"Open boosters anywhere", "CARDS, in the field menu, opens the boosters you carry, without going to a card shop."},
         [O_SELL_CARDS] = {"Sell spare cards", "Card shops buy your spare cards at 10% of their price, or 100 BIT. One always stays, and so do those in your folders."},
         [O_SAVE_ANYWHERE] = {"Save anywhere", "Adds a SAVE row to the field menu so you can save wherever you stand, not only at save points. Loading puts you back in the same spot."},

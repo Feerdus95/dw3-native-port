@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Card texts stay in their boxes**: in a card battle, long effects (Gold Aura's) and card names ran past the card's panel, and in 4:3 the last row touched its border. A long list of boosters in the album scrolls instead of being cut. Reported by Netska.
+- **Ranked card shine** (Mods tab and the launcher; `card_shine`, off by default): with card ranks on, a soft glint crosses the ranked cards of the folder editor every 7 seconds. After Netska's idea.
 - **Menu cursor wraps in card battles** too (`menu_wrap`): left on the first card goes to the last and right on the last to the first, in your hand, when picking cards and on the table. Reported by Netska.
 - **Agunimon and AncientGreymon** (Mods tab and the launcher; `agunimon` and `ancientgreymon`, on by default): the other two DNA forms can be learnt. Agunimon with Dinohumon and Kyubimon, or Hookmon and Greymon, at level 40; AncientGreymon with Agunimon and MetalGreymon at level 40. Their models are made at start from your disc: Agunimon moves as GrapLeomon, AncientGreymon as Maildramon, each with its own attack as signature (Pyro Tornado, Omega Burst). Their progress is saved beside the card (`saves/card1.dw3x`).
 - **BladeGarurumon's paws stay on the floor**: in its digivolution, and in the motions it takes from MetalGarurumon, its legs went through the ground, also between one motion and the next.

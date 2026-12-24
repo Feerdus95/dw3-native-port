@@ -410,6 +410,8 @@ fishing_precise = 0
 # of them, rank by rank. A booster's card comes with one now and then. Only the looks change. The ranks go to saves/card1.dw3x, not to the
 # memory card.
 card_rarities = 0
+# 1, with card_rarities: every 7 seconds a soft sweep crosses the ranked cards of the folder editor.
+card_shine = 0
 # 1: CARDS, in the field menu, has a third option that opens the boosters in the bag, without a card shop.
 boosters_anywhere = 0
 # 1: the card shops buy cards: 10% of the price they ask for one, 100 BIT for one they don't sell. One of each always stays, and so do the

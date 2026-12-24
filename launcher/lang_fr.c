@@ -272,6 +272,7 @@ const Lang LANG_FR = {
         [O_TAMER_LEVEL] = {"Niveau du Tamer", "L'EXP des partenaires fait monter le Tamer : des points pour un arbre de talents (TAMER, menu). Stats jusqu'à 9999, PV et PM jusqu'à 30000."},
         [O_FISHING_PRECISE] = {"Pêche précise", "Le curseur de la pêche s'arrête où il est quand on appuie sur X. Dans l'original, il glisse encore un peu."},
         [O_CARD_RARITIES] = {"Rangs des cartes", "Les cartes en double se fusionnent dans l'album en R, SR, SSR et UR. Seul leur aspect change."},
+        [O_CARD_SHINE] = {"Reflet des cartes à rang", "Avec les rangs. Un léger reflet passe de temps en temps sur les cartes à rang dans les dossiers."},
         [O_BOOSTERS_ANYWHERE] = {"Ouvrir les boosters partout", "CARTES, dans le menu, ouvre tes boosters sans aller dans une boutique de cartes."},
         [O_SELL_CARDS] = {"Vendre les doubles", "Les boutiques achètent les cartes en trop à 10 % du prix, ou 100 BIT. Une reste toujours, et celles de tes dossiers."},
         [O_SAVE_ANYWHERE] = {"Sauvegarde partout", "Ajoute une ligne SAUVER au menu du terrain pour sauvegarder où vous êtes, pas seulement aux points de sauvegarde. Le chargement vous y ramène."},

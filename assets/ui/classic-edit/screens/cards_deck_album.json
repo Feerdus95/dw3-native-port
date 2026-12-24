@@ -824,7 +824,7 @@
          "font": "f1",
          "size": 12,
          "color": "$lv_ally",
-         "overflow": "clip"
+         "overflow": "marquee"
         }
        ],
        "w": 426,
@@ -1915,7 +1915,7 @@
          "font": "f1",
          "size": 12,
          "color": "$lv_ally",
-         "overflow": "clip",
+         "overflow": "marquee",
          "visible": "deck.fuse_on < 3 && deck.fuse_few == 0"
         },
         {

@@ -272,6 +272,7 @@ const Lang LANG_ES = {
         [O_TAMER_LEVEL] = {"Nivel de Tamer", "La EXP de los compañeros sube de nivel al Tamer: puntos para un árbol de habilidades (TAMER, menú de campo). Stats hasta 9999, HP y MP hasta 30000."},
         [O_FISHING_PRECISE] = {"Pesca precisa", "El cursor de la pesca se detiene donde está al pulsar X. En el original sigue de largo un poco."},
         [O_CARD_RARITIES] = {"Rangos de cartas", "Las copias repetidas se fusionan en el álbum para subir la carta a R, SR, SSR y UR. Solo cambia su aspecto."},
+        [O_CARD_SHINE] = {"Brillo en cartas con rango", "Pide los rangos. Un destello suave cruza cada tanto las cartas con rango en el editor de carpetas."},
         [O_BOOSTERS_ANYWHERE] = {"Abrir sobres donde sea", "CARTAS, en el menú, abre los sobres que llevas sin ir a una tienda de cartas."},
         [O_SELL_CARDS] = {"Vender cartas repetidas", "Las tiendas de cartas compran las repetidas al 10% de su precio, o 100 BIT. Siempre queda una, y las de tus carpetas."},
         [O_SAVE_ANYWHERE] = {"Guardar donde sea", "Añade una fila GUARDAR al menú del campo para guardar donde estés, no solo en los puntos de guardado. Al cargar vuelves al mismo sitio."},

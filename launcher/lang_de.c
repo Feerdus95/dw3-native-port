@@ -272,6 +272,7 @@ const Lang LANG_DE = {
         [O_TAMER_LEVEL] = {"Tamer-Level", "Die EXP der Partner lässt den Tamer aufsteigen: Punkte für einen Talentbaum (TAMER, Feldmenü). Werte bis 9999, KP und MP bis 30000."},
         [O_FISHING_PRECISE] = {"Präzises Angeln", "Der Angel-Cursor hält beim Druck auf X sofort an. Im Original rutscht er noch etwas weiter."},
         [O_CARD_RARITIES] = {"Kartenränge", "Gleiche Karten lassen sich im Album zu R, SR, SSR und UR fusionieren. Nur das Aussehen ändert sich."},
+        [O_CARD_SHINE] = {"Glanz auf Rangkarten", "Mit Kartenrängen. Ab und zu zieht im Ordner-Editor ein sanfter Glanz über die Karten mit Rang."},
         [O_BOOSTERS_ANYWHERE] = {"Booster überall öffnen", "KARTEN im Menü öffnet deine Booster, ohne zu einem Kartenladen zu gehen."},
         [O_SELL_CARDS] = {"Karten verkaufen", "Kartenläden kaufen überzählige Karten für 10% ihres Preises, oder 100 BIT. Eine bleibt immer, die in deinen Ordnern auch."},
         [O_SAVE_ANYWHERE] = {"Überall speichern", "Fügt dem Feldmenü eine Zeile SPEICHERN hinzu: speichern, wo du stehst, nicht nur an Speicherpunkten. Beim Laden stehst du wieder dort."},

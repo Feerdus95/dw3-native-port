@@ -272,6 +272,7 @@ const Lang LANG_IT = {
         [O_TAMER_LEVEL] = {"Livello del Tamer", "L'EXP dei compagni fa salire il Tamer: punti per un albero di abilità (TAMER, menu). Statistiche fino a 9999, PS e PM fino a 30000."},
         [O_FISHING_PRECISE] = {"Pesca precisa", "Il cursore della pesca si ferma dov'è quando premi X. Nell'originale scivola ancora un po'."},
         [O_CARD_RARITIES] = {"Ranghi delle carte", "Le copie in più si fondono nell'album in R, SR, SSR e UR. Cambia solo l'aspetto."},
+        [O_CARD_SHINE] = {"Riflesso sulle carte con rango", "Con i ranghi. Ogni tanto un riflesso tenue attraversa le carte con rango nell'editor cartelle."},
         [O_BOOSTERS_ANYWHERE] = {"Apri i pacchi ovunque", "CARTE, nel menu, apre i pacchi che hai senza andare in un negozio di carte."},
         [O_SELL_CARDS] = {"Vendi i doppioni", "I negozi comprano le carte in più al 10% del prezzo, o 100 BIT. Una resta sempre, e quelle delle tue cartelle."},
         [O_SAVE_ANYWHERE] = {"Salva ovunque", "Aggiunge una riga SALVA al menu del campo per salvare dove ti trovi, non solo ai punti di salvataggio. Caricando torni nello stesso punto."},
