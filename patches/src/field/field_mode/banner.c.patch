@@ -22,16 +22,21 @@
      for (i = 0; FIELDSTG_areaNames[i].mode != 0; i++) {
          if (FIELDSTG_areaNames[i].mode == mode) {
              windows->area = createTextWindow(FIELD_LAYER_BANNER, 1, 0x80, 0x1A);
-@@ -23,6 +38,36 @@
+@@ -23,6 +38,53 @@
      }
  }
  
 +#ifdef NATIVE
 +/* auction_alert: an auction of this story step not seen yet, told once a run:
-+   the satellite's animation over the player and a message.
++   the satellite's animation over the player and a card at the top that goes by
++   itself, the player free all along.
 +   ponytail: kept in memory, not in the save */
-+static s32 auctionAlert(void **box) {
++#define ALERT_FRAMES 360
++#define ALERT_KEY 4 /* key1: the card is up, and the player freed already */
++
++static s32 auctionAlert(AreaBanner *task, void **window) {
 +    static s32 told;
++    TextWindow *text;
 +    Task *icon;
 +    s32 i;
 +
@@ -48,18 +53,30 @@
 +            }
 +            told |= 1 << i;
 +            icon->setSubstate(icon, 3);
-+            *box = createMessageBox(FIELD_LAYER_TEXT, native_auction_alert(i), 0);
++            text = createTextWindow(FIELD_LAYER_TEXT, 1, 0x10, 0xC);
++            text->setString(text, native_auction_alert(i), 0);
++            *window = text;
 +            return 1;
 +        }
 +    }
 +    return 0;
++}
++
++/* The card behind the message: the talk boxes' layer, the banner's own would
++   clear the screen black if opened again */
++static void drawAlert(AreaBanner *task) {
++    Layer *layer = GFX.funcs.getLayer(FIELD_LAYER_TEXT);
++    DVECTOR pos = { 8, 8 };
++    DVECTOR size = { 232, 36 };
++
++    FIELDSTG_drawBannerBox(task, layer->getOtEntry(layer, 1), pos, size, 0x481808); /* navy (B, G, R) */
 +}
 +#endif
 +
  /* Stretches a box toward from-to along one axis. The match depends on each
     case having its own variables. */
  void FIELDSTG_stretchBannerBox(AreaBanner *task, BannerBox *box) {
-@@ -136,6 +181,13 @@
+@@ -136,6 +198,13 @@
      switch (task->state) {
      default:
      case TASK_INIT:
@@ -73,7 +90,7 @@
          if (task->key1 != 0) {
              s32 j;
  
-@@ -143,6 +195,16 @@
+@@ -143,6 +212,16 @@
                  task->boxes[j] = FIELDSTG_bannerBoxes[j];
              }
              FIELDSTG_showAreaName(task, windows);
@@ -90,7 +107,7 @@
              task->nextState(task);
          } else {
              task->setState(task, TASK_DONE);
-@@ -190,6 +252,23 @@
+@@ -190,6 +269,23 @@
          break;
      case TASK_DONE:
          layer = GFX.funcs.getLayer(FIELD_LAYER_BANNER);
@@ -114,30 +131,43 @@
          /* the match depends on the empty case 0 */
          switch (task->substate) {
          case 0:
-@@ -214,9 +293,22 @@
+@@ -214,12 +310,35 @@
              layer->setClipPos(layer, task->clip.x, task->clip.y);
              layer->setClipSize(layer, task->clip.w, task->clip.h);
              if (task->clip.h == 0) {
 +#ifdef NATIVE
-+                if (auctionAlert(&((void **)windows)[2])) { /* its box, the third child */
++                if (auctionAlert(task, &((void **)windows)[2])) { /* its window, the third child */
 +                    task->nextSubstate(task);
++                    task->step = 0;
++                    task->key1 = ALERT_KEY;
++                    FIELDSTG_state.frozen = 0;
 +                    break;
 +                }
 +#endif
-+                task->setState(task, TASK_KILL);
-+            }
-+            break;
-+#ifdef NATIVE
-+        case 4:
-+            if (((void **)windows)[2] == NULL) {
                  task->setState(task, TASK_KILL);
              }
              break;
++#ifdef NATIVE
++        case 4:
++            drawAlert(task);
++            task->step += GFX.funcs.getFrameTime();
++            if (task->step >= ALERT_FRAMES) {
++                task->setState(task, TASK_KILL);
++            }
++            break;
 +#endif
          }
          break;
      case TASK_KILL:
-@@ -233,13 +325,38 @@
++#ifdef NATIVE
++        if (task->key1 == ALERT_KEY) { /* a map left with the card up is frozen */
++            break;
++        }
++#endif
+         FIELDSTG_state.frozen = 0;
+         break;
+     }
+@@ -233,13 +352,38 @@
                  FIELDSTG_drawBannerBox(task, ot, task->boxes[i].pos, task->boxes[i].size, task->boxes[i].color);
              }
          }
