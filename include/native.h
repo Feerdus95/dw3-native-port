@@ -517,6 +517,7 @@ int native_extra_packs(void); /* the choice offers the extra starter packs: extr
 int native_lobby_look(int set, int character); /* in a run's lobby scene of pack SET, the character that partner's plays as; else the same */
 const unsigned char *rando_party_file(int fid, long *size); /* packs_file's: the scenes' texts with the drawn partners' greetings, or NULL */
 /* rando: chests */
+#define NATIVE_NO_BOOSTER 506 /* in native_packs_text: the album, a card no booster has */
 #define NATIVE_RANDO_TEXTS 296 /* in native_packs_text: a chest's item, its bits, an auction's opening and sale, the last auction's */
 void *native_rando_talk(int entry); /* a changed chest's text, its line 0; NULL: ENTRY is the game's (rando_chests.c) */
 void *native_gain_line(const void *text, int entry, int now); /* line ENTRY of TEXT with its amount of BIT changed to NOW (rando_chests.c) */

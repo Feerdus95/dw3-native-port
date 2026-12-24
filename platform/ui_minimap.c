@@ -363,7 +363,8 @@ static void smooth_step(const View *v, float X, float Y, float h, int kind) {
     }
 }
 
-/* Cardmon's card: the back of the cards (card_back.c), w x h units round X, Y, in a dark rim */
+/* Cardmon's card: the back of the cards (card_back.c), w x h units round X, Y, in a dark rim. Narrower than the picture, which the card
+   game's own cards widen: a real card is 92 x 127 */
 static void card(const View *v, float X, float Y, float w, float h, float rim) {
     enum { N = 6 }; /* takes a pixel, each way */
     float hw = w / 2 + rim, hh = h / 2 + rim;
@@ -424,9 +425,9 @@ static void smooth_signs(const View *v, const NativeUiMinimap *m) {
     if (m->cardmon) {
         float Zx, Zy;
 
-        if (!card_at(v, m, 6.5f, 10, &X, &Y, &Zx, &Zy)) { /* a tip toward it, clear of the card's corners */
+        if (!card_at(v, m, 5.5f, 9, &X, &Y, &Zx, &Zy)) { /* a tip toward it, clear of the card's corners */
             float a = SDL_atan2f(Zy - Y, Zx - X), c = SDL_cosf(a), s = SDL_sinf(a), t[6];
-            static const float TIP[2][3] = {{9.8f, 4, 5}, {8.8f, 4, 3.6f}}; /* its point, its foot and half the foot's width */
+            static const float TIP[2][3] = {{8.8f, 3.4f, 4.2f}, {7.8f, 3.4f, 2.9f}}; /* its point, its foot and half the foot's width */
             int j;
 
             for (j = 0; j < 2; j++) {
@@ -434,10 +435,10 @@ static void smooth_signs(const View *v, const NativeUiMinimap *m) {
 
                 t[0] = X + c * q[0], t[1] = Y + s * q[0], t[2] = X + c * q[1] - s * q[2], t[3] = Y + s * q[1] + c * q[2];
                 t[4] = X + c * q[1] + s * q[2], t[5] = Y + s * q[1] - c * q[2];
-                shape(v, TRIS, X, Y, 10, t, 1, j ? CARDMON : DARK);
+                shape(v, TRIS, X, Y, 9, t, 1, j ? CARDMON : DARK);
             }
         }
-        card(v, X, Y, 9, 10.35f, 0.6f);
+        card(v, X, Y, 5.8f, 8, 0.5f);
     }
     X = unit_x(v, m->x), Y = unit_y(v, m->y);
     smooth_arrow(v, X, Y, m->dir, 5.4f, 4.7f, 1.7f, DARK), smooth_arrow(v, X, Y, m->dir, 4.1f, 3.4f, 1, WHITE);
@@ -604,8 +605,8 @@ static void pixel_signs(const View *v, const NativeUiMinimap *m) {
     if (m->cardmon) {
         float Zx, Zy;
 
-        card_at(v, m, 7, 7, &X, &Y, &Zx, &Zy);
-        card(v, SDL_floorf(X) + 0.5f, SDL_floorf(Y), 9, 10, 1); /* whole pixels */
+        card_at(v, m, 5, 5, &X, &Y, &Zx, &Zy);
+        card(v, SDL_floorf(X) + 0.5f, SDL_floorf(Y) + 0.5f, 5, 7, 1); /* whole pixels */
     }
     pixel_arrow(v, unit_x(v, m->x), unit_y(v, m->y), m->dir);
 }

@@ -52,6 +52,7 @@ typedef struct {
                                              kind and numbers come from the disc: ui_card_info) */
     char card_name[40];
     char card_effect[2][80];
+    char card_packs[192];                 /* the album: the boosters it comes in ("Booster 02a, 3b"), or that none has it */
     int copies;                           /* the album: how many the player has */
     char x_label[8], ap_label[8], hp_label[8];
     int list_n;                           /* the list's page: its rows */

@@ -505,4 +505,5 @@ strings = [
 	"Reset",
 	"Reset {2} for {1} BIT?",
 	"Another skill you have needs this one.",
+	"Not in any booster",
 ]

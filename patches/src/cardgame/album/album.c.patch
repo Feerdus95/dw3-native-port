@@ -1,9 +1,12 @@
 --- a/src/cardgame/album/album.c
 +++ b/src/cardgame/album/album.c
-@@ -1,5 +1,71 @@
+@@ -1,5 +1,140 @@
  #include "cardgame/album.h"
  
 +#ifdef NATIVE
++#define ITEM_BOOSTER_02A 0x169
++#define ITEM_R_BOOSTER_01 0x186
++
 +static void STCRDABM_nativeText(s32 file, s32 id, char *out, s32 cap) {
 +    void *texts = FILE_CACHE.load(TEXT_FILE(file));
 +    char *s = texts != NULL ? getString(texts, id) : NULL;
@@ -12,6 +15,71 @@
 +    if (s != NULL) {
 +        native_ui_utf8((const unsigned char *)s, out, cap);
 +    }
++}
++
++/* card_packs.h's CardPack; the table ends at item 0. The randomizer changes the slots in place */
++extern struct {
++    s32 item;
++    s32 *slots[6];
++} STCRDSHP_packs[];
++
++/* Where a booster's own part of its name starts: its number ("Booster 02a"), in Japanese, without one, what follows "Bo." */
++static s32 STCRDABM_packNumber(const u8 *name) {
++    s32 dot = 0;
++    s32 i;
++
++    for (i = 0; name[i] != 0; i += name[i] == 1 && name[i + 1] != 0 ? 2 : 1) {
++        if (name[i] >= 0x04 && name[i] <= 0x0D) {
++            return i;
++        }
++        if (name[i] == 1 && name[i + 1] == 5) { /* '.' */
++            dot = i + 2;
++        }
++    }
++    return dot;
++}
++
++/* The boosters CARD comes in, in the game's letters: their word once, then each one's number ("Booster 02a, 3b, R01") */
++static const u8 *STCRDABM_packNames(s32 card) {
++    static u8 out[128];
++    void *names = FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_NAMES));
++    s32 len = 0;
++    s32 p;
++    s32 i;
++
++    out[0] = 0;
++    for (p = 0; names != NULL && STCRDSHP_packs[p].item != 0; p++) {
++        s32 item = STCRDSHP_packs[p].item;
++        const u8 *name = (const u8 *)getString(names, item);
++
++        for (i = 0; i < 6 * 16 && STCRDSHP_packs[p].slots[i / 16][i % 16] != card; i++) {
++        }
++        if (i == 6 * 16 || name == NULL) {
++            continue;
++        }
++        if (len == 0) { /* the word from the second booster's name: the first one's is another in Spanish */
++            const u8 *word = (const u8 *)getString(names, ITEM_BOOSTER_02A);
++
++            for (i = 0; word != NULL && i < STCRDABM_packNumber(word) && len < 32; i++) {
++                out[len++] = word[i];
++            }
++        } else {
++            __builtin_memcpy(out + len, "\1\4\1\1", 4); /* ", ", without the space in Japanese: its names are long */
++            len += LANGUAGE == 0 ? 2 : 4;
++        }
++        i = STCRDABM_packNumber(name);
++        if (item >= ITEM_R_BOOSTER_01 && name[i] <= 0x0D) {
++            out[len++] = 0x1F; /* 'R' */
++        }
++        while (name[i] != 0 && len < (s32)sizeof out - 6) {
++            out[len++] = name[i++];
++        }
++        out[len] = 0;
++        if (len > (s32)sizeof out - 24) { /* no room for another */
++            break;
++        }
++    }
++    return names != NULL && len == 0 ? (const u8 *)getString((void *)native_packs_text(LANGUAGE), NATIVE_NO_BOOSTER) : out;
 +}
 +
 +/* The album as the theme's cards_deck_album shows it, worked out from its own state; the game's windows are hidden */
@@ -59,6 +127,7 @@
 +        d.card_id = card;
 +        d.copies = GAME.cards[card];
 +        STCRDABM_nativeText(TEXT_CARD_NAMES, card, d.card_name, sizeof d.card_name);
++        native_ui_utf8(STCRDABM_packNames(card), d.card_packs, sizeof d.card_packs);
 +        texts = FILE_CACHE.load(TEXT_FILE(TEXT_CARD_EFFECTS));
 +        if (texts != NULL && (s = getString(texts, card)) != NULL) {
 +            native_ui_field_lines((const unsigned char *)s, sub, sublen, d.card_effect[0], d.card_effect[1], sizeof d.card_effect[0]);
@@ -72,7 +141,7 @@
  /* The cursor's CLUT row on each frame of its blink */
  s32 STCRDABM_cursorBlink[6] = {0, 1, 2, 3, 2, 1};
  
-@@ -53,6 +119,11 @@
+@@ -53,6 +188,11 @@
      SpriteDrawer sprite;
      CardDrawer icon;
      s32 digits[5];
@@ -84,7 +153,7 @@
      s32 i;
      s32 j;
      s32 card;
-@@ -135,6 +206,11 @@
+@@ -135,6 +275,11 @@
      s32 col;
      s32 row;
  
@@ -96,7 +165,37 @@
      initSpriteDrawer(&sprite);
      sprite.setLayerId(grid->layer, grid->depth - 1);
      sprite.setTexture(0x280, 0);
-@@ -389,6 +465,11 @@
+@@ -272,6 +417,9 @@
+     win->stat1 = createTextWindow(album->layer, 1, 0xF0, 0xB8);
+     win->stat2Label = createTextWindow(album->layer, 1, 0xCE, 0xC5);
+     win->stat2 = createTextWindow(album->layer, 1, 0xF0, 0xC5);
++#ifdef NATIVE
++    win->packs = createTextWindow(album->layer, 1, 0x50, 0xDF);
++#endif
+     for (i = 0, items = album->children; i < album->childCount - 2; i++, items++) {
+         (*items)->setDepth(*items, album->depth - 3);
+     }
+@@ -328,6 +476,9 @@
+         win->countLabel->setString(win->countLabel, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_ALBUM)), 8);
+         win->count->setNumber(win->count, 0, GAME.cards[album->card]);
+         win->count->setRightAlign(win->count, 1);
++#ifdef NATIVE
++        win->packs->setString(win->packs, (char *)STCRDABM_packNames(album->card), -1);
++#endif
+         if (icon.getKind() != 0) {
+             win->levelLabel->setVisible(win->levelLabel, 0);
+             win->level->setVisible(win->level, 0);
+@@ -361,6 +512,9 @@
+         win->name->setVisible(win->name, 0);
+         win->countLabel->setVisible(win->countLabel, 0);
+         win->count->setVisible(win->count, 0);
++#ifdef NATIVE
++        win->packs->setVisible(win->packs, 0);
++#endif
+         win->levelLabel->setVisible(win->levelLabel, 0);
+         win->level->setVisible(win->level, 0);
+         win->text->setVisible(win->text, 0);
+@@ -389,6 +543,11 @@
      } else {
          album->frameToggle = 1;
      }
@@ -108,7 +207,21 @@
      sprite.draw(FILE_CACHE.getEntry(STCRDABM_SPRITES), 8, album->frame, album->frame);
      sprite.setLayerId(album->layer, album->depth - 2);
      if (album->fade.level != 0) {
-@@ -711,6 +792,9 @@
+@@ -455,6 +614,13 @@
+             sprite.setPivot(0x140, 0xA8);
+         }
+         sprite.draw(FILE_CACHE.getEntry(STCRDABM_SPRITES), 0xA, 0x82, 0x9D);
++#ifdef NATIVE
++        if (album->infoFade.level != ONE) {
++            sprite.setPivot(0x140, 0xE4);
++        }
++        sprite.draw(FILE_CACHE.getEntry(STCRDABM_SPRITES), 0xA, 0x4A, 0xDB); /* the boosters': the name's panel, twice for its width */
++        sprite.draw(FILE_CACHE.getEntry(STCRDABM_SPRITES), 0xA, 0x82, 0xDB);
++#endif
+         if (album->infoFade.level != ONE) {
+             sprite.setPivot(0x140, 0xD0);
+         }
+@@ -711,6 +877,9 @@
      case TASK_RUN:
          STCRDABM_runAlbum(album, win);
          STCRDABM_drawAlbum(album);
@@ -118,3 +231,24 @@
          break;
      case TASK_DONE:
          break;
+@@ -745,6 +914,9 @@
+     FILE_CACHE.request(TEXT_FILE(TEXT_CARD_NAMES));
+     FILE_CACHE.request(TEXT_FILE(TEXT_CARD_EFFECTS));
+     FILE_CACHE.request(TEXT_FILE(TEXT_CARD_ALBUM));
++#ifdef NATIVE
++    FILE_CACHE.request(TEXT_FILE(TEXT_ITEM_NAMES));
++#endif
+ }
+ 
+ /* Whether the card data or the strings are still loading */
+@@ -770,6 +942,11 @@
+     if (FILE_CACHE.isLoading(TEXT_FILE(TEXT_CARD_EFFECTS)) != 0) {
+         return 1;
+     }
++#ifdef NATIVE
++    if (FILE_CACHE.isLoading(TEXT_FILE(TEXT_ITEM_NAMES)) != 0) {
++        return 1;
++    }
++#endif
+     return FILE_CACHE.isLoading(TEXT_FILE(TEXT_CARD_ALBUM)) != 0;
+ }

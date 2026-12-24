@@ -604,6 +604,7 @@ deck.card_name	text	0	0	Its name
 deck.card_effect1	text	0	0	Its effect, first line
 deck.card_effect2	text	0	0	Its effect, second line
 deck.copies	number	0	99	The album: how many of it the player has
+deck.card_packs	text	0	0	The album: the boosters it comes in, or that none has it
 deck.x_label	text	0	0	The game's 'X' before a count
 deck.ap_label	text	0	0	The game's word for AP
 deck.hp_label	text	0	0	The game's word for HP

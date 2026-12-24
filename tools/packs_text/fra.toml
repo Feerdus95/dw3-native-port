@@ -505,4 +505,5 @@ strings = [
 	"Retirer",
 	"Retirer {2} : {1} BIT ?",
 	"Un autre de tes talents en a besoin.",
+	"Dans aucun Booster",
 ]

@@ -11,7 +11,7 @@ the theme (classic) every patch is inert and the game draws as before.
 | same, `deck.battle = 1` | `card_battle/deck_choice.c` (deck windows + marker) | window scaleX (row open), marker y (row), marker fast (picked) |
 | `cards_deck_editor` | `deck_editor/editor.c` (`STCRDDEK_pushEditor`) | substate (grid 0..11, list 20..26 and 60..63), panels[0..4], cursor, list, owned |
 | `cards_deck_name` | `deck_editor/name_entry.c` (wraps STCRDDEK's `drawKeyboard` only; Japanese keyboard keeps the original) | name[], cursor, column/row, active, messageScale |
-| `cards_deck_album` | `album/album.c` (`STCRDABM_pushAlbum`) | page, slot, active, pageHasCards, fade, infoFade, GAME.cardsSeen |
+| `cards_deck_album` | `album/album.c` (`STCRDABM_pushAlbum`) | page, slot, active, pageHasCards, fade, infoFade, GAME.cardsSeen, STCRDSHP_packs (`deck.card_packs`) |
 
 Card colour, kind, points, AP and HP come from the disc (`ui_card_info`) by id. The editor's scroll bar is kept with no width
 (`setX(..., 0)`). The duel's folder choice hides every text window while it shows (the battle's title window 5 too).

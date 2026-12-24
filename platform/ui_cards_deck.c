@@ -117,6 +117,7 @@ static int card_value(int id, int what) {
     X("deck.card_effect1", UI_T_STR, 0, 0, "Its effect, first line", K_STR, O(card_effect[0]), 0, 0, 0) \
     X("deck.card_effect2", UI_T_STR, 0, 0, "Its effect, second line", K_STR, O(card_effect[1]), 0, 0, 0) \
     X("deck.copies", UI_T_NUM, 0, 99, "The album: how many of it the player has", K_NUM, O(copies), 0, 0, 0) \
+    X("deck.card_packs", UI_T_STR, 0, 0, "The album: the boosters it comes in, or that none has it", K_STR, O(card_packs), 0, 0, 0) \
     X("deck.x_label", UI_T_STR, 0, 0, "The game's 'X' before a count", K_STR, O(x_label), 0, 0, 0) \
     X("deck.ap_label", UI_T_STR, 0, 0, "The game's word for AP", K_STR, O(ap_label), 0, 0, 0) \
     X("deck.hp_label", UI_T_STR, 0, 0, "The game's word for HP", K_STR, O(hp_label), 0, 0, 0) \

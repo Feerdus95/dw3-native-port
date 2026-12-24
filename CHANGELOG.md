@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **The cards have the back of the real ones**, blue with the Digimon logo: Digital Card Battle's picture, in the place of the original's green one. In the album (the cards not seen yet), in the card battle (face-down cards, and the little pile of the deck to match) and as Cardmon's sign on both minimaps and their legend. In both interfaces.
+- **The album says which boosters a card comes in** ("Booster 02a, 3b, R01"), or that none has it, under its details. In both interfaces and every language, and with the randomizer's boosters in a run. Suggested by Netska.
 
 ## v1.9.1
 

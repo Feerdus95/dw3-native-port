@@ -299,10 +299,10 @@
        "type": "image",
        "id": "sign",
        "src": "disc:deck/f/6",
-       "x": -1,
-       "y": 2,
-       "w": 9,
-       "h": 10.35,
+       "x": 0.5,
+       "y": 3,
+       "w": 6,
+       "h": 8.3,
        "filter": "linear"
       },
       {
@@ -692,10 +692,10 @@
        "type": "image",
        "id": "sign",
        "src": "disc:deck/f/6",
-       "x": -1,
-       "y": 2,
-       "w": 9,
-       "h": 10.35,
+       "x": 0.5,
+       "y": 3,
+       "w": 6,
+       "h": 8.3,
        "filter": "linear"
       },
       {
