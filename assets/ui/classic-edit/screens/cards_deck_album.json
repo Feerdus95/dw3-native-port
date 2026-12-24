@@ -301,6 +301,30 @@
        "gap": 3
       },
       {
+       "type": "repeat",
+       "id": "ranks_w",
+       "list": "deck.tile",
+       "component": "cd_tile_rank",
+       "max": 12,
+       "x": 16,
+       "y": 38,
+       "layout": "grid",
+       "cols": 6,
+       "gap": 3
+      },
+      {
+       "type": "repeat",
+       "id": "ring_w",
+       "list": "deck.tile",
+       "component": "cd_tile_ring",
+       "max": 12,
+       "x": 16,
+       "y": 38,
+       "layout": "grid",
+       "cols": 6,
+       "gap": 3
+      },
+      {
        "type": "nine",
        "id": "n395",
        "src": "frames/g2_list_items.png",
@@ -414,6 +438,28 @@
         },
         {
          "type": "image",
+         "id": "rank_w",
+         "x": 274,
+         "y": 24,
+         "w": 112,
+         "h": 124,
+         "filter": "nearest",
+         "bind": "deck.card_rank_img",
+         "visible": "deck.card_rank > 0"
+        },
+        {
+         "type": "image",
+         "id": "flash_w",
+         "x": 274,
+         "y": 24,
+         "w": 112,
+         "h": 124,
+         "filter": "nearest",
+         "bind": "deck.flash_img",
+         "visible": "deck.reveal > 0"
+        },
+        {
+         "type": "image",
          "id": "i401",
          "src": "disc:deck/s/20-25",
          "x": 376,
@@ -458,6 +504,17 @@
          "overflow": "clip",
          "align": "right",
          "visible": "deck.card_kind == 0"
+        },
+        {
+         "type": "image",
+         "id": "badge_w",
+         "x": 376,
+         "y": 86,
+         "w": 24,
+         "h": 11,
+         "filter": "nearest",
+         "bind": "deck.badge_img",
+         "visible": "deck.card_rank > 0"
         },
         {
          "type": "image",
@@ -513,13 +570,43 @@
          "id": "t408",
          "x": 19,
          "y": 153,
-         "w": 379,
+         "w": 150,
          "h": 14,
          "text": "{deck.card_name}",
          "font": "f1",
          "size": 12,
          "color": "$ink",
          "overflow": "clip"
+        },
+        {
+         "type": "text",
+         "h": 14,
+         "font": "f1",
+         "size": 12,
+         "overflow": "clip",
+         "align": "right",
+         "id": "fuse_w0",
+         "x": 176,
+         "y": 153,
+         "w": 234,
+         "text": "{deck.fuse}",
+         "color": "$tag",
+         "visible": "deck.fuse_on == 1 || deck.fuse_on == 4"
+        },
+        {
+         "type": "text",
+         "h": 14,
+         "font": "f1",
+         "size": 12,
+         "overflow": "clip",
+         "align": "right",
+         "id": "fuse_w1",
+         "x": 176,
+         "y": 153,
+         "w": 234,
+         "text": "{deck.x_img} {deck.fuse}",
+         "color": "$ink",
+         "visible": "deck.fuse_on == 2 || deck.fuse_on == 3"
         },
         {
          "type": "text",
@@ -1017,6 +1104,30 @@
        "gap": 3
       },
       {
+       "type": "repeat",
+       "id": "ranks_n",
+       "list": "deck.tile",
+       "component": "cd_tile_rank",
+       "max": 12,
+       "x": 33,
+       "y": 38,
+       "layout": "grid",
+       "cols": 6,
+       "gap": 3
+      },
+      {
+       "type": "repeat",
+       "id": "ring_n",
+       "list": "deck.tile",
+       "component": "cd_tile_ring",
+       "max": 12,
+       "x": 33,
+       "y": 38,
+       "layout": "grid",
+       "cols": 6,
+       "gap": 3
+      },
+      {
        "type": "nine",
        "id": "n438",
        "src": "frames/band.png",
@@ -1030,7 +1141,25 @@
         10,
         10
        ],
-       "filter": "nearest"
+       "filter": "nearest",
+       "visible": "deck.ranks == 0"
+      },
+      {
+       "type": "nine",
+       "id": "n438r",
+       "src": "frames/band.png",
+       "x": 4,
+       "y": 146,
+       "w": 312,
+       "h": 86,
+       "slice": [
+        10,
+        10,
+        10,
+        10
+       ],
+       "filter": "nearest",
+       "visible": "deck.ranks == 1"
       },
       {
        "type": "group",
@@ -1127,6 +1256,39 @@
          },
          "frame": "deck.card_cell",
          "visible": "deck.card_sheet == 4"
+        },
+        {
+         "type": "image",
+         "id": "rank_n",
+         "x": 6,
+         "y": 146,
+         "w": 56,
+         "h": 62,
+         "filter": "nearest",
+         "bind": "deck.card_rank_img",
+         "visible": "deck.card_rank > 0"
+        },
+        {
+         "type": "image",
+         "id": "flash_n",
+         "x": 6,
+         "y": 146,
+         "w": 56,
+         "h": 62,
+         "filter": "nearest",
+         "bind": "deck.flash_img",
+         "visible": "deck.reveal > 0"
+        },
+        {
+         "type": "image",
+         "id": "badge_n",
+         "x": 22,
+         "y": 209,
+         "w": 24,
+         "h": 11,
+         "filter": "nearest",
+         "bind": "deck.badge_img",
+         "visible": "deck.card_rank > 0"
         },
         {
          "type": "text",
@@ -1308,6 +1470,36 @@
          "size": 12,
          "color": "$tag",
          "overflow": "clip"
+        },
+        {
+         "type": "text",
+         "h": 14,
+         "font": "f1",
+         "size": 12,
+         "overflow": "clip",
+         "align": "left",
+         "id": "fuse_n0",
+         "x": 64,
+         "y": 209,
+         "w": 244,
+         "text": "{deck.fuse}",
+         "color": "$tag",
+         "visible": "deck.fuse_on == 1 || deck.fuse_on == 4"
+        },
+        {
+         "type": "text",
+         "h": 14,
+         "font": "f1",
+         "size": 12,
+         "overflow": "clip",
+         "align": "left",
+         "id": "fuse_n1",
+         "x": 64,
+         "y": 209,
+         "w": 244,
+         "text": "{deck.x_img} {deck.fuse}",
+         "color": "$ink",
+         "visible": "deck.fuse_on == 2 || deck.fuse_on == 3"
         },
         {
          "type": "image",

@@ -52,6 +52,7 @@ void f3d_add(int tp, int clut, int nv, const float *x, const float *y, const flo
 void f3d_add16(int id, int nv, const float *x, const float *y, const float *z, const uint16_t (*uv)[2], const uint8_t (*c)[3], const int *clip) {
     s_hi_n++, s_hi_slot = id, s_hi_u = uv[0][0], s_hi_v = uv[2][1], s_hi_x = x[0];
 }
+void card_fx_draw(int fx, float x, float y, float sx, float sy, int cx1, int cy1, int cx2, int cy2) {}
 void postcard_draw(int mode, float x, float y, float w, float h, int cx1, int cy1, int cx2, int cy2) {}
 static int s_fight; /* test_shadows' */
 int gte_precise(const uint32_t *word, float *x, float *y, float *z) {

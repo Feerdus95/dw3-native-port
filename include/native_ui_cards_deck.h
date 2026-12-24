@@ -54,6 +54,12 @@ typedef struct {
     char card_effect[2][80];
     char card_packs[192];                 /* the album: the boosters it comes in ("Booster 02a, 3b"), or that none has it */
     int copies;                           /* the album: how many the player has */
+    /* card_rarities (native_cards.h) */
+    int ranks;                            /* the option */
+    int rank[NUD_DECK], tile_rank[NUD_PAGE], card_rank; /* the ranks of card, tile_id and card_id */
+    int fuse_on;                          /* the album's fusion: 0 none, 1 too few copies, 2 it can be done, 3 it asks, 4 it tells */
+    char fuse[96];
+    int reveal;                           /* the card under the cursor has just been fused: the reveal's step + 1, 0 none */
     char x_label[8], ap_label[8], hp_label[8];
     int list_n;                           /* the list's page: its rows */
     int list_id[NUD_ROWS], list_count[NUD_ROWS];

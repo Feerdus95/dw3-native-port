@@ -266,6 +266,7 @@ const Lang LANG_EN = {
         [O_STEAL_PITY] = {"Steal pity", "Every failed steal against a kind of enemy adds 1% to the next try against it, until you steal (or close the game)."},
         [O_TAMER_LEVEL] = {"Tamer level", "The partners' EXP levels up the Tamer: points for a skill tree (TAMER, field menu). Stats go up to 9999, HP and MP to 30000."},
         [O_FISHING_PRECISE] = {"Fishing stops at once", "The fishing cursor stops where it is when you press X. In the original it slides on a little."},
+        [O_CARD_RARITIES] = {"Card ranks", "Spare copies of a card can be fused in the album into R, SR, SSR and UR. Only its looks change."},
         [O_SAVE_ANYWHERE] = {"Save anywhere", "Adds a SAVE row to the field menu so you can save wherever you stand, not only at save points. Loading puts you back in the same spot."},
         [O_CUSTOM_EFFECTS] = {"Custom effects", "Plays the 2D battle effects' own images (data/mods/effects) instead of the game's. Switches in game."},
         [O_EFFECT_RECIPES] = {"Dynamic impacts", "Hits and impacts change with the attacker's level, critical hits and the element's advantage. Switches in game."},

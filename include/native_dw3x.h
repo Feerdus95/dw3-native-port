@@ -10,7 +10,8 @@
    TAMR      prefix  char name[24]  u32 seconds played  s32 exp[8]  u8 partners (8)  u8 stats (19)  u8 pad[2]  s16 over[8][19]:
              what the partners' stats pass the original's limits by (native_tamer.h), and what tells their game from another.
              u8 streak  u8 skills  u8 prizes  u8 told  u8 rank[skills]: the Tamer's (native_tamer_tree.h), by their place in the tree; a file
-             from before them ends at over. More may follow; a port from before it keeps it as one it doesn't know
+             from before them ends at over. Then u16 cards (316)  u8 rank[(cards + 1) / 2]: the cards' ranks (native_cards.h), by id, 4 bits
+             each from the lowest; a file from before them ends there. More may follow; a port from before it keeps it as one it doesn't know
    NAMS      u32 count  count x { u32 identity, u8 len, char name[len] }: the forms' names, for a launcher without their mods
    All little-endian. A reader goes from section to section by their lengths and keeps the ones it doesn't know as they are. */
 #ifndef NATIVE_DW3X_H

@@ -50,6 +50,7 @@ typedef struct Forms {
 
 static Forms s_store, s_stage;
 static NativeExtra s_extra, s_stage_extra;
+#define TAMR_BYTES (DW3X_TAMR_SIZE + 4 + NTS_COUNT + 2 + (NATIVE_CARD_IDS + 1) / 2) /* a TAMR written now */
 static NativeExtra s_older, s_stage_older; /* only the TAMR: the one before an EARLIER one */
 static int s_staged;
 
@@ -339,6 +340,23 @@ static void read_gaug(const Dw3xSection *s, NativeExtra *e) {
     e->underground = s->length > DW3X_PREFIX + 16 && s->payload[DW3X_PREFIX + 16] <= 2 ? s->payload[DW3X_PREFIX + 16] : 0;
 }
 
+/* the cards' ranks at the end of a TAMR, after the Tamer's skills */
+static void read_cards(const Dw3xSection *s, NativeExtra *e) {
+    uint32_t at = DW3X_TAMR_SIZE + 4, n, i;
+
+    if (s->length < at || s->length - at < s->payload[DW3X_TAMR_SIZE + 1] + 2u) {
+        return;
+    }
+    at += s->payload[DW3X_TAMR_SIZE + 1];
+    n = s->payload[at] | (uint32_t)s->payload[at + 1] << 8, at += 2;
+    if (s->length - at < (n + 1) / 2) {
+        return;
+    }
+    for (i = 0; i < n && i < NATIVE_CARD_IDS; i++) {
+        e->cards[i] = s->payload[at + i / 2] >> i % 2 * 4 & 15;
+    }
+}
+
 /* a TAMR's into E; 0 when it isn't whole, or its table is another size */
 static int read_tamr(const Dw3xSection *s, NativeExtra *e) {
     const uint8_t *p = s->payload + DW3X_PREFIX;
@@ -365,6 +383,8 @@ static int read_tamr(const Dw3xSection *s, NativeExtra *e) {
             e->tamer.ranks[i] = p[4 + i];
         }
     }
+    memset(e->cards, 0, sizeof e->cards);
+    read_cards(s, e);
     return 1;
 }
 
@@ -385,7 +405,13 @@ static uint32_t put_tamr(uint8_t *p, const NativeExtra *e) {
     p += DW3X_TAMR_SIZE;
     p[0] = e->tamer.streak, p[1] = NTS_COUNT, p[2] = e->tamer.prizes, p[3] = e->tamer.told;
     memcpy(p + 4, e->tamer.ranks, NTS_COUNT);
-    return DW3X_TAMR_SIZE + 4 + NTS_COUNT;
+    p += 4 + NTS_COUNT;
+    p[0] = NATIVE_CARD_IDS & 255, p[1] = NATIVE_CARD_IDS >> 8;
+    memset(p + 2, 0, (NATIVE_CARD_IDS + 1) / 2);
+    for (i = 0; i < NATIVE_CARD_IDS; i++) {
+        p[2 + i / 2] |= (uint8_t)((e->cards[i] & 15) << i % 2 * 4);
+    }
+    return TAMR_BYTES;
 }
 
 /* Slot SLOT's sections of the side file, for the load native_forms_stage began: when one is the slot's save's (OK), the side
@@ -556,7 +582,7 @@ int native_dw3x_write(const unsigned char *old, unsigned old_size, int slot, uin
     size += DW3X_SECTION_HEAD + DW3X_PREFIX + 4 + (size_t)s_store.n * DW3X_FORM_RECORD + 3;
     size += DW3X_SECTION_HEAD + DW3X_PREFIX + 4 + 8 * DW3X_SELS_ENTRY + 3;
     size += DW3X_SECTION_HEAD + DW3X_PREFIX + 17 + 3;
-    size += DW3X_SECTION_HEAD + DW3X_TAMR_SIZE + 4 + NTS_COUNT + 3;
+    size += DW3X_SECTION_HEAD + TAMR_BYTES + 3;
     size += DW3X_SECTION_HEAD + 4 + (size_t)s_store.n * (5 + 255) + 3;
     if (size > 2 * (size_t)DW3X_FILE_MAX) {
         return state; /* past what a side file can be, whatever is left out of it: not asked for */

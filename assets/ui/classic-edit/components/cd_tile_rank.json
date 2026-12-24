@@ -1,0 +1,20 @@
+{
+ "component": "cd_tile_rank",
+ "size": [
+  40,
+  46
+ ],
+ "elements": [
+  {
+   "type": "image",
+   "id": "rank",
+   "x": -8,
+   "y": -8,
+   "w": 56,
+   "h": 62,
+   "filter": "nearest",
+   "bind": "{item}.rank_img",
+   "visible": "{item}.rank > 0"
+  }
+ ]
+}

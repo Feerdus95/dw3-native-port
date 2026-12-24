@@ -1,0 +1,158 @@
+--- a/src/cardgame/card_packs/card_grid.c
++++ b/src/cardgame/card_packs/card_grid.c
+@@ -27,6 +27,89 @@
+     }
+ }
+ 
++#ifdef NATIVE
++/* card_rarities: the pack's cards show their ranks (the buy screen's grid doesn't); one that has just come with SR or more stays covered until
++   the rest are seen, then they are turned one after the other, the least first */
++#define REVEAL_GAP 50 /* vsyncs from one to the next */
++static s32 packShown;
++static u8 packRaised[6];
++static s32 revealAt[6];
++static u8 revealHeard[6];
++
++void STCRDSHP_nativePack(const u8 *raised) {
++    s32 i;
++
++    packShown = raised != NULL;
++    for (i = 0; i < 6; i++) {
++        packRaised[i] = raised != NULL && raised[i];
++        revealHeard[i] = 0;
++    }
++}
++
++/* Whether the cards are all turned */
++s32 STCRDSHP_nativeShown(CardPackGrid *grid) {
++    return !packShown || grid->state == TASK_RUN;
++}
++
++/* 1: a card is still to be turned (from state 3 on, when the others show) */
++static s32 startReveals(CardPackGrid *grid) {
++    s32 count = 0;
++    s32 rank;
++    s32 i;
++
++    for (rank = NCR_SR; rank <= NCR_UR; rank++) {
++        for (i = 0; i < 6; i++) {
++            if (packShown && packRaised[i] && native_card_rank(grid->cards[i]) == rank) {
++                revealAt[i] = GFX.funcs.getTime() + count++ * REVEAL_GAP;
++            }
++        }
++    }
++    return count != 0;
++}
++
++static s32 isRevealed(CardPackGrid *grid, s32 i) {
++    return packShown && packRaised[i] && native_card_rank(grid->cards[i]) >= NCR_SR;
++}
++
++/* Card I's step: less than 0 waiting */
++static s32 revealStep(CardPackGrid *grid, s32 i) {
++    s32 step;
++
++    if (!isRevealed(grid, i)) {
++        return NATIVE_REVEAL_STEPS;
++    }
++    if (grid->state == TASK_DONE && grid->substate < 4) {
++        return -1;
++    }
++    step = (GFX.funcs.getTime() - revealAt[i] + NATIVE_REVEAL_TICKS) / NATIVE_REVEAL_TICKS - 1;
++    return step < 0 ? -1 : step < NATIVE_REVEAL_STEPS ? step : NATIVE_REVEAL_STEPS;
++}
++
++/* Turns them; cross or triangle, all at once */
++static void updateReveals(CardPackGrid *grid) {
++    s32 skip = PAD_PRESSED(PAD_CROSS) || PAD_PRESSED(PAD_TRIANGLE);
++    s32 left = 0;
++    s32 i;
++
++    for (i = 0; i < 6; i++) {
++        if (!isRevealed(grid, i)) {
++            continue;
++        }
++        if (skip && revealStep(grid, i) < 0) {
++            revealAt[i] = GFX.funcs.getTime();
++        }
++        if (!revealHeard[i] && revealStep(grid, i) >= 3) {
++            revealHeard[i] = 1;
++            SOUND.playSound(native_card_rank(grid->cards[i]) == NCR_SR ? SOUND_MENU_CONFIRM : SOUND_RECOVERY);
++        }
++        left += revealStep(grid, i) < 10;
++    }
++    if (left == 0) {
++        grid->state = TASK_RUN;
++    }
++}
++#endif
++
+ /* Turns the grid over to six new cards (grid->setCards): keeps the old ones to
+    draw while the slots turn */
+ void STCRDSHP_setCards(CardPackGrid *grid, s32 *cards) {
+@@ -82,6 +165,20 @@
+         row = i / 6;
+         x = col * 0x2A;
+         y = row * 0x36;
++#ifdef NATIVE
++        if (packShown && !previous) {
++            s32 step = revealStep(grid, i);
++
++            if (step < 4) { /* still its back */
++                if (step >= 0) {
++                    native_card_draw(grid->layer, grid->depth, NATIVE_CARD_FX(NCF_FLASH, native_card_rank(card), 0, native_reveal_flash(step)), x + 0x23, y + 0x44, ONE, ONE);
++                }
++                sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 6, x + 0x23, y + 0x44);
++                continue;
++            }
++            native_card_show(grid->layer, grid->depth, native_card_rank(card), NCR_NONE, i, x + 0x23, y + 0x44, step);
++        }
++#endif
+         drawer.setCard(card);
+         drawer.setCell(0, i);
+         drawer.draw(x + 0x27, y + 0x46);
+@@ -136,6 +233,11 @@
+     for (i = 0; i < grid->turned; i++) {
+         col = i % 6;
+         row = i / 6;
++#ifdef NATIVE
++        if (grid->substate >= 3 && isRevealed(grid, i)) {
++            continue; /* its back stays, drawn with the cards */
++        }
++#endif
+         sprite.setClutRow(grid->frame);
+         sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 6, col * 42 + 0x23, row * 54 + 0x44);
+     }
+@@ -186,10 +288,22 @@
+             if (GFX.funcs.getTime() - grid->time >= 2) {
+                 grid->time = GFX.funcs.getTime();
+                 if (++grid->frame >= 11) {
++#ifdef NATIVE
++                    if (startReveals(grid)) {
++                        grid->turned = 0;
++                        grid->substate = 4;
++                        break;
++                    }
++#endif
+                     grid->state = TASK_RUN;
+                 }
+             }
+             break;
++#ifdef NATIVE
++        case 4:
++            updateReveals(grid);
++            break;
++#endif
+         }
+         STCRDSHP_drawTurningSlots(grid);
+         if (grid->substate < 3) {
+@@ -208,6 +322,9 @@
+ CardPackGrid *STCRDSHP_createGrid(CardShop *owner, s32 *cards) {
+     CardPackGrid *grid = createTask(STCRDSHP_updateGrid, sizeof(CardPackGrid), 0);
+     s32 i;
++#ifdef NATIVE
++    STCRDSHP_nativePack(NULL);
++#endif
+ 
+     grid->setCards = STCRDSHP_setCards;
+     grid->hide = STCRDSHP_hideCards;

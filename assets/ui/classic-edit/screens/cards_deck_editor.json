@@ -958,6 +958,57 @@
        "corners": "bl"
       },
       {
+       "type": "repeat",
+       "id": "ranks_w",
+       "list": "deck.card",
+       "component": "cd_cell_rank",
+       "max": 40,
+       "x": 11,
+       "y": 61,
+       "layout": "grid",
+       "cols": 9,
+       "gap": 0
+      },
+      {
+       "type": "image",
+       "id": "rank_w0",
+       "x": 11,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "bind": "deck.card[0].rank_img",
+       "visible": "deck.card > 0 && deck.card[0].rank > 0",
+       "cut": 5,
+       "corners": "tl"
+      },
+      {
+       "type": "image",
+       "id": "rank_w8",
+       "x": 267,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "bind": "deck.card[8].rank_img",
+       "visible": "deck.card > 8 && deck.card[8].rank > 0",
+       "cut": 5,
+       "corners": "tr"
+      },
+      {
+       "type": "image",
+       "id": "rank_w36",
+       "x": 11,
+       "y": 189,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "bind": "deck.card[36].rank_img",
+       "visible": "deck.card > 36 && deck.card[36].rank > 0",
+       "cut": 5,
+       "corners": "bl"
+      },
+      {
        "type": "nine",
        "id": "ring0",
        "src": "frames/cd_ring.png",
@@ -1836,6 +1887,29 @@
          },
          "frame": "deck.card_cell",
          "visible": "deck.card_sheet == 4"
+        },
+        {
+         "type": "group",
+         "id": "g_rank_grid_w",
+         "x": 314,
+         "y": 87,
+         "w": 96,
+         "h": 108,
+         "clip": true,
+         "visible": "deck.card_rank > 0",
+         "children": [
+          {
+           "type": "image",
+           "id": "rank_grid_w",
+           "x": -8,
+           "y": -8,
+           "w": 112,
+           "h": 124,
+           "filter": "nearest",
+           "bind": "deck.card_rank_img",
+           "visible": "deck.card_rank > 0"
+          }
+         ]
         }
        ],
        "w": 426,
@@ -2310,6 +2384,29 @@
          },
          "frame": "deck.card_cell",
          "visible": "deck.card_sheet == 4"
+        },
+        {
+         "type": "group",
+         "id": "g_rank_list_w",
+         "x": 226,
+         "y": 48,
+         "w": 96,
+         "h": 108,
+         "clip": true,
+         "visible": "deck.card_rank > 0",
+         "children": [
+          {
+           "type": "image",
+           "id": "rank_list_w",
+           "x": -8,
+           "y": -8,
+           "w": 112,
+           "h": 124,
+           "filter": "nearest",
+           "bind": "deck.card_rank_img",
+           "visible": "deck.card_rank > 0"
+          }
+         ]
         },
         {
          "type": "image",
@@ -3320,6 +3417,29 @@
        "visible": "deck.card_sheet == 4"
       },
       {
+       "type": "group",
+       "id": "g_rank_info_n",
+       "x": 8,
+       "y": 3,
+       "w": 48,
+       "h": 54,
+       "clip": true,
+       "visible": "deck.card_rank > 0",
+       "children": [
+        {
+         "type": "image",
+         "id": "rank_info_n",
+         "x": -4,
+         "y": -4,
+         "w": 56,
+         "h": 62,
+         "filter": "nearest",
+         "bind": "deck.card_rank_img",
+         "visible": "deck.card_rank > 0"
+        }
+       ]
+      },
+      {
        "type": "text",
        "id": "t223",
        "x": 62,
@@ -3848,6 +3968,57 @@
        },
        "frame": "deck.card[36].cell",
        "visible": "deck.card[36].at == 4 && deck.card > 36",
+       "cut": 5,
+       "corners": "bl"
+      },
+      {
+       "type": "repeat",
+       "id": "ranks_n",
+       "list": "deck.card",
+       "component": "cd_cell_rank",
+       "max": 40,
+       "x": 16,
+       "y": 61,
+       "layout": "grid",
+       "cols": 9,
+       "gap": 0
+      },
+      {
+       "type": "image",
+       "id": "rank_n0",
+       "x": 16,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "bind": "deck.card[0].rank_img",
+       "visible": "deck.card > 0 && deck.card[0].rank > 0",
+       "cut": 5,
+       "corners": "tl"
+      },
+      {
+       "type": "image",
+       "id": "rank_n8",
+       "x": 272,
+       "y": 61,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "bind": "deck.card[8].rank_img",
+       "visible": "deck.card > 8 && deck.card[8].rank > 0",
+       "cut": 5,
+       "corners": "tr"
+      },
+      {
+       "type": "image",
+       "id": "rank_n36",
+       "x": 16,
+       "y": 189,
+       "w": 32,
+       "h": 32,
+       "filter": "nearest",
+       "bind": "deck.card[36].rank_img",
+       "visible": "deck.card > 36 && deck.card[36].rank > 0",
        "cut": 5,
        "corners": "bl"
       },
@@ -4396,6 +4567,29 @@
          },
          "frame": "deck.card_cell",
          "visible": "deck.card_sheet == 4"
+        },
+        {
+         "type": "group",
+         "id": "g_rank_list_n",
+         "x": 211,
+         "y": 48,
+         "w": 96,
+         "h": 108,
+         "clip": true,
+         "visible": "deck.card_rank > 0",
+         "children": [
+          {
+           "type": "image",
+           "id": "rank_list_n",
+           "x": -8,
+           "y": -8,
+           "w": 112,
+           "h": 124,
+           "filter": "nearest",
+           "bind": "deck.card_rank_img",
+           "visible": "deck.card_rank > 0"
+          }
+         ]
         },
         {
          "type": "image",

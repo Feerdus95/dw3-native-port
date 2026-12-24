@@ -1,0 +1,48 @@
+{
+ "component": "cd_tile_ring",
+ "size": [
+  40,
+  46
+ ],
+ "elements": [
+  {
+   "type": "image",
+   "id": "rays",
+   "x": -44,
+   "y": -44,
+   "w": 128,
+   "h": 134,
+   "filter": "nearest",
+   "bind": "deck.rays_img",
+   "visible": "deck.slot_sel == {index} && deck.reveal > 0"
+  },
+  {
+   "type": "image",
+   "id": "flash",
+   "x": -8,
+   "y": -8,
+   "w": 56,
+   "h": 62,
+   "filter": "nearest",
+   "bind": "deck.flash_img",
+   "visible": "deck.slot_sel == {index} && deck.reveal > 0"
+  },
+  {
+   "type": "nine",
+   "id": "n473",
+   "src": "frames/cd_ring.png",
+   "x": -2,
+   "y": -2,
+   "w": 44,
+   "h": 50,
+   "slice": [
+    6,
+    6,
+    6,
+    6
+   ],
+   "filter": "nearest",
+   "visible": "deck.slot_sel == {index}"
+  }
+ ]
+}

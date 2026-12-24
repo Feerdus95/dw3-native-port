@@ -13,6 +13,9 @@ the theme (classic) every patch is inert and the game draws as before.
 | `cards_deck_name` | `deck_editor/name_entry.c` (wraps STCRDDEK's `drawKeyboard` only; Japanese keyboard keeps the original) | name[], cursor, column/row, active, messageScale |
 | `cards_deck_album` | `album/album.c` (`STCRDABM_pushAlbum`) | page, slot, active, pageHasCards, fade, infoFade, GAME.cardsSeen, STCRDSHP_packs (`deck.card_packs`) |
 
+`card_rarities` (docs/card-ranks.md): the ranks' looks are image bindings (`rank_img`, `card_rank_img`, `badge_img`, `flash_img`, `rays_img`), and the album's
+rings are a list of their own (`cd_tile_ring`) after the ranks', so that nothing covers the cursor. The UI Studio shows them empty.
+
 Card colour, kind, points, AP and HP come from the disc (`ui_card_info`) by id. The editor's scroll bar is kept with no width
 (`setX(..., 0)`). The duel's folder choice hides every text window while it shows (the battle's title window 5 too).
 

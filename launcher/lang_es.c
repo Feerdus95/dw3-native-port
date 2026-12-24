@@ -266,6 +266,7 @@ const Lang LANG_ES = {
         [O_STEAL_PITY] = {"Robo acumulativo", "Cada robo fallado contra un tipo de enemigo suma 1 % al próximo intento contra él, hasta que robes (o cierres el juego)."},
         [O_TAMER_LEVEL] = {"Nivel de Tamer", "La EXP de los compañeros sube de nivel al Tamer: puntos para un árbol de habilidades (TAMER, menú de campo). Stats hasta 9999, HP y MP hasta 30000."},
         [O_FISHING_PRECISE] = {"Pesca precisa", "El cursor de la pesca se detiene donde está al pulsar X. En el original sigue de largo un poco."},
+        [O_CARD_RARITIES] = {"Rangos de cartas", "Las copias repetidas se fusionan en el álbum para subir la carta a R, SR, SSR y UR. Solo cambia su aspecto."},
         [O_SAVE_ANYWHERE] = {"Guardar donde sea", "Añade una fila GUARDAR al menú del campo para guardar donde estés, no solo en los puntos de guardado. Al cargar vuelves al mismo sitio."},
         [O_CUSTOM_EFFECTS] = {"Efectos propios", "Usa las imágenes propias de los efectos 2D de combate (data/mods/effects) en vez de las del juego. Se cambia en el juego."},
         [O_EFFECT_RECIPES] = {"Impactos dinámicos", "Los golpes y las técnicas cambian según el nivel del atacante, los críticos y la ventaja de elemento. Se cambia en el juego."},

@@ -12,3 +12,13 @@
      initSpriteDrawer(&sprite);
      sprite.setTexture(0x280, 0);
      sprite.setLayerId(task->layer, task->depth);
+@@ -28,6 +33,9 @@
+         sheet = FILE_CACHE.getEntry(STCRDDEK_SPRITES);
+         x = col * 32 + 0x10;
+         y = row * 32 + 0x3A;
++#ifdef NATIVE
++        native_card_draw(task->layer, task->depth, NATIVE_CARD_FX(NCF_SMALL, native_card_rank(GAME.decks[task->editor->deck].cards[i]), i, 0), x, y, ONE, ONE);
++#endif
+         sprite.draw(sheet, card.card->color + 0x52, x, y);
+         card.setCell(col, row);
+         card.draw(x, y);

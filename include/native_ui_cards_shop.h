@@ -70,6 +70,7 @@ typedef struct {
     char help_text[2][64];         /* "Open which booster?" or "Opened booster.", then "[triangle] Button: Back" */
     int opened;                    /* 1: a pack's six cards are out and their panel is open */
     int seen;                      /* 1: the card under the cursor has been seen (else the game shows nothing of it) */
+    int rank;                      /* its rank (native_cards.h), 0 none */
     NativeUiCardInfo card;
 } NativeUiCardPacks;
 void native_ui_cardshop_packs(const NativeUiCardPacks *p);

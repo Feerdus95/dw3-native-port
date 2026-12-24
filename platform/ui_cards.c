@@ -23,6 +23,35 @@ UiTex *ui_prompt_tex(int bit) {
     return tex[bit];
 }
 
+UiTex *ui_card_fx(int fx) {
+    enum { KEPT = 64 }; /* the editor's 40 cards take 32 */
+    static struct {
+        UiTex *tex;
+        int fx, step;
+        Uint64 used;
+    } *kept;
+    static Uint64 clock;
+    int step = card_fx_step(), w, h, margin, i, at = -1;
+
+    if ((fx & 7) == NCR_NONE || (kept == NULL && (kept = SDL_calloc(KEPT, sizeof *kept)) == NULL)) return NULL;
+    card_fx_size(fx, &w, &h, &margin);
+    for (i = 0; i < KEPT && !(kept[i].tex != NULL && kept[i].fx == fx); i++) {
+        if (kept[i].tex != NULL && (kept[i].tex->w != w || kept[i].tex->h != h)) continue;
+        if (at < 0 || kept[i].used < kept[at].used) at = i;
+    }
+    if (i < KEPT) at = i;
+    else if (at < 0 || (kept[at].tex == NULL && (kept[at].tex = ui_tex_new(w, h)) == NULL)) return NULL;
+    else kept[at].fx = fx, kept[at].step = -1;
+    if (kept[at].step != step) {
+        UiTex *t = kept[at].tex;
+
+        card_fx_pixels(fx, step, t->px, w * 4);
+        t->nearest = 1, t->gen++, t->dy0 = 0, t->dy1 = h, kept[at].step = step;
+    }
+    kept[at].used = ++clock;
+    return kept[at].tex;
+}
+
 /* controls_shoulder_text's full-width letters (82 60+ upper case, 82 4F+ digits) as plain ones */
 const char *ui_shoulder_text(int k) {
     static char key[4][8];

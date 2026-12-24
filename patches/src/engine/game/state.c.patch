@@ -1,6 +1,6 @@
 --- a/src/engine/game/state.c
 +++ b/src/engine/game/state.c
-@@ -1,9 +1,18 @@
+@@ -1,9 +1,19 @@
  #include "engine/game.h"
  #include "field/field_map.h"
  
@@ -15,11 +15,12 @@
 +    STSTATUS_asukaShut = 0; /* the title calls this before a load too */
 +    native_forms_reset(); /* the port's extra forms (platform/forms.c) */
 +    native_stats_loaded(NULL);
++    native_cards_load(NULL);
 +#endif
  #if VERSION_US || VERSION_JP
      GAME.mode = MODE_OPENING;
      GAME.nextMode = MODE_OPENING;
-@@ -31,6 +40,9 @@
+@@ -31,6 +41,9 @@
          GAME.mode = GAME.nextMode;
          GAME.nextMode = 0;
          GAME.prevMode = prev;

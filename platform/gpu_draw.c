@@ -1125,6 +1125,9 @@ void gpu_gp0(const uint32_t *p, int n) {
     } else if (cmd == 0x1B) { /* the journal's picture of a field (native.h): the card alone */
         postcard_draw(p[0] & 0xFFFF, (float)(sx(p[1]) + g.ox), (float)(sy(p[1]) + g.oy), (float)(p[2] & 0x3FF), (float)(p[2] >> 16 & 0x1FF),
                       CLIP);
+    } else if (cmd == 0x1A) { /* a card's rank (native_cards.h): the card alone */
+        card_fx_draw(p[0] & 0xFFFFFF, s_map_a + (sx(p[1]) + g.ox - s_map_a) * s_map_s + s_map_d, (float)(sy(p[1]) + g.oy),
+                     (int16_t)p[2] / 4096.0f * s_map_s, (int16_t)(p[2] >> 16) / 4096.0f, CLIP);
     } else if (cmd == 0x1D) { /* an effect's own image (native.h): the card alone */
         native_effect_draw(p[0] & 0xFFFFFF, s_map_a + (sx(p[1]) + g.ox - s_map_a) * s_map_s, (float)(sy(p[1]) + g.oy), s_map_s,
                            CLIP);
@@ -1268,6 +1271,7 @@ static int cmd_words(const uint32_t *p) {
     if (cmd == 0x02) return 3;
     if (cmd == 0x1C) return 4; /* a battle shadow's triangle (native.h) */
     if (cmd == 0x1B) return 3; /* the journal's picture of a field (native.h) */
+    if (cmd == 0x1A) return 3; /* a card's rank (native_cards.h) */
     if (cmd == 0x1D) return 2; /* an effect's own image (native.h) */
     if (cmd == 0x1E) return 3; /* a drawing area's background (gpu.c) */
     if (cmd >= 0x80 && cmd < 0xA0) return 4;

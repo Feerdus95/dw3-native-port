@@ -1,11 +1,12 @@
 --- a/include/cardgame/album.h
 +++ b/include/cardgame/album.h
-@@ -84,6 +84,9 @@
+@@ -84,6 +84,10 @@
      /* 0x38 */ TextWindow *stat1;      /* card data [1] */
      /* 0x3C */ TextWindow *stat2Label;
      /* 0x40 */ TextWindow *stat2;      /* card data [2] */
 +#ifdef NATIVE
 +    TextWindow *packs; /* the boosters the card comes in: before the grid, as the windows are counted from the start */
++    TextWindow *fuse; /* card_rarities: the button, the next rank and the copies it takes */
 +#endif
      /* 0x44 */ CardAlbumGrid *grid;
      /* 0x48 */ ScreenFade *fader;

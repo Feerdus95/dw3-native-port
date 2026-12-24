@@ -1,6 +1,6 @@
 --- a/src/cardgame/card_packs/pack_open.c
 +++ b/src/cardgame/card_packs/pack_open.c
-@@ -2,6 +2,73 @@
+@@ -2,6 +2,74 @@
  
  #include "cardgame/card_packs.h"
  
@@ -42,7 +42,8 @@
 +    STCRDSHP_nativeString(TEXT_CARD_SHOP, 4, p.help_text[1], sizeof p.help_text[1]);
 +    p.opened = open->fades[3].level == ONE && (state == 12 || state == 13);
 +    card = open->cards[open->card];
-+    p.seen = card > 0 && card < CARD_PACK_IDS && GAME.cardsSeen[card] != 0;
++    p.seen = card > 0 && card < CARD_PACK_IDS && GAME.cardsSeen[card] != 0 && (win->grid == NULL || STCRDSHP_nativeShown(win->grid));
++    p.rank = native_card_rank(card);
 +    STCRDSHP_nativeCard(&p.card, card);
 +    native_ui_cardshop_packs(&p);
 +    STCRDSHP_nativeHide(win->packs, 8, win->cursor);
@@ -74,7 +75,7 @@
  /* Creates the screen's windows and cursor */
  void STCRDSHP_createPackOpenWindows(CardPackOpen *open, CardPackOpenWindows *win) {
      s32 i;
-@@ -169,6 +236,13 @@
+@@ -169,6 +237,13 @@
      s32 kind;
      s32 frame;
  
@@ -88,3 +89,60 @@
      initSpriteDrawer(&sprite);
      sprite.setTexture(0x280, 0);
      sprite.setLayerId(open->layer, open->depth);
+@@ -263,6 +338,11 @@
+         } else {
+             sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xC, 0xC7, 0x92);
+         }
++#ifdef NATIVE
++        if (open->fades[3].level == ONE && open->substate == 13) {
++            native_card_draw(open->layer, open->depth - 1, NATIVE_CARD_FX(NCF_BADGE, native_card_rank(card), 0, 0), 0x62, 0x81, ONE, ONE);
++        }
++#endif
+         if (open->glowShown != 0) {
+             if (GFX.funcs.getTime() - open->glowTime >= 5) {
+                 open->glowTime = GFX.funcs.getTime();
+@@ -384,6 +464,9 @@
+     s32 index;
+     s32 i;
+     s32 slot;
++#ifdef NATIVE
++    u8 raised[6];
++#endif
+ 
+     STCRDSHP_funcs.updateFade(&open->fades[0]);
+     if (STCRDSHP_funcs.updateFade(&open->fades[1])) {
+@@ -402,9 +485,22 @@
+             slot = RANDOM.next() % 16;
+             open->cards[i] = STCRDSHP_packs[index].slots[i][slot];
+             GAME.funcs.addCards(open->cards[i], 1);
++#ifdef NATIVE
++            raised[i] = native_card_pull(open->cards[i]);
++            for (slot = 0; slot < i; slot++) { /* two of a card share the rank, so they are turned together */
++                if (open->cards[slot] == open->cards[i]) {
++                    raised[slot] = raised[i] |= raised[slot];
++                }
++            }
++#endif
+         }
+         GAME.items[pack]--;
+         win->grid = STCRDSHP_createGrid(open->shop, open->cards);
++#ifdef NATIVE
++        if (g_card_rarities) {
++            STCRDSHP_nativePack(raised);
++        }
++#endif
+         open->card = 0;
+         STCRDSHP_funcs.startFade(&open->fades[3], 1);
+         open->substate++;
+@@ -496,6 +592,11 @@
+         break;
+     case 12:
+         if (STCRDSHP_funcs.updateFade(&open->fades[3])) {
++#ifdef NATIVE
++            if (!STCRDSHP_nativeShown(win->grid)) {
++                break; /* its name would tell a card still covered */
++            }
++#endif
+             STCRDSHP_showPackCard(open, win, 1);
+             if (win->grid->state == TASK_RUN) {
+                 open->glowShown = 1;

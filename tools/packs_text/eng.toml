@@ -506,4 +506,9 @@ strings = [
 	"Reset {2} for {1} BIT?",
 	"Another skill you have needs this one.",
 	"Not in any booster",
+	"Fuse {1} {2}/{3}",
+	"[cross] {1} {2}/{3}",
+	"Fuse {1} copies into {2}?",
+	"It takes {1} copies: 4 always stay.",
+	"Now it's {1}!",
 ]

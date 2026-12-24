@@ -48,7 +48,8 @@ static const char *without_key(const char *s) {
     return out;
 }
 
-enum { K_NUM, K_NUM2, K_STR, K_LIST, K_IMG, K_HAS_IMG, K_SHOULDER, K_NOKEY, K_HAS_UP, K_HAS_DOWN, K_SCROLLS, K_CARD, K_ROW_CARD, K_SET, K_SHEET, K_CELL, K_GRID_SHEET, K_TILE_SHEET };
+enum { K_NUM, K_NUM2, K_STR, K_LIST, K_IMG, K_HAS_IMG, K_SHOULDER, K_NOKEY, K_HAS_UP, K_HAS_DOWN, K_SCROLLS, K_CARD, K_ROW_CARD, K_SET, K_SHEET, K_CELL, K_GRID_SHEET, K_TILE_SHEET, K_FX };
+enum { FX_CARD, FX_TILE, FX_BIG, FX_BADGE, FX_FLASH, FX_RAYS }; /* K_FX's (the offset's place) */
 enum { C_COLOR, C_KIND, C_POINTS, C_AP, C_HP, C_STATS }; /* K_CARD / K_ROW_CARD: what of the card (the offset's place) */
 
 /* The five Digimon cards that show their effect where the others show AP and HP (STCRDDEK_showEditorWindows) */
@@ -116,6 +117,20 @@ static int card_value(int id, int what) {
     X("deck.card_name", UI_T_STR, 0, 0, "Its name", K_STR, O(card_name), 0, 0, 0) \
     X("deck.card_effect1", UI_T_STR, 0, 0, "Its effect, first line", K_STR, O(card_effect[0]), 0, 0, 0) \
     X("deck.card_effect2", UI_T_STR, 0, 0, "Its effect, second line", K_STR, O(card_effect[1]), 0, 0, 0) \
+    X("deck.ranks", UI_T_NUM, 0, 1, "1: card_rarities is on", K_NUM, O(ranks), 0, 0, 0) \
+    X("deck.x_img", UI_T_IMG, 0, 0, "The cross's prompt as the rest of the menus show it", K_IMG, 14, 0, 0, 0) \
+    X("deck.card[].rank", UI_T_NUM, 0, 4, "Its rank (card_rarities): 0 none, 1 R, 2 SR, 3 SSR, 4 UR", K_NUM, O(rank), sizeof(int), NUD_DECK, 0) \
+    X("deck.card[].rank_img", UI_T_IMG, 0, 0, "Its rank's look, over the grid's picture: 32 x 32, moving", K_FX, FX_CARD, 0, NUD_DECK, 0) \
+    X("deck.tile[].rank", UI_T_NUM, 0, 4, "The rank of a slot's card, 0 none or not seen", K_NUM, O(tile_rank), sizeof(int), NUD_PAGE, 0) \
+    X("deck.tile[].rank_img", UI_T_IMG, 0, 0, "Its look, over the slot's card: 56 x 62, 8 px round the card's 40 x 46", K_FX, FX_TILE, 0, NUD_PAGE, 0) \
+    X("deck.card_rank", UI_T_NUM, 0, 4, "The rank of the card the panels show", K_NUM, O(card_rank), 0, 0, 0) \
+    X("deck.card_rank_img", UI_T_IMG, 0, 0, "Its look: 56 x 62 as the slots', with nothing past the card's right side", K_FX, FX_BIG, 0, 0, 0) \
+    X("deck.badge_img", UI_T_IMG, 0, 0, "The letters of its rank, 24 x 11", K_FX, FX_BADGE, 0, 0, 0) \
+    X("deck.reveal", UI_T_NUM, 0, 15, "A fusion's light on the card under the cursor: its step, from 1; 0 none", K_NUM, O(reveal), 0, 0, 0) \
+    X("deck.flash_img", UI_T_IMG, 0, 0, "The light over that card, 56 x 62 as its look", K_FX, FX_FLASH, 0, 0, 0) \
+    X("deck.rays_img", UI_T_IMG, 0, 0, "Its rays, 128 x 134: 44 px round the card", K_FX, FX_RAYS, 0, 0, 0) \
+    X("deck.fuse_on", UI_T_NUM, 0, 4, "The album's fusion: 0 none, 1 too few copies, 2 cross asks, 3 it asks (cross, triangle), 4 it tells how it went", K_NUM, O(fuse_on), 0, 0, 0) \
+    X("deck.fuse", UI_T_STR, 0, 0, "Its text", K_STR, O(fuse), 0, 0, 0) \
     X("deck.copies", UI_T_NUM, 0, 99, "The album: how many of it the player has", K_NUM, O(copies), 0, 0, 0) \
     X("deck.card_packs", UI_T_STR, 0, 0, "The album: the boosters it comes in, or that none has it", K_STR, O(card_packs), 0, 0, 0) \
     X("deck.x_label", UI_T_STR, 0, 0, "The game's 'X' before a count", K_STR, O(x_label), 0, 0, 0) \
@@ -195,6 +210,23 @@ static int list_len(const char *name) {
     return 0;
 }
 
+/* a rank's picture; the card just fused keeps the one it had until the light covers it */
+static UiTex *rank_tex(int what, int r) {
+    int step = s_d.reveal > 0 ? s_d.reveal - 1 : NATIVE_REVEAL_STEPS, fresh = what == FX_TILE ? r == s_d.slot_sel : what != FX_CARD;
+    int rank = what == FX_CARD ? s_d.rank[r] : what == FX_TILE ? s_d.tile_rank[r] : s_d.card_rank;
+
+    if (fresh && step < 4 && what <= FX_BADGE) rank--;
+    if (rank <= NCR_NONE) return NULL;
+    switch (what) {
+    case FX_CARD: return ui_card_fx(NATIVE_CARD_FX(NCF_SMALL, rank, r, 0));
+    case FX_TILE: return ui_card_fx(NATIVE_CARD_FX(NCF_CARD, rank, r, fresh ? native_reveal_halo(step) : 0));
+    case FX_BIG: return ui_card_fx(NATIVE_CARD_FX(NCF_CARD, rank, 0, native_reveal_halo(step)) | NCF_NARROW);
+    case FX_BADGE: return ui_card_fx(NATIVE_CARD_FX(NCF_BADGE, rank, 0, 0));
+    case FX_FLASH: return native_reveal_flash(step) ? ui_card_fx(NATIVE_CARD_FX(NCF_FLASH, rank, 0, native_reveal_flash(step))) : NULL;
+    default: return step >= 4 && step < 9 && rank >= NCR_SR ? ui_card_fx(NATIVE_CARD_FX(NCF_RAYS, rank, 0, step - 4)) : NULL;
+    }
+}
+
 static int get(int id, const int idx[2], UiValue *o) {
     const char *base = (const char *)&s_d;
     int rows = META[id].rows ? META[id].rows : 1, r = idx[0] < 0 ? 0 : idx[0] >= rows ? rows - 1 : idx[0];
@@ -214,6 +246,7 @@ static int get(int id, const int idx[2], UiValue *o) {
         o->num = r == 0 || r == 8 || r == 36 || s_d.card[r] <= 0 ? -1 : (s_d.card[r] - 1) / 64;
         return 1;
     case K_TILE_SHEET: o->num = s_d.tile_seen[r] && s_d.tile_id[r] > 0 ? (s_d.tile_id[r] - 1) / 64 : -1; return 1;
+    case K_FX: o->img = rank_tex((int)META[id].off, r); return 1;
     case K_SET: o->num = base[META[id].off + (size_t)r * META[id].stride] != 0; return 1;
     case K_NOKEY: o->str = without_key(base + META[id].off); return 1;
     case K_LIST: o->num = list_len(DEFS[id].name); return 1;

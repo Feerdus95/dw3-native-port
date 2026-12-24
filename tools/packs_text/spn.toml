@@ -506,4 +506,9 @@ strings = [
 	"¿Quitar {2} por {1} BIT?",
 	"Otra habilidad que tienes necesita esta.",
 	"En ninguna Expansión",
+	"Fusión {1} {2}/{3}",
+	"[cross] {1} {2}/{3}",
+	"¿Fusionar {1} copias en {2}?",
+	"Hacen falta {1} copias: 4 siempre quedan.",
+	"¡Ahora es {1}!",
 ]

@@ -266,6 +266,7 @@ const Lang LANG_DE = {
         [O_STEAL_PITY] = {"Diebstahl-Bonus", "Jeder misslungene Diebstahl gegen eine Gegnerart gibt +1 % für den nächsten Versuch gegen sie, bis zum Erfolg (oder Spielende)."},
         [O_TAMER_LEVEL] = {"Tamer-Level", "Die EXP der Partner lässt den Tamer aufsteigen: Punkte für einen Talentbaum (TAMER, Feldmenü). Werte bis 9999, KP und MP bis 30000."},
         [O_FISHING_PRECISE] = {"Präzises Angeln", "Der Angel-Cursor hält beim Druck auf X sofort an. Im Original rutscht er noch etwas weiter."},
+        [O_CARD_RARITIES] = {"Kartenränge", "Gleiche Karten lassen sich im Album zu R, SR, SSR und UR fusionieren. Nur das Aussehen ändert sich."},
         [O_SAVE_ANYWHERE] = {"Überall speichern", "Fügt dem Feldmenü eine Zeile SPEICHERN hinzu: speichern, wo du stehst, nicht nur an Speicherpunkten. Beim Laden stehst du wieder dort."},
         [O_CUSTOM_EFFECTS] = {"Eigene Effekte", "Nutzt die eigenen Bilder der 2D-Kampfeffekte (data/mods/effects) statt der des Spiels. Im Spiel umschaltbar."},
         [O_EFFECT_RECIPES] = {"Dynamische Treffer", "Treffer und Techniken ändern sich mit Level des Angreifers, kritischen Treffern und Elementvorteil. Im Spiel umschaltbar."},

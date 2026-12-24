@@ -1,6 +1,6 @@
 --- a/src/cardgame/deck_editor/editor.c
 +++ b/src/cardgame/deck_editor/editor.c
-@@ -3,6 +3,79 @@
+@@ -3,6 +3,81 @@
  
  #include "cardgame/deck_editor.h"
  
@@ -34,6 +34,7 @@
 +    }
 +    for (i = 0; i < 40; i++) {
 +        d.card[i] = GAME.decks[task->deck].cards[i];
++        d.rank[i] = native_card_rank(d.card[i]);
 +    }
 +    /* the cards task lives from substate 2 (made in 1) until 20, 30 or 50 end it */
 +    d.dealt = sub >= 2 && sub < 20 ? children->cards->count : 0;
@@ -50,6 +51,7 @@
 +    if (id > 0 && (list ? task->panels[3].level != 0 : d.open)) {
 +        d.has_card = 1;
 +        d.card_id = id;
++        d.card_rank = native_card_rank(id);
 +        STCRDDEK_nativeText(TEXT_CARD_NAMES, id, d.card_name, sizeof d.card_name);
 +        STCRDDEK_nativeLines(TEXT_CARD_EFFECTS, id, d.card_effect[0], d.card_effect[1], sizeof d.card_effect[0]);
 +    }
@@ -80,7 +82,7 @@
  /* Creates the editor's windows: the title, the deck's name and counts of each
     kind, the hint, the card under the cursor's name, numbers and text, the
     list's lines and cursor, the same for the list's card, and the message */
-@@ -238,6 +311,11 @@
+@@ -238,6 +313,11 @@
      s32 id;
      s32 kind;
  
@@ -92,7 +94,7 @@
      initSpriteDrawer(&sprite);
      sprite.setTexture(0x280, 0);
      sprite.setLayerId(task->layer, task->depth - 2);
-@@ -774,6 +852,9 @@
+@@ -774,6 +854,9 @@
      case TASK_RUN:
          STCRDDEK_stepEditor(task, children);
          STCRDDEK_drawEditor(task);

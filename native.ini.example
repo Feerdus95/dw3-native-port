@@ -387,3 +387,7 @@ proxy_percent = 0
 tamer_level = 0
 # 1: the fishing gauge's cursor stops where it is when X is pressed, instead of slowing down first.
 fishing_precise = 0
+# 1: cards have a rank, R, SR, SSR or UR, that all the copies of one share. X in the album fuses the ones left over (4 always stay): 2, 3, 4 and 5
+# of them, rank by rank. A booster's card comes with one now and then. Only the looks change. The ranks go to saves/card1.dw3x, not to the
+# memory card.
+card_rarities = 0

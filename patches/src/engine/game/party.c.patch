@@ -1,6 +1,6 @@
---- a/src/engine/game/party.c	2026-11-16 13:29:44.054522500 -0300
-+++ b/src/engine/game/party.c	2026-11-16 13:35:01.077746400 -0300
-@@ -46,17 +46,104 @@
+--- a/src/engine/game/party.c
++++ b/src/engine/game/party.c
+@@ -46,18 +46,189 @@
      return GAME.party[index];
  }
  
@@ -102,6 +102,91 @@
 +#ifdef MENU_EDITOR
 +    editorParty();
 +#endif
++}
++
++#ifdef NATIVE
++/* card_rarities (native_cards.h). A rank belongs to a card's number, so to all its copies, in the folders too */
++static u8 cardRanks[NATIVE_CARD_IDS];
++
++void native_cards_load(const u8 *ranks) {
++    s32 i;
++
++    for (i = 0; i < NATIVE_CARD_IDS; i++) {
++        cardRanks[i] = ranks != NULL && ranks[i] <= NCR_UR ? ranks[i] : NCR_NONE;
++    }
++}
++
++void native_cards_save(u8 *ranks) {
++    __builtin_memcpy(ranks, cardRanks, NATIVE_CARD_IDS);
++}
++
++s32 native_card_rank(s32 card) {
++    return g_card_rarities && card > 0 && card < NATIVE_RANKED ? cardRanks[card] : NCR_NONE;
++}
++
++s32 native_card_cost(s32 card) {
++    static const u8 COST[] = {2, 3, 4, 5, 0}; /* 14 in all; with the 4 kept, never past CARD_COPIES_MAX */
++
++    return g_card_rarities && card > 0 && card < NATIVE_RANKED ? COST[cardRanks[card]] : 0;
++}
++
++s32 native_card_fuse(s32 card) {
++    s32 cost = native_card_cost(card);
++
++    if (cost == 0 || GAME.cards[card] < cost + NATIVE_CARD_KEEP) {
++        return 0;
++    }
++    GAME.cards[card] -= cost;
++    cardRanks[card]++;
++    return 1;
++}
++
++s32 native_card_pull(s32 card) {
++    static const u8 ODDS[] = {80, 25, 8, 2}; /* R to UR, of 1000 */
++    s32 roll;
++    s32 rank;
++
++    if (!g_card_rarities || card <= 0 || card >= NATIVE_RANKED) {
++        return 0;
++    }
++    roll = RANDOM.next() * 1000 / RANDOM_COUNT;
++    for (rank = NCR_UR; rank > NCR_NONE && roll >= ODDS[rank - 1]; rank--) {
++        roll -= ODDS[rank - 1];
++    }
++    if (rank <= cardRanks[card]) {
++        return 0;
++    }
++    cardRanks[card] = rank;
++    return 1;
++}
++
++void native_card_draw(s32 layer, s32 depth, s32 fx, s32 x, s32 y, s32 scaleX, s32 scaleY) {
++    Layer *to = GFX.funcs.getLayer(layer);
++    u_long *prim = GFX.funcs.getPrim();
++
++    if ((fx & 7) == NCR_NONE) {
++        return;
++    }
++    setlen(prim, 3);
++    prim[1] = 0x1A000000 | fx;
++    prim[2] = (u16)x | (u32)(u16)y << 16;
++    prim[3] = (u16)scaleX | (u32)(u16)scaleY << 16;
++    addPrim(to->getOtEntry(to, depth), prim);
++    GFX.funcs.setPrim(prim + 4);
++}
++
++void native_card_show(s32 layer, s32 depth, s32 rank, s32 had, s32 variant, s32 x, s32 y, s32 step) {
++    if (step >= 0 && step < NATIVE_REVEAL_STEPS) { /* the first added is in front */
++        if (native_reveal_flash(step) != 0) {
++            native_card_draw(layer, depth, NATIVE_CARD_FX(NCF_FLASH, rank, 0, native_reveal_flash(step)), x, y, ONE, ONE);
++        }
++        if (step >= 4 && step < 9 && rank >= NCR_SR) {
++            native_card_draw(layer, depth, NATIVE_CARD_FX(NCF_RAYS, rank, 0, step - 4), x, y, ONE, ONE);
++        }
++    }
++    native_card_draw(layer, depth, NATIVE_CARD_FX(NCF_CARD, step >= 0 && step < 4 ? had : rank, variant, native_reveal_halo(step)), x, y, ONE, ONE);
  }
++#endif
  
  /* Gives `count` copies of a card (up to CARD_COPIES_MAX) and marks it seen */
+ void addCards(s32 card, s32 count) {

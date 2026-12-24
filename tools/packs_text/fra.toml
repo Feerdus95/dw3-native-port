@@ -506,4 +506,9 @@ strings = [
 	"Retirer {2} : {1} BIT ?",
 	"Un autre de tes talents en a besoin.",
 	"Dans aucun Booster",
+	"Fusion {1} {2}/{3}",
+	"[cross] {1} {2}/{3}",
+	"Fusionner {1} copies en {2} ?",
+	"Il faut {1} copies : 4 restent toujours.",
+	"Rang {1} atteint !",
 ]

@@ -4,6 +4,7 @@
 #ifndef NATIVE_FORMS_H
 #define NATIVE_FORMS_H
 #include "native_tamer.h"
+#include "native_cards.h"
 
 #define NATIVE_SAVE_BYTES 0x26C4 /* a slot's save, the EU's GAME_SAVE_SIZE: platform/memcard.c has no game headers */
 #define NATIVE_AREA_FORMS 66     /* records a card area holds: what the tail gets, the side file has no limit */
@@ -50,6 +51,7 @@ typedef struct NativeExtra {
     int exp[8];
     short over[8][NATIVE_STATS];
     NativeTamerSave tamer;     /* its skills: only the save's own count (over_from SAVE) */
+    unsigned char cards[NATIVE_CARD_IDS]; /* the cards' ranks (native_cards.h) */
 } NativeExtra;
 void native_extra_get(NativeExtra *out);   /* the slot just committed's; zeros when it had none */
 void native_extra_set(const NativeExtra *in);

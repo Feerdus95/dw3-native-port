@@ -47,7 +47,7 @@ static int page(int pages) {
     return pages ? s_buy.pages : s_buy.page;
 }
 
-enum { K_NUM, K_STR, K_OPTIONS, K_PACKS, K_CARD_NUM, K_CARD_STR, K_CUBE, K_PAGE, K_PAGES, K_HAS_PAGES, K_HAS_PREV, K_HAS_NEXT, K_KEY0, K_KEY1, K_HAS_KEY0,
+enum { K_BADGE, K_NUM, K_STR, K_OPTIONS, K_PACKS, K_CARD_NUM, K_CARD_STR, K_CUBE, K_PAGE, K_PAGES, K_HAS_PAGES, K_HAS_PREV, K_HAS_NEXT, K_KEY0, K_KEY1, K_HAS_KEY0,
        K_HAS_KEY1, K_KEY_TEXT0, K_KEY_TEXT1 };
 
 #define SH(f) offsetof(NativeUiCardShop, f)
@@ -116,7 +116,9 @@ enum { K_NUM, K_STR, K_OPTIONS, K_PACKS, K_CARD_NUM, K_CARD_STR, K_CUBE, K_PAGE,
     X("cardshop.help1", UI_T_STR, 0, 0, "Packs: the help's first line (which pack to open, or opened)", K_STR, 2, PA(help_text), 0, 0) \
     X("cardshop.help2", UI_T_STR, 0, 0, "Packs: its second line (the button to go back)", K_STR, 2, PA(help_text[1]), 0, 0) \
     X("cardshop.opened", UI_T_NUM, 0, 1, "Packs: 1 a pack's cards are out and their panel is open", K_NUM, 2, PA(opened), 0, 0) \
-    X("cardshop.seen", UI_T_NUM, 0, 1, "Packs: 1 the card under the cursor has been seen (else nothing of it shows)", K_NUM, 2, PA(seen), 0, 0)
+    X("cardshop.seen", UI_T_NUM, 0, 1, "Packs: 1 the card under the cursor has been seen (else nothing of it shows)", K_NUM, 2, PA(seen), 0, 0) \
+    X("cardshop.rank", UI_T_NUM, 0, 4, "Packs: its rank (card_rarities): 0 none, 1 R, 2 SR, 3 SSR, 4 UR", K_NUM, 2, PA(rank), 0, 0) \
+    X("cardshop.badge_img", UI_T_IMG, 0, 0, "Packs: the letters of its rank, 24 x 11", K_BADGE, 0, 0, 0, 0)
 
 #define DEF(name, type, lo, hi, desc, kind, part, off, stride, rows) {name, type, lo, hi, desc},
 #define META(name, type, lo, hi, desc, kind, part, off, stride, rows) {kind, part, off, stride, rows},
@@ -137,6 +139,7 @@ static int get(int id, const int idx[2], UiValue *o) {
     switch (META[id].kind) {
     case K_NUM: o->num = *(const int *)(base + META[id].off + (size_t)r * META[id].stride); return 1;
     case K_STR: o->str = base + META[id].off + (size_t)r * META[id].stride; return 1;
+    case K_BADGE: o->img = ui_card_fx(NATIVE_CARD_FX(NCF_BADGE, s_packs.rank, 0, 0)); return 1;
     case K_OPTIONS: o->num = 3; return 1;
     case K_PACKS: o->num = s_packs.count; return 1;
     case K_CARD_NUM: o->num = *(const int *)((const char *)c + META[id].off); return 1;

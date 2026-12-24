@@ -4,6 +4,7 @@
 #define NATIVE_H
 #include "native_forms.h"
 #include "native_tamer.h"
+#include "native_cards.h"
 
 /* The heap arena (platform/memory.c); the PSX had 0x800AB800-0x801FF000, ~1.3 MB.
    Bigger on purpose: room for mods and expansions. The file cache, which on the
@@ -518,6 +519,8 @@ int native_lobby_look(int set, int character); /* in a run's lobby scene of pack
 const unsigned char *rando_party_file(int fid, long *size); /* packs_file's: the scenes' texts with the drawn partners' greetings, or NULL */
 /* rando: chests */
 #define NATIVE_NO_BOOSTER 506 /* in native_packs_text: the album, a card no booster has */
+#define NATIVE_FUSE_TEXTS 507 /* in native_packs_text: the album's fusion (NFT_*). {1} the rank, {2} the copies had, {3} the ones it takes; or as said */
+enum { NFT_HINT, NFT_BUTTON /* with X's picture */, NFT_ASK /* {1} copies into {2} */, NFT_FEW /* it takes {1} */, NFT_DONE /* now it is {1} */ };
 #define NATIVE_RANDO_TEXTS 296 /* in native_packs_text: a chest's item, its bits, an auction's opening and sale, the last auction's */
 void *native_rando_talk(int entry); /* a changed chest's text, its line 0; NULL: ENTRY is the game's (rando_chests.c) */
 void *native_gain_line(const void *text, int entry, int now); /* line ENTRY of TEXT with its amount of BIT changed to NOW (rando_chests.c) */

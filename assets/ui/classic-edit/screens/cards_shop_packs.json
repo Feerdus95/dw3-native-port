@@ -420,6 +420,17 @@
        "overflow": "clip"
       },
       {
+       "type": "image",
+       "id": "badge",
+       "x": 128,
+       "y": 9,
+       "w": 24,
+       "h": 11,
+       "filter": "nearest",
+       "bind": "cardshop.badge_img",
+       "visible": "cardshop.rank > 0"
+      },
+      {
        "type": "text",
        "id": "ap_label",
        "x": 12,
@@ -1050,6 +1061,17 @@
        "size": 12,
        "color": "$ink",
        "overflow": "clip"
+      },
+      {
+       "type": "image",
+       "id": "badge",
+       "x": 128,
+       "y": 9,
+       "w": 24,
+       "h": 11,
+       "filter": "nearest",
+       "bind": "cardshop.badge_img",
+       "visible": "cardshop.rank > 0"
       },
       {
        "type": "text",

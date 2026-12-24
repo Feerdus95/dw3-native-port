@@ -69,7 +69,7 @@
  }
  
  /* Runs a sprite's animation for its state; sets bit 0 of spriteFlags while one runs */
-@@ -563,6 +615,10 @@
+@@ -563,14 +615,27 @@
  
  /* Draws a sprite and its marks, unless it is scaled to nothing */
  void CARDGAME_drawSprite(CardScreen *screen, CardSprite *sprite) {
@@ -80,8 +80,15 @@
      if (sprite->scaleX != 0 && sprite->scaleY != 0) {
          CARDGAME_drawSpriteHighlights(screen, sprite);
          CARDGAME_drawSpriteMarks(screen, sprite);
-@@ -571,6 +627,9 @@
+         CARDGAME_drawSpriteOrder(screen, sprite);
+         CARDGAME_drawSpriteEffect(screen, sprite);
          CARDGAME_drawSpriteDim(screen, sprite);
++#ifdef NATIVE
++        if (sprite->visible == 1 && sprite->index < 40) { /* the player's deck comes first in the list of cards: only it has ranks */
++            native_card_draw(0x100, 1, NATIVE_CARD_FX(NCF_CARD, native_card_rank(screen->cards[sprite->index] + 1), sprite->index, 0), sprite->x >> 8,
++                             sprite->y >> 8, sprite->scaleX, sprite->scaleY);
++        }
++#endif
          CARDGAME_drawSpriteCard(screen, sprite);
      }
 +#ifdef NATIVE

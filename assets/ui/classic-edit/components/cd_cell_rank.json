@@ -1,0 +1,20 @@
+{
+ "component": "cd_cell_rank",
+ "size": [
+  32,
+  32
+ ],
+ "elements": [
+  {
+   "type": "image",
+   "id": "rank",
+   "x": 0,
+   "y": 0,
+   "w": 32,
+   "h": 32,
+   "filter": "nearest",
+   "bind": "{item}.rank_img",
+   "visible": "{item}.rank > 0 && {item}.sheet >= 0"
+  }
+ ]
+}

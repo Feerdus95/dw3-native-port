@@ -603,6 +603,20 @@ deck.card_stats	number	0	1	1: AP and HP are shown, 0: its effect
 deck.card_name	text	0	0	Its name
 deck.card_effect1	text	0	0	Its effect, first line
 deck.card_effect2	text	0	0	Its effect, second line
+deck.ranks	number	0	1	1: card_rarities is on
+deck.x_img	image	0	0	The cross's prompt as the rest of the menus show it
+deck.card[].rank	number	0	4	Its rank (card_rarities): 0 none, 1 R, 2 SR, 3 SSR, 4 UR
+deck.card[].rank_img	image	0	0	Its rank's look, over the grid's picture: 32 x 32, moving
+deck.tile[].rank	number	0	4	The rank of a slot's card, 0 none or not seen
+deck.tile[].rank_img	image	0	0	Its look, over the slot's card: 56 x 62, 8 px round the card's 40 x 46
+deck.card_rank	number	0	4	The rank of the card the panels show
+deck.card_rank_img	image	0	0	Its look: 56 x 62 as the slots', with nothing past the card's right side
+deck.badge_img	image	0	0	The letters of its rank, 24 x 11
+deck.reveal	number	0	15	A fusion's light on the card under the cursor: its step, from 1; 0 none
+deck.flash_img	image	0	0	The light over that card, 56 x 62 as its look
+deck.rays_img	image	0	0	Its rays, 128 x 134: 44 px round the card
+deck.fuse_on	number	0	4	The album's fusion: 0 none, 1 too few copies, 2 cross asks, 3 it asks (cross, triangle), 4 it tells how it went
+deck.fuse	text	0	0	Its text
 deck.copies	number	0	99	The album: how many of it the player has
 deck.card_packs	text	0	0	The album: the boosters it comes in, or that none has it
 deck.x_label	text	0	0	The game's 'X' before a count
@@ -720,6 +734,8 @@ cardshop.help1	text	0	0	Packs: the help's first line (which pack to open, or ope
 cardshop.help2	text	0	0	Packs: its second line (the button to go back)
 cardshop.opened	number	0	1	Packs: 1 a pack's cards are out and their panel is open
 cardshop.seen	number	0	1	Packs: 1 the card under the cursor has been seen (else nothing of it shows)
+cardshop.rank	number	0	4	Packs: its rank (card_rarities): 0 none, 1 R, 2 SR, 3 SSR, 4 UR
+cardshop.badge_img	image	0	0	Packs: the letters of its rank, 24 x 11
 cardgame.me.shown	number	0	1	1: the player's (bottom) panel is in, or sliding in
 cardgame.me.ap	number	0	999	Its AP total
 cardgame.me.hp	number	0	999	Its HP total
