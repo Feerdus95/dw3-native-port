@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## v1.10.0
+## v2.0.0
 
 - **Card ranks** (Mods tab and the launcher; `card_rarities`, off by default): a use for the cards left over. X in the album fuses spare copies of a card into R, SR, SSR and UR, each with its own look, moving: shine, mesh, gold, iridescent with sparks.
   - They take 2, 3, 4 and 5 copies. 4 always stay, so nothing leaves the folders.
