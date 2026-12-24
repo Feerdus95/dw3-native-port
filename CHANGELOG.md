@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.1.0
+
 - **The Digilog tracks the 15 legendary cards**: a quest for each card no booster gives, with who to beat, where, and the Charisma the player asks for (2277 or 2472 between your three Digimon; the game never says it). Before the post-game a card appears once you hold the Folder Bag and the Duel Island trophy its player wants; each shows the area to go to (for the Circuit Board players, the field with the hole that leads to them, on its server). In the post-game all of their players are in the deep tunnel and each entry shows the nearest way down, on the Amaterasu server.
 - **The legendary cards are UR from the start** (with card ranks on): the 15 that no booster gives (Sacred Spear, Tidal Wave, Wield Aura, Volcanic Cannon, Darkness Gale, Delete Matrix, Fortune Gate, Misery Gate, Desire Access, Anti-Power, RosemonII, MarineAngemon, SaberLeomon, Gryphonmon and Creepymon). Nothing to fuse.
 - **Card texts stay in their boxes**: in a card battle, long effects (Gold Aura's) and card names ran past the card's panel, and in 4:3 the last row touched its border. A long list of boosters in the album scrolls instead of being cut. Reported by Netska.
