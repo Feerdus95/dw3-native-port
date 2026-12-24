@@ -41,7 +41,7 @@ ring("cd_ring_g.png", 16, 16, 4, U.OFF_RIM, U.OFF_TOP)
 box("cd_track.png", 6, 12, 1, lambda x, y: U.rgba(U.RULE_DARK), U.RULE_HI)
 U.bar("cd_thumb.png", 6, 12, 1)
 box("cd_key.png", 16, 16, 2, lambda x, y: U.mix(U.PANEL_TOP, U.PANEL_BOT, y / 15), U.RULE_HI)
-# the head of a panel (a "nine", 8 px corners, 18 high, 3 px inside the frame): it follows band.png's stepped corners
+# the head of a panel (a "nine", 8 px corners, 18 high, 3 px inside the frame, 5 at its right: 2 are its shadow): it follows band.png's stepped corners
 HEAD_CUT = (5, 4, 3, 2, 1)
 U.png("cd_head.png", [[CL if x < (c := HEAD_CUT[y] if y < 5 else 0) or x >= 24 - c else U.rgba(0x3048C8) if y == 17 else
                        U.mix(0x2840C0, 0x101878, (y * 5 // 17) / 5) for x in range(24)] for y in range(18)])

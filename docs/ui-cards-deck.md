@@ -26,4 +26,4 @@ panel's corners. Frames `cd_*.png`: `tools/ui_frames_cards_deck.py`. L1/R1 are t
 when there is none.
 
 Album pages: when the theme draws it, `STCRDABM_turnAlbumPage` takes the new page at once (no slots turning, no panel closing); the cards fade in on
-`change` of `deck.page`. The panels' heads are `cd_head.png`, 3 px inside the frame, 18 high, with the frame's stepped corners.
+`change` of `deck.page`. The panels' heads are `cd_head.png`, 3 px inside the frame (5 at its right, where 2 are its shadow), 18 high, with the frame's stepped corners.
