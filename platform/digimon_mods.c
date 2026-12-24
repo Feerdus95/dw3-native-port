@@ -871,6 +871,19 @@ int native_mods_append(const NativeMod *m) {
     return w->slot;
 }
 
+/* The technique of the game's a mod's ID was copied from (its 'from'), else ID: what a technique does besides hitting, the
+   game picks by its id */
+int native_tech_base(int id) {
+    for (int k = 0; id >= NATIVE_MOD_TECH && k < native_mods_count(); k++) {
+        const NativeMod *m = native_mod_at(k);
+
+        if (id >= m->tech && id < m->tech + 6) {
+            return m->techs[id - m->tech].from;
+        }
+    }
+    return id;
+}
+
 const NativeMod *native_mod_at(int k) {
     return k >= 0 && k < s_mod_n ? &s_mods[k] : NULL;
 }

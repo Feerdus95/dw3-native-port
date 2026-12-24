@@ -1,6 +1,17 @@
 --- a/src/battle/normal_battle/techs.c
 +++ b/src/battle/normal_battle/techs.c
-@@ -40,6 +40,9 @@
+@@ -4,6 +4,10 @@
+ 
+ #include "battle/normal_battle.h"
+ 
++#ifdef NATIVE
++int native_tech_base(int id); /* platform/digimon_mods.c */
++#endif
++
+ /* In BATTLE_KIND_FINAL, keeps the partner's technique ID in
+    FIGHTSTG_battle.state.tech when its script is not 5 or 12 and it has an effect
+    (not 0-1, 9-10 or 12) or an element;
+@@ -40,6 +44,9 @@
          BATTLE_SETUP.gauges[member] += FIGHTSTG_battleFuncs.getGaugeGain(damage);
          if (BATTLE_SETUP.gauges[member] >= 1000) {
              BATTLE_SETUP.gauges[member] = 1000;
@@ -10,8 +21,15 @@
              FIGHTSTG_queueBlast();
          }
      }
-@@ -117,7 +120,7 @@
+@@ -114,10 +121,14 @@
+ 
+ /* Returns what a technique that does not attack heals, as negative damage */
+ static inline s32 getHealDamage(u8 actor, s32 id) {
++#ifdef NATIVE
++    switch (native_tech_base(id)) {
++#else
      switch (id) {
++#endif
      case 0x64:
      case 0x177:
 -        return -9999;
@@ -19,7 +37,7 @@
      case 0xB8:
      case 0xB9:
      case 0xBA:
-@@ -143,6 +146,10 @@
+@@ -143,6 +154,10 @@
      }
  }
  
@@ -30,7 +48,7 @@
  /* Starts the effect of actor's move id (FIGHTSTG's FIGHTSTG_createBattleScript): its kind
     and motions from TECHS (choosePartnerScript, chooseEnemyScript), which hits
     land from FIGHTSTG_action, then sets the fighters' idle motions for the
-@@ -163,6 +170,13 @@
+@@ -163,6 +178,13 @@
      other = FIGHTSTG_battleFuncs.computeStats(SIDE_ENEMY - actor, 0, FIGHTSTG_battle.state.active[1 - side]);
      task = FIGHTSTG_createBattleScript();
      task->enemy = actor;
@@ -44,7 +62,7 @@
      if (actor == 0) {
          choosePartnerScript(task, info, own, other);
          if (task->stage <= 0) {
-@@ -194,12 +208,15 @@
+@@ -194,12 +216,15 @@
                  }
              }
          }
@@ -61,7 +79,7 @@
          task->hits[3] = 1;
      } else if (info->effect == TECH_EFFECT_DOUBLE_MAGIC) {
          if (FIGHTSTG_action.hitsLanded != 0) {
-@@ -252,7 +269,7 @@
+@@ -252,7 +277,7 @@
          }
      } else if (FIGHTSTG_action.effects[TECH_EFFECT_KNOCK_OUT] != 0) {
          task->hits[3] = 2;
@@ -70,7 +88,7 @@
      } else if (info->effect == TECH_EFFECT_END_BATTLE && FIGHTSTG_action.effects[TECH_EFFECT_END_BATTLE] != 0) {
          task->hits[3] = 1;
          damage = FIGHTSTG_action.damage;
-@@ -357,3 +374,29 @@
+@@ -357,3 +382,29 @@
      }
      return damage;
  }

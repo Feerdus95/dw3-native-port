@@ -1,17 +1,18 @@
 --- a/src/battle/battle_mode/tech_action.c
 +++ b/src/battle/battle_mode/tech_action.c
-@@ -3,6 +3,10 @@
+@@ -3,6 +3,11 @@
  
  #include "battle/battle_mode.h"
  
 +#ifdef NATIVE
++int native_tech_base(int id); /* platform/digimon_mods.c */
 +s32 FIGHTSTG_nativeKillEvents(void); /* action_events.c */
 +#endif
 +
  /* the techniques that boost a stat of a fighter (FIGHTSTG_updateTechAction): the user's,
     or the enemy's for an amount below 0 */
  TechBoost FIGHTSTG_techBoosts[] = {
-@@ -125,8 +129,8 @@
+@@ -125,8 +130,8 @@
              children[0].message->show(children[0].message, 0x10, task->lines);
  #if VERSION_EU || VERSION_JP
              task->damage = FIGHTSTG_action.damage * FIGHTSTG_action.hitsLanded;
@@ -22,7 +23,103 @@
              }
  #endif
          }
-@@ -612,7 +616,11 @@
+@@ -166,7 +171,11 @@
+     s32 i;
+ 
+     other = task->side != 0;
++#ifdef NATIVE
++    switch (native_tech_base(task->tech)) {
++#else
+     switch (task->tech) {
++#endif
+     case 0xBE:
+     case 0xBF:
+     default:
+@@ -190,7 +199,11 @@
+     case 0:
+     default:
+         children[0].message = FIGHTSTG_createMessage();
++#ifdef NATIVE
++        if (native_tech_base(task->tech) & 1) {
++#else
+         if (task->tech & 1) {
++#endif
+             task->lines[0] = task->side;
+             task->lines[1] = FIGHTSTG_statusTechArgs[kind];
+             children[0].message->show(children[0].message, 9, task->lines);
+@@ -307,7 +320,11 @@
+         kind = -1;
+         task->heal = FIGHTSTG_battleFuncs.computeHeal(task->side, task->tech);
+         most = 0;
++#ifdef NATIVE
++        if (native_tech_base(task->tech) >= 0xBB) {
++#else
+         if (task->tech >= 0xBB) {
++#endif
+             for (i = 0; i < 3; i++) {
+                 if (fighters[i].id != 0 && fighters[i].hp != 0) {
+                     s32 lost = fighters[i].maxHp - fighters[i].hp;
+@@ -348,7 +365,11 @@
+             s32 i;
+ 
+             children[0].message->show(children[0].message, kind, task->lines);
++#ifdef NATIVE
++            if (native_tech_base(task->tech) >= 0xBB) {
++#else
+             if (task->tech >= 0xBB) {
++#endif
+                 for (i = 0; i < 3; i++) {
+                     if (fighters[i].id != 0 && fighters[i].hp != 0) {
+                         if (fighters[i].hp + task->heal > fighters[i].maxHp) {
+@@ -383,7 +404,11 @@
+ /* An item technique: an auto-recovery, a cure, a revival or a heal */
+ static inline void useItemTech(TechAction *task, BattleChild *children) {
+     task->lines[0] = task->side;
++#ifdef NATIVE
++    switch (native_tech_base(task->tech)) {
++#else
+     switch (task->tech) {
++#endif
+     case 0xBD:
+         FIGHTSTG_queueAutoRecoverEnd(task->side);
+         FIGHTSTG_queueRecovery(task->side, FIGHTSTG_battle.state.active[task->side != 0], task->tech);
+@@ -423,7 +448,11 @@
+     s32 ok;
+ 
+     for (boost = FIGHTSTG_techBoosts; boost->tech != -1; boost++) {
++#ifdef NATIVE
++        if (boost->tech == native_tech_base(task->tech)) {
++#else
+         if (boost->tech == task->tech) {
++#endif
+             break;
+         }
+     }
+@@ -455,7 +484,11 @@
+     s32 i;
+ 
+     for (boost = FIGHTSTG_sideBoosts; boost->tech != -1; boost++) {
++#ifdef NATIVE
++        if (boost->tech == native_tech_base(task->tech)) {
++#else
+         if (boost->tech == task->tech) {
++#endif
+             break;
+         }
+     }
+@@ -540,7 +573,11 @@
+    enemy, or the enemy's drain of MP or heal */
+ static inline void useSupportTech(TechAction *task, BattleChild *children, TechData *tech) {
+     children[0].message = FIGHTSTG_createMessage();
++#ifdef NATIVE
++    switch (native_tech_base(task->tech)) {
++#else
+     switch (task->tech) {
++#endif
+     case 0xC6:
+     case 0xC8:
+     case 0xCA:
+@@ -612,7 +649,11 @@
  
      children[0].message = FIGHTSTG_createMessage();
      stats = FIGHTSTG_battleFuncs.computeStats(task->side, 1, FIGHTSTG_battle.state.active[task->side == 0x10]);
@@ -34,7 +131,7 @@
      spiritBonus = stats->stats[BATTLE_STAT_SPIRIT] / 10;
      amount = spiritBonus + tech->effectPower;
      if (amount >= 0x80) {
-@@ -725,11 +733,24 @@
+@@ -725,11 +766,24 @@
                          break;
                      }
                  }

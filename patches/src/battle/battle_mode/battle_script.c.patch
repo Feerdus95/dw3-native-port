@@ -159,7 +159,19 @@
      if (sound == 0x62) {
          sound = script->hits[script->soundsPlayed] == 3 ? 0x38 : script->sound;
          script->soundsPlayed++;
-@@ -551,10 +649,42 @@
+@@ -514,6 +612,11 @@
+     if (children->sound == NULL) {
+         children->sound = FIGHTSTG_playBattleSound(sound, time);
+     }
++#ifdef NATIVE
++    else if (sound == 0x5B) { /* stops the looping sound 89: not to be lost while a timed sound still plays */
++        FIGHTSTG_playBattleSound(sound, 0);
++    }
++#endif
+ }
+ 
+ /* The battle script's fade command: 0 fades the screen out over the frames in
+@@ -551,10 +654,42 @@
              script->model = script->enemy != 0 ? 0x10 : 0;
              script->models = TASK_REGISTRY.funcs.find(BATTLE_TASK_MODELS, -1, -1);
              script->fighter = script->models->get(script->models, script->model)->fighter;
@@ -202,7 +214,7 @@
              if (script->index != 12) {
                  script->nextState(script);
                  break;
-@@ -608,6 +738,26 @@
+@@ -608,6 +743,26 @@
              case 9:
                  break;
              case 10:
@@ -229,7 +241,7 @@
                  FIGHTSTG_runScriptSound(script, children);
                  break;
              case 11:
-@@ -646,7 +796,21 @@
+@@ -646,7 +801,21 @@
  
  /* Creates a battle script, which plays a technique (FIGHTSTG_updateBattleScript) */
  BattleScript *FIGHTSTG_createBattleScript(void) {

@@ -332,6 +332,7 @@ typedef struct NativeModReport {
 void native_mods_load(void);
 const NativeModReport *native_mods_report(int *count, int *dropped);
 const NativeMod *native_mod_at(int k);       /* mod k (0 to native_mods_count() - 1) or NULL */
+int native_tech_base(int id);                /* the game's technique a mod's technique ID was copied from, else ID */
 const NativeMod *native_mod_by_id(int id);   /* by game id, or NULL */
 unsigned native_uid_identity(const char *uid); /* 0x80000000 | FNV-1a 32 of the (lower case) uid */
 const NativeMod *native_mod_for_effect(int id, int *fid); /* the mod with an effect model of its own */

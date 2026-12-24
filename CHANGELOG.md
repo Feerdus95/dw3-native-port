@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Agunimon and AncientGreymon no longer freeze the battle** with Speed Up and Soul Charge: the game picks what a support or item technique does by its id, and theirs are new ones. The same for a Digimon mod's techniques copied from one of those. Reported by Netska.
+- **The looping sound of their signatures stops**: AncientGreymon's stop was lost while another sound of the attack still played.
 - **The auctions announce themselves.** A new option, `auction_alert` (Mods tab and the launcher, off by default): during an auction the first field you enter plays the satellite's animation and shows a short card with the item and the BIT to bring to Asuka's Cargo Tower, without stopping you. The Digilog lists the one on. Without either, an auction is missed for good once the story moves on.
 - **The Digilog tells of the trophies and the one-off chains.** New side quests for the Sun Trophy (with Etemon's Mic step by step: Duel Island, the BK Agumon in Jungle Grave, the BKZ Leader, back to Etemon), the Asuka and KoC trophies, the Platinum Card, the Fishing Pole and the El Dorado ID. The Tree Boots and Folder Bag entries close when the extra chapter gives the item. The mic quest reported by Netska.
 
