@@ -122,6 +122,7 @@ OPTION(FISHING_PRECISE, "fishing_precise", K_BOOL, g_fishing_precise, 0, 0, 1, 1
 OPTION(CARD_RARITIES, "card_rarities", K_BOOL, g_card_rarities, 0, 0, 1, 1)
 OPTION(BOOSTERS_ANYWHERE, "boosters_anywhere", K_BOOL, g_boosters_anywhere, 0, 0, 1, 1)
 OPTION(SELL_CARDS, "sell_cards", K_BOOL, g_sell_cards, 0, 0, 1, 1)
+OPTION(TECH_POWER, "tech_power", K_BOOL, g_tech_power, 0, 0, 1, 1)
 OPTION(CARD_AUTO_WIN, "card_auto_win", K_BOOL, g_card_auto_win, 0, 0, 1, 1)
 OPTION(TAMER_LEVEL, "tamer_level", K_BOOL, g_tamer_level, 0, 0, 1, 1)
 #undef OPTION

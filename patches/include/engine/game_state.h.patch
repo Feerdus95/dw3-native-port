@@ -38,7 +38,7 @@
  
  /*
   * A partner Digimon from its name on (Partner.info), as getPartnerStats gives
-@@ -591,6 +614,15 @@
+@@ -591,6 +614,17 @@
  #define GAME_SAVE_SIZE 0x26C4
  #endif
  
@@ -49,12 +49,14 @@
 +void native_stats_to_card(GameState *save);
 +void native_stats_over(s16 (*over)[NATIVE_STATS]);
 +void native_tamer_totals(union PartnerTotals *out);
++char *native_tech_power(s32 id); /* tech_power (stats.c) */
++void native_tech_help(void *window, s32 id);
 +#endif
 +
  void newGame(void);
  void commitMode(void);
  s32 getPrevMode(void);
-@@ -649,12 +681,20 @@
+@@ -649,12 +683,20 @@
  void addStat(s32 partner, u32 stat, s32 delta);
  void computeStats(s32 partner, PartnerTotals *out);
  

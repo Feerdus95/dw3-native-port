@@ -111,7 +111,7 @@ enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_M
     X("slot0_dv_next", UI_T_NUM, 0, 1000, "Where this report's DV exp, still to come, takes the progress; 0 none") X("slot1_dv_next", UI_T_NUM, 0, 1000, "The same, second Digimon") X("slot2_dv_next", UI_T_NUM, 0, 1000, "The same, third Digimon")
 
 /* what of a NativeUiMenu a binding reads */
-enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_KIND, F_V0, F_V1, F_V2, F_V3, F_INFO0, F_INFO1, F_DESC, F_ICON, F_TAG0, F_TAG1, F_W0, F_W1, F_W2, F_W3, F_W4, F_W5, F_W6 };
+enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_KIND, F_V0, F_V1, F_V2, F_V3, F_INFO0, F_INFO1, F_DESC, F_POWER, F_ICON, F_TAG0, F_TAG1, F_W0, F_W1, F_W2, F_W3, F_W4, F_W5, F_W6 };
 
 #define INFO_STATS(S) \
     S("strength", "Strength") S("defense", "Defense") S("spirit", "Spirit") S("wisdom", "Wisdom") S("speed", "Speed") S("charisma", "Charisma") \
@@ -143,6 +143,7 @@ enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_
     X(NUI_MENU_TECHS, "techs.mp", UI_T_NUM, -1, 30000, "The fighter's MP; -1 for a temporary Digimon, which spends none", F_INFO0) \
     X(NUI_MENU_TECHS, "techs.max_mp", UI_T_NUM, -1, 30000, "The fighter's maximum MP", F_INFO1) \
     X(NUI_MENU_TECHS, "techs.desc", UI_T_STR, 0, 0, "The description of the technique under the cursor", F_DESC) \
+    X(NUI_MENU_TECHS, "techs.power", UI_T_STR, 0, 0, "Its power and hits (Power 240x3), in the game's language; empty when it deals no damage or without tech_power", F_POWER) \
     X(NUI_MENU_TECHS, "techs.row", UI_T_LIST, 0, 6, "The techniques on the page", F_ROWS) \
     X(NUI_MENU_TECHS, "techs.row[].label", UI_T_STR, 0, 0, "The technique's name", F_LABEL) \
     X(NUI_MENU_TECHS, "techs.row[].cost", UI_T_NUM, 0, 9999, "The MP it costs", F_V0) \
@@ -491,6 +492,7 @@ static int get(int id, const int idx[2], UiValue *o) {
         case F_V0: case F_V1: case F_V2: case F_V3: o->num = m->val[r][MB[id - B_MENUS].field - F_V0]; break;
         case F_INFO0: case F_INFO1: o->num = m->info[MB[id - B_MENUS].field - F_INFO0]; break;
         case F_DESC: o->type = UI_T_STR, o->str = m->desc; break;
+        case F_POWER: o->type = UI_T_STR, o->str = m->power; break;
         case F_ICON: o->num = m->icon[r]; break;
         case F_TAG0: case F_TAG1: o->type = UI_T_STR, o->str = m->tag[MB[id - B_MENUS].field - F_TAG0]; break;
         case F_W0: case F_W1: case F_W2: case F_W3: case F_W4: case F_W5: case F_W6: o->num = m->who[r][MB[id - B_MENUS].field - F_W0]; break;

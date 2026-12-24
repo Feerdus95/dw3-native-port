@@ -150,6 +150,7 @@ techs.pages	number	0	10	How many pages there are
 techs.mp	number	-1	30000	The fighter's MP; -1 for a temporary Digimon, which spends none
 techs.max_mp	number	-1	30000	The fighter's maximum MP
 techs.desc	text	0	0	The description of the technique under the cursor
+techs.power	text	0	0	Its power and hits (Power 240x3), in the game's language; empty when it deals no damage or without tech_power
 techs.row	list	0	6	The techniques on the page
 techs.row[].label	text	0	0	The technique's name
 techs.row[].cost	number	0	9999	The MP it costs

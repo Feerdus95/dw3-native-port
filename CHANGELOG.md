@@ -4,6 +4,7 @@
 
 - **BladeGarurumon's paws stay on the floor**: in its digivolution, and in the motions it takes from MetalGarurumon, its legs went through the ground, also between one motion and the next.
 - **Win card battles** (Difficulty tab and the launcher; `card_auto_win`, off by default; #34): a card battle is won as it starts, with the win's jingle and its prize. No folder to choose, no card to play. After Aidilmuzar's idea.
+- **Technique power** (Mods tab and the launcher; `tech_power`, off by default; #26): the description of a technique that attacks says its power, and how many times it hits (Power 240x3), in battle, in the digivolution panel and in the Digilab. After j0an2's idea.
 
 ## v2.0.0
 

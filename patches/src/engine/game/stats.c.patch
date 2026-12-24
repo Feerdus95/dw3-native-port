@@ -434,7 +434,7 @@
  }
  
  /* Adds an equipment bonus to a stat of computeStats' result (7 raises every battle stat) */
-@@ -151,21 +490,21 @@
+@@ -151,25 +490,80 @@
          for (i = 0; i < 6; i++) {
              value = p[i + 6] + delta;
              p[i + 6] = value;
@@ -462,3 +462,62 @@
          }
      }
  }
+ 
++#ifdef NATIVE
++static char *putNumber(char *p, s32 n) {
++    if (n >= 10) {
++        p = putNumber(p, n / 10);
++    }
++    *p++ = n % 10 + 4;
++    return p;
++}
++
++/* tech_power: "Power 240", or "Power 240x3" for one of several hits, in the game's glyphs; empty for a technique that deals no damage
++   on the player's side (as tech_menu.c's techShare has it) and with the option off. Good until the next call */
++char *native_tech_power(s32 id) {
++    static char out[48];
++    TechData *tech = &TECHS[id - 1];
++    char *p = out;
++
++    if (g_tech_power && id > 0 && (tech->icon == 2 || tech->icon == 3) && tech->power != 0 && tech->effect != 10 /* TECH_EFFECT_ENEMY_ONLY */) {
++        strcpy(out, getString((void *)native_packs_text(LANGUAGE), NATIVE_POWER_TEXT));
++        p += strlen(out);
++        *p++ = 1; /* a space */
++        *p++ = 1;
++        p = putNumber(p, tech->power);
++        if (tech->effect == 9 /* TECH_EFFECT_MULTI_HIT */ && tech->hitCount > 1) {
++            *p++ = 0x3F; /* x */
++            p = putNumber(p, tech->hitCount);
++        }
++    }
++    *p = 0;
++    return out;
++}
++
++/* A technique's description in WINDOW, with its power on a second line */
++void native_tech_help(void *window, s32 id) {
++    TextWindow *w = window;
++    char *power = native_tech_power(id);
++    char text[256];
++    s32 len;
++
++    w->setString(w, FILE_CACHE.load(TEXT_FILE(TEXT_SKILL_INFO)), id);
++    if (power[0] == 0 || !w->visible || w->text[0].data == NULL) {
++        return;
++    }
++    len = strlen((char *)w->text[0].data);
++    if (len + 2 + strlen(power) >= sizeof text) {
++        return;
++    }
++    strcpy(text, (char *)w->text[0].data);
++    text[len] = 2; /* a new line */
++    text[len + 1] = 1;
++    strcpy(text + len + 2, power);
++    w->setLines(w, 2);
++    w->setSubString(w, text, -1, 0); /* (the marquee's text is still the description's) */
++}
++#endif
++
+ /* Each partner's equipment set and what wearing it whole adds (computeStats) */
+ EquipSet EQUIP_SETS[] = {
+     { { 0x00F3, 0x010D, 0x0062, 0x011C } }, { { 0x00F2, 0x0102, 0x0070, 0x011D } },

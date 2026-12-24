@@ -92,6 +92,18 @@
           "overflow": "marquee"
         },
         {
+          "type": "text",
+          "id": "power",
+          "x": 90,
+          "y": 211,
+          "w": 160,
+          "h": 12,
+          "text": "{techs.power}",
+          "font": "f1",
+          "size": 10.5,
+          "color": "$ink"
+        },
+        {
           "type": "group",
           "id": "dmg0",
           "x": 0,

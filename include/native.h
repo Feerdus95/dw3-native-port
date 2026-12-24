@@ -529,6 +529,8 @@ const unsigned char *rando_party_file(int fid, long *size); /* packs_file's: the
 enum { NTC_SELL /* the shop's option */, NTC_NONE /* no card to sell */, NTC_ANSWER /* sell {1} */, NTC_OPEN /* the CARDS menu's option */ };
 /* boosters_anywhere = 1: the CARDS menu opens the bag's boosters; sell_cards = 1: the card shops buy the spare ones (mods.c) */
 extern int g_boosters_anywhere, g_sell_cards;
+extern int g_tech_power; /* tech_power = 1: an attack's description says its power (mods.c; engine/game/stats.c's native_tech_help) */
+#define NATIVE_POWER_TEXT 524 /* in native_packs_text: its word */
 /* engine/menu/field_menu.c: SHEET's FRAME as a sheet of its own, ADD px taller: its rows from CUT to CUT + ADD, twice. Good until the next call */
 void *native_tall_panel(void *sheet, int frame, int cut, int add);
 enum { NFT_HINT, NFT_BUTTON /* with X's picture */, NFT_ASK /* {1} copies into {2} */, NFT_FEW /* it takes {1} */, NFT_DONE /* now it is {1} */,

@@ -28,7 +28,19 @@
      children[4].window->setRightAlign(children[4].window, 1);
      for (i = 0; i < TECH_MENU_LINES; i++) {
          children[7 + i].window = createTextWindow(BATTLE_LAYER_MENUS, 1, 0x2A, 0x45 + i * 0xE);
-@@ -250,6 +255,178 @@
+@@ -129,7 +134,11 @@
+             children[15].window->setRightAlign(children[15].window, 1);
+             children[15].window->setPalette(children[15].window, PALETTE_GREY);
+         } else {
++#ifdef NATIVE
++            native_tech_help(children[13].window, tech & SKILL_ID);
++#else
+             children[13].window->setString(children[13].window, FILE_CACHE.load(TEXT_FILE(TEXT_SKILL_INFO)), tech & SKILL_ID);
++#endif
+             children[14].window->setString(children[14].window, FILE_CACHE.load(TEXT_FILE(TEXT_BATTLE_MENU)), 0xD);
+             children[15].window->setNumber(children[15].window, 0, mp);
+             children[15].window->setRightAlign(children[15].window, 1);
+@@ -250,6 +259,186 @@
      SOUND.playSound(SOUND_MENU_MOVE);
  }
  
@@ -194,6 +206,14 @@
 +    if (window != NULL && window->text[0].data != NULL) {
 +        native_ui_text(window->text[0].data + window->start, menu.desc, sizeof menu.desc);
 +    }
++    menu.power[0] = 0;
++    index = task->page * TECH_MENU_LINES + menu.sel;
++    if (menu.desc[0] != 0 && menu.sel >= 0 && menu.sel < menu.count && (task->techs[index] & SKILL_ID) != 0) {
++        native_ui_utf8((const u8 *)native_tech_power(task->techs[index] & SKILL_ID), menu.power, sizeof menu.power);
++        if (menu.power[0] != 0) { /* the window's second line, on its own */
++            native_ui_utf8(window->text[0].data + window->start, menu.desc, sizeof menu.desc);
++        }
++    }
 +    for (i = 1; i < 16; i++) {
 +        if (children[i].window != NULL) {
 +            native_ui_hide_window(children[i].window);
@@ -207,7 +227,7 @@
  /* The battle's technique menu: the active fighter's techniques (a Digimon of
     a partner's slots has its entry's, its signature one and the ones the other
     entries can pass on), six a page. L1 and R1 turn the pages, cross picks
-@@ -280,9 +457,15 @@
+@@ -280,9 +469,15 @@
          children[0].cursor = FIGHTSTG_createCursor(&FIGHTSTG_techCursor);
          FIGHTSTG_createTechWindows(task, children);
          FIGHTSTG_showTechPage(task, children);
@@ -223,7 +243,7 @@
          FIGHTSTG_drawTechMenu(task);
          /* the match depends on the do-while and its breaks, which skip the
             update of sel, the stages' early exit */
-@@ -319,6 +502,11 @@
+@@ -319,6 +514,11 @@
                      if (active->mp >= mp) {
                          active->mp -= mp;
                          *task->result = task->techs[task->page * TECH_MENU_LINES + children[0].cursor->sel] & SKILL_ID;

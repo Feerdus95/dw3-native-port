@@ -259,6 +259,7 @@ const Lang LANG_ES = {
         [O_DV_EXP_SHARE] = {"DV EXP para la banca", "Un compañero que siga en pie y no haya peleado recibe la EXP de Digimon de su digievolución elegida, pero no EXP propia. EXP completa para todos ya lo incluye."},
         [O_BLAST_PER_TURN] = {"Blast por turno", "Cada turno de un compañero carga un poco su medidor de Blast. Solo un golpe lo llena del todo y lo activa, como con los objetos Blast."},
         [O_BLAST_MANUAL] = {"Blast manual (R2)", "El medidor de Blast lleno te espera: R2 en el menú de combate lo activa, sin gastar el turno. Ningún golpe lo activa solo."},
+        [O_TECH_POWER] = {"Potencia de las técnicas", "La descripción de un ataque dice también su potencia y cuántas veces golpea: Potencia 240x3. En combate y en los menús de los compañeros."},
         [O_TECH_VISUALS] = {"Mejora visual de técnicas", "Las técnicas mágicas de tus compañeros usan nuevos proyectiles, lanzamientos e impactos en lugar de la bola de luz genérica. Desactivado usa los del juego."},
         [O_SOBER_DISK] = {"Objetos con confusión", "Wizardmon vende Sober Disk en todas las tiendas de ciudad, y un compañero confundido puede elegir Objeto bajo los seis comandos para curarse."},
         [O_HEAL_LEVELUP] = {"Curar al subir de nivel", "Un compañero que sube de nivel en combate recupera todo su HP y MP."},

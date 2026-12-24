@@ -1,6 +1,6 @@
 --- a/src/menus/field_menu/digivolve_panel.c
 +++ b/src/menus/field_menu/digivolve_panel.c
-@@ -3,6 +3,160 @@
+@@ -3,6 +3,161 @@
  
  #include "menus/field_menu.h"
  
@@ -148,6 +148,7 @@
 +        STSTATUS_nativeString(TEXT_STATUS, partner->battleDigivolve != 0 ? 0x3C : 0x3D, st->help[0], sizeof st->help[0]);
 +    } else if (st->state == 5 && tech > 0) {
 +        STSTATUS_nativeString(TEXT_SKILL_INFO, tech, st->help[0], sizeof st->help[0]);
++        native_ui_utf8((const u8 *)native_tech_power(tech), st->help[1], sizeof st->help[1]);
 +        STSTATUS_nativeString(TEXT_STATUS, 3, st->mp_label, sizeof st->mp_label);
 +        st->mp_cost = TECH_MP(tech);
 +    } else if (st->state == 5 && live && slot > 0 && panel->techCount == 0) {
@@ -161,7 +162,7 @@
  /* Creates the digivolution panel's windows: the three slots, the question about
     a slot, the entry's techniques and stats, the help and the MP cost */
  void STSTATUS_createDigivolveWindows(DigivolvePanel *panel, DigivolvePanelWindows *windows) {
-@@ -24,7 +178,10 @@
+@@ -24,7 +179,10 @@
      windows->optionCursor->setVisible(windows->optionCursor, 0);
      windows->entryName = createTextWindow(panel->layer, 1, 0x4F, 0x68);
      windows->skillLabel = createTextWindow(panel->layer, 1, 0xEB, 0x68);
@@ -173,7 +174,7 @@
      for (i = 0; i < 6; i++) {
          windows->list[i] = createTextWindow(panel->layer, 1, 0x71, i * 14 + 0x7C);
      }
-@@ -130,10 +287,10 @@
+@@ -130,10 +288,10 @@
              windows->skillLevel->setRightAlign(windows->skillLevel, 1);
              for (i = 0; i < 6; i++) {
                  value = totals.stats[STSTATUS_panelStats[i]] + data->battleStats[i];
@@ -187,7 +188,7 @@
                  if (i == 0) {
                      if (totals.fields.lowered[0]) {
                          windows->list[0]->setPalette(windows->list[0], PALETTE_PURPLE);
-@@ -148,10 +305,10 @@
+@@ -148,10 +306,10 @@
              }
              for (i = 0; i < 7; i++) {
                  value = totals.stats[STSTATUS_panelStats[i + 6]] + data->resistances[i];
@@ -201,7 +202,7 @@
              }
              for (i = 0; i < 13; i++) {
                  windows->list[i]->setRightAlign(windows->list[i], 1);
-@@ -180,10 +337,10 @@
+@@ -180,10 +338,10 @@
              windows->skillLevel->setRightAlign(windows->skillLevel, 1);
              for (i = 0; i < 6; i++) {
                  value = totals.stats[STSTATUS_panelStats[i]];
@@ -215,7 +216,7 @@
                  if (i == 0) {
                      if (totals.fields.lowered[0]) {
                          windows->list[0]->setPalette(windows->list[0], PALETTE_PURPLE);
-@@ -198,10 +355,10 @@
+@@ -198,10 +356,10 @@
              }
              for (i = 0; i < 7; i++) {
                  value = totals.stats[STSTATUS_panelStats[i + 6]];
@@ -229,7 +230,7 @@
              }
              for (i = 0; i < 13; i++) {
                  windows->list[i]->setRightAlign(windows->list[i], 1);
-@@ -238,7 +395,7 @@
+@@ -238,7 +396,7 @@
         0x7C and 0x88 go into i * 14's induction variable */
      windows->entryName->setPos(windows->entryName, 0x4F, panel->scroll.value + 0x68);
      windows->skillLabel->setPos(windows->skillLabel, 0xEB, panel->scroll.value + 0x68);
@@ -238,34 +239,52 @@
      for (i = 0; i < 6; i++) {
          windows->list[i]->setPos(windows->list[i], 0x71, i * 14 + (s16)(panel->scroll.value + 0x7C));
      }
-@@ -265,7 +422,7 @@
+@@ -263,9 +421,13 @@
+             GAME.funcs.getPartnerEntry(id, panel->slots[panel->slot], &entry);
+             tech = entry.skills[panel->tech] & SKILL_ID;
              if (tech > 0) {
++#ifdef NATIVE
++                native_tech_help(windows->help, tech);
++#else
                  windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_SKILL_INFO)), tech);
++#endif
                  windows->mpLabel->setString(windows->mpLabel, FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), 3);
 -                windows->mp->setNumber(windows->mp, 0, TECHS[tech - 1].mp);
 +                windows->mp->setNumber(windows->mp, 0, TECH_MP(tech));
                  windows->mp->setRightAlign(windows->mp, 1);
                  return;
              }
-@@ -275,7 +432,7 @@
+@@ -273,9 +435,13 @@
+             data = &DIGIMON_DATA[id];
+             tech = data->skills[panel->tech + 1];
              if (tech > 0) {
++#ifdef NATIVE
++                native_tech_help(windows->help, tech);
++#else
                  windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_SKILL_INFO)), tech);
++#endif
                  windows->mpLabel->setString(windows->mpLabel, FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), 3);
 -                windows->mp->setNumber(windows->mp, 0, TECHS[tech - 1].mp);
 +                windows->mp->setNumber(windows->mp, 0, TECH_MP(tech));
                  windows->mp->setRightAlign(windows->mp, 1);
                  return;
              }
-@@ -714,7 +871,7 @@
+@@ -712,9 +878,13 @@
+         panel->tech = 5;
+         windows->listCursor->setPos(windows->listCursor, 0xA9, panel->scroll.value + 0xCE);
          windows->listCursor->setVisible(windows->listCursor, 1);
++#ifdef NATIVE
++        native_tech_help(windows->help, tech);
++#else
          windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_SKILL_INFO)), tech);
++#endif
          windows->mpLabel->setString(windows->mpLabel, FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), 3);
 -        windows->mp->setNumber(windows->mp, 0, TECHS[tech - 1].mp);
 +        windows->mp->setNumber(windows->mp, 0, TECH_MP(tech));
          windows->mp->setRightAlign(windows->mp, 1);
          panel->substate++;
      }
-@@ -963,6 +1120,11 @@
+@@ -963,6 +1133,11 @@
          break;
      case TASK_RUN:
          STSTATUS_runDigivolvePanel(panel, windows);

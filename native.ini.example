@@ -195,6 +195,10 @@ blast_per_turn = 0
 # hit starts it on its own. The Blast items and blast_per_turn fill it whole.
 blast_manual = 0
 
+# 1: the description of a technique that attacks says its power on its second line, and how many times it hits (Power 240x3): in
+# battle, in the digivolution panel and in the Digilab, in both interfaces.
+tech_power = 0
+
 # 1: player techniques with prepared scripts 9/13 use the projectile, launch,
 # impact and stage choices in technique_visuals.ini. Off uses the original
 # values. Switches in game from the Mods tab; the next technique uses the new

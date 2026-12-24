@@ -89,16 +89,22 @@
      for (i = 0, items = panel->children; i < panel->childCount - 2; i++, items++) {
          if (*items != NULL) {
              (*items)->setDepth(*items, panel->depth - 1);
-@@ -83,7 +135,7 @@
+@@ -81,9 +133,13 @@
+             windows->learned->setRightAlign(windows->learned, 1);
+             id = panel->entry.skills[panel->cursor] & SKILL_ID;
              if (id != 0) {
++#ifdef NATIVE
++                native_tech_help(windows->help, id);
++#else
                  windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_SKILL_INFO)), id);
++#endif
                  windows->mpLabel->setString(windows->mpLabel, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0xE);
 -                windows->mp->setNumber(windows->mp, 0, TECHS[id - 1].mp);
 +                windows->mp->setNumber(windows->mp, 0, TECH_MP(id));
                  windows->mp->setRightAlign(windows->mp, 1);
              } else {
                  windows->help->setVisible(windows->help, 0);
-@@ -116,25 +168,25 @@
+@@ -116,25 +172,25 @@
          for (i = 0; i < 6; i++) {
              if (panel->entry.skills[i] != 0) {
                  id = panel->entry.skills[i] & SKILL_ID;
@@ -130,7 +136,7 @@
      }
  }
  
-@@ -326,6 +378,7 @@
+@@ -326,6 +382,7 @@
              }
              break;
          }

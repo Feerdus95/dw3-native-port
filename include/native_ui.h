@@ -99,6 +99,7 @@ typedef struct {
                                       pair: [0] the Digimon coming in */
     int info[2];                   /* techniques: the fighter's MP and max MP (-1 for a temporary Digimon) */
     char desc[192];                /* techniques and items: the text of the one under the cursor */
+    char power[48];                /* techniques: the power of the one under the cursor (tech_power); empty none */
     int icon[NUI_MENU_ROWS];       /* techniques and items: the original's icon, a frame of the menu sprites */
     char tag[2][16];               /* the game's own short words on the menu: techniques and pair "MP"; items the count's; switch "HP", "MP" */
 } NativeUiMenu;
