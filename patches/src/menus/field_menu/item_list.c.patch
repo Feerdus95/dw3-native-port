@@ -81,7 +81,7 @@
          STSTATUS_drawItemList(panel);
          break;
      case TASK_DONE:
-@@ -367,3 +422,1294 @@
+@@ -367,3 +422,1297 @@
      panel->list = list;
      return panel;
  }
@@ -274,22 +274,22 @@
 +    { 0x077, 0x2D1, ITEM(3, 0x077), .forge = 1 }, /* Super Nova: the Rusty Glove's */
 +    { 0x083, 0x2D1, ITEM(3, 0x083), .forge = 1 }, /* Punishment: the Rusty Rifle's */
 +    { 0x069, 0x2D1, ITEM(3, 0x069), .forge = 1 }, /* Muramasa: the Rusty Katana's */
-+    /* the legendary cards, that no booster gives: a card player each (JOURNAL_RULES: the post-game's, one place) */
-+    { 0, 0x2EC, CARD(1), .card = 1, .text = TEXT_CARD(0) },
++    /* the legendary cards, that no booster gives: a card player each; underground ones point to the field with the hole down (JOURNAL_RULES: the post-game's) */
++    { 0, 0x25B, CARD(1), 0x26, .card = 1, .trophy = 0x12, .text = TEXT_CARD(10) },
 +    { 0, 0x21E, CARD(13), 0x26, .card = 13, .trophy = 0x12, .text = TEXT_CARD(3) },
 +    { 0, 0x22A, CARD(7), 0x26, .card = 7, .trophy = 0x12, .text = TEXT_CARD(4) },
 +    { 0, 0x237, CARD(19), 0x26, .card = 19, .trophy = 0x12, .text = TEXT_CARD(5) },
 +    { 0, 0x268, CARD(25), 0x26, .card = 25, .trophy = 0x12, .text = TEXT_CARD(6) },
-+    { 0, 0x2EA, CARD(31), .card = 31, .trophy = 0x14, .text = TEXT_CARD(7) },
-+    { 0, 0x2EA, CARD(32), .card = 32, .trophy = 0x14, .text = TEXT_CARD(7) },
-+    { 0, 0x2EA, CARD(34), .card = 34, .trophy = 0x14, .text = TEXT_CARD(7) },
-+    { 0, 0x2EC, CARD(33), .card = 33, .trophy = 0x14, .text = TEXT_CARD(9) },
-+    { 0, 0x2EC, CARD(35), .card = 35, .trophy = 0x14, .text = TEXT_CARD(9) },
-+    { 0, 0x2EA, CARD(69), .card = 69, .trophy = 0x14, .text = TEXT_CARD(8) },
-+    { 0, 0x2EA, CARD(112), .card = 112, .trophy = 0x14, .text = TEXT_CARD(8) },
-+    { 0, 0x2EA, CARD(241), .card = 241, .trophy = 0x14, .text = TEXT_CARD(8) },
-+    { 0, 0x2EC, CARD(155), .card = 155, .trophy = 0x14, .text = TEXT_CARD(2) },
-+    { 0, 0x2EC, CARD(198), .card = 198, .trophy = 0x14, .text = TEXT_CARD(2) },
++    { 0, 0x28F, CARD(31), .card = 31, .trophy = 0x14, .text = TEXT_CARD(9) },
++    { 0, 0x248, CARD(32), .card = 32, .trophy = 0x14, .text = TEXT_CARD(7) },
++    { 0, 0x247, CARD(34), .card = 34, .trophy = 0x14, .text = TEXT_CARD(7) },
++    { 0, 0x2CC, CARD(33), .card = 33, .trophy = 0x14, .text = TEXT_CARD(9) },
++    { 0, 0x264, CARD(35), .card = 35, .trophy = 0x14, .text = TEXT_CARD(7) },
++    { 0, 0x264, CARD(69), .card = 69, .trophy = 0x14, .text = TEXT_CARD(8) },
++    { 0, 0x2B4, CARD(112), .card = 112, .trophy = 0x14, .text = TEXT_CARD(11) },
++    { 0, 0x262, CARD(241), .card = 241, .trophy = 0x14, .text = TEXT_CARD(8) },
++    { 0, 0x2C9, CARD(155), .card = 155, .trophy = 0x14, .text = TEXT_CARD(11) },
++    { 0, 0x2CC, CARD(198), .card = 198, .trophy = 0x14, .text = TEXT_CARD(11) },
 +};
 +#define SIDE_QUEST_COUNT (s32)(sizeof SIDE_QUESTS / sizeof SIDE_QUESTS[0])
 +
@@ -488,19 +488,22 @@
 +    { 0x2D, FLAG_XUAN_WU_LEADER_FOUGHT, 0, 0x29A, TEXT_EXTRA_BOSS, FLAG(0x40, 0x7B), 0 }, /* Tyranno Valley, BK Imperialdramon first */
 +    { 0x2D, FLAG_XUAN_WU_LEADER_FOUGHT, 0, 0x29A, TEXT_EXTRA_LEADER },
 +    { 0x2D, FLAG_KURT_ARENA_WIN_SEEN, 0, 0x277, TEXT_EXTRA_KURT },
-+    /* the legendary cards in the post-game: the deep tunnel of the extra chapter has all their players */
-+    { -CARD_KEY(13), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(0) },
-+    { -CARD_KEY(7), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(0) },
-+    { -CARD_KEY(19), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(0) },
-+    { -CARD_KEY(25), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(0) },
-+    { -CARD_KEY(31), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(1) },
-+    { -CARD_KEY(32), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(1) },
-+    { -CARD_KEY(33), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(1) },
-+    { -CARD_KEY(34), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(1) },
-+    { -CARD_KEY(35), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(1) },
-+    { -CARD_KEY(69), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(2) },
-+    { -CARD_KEY(112), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(2) },
-+    { -CARD_KEY(241), PROGRESS(STORY_EXTRA), 1, 0x2EC, TEXT_CARD(2) },
++    /* the legendary cards in the post-game: the extra chapter's deep tunnel has all their players, the field is the nearest way down */
++    { -CARD_KEY(1), PROGRESS(STORY_EXTRA), 1, 0x28C, TEXT_CARD(0) },
++    { -CARD_KEY(13), PROGRESS(STORY_EXTRA), 1, 0x28C, TEXT_CARD(0) },
++    { -CARD_KEY(7), PROGRESS(STORY_EXTRA), 1, 0x299, TEXT_CARD(0) },
++    { -CARD_KEY(19), PROGRESS(STORY_EXTRA), 1, 0x28F, TEXT_CARD(0) },
++    { -CARD_KEY(25), PROGRESS(STORY_EXTRA), 1, 0x299, TEXT_CARD(0) },
++    { -CARD_KEY(31), PROGRESS(STORY_EXTRA), 1, 0x299, TEXT_CARD(1) },
++    { -CARD_KEY(32), PROGRESS(STORY_EXTRA), 1, 0x28C, TEXT_CARD(1) },
++    { -CARD_KEY(33), PROGRESS(STORY_EXTRA), 1, 0x28F, TEXT_CARD(1) },
++    { -CARD_KEY(34), PROGRESS(STORY_EXTRA), 1, 0x28C, TEXT_CARD(1) },
++    { -CARD_KEY(35), PROGRESS(STORY_EXTRA), 1, 0x28C, TEXT_CARD(1) },
++    { -CARD_KEY(69), PROGRESS(STORY_EXTRA), 1, 0x28C, TEXT_CARD(2) },
++    { -CARD_KEY(112), PROGRESS(STORY_EXTRA), 1, 0x28C, TEXT_CARD(2) },
++    { -CARD_KEY(241), PROGRESS(STORY_EXTRA), 1, 0x28C, TEXT_CARD(2) },
++    { -CARD_KEY(198), PROGRESS(STORY_EXTRA), 1, 0x28C, TEXT_CARD(2) },
++    { -CARD_KEY(155), PROGRESS(STORY_EXTRA), 1, 0x28F, TEXT_CARD(2) },
 +};
 +
 +static s32 sideQuestDone(s32 quest);
