@@ -45,11 +45,11 @@ static const Form FORMS[ALL_FORMS] = {
      {0, -1, 1, 2, 4, -1, -1, -1, 5, 6, 8, -1, -1, 9, -1, -1, -1, -1, 13, 14, 15, 17, 18, 22, 23, 25, 26, -1, -1, -1, -1},
      {{19, 20, 21, 22}, {23, 24, 25, 26}},
      {{2, 3, 4}, {8, 9, 10}}},
-    /* AncientGreymon: Maildramon's moves, MetalGreymon's scripts, Cannondramon's views; the attack is Imperialdramon Paladin's */
-    {470, 334, 12, 393, 381, NATIVE_ANCIENTGREYMON_FILE, 31,
+    /* AncientGreymon: Imperialdramon's (Dragon Mode); the DNA attack is Imperialdramon Paladin's */
+    {470, 148, 148, 148, 381, NATIVE_ANCIENTGREYMON_FILE, 31,
      {{-6008, 4278, -342, 0, 3650, 6330, 226}, {-6008, 3578, -492, 0, 2950, 6180, 226}}, 7ULL << 20,
      1ULL << 1 | 1ULL << 2 | 1ULL << 3 | 7ULL << 17 | 7ULL << 28,
-     {0, 5, 6, 7, 1, 2, 3, 4, 9, 10, 11, 12, 13, 19, 20, 21, 22, 23, 23, -1, 14, 15, 17, -1, 25, 26, 27, 28, 24, -1, 24, -1, -1, -1},
+     {16, 17, 18, 19, 20, 21, 22, 22, 23, 24, 25, 25, 0, 10, 11, 12, 12, 4, 5, -1, 1, 1, 2, 3, 13, 14, 15, 15, 8, -1, 7, -1, -1, -1},
      {{4, 5, 6, 7}, {8, 9, 10, 11}, {13, 14, 15, 16}, {24, 25, 26, 27}},
      {{0}}},
 };
@@ -599,7 +599,14 @@ static void retarget(const Form *form, const Rig *own, const Rig *donor, Blob *o
             } else {
                 Mat moved = mul(now[d], transposed(donor_ref[d]));
 
+                int p = own->parent[n];
+
                 w[n] = mul(form->neck >> n & 1 ? eased(moved) : moved, own_ref[n]);
+                if (p >= 0 && form->neck >> p & 1 && !(form->neck >> n & 1)) { /* the jaw, from its head as the donor's from its own */
+                    Mat head = mul(now[(int)form->map[p]], transposed(donor_ref[(int)form->map[p]]));
+
+                    w[n] = mul(mul(mul(w[p], transposed(own_ref[p])), mul(transposed(head), moved)), own_ref[n]);
+                }
                 model_sample(&donor->keys[d][0], t, a);
                 for (k = 0; k < 3; k++) {
                     pos[t][n][k] = ref_pos[n][k] + (int)lround((a[k] - donor_pos[n][k]) * scale);
@@ -614,7 +621,7 @@ static void retarget(const Form *form, const Rig *own, const Rig *donor, Blob *o
             for (k = 0; k < 3; k++) {
                 to[n][k] = ref_at[foot][k] + (donor_at[d][k] - donor_ref_at[d][k]) * scale;
             }
-            to[n][1] = sole[n] + (donor_low - donor_sole[n]) * scale - (lowest(own, foot, &w[foot], low) ? low[1] : 0);
+            to[n][1] = sole[n] + fmin(donor_low - donor_sole[n], 0) * scale - (lowest(own, foot, &w[foot], low) ? low[1] : 0);
             under += (at[foot][1] - to[n][1]) / legs;
         }
         for (n = 0; n < own->n; n++) { /* the body as high as its legs are long, then each leg to its foot's place */
