@@ -864,7 +864,7 @@ int native_mods_append(const NativeMod *m) {
     s_dyn = must(SDL_realloc(s_dyn, (s_dyn_n + 2) * sizeof *s_dyn), "the Digimon mods");
     w = &s_mods[k];
     *w = *m;
-    w->slot = NATIVE_MOD_DATA + k, w->name_id = NATIVE_MOD_NAME + k, w->tech = NATIVE_MOD_TECH + 7 * k;
+    w->slot = NATIVE_MOD_DATA + k, w->tech = NATIVE_MOD_TECH + 7 * k; /* its name is one of the game's: name_id is M's */
     w->id = NATIVE_ID_DYN_FIRST + s_dyn_n;
     s_dyn[s_dyn_n++] = k;
     s_mod_n++;

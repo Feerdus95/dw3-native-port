@@ -81,6 +81,7 @@ static int s16(const uint8_t *p) {
 
 static const struct {
     const char *name, *uid;
+    int name_id; /* the game's own for its DNA form: its name in every language, and with it its portrait, attribute and element */
     int template, stats[5], resists[7], status[5], learn[6], known[5];
     struct {
         const char *name;
@@ -89,7 +90,7 @@ static const struct {
     int needs[2][4];
 } DATA[ALL_FORMS] = {
     {"Agunimon",
-     "port/agunimon",
+     "port/agunimon", 53,
      21, /* GrapLeomon's growth */
      {55, 30, 35, 25, 55},
      {80, 20, 40, 40, 40, 40, 40},
@@ -104,7 +105,7 @@ static const struct {
       {"Pyro Tornado", 106, 55, 340, 64, 2, SIGNATURE, 0}},
      {{9, 40, 15, 40}, {10, 40, 12, 40}}}, /* the DNA's pairs: Dinohumon and Kyubimon, Hookmon and Greymon */
     {"AncientGreymon",
-     "port/ancientgreymon",
+     "port/ancientgreymon", 55,
      35, /* WarGreymon's growth */
      {75, 65, 60, 35, 20},
      {99, 20, 30, 40, 40, 40, 50},
@@ -133,6 +134,7 @@ static void native_dnaforms_mod(int i, NativeMod *m) {
     memset(m, 0, sizeof *m);
     m->builtin = i + 1;
     m->fid = FORMS[i].fid;
+    m->name_id = DATA[i].name_id;
     m->template = DATA[i].template;
     m->hp_permille = m->mp_permille = 1000;
     m->signatures = 1;

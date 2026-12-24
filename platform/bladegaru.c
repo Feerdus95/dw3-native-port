@@ -1213,8 +1213,10 @@ const uint8_t *bladegaru_file(int fid, long *size) {
             made[t] = 1;
             if (t >= 10) { /* the Digimon mods' names */
                 for (k = 0; k < mods; k++) {
-                    add[n].index = native_mod_at(k)->name_id, add[n].text = glyphs(native_mod_at(k)->name, buf[n]);
-                    n++;
+                    if (!native_mod_at(k)->builtin) { /* those have the game's */
+                        add[n].index = native_mod_at(k)->name_id, add[n].text = glyphs(native_mod_at(k)->name, buf[n]);
+                        n++;
+                    }
                 }
             } else {
                 add[n].index = SOLAR_LASER_TECH, add[n++].text = t < 5 ? SOLAR_LASER_NAME : SOLAR_LASER_HELP[t - 5];
