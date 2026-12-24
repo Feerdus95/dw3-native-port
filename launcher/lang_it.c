@@ -252,6 +252,7 @@ const Lang LANG_IT = {
         [O_MINIMAP] = {"Minimappa (L2)", "Una mappa del luogo in un angolo: uscite, persone e, con Obiettivo sulla mappa, la via per il prossimo passo. L2 mostra la mappa intera, poi la nasconde."},
         [O_ENCOUNTER_SENSOR] = {"Sensore di incontri", "La minimappa pulsa secondo il prossimo scontro: piano se è lontano, più in fretta se è vicino, molto in fretta se sta per iniziare."},
         [O_CARDMON_ZONE] = {"Zona di Cardmon", "Con gli stivali per calciare gli alberi, la minimappa segna la zona dell'albero di Cardmon. L'indizio degli stivali porta all'albero."},
+        [O_AUCTION_ALERT] = {"Avviso aste", "Durante un'asta, il primo luogo in cui entri la segnala: il satellite, l'oggetto e i BIT da portare alla Cargo Tower."},
         [O_PACKS] = {"Pacchetti iniziali extra", "Altri tre pacchetti per una nuova partita: Dragon (Agumon, Guilmon, Veemon), Tactical (Kotemon, Monmon, Patamon) e Mystic (Kumamon, Renamon, Veemon)."},
         [O_BLADEGARURUMON] = {"BladeGarurumon", "Un 45° Digimon che ogni partner può imparare, da Growlmon e Grizzmon al livello 40, con modello proprio (creato dal tuo disco), tecniche e firma, Solar Laser. I salvataggi restano memory card standard."},
         [O_AGUNIMON] = {"Agunimon", "Ogni partner lo impara da Dinohumon e Kyubimon, o Hookmon e Greymon, al livello 40. Modello dal tuo disco, firma Pyro Tornado."},

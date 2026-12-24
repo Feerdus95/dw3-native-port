@@ -9,6 +9,7 @@
 int g_fast_text = 1; /* fast_text = 0: X held doesn't advance the texts (native.h) */
 int g_fast_travel = 0; /* fast_travel = 1: X on the map screen travels (ststatus/map_screen.c) */
 int g_map_objective = 0; /* map_objective = 1: the map blinks the story's next area (ststatus/map_screen.c) */
+int g_auction_alert = 0; /* auction_alert = 1: a field tells of the auction on (field_mode/banner.c) */
 int g_journal = 0; /* journal = 1: the field menu's journal row (ststatus/item_list.c) */
 int g_minimap = 0; /* minimap = 1: the field's map in a corner, L2 for the whole of it (ui_minimap.c; patches: field_mode/field.c) */
 int g_encounter_sensor = 1; /* encounter_sensor = 0: that map without the pulse that tells how near a battle is */

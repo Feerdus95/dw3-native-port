@@ -411,3 +411,31 @@ void *native_rando_event(int key, void *text) {
     have = key, language = LANGUAGE;
     return made;
 }
+
+/* --- auction_alert: the auction told of on a field --- */
+
+/* what each auction sells, the game's (field_stage.c's END_CHOICE) */
+static const uint16_t AUCTIONED[AUCTIONS] = {0x119, 0x11F, 0x11A, 0x120, 0x89, 0x95, 0x7C, 0x62,
+                                             0xDE, 0xE8, 0xF4, 0xF3, 0x101, 0x10D, 0x102, 0x10F};
+
+int native_auction_item(int item) {
+    for (int n = 0; n < AUCTIONS; n++) {
+        if (AUCTIONED[n] == item) {
+            return native_rando_auction(n, item) & 0x1FF;
+        }
+    }
+    return item;
+}
+
+void *native_auction_alert(int n) {
+    static int32_t *text; /* the last one: told one at a time */
+    const uint8_t *s = line_of(native_packs_text(LANGUAGE), NATIVE_AUCTION_TEXT);
+    uint8_t name[NAME_MOST] = {0};
+
+    item_name(name, native_auction_item(AUCTIONED[n]));
+    free(text);
+    text = native_must(malloc(8 + line_room(s)), "an auction's alert");
+    text[0] = 1, text[1] = 8;
+    put_line((uint8_t *)(text + 2), s, name, MONEY_REQUIRED[PRICE_OF[n]], 0, 0, 0);
+    return text;
+}

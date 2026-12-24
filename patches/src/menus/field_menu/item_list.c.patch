@@ -81,7 +81,7 @@
          STSTATUS_drawItemList(panel);
          break;
      case TASK_DONE:
-@@ -367,3 +422,1320 @@
+@@ -367,3 +422,1343 @@
      panel->list = list;
      return panel;
  }
@@ -125,6 +125,7 @@
 +#define TEXT_EXTRA_KURT 295
 +#define TEXT_CARD(n) (525 + (n)) /* the legendary cards' quests */
 +#define TEXT_MORE(n) (537 + (n)) /* the trophies' and one-off items' */
++#define TEXT_AUCTION 555     /* the auctions' */
 +#define TEXT_NEEDS 148 /* "NEEDS", above the item */
 +/* the port's own labels, a tab's each */
 +#define TEXT_LIST_LABEL(tab) (149 + (tab)) /* "QUEST LOG", "QUEST ARCHIVE" */
@@ -298,6 +299,23 @@
 +    { 0x25, 0x281, FLAG(0x18, 7), .since = STORY_EXTRA, .text = TEXT_MORE(9) },        /* Platinum Card, then Mr. Wedge */
 +    { 0x05, 0x21F, ITEM(0, 5), .req = 0x192, .since = STORY_GENJI_BEATEN, .text = TEXT_MORE(11) }, /* Fishing Pole, Tai Kong Wang */
 +    { 0x08, 0x213, FLAG_SMITH_EL_DORADO_ID_SHOWN, .text = TEXT_MORE(15) },             /* El Dorado ID, Ponchomon */
++    /* the auctions: each only at its step, at Asuka's Cargo Tower */
++    { 0x119, 0x210, FLAG_DIVINE_BARRIER_AUCTION_SEEN, STORY_SEIRYU_BADGE, .since = STORY_SEIRYU_BADGE, .text = TEXT_AUCTION },
++    { 0x11F, 0x210, FLAG_HAZARD_SHIELD_AUCTION_SEEN, STORY_SEPIKMON_MASK_LOST, .since = STORY_SEPIKMON_MASK_LOST, .text = TEXT_AUCTION },
++    { 0x11A, 0x210, FLAG_SNIPER_GUARD_AUCTION_SEEN, STORY_LOOKING_FOR_TEDDY, .since = STORY_LOOKING_FOR_TEDDY, .text = TEXT_AUCTION },
++    { 0x120, 0x210, FLAG_DRAMON_SHIELD_AUCTION_SEEN, STORY_TEDDY_FOUND, .since = STORY_TEDDY_FOUND, .text = TEXT_AUCTION },
++    { 0x089, 0x210, FLAG_YIN_YANG_WAND_AUCTION_SEEN, STORY_NUMEMON_FOUND, .since = STORY_NUMEMON_FOUND, .text = TEXT_AUCTION },
++    { 0x095, 0x210, FLAG_HAZARD_FANG_AUCTION_SEEN, STORY_CONTROL_ROOM, .since = STORY_CONTROL_ROOM, .text = TEXT_AUCTION },
++    { 0x07C, 0x210, FLAG_SNIPER_CANNON_AUCTION_SEEN, STORY_KNIGHTMON_REPROGRAMMED, .since = STORY_KNIGHTMON_REPROGRAMMED, .text = TEXT_AUCTION },
++    { 0x062, 0x210, FLAG_RONIN_BLADE_AUCTION_SEEN, STORY_BULBMON_FOUND, .since = STORY_BULBMON_FOUND, .text = TEXT_AUCTION },
++    { 0x0DE, 0x210, FLAG_SNIPER_GOGGLE_AUCTION_SEEN, STORY_BLUE_ID_PASS, .since = STORY_BLUE_ID_PASS, .text = TEXT_AUCTION },
++    { 0x0E8, 0x210, FLAG_DIVINE_CROWN_AUCTION_SEEN, STORY_DE_KNOWLEDGE, .since = STORY_DE_KNOWLEDGE, .text = TEXT_AUCTION },
++    { 0x0F4, 0x210, FLAG_BRAVE_HELMET_AUCTION_SEEN, STORY_GENBU_BADGE, .since = STORY_GENBU_BADGE, .text = TEXT_AUCTION },
++    { 0x0F3, 0x210, FLAG_RONIN_HELMET_AUCTION_SEEN, STORY_WAY_TO_AMATERASU, .since = STORY_WAY_TO_AMATERASU, .text = TEXT_AUCTION },
++    { 0x101, 0x210, FLAG_YIN_YANG_SUIT_AUCTION_SEEN, STORY_BLACK_ID_PASS, .since = STORY_BLACK_ID_PASS, .text = TEXT_AUCTION },
++    { 0x10D, 0x210, FLAG_RONIN_ARMOR_AUCTION_SEEN, STORY_AMATERASU_BRIDGE, .since = STORY_AMATERASU_BRIDGE, .text = TEXT_AUCTION },
++    { 0x102, 0x210, FLAG_WILD_SUIT_AUCTION_SEEN, STORY_PRESIDENT_ARRESTED, .since = STORY_PRESIDENT_ARRESTED, .text = TEXT_AUCTION },
++    { 0x10F, 0x210, FLAG_OIOI_OINK_AUCTION_SEEN, STORY_ASUKA_HEADQUARTERS, .since = STORY_ASUKA_HEADQUARTERS, .text = TEXT_AUCTION },
 +};
 +#define SIDE_QUEST_COUNT (s32)(sizeof SIDE_QUESTS / sizeof SIDE_QUESTS[0])
 +
@@ -752,6 +770,11 @@
 +    if (entry >= 0) {
 +        return 0;
 +    }
++    #ifdef NATIVE
++    if (SIDE_QUESTS[-1 - entry].text == TEXT_AUCTION) { /* the randomizer's auctions sell other things */
++        return native_auction_item(SIDE_QUESTS[-1 - entry].item);
++    }
++#endif
 +    return SIDE_QUESTS[-1 - entry].card != 0 ? SIDE_QUESTS[-1 - entry].card : SIDE_QUESTS[-1 - entry].item;
 +}
 +

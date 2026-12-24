@@ -553,4 +553,6 @@ strings = [
 	"Tai Kong gives a pole away here.\nTalk to him with the Folder Bag.",
 	"Ponchomon here rewards a party with\n210 Charisma in total. Talk twice.",
 	"Show the El Dorado ID\nto Mr. Smith here.",
+	"[name]Mr. Smith[name]Auction at Asuka's\nCargo Tower: {1}!\nBring {2} BIT![pause]",
+	"Mr. Smith auctions it here now.\nBring enough BIT.",
 ]

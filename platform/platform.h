@@ -237,6 +237,7 @@ extern int g_fast_text;     /* fast_text = 0: X held doesn't advance the texts (
 extern int g_ff_speed;      /* fast forward: the game's ticks a frame shown, 1 normal (mods.c, etc.c) */
 void ff_cycle(void);        /* Tab / R3: the next speed */
 extern int g_map_objective; /* map_objective = 1: the map blinks the story's next area (mods.c) */
+extern int g_auction_alert; /* auction_alert = 1: the auction on is told (mods.c) */
 extern int g_journal;       /* journal = 1: the field menu's journal row (mods.c) */
 extern int g_fast_travel;   /* fast_travel = 1: X on the map screen travels there (mods.c) */
 extern int g_extra_packs;   /* extra_packs = 0: the starter choice has the game's three (packs.c) */

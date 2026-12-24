@@ -252,6 +252,7 @@ const Lang LANG_EN = {
         [O_MINIMAP] = {"Minimap (L2)", "A map of the place you are in, in a corner: exits, people and, with Objective on map, the way to the next step. L2 shows the whole map, then hides it."},
         [O_ENCOUNTER_SENSOR] = {"Encounter sensor", "The minimap pulses with the next battle: slowly when it is far, faster when it is near, and quickly when it is about to start."},
         [O_CARDMON_ZONE] = {"Cardmon zone", "With the Tree Boots, the minimap marks the zone of the tree Cardmon is in. The boots' hint then finds the tree."},
+        [O_AUCTION_ALERT] = {"Auction alert", "During an auction, the first field you enter tells of it: the satellite, the item and the BIT to bring to the Cargo Tower."},
         [O_PACKS] = {"Extra starter packs", "Three more packs to pick in a new game: Dragon (Agumon, Guilmon, Veemon), Tactical (Kotemon, Monmon, Patamon) and Mystic (Kumamon, Renamon, Veemon)."},
         [O_BLADEGARURUMON] = {"BladeGarurumon", "A 45th Digimon every partner can learn, from Growlmon and Grizzmon at level 40, with its own model (made from your disc), techniques and signature, Solar Laser. Saves stay standard memory cards."},
         [O_AGUNIMON] = {"Agunimon", "Learnt by every partner from Dinohumon and Kyubimon, or Hookmon and Greymon, at level 40. Model from your disc, signature Pyro Tornado."},

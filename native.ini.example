@@ -149,6 +149,10 @@ encounter_sensor = 1
 # 0: the minimap without the zone of the tree Cardmon is in (with the Tree Boots)
 cardmon_zone = 1
 
+# 1: during an auction, a field tells of it once (the satellite's animation and
+# what to bring)
+auction_alert = 0
+
 # 1: three more starter packs to choose from in a new game (Dragon, Tactical,
 # Mystic)
 extra_packs = 1

@@ -252,6 +252,7 @@ const Lang LANG_FR = {
         [O_MINIMAP] = {"Mini-carte (L2)", "Une carte du lieu dans un coin : sorties, personnages et, avec Objectif sur la carte, le chemin de la prochaine étape. L2 montre toute la carte, puis la cache."},
         [O_ENCOUNTER_SENSOR] = {"Détecteur de combats", "La mini-carte pulse selon le prochain combat : lentement s'il est loin, plus vite s'il est proche, très vite s'il va commencer."},
         [O_CARDMON_ZONE] = {"Zone de Cardmon", "Avec les bottes pour frapper les arbres, la mini-carte marque la zone de l'arbre où est Cardmon. L'indice des bottes mène à l'arbre."},
+        [O_AUCTION_ALERT] = {"Alerte des enchères", "Pendant une enchère, le premier lieu où tu entres le signale : le satellite, l'objet et les BIT à apporter à la Cargo Tower."},
         [O_PACKS] = {"Packs de départ en plus", "Trois packs de plus pour une nouvelle partie : Dragon (Agumon, Guilmon, Veemon), Tactical (Kotemon, Monmon, Patamon) et Mystic (Kumamon, Renamon, Veemon)."},
         [O_BLADEGARURUMON] = {"BladeGarurumon", "Un 45e Digimon que chaque partenaire peut apprendre, dès Growlmon et Grizzmon au niveau 40, avec son modèle (créé depuis votre disque), ses techniques et sa signature, Solar Laser. Les sauvegardes restent standard."},
         [O_AGUNIMON] = {"Agunimon", "Chaque partenaire l'apprend dès Dinohumon et Kyubimon, ou Hookmon et Greymon, au niveau 40. Modèle de votre disque, signature Pyro Tornado."},

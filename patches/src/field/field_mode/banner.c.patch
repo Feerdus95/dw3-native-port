@@ -22,7 +22,44 @@
      for (i = 0; FIELDSTG_areaNames[i].mode != 0; i++) {
          if (FIELDSTG_areaNames[i].mode == mode) {
              windows->area = createTextWindow(FIELD_LAYER_BANNER, 1, 0x80, 0x1A);
-@@ -136,6 +151,13 @@
+@@ -23,6 +38,36 @@
+     }
+ }
+ 
++#ifdef NATIVE
++/* auction_alert: an auction of this story step not seen yet, told once a run:
++   the satellite's animation over the player and a message.
++   ponytail: kept in memory, not in the save */
++static s32 auctionAlert(void **box) {
++    static s32 told;
++    Task *icon;
++    s32 i;
++
++    /* not at Asuka's Cargo Tower (0x210), where the auction itself starts */
++    if (!g_auction_alert || FIELDSTG_state.busy != 0 || GAME.funcs.getMode() == 0x210) {
++        return 0;
++    }
++    for (i = 0; FIELDSTG_progressEvents[i].progress != -1; i++) {
++        if (GAME.progress == FIELDSTG_progressEvents[i].progress && !(told >> i & 1) &&
++            FLAGS_00.checkCondition(FIELDSTG_progressEvents[i].flag, 0)) {
++            icon = TASK_REGISTRY.funcs.find(FIELD_TASK_ICON, -1, -1);
++            if (icon == NULL) {
++                return 0;
++            }
++            told |= 1 << i;
++            icon->setSubstate(icon, 3);
++            *box = createMessageBox(FIELD_LAYER_TEXT, native_auction_alert(i), 0);
++            return 1;
++        }
++    }
++    return 0;
++}
++#endif
++
+ /* Stretches a box toward from-to along one axis. The match depends on each
+    case having its own variables. */
+ void FIELDSTG_stretchBannerBox(AreaBanner *task, BannerBox *box) {
+@@ -136,6 +181,13 @@
      switch (task->state) {
      default:
      case TASK_INIT:
@@ -36,7 +73,7 @@
          if (task->key1 != 0) {
              s32 j;
  
-@@ -143,6 +165,16 @@
+@@ -143,6 +195,16 @@
                  task->boxes[j] = FIELDSTG_bannerBoxes[j];
              }
              FIELDSTG_showAreaName(task, windows);
@@ -53,7 +90,7 @@
              task->nextState(task);
          } else {
              task->setState(task, TASK_DONE);
-@@ -190,6 +222,23 @@
+@@ -190,6 +252,23 @@
          break;
      case TASK_DONE:
          layer = GFX.funcs.getLayer(FIELD_LAYER_BANNER);
@@ -77,7 +114,30 @@
          /* the match depends on the empty case 0 */
          switch (task->substate) {
          case 0:
-@@ -233,6 +282,26 @@
+@@ -214,9 +293,22 @@
+             layer->setClipPos(layer, task->clip.x, task->clip.y);
+             layer->setClipSize(layer, task->clip.w, task->clip.h);
+             if (task->clip.h == 0) {
++#ifdef NATIVE
++                if (auctionAlert(&((void **)windows)[2])) { /* its box, the third child */
++                    task->nextSubstate(task);
++                    break;
++                }
++#endif
++                task->setState(task, TASK_KILL);
++            }
++            break;
++#ifdef NATIVE
++        case 4:
++            if (((void **)windows)[2] == NULL) {
+                 task->setState(task, TASK_KILL);
+             }
+             break;
++#endif
+         }
+         break;
+     case TASK_KILL:
+@@ -233,13 +325,38 @@
                  FIELDSTG_drawBannerBox(task, ot, task->boxes[i].pos, task->boxes[i].size, task->boxes[i].color);
              }
          }
@@ -85,7 +145,7 @@
 +        {
 +            static const s32 BANDS[3] = { 1, 6, 9 };
 +            NativeUiBanner b;
-+            s32 closing = task->state == TASK_DONE && task->substate == 3;
++            s32 closing = task->state == TASK_DONE && task->substate >= 3;
 +            s32 clipTop = closing ? task->clip.y : 0;
 +            s32 clipBottom = closing ? task->clip.y + task->clip.h : 240;
 +
@@ -103,3 +163,16 @@
 +#endif
      }
  }
+ 
+ /* Creates the area name banner, which closes at once unless show; the
+    player is frozen until it ends */
+ Task *FIELDSTG_createBanner(s32 show) {
++    #ifdef NATIVE
++    /* a third child: auctionAlert's message */
++    Task *task = createTaskWithId(FIELDSTG_updateBanner, sizeof(AreaBanner), 12, FIELD_TASK_BANNER);
++#else
+     Task *task = createTaskWithId(FIELDSTG_updateBanner, sizeof(AreaBanner), 8, FIELD_TASK_BANNER);
++#endif
+ 
+     task->key1 = show;
+     FIELDSTG_state.frozen = 1;

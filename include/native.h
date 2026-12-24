@@ -397,6 +397,9 @@ extern int native_field_rows; /* the port's rows the open field menu has: its op
 #define NATIVE_ROW_TAMER 2
 #define NATIVE_ROW_SAVE 4
 extern int g_journal;
+extern int g_auction_alert;           /* auction_alert = 1 (mods.c) */
+void *native_auction_alert(int n);    /* auction N's message, its line 0 (rando_chests.c) */
+int native_auction_item(int item);    /* what is auctioned in the game's ITEM's place: it, or the randomizer's */
 void native_fast_travel_setup(void);
 const NativeExit *native_exits(int *count);
 /* where MODE's stage starts the player (x, y in 256ths of a pixel), 0 without one */
@@ -425,6 +428,7 @@ int native_battles_count(const void *list); /* a stage's FieldBattles list's len
 #define NATIVE_SERVER_LEAVE 7998 /* leaving */
 #define NATIVE_SERVER_ARRIVE 7997 /* and arriving */
 #define NATIVE_CHOICE_SERVER 16 /* past FIELDSTG_choices */
+#define NATIVE_AUCTION_TEXT 554 /* in native_packs_text: auction_alert's message */
 #define NATIVE_SERVER_TEXTS 276 /* in native_packs_text: the questions (to Amaterasu, to Asuka), then yes and no */
 void *FIELDSTG_askServer(void);
 void *FIELDSTG_leaveServer(void);
