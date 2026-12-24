@@ -13,6 +13,9 @@
 #include "model_file.h"
 
 #define NODES 48
+#define LEGS 4
+#define NECK_MOST 0.45 /* radians */
+#define TRAIL_SPEED 0.1 /* radians a tick */
 #define REF_T 10    /* the models' pose of reference: their idle's start */
 #define OWN_FROM 135 /* the form's own keys from here on: its attack and entrance */
 #define MOTION_END 32767 /* a motion table's: the start of the segment that closes a motion */
@@ -27,19 +30,28 @@ typedef struct {
     int model, motions, scripts, cameras, partner; /* model ids: the DNA form, whose moves, scripts, views and DNA attack */
     int fid;                                       /* the file made for it, one the game doesn't use */
     int body;                                      /* the nodes before the attack's effects */
-    int portrait_dz;
+    int16_t portrait[2][7]; /* the portrait's views, idle and tired: eye, target, projection (the record's cameras 6 and 7) */
+    uint64_t neck;  /* the nodes that turn less than the donor's, whose neck is longer: the head would go into the chest */
     uint64_t loose; /* the nodes that trail (hair, tail, wings): turned up where they'd go into the floor */
     signed char map[NODES]; /* its node -> the donor's, -1: none */
+    signed char legs[LEGS][4]; /* each leg's nodes: thigh, shin, ankle, foot (0: no leg) */
+    signed char arms[2][3];    /* each arm's: upper arm, forearm, hand (0: none) */
 } Form;
 
 static const Form FORMS[ALL_FORMS] = {
     /* Agunimon: GrapLeomon's moves; the DNA attack is Dinohumon's */
-    {468, 391, 391, 391, 386, NATIVE_AGUNIMON_FILE, 27, 0, 1ULL << 14 | 1ULL << 15,
-     {0, -1, 1, 2, 4, -1, -1, -1, 5, 6, 8, -1, -1, 9, -1, -1, -1, -1, 13, 14, 15, 17, 18, 22, 23, 25, 26, -1, -1, -1, -1}},
+    {468, 391, 391, 391, 386, NATIVE_AGUNIMON_FILE, 27, {{-1588, 1534, 3200, 0, 2197, 5094, 280}, {-1588, 465, 2969, 0, 1128, 4864, 280}}, 0,
+     1ULL << 14 | 1ULL << 15,
+     {0, -1, 1, 2, 4, -1, -1, -1, 5, 6, 8, -1, -1, 9, -1, -1, -1, -1, 13, 14, 15, 17, 18, 22, 23, 25, 26, -1, -1, -1, -1},
+     {{19, 20, 21, 22}, {23, 24, 25, 26}},
+     {{2, 3, 4}, {8, 9, 10}}},
     /* AncientGreymon: Maildramon's moves, MetalGreymon's scripts, Cannondramon's views; the attack is Imperialdramon Paladin's */
-    {470, 334, 12, 393, 381, NATIVE_ANCIENTGREYMON_FILE, 31, 1800,
+    {470, 334, 12, 393, 381, NATIVE_ANCIENTGREYMON_FILE, 31,
+     {{-6008, 4278, -342, 0, 3650, 6330, 226}, {-6008, 3578, -492, 0, 2950, 6180, 226}}, 7ULL << 20,
      1ULL << 1 | 1ULL << 2 | 1ULL << 3 | 7ULL << 17 | 7ULL << 28,
-     {0, 5, 6, 7, 1, 2, 3, 4, 9, 10, 11, 12, 13, 19, 20, 21, 22, -1, -1, -1, 14, 15, 16, 17, 25, 26, 27, 28, -1, -1, -1, -1, -1, -1}},
+     {0, 5, 6, 7, 1, 2, 3, 4, 9, 10, 11, 12, 13, 19, 20, 21, 22, 23, 23, -1, 14, 15, 17, -1, 25, 26, 27, 28, 24, -1, 24, -1, -1, -1},
+     {{4, 5, 6, 7}, {8, 9, 10, 11}, {13, 14, 15, 16}, {24, 25, 26, 27}},
+     {{0}}},
 };
 
 static struct {
@@ -398,12 +410,22 @@ static int lowest(const Rig *r, int n, const Mat *m, double low[3]) {
     return found;
 }
 
+/* the turn of ANGLE about the axis A */
+static Mat about(const double a[3], double angle) {
+    double len = sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]), x = len > 0 ? a[0] / len : 1, y = len > 0 ? a[1] / len : 0,
+           z = len > 0 ? a[2] / len : 0, c = cos(angle), s = sin(angle), k = 1 - c;
+    Mat r = {{{c + x * x * k, x * y * k - z * s, x * z * k + y * s},
+              {y * x * k + z * s, c + y * y * k, y * z * k - x * s},
+              {z * x * k - y * s, z * y * k + x * s, c + z * z * k}}};
+
+    return r;
+}
+
 /* M turned about the level axis that raises D, by STEP */
 static Mat raised(Mat m, const double d[3], double step) {
-    double len = hypot(d[0], d[2]), x = len > 1 ? d[2] / len : 1, z = len > 1 ? -d[0] / len : 0, c = cos(step), s = sin(step);
-    Mat r = {{{c + x * x * (1 - c), -z * s, x * z * (1 - c)}, {z * s, c, -x * s}, {x * z * (1 - c), x * s, c + z * z * (1 - c)}}};
+    double level = hypot(d[0], d[2]), axis[3] = {level > 1 ? d[2] : 1, 0, level > 1 ? -d[0] : 0};
 
-    return mul(r, m);
+    return mul(about(axis, step), m);
 }
 
 /* a node's origin, from its parent's */
@@ -415,13 +437,120 @@ static void origin(const double *parent, const Mat *turn, const int p[3], double
     }
 }
 
-/* OUT's tracks: OWN's nodes moved as DONOR's (MAP) */
+static double dot(const double a[3], const double b[3]) {
+    return a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+}
+
+static void cross(const double a[3], const double b[3], double out[3]) {
+    out[0] = a[1] * b[2] - a[2] * b[1], out[1] = a[2] * b[0] - a[0] * b[2], out[2] = a[0] * b[1] - a[1] * b[0];
+}
+
+static double angle_of(const double a[3], const double b[3]) {
+    return acos(fmin(fmax(dot(a, b) / fmax(sqrt(dot(a, a) * dot(b, b)), 1e-9), -1), 1));
+}
+
+/* Bends and swings the limb of THIGH and SHIN, whose nodes are at AT with turns W, so that node END's origin gets to TO; END keeps its turn */
+static void reach(int up, int down, int end, Mat *w, double at[][3], const double to[3]) {
+    double thigh[3], shin[3], want[3], axis[3], now[3], a, b, far, bend;
+    Mat turn;
+    int k;
+
+    for (k = 0; k < 3; k++) {
+        thigh[k] = at[down][k] - at[up][k];
+        shin[k] = at[end][k] - at[down][k];
+        want[k] = to[k] - at[up][k];
+    }
+    a = sqrt(dot(thigh, thigh)), b = sqrt(dot(shin, shin));
+    if (a < 1 || b < 1) {
+        return;
+    }
+    far = fmin(fmax(sqrt(dot(want, want)), fabs(a - b) + 1), (a + b) * 0.998);
+    bend = acos(fmin(fmax((far * far - a * a - b * b) / (2 * a * b), -1), 1)); /* how far the shin is from going on straight */
+    cross(thigh, shin, axis);
+    turn = about(axis, bend - angle_of(thigh, shin));
+    for (k = 0; k < 3; k++) {
+        now[k] = thigh[k] + turn.m[k][0] * shin[0] + turn.m[k][1] * shin[1] + turn.m[k][2] * shin[2];
+    }
+    w[down] = mul(turn, w[down]);
+    cross(now, want, axis);
+    turn = about(axis, angle_of(now, want));
+    w[up] = mul(turn, w[up]), w[down] = mul(turn, w[down]);
+}
+
+/* where R's nodes are at T, with the turns W */
+static void places(const Rig *r, int t, const Mat *w, double at[][3]) {
+    int n, p[3];
+
+    for (n = 0; n < r->n; n++) {
+        model_sample(&r->keys[n][0], t, p);
+        origin(r->parent[n] < 0 ? NULL : at[r->parent[n]], r->parent[n] < 0 ? NULL : &w[r->parent[n]], p, at[n]);
+    }
+}
+
+/* where node N points to when turned by M: the middle of its shape from its origin, of length 1 */
+static void points_to(const Rig *r, int n, const Mat *m, double out[3]) {
+    const Blob *geo = &r->subs[r->geo[n]];
+    double low[3], sum[3] = {0}, len;
+    int k, c;
+
+    out[0] = out[1] = out[2] = 0;
+    if (lowest(r, n, m, low)) { /* checks the shape's limits */
+        const uint8_t *from = geo->p + rd32(geo->p);
+
+        for (c = 0; c < s16(from) && from + 6 + 6 * (c + 1) <= geo->p + geo->n; c++) {
+            for (k = 0; k < 3; k++) {
+                sum[k] += s16(from + 6 + 6 * c + 2 * k);
+            }
+        }
+        for (k = 0; k < 3; k++) {
+            out[k] = m->m[k][0] * sum[0] + m->m[k][1] * sum[1] + m->m[k][2] * sum[2];
+        }
+        len = fmax(sqrt(dot(out, out)), 1);
+        out[0] /= len, out[1] /= len, out[2] /= len;
+    }
+}
+
+/* the turn M held under NECK_MOST: the same axis, a small angle as it is */
+static Mat eased(Mat m) {
+    double axis[3] = {m.m[2][1] - m.m[1][2], m.m[0][2] - m.m[2][0], m.m[1][0] - m.m[0][1]};
+    double angle = acos(fmin(fmax((m.m[0][0] + m.m[1][1] + m.m[2][2] - 1) / 2, -1), 1));
+
+    return about(axis, NECK_MOST * tanh(angle / NECK_MOST));
+}
+
+/* The lowest point of node N turned by M, from its origin, in LOW, with the trailing nodes that only follow it (a wing's end); 0: none */
+static int trail_lowest(const Form *form, const Rig *own, int n, const Mat *m, const Mat *local, int (*pos)[3], double low[3]) {
+    int found = lowest(own, n, m, low), c, k;
+
+    for (c = n + 1; c < own->n; c++) {
+        double end[3], from[3], zero[3] = {0};
+        Mat turn;
+
+        if (own->parent[c] != n || form->map[c] >= 0 || !(form->loose >> c & 1)) {
+            continue;
+        }
+        turn = mul(*m, local[c]);
+        origin(zero, m, pos[c], from);
+        if (lowest(own, c, &turn, end) && (!found || from[1] + end[1] > low[1])) {
+            for (k = 0; k < 3; k++) {
+                low[k] = from[k] + end[k];
+            }
+            found = 1;
+        }
+    }
+    return found;
+}
+
+/* OUT's tracks: OWN's nodes moved as DONOR's (MAP), its feet as far from the floor as the donor's */
 static void retarget(const Form *form, const Rig *own, const Rig *donor, Blob *out) {
     int last = timeline(donor), n, t, k, (*pos)[NODES][3], (*turn)[NODES][3];
     Mat own_ref[NODES], donor_ref[NODES], local_ref[NODES], now[NODES], w[NODES];
     int ref_pos[NODES][3], ref_turn[NODES][3], donor_pos[NODES][3], a[3], root = 0;
     double scale, floor_y = -1e9, at[NODES][3], low[3], lift;
+    double donor_at[NODES][3], donor_ref_at[NODES][3], ref_at[NODES][3], sole[LEGS], donor_sole[LEGS];
+    double up[NODES] = {0}; /* how far each trailing node is turned up */
     uint8_t shown[NODES];
+    int legs = 0;
 
     pos = native_must(calloc(last + 1, sizeof *pos), "a model's motions");
     turn = native_must(calloc(last + 1, sizeof *turn), "a model's motions");
@@ -443,12 +572,23 @@ static void retarget(const Form *form, const Rig *own, const Rig *donor, Blob *o
         model_sample(&own->keys[n][2], REF_T, a);
         shown[n] = n < form->body && a[0] >= 2048;
         origin(p < 0 ? NULL : at[p], p < 0 ? NULL : &own_ref[p], ref_pos[n], at[n]);
-        if (shown[n] && lowest(own, n, &own_ref[n], low) && at[n][1] + low[1] > floor_y) {
+        if (shown[n] && !(form->loose >> n & 1) && lowest(own, n, &own_ref[n], low) && at[n][1] + low[1] > floor_y) {
             floor_y = at[n][1] + low[1];
         }
     }
+    memcpy(ref_at, at, sizeof ref_at);
+    places(donor, REF_T, donor_ref, donor_ref_at);
+    for (; legs < LEGS && form->legs[legs][3] > 0; legs++) { /* the feet's lowest points */
+        int foot = form->legs[legs][3], d = form->map[foot];
+
+        sole[legs] = ref_at[foot][1] + (lowest(own, foot, &own_ref[foot], low) ? low[1] : 0);
+        donor_sole[legs] = donor_ref_at[d][1] + (lowest(donor, d, &donor_ref[d], low) ? low[1] : 0);
+    }
     for (t = 0; t <= last; t++) {
+        double to[LEGS][3], under = 0;
+
         world_turns(donor, t, now);
+        places(donor, t, now, donor_at);
         lift = 0; /* how far the body goes under: the game lifts it that much (native_dnaforms_depth) */
         for (n = 0; n < own->n; n++) {
             int d = form->map[n] < donor->n ? form->map[n] : -1, p = own->parent[n];
@@ -457,19 +597,64 @@ static void retarget(const Form *form, const Rig *own, const Rig *donor, Blob *o
                 w[n] = p < 0 ? local_ref[n] : mul(w[p], local_ref[n]);
                 memcpy(pos[t][n], ref_pos[n], sizeof a);
             } else {
-                w[n] = mul(mul(now[d], transposed(donor_ref[d])), own_ref[n]);
+                Mat moved = mul(now[d], transposed(donor_ref[d]));
+
+                w[n] = mul(form->neck >> n & 1 ? eased(moved) : moved, own_ref[n]);
                 model_sample(&donor->keys[d][0], t, a);
                 for (k = 0; k < 3; k++) {
                     pos[t][n][k] = ref_pos[n][k] + (int)lround((a[k] - donor_pos[n][k]) * scale);
                 }
             }
             origin(p < 0 ? NULL : at[p], p < 0 ? NULL : &w[p], pos[t][n], at[n]);
+        }
+        for (n = 0; n < legs; n++) { /* where the donor's feet put these: over the floor as much, moved as much */
+            int foot = form->legs[n][3], d = form->map[foot];
+            double donor_low = donor_at[d][1] + (lowest(donor, d, &now[d], low) ? low[1] : 0);
+
+            for (k = 0; k < 3; k++) {
+                to[n][k] = ref_at[foot][k] + (donor_at[d][k] - donor_ref_at[d][k]) * scale;
+            }
+            to[n][1] = sole[n] + (donor_low - donor_sole[n]) * scale - (lowest(own, foot, &w[foot], low) ? low[1] : 0);
+            under += (at[foot][1] - to[n][1]) / legs;
+        }
+        for (n = 0; n < own->n; n++) { /* the body as high as its legs are long, then each leg to its foot's place */
+            at[n][1] -= under;
+            pos[t][n][1] -= own->parent[n] < 0 && n < form->body ? (int)lround(under) : 0;
+        }
+        for (n = 0; n < legs; n++) {
+            const signed char *leg = form->legs[n];
+            double none[3] = {0}, from[3];
+
+            /* the ankle as the foot, as at rest: with the shin, its heel would go into the floor */
+            w[(int)leg[2]] = mul(mul(w[(int)leg[3]], transposed(own_ref[(int)leg[3]])), own_ref[(int)leg[2]]);
+            origin(none, &w[(int)leg[2]], pos[t][(int)leg[3]], from);
+            for (k = 0; k < 3; k++) {
+                from[k] = to[n][k] - from[k];
+            }
+            reach(leg[0], leg[1], leg[2], w, at, from);
+        }
+        for (n = 0; n < 2 && form->arms[n][2] > 0; n++) { /* a hand on the floor (kneeling) isn't in it */
+            int hand = form->arms[n][2];
+            double high[3];
+
+            if (lowest(own, hand, &w[hand], low) && at[hand][1] + low[1] > floor_y) {
+                memcpy(high, at[hand], sizeof high);
+                high[1] = floor_y - low[1];
+                reach(form->arms[n][0], form->arms[n][1], hand, w, at, high);
+            }
+        }
+        for (n = 0; n < own->n; n++) {
+            int p = own->parent[n];
+
+            origin(p < 0 ? NULL : at[p], p < 0 ? NULL : &w[p], pos[t][n], at[n]);
             if (shown[n] && !(form->loose >> n & 1) && lowest(own, n, &w[n], low) && at[n][1] + low[1] - floor_y > lift) {
                 lift = at[n][1] + low[1] - floor_y;
             }
         }
         for (n = 0; n < own->n; n++) { /* then what trails, and the angles that make those turns */
-            int p = own->parent[n], tries;
+            int p = own->parent[n], clear = 0, now_clear;
+            double over, step = 0.07, best = 1e9, best_over = 0;
+            Mat as_is;
 
             if (p >= 0) { /* a turned parent carries it */
                 origin(at[p], &w[p], pos[t][n], at[n]);
@@ -477,9 +662,33 @@ static void retarget(const Form *form, const Rig *own, const Rig *donor, Blob *o
                     w[n] = mul(w[p], local_ref[n]);
                 }
             }
-            for (tries = 0; tries < 45 && form->loose >> n & 1 && lowest(own, n, &w[n], low) && at[n][1] + low[1] > floor_y + lift;
-                 tries++) {
-                w[n] = raised(w[n], low, 0.07);
+            if (form->loose >> n & 1) {
+                double way[3], rest[3];
+
+                as_is = w[n];
+                points_to(own, n, &as_is, way);
+                points_to(own, n, &own_ref[n], rest);
+                for (k = 0; k < 3; k++) { /* its rest's way in part: hanging straight down it has none, and would spin */
+                    way[k] = 1000 * (way[k] + rest[k] / 2);
+                }
+                /* by steps to the first turn that clears the floor, then halving back to it; none does: the one that leaves it the highest */
+                for (over = -step; step > 0.001; step = clear ? step / 2 : step) {
+                    w[n] = raised(as_is, way, over + step);
+                    clear |= now_clear = !trail_lowest(form, own, n, &w[n], local_ref, pos[t], low) || at[n][1] + low[1] <= floor_y + lift + 1;
+                    if (!now_clear && at[n][1] + low[1] < best) {
+                        best = at[n][1] + low[1], best_over = over + step;
+                    }
+                    if (now_clear && over < 0) { /* clear as it is */
+                        over = 0;
+                        break;
+                    }
+                    if (!now_clear && (over += step) > 2.6) {
+                        over = best_over;
+                        break;
+                    }
+                }
+                over = t == 0 ? over : fmin(fmax(over, up[n] - TRAIL_SPEED), up[n] + TRAIL_SPEED); /* no leap from one tick to the next */
+                w[n] = raised(as_is, way, up[n] = over);
             }
             if (form->map[n] < 0 && !(form->loose >> n & 1)) {
                 memcpy(turn[t][n], ref_turn[n], sizeof a);
@@ -639,16 +848,14 @@ static Blob archive(Blob scripts, const int16_t *sig, int words) {
     return out;
 }
 
-/* the portrait's views (cameras 6 and 7) DZ along the facing, eye and target both */
-static void portrait_views(uint8_t *rec, int dz) {
-    int i, at;
+/* the portrait's views in REC: camPos, camRef and camProj 6 and 7 of the game's FighterInfo */
+static void portrait_views(uint8_t *rec, const int16_t view[2][7]) {
+    int i;
 
-    for (i = 6; i < 8; i++) {
-        for (at = 0x1A + 6 * i + 4; at < 0x62 + 6 * i + 5; at += 0x62 - 0x1A) {
-            int z = s16(rec + at) + dz;
-
-            rec[at] = (uint8_t)z, rec[at + 1] = (uint8_t)(z >> 8);
-        }
+    for (i = 0; i < 2; i++) { /* little-endian s16, as the file's */
+        memcpy(rec + 0x1A + 6 * (6 + i), view[i], 6);
+        memcpy(rec + 0x62 + 6 * (6 + i), view[i] + 3, 6);
+        memcpy(rec + 0xAA + 2 * (6 + i), view[i] + 6, 2);
     }
 }
 
@@ -675,7 +882,7 @@ static void build(int i, const uint8_t *f, long size) {
         for (c = 0; c < MODEL_CAM_FILLS; c++) { /* the views the DNA forms have at 0 */
             memcpy(s_made[i].rec + MODEL_CAM_FILL[c][0], f + cam + MODEL_CAM_FILL[c][0], MODEL_CAM_FILL[c][1] - MODEL_CAM_FILL[c][0]);
         }
-        portrait_views(s_made[i].rec, form->portrait_dz);
+        portrait_views(s_made[i].rec, form->portrait);
         for (c = 0; c < 3; c++) {
             wr32(s_made[i].rec + 4 * c, (uint32_t)form->fid << 16 | sub[0][c]);
         }
@@ -694,11 +901,18 @@ static void build(int i, const uint8_t *f, long size) {
 /* The fighters' file F with the record of built-in mod M (bladegaru.c adds it with the mods'), its model made now; NULL when it can't */
 uint8_t *native_dnaforms_record(const uint8_t *game, long game_size, const uint8_t *f, long size, long *out_size, const NativeMod *m) {
     int i = m->builtin - 1;
+    uint8_t rec[sizeof s_made[0].rec];
 
     if (s_made[i].file == NULL) {
         build(i, game, game_size);
     }
-    return s_made[i].file != NULL ? model_insert_record(f, size, out_size, m->id, s_made[i].rec, s_made[i].kind) : NULL;
+    if (s_made[i].file == NULL) {
+        return NULL;
+    }
+    /* its face's place is the game's file's: F has the keys of the records added before, 4 bytes each */
+    memcpy(rec, s_made[i].rec, sizeof rec);
+    wr32(rec + 12, rd32(rec + 12) + rd32(f + 8) - rd32(game + 8));
+    return model_insert_record(f, size, out_size, m->id, rec, s_made[i].kind);
 }
 
 const uint8_t *native_dnaforms_file(int fid, long *size) {
@@ -758,7 +972,8 @@ int native_dnaforms_depth(int fid, const int (*pose)[3][3], int count) {
             }
             w[n] = par < 0 ? m : mul(w[par], m);
             origin(par < 0 ? NULL : at[par], par < 0 ? NULL : &w[par], p, at[n]);
-            if (n >= FORMS[i].body || s[0] < 2048 || !lowest(r, n, &w[n], deep)) { /* the effects and the hidden don't stand on it */
+            /* the effects, the hidden and what trails don't stand on it: a tail's tip would take the feet off the floor */
+            if (n >= FORMS[i].body || FORMS[i].loose >> n & 1 || s[0] < 2048 || !lowest(r, n, &w[n], deep)) {
                 continue;
             }
             if (rest) {
