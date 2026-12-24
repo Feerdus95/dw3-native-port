@@ -1,0 +1,33 @@
+--- a/src/cardgame/card_battle/battle.c
++++ b/src/cardgame/card_battle/battle.c
+@@ -1862,6 +1862,14 @@
+         closeBattleResult(battle, screen);
+         break;
+     case 21:
++#ifdef NATIVE
++        /* card_auto_win: the panels never came in, and closing them would show them sliding out */
++        if (screen->windows[5].state == 0 && battle->subState == 0 && screen->panels[0].state == 0) {
++            battle->phaseStep = 22;
++            screen->openMessage(screen, battle->prize, 0, 0, 3);
++            break;
++        }
++#endif
+         if (screen->windows[5].state == 0 && CARDGAME_stepHidePanels(battle, items)) {
+             battle->phaseStep = 22;
+             screen->openMessage(screen, battle->prize, 0, 0, 3);
+@@ -1978,6 +1986,15 @@
+             break;
+         case 1:
+             if (items->screen->fadeState == 2) {
++#ifdef NATIVE
++                if (g_card_auto_win) { /* card_auto_win: straight to the end of a won battle, with its jingle and its prize */
++                    battle->sides[0].pile.wins = 2;
++                    battle->roundWinner = 0;
++                    battle->phase = CARD_PHASE_END_ROUND;
++                    battle->phaseStep = 17;
++                    break;
++                }
++#endif
+                 battle->nextPhase = CARD_PHASE_MESSAGE;
+             }
+             break;

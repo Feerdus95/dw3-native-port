@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Win card battles** (Difficulty tab and the launcher; `card_auto_win`, off by default; #34): a card battle is won as it starts, with the win's jingle and its prize. No folder to choose, no card to play. After Aidilmuzar's idea.
+
 ## v2.0.0
 
 - **Card ranks** (Mods tab and the launcher; `card_rarities`, off by default): a use for the cards left over. X in the album fuses spare copies of a card into R, SR, SSR and UR, each with its own look, moving: shine, mesh, gold, iridescent with sparks.

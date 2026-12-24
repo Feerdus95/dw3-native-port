@@ -38,6 +38,7 @@ The native port of Digimon World 2003 builds on the work of others:
 - **Zaw Htet Naing** (PRs #21, #24). Tech visual upgrade: the technique visuals map, the prepared launch slots of the players' scripts 9 and 13, and their option. Items while confused: Sober Disk in Wizardmon's shops and the confused menu's Item row.
 - **j0an2** (issue #26). The report of the original's battle bugs that Original bug fixes puts right.
 - **Hucaru** (issue #15). The idea of Skip scenes: holding a button to jump the cutscenes, for repeated runs.
+- **Aidilmuzar** (issue #34). The idea of Win card battles.
 - **AMD FidelityFX Contrast Adaptive Sharpening** (CAS, MIT). The idea behind the Sharpen option: a sharpening
   weighted by the local contrast. The shader here is written for this renderer, not AMD's code.
 - **[SMAA](https://github.com/iryoku/smaa)** (Enhanced Subpixel Morphological Antialiasing, MIT; © 2013 Jorge Jimenez,

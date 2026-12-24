@@ -199,6 +199,7 @@ const Lang LANG_DE = {
         [O_EXP_RATE] = {"EXP-Faktor", "Vervielfacht die EXP und die Digimon-EXP jedes Kampfes. Über x1 fällt auch die DV-EXP-Grenze."},
         [O_BIT_RATE] = {"BIT-Faktor", "Vervielfacht die BIT jedes Kampfes, bevor der BIT Adapter sein Fünftel dazugibt."},
         [O_PROXY_PERCENT] = {"Proxy in %", "HP Proxy und MP Proxy senken Schaden oder MP-Kosten um 10%, ihre Mega-Versionen um 20%, statt um einen festen Wert."},
+        [O_CARD_AUTO_WIN] = {"Kartenkämpfe gewinnen", "Jeder Kartenkampf ist mit dem Beginn gewonnen, samt Preis. Kein Ordner wird gewählt, keine Karte gespielt."},
         [O_FPS] = {"Bildrate", "50 ist das europäische Original, 60 der eigene 60-Hz-Modus des Spiels. Das Lauftempo passt sich im nächsten Gebiet an."},
         [O_FULLSCREEN] = {"Vollbild", "Füllt den Bildschirm, auf dem das Fenster ist."},
         [O_WINDOW] = {"Fenstergröße", "Die Fenstergröße in Vielfachen der 320x240 der PlayStation, mittig auf dem Bildschirm."},

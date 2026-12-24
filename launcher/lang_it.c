@@ -199,6 +199,7 @@ const Lang LANG_IT = {
         [O_EXP_RATE] = {"Moltiplicatore EXP", "Moltiplica l'EXP e l'EXP Digimon di ogni lotta. Sopra x1 toglie anche il limite di DV EXP."},
         [O_BIT_RATE] = {"Moltiplicatore BIT", "Moltiplica i BIT di ogni lotta, prima che il BIT Adapter aggiunga il suo quinto."},
         [O_PROXY_PERCENT] = {"Proxy in %", "HP Proxy e MP Proxy riducono del 10% il danno o il costo in MP, le versioni Mega del 20%, invece di un valore fisso."},
+        [O_CARD_AUTO_WIN] = {"Vincere a carte", "Ogni duello di carte è vinto appena inizia, con il suo premio. Non si sceglie la cartella né si gioca una carta."},
         [O_FPS] = {"Fotogrammi al secondo", "50 è l'originale europeo, 60 la modalità a 60 Hz del gioco stesso. La velocità di camminata si adegua nell'area seguente."},
         [O_FULLSCREEN] = {"Schermo intero", "Riempie lo schermo su cui si trova la finestra."},
         [O_WINDOW] = {"Dimensione finestra", "La dimensione della finestra in multipli dei 320x240 della PlayStation, centrata sullo schermo."},

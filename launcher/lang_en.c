@@ -199,6 +199,7 @@ const Lang LANG_EN = {
         [O_EXP_RATE] = {"EXP multiplier", "Multiplies the EXP and the Digimon EXP of every battle. Above x1 the DV EXP cap goes too."},
         [O_BIT_RATE] = {"BIT multiplier", "Multiplies the BIT every battle gives, before the BIT Adapter adds its fifth."},
         [O_PROXY_PERCENT] = {"Proxy cuts in %", "The HP Proxy and MP Proxy cut 10% of the damage or MP cost, their Mega versions 20%, instead of a fixed amount."},
+        [O_CARD_AUTO_WIN] = {"Win card battles", "Every card battle is won as it starts, with its prize. No folder is chosen and no card is played."},
         [O_FPS] = {"Frame rate", "50 is the European original, 60 the game's own 60 Hz mode. Walking speed follows at the next area."},
         [O_FULLSCREEN] = {"Fullscreen", "Fills the screen the window is on."},
         [O_WINDOW] = {"Window size", "The window's size in steps of the PlayStation's 320x240, centred on its screen."},
