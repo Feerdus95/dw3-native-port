@@ -579,6 +579,7 @@ enum { SOFT_TRI, SOFT_RECT, SOFT_LINE, SOFT_COPY };
 typedef struct {
     int kind;
     unsigned frame; /* the vsync it was queued in (soft_age) */
+    unsigned seq;   /* its number, in the order queued (Early) */
     int box[4];     /* what it writes, inclusive, in the drawing area */
     int read[2][4]; /* the texture page and CLUT it reads; x1 > x2: none */
     DrawState g;
@@ -611,6 +612,32 @@ static void copy_px(int sx0, int sy0, int dx, int dy, int w, int h) {
 static Soft *s_soft;
 static int s_nsoft;
 static unsigned s_soft_frame; /* vsyncs, as soft_age counts them */
+static unsigned s_soft_seq;   /* the last one queued */
+
+/* Small copies done at once over what queued primitives sample (a face's parts, page to page, every six frames in some Digimon):
+   queued, the next use of that page would rasterise every polygon that sampled it before. Those get the pixels it replaced back
+   while they are drawn, if they ever are */
+#define EARLY_MAX 32
+#define EARLY_PX 1024
+typedef struct {
+    unsigned seq; /* the primitives up to this one sample OLD */
+    int x, y, w, h;
+    uint16_t old[EARLY_PX];
+} Early;
+static Early *s_early;
+static int s_nearly;
+
+static void early_swap(Early *c) {
+    int i, j;
+
+    for (j = 0; j < c->h; j++) {
+        for (i = 0; i < c->w; i++) {
+            uint16_t *p = &g_vram[(c->y + j) * VRAM_W + c->x + i], t = *p;
+
+            *p = c->old[j * c->w + i], c->old[j * c->w + i] = t;
+        }
+    }
+}
 /* Where the queue writes or reads: 64x64 blocks, and 8x8 cells for when a
    block is shared (the CLUTs under the frame buffers) */
 typedef struct {
@@ -673,6 +700,12 @@ static void soft_masks(void) {
     for (i = 0; i < s_nsoft; i++) {
         soft_mark(&s_soft[i]);
     }
+    for (i = 0; i < s_nearly && (s_nsoft == 0 || (int)(s_soft[0].seq - s_early[i].seq) > 0); i++) {
+    }
+    if (i > 0) { /* nothing queued is from before them */
+        s_nearly -= i;
+        SDL_memmove(s_early, s_early + i, (size_t)s_nearly * sizeof *s_early);
+    }
 }
 
 /* Why the queue is being drawn, for the meter's csv (perf_note) */
@@ -683,8 +716,23 @@ static void why(const char *what, int x, int y, int w, int h) {
     s_why = what, s_why_r[0] = x, s_why_r[1] = y, s_why_r[2] = w, s_why_r[3] = h;
 }
 
+static int rects_meet(const int *a, int x1, int y1, int x2, int y2) {
+    return a[0] <= a[2] && a[0] <= x2 && a[2] >= x1 && a[1] <= y2 && a[3] >= y1;
+}
+
 /* One queued primitive into g_vram, with its drawing state (left in g) */
 static void soft_run(const Soft *e) {
+    uint32_t swapped = 0;
+    int i;
+
+    for (i = s_nearly - 1; i >= 0 && (int)(s_early[i].seq - e->seq) >= 0; i--) { /* the newest first, and back the other way */
+        const Early *c = &s_early[i];
+
+        if (rects_meet(e->read[0], c->x, c->y, c->x + c->w - 1, c->y + c->h - 1) || rects_meet(e->read[1], c->x, c->y, c->x + c->w - 1, c->y + c->h - 1)) {
+            early_swap(&s_early[i]);
+            swapped |= 1u << i;
+        }
+    }
     g = e->g;
     if (e->kind == SOFT_TRI) {
         triangle(e->u.tri.a, e->u.tri.b, e->u.tri.c, e->u.tri.flags, e->u.tri.clut);
@@ -696,6 +744,11 @@ static void soft_run(const Soft *e) {
                   e->u.line.semi, 1);
     } else {
         copy_px(e->u.copy.sx, e->u.copy.sy, e->u.copy.dx, e->u.copy.dy, e->u.copy.w, e->u.copy.h);
+    }
+    for (i = 0; i < s_nearly && swapped >> i != 0; i++) {
+        if (swapped >> i & 1) {
+            early_swap(&s_early[i]);
+        }
     }
 }
 
@@ -723,7 +776,7 @@ void soft_all(void) {
 
 /* A loaded state replaced g_vram: what was queued is gone with the old one */
 void soft_discard(void) {
-    s_nsoft = 0;
+    s_nsoft = s_nearly = 0;
     SDL_memset(&s_soft_w, 0, sizeof s_soft_w);
     SDL_memset(&s_soft_r, 0, sizeof s_soft_r);
 }
@@ -732,10 +785,6 @@ void soft_discard(void) {
    the queue (a fill, LoadImage, MoveImage); or covered by an opaque primitive
    queued next */
 enum { RESOLVE_READ, RESOLVE_WRITE, RESOLVE_COVER };
-
-static int rects_meet(const int *a, int x1, int y1, int x2, int y2) {
-    return a[0] <= a[2] && a[0] <= x2 && a[2] >= x1 && a[1] <= y2 && a[3] >= y1;
-}
 
 /* Only what x1-y2 depends on: the queued primitives it needs drawn (a read:
    those drawing there; a write: those reading there or drawing partly
@@ -865,6 +914,7 @@ static void soft_push(Soft *e, int opaque) {
     }
     e->g = g;
     e->frame = s_soft_frame;
+    e->seq = ++s_soft_seq;
     s_soft[s_nsoft++] = *e;
     soft_mark(e);
 }
@@ -1228,17 +1278,27 @@ void gpu_gp0(const uint32_t *p, int n) {
         gfx_refresh(x, y, w, h);
     } else if (cmd >= 0x80 && cmd < 0xA0) { /* VRAM to VRAM */
         int sx0 = p[1] & 1023, sy0 = p[1] >> 16 & 511, dx = p[2] & 1023, dy = p[2] >> 16 & 511;
-        int w = p[3] & 0xFFFF, h = p[3] >> 16;
+        int w = p[3] & 0xFFFF, h = p[3] >> 16, drawn;
 
         if (w == 0) w = 0x400;
         if (h == 0) h = 0x200;
-        /* the faces' parts (page to page, nothing queued there): at once;
+        drawn = s_nsoft > 0 && (meets(&s_soft_w, sx0, sy0, sx0 + w - 1, sy0 + h - 1) || meets(&s_soft_w, dx, dy, dx + w - 1, dy + h - 1));
+
+        /* the faces' parts (page to page, nothing drawn there): at once, with what they replace kept for the queue (Early);
            the cursor's bar (onto the screen the queue draws): queued after it */
         if (sx0 + w > VRAM_W || sy0 + h > VRAM_H || dx + w > VRAM_W || dy + h > VRAM_H) {
             why("a wrapping copy", dx, dy, w, h), soft_all(); /* wraps */
             copy_px(sx0, sy0, dx, dy, w, h);
-        } else if (s_nsoft == 0 || !(meets(&s_soft_w, sx0, sy0, sx0 + w - 1, sy0 + h - 1) ||
-                                     meets(&s_soft_w, dx, dy, dx + w - 1, dy + h - 1) || meets(&s_soft_r, dx, dy, dx + w - 1, dy + h - 1))) {
+        } else if (s_nsoft == 0 || (!drawn && !meets(&s_soft_r, dx, dy, dx + w - 1, dy + h - 1))) {
+            copy_px(sx0, sy0, dx, dy, w, h);
+        } else if (!drawn && w * h <= EARLY_PX && s_nearly < EARLY_MAX && (s_early != NULL || (s_early = SDL_malloc(EARLY_MAX * sizeof *s_early)) != NULL)) {
+            Early *c = &s_early[s_nearly++];
+            int j;
+
+            c->seq = s_soft_seq, c->x = dx, c->y = dy, c->w = w, c->h = h;
+            for (j = 0; j < h; j++) {
+                SDL_memcpy(&c->old[j * w], &g_vram[(dy + j) * VRAM_W + dx], (size_t)w * 2);
+            }
             copy_px(sx0, sy0, dx, dy, w, h);
         } else {
             Soft e;

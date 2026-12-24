@@ -198,6 +198,14 @@ static void run(uint16_t *out) {
             gp0(m, 4);
             gp0(b, 4);
         }
+        /* a face's parts inside the page the queued ones sample, two over each other, then more that samples it */
+        for (i = 0; i < 2; i++) {
+            uint32_t m[4] = {0x80000000u, (uint32_t)(640 + rnd(24)) | (uint32_t)rnd(128) << 16, (uint32_t)(664 + rnd(24)) | (uint32_t)(128 + rnd(60)) << 16, 9u | 64u << 16};
+
+            env(640, 0, 0, 0, x0, 0, x0 + 319, 239, 0);
+            gp0(m, 4);
+            prim(320, 240), prim(320, 240);
+        }
         /* each case on frames of its own, the last ones left uncovered at the end */
         if (f % 6 == 1) { /* a move out of this buffer, to where nothing reads */
             r = (RECT){x0 + 10, 20, 64, 64}, MoveImage(&r, 896, 64);
