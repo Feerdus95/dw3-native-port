@@ -243,6 +243,7 @@ extern int g_fast_travel;   /* fast_travel = 1: X on the map screen travels ther
 extern int g_extra_packs;   /* extra_packs = 0: the starter choice has the game's three (packs.c) */
 extern int g_bladegarurumon; /* bladegarurumon = 0: partners don't learn it (mods.c) */
 extern int g_agunimon, g_ancientgreymon; /* the same for the other two DNA forms (dnaforms.c) */
+extern int g_wargreymon_attacks; /* wargreymon.c */
 extern int g_custom_effects; /* custom_effects = 0: no effect images of data/mods/effects (effects.c) */
 extern int g_effect_recipes; /* effect_recipes = 1: the battle impacts made by recipe (fxrecipe.c) */
 int native_recipe_draw(int set, int tick, float x, float y, float xs, int cx1, int cy1, int cx2, int cy2);

@@ -289,6 +289,7 @@ int main(int argc, char **argv) {
     native_tables_alloc(native_mods_count()); /* DIGIMON_DATA and TECHS with room for them */
     native_bladegarurumon_setup(); /* the game's tables as read, then its own */
     native_mods_setup();
+    native_wargreymon_setup();
 #ifdef MENU_EDITOR
     native_rando_apply(1);
 #else

@@ -107,26 +107,32 @@ int MoveImage(RECT *r, int x, int y) {
 }
 
 /* A rect of VRAM with its rows rolled DX halfwords to the right (the ones past its edge come back at the other): SUG_scrollTexture's */
-void native_vram_roll(int x, int y, int w, int h, int dx) {
-    uint16_t row[VRAM_W];
+void native_vram_roll(int x, int y, int w, int h, int dx, int dy) {
+    uint16_t *old;
     int i, j;
 
-    if (w <= 0 || h <= 0 || x < 0 || y < 0 || x + w > VRAM_W || y + h > VRAM_H || (dx %= w) == 0) {
+    if (w <= 0 || h <= 0 || x < 0 || y < 0 || x + w > VRAM_W || y + h > VRAM_H || ((dx %= w) == 0 && (dy %= h) == 0)) {
         return;
     }
-    if (dx < 0) {
-        dx += w;
+    dy %= h;
+    dx += dx < 0 ? w : 0;
+    dy += dy < 0 ? h : 0;
+    if ((old = malloc((size_t)w * h * 2)) == NULL) {
+        return;
     }
     soft_read(x, y, w, h);
     soft_write(x, y, w, h);
     for (j = 0; j < h; j++) {
-        uint16_t *p = &g_vram[(y + j) * VRAM_W + x];
+        memcpy(old + j * w, &g_vram[(y + j) * VRAM_W + x], (size_t)w * 2);
+    }
+    for (j = 0; j < h; j++) {
+        uint16_t *p = &g_vram[(y + (j + dy) % h) * VRAM_W + x];
 
         for (i = 0; i < w; i++) {
-            row[(i + dx) % w] = p[i];
+            p[(i + dx) % w] = old[j * w + i];
         }
-        memcpy(p, row, (size_t)w * 2);
     }
+    free(old);
     gfx_vram_dirty(x, y, w, h);
     gfx_refresh(x, y, w, h);
 }

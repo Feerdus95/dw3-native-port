@@ -873,7 +873,14 @@ int native_mods_append(const NativeMod *m) {
 
 /* The technique of the game's a mod's ID was copied from (its 'from'), else ID: what a technique does besides hitting, the
    game picks by its id */
+int native_wargreymon_tech(void) {
+    return NATIVE_MOD_TECH + 7 * native_mods_count(); /* past the mods': never in a save, WarGreymon's level gives them */
+}
+
 int native_tech_base(int id) {
+    if (id >= native_wargreymon_tech() && id < native_wargreymon_tech() + NATIVE_WARGREYMON_TECHS) {
+        return 88; /* Terra Force */
+    }
     for (int k = 0; id >= NATIVE_MOD_TECH && k < native_mods_count(); k++) {
         const NativeMod *m = native_mod_at(k);
 

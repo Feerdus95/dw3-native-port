@@ -193,6 +193,7 @@ button can be changed in the options menu's Input tab, **Controls**.
 | BladeGarurumon | a 45th Digimon every partner can learn, with Growlmon and Grizzmon at level 40: its own model (made at start from your disc's), techniques and signature, Solar Laser. Saves stay standard memory cards: its progress sits in the card file's spare space (see *Extra Digimon and your saves*), and an older save is carried over |
 | Agunimon | a Digimon every partner can learn, with Dinohumon and Kyubimon, or Hookmon and Greymon, at level 40: its own model (made at start from your disc's), techniques and signature, Pyro Tornado |
 | AncientGreymon | the same, with Agunimon and MetalGreymon at level 40; its signature is Omega Burst |
+| WarGreymon's attacks | with the files made from your Digital Card Battle and DW3 discs (`data/custom/0506.bin`, `data/mods/7130-7132.bin`; not shipped): Dramon Cutter at level 50 and Great Tornado at 70 join Terra Force, animated as in that game (`wargreymon_attacks`) |
 | Full EXP Share | every party partner still above 0 HP at battle end gets the full partner EXP, even if benched; its selected or used digivolutions get full Digimon EXP. Knocked-out partners get neither. Each partner gets the whole reward, not a share, so with three partners the party earns three times the EXP. Off by default |
 | Tamer level | the EXP of all your partners together levels up the Tamer (up to 99): a point a level, and more for achievements, for a tree of 58 skills in six branches (combat, technique, raising, exploration, trade, fishing). TAMER, a row of the field menu, shows it; the badges open the tree's four tiers and give the Tamer's rank, some levels bring a gift, and the points can be taken back for BIT. Stats and resistances then go up to 9999, HP, MP and damage to 30000, TP to 999. The memory card stays one the original loads: the skills and what is past its limits are in `card1.dw3x`. Off by default; turned off, the game is the original again. `tamer_level` |
 | Fishing stops at once | X stops the fishing gauge's cursor where it is; the original lets it slide on first, sometimes longer. `fishing_precise`, off by default |
@@ -263,6 +264,7 @@ own Digimon World 2 and Digimon World discs. A file in `data/mods/` still wins. 
     bladegarurumon = 1   ; 0: partners don't learn BladeGarurumon
     agunimon = 1         ; 0: partners don't learn Agunimon
     ancientgreymon = 1   ; 0: partners don't learn AncientGreymon
+    wargreymon_attacks = 1 ; 0: WarGreymon as the original, even with the Digital Card Battle files
     full_exp_share = 0   ; 1: full EXP and Digimon EXP for non-KO party members
     scan_enemy = 0       ; 1: the Scan battle command (needs ui_theme = classic-edit)
     dv_exp_share = 0     ; 1: Digimon EXP for the selected digivolution of non-KO partners that did not fight

@@ -40,7 +40,29 @@
              children[14].window->setString(children[14].window, FILE_CACHE.load(TEXT_FILE(TEXT_BATTLE_MENU)), 0xD);
              children[15].window->setNumber(children[15].window, 0, mp);
              children[15].window->setRightAlign(children[15].window, 1);
-@@ -250,6 +259,186 @@
+@@ -211,6 +220,21 @@
+             task->techs[task->count++] = extra[j];
+         }
+     }
++#ifdef NATIVE
++    /* WarGreymon's signatures of Digital Card Battle, by its level: Dramon Cutter from 50, Great Tornado from 70 */
++    if (id == NATIVE_WARGREYMON && native_wargreymon_on()) {
++        for (i = 0; i < slots; i++) {
++            if (id != task->entries[i].id) {
++                continue;
++            }
++            for (j = 0; j < NATIVE_WARGREYMON_TECHS; j++) {
++                if (task->entries[i].level >= 50 + 20 * j && task->count < 12) {
++                    task->techs[task->count++] = (native_wargreymon_tech() + j) | 0x8000;
++                }
++            }
++        }
++    }
++#endif
+ }
+ 
+ /* Counts the menu's pages and sets the cursor's lines for the first one. */
+@@ -250,6 +274,186 @@
      SOUND.playSound(SOUND_MENU_MOVE);
  }
  
@@ -227,7 +249,7 @@
  /* The battle's technique menu: the active fighter's techniques (a Digimon of
     a partner's slots has its entry's, its signature one and the ones the other
     entries can pass on), six a page. L1 and R1 turn the pages, cross picks
-@@ -280,9 +469,15 @@
+@@ -280,9 +484,15 @@
          children[0].cursor = FIGHTSTG_createCursor(&FIGHTSTG_techCursor);
          FIGHTSTG_createTechWindows(task, children);
          FIGHTSTG_showTechPage(task, children);
@@ -243,7 +265,7 @@
          FIGHTSTG_drawTechMenu(task);
          /* the match depends on the do-while and its breaks, which skip the
             update of sel, the stages' early exit */
-@@ -319,6 +514,11 @@
+@@ -319,6 +529,11 @@
                      if (active->mp >= mp) {
                          active->mp -= mp;
                          *task->result = task->techs[task->page * TECH_MENU_LINES + children[0].cursor->sel] & SKILL_ID;

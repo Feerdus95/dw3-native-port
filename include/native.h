@@ -368,7 +368,19 @@ int native_effect_model(int id, int *file, int *motionFile);
 int native_effect_texture_x(int id);
 void native_effect_scroll_begin(int id);
 void native_effect_scroll(int id, int x, int y);
-void native_vram_roll(int x, int y, int w, int h, int dx);
+void native_vram_roll(int x, int y, int w, int h, int dx, int dy);
+/* WarGreymon's Digital Card Battle attacks (platform/wargreymon.c): their files are there, and on (wargreymon_attacks); the effects 460-462
+   and their scrolling textures. Dramon Cutter and Great Tornado are techniques past the mods' */
+#define NATIVE_WARGREYMON 0xD5
+#define NATIVE_WARGREYMON_TECHS 2
+extern int g_wargreymon_attacks;
+int native_wargreymon_ready(void);
+int native_wargreymon_on(void);
+int native_wargreymon_effect(int id, int *fid);
+int native_wargreymon_scroll_begin(int id);
+int native_wargreymon_scroll(int id, int x, int y);
+int native_wargreymon_tech(void); /* Dramon Cutter's id, Great Tornado's the next (main/game/digimon.c, patched) */
+void native_wargreymon_setup(void);
 extern const char *g_give_tamer; /* --tamer SKILL=RANK,... (native_tamer_given) */
 extern int g_give_form; /* --give ID: the form is given to every partner on a load (a development aid) */
 /* listPartnerEntries into room for max ids, BladeGarurumon included when there is */

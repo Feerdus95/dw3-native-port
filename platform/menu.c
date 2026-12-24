@@ -15,7 +15,7 @@
 extern int NTSC_MODE; /* the game's: 60 Hz (its NTSC mode) rather than 50 */
 void SsSetTickMode(long mode);
 
-enum { FPS, SCALE, SUBPIXEL, DEPTH, WIDESCREEN, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, MOVIES, VSYNC, FULLSCREEN, WINDOW, INACTIVE, RUMBLE, DEADZONE, FAST_TEXT, FAST_FORWARD, FF_MENUS, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, CARDMON_ZONE, AUCTION_ALERT, EXTRA_PACKS, BLADEGARURUMON, AGUNIMON, ANCIENTGREYMON, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, BLAST_MANUAL, SCAN_ENEMY, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, FIX_BUGS, STEAL_PITY, CUSTOM_EFFECTS, EFFECT_RECIPES, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, ICONS, CONTROLS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, BATTLE_CURSOR, QUIT_GAME, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, INTEGER_SCALE, SMAA, FSR, PRESET, UP_MODE, RENDERER, UI_THEME, DV_INDICATOR, DISPLAY_FPS, VRR, ENCOUNTER_RATE, ALWAYS_DROP, GYM_ALWAYS, DV_UNCAPPED, EXP_RATE, BIT_RATE, PROXY_PERCENT, TAMER_LEVEL, FISHING_PRECISE, CARD_RARITIES, CARD_SHINE, BOOSTERS_ANYWHERE, SELL_CARDS, CARD_AUTO_WIN, TECH_POWER, TURN_ORDER, ITEMS };
+enum { FPS, SCALE, SUBPIXEL, DEPTH, WIDESCREEN, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, MOVIES, VSYNC, FULLSCREEN, WINDOW, INACTIVE, RUMBLE, DEADZONE, FAST_TEXT, FAST_FORWARD, FF_MENUS, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, CARDMON_ZONE, AUCTION_ALERT, EXTRA_PACKS, BLADEGARURUMON, AGUNIMON, ANCIENTGREYMON, WARGREYMON, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, BLAST_MANUAL, SCAN_ENEMY, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, FIX_BUGS, STEAL_PITY, CUSTOM_EFFECTS, EFFECT_RECIPES, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, ICONS, CONTROLS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, BATTLE_CURSOR, QUIT_GAME, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, INTEGER_SCALE, SMAA, FSR, PRESET, UP_MODE, RENDERER, UI_THEME, DV_INDICATOR, DISPLAY_FPS, VRR, ENCOUNTER_RATE, ALWAYS_DROP, GYM_ALWAYS, DV_UNCAPPED, EXP_RATE, BIT_RATE, PROXY_PERCENT, TAMER_LEVEL, FISHING_PRECISE, CARD_RARITIES, CARD_SHINE, BOOSTERS_ANYWHERE, SELL_CARDS, CARD_AUTO_WIN, TECH_POWER, TURN_ORDER, ITEMS };
 
 /* the interfaces the menu offers, those whose folder is there; "classic" is the game's own */
 static const char *const THEMES[] = {"classic", "classic-edit"};
@@ -23,7 +23,7 @@ static const char *const THEME_NAMES[] = {"Original", "Classic-edit"};
 
 static const char *const LABELS[] = {
     "Frame rate", "Resolution", "Sub-pixel 3D", "Depth buffer", "Widescreen battles", "Perspective 3D", "Smooth 3D textures", "True colour", "Dithering", "Soft shadows", "Battle shadows", "Battle sky and fog", "Form name in battle", "Smooth movies", "VSync", "Fullscreen", "Window size", "Inactive window", "Vibration", "Stick deadzone",
-    "Fast text (hold X)", "Fast forward (Tab/R3)", "Menus in fast forward", "Fast travel (map, X)", "Objective on map", "Digilog (field menu)", "Minimap (L2)", "  Encounter sensor", "  Cardmon zone", "Auction alert", "Extra starter packs", "BladeGarurumon", "Agunimon", "AncientGreymon", "Full EXP Share", "DV EXP for the bench", "Blast gauge per turn", "Manual blast (R2)", "Scan command", "Tech visual upgrade", "Items while confused", "Heal on level up", "Save anywhere", "Crest fix", "Original bug fixes", "Steal pity", "Custom effects", "Dynamic impacts", "Custom sounds", "Custom scripts", "3D Agumon (field)", "Custom Battle Digimons", "  Custom Agumon", "  Custom Veemon", "3D NPCs (field)",
+    "Fast text (hold X)", "Fast forward (Tab/R3)", "Menus in fast forward", "Fast travel (map, X)", "Objective on map", "Digilog (field menu)", "Minimap (L2)", "  Encounter sensor", "  Cardmon zone", "Auction alert", "Extra starter packs", "BladeGarurumon", "Agunimon", "AncientGreymon", "WarGreymon attacks", "Full EXP Share", "DV EXP for the bench", "Blast gauge per turn", "Manual blast (R2)", "Scan command", "Tech visual upgrade", "Items while confused", "Heal on level up", "Save anywhere", "Crest fix", "Original bug fixes", "Steal pity", "Custom effects", "Dynamic impacts", "Custom sounds", "Custom scripts", "3D Agumon (field)", "Custom Battle Digimons", "  Custom Agumon", "  Custom Veemon", "3D NPCs (field)",
     "Button icons", "Controls", "Skip PRESS START", "Skip scenes (hold Sq)", "Game language", "Menu cursor wraps", "Remember battle command", "Quit game",
     "Sharpen", "Brightness", "Gamma", "Saturation", "Scanlines", "Integer scaling", "SMAA anti-aliasing", "Upscaling", "Preset", "Upscaler mode", "Renderer", "Interface", "DV EXP display", "Picture frame rate", "VRR (G-Sync / FreeSync)",
     "Random battles", "Always drop items", "Gym always works", "No DV EXP cap", "EXP multiplier", "BIT multiplier", "Proxy cuts in %",
@@ -32,10 +32,10 @@ static const char *const LABELS[] = {
 _Static_assert(sizeof LABELS / sizeof *LABELS == ITEMS, "an option without its label");
 
 /* the tabs and their options, each list ending with -1 */
-#define TABS 5
+#define TABS 6
 #define ROWS 12 /* the rows shown: the box stays the same size, a longer tab scrolls */
 #define MAX_ITEMS 48
-static const char *TAB_NAMES[TABS] = {"Display", "Graphics", "Input", "Mods", "Difficulty"};
+static const char *TAB_NAMES[TABS] = {"Display", "Graphics", "Input", "Mods", "Digimon", "Difficulty"};
 static const int TAB_ITEMS[TABS][MAX_ITEMS + 1] = {
 #ifdef _WIN64 /* the 32-bit build has OpenGL alone: no Renderer, no Upscaler mode (FSR 3.1 and DLSS are Direct3D 12's) */
     {FPS, DISPLAY_FPS, VRR, RENDERER, FULLSCREEN, WINDOW, INTEGER_SCALE, WIDESCREEN, UI_THEME, DV_INDICATOR, VSYNC, MOVIES, INACTIVE, QUIT_GAME, -1},
@@ -45,7 +45,8 @@ static const int TAB_ITEMS[TABS][MAX_ITEMS + 1] = {
     {PRESET, SCALE, SUBPIXEL, DEPTH, PERSPECTIVE, SMOOTH_3D, TRUE_COLOR, DITHER, SOFT_SHADOWS, BATTLE_SHADOWS, BATTLE_SKY, BATTLE_FORM_NAME, SMAA, FSR, SHARPEN, BRIGHTNESS, GAMMA, SATURATION, SCANLINES, -1},
 #endif
     {ICONS, CONTROLS, FAST_FORWARD, FF_MENUS, SKIP_START, SKIP_SCENES, GAME_LANGUAGE, MENU_WRAP, BATTLE_CURSOR, RUMBLE, DEADZONE, -1},
-    {FAST_TEXT, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, CARDMON_ZONE, AUCTION_ALERT, EXTRA_PACKS, CARD_RARITIES, CARD_SHINE, BOOSTERS_ANYWHERE, SELL_CARDS, BLADEGARURUMON, AGUNIMON, ANCIENTGREYMON, TAMER_LEVEL, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, BLAST_MANUAL, SCAN_ENEMY, TECH_POWER, TURN_ORDER, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, FIX_BUGS, STEAL_PITY, FISHING_PRECISE, CUSTOM_EFFECTS, EFFECT_RECIPES, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, -1},
+    {FAST_TEXT, FAST_TRAVEL, MAP_OBJECTIVE, JOURNAL, MINIMAP, ENCOUNTER_SENSOR, CARDMON_ZONE, AUCTION_ALERT, EXTRA_PACKS, CARD_RARITIES, CARD_SHINE, BOOSTERS_ANYWHERE, SELL_CARDS, TAMER_LEVEL, FULL_EXP_SHARE, DV_EXP_SHARE, BLAST_PER_TURN, BLAST_MANUAL, SCAN_ENEMY, TECH_POWER, TURN_ORDER, TECHNIQUE_VISUALS, SOBER_DISK_SHOPS, HEAL_LEVELUP, SAVE_ANYWHERE, FIX_EQUIP, FIX_BUGS, STEAL_PITY, FISHING_PRECISE, CUSTOM_EFFECTS, EFFECT_RECIPES, CUSTOM_SOUNDS, CUSTOM_SCRIPTS, -1},
+    {BLADEGARURUMON, AGUNIMON, ANCIENTGREYMON, WARGREYMON, FIELD_MODEL3D, CUSTOM_DIGIMONS, CUSTOM_AGUMON, CUSTOM_VEEMON, FIELD_NPC3D, -1},
     {ENCOUNTER_RATE, ALWAYS_DROP, GYM_ALWAYS, DV_UNCAPPED, EXP_RATE, BIT_RATE, PROXY_PERCENT, CARD_AUTO_WIN, -1},
 };
 
@@ -69,6 +70,9 @@ static int shown(int item) {
     }
     if (item == FIELD_MODEL3D || item == FIELD_NPC3D) {
         return custom_have(item == FIELD_MODEL3D ? NATIVE_F3D_FID : 0);
+    }
+    if (item == WARGREYMON) {
+        return native_wargreymon_ready();
     }
     return item != UP_MODE || g_fsr >= 2;
 }
@@ -150,7 +154,7 @@ static int *const SWITCHES[ITEMS] = {
     [BATTLE_FORM_NAME] = &g_battle_form_name, [MOVIES] = &g_smooth_movies, [VSYNC] = &g_vsync, [RUMBLE] = &g_rumble, [FAST_TEXT] = &g_fast_text,
     [FF_MENUS] = &g_ff_menu_speed, [FAST_TRAVEL] = &g_fast_travel, [MAP_OBJECTIVE] = &g_map_objective, [JOURNAL] = &g_journal,
     [MINIMAP] = &g_minimap, [ENCOUNTER_SENSOR] = &g_encounter_sensor, [CARDMON_ZONE] = &g_cardmon_zone, [AUCTION_ALERT] = &g_auction_alert,
-    [EXTRA_PACKS] = &g_extra_packs, [BLADEGARURUMON] = &g_bladegarurumon, [AGUNIMON] = &g_agunimon, [ANCIENTGREYMON] = &g_ancientgreymon, [FULL_EXP_SHARE] = &g_full_exp_share, [DV_EXP_SHARE] = &g_dv_exp_share,
+    [EXTRA_PACKS] = &g_extra_packs, [BLADEGARURUMON] = &g_bladegarurumon, [AGUNIMON] = &g_agunimon, [ANCIENTGREYMON] = &g_ancientgreymon, [WARGREYMON] = &g_wargreymon_attacks, [FULL_EXP_SHARE] = &g_full_exp_share, [DV_EXP_SHARE] = &g_dv_exp_share,
     [BLAST_PER_TURN] = &g_blast_per_turn, [BLAST_MANUAL] = &g_blast_manual, [SCAN_ENEMY] = &g_scan_enemy, [TECHNIQUE_VISUALS] = &g_technique_visuals,
     [SOBER_DISK_SHOPS] = &g_sober_disk_shops, [HEAL_LEVELUP] = &g_heal_on_levelup, [SAVE_ANYWHERE] = &g_save_anywhere,
     [FIX_EQUIP] = &g_fix_equip_stacking, [FIX_BUGS] = &g_fix_original_bugs, [STEAL_PITY] = &g_steal_pity, [FISHING_PRECISE] = &g_fishing_precise, [CARD_RARITIES] = &g_card_rarities, [CARD_SHINE] = &g_card_shine, [BOOSTERS_ANYWHERE] = &g_boosters_anywhere, [SELL_CARDS] = &g_sell_cards, [TAMER_LEVEL] = &g_tamer_level, [CUSTOM_EFFECTS] = &g_custom_effects, [EFFECT_RECIPES] = &g_effect_recipes, [CUSTOM_SOUNDS] = &g_custom_sounds,
@@ -303,6 +307,7 @@ static void change(int item, int dir) {
     case CUSTOM_DIGIMONS: g_custom_digimons = !g_custom_digimons; native_files_changed(); break;
     case CUSTOM_AGUMON: g_custom_agumon = !g_custom_agumon; native_files_changed(); break;
     case CUSTOM_VEEMON: g_custom_veemon = !g_custom_veemon; native_files_changed(); break;
+    case WARGREYMON: native_files_changed(); break;
     case SHARPEN: g_sharpen = SDL_clamp(g_sharpen + (dir < 0 ? -1 : 1), 0, 10); break;
     case PRESET: { /* from Custom: right to the first, left to the last */
         int p = preset(), i;
@@ -590,6 +595,7 @@ void menu_draw(SDL_Renderer *r) {
     SDL_FRect box = {8, 0, 304, 46 + ROWS * 14 + 18};
     int n = tab_count(s_tab), i, *top, blink = (SDL_GetTicks() / 267) & 1;
     float x, gap;
+    int first, last;
     char text[32];
 
     box.y = (240 - box.h) / 2;
@@ -628,8 +634,26 @@ void menu_draw(SDL_Renderer *r) {
         x += skin_text_width(TAB_NAMES[i]);
     }
     gap = SDL_clamp((box.w - 64 - x) / (TABS - 1), 3, 8); /* narrower between the names when they fill the bar */
-    x = box.x + (box.w - x - gap * (TABS - 1)) / 2; /* centred between L1 and R1 */
-    for (i = 0; i < TABS; i++) {
+    x += gap * (TABS - 1);
+    {   /* centred between L1 and R1; when they don't fit, the names from the first that shows the open tab whole */
+        float to = 0;
+        int k;
+
+        first = 0, last = TABS;
+        if (x > box.w - 56) {
+            for (k = 0; k <= s_tab; k++) {
+                to += skin_text_width(TAB_NAMES[k]) + gap;
+            }
+            for (; to - gap > box.w - 56; first++) {
+                to -= skin_text_width(TAB_NAMES[first]) + gap;
+            }
+            for (x = -gap, last = first; last < TABS && x + gap + skin_text_width(TAB_NAMES[last]) <= box.w - 56; last++) {
+                x += gap + skin_text_width(TAB_NAMES[last]);
+            }
+        }
+    }
+    x = box.x + (box.w - x) / 2;
+    for (i = first; i < last; i++) {
         float w = skin_text_width(TAB_NAMES[i]);
 
         if (i == s_tab) {

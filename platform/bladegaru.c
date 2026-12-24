@@ -1016,7 +1016,7 @@ int native_effect_model(int id, int *file, int *motionFile) {
     static int n;
     int fid, i;
 
-    if (native_mod_for_effect(id, &fid) == NULL) {
+    if (!native_wargreymon_effect(id, &fid) && native_mod_for_effect(id, &fid) == NULL) {
         return 0;
     }
     for (i = 0; i < n && cache[i].fid != fid; i++) {
@@ -1070,6 +1070,10 @@ int native_effect_texture_x(int id) {
 void native_effect_scroll_begin(int id) {
     int i = scroll_of(id);
 
+    if (native_wargreymon_scroll_begin(id)) {
+        return;
+    }
+
     if (i >= 0) {
         scroll_age[i] = 0;
     }
@@ -1079,14 +1083,17 @@ void native_effect_scroll_begin(int id) {
 void native_effect_scroll(int id, int x, int y) {
     int i = scroll_of(id), a;
 
+    if (native_wargreymon_scroll(id, x, y)) {
+        return;
+    }
     if (i < 0 || SCROLLS[i].step == 0) {
         return;
     }
     a = ++scroll_age[i];
     if (a == 1) {
-        native_vram_roll(x, y, 32, 56, SCROLLS[i].step * ((SCROLLS[i].start + SCROLLS[i].period - 1) / SCROLLS[i].period));
+        native_vram_roll(x, y, 32, 56, SCROLLS[i].step * ((SCROLLS[i].start + SCROLLS[i].period - 1) / SCROLLS[i].period), 0);
     } else if ((a - 1) % SCROLLS[i].period == 0) {
-        native_vram_roll(x, y, 32, 56, SCROLLS[i].step);
+        native_vram_roll(x, y, 32, 56, SCROLLS[i].step, 0);
     }
 }
 
@@ -1207,8 +1214,8 @@ const uint8_t *bladegaru_file(int fid, long *size) {
     if (t >= 0) {
         if (!made[t]) {
             int mods = native_mods_count(), i, k, n = 0;
-            Add *add = native_must(calloc(1 + 6 * mods, sizeof *add), "the mods' texts");
-            uint8_t (*buf)[220] = native_must(calloc(1 + 6 * mods, sizeof *buf), "the mods' texts"); /* two bytes a glyph, a space or a stop three */
+            Add *add = native_must(calloc(1 + 6 * mods + NATIVE_WARGREYMON_TECHS, sizeof *add), "the mods' texts");
+            uint8_t (*buf)[220] = native_must(calloc(1 + 6 * mods + NATIVE_WARGREYMON_TECHS, sizeof *buf), "the mods' texts"); /* two bytes a glyph, a space or a stop three */
 
             made[t] = 1;
             if (t >= 10) { /* the Digimon mods' names */
@@ -1227,6 +1234,18 @@ const uint8_t *bladegaru_file(int fid, long *size) {
                         add[n].index = native_mod_at(k)->tech + i;
                         add[n].text = glyphs(t < 5 ? x->name : x->help[t - 5], buf[n]);
                     }
+                }
+                for (k = 0; native_wargreymon_ready() && k < NATIVE_WARGREYMON_TECHS; k++, n++) {
+                    static const char *const WG[NATIVE_WARGREYMON_TECHS][6] = {
+                        /* name, then help: English, French, Italian, German, Spanish */
+                        {"Dramon Cutter", "Claw waves. Physical attack.", "Atq physique, lames de griffes.", "Lame di artigli, attacco fisico.",
+                         "Klauenwellen. Nahkampfangriff.", "Tajo de garras. Ataque fisico."},
+                        {"Great Tornado", "Tornado drill. Physical attack.", "Atq physique, tornade.", "Tornado, attacco fisico.",
+                         "Wirbelsturm. Nahkampfangriff.", "Tornado giratorio. Ataque fisico."},
+                    };
+
+                    add[n].index = native_wargreymon_tech() + k;
+                    add[n].text = glyphs(WG[k][t < 5 ? 0 : t - 4], buf[n]);
                 }
             }
             texts[t] = with_strings(fid, add, n, &texts_size[t]);
