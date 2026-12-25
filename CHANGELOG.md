@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **WarGreymon's attacks can be installed.** v2.2.0 had them but no way to make their files. The launcher's Digimon tab now has *Get
+  WarGreymon attacks*: pick your Digital Card Battle disc (USA, SLUS-01328) and they are made on your PC (the first time it
+  downloads Python's embeddable package from python.org, 11 MB). Nothing from either game is shipped or downloaded.
+- **The launcher notices when a program it runs fails** (unpacking a download, preparing the field editor): it always read success.
+
 ## v2.2.0
 
 - **Crash and freeze reports**: a freeze now leaves a report too (`crash.txt` and `hang.dmp` next to the exe), a crash adds `crash.dmp` and the version, the game tells you where they are, and nothing is sent by itself. 64-bit reports list the callers properly.

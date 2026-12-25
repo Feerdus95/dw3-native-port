@@ -48,7 +48,7 @@ static int SDLCALL update_thread(void *unused)
     char tmp[1200], url[512], a[1300], b[1300];
     path_in_root(tmp, sizeof tmp, ".update-tmp");
     release_zip_url(url, sizeof url);
-    int result = fetch_unpack(url, tmp);
+    int result = fetch_unpack(url, tmp, NULL);
     SDL_snprintf(a, sizeof a, "%s/dw2003.exe", tmp);
     SDL_snprintf(b, sizeof b, "%s/dw3launcher.exe", tmp);
     if (result == S_T_READY && !(SDL_GetPathInfo(a, NULL) && SDL_GetPathInfo(b, NULL))) {

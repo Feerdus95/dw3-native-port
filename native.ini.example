@@ -170,7 +170,7 @@ agunimon = 1
 # signature Omega Burst), with its model made from your disc
 ancientgreymon = 1
 ; 1 (default): with WarGreymon's Digital Card Battle files in data (custom/0506.bin, mods/7130-7132.bin), Dramon Cutter (level 50) and
-; Great Tornado (70) join Terra Force, all three animated as in that game. No file is shipped
+; Great Tornado (70) join Terra Force, all three animated as in that game. No file is shipped: the launcher makes them from your own disc (Digimon tab)
 wargreymon_attacks = 1
 
 # What the game does while its window is not the one in front (minimised, or

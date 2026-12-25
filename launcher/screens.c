@@ -20,7 +20,7 @@ static const Row TABS[TAB_COUNT][48] = {
      BIND(14), BIND(13), BIND(15), BIND(12), BIND(10), BIND(11), BIND(8), BIND(9), BIND(1), BIND(2), BIND(3), BIND(0), BIND(4), BIND(6), BIND(7), BIND(5),
      ACT(S_RESET), ACT(S_BACK), {R_END}},
     {OPT(O_FAST_TEXT), OPT(O_FAST_TRAVEL), OPT(O_OBJECTIVE), OPT(O_JOURNAL), OPT(O_MINIMAP), OPT(O_ENCOUNTER_SENSOR), OPT(O_CARDMON_ZONE), OPT(O_AUCTION_ALERT), OPT(O_PACKS), OPT(O_CARD_RARITIES), OPT(O_CARD_SHINE), OPT(O_BOOSTERS_ANYWHERE), OPT(O_SELL_CARDS), OPT(O_TAMER_LEVEL), OPT(O_FULL_EXP_SHARE), OPT(O_DV_EXP_SHARE), OPT(O_BLAST_PER_TURN), OPT(O_BLAST_MANUAL), OPT(O_SCAN_ENEMY), OPT(O_TECH_POWER), OPT(O_TURN_ORDER), OPT(O_BATTLE_QUICK), OPT(O_TECH_VISUALS), OPT(O_SOBER_DISK), OPT(O_HEAL_LEVELUP), OPT(O_SAVE_ANYWHERE), OPT(O_FIX_EQUIP), OPT(O_FIX_BUGS), OPT(O_STEAL_PITY), OPT(O_FISHING_PRECISE), OPT(O_CUSTOM_EFFECTS), OPT(O_EFFECT_RECIPES), OPT(O_CUSTOM_SOUNDS), OPT(O_CUSTOM_SCRIPTS), ACT(S_RESET), ACT(S_BACK), {R_END}},
-    {{R_HEADING, S_PLAYABLE}, OPT(O_BLADEGARURUMON), OPT(O_AGUNIMON), OPT(O_ANCIENTGREYMON), OPT(O_WARGREYMON), OPT(O_FIELD_MODEL3D), OPT(O_CUSTOM_DIGIMONS), OPT(O_CUSTOM_AGUMON), OPT(O_CUSTOM_VEEMON), OPT(O_FIELD_NPC3D), ACT(S_RESET), ACT(S_BACK), {R_END}},
+    {{R_HEADING, S_PLAYABLE}, OPT(O_BLADEGARURUMON), OPT(O_AGUNIMON), OPT(O_ANCIENTGREYMON), ACT(S_WG), OPT(O_WARGREYMON), OPT(O_FIELD_MODEL3D), OPT(O_CUSTOM_DIGIMONS), OPT(O_CUSTOM_AGUMON), OPT(O_CUSTOM_VEEMON), OPT(O_FIELD_NPC3D), ACT(S_RESET), ACT(S_BACK), {R_END}},
     {OPT(O_ENCOUNTER_RATE), OPT(O_ALWAYS_DROP), OPT(O_GYM_ALWAYS), OPT(O_DV_UNCAPPED), OPT(O_EXP_RATE), OPT(O_BIT_RATE), OPT(O_PROXY_PERCENT), OPT(O_CARD_AUTO_WIN), ACT(S_RESET), ACT(S_BACK), {R_END}},
 };
 static const short TAB_NAME[TAB_COUNT] = {S_DISPLAY, S_GRAPHICS, S_INPUT, S_MODS, S_DIGIMON, S_DIFFICULTY};
@@ -69,8 +69,8 @@ static bool model_missing(int option)
         }
         return !npc;
     }
-    if (option == O_WARGREYMON) { /* the game's native_wargreymon_ready */
-        return !(data_has_file("custom/0506.bin") && data_has_file("mods/7130.bin") && data_has_file("mods/7131.bin") && data_has_file("mods/7132.bin"));
+    if (option == O_WARGREYMON) {
+        return !wg_have();
     }
     const bool agumon = data_has_file("custom/0499.bin"), veemon = data_has_file("custom/0526.bin");
     return (option == O_FIELD_MODEL3D && !data_has_file("custom/0499-field.bin")) || (option == O_CUSTOM_DIGIMONS && !agumon && !veemon) ||
@@ -249,6 +249,11 @@ static void draw_list(void)
         if (r[i].kind == R_ACTION && r[i].id == S_DLSS_DLL) {
             char value[64];
             dlss_dll_value(value, sizeof value);
+            text_right(a.x + a.w - 12 - list_inset(), y, C_SOFT, value);
+        }
+        if (r[i].kind == R_ACTION && r[i].id == S_WG) {
+            char value[64];
+            wg_value(value, sizeof value);
             text_right(a.x + a.w - 12 - list_inset(), y, C_SOFT, value);
         }
         if (r[i].kind == R_ACTION && r[i].id == S_SWAP) { /* on or off, so it shows it took */

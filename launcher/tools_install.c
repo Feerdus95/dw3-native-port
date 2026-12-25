@@ -74,7 +74,7 @@ static bool to_file(const void *data, int size, void *ctx)
 }
 
 /* url's zip into tmp and unpacked there, the zip gone: S_T_READY or the string that says why not */
-int fetch_unpack(const char *url, const char *tmp)
+int fetch_unpack(const char *url, const char *tmp, const char *sha256)
 {
     char zip[1300], tar[MAX_PATH + 16];
     SDL_snprintf(zip, sizeof zip, "%s/tool.zip", tmp);
@@ -90,6 +90,11 @@ int fetch_unpack(const char *url, const char *tmp)
         native_log(stopped ? "%s: cancelled" : "%s: can't download it", url);
         path_remove_tree(tmp);
         return stopped ? S_T_CANCELLED : S_T_FAILED;
+    }
+    if (sha256 && !sha256_is(zip, sha256)) {
+        native_log("%s: not the file expected", url);
+        path_remove_tree(tmp);
+        return S_T_FAILED;
     }
     /* Windows' own tar, by its full path: the zip's in a folder of plain names, whatever the path above it */
     SDL_SetAtomicInt(&s_phase, P_UNPACK);
@@ -149,7 +154,7 @@ int tool_install(int i)
         return S_T_FAILED; /* the log says why */
     }
     SDL_snprintf(url, sizeof url, "https://github.com/%s/releases/download/%s/%s-%s-win64.zip", TOOLS[i].repo, tag, TOOLS[i].folder, tag);
-    const int got = fetch_unpack(url, tmp);
+    const int got = fetch_unpack(url, tmp, NULL);
     if (got != S_T_READY) {
         return got;
     }

@@ -35,6 +35,8 @@ FILES = {
     "technique_visuals.ini": NATIVE / "config/technique_visuals.ini",
     "LICENSE": NATIVE / "LICENSE",
 }
+# the converter the launcher runs for the mods made from the player's other discs
+FILES.update({f"converter/{p.name}": p for p in sorted((NATIVE / "tools/dcbmods").glob("*.py"))})
 # what the disc or a player brings, never ours to ship
 FORBIDDEN_SUFFIXES = {".bin", ".str", ".cue", ".iso", ".mcd", ".36", ".state"}
 FORBIDDEN_DIRS = {"data", "saves"}

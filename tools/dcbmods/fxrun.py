@@ -1,0 +1,45 @@
+"""Runs a Digital Card Battle effect script (mscd.py's disassembly of an MSCD chunk) and returns what it does and when.
+
+-> [(tick, event, effect id or number, kind, registers)] with event: create, on, off, start (the live effect reinitialised with the
+registers), sound, anim. Registers persist between creations, as in the game; a creation's copy is what the effect is made with."""
+import os, random, re, struct, sys
+import mscd, pak
+
+OPS = {'=': lambda a, b: b, '+=': lambda a, b: a + b, '-=': lambda a, b: a - b, '*=': lambda a, b: a * b,
+       '/=': lambda a, b: int(a / b) if b else 0, '%=': lambda a, b: a - int(a / b) * b if b else 0, '= rand%': lambda a, b: RAND.randrange(abs(b)) if b else 0}
+RAND = random.Random(1)      # the same sparks every build
+CMP = {'==': lambda a, b: a == b, '<=': lambda a, b: a <= b, '<': lambda a, b: a < b, '!=': lambda a, b: a != b, '>': lambda a, b: a > b, '>=': lambda a, b: a >= b}
+
+
+def run(path, sub, limit=20000):
+    b = open(path, 'rb').read()
+    for i, s, o, sz in pak.chunks(b):
+        if i == 2 and s == sub: break
+    else: raise KeyError(sub)
+    d = b[o:o + sz]; code = mscd.disasm(d[16:], min(struct.unpack_from('<I', d, 8)[0], sz - 16))
+    at = {pc: n for n, (pc, _) in enumerate(code)}
+    regs = {}; live = {}; kinds = {}; out = []; tick = 0; n = 0; steps = 0
+    val = lambda x: int(x) if re.fullmatch(r'-?\d+', x) else regs.get(x, 0)
+    while n < len(code) and steps < limit:
+        steps += 1; s = code[n][1]; n += 1
+        if s.startswith('jump'): n = at.get(int(s.split('@')[1], 16), len(code)); continue
+        if s.startswith('cond'):
+            a, op, v = re.match(r'cond  if NOT\((\S+) (\S+) (\S+)\)', s).groups()
+            if CMP[op](val(a), val(v)): n += 1      # a comparison that holds skips the next instruction
+            continue
+        if s.startswith('EV '):
+            name, args = re.match(r'EV (\w+)\((.*)\)', s).groups(); args = [a for a in args.split(', ') if a]
+            if name == 'wait': tick += val(args[0])
+            elif name == 'createFx': i = val(args[0]); kinds[i] = args[1]; live[i] = dict(regs); out.append((tick, 'create', i, args[1], dict(regs)))
+            elif name in ('fxOn', 'fxOff'): i = val(args[0]); out.append((tick, name[2:].lower(), i, kinds.get(i), None))
+            elif name == 'getLive': regs.update(live.get(val(args[0]), {}))
+            elif name == 'getParams': regs.update(live.get(val(args[0]), {}))
+            elif name == 'startFx': i = val(args[0]); live[i] = dict(regs); out.append((tick, 'start', i, kinds.get(i), dict(regs)))
+            elif name == 'uploadTim': regs['uploaded'] = regs.get('texAnimId')      # the TIM the next textured rings read
+            elif name == 'sound': out.append((tick, 'sound', val(args[0]), None, None))
+            elif name == 'playAnim': out.append((tick, 'anim', val(args[0]), None, None))
+            elif name == 'loadSprite': out.append((tick, 'sprite', [val(a) for a in args], None, None))
+            continue
+        m = re.match(r'(\S+) (=|\+=|-=|\*=|/=|%=|= rand%) (\S+)$', s)
+        if m: a, op, v = m.groups(); regs[a] = OPS[op](regs.get(a, 0), val(v))
+    return out

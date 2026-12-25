@@ -36,7 +36,7 @@ static int SDLCALL thread(void *unused)
     (void)unused;
     char tmp[1200], from[1400], dest[1300];
     path_in_root(tmp, sizeof tmp, ".dlss-tmp");
-    int result = fetch_unpack(URL, tmp);
+    int result = fetch_unpack(URL, tmp, NULL);
     for (int i = 0; i < N && result == S_T_READY; i++) {
         SDL_snprintf(from, sizeof from, "%s/bin/x64/%s", tmp, FILES[i].name);
         path_in_root(dest, sizeof dest, FILES[i].name);

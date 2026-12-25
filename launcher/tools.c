@@ -163,7 +163,7 @@ static void launch(int i, const char *exe)
 void tool_activate(int i)
 {
     char exe[1200];
-    if (port_updating()) {
+    if (port_updating() || wg_busy()) {
         g_app.note = L->s[S_T_BUSY];
         return;
     }
@@ -228,7 +228,7 @@ bool tool_update_focus(int i) { return g_app.btn && tool_update_has(i); }
 
 void tool_update_activate(int i)
 {
-    if (port_updating() || s_thread) {
+    if (port_updating() || tools_busy()) {
         g_app.note = L->s[S_T_BUSY];
     } else if (s_faked) { /* --fake-tool-update: nothing is downloaded */
         s_update[i][0] = 0;
@@ -256,7 +256,7 @@ bool tool_update_now(int i)
     return tool_install(i) == S_T_READY;
 }
 
-bool tools_busy(void) { return s_thread != NULL; }
+bool tools_busy(void) { return s_thread != NULL || wg_busy(); }
 
 static void finish(void)
 {

@@ -180,6 +180,7 @@ void activate(int id)
     case S_FSR_DLL: fsr_dll_activate(); break;
     case S_DS_DLL: ds_dll_activate(); break;
     case S_DLSS_DLL: dlss_dll_activate(); break;
+    case S_WG: wg_activate(); break;
     case S_CHECK:
         if (tools_busy()) { /* the check would write what the download reads */
             g_app.note = L->s[S_T_BUSY];
@@ -293,6 +294,7 @@ bool screens_tick(void)
     fsr_dll_poll();
     ds_dll_poll();
     dlss_dll_poll();
+    wg_poll();
     port_update_poll();
     saves_poll();
     if (game_ended(&code) && code != 0) {
@@ -315,6 +317,7 @@ void screens_shutdown(void)
     fsr_dll_shutdown();
     ds_dll_shutdown();
     dlss_dll_shutdown();
+    wg_shutdown();
     if (g_app.screen == SC_SETTINGS || g_app.screen == SC_RANDO) {
         options_save();
     }

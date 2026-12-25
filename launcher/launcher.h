@@ -57,6 +57,7 @@ enum {
     S_T_GET, S_T_OPEN, S_T_SETUP, S_T_DOWNLOADING, S_T_UNPACKING, S_T_PREPARING, S_T_READY, S_T_FAILED, S_T_CANCELLED, S_T_NO_START, S_T_BUSY, S_T_NEED_DISC,
     S_T_UPDATE, S_T_UPDATE_D, S_T_UPDATED, S_T_CLOSE_IT,
     S_FSR_DLL, S_FSR_DLL_D, S_FSR_HAVE, S_FSR_DONE, S_DS_DLL, S_DS_DLL_D, S_DS_DONE, S_DLSS_DLL, S_DLSS_DLL_D, S_DLSS_DONE,
+    S_WG, S_WG_D, S_WG_DONE, S_WG_NOT_DISC, S_WG_FAILED,
     S_TEAM, S_LAST_SAVE, S_LEVEL, S_NO_TEAM,
     S_SAVES, S_SAVES_D, S_EXPORT, S_EXPORT_D, S_IMPORT, S_IMPORT_D, S_UNDO, S_UNDO_D, S_SV_FOLDER, S_SV_FOLDER_D,
     S_SV_SLOT, S_SV_EMPTY, S_SV_DAMAGED, S_SV_NONE, S_SV_OK, S_SV_STALE, S_SV_NEWER, S_SV_BAD, S_SV_NOCARD,
@@ -191,6 +192,13 @@ bool dlss_dll_busy(void);
 bool dlss_dll_have(void);                        /* all four are next to the game: DLSS can be chosen */
 void dlss_dll_poll(void);
 void dlss_dll_shutdown(void);
+void wg_activate(void);                          /* make WarGreymon's attacks from the player's Digital Card Battle disc (wg_install.c) */
+void wg_value(char *out, int size);
+bool wg_have(void);
+bool wg_busy(void);
+bool wg_install_now(const char *image);          /* --wg-install */
+void wg_poll(void);
+void wg_shutdown(void);
 void tools_poll(void);
 void tools_shutdown(void);
 int tools_selftest(void);
