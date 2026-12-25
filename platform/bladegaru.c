@@ -335,6 +335,9 @@ void model_free_keys(Keys k[4]) {
 #define HIP_STEP 48
 #define PLANT_SNAP 24       /* the turn from one tick to the next that costs as much as 10 units under the floor */
 #define NODES NATIVE_BLADEGARURUMON_NODES
+#define KO_FROM 555 /* the knockout motion's ticks: falling from KO_FROM, down by KO_DOWN, held at KO_END */
+#define KO_DOWN 580
+#define KO_END 640
 
 typedef struct {
     int joint[3], paw[2]; /* skeleton nodes: hip, knee, ankle, and the ankle's claws */
@@ -405,12 +408,11 @@ static World world(const Body *body, const Pose *pose, int node, const Leg *leg,
 }
 
 /* the lowest point (y points down) of the leg's meshes from FIRST on: 0 the thigh, 1 the lower bone, then ankle and claws */
-static double lowest(const Body *body, const Pose *pose, const Leg *leg, int first, const int *d) {
-    const int set[5] = {leg->joint[0], leg->joint[1], leg->joint[2], leg->paw[0], leg->paw[1]};
+static double low_of(const Body *body, const Pose *pose, const int *set, int n_set, const Leg *leg, const int *d) {
     double low = -1e9;
     int k, i;
 
-    for (k = first; k < 5; k++) {
+    for (k = 0; k < n_set; k++) {
         const Blob v = body->nodes[set[k]].verts;
         int count = v.n >= 6 ? v.p[0] | v.p[1] << 8 : 0;
         World w = world(body, pose, set[k], leg, d);
@@ -424,6 +426,12 @@ static double lowest(const Body *body, const Pose *pose, const Leg *leg, int fir
         }
     }
     return low;
+}
+
+static double lowest(const Body *body, const Pose *pose, const Leg *leg, int first, const int *d) {
+    const int set[5] = {leg->joint[0], leg->joint[1], leg->joint[2], leg->paw[0], leg->paw[1]};
+
+    return low_of(body, pose, set + first, 5 - first, leg, d);
 }
 
 static int wrap_turn(double a) {
@@ -548,6 +556,52 @@ static void plant_line(Body *body, int i, Keys (*keys)[4], int from, int last, i
     free(back);
 }
 
+static void sample_pose(Body *body, Keys (*keys)[4], int t) {
+    int n, k;
+
+    for (n = 0; n < body->count; n++) {
+        for (k = 0; k < 3; k++) {
+            model_sample(&keys[n][k], t, body->now[n][k]);
+        }
+    }
+}
+
+/* MetalGarurumon's knockout leaves BladeGarurumon's front paws and head in the air: the turns (about X) of TURNED's first
+   joint (and its second, the third keeping the paw's angle, when KNEE) that lay SET on the floor in the motion's last
+   pose, added to WANT over the fall, less where that would go through it */
+static void knock_down(Body *body, Keys (*keys)[4], const Leg *turned_leg, const int *set, int n_set, int knee, int (*want)[3]) {
+    int ko[3] = {0}, a, b, t, k;
+    double best = 1e30;
+
+    sample_pose(body, keys, KO_END);
+    for (a = -1024; a <= 1024; a += 16) {
+        for (b = knee ? -640 : 0; b <= (knee ? 640 : 0); b += 32) {
+            int d[3] = {want[KO_END][0] + a, want[KO_END][1] + b, want[KO_END][2] - (knee ? a + b : 0)};
+            double off = low_of(body, body->now, set, n_set, turned_leg, d) - body->floor_y;
+            double cost = off * off + ((double)a * a + (double)b * b) / 40;
+
+            if (cost < best) {
+                best = cost, ko[0] = a, ko[1] = b, ko[2] = knee ? -a - b : 0;
+            }
+        }
+    }
+    for (t = KO_FROM; t <= KO_END; t++) {
+        double w = fmin((double)(t - KO_FROM) / (KO_DOWN - KO_FROM), 1);
+        int d[3];
+
+        sample_pose(body, keys, t);
+        for (;; w -= 1.0 / 16) {
+            for (k = 0; k < 3; k++) {
+                d[k] = want[t][k] + (int)(ko[k] * fmax(w, 0));
+            }
+            if (w <= 0 || low_of(body, body->now, set, n_set, turned_leg, d) <= body->floor_y + 6) {
+                break;
+            }
+        }
+        memcpy(want[t], d, sizeof d);
+    }
+}
+
 /* marks in KEEP the ticks between LO and HI that a straight line can't give within PLANT_TOL */
 void model_keep_keys(const int *value, uint8_t *keep, int lo, int hi) {
     double worst = PLANT_TOL, error;
@@ -661,7 +715,7 @@ static void plant_legs(Blob *out, int nb, Blob skel) {
     }
     for (i = 0; i < 4; i++) {
         const Leg *leg = &LEGS[i];
-        int (*want)[3], last = IDLE_END;
+        int (*want)[3], last = KO_END;
         Keys now[3];
 
         for (k = 0; k < 3; k++) {
@@ -673,6 +727,11 @@ static void plant_legs(Blob *out, int nb, Blob skel) {
         }
         want = native_must(calloc(last + 1, sizeof *want), "a leg's poses");
         plant_line(body, i, keys, IDLE_END, last, want);
+        if (i >= 2) { /* the front legs */
+            const int paw[3] = {leg->joint[2], leg->paw[0], leg->paw[1]};
+
+            knock_down(body, keys, leg, paw, 3, 1, want);
+        }
         for (k = 0; k < 3; k++) {
             now[k] = turned(&keys[leg->joint[k]][1], want, k, last);
         }
@@ -682,6 +741,21 @@ static void plant_legs(Blob *out, int nb, Blob skel) {
             free(s->k), *s = now[k];
             out[model_skeleton(skel, leg->joint[k], 2)] = model_build_track(keys[leg->joint[k]]);
         }
+        free(want);
+    }
+    { /* and the neck, its head (3) and jaw (4) */
+        static const Leg neck = {{2, -1, -1}, {-1, -1}};
+        static const int head[2] = {3, 4};
+        const Keys *s = &keys[2][1];
+        int last = s->n && s->k[s->n - 1].v[3] < PLANT_END ? s->k[s->n - 1].v[3] : PLANT_END - 1;
+        int (*want)[3] = native_must(calloc(last + 1 > KO_END ? last + 1 : KO_END + 1, sizeof *want), "the neck's poses");
+        Keys now;
+
+        last = last > KO_END ? last : KO_END;
+        knock_down(body, keys, &neck, head, 2, 0, want);
+        now = turned(&keys[2][1], want, 0, last);
+        free(keys[2][1].k), keys[2][1] = now;
+        out[model_skeleton(skel, 2, 2)] = model_build_track(keys[2]);
         free(want);
     }
 done:
