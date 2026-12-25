@@ -239,9 +239,9 @@ menu_wrap = 0
 # on Fight. Each battle still starts on Fight.
 battle_cursor_memory = 0
 
-# 1: quicker battles: "Attack!" isn't shown and the battle's messages (damage,
-# technique names, EXP, bits) close by themselves; new techniques and items
-# still wait for the button.
+# 1: quicker battles: "Attack!", "Evade!" and your technique's name aren't
+# shown, and the battle's messages (damage, EXP, bits, the enemy's techniques)
+# close by themselves; new techniques and items still wait for the button.
 battle_quick_messages = 0
 
 # 1: the battle HUD names the partner's current form, which follows a

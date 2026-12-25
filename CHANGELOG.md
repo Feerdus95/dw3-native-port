@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Quick battle messages hide more**: besides "Attack!", "Evade!" and your own technique's name aren't shown; the enemy's technique still is.
 - **BladeGarurumon lies flat when knocked out**: its front paws and head stayed in the air.
 - **The turn order has its own panel** (classic-edit): the four portraits sit inside the camera's frame, under the picture, with pointers from one turn to the next, instead of floating over the battle. With the cursor on a command that changes a speed, the portraits slide to the order it would leave (in both interfaces); the sooner and later arrows are gone.
 

@@ -55,7 +55,7 @@
  }
  
 +#ifdef NATIVE
-+/* battle_quick_messages: what the message shown does: 1 not shown ("Attack!"), -1 waits for the button (an item,
++/* battle_quick_messages: what the message shown does: 1 not shown ("Attack!", "Evade!", the partner's technique), -1 waits for the button (an item,
 +   a new technique), 0 closes by itself. ponytail: one static, the battle has one message box at a time */
 +static s32 quick;
 +#endif
@@ -156,7 +156,7 @@
      s32 side;
  
 +#ifdef NATIVE
-+    quick = type == 17 || type == 22 ? -1 : type == 2 && data[0] == 8 ? 1 : 0; /* 8: "Attack!" */
++    quick = type == 17 || type == 22 ? -1 : (type == 2 && (data[0] == 8 || data[0] == 0x1D)) || (type == 3 && data[0] == 0) ? 1 : 0; /* 8: Attack, 0x1D: Evade */
 +#endif
      task->started = 1;
      if (w->lines[0] == NULL) {
