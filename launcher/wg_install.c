@@ -1,10 +1,15 @@
 /* WarGreymon's Digital Card Battle attacks, made from the player's own discs: the port carries the converter (tools/dcbmods,
    shipped as converter/) and fetches Python's embeddable package once to run it. Nothing of either game is shipped or downloaded. */
+#include <windows.h> /* before launcher.h, whose L and enums its headers would trip on */
 #include "launcher.h"
 #include "tools.h"
 
-#define URL "https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip"
-#define SHA256 "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3"
+/* the 64-bit Python wherever Windows runs it: its maths rounds as on the machine the attacks were made and tried on. The 32-bit one
+   (a few of the model's values off by a hair) is for the Windows that can't */
+static const struct { const char *url, *sha256; } PYTHON[2] = {
+    {"https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-win32.zip", "084b9eb24cb848605c895d05b738fbc2572efc8b4c18c415a824065864a2b853"},
+    {"https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip", "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3"},
+};
 
 static SDL_Thread *s_thread;
 static SDL_AtomicInt s_done;
@@ -24,7 +29,10 @@ static int convert(void)
         path_in_root(tmp, sizeof tmp, ".python-tmp");
         path_in_root(dir, sizeof dir, "python");
         path_remove_tree(tmp);
-        const int got = fetch_unpack(URL, tmp, SHA256);
+        SYSTEM_INFO system;
+        GetNativeSystemInfo(&system);
+        const int x64 = system.wProcessorArchitecture == PROCESSOR_ARCHITECTURE_AMD64;
+        const int got = fetch_unpack(PYTHON[x64].url, tmp, PYTHON[x64].sha256);
         if (got != S_T_READY) {
             path_remove_tree(tmp);
             return got;

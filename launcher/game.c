@@ -1,20 +1,15 @@
 /* Starts the game next to the launcher and hears when it ends. Closing the launcher leaves the game running. */
+#include <windows.h> /* before launcher.h, whose L and enums its headers would trip on */
 #include "launcher.h"
 #include "sounds_version.h"
 
 static SDL_Process *s_game;
 
-static SDL_Process *process_start(const char *const *args, const char *cwd, bool hidden)
+static SDL_Process *process_start(const char *const *args, const char *cwd)
 {
     SDL_PropertiesID props = SDL_CreateProperties();
     SDL_SetPointerProperty(props, SDL_PROP_PROCESS_CREATE_ARGS_POINTER, (void *)args);
     SDL_SetStringProperty(props, SDL_PROP_PROCESS_CREATE_WORKING_DIRECTORY_STRING, cwd);
-    if (hidden) {
-        /* no console: SDL makes none when nothing is inherited. Its "background" flag would hide it too, but then the exit code is always 0 */
-        SDL_SetNumberProperty(props, SDL_PROP_PROCESS_CREATE_STDIN_NUMBER, SDL_PROCESS_STDIO_NULL);
-        SDL_SetNumberProperty(props, SDL_PROP_PROCESS_CREATE_STDOUT_NUMBER, SDL_PROCESS_STDIO_NULL);
-        SDL_SetNumberProperty(props, SDL_PROP_PROCESS_CREATE_STDERR_NUMBER, SDL_PROCESS_STDIO_NULL);
-    }
     SDL_Process *p = SDL_CreateProcessWithProperties(props);
     SDL_DestroyProperties(props);
     if (!p) {
@@ -26,22 +21,40 @@ static SDL_Process *process_start(const char *const *args, const char *cwd, bool
 /* SDL_DestroyProcess only lets go of it: the program goes on */
 bool process_open(const char *const *args, const char *cwd)
 {
-    SDL_Process *p = process_start(args, cwd, false);
+    SDL_Process *p = process_start(args, cwd);
     if (p) {
         SDL_DestroyProcess(p);
     }
     return p != NULL;
 }
 
+/* Windows' own call: SDL has no way to start a console program with no window and still hear its exit code (its "background" one
+   always says 0, and without it a terminal opens). The arguments are paths and switches, none with a quote in it */
 int process_wait(const char *const *args, const char *cwd)
 {
-    int code = -1;
-    SDL_Process *p = process_start(args, cwd, true);
-    if (p) {
-        SDL_WaitProcess(p, true, &code);
-        SDL_DestroyProcess(p);
+    wchar_t line[4096], dir[1200];
+    char text[4096] = "";
+    for (int i = 0; args[i]; i++) {
+        const size_t n = SDL_strlen(args[i]);
+        SDL_strlcat(text, i ? " \"" : "\"", sizeof text);
+        SDL_strlcat(text, args[i], sizeof text);
+        SDL_strlcat(text, n && args[i][n - 1] == '\\' ? "\\\"" : "\"", sizeof text); /* a last backslash would escape the quote */
     }
-    return code;
+    STARTUPINFOW si = {sizeof si};
+    PROCESS_INFORMATION pi;
+    DWORD code = 0;
+    if (!MultiByteToWideChar(CP_UTF8, 0, text, -1, line, SDL_arraysize(line)) || !MultiByteToWideChar(CP_UTF8, 0, cwd, -1, dir, SDL_arraysize(dir)) ||
+        !CreateProcessW(NULL, line, NULL, NULL, FALSE, CREATE_NO_WINDOW, NULL, dir, &si, &pi)) {
+        native_log("can't start %s: error %lu", args[0], GetLastError());
+        return -1;
+    }
+    WaitForSingleObject(pi.hProcess, INFINITE);
+    if (!GetExitCodeProcess(pi.hProcess, &code)) {
+        code = (DWORD)-1;
+    }
+    CloseHandle(pi.hThread);
+    CloseHandle(pi.hProcess);
+    return (int)code;
 }
 
 /* data/sounds/NAME holds SOUNDS_VERSION: version.txt after a full render, failed.txt after one that did not finish */
