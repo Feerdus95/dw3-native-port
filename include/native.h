@@ -95,10 +95,16 @@ extern unsigned short g_steal_misses[NATIVE_STEAL_IDS];
 extern int g_technique_visuals; /* technique_visuals = 1: mapped player technique effects (mods.c; WFIGHTMN techs.c patch) */
 extern int g_sober_disk_shops; /* sober_disk_shops = 1: Wizardmon sells Sober Disk and confused partners can use items */
 extern int g_battle_form_name; /* battle_form_name = 1: the battle HUD names the partner's current form (mods.c; STFIGHT hud.c patch) */
-/* battle_quick_messages = 1: "Attack!", "Evade!" and the partner's technique aren't shown, and the battle's and the fight report's messages close
+/* battle_quick_messages = 1: "Attack!", "Evade!" and the partner's technique aren't shown, damage and healing are numbers over the fighter, and the battle's and the fight report's messages close
    after NATIVE_QUICK_WAIT frames (cross still closes them at once); the ones for a new technique or an item
    wait, as in the original. After Flawe's Mod */
 #define NATIVE_QUICK_WAIT 45
+/* and damage and healing aren't told: a number over the fighter (platform/numbers.c), its packet {2 words: NATIVE_PRIM_NUMBER
+   << 24 | value | colour << 14 | age << 16, its middle's x | top's y << 16} */
+#define NATIVE_PRIM_NUMBER 0x19
+#define NATIVE_NUMBER_TICKS 54  /* a number's life */
+#define NATIVE_NUMBER_NEXT 8    /* between a technique's hits */
+#define NATIVE_NUMBER_HEIGHT 1200 /* over the fighter's feet, in the stage's units */
 extern int g_battle_quick_messages;
 extern int g_battle_cursor_memory; /* battle_cursor_memory = 1: the command menu opens on the last turn's command (mods.c; FIGHTSTG player_turn.c patch) */
 extern int g_menu_wrap; /* menu_wrap = 1: a menu's cursor goes round at its ends (mods.c; the menus' patches) */

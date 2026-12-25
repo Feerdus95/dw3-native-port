@@ -41,6 +41,7 @@ void gfx_depth_models(void) {}
 void gfx_image(const struct SDL_Surface *img, unsigned *tex, float x0, float y0, float x1, float y1, int add, int cx1, int cy1, int cx2, int cy2) {}
 void gfx_battle_fog(int r, int g, int b) {}
 void native_effect_draw(unsigned key, float x, float y, float xs, int cx1, int cy1, int cx2, int cy2) {}
+void native_number_draw(unsigned key, float x, float y, float xs, int cx1, int cy1, int cx2, int cy2) {}
 int g_f3d_capture;
 void f3d_load(const RECT *r, const uint16_t *src) {}
 static int s_pending, s_flushed, s_hi_n, s_hi_slot, s_hi_u, s_hi_v, s_widescreen; /* what test_hires sees */

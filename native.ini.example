@@ -240,7 +240,7 @@ menu_wrap = 0
 battle_cursor_memory = 0
 
 # 1: quicker battles: "Attack!", "Evade!" and your technique's name aren't
-# shown, and the battle's messages (damage, EXP, bits, the enemy's techniques)
+# shown, damage and healing are numbers over the Digimon, and the messages left
 # close by themselves; new techniques and items still wait for the button.
 battle_quick_messages = 0
 

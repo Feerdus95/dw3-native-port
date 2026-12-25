@@ -7,6 +7,7 @@
 #include <math.h>
 #include <string.h>
 #include <SDL3/SDL_stdinc.h>
+#include "../include/native.h"
 #include "../include/native_ui.h"
 #include "platform.h"
 #include "tween.h"
@@ -1181,6 +1182,9 @@ void gpu_gp0(const uint32_t *p, int n) {
     } else if (cmd == 0x1D) { /* an effect's own image (native.h): the card alone */
         native_effect_draw(p[0] & 0xFFFFFF, s_map_a + (sx(p[1]) + g.ox - s_map_a) * s_map_s, (float)(sy(p[1]) + g.oy), s_map_s,
                            CLIP);
+    } else if (cmd == NATIVE_PRIM_NUMBER) { /* a battle's damage or healing (numbers.c): the card alone */
+        native_number_draw(p[0] & 0xFFFFFF, s_map_a + (sx(p[1]) + g.ox - s_map_a) * s_map_s, (float)(sy(p[1]) + g.oy), s_map_s,
+                           CLIP);
     } else if (cmd == 0x1E) {
         /* a drawing area's background (gpu.c's SetDrawEnv), a TILE; in a
            battle, the screen's, by the stage's profile (stagefx.c), also a
@@ -1332,6 +1336,7 @@ static int cmd_words(const uint32_t *p) {
     if (cmd == 0x1C) return 4; /* a battle shadow's triangle (native.h) */
     if (cmd == 0x1B) return 3; /* the journal's picture of a field (native.h) */
     if (cmd == 0x1A) return 3; /* a card's rank (native_cards.h) */
+    if (cmd == NATIVE_PRIM_NUMBER) return 2; /* a battle's number (native.h) */
     if (cmd == 0x1D) return 2; /* an effect's own image (native.h) */
     if (cmd == 0x1E) return 3; /* a drawing area's background (gpu.c) */
     if (cmd >= 0x80 && cmd < 0xA0) return 4;
