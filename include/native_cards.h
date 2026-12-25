@@ -32,6 +32,7 @@ extern int g_card_shine;              /* card_shine = 1: the sweep over the fold
 int native_card_rank(int card);       /* its rank, 0 with the option off */
 int native_card_cost(int card);       /* the copies the next rank takes, 0 at the last one (or the option off); 4 are always left */
 int native_card_fuse(int card);       /* 1: done */
+int native_card_reach(int card);      /* the copies that fusing it as far as they go would take, 0: not even the next rank */
 int native_card_pull(int card);       /* a booster gave it: 1 when it came with a higher rank than it had */
 int native_card_spare(int card);      /* the copies that can be sold: all but one, or but those a folder has */
 int native_has_boosters(void);        /* 1: the bag has one */

@@ -18,7 +18,7 @@ until the pass is asked for; 296-301 the randomizer's chests and auctions
 (platform/rando_chests.c); 506 the card album's card no booster has; 524 tech_power's word; 292, 302 and 303 the post-game's smiths (Shadramon, Depthmon, Ponchomon), 304 a leader's field whose BK boss is still there.
 525-536 are the legendary cards' quests (TEXT_CARD), 537-553 the
 trophies' and one-off items' (TEXT_MORE), 554 auction_alert's message,
-555 the auctions' journal entries.
+555 the auctions' journal entries, 556-561 the album's fuse all.
 lat.toml is RETRAD's: only the indices whose text differs from spn.toml's.
 """
 import json

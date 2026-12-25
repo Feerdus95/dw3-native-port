@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **Crash and freeze reports**: a freeze now leaves a report too (`crash.txt` and `hang.dmp` next to the exe), a crash adds `crash.dmp` and the version, the game tells you where they are, and nothing is sent by itself. 64-bit reports list the callers properly.
+- **Fuse all** (`card_rarities`): square in the card album fuses every card as far as its spare copies go, after asking with how many cards and copies it is. The album then shows just the cards that went up, each with the rank it had and the one it has now. Idea by Netska.
 - **Ranked cards keep their look in the folders** (classic-edit): after a while in the album, fusing or opening boosters, the folder editor's cards showed with no rank until the game was restarted. Reported by Netska.
 - **Quick battle messages** (options menu, Game tab; `battle_quick_messages`, off by default): "Attack!" isn't shown and the battle's messages close by themselves; new techniques and items still wait. After Flawe's Mod.
 - **The battle's messages name the form** too with `battle_form_name` on, instead of the base name ("Kotemon Attacked").

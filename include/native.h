@@ -569,7 +569,9 @@ extern int g_turn_order; /* turn_order = 1: the battle shows who acts next (mods
 void *native_tall_panel(void *sheet, int frame, int cut, int add);
 enum { NFT_HINT, NFT_BUTTON /* with X's picture */, NFT_ASK /* {1} copies into {2} */, NFT_FEW /* it takes {1} */, NFT_DONE /* now it is {1} */,
        NFT_TITLE = 9 /* 516 on, past sell_cards' */, NFT_GO, NFT_MISSING /* {1} more copies */, NFT_USE /* use {1} copies? */, NFT_KEEP, NFT_YES, NFT_NO,
-       NFT_TOP };
+       NFT_TOP,
+       NFT_ALL = 49 /* 556 on: fuse all */, NFT_ALL_BUTTON /* with square's picture */, NFT_ALL_CARDS /* {1} of them */, NFT_ALL_ASK /* {1} cards, {2} copies */,
+       NFT_ALL_WAS /* it was {1}, now {2} */, NFT_ALL_DONE /* {1} went up */, NFT_ALL_USE /* NFT_USE's text with all their copies */ };
 #define NATIVE_RANDO_TEXTS 296 /* in native_packs_text: a chest's item, its bits, an auction's opening and sale, the last auction's */
 void *native_rando_talk(int entry); /* a changed chest's text, its line 0; NULL: ENTRY is the game's (rando_chests.c) */
 void *native_gain_line(const void *text, int entry, int now); /* line ENTRY of TEXT with its amount of BIT changed to NOW (rando_chests.c) */

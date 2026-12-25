@@ -1,6 +1,6 @@
 --- a/src/engine/game/party.c
 +++ b/src/engine/game/party.c
-@@ -46,18 +46,223 @@
+@@ -46,18 +46,237 @@
      return GAME.party[index];
  }
  
@@ -158,9 +158,9 @@
 +    return g_card_rarities && card > 0 && card < NATIVE_RANKED ? rankOf(card) : NCR_NONE;
 +}
 +
-+s32 native_card_cost(s32 card) {
-+    static const u8 COST[] = {2, 3, 4, 5, 0}; /* 14 in all; with the 4 kept, never past CARD_COPIES_MAX */
++static const u8 COST[] = {2, 3, 4, 5, 0}; /* 14 in all; with the 4 kept, never past CARD_COPIES_MAX */
 +
++s32 native_card_cost(s32 card) {
 +    return g_card_rarities && card > 0 && card < NATIVE_RANKED ? COST[rankOf(card)] : 0;
 +}
 +
@@ -173,6 +173,20 @@
 +    GAME.cards[card] -= cost;
 +    cardRanks[card]++;
 +    return 1;
++}
++
++/* the copies that fusing CARD as far as they go would take, 0: not even the next rank */
++s32 native_card_reach(s32 card) {
++    s32 rank;
++    s32 all = 0;
++
++    if (native_card_cost(card) == 0) {
++        return 0;
++    }
++    for (rank = rankOf(card); COST[rank] != 0 && GAME.cards[card] - all >= COST[rank] + NATIVE_CARD_KEEP; rank++) {
++        all += COST[rank];
++    }
++    return all;
 +}
 +
 +s32 native_card_pull(s32 card) {

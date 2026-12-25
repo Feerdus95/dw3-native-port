@@ -58,7 +58,10 @@ typedef struct {
     int ranks;                            /* the option */
     int rank[NUD_DECK], tile_rank[NUD_PAGE], card_rank; /* the ranks of card, tile_id and card_id */
     int tile_fuse[NUD_PAGE];              /* 1: the slot's card can be fused */
-    int fuse_on;                          /* the album's fusion: 0 none (the last rank), 1 too few copies, 2 it can be done, 3 it asks, 4 done */
+    int fuse_on;                          /* the album's fusion: 0 none (the last rank), 1 too few copies, 2 it can be done, 3 it asks, 4 done,
+                                             5 it asks for all of them, 6 showing what that fused */
+    int can_all;                          /* square can fuse all */
+    char fuse_all[32];                    /* its name */
     int fuse_need;                        /* the copies the next rank needs, those that stay too */
     int fuse_few;                         /* cross was pressed without enough of them, until the cursor moves */
     char fuse[64];                        /* what is missing, cross's action, the question or the news, by fuse_on */

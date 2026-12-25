@@ -132,7 +132,10 @@ static int card_value(int id, int what) {
     X("deck.rays_img", UI_T_IMG, 0, 0, "Its rays, 128 x 134: 44 px round the card", K_FX, FX_RAYS, 0, 0, 0) \
     X("deck.tile[].fuse", UI_T_NUM, 0, 1, "1: the slot's card can be fused", K_NUM, O(tile_fuse), sizeof(int), NUD_PAGE, 0) \
     X("deck.tile[].fuse_img", UI_T_IMG, 0, 0, "The mark for it, 11 x 11: a green arrow that hops", K_FX, FX_CHIP, 0, NUD_PAGE, 0) \
-    X("deck.fuse_on", UI_T_NUM, 0, 4, "The album's fusion: 0 none (the last rank), 1 too few copies, 2 cross asks, 3 it asks (cross, triangle), 4 done", K_NUM, O(fuse_on), 0, 0, 0) \
+    X("deck.fuse_on", UI_T_NUM, 0, 6, "The album's fusion: 0 none (the last rank), 1 too few copies, 2 cross asks, 3 it asks (cross, triangle), 4 done, 5 it asks for all, 6 showing what that fused", K_NUM, O(fuse_on), 0, 0, 0) \
+    X("deck.can_all", UI_T_NUM, 0, 1, "1: square can fuse all the cards that have the copies", K_NUM, O(can_all), 0, 0, 0) \
+    X("deck.fuse_all", UI_T_STR, 0, 0, "Its name", K_STR, O(fuse_all), 0, 0, 0) \
+    X("deck.sq_img", UI_T_IMG, 0, 0, "The square's prompt", K_IMG, 15, 0, 0, 0) \
     X("deck.fuse", UI_T_STR, 0, 0, "By fuse_on: the last rank, how many are missing, cross's action, the question, the new rank", K_STR, O(fuse), 0, 0, 0) \
     X("deck.fuse_few", UI_T_NUM, 0, 1, "1: cross was pressed without enough copies, until the cursor moves", K_NUM, O(fuse_few), 0, 0, 0) \
     X("deck.fuse_title", UI_T_STR, 0, 0, "The fusion's name", K_STR, O(fuse_title), 0, 0, 0) \

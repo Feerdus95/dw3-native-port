@@ -623,7 +623,10 @@ deck.flash_img	image	0	0	The light over that card, 56 x 62 as its look
 deck.rays_img	image	0	0	Its rays, 128 x 134: 44 px round the card
 deck.tile[].fuse	number	0	1	1: the slot's card can be fused
 deck.tile[].fuse_img	image	0	0	The mark for it, 11 x 11: a green arrow that hops
-deck.fuse_on	number	0	4	The album's fusion: 0 none (the last rank), 1 too few copies, 2 cross asks, 3 it asks (cross, triangle), 4 done
+deck.fuse_on	number	0	6	The album's fusion: 0 none (the last rank), 1 too few copies, 2 cross asks, 3 it asks (cross, triangle), 4 done, 5 it asks for all, 6 showing what that fused
+deck.can_all	number	0	1	1: square can fuse all the cards that have the copies
+deck.fuse_all	text	0	0	Its name
+deck.sq_img	image	0	0	The square's prompt
 deck.fuse	text	0	0	By fuse_on: the last rank, how many are missing, cross's action, the question, the new rank
 deck.fuse_few	number	0	1	1: cross was pressed without enough copies, until the cursor moves
 deck.fuse_title	text	0	0	The fusion's name

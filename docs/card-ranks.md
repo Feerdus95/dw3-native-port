@@ -26,6 +26,8 @@ shows and nothing is lost.
 | Opening a booster | `card_packs/card_grid.c` (the cards, in both), `pack_open.c` (the badge) | `cards_shop_packs`: `cardshop.badge_img` |
 | Card battle | `card_battle/sprites.c`: the player's cards only | the same |
 
+Square in the album ("Fuse all", in the back button's place while a card has the copies) asks with the cards and copies it is, then fuses each card as far as they go (`native_card_reach`). The album then pages through just those, each with the rank it had and has now; triangle goes back to where it was.
+
 A green arrow that hops (`NCF_CHIP`) marks each card of the album that has the copies for its next rank, in both interfaces.
 
 A booster's card that comes with SR or more stays face down until the others show; then they turn one after the other, the least first. X or

@@ -1,6 +1,6 @@
 --- a/src/cardgame/album/album.c
 +++ b/src/cardgame/album/album.c
-@@ -1,5 +1,229 @@
+@@ -1,5 +1,295 @@
  #include "cardgame/album.h"
  
 +#ifdef NATIVE
@@ -67,16 +67,31 @@
 +}
 +
 +/* card_rarities: X fuses copies of the card under the cursor into its next rank, once it has asked */
-+static s32 fuseAsk;
++static s32 fuseAsk; /* 1: this card; 2: all of them */
 +static s32 fuseSay; /* the NFT_* told in the boosters' place, until the cursor moves; 0 none */
 +static s32 fuseCard, fuseTime; /* the last one done, and when: its light */
 +
-+/* The game's letters of a number up to 99, or of a rank */
++/* Fuse all (square): then the album shows only the cards that went up, each with the rank it had, until triangle */
++static s16 allCard[CARD_COUNT];
++static u8 allFrom[CARD_COUNT];
++static s32 allCount, allView, allPage, allSlot; /* the album's page and slot, to come back to */
++static s32 allShown, allDrawn; /* allView as the grid's page and the one being turned have it */
++
++/* The card at the album's place POS (from 1); CARD_COUNT: none */
++static s32 STCRDABM_cardOf(s32 pos, s32 view) {
++    return !view ? pos : pos <= allCount ? allCard[pos - 1] : CARD_COUNT;
++}
++#define STCRDABM_cardAt(pos) STCRDABM_cardOf(pos, allView)
++
++/* The game's letters of a number up to 9999, or of a rank */
 +static u8 *STCRDABM_number(s32 n, u8 *out) {
 +    s32 i = 0;
++    s32 d;
 +
-+    if (n >= 10) {
-+        out[i++] = 4 + n / 10;
++    for (d = 1000; d > 1; d /= 10) {
++        if (n >= d) {
++            out[i++] = 4 + n / d % 10;
++        }
 +    }
 +    out[i++] = 4 + n % 10;
 +    out[i] = 0;
@@ -90,15 +105,28 @@
 +}
 +
 +/* A text of the fusion's, for the card, in the game's letters */
++static void STCRDABM_allTotals(s32 *cards, s32 *copies) {
++    s32 card;
++    s32 n;
++
++    *cards = *copies = 0;
++    for (card = 1; card < CARD_COUNT; card++) {
++        n = GAME.cardsSeen[card] != 0 ? native_card_reach(card) : 0;
++        *cards += n != 0;
++        *copies += n;
++    }
++}
++
 +static u8 *STCRDABM_fuseText(s32 text, s32 card) {
-+    static u8 lines[2][128]; /* the windows read theirs as they draw */
-+    u8 *out = lines[text == NFT_BUTTON];
-+    const u8 *raw = (const u8 *)getString((void *)native_packs_text(LANGUAGE), NATIVE_FUSE_TEXTS + text);
++    static u8 lines[3][128]; /* the windows read theirs as they draw */
++    u8 *out = lines[text == NFT_BUTTON ? 1 : text == NFT_ALL_BUTTON || text == NFT_ALL_DONE ? 2 : 0];
++    const u8 *raw = (const u8 *)getString((void *)native_packs_text(LANGUAGE), NATIVE_FUSE_TEXTS + (text == NFT_ALL_USE ? NFT_USE : text));
 +    s32 rank = native_card_rank(card);
 +    s32 cost = native_card_cost(card);
 +    const u8 *sub[4] = {NULL};
-+    u8 have[4], need[4];
++    u8 have[8], need[8];
 +    s32 n = 0;
++    s32 cards, copies;
 +
 +    STCRDABM_number(GAME.cards[card], have);
 +    STCRDABM_number(text == NFT_ASK ? cost : cost + NATIVE_CARD_KEEP, need);
@@ -106,6 +134,17 @@
 +        sub[1] = need, sub[2] = STCRDABM_rankName(rank + 1);
 +    } else if (text == NFT_FEW) {
 +        sub[1] = need;
++    } else if (text == NFT_ALL_CARDS || text == NFT_ALL_ASK || text == NFT_ALL_USE) {
++        STCRDABM_allTotals(&cards, &copies);
++        if (text == NFT_ALL_USE) {
++            sub[1] = STCRDABM_number(copies, need);
++        } else {
++            sub[1] = STCRDABM_number(cards, have), sub[2] = STCRDABM_number(copies, need);
++        }
++    } else if (text == NFT_ALL_DONE) {
++        sub[1] = STCRDABM_number(allCount, have);
++    } else if (text == NFT_ALL_WAS) {
++        sub[1] = STCRDABM_rankName(allFrom[card]), sub[2] = STCRDABM_rankName(rank);
 +    } else if (text == NFT_USE) {
 +        sub[1] = STCRDABM_number(cost, need);
 +    } else if (text == NFT_MISSING) {
@@ -131,6 +170,25 @@
 +    }
 +    out[n] = 0;
 +    return out;
++}
++
++/* The original interface's header: square's hint in the back button's place while a card can go up, and what square did in the title's */
++static void STCRDABM_allHeader(CardAlbumWindows *win) {
++    s32 cards = 0, copies;
++
++    if (!allView) {
++        STCRDABM_allTotals(&cards, &copies);
++    }
++    if (allView) {
++        win->title->setString(win->title, (char *)STCRDABM_fuseText(NFT_ALL_DONE, 1), -1);
++    } else {
++        win->title->setString(win->title, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_ALBUM)), 1);
++    }
++    if (cards != 0) {
++        win->help->setString(win->help, (char *)STCRDABM_fuseText(NFT_ALL_BUTTON, 1), -1);
++    } else {
++        win->help->setString(win->help, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_ALBUM)), 2);
++    }
 +}
 +
 +/* 1: it has the copies its next rank takes */
@@ -178,7 +236,7 @@
 +    d.has_prev = album->page > 0;
 +    d.has_next = album->page < album->pageCount - 1;
 +    for (i = 0; i < ALBUM_PAGE_CARDS; i++) {
-+        card = album->page * ALBUM_PAGE_CARDS + i + 1;
++        card = STCRDABM_cardAt(album->page * ALBUM_PAGE_CARDS + i + 1);
 +        if (card >= CARD_COUNT) {
 +            break;
 +        }
@@ -208,12 +266,20 @@
 +        if (g_card_rarities) {
 +            static const u8 TEXT[] = {NFT_TOP, NFT_MISSING, NFT_GO, NFT_USE, NFT_DONE};
 +
-+            d.fuse_on = fuseAsk ? 3 : fuseSay == NFT_DONE ? 4 : native_card_cost(card) == 0 ? 0 : STCRDABM_canFuse(card) ? 2 : 1;
++            d.fuse_on = fuseAsk == 2 ? 5 : allView ? 6 : fuseAsk ? 3 : fuseSay == NFT_DONE ? 4 : native_card_cost(card) == 0 ? 0 : STCRDABM_canFuse(card) ? 2 : 1;
 +            d.fuse_need = native_card_cost(card) != 0 ? native_card_cost(card) + NATIVE_CARD_KEEP : 0;
 +            d.fuse_few = fuseSay == NFT_FEW;
-+            native_ui_utf8(STCRDABM_fuseText(TEXT[d.fuse_on], card), d.fuse, sizeof d.fuse);
-+            native_ui_utf8(STCRDABM_fuseText(NFT_TITLE, card), d.fuse_title, sizeof d.fuse_title);
-+            native_ui_utf8(STCRDABM_fuseText(NFT_KEEP, card), d.fuse_keep, sizeof d.fuse_keep);
++            native_ui_utf8(STCRDABM_fuseText(d.fuse_on == 5 ? NFT_ALL_USE : d.fuse_on == 6 ? (allFrom[card] == 0 ? NFT_DONE : NFT_ALL_WAS) : TEXT[d.fuse_on], card),
++                           d.fuse, sizeof d.fuse);
++            native_ui_utf8(STCRDABM_fuseText(d.fuse_on == 5 ? NFT_ALL : d.fuse_on == 6 ? NFT_ALL_DONE : NFT_TITLE, card), d.fuse_title, sizeof d.fuse_title);
++            native_ui_utf8(STCRDABM_fuseText(d.fuse_on == 5 ? NFT_ALL_CARDS : NFT_KEEP, card), d.fuse_keep, sizeof d.fuse_keep);
++            if (!allView && !fuseAsk) {
++                s32 cards, copies;
++
++                STCRDABM_allTotals(&cards, &copies);
++                d.can_all = cards != 0;
++                native_ui_utf8(STCRDABM_fuseText(NFT_ALL, card), d.fuse_all, sizeof d.fuse_all);
++            }
 +            native_ui_utf8(STCRDABM_fuseText(NFT_YES, card), d.fuse_yes, sizeof d.fuse_yes);
 +            native_ui_utf8(STCRDABM_fuseText(NFT_NO, card), d.fuse_no, sizeof d.fuse_no);
 +        }
@@ -230,7 +296,30 @@
  /* The cursor's CLUT row on each frame of its blink */
  s32 STCRDABM_cursorBlink[6] = {0, 1, 2, 3, 2, 1};
  
-@@ -53,6 +277,11 @@
+@@ -28,7 +318,10 @@
+     card = grid->first;
+     for (row = 0; row < 2; row++) {
+         for (col = 0; col < 6 && card < CARD_COUNT; col++) {
+-            icon.setCard(card++);
++            if (STCRDABM_cardAt(card) >= CARD_COUNT) {
++                break;
++            }
++            icon.setCard(STCRDABM_cardAt(card++));
+             icon.setCell(col, row);
+             icon.loadImage();
+         }
+@@ -37,6 +330,10 @@
+ 
+ /* Turns the grid to the page whose first card is `first` (grid->setPage) */
+ void STCRDABM_setPage(CardAlbumGrid *grid, s32 first) {
++#ifdef NATIVE
++    allDrawn = allShown;
++    allShown = allView;
++#endif
+     grid->prevFirst = grid->first;
+     grid->first = first;
+     grid->turned = 0;
+@@ -53,6 +350,11 @@
      SpriteDrawer sprite;
      CardDrawer icon;
      s32 digits[5];
@@ -242,7 +331,19 @@
      s32 i;
      s32 j;
      s32 card;
-@@ -84,6 +313,12 @@
+@@ -72,9 +374,9 @@
+     icon.setLayer(grid->layer, grid->depth);
+     for (i = 0; i < grid->shown; i++) {
+         if (previous != 0) {
+-            card = grid->prevFirst + i;
++            card = STCRDABM_cardOf(grid->prevFirst + i, allDrawn);
+         } else {
+-            card = grid->first + i;
++            card = STCRDABM_cardAt(grid->first + i);
+         }
+         if (card >= CARD_COUNT) {
+             break;
+@@ -84,6 +386,12 @@
          x = col * 42;
          y = row * 54;
          if (GAME.cardsSeen[card] != 0) {
@@ -255,7 +356,7 @@
              icon.setCard(card);
              icon.setCell(col, row);
              icon.draw(x + 0x27, y + 0x34);
-@@ -135,6 +370,11 @@
+@@ -135,11 +443,16 @@
      s32 col;
      s32 row;
  
@@ -267,7 +368,22 @@
      initSpriteDrawer(&sprite);
      sprite.setLayerId(grid->layer, grid->depth - 1);
      sprite.setTexture(0x280, 0);
-@@ -186,6 +426,13 @@
+     for (i = 0; i < grid->turned; i++) {
+-        card = grid->first + i;
++        card = STCRDABM_cardAt(grid->first + i);
+         col = i % 6;
+         row = i / 6;
+         if (GAME.cardsSeen[card] != 0 || card >= CARD_COUNT) {
+@@ -157,7 +470,7 @@
+     s32 i;
+ 
+     for (i = 0; i < ALBUM_PAGE_CARDS; i++) {
+-        card = grid->first + i;
++        card = STCRDABM_cardAt(grid->first + i);
+         if (GAME.cardsSeen[card] != 0 || card >= CARD_COUNT) {
+             return 1;
+         }
+@@ -186,6 +499,13 @@
          switch (grid->substate) {
          case 0:
          default:
@@ -281,7 +397,7 @@
              if (++grid->turned < ALBUM_PAGE_CARDS) {
                  grid->nextSubstate(grid);
                  grid->counter = GFX.funcs.getTime();
-@@ -272,6 +519,11 @@
+@@ -272,6 +592,12 @@
      win->stat1 = createTextWindow(album->layer, 1, 0xF0, 0xB8);
      win->stat2Label = createTextWindow(album->layer, 1, 0xCE, 0xC5);
      win->stat2 = createTextWindow(album->layer, 1, 0xF0, 0xC5);
@@ -289,21 +405,44 @@
 +    win->packs = createTextWindow(album->layer, 1, 0x50, 0xDF);
 +    win->fuse = createTextWindow(album->layer, 1, 0x9C, 0x19); /* at the end of the title's panel */
 +    fuseAsk = fuseSay = fuseCard = 0;
++    allView = allShown = allDrawn = 0;
 +#endif
      for (i = 0, items = album->children; i < album->childCount - 2; i++, items++) {
          (*items)->setDepth(*items, album->depth - 3);
      }
-@@ -328,6 +580,20 @@
+@@ -283,6 +609,9 @@
+     if (show != 0) {
+         win->title->setString(win->title, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_ALBUM)), 1);
+         win->help->setString(win->help, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_ALBUM)), 2);
++#ifdef NATIVE
++        STCRDABM_allHeader(win);
++#endif
+         win->page->setNumber(win->page, 0, album->page + 1);
+         win->page->setRightAlign(win->page, 1);
+         win->pageSlash->setString(win->pageSlash, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_ALBUM)), 5);
+@@ -320,7 +649,7 @@
+ void STCRDABM_showCardInfo(CardAlbum *album, CardAlbumWindows *win, s32 show) {
+     CardDrawer icon;
+ 
+-    album->card = album->page * 12 + album->slot + 1;
++    album->card = STCRDABM_cardAt(album->page * 12 + album->slot + 1);
+     if (GAME.cardsSeen[album->card] != 0 && show != 0) {
+         initCardDrawer(&icon);
+         icon.setCard(album->card);
+@@ -328,6 +657,23 @@
          win->countLabel->setString(win->countLabel, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_ALBUM)), 8);
          win->count->setNumber(win->count, 0, GAME.cards[album->card]);
          win->count->setRightAlign(win->count, 1);
 +#ifdef NATIVE
-+        if (fuseAsk || fuseSay) {
-+            win->packs->setString(win->packs, (char *)STCRDABM_fuseText(fuseAsk ? NFT_ASK : fuseSay, album->card), -1);
++        if (fuseAsk || fuseSay || allView) {
++            s32 text = fuseAsk == 2 ? NFT_ALL_ASK : allView ? (allFrom[album->card] == 0 ? NFT_DONE : NFT_ALL_WAS) : fuseAsk ? NFT_ASK : fuseSay;
++
++            win->packs->setString(win->packs, (char *)STCRDABM_fuseText(text, album->card), -1);
 +        } else {
 +            win->packs->setString(win->packs, (char *)STCRDABM_packNames(album->card), -1);
 +        }
-+        if (native_card_cost(album->card) != 0) {
++        STCRDABM_allHeader(win);
++        if (!allView && native_card_cost(album->card) != 0) {
 +            win->fuse->setString(win->fuse, (char *)STCRDABM_fuseText(NFT_BUTTON, album->card), -1);
 +            win->fuse->setRightAlign(win->fuse, 1);
 +            win->fuse->setPalette(win->fuse, GAME.cards[album->card] >= native_card_cost(album->card) + NATIVE_CARD_KEEP ? PALETTE_WHITE : PALETTE_GREY);
@@ -314,7 +453,7 @@
          if (icon.getKind() != 0) {
              win->levelLabel->setVisible(win->levelLabel, 0);
              win->level->setVisible(win->level, 0);
-@@ -361,6 +627,10 @@
+@@ -361,6 +707,10 @@
          win->name->setVisible(win->name, 0);
          win->countLabel->setVisible(win->countLabel, 0);
          win->count->setVisible(win->count, 0);
@@ -325,7 +464,7 @@
          win->levelLabel->setVisible(win->levelLabel, 0);
          win->level->setVisible(win->level, 0);
          win->text->setVisible(win->text, 0);
-@@ -389,6 +659,11 @@
+@@ -389,6 +739,11 @@
      } else {
          album->frameToggle = 1;
      }
@@ -337,7 +476,7 @@
      sprite.draw(FILE_CACHE.getEntry(STCRDABM_SPRITES), 8, album->frame, album->frame);
      sprite.setLayerId(album->layer, album->depth - 2);
      if (album->fade.level != 0) {
-@@ -455,6 +730,16 @@
+@@ -455,6 +810,16 @@
              sprite.setPivot(0x140, 0xA8);
          }
          sprite.draw(FILE_CACHE.getEntry(STCRDABM_SPRITES), 0xA, 0x82, 0x9D);
@@ -354,7 +493,18 @@
          if (album->infoFade.level != ONE) {
              sprite.setPivot(0x140, 0xD0);
          }
-@@ -499,6 +784,20 @@
+@@ -480,9 +845,8 @@
+     s32 card;
+ 
+     album->pageHasCards = 0;
+-    card = album->page * ALBUM_PAGE_CARDS;
+     for (i = 0; i < ALBUM_PAGE_CARDS; i++) {
+-        card++;
++        card = STCRDABM_cardAt(album->page * ALBUM_PAGE_CARDS + i + 1);
+         if (card < CARD_COUNT && GAME.cardsSeen[card] != 0) {
+             album->slotHasCard[i] = 1;
+             album->pageHasCards = 1;
+@@ -499,6 +863,20 @@
      album->active = 0;
      album->slot = 0;
      STCRDABM_findPageCards(album);
@@ -375,17 +525,103 @@
      STCRDABM_showPageInfo(album, win, 1);
      if (album->infoFade.level == 0) {
          if (album->pageHasCards != 0) {
-@@ -574,10 +873,55 @@
+@@ -544,8 +922,12 @@
+             album->slot = ALBUM_PAGE_CARDS - 1;
+         }
+     }
+-    if (album->page * ALBUM_PAGE_CARDS + album->slot >= CARD_COUNT - 1) {
+-        album->slot = CARD_COUNT - 2 - album->page * ALBUM_PAGE_CARDS;
++    i = CARD_COUNT - 1;
++#ifdef NATIVE
++    i = allView ? allCount : i;
++#endif
++    if (album->page * ALBUM_PAGE_CARDS + album->slot >= i) {
++        album->slot = i - 1 - album->page * ALBUM_PAGE_CARDS;
+     }
+     if (slot != album->slot) {
+         i = album->slot;
+@@ -574,10 +956,126 @@
      }
  }
  
 +#ifdef NATIVE
-+/* X on a card, and the question's answer (X or triangle). 1: the pad was for it */
++/* Into the view of what square fused, or back to the album */
++static void STCRDABM_allShow(CardAlbum *album, CardAlbumWindows *win, s32 view) {
++    if (view) {
++        allPage = album->page;
++        allSlot = album->slot;
++    }
++    allView = view;
++    album->page = view ? 0 : allPage;
++    album->pageCount = view ? (allCount + ALBUM_PAGE_CARDS - 1) / ALBUM_PAGE_CARDS : 27;
++    STCRDABM_turnAlbumPage(album, win);
++    if (!view) {
++        album->slot = allSlot;
++        if (album->active != 0) { /* the theme's page is there already */
++            STCRDABM_showCardInfo(album, win, 1);
++        }
++    }
++}
++
++/* Every card as far as its copies go */
++static void STCRDABM_allFuse(CardAlbum *album, CardAlbumWindows *win) {
++    s32 card;
++    s32 from;
++
++    allCount = 0;
++    for (card = 1; card < CARD_COUNT; card++) {
++        if (GAME.cardsSeen[card] == 0 || !STCRDABM_canFuse(card)) {
++            continue;
++        }
++        from = native_card_rank(card);
++        while (native_card_fuse(card)) {
++        }
++        allFrom[card] = from;
++        allCard[allCount++] = card;
++    }
++    if (allCount != 0) {
++        SOUND.playSound(SOUND_RECOVERY);
++        fuseSay = 0;
++        fuseCard = allCard[0];
++        fuseTime = GFX.funcs.getTime();
++        STCRDABM_allShow(album, win, 1);
++    }
++}
++
++/* X on a card, square for all of them, and the question's answer (X or triangle). 1: the pad was for it */
 +static s32 STCRDABM_fuse(CardAlbum *album, CardAlbumWindows *win) {
 +    s32 card = album->card;
 +    s32 cost = album->pageHasCards && GAME.cardsSeen[card] != 0 ? native_card_cost(card) : 0;
 +
-+    if (fuseAsk) {
++    if (fuseAsk == 2) {
++        if (PAD_PRESSED(PAD_TRIANGLE)) {
++            SOUND.playSound(SOUND_MENU_CANCEL);
++            fuseAsk = 0;
++        } else if (PAD_PRESSED(PAD_CROSS)) {
++            fuseAsk = 0;
++            STCRDABM_allFuse(album, win);
++            return 1;
++        } else {
++            return 1;
++        }
++    } else if (allView) {
++        if (!PAD_PRESSED(PAD_TRIANGLE)) {
++            return 0;
++        }
++        SOUND.playSound(SOUND_MENU_CANCEL);
++        STCRDABM_allShow(album, win, 0);
++        return 1;
++    } else if (!fuseAsk && g_card_rarities && album->pageHasCards && PAD_PRESSED(PAD_SQUARE)) {
++        s32 cards, copies;
++
++        STCRDABM_allTotals(&cards, &copies);
++        if (cards == 0) {
++            return 0;
++        }
++        SOUND.playSound(SOUND_SELECT);
++        fuseAsk = 2;
++        fuseSay = 0;
++    } else if (fuseAsk) {
 +        if (cost == 0 || PAD_PRESSED(PAD_TRIANGLE)) {
 +            SOUND.playSound(SOUND_MENU_CANCEL);
 +            fuseAsk = 0;
@@ -431,7 +667,7 @@
  
      prev = album->page;
      if ((!PAD_HELD(PAD_R1) && PAD_PRESSED(PAD_L1)) || (!PAD_HELD(PAD_R1) && PAD_REPEATED(PAD_L1))) {
-@@ -590,9 +934,18 @@
+@@ -590,9 +1088,18 @@
          }
      }
      if (prev != album->page) {
@@ -450,7 +686,7 @@
      }
      if (PAD_PRESSED(PAD_TRIANGLE)) {
          SOUND.playSound(SOUND_MENU_CANCEL);
-@@ -644,8 +997,13 @@
+@@ -644,8 +1151,13 @@
          }
          break;
      case 15:
@@ -464,7 +700,7 @@
              STCRDABM_showPageInfo(album, win, 1);
              if (album->infoFade.level != 0) {
                  while (1) {
-@@ -711,6 +1069,12 @@
+@@ -711,6 +1223,12 @@
      case TASK_RUN:
          STCRDABM_runAlbum(album, win);
          STCRDABM_drawAlbum(album);
@@ -477,7 +713,7 @@
          break;
      case TASK_DONE:
          break;
-@@ -745,6 +1109,9 @@
+@@ -745,6 +1263,9 @@
      FILE_CACHE.request(TEXT_FILE(TEXT_CARD_NAMES));
      FILE_CACHE.request(TEXT_FILE(TEXT_CARD_EFFECTS));
      FILE_CACHE.request(TEXT_FILE(TEXT_CARD_ALBUM));
@@ -487,7 +723,7 @@
  }
  
  /* Whether the card data or the strings are still loading */
-@@ -770,6 +1137,11 @@
+@@ -770,6 +1291,11 @@
      if (FILE_CACHE.isLoading(TEXT_FILE(TEXT_CARD_EFFECTS)) != 0) {
          return 1;
      }
@@ -498,3 +734,4 @@
 +#endif
      return FILE_CACHE.isLoading(TEXT_FILE(TEXT_CARD_ALBUM)) != 0;
  }
+ 

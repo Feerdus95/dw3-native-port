@@ -555,4 +555,10 @@ strings = [
 	"Montre l'El Dorado ID\nà Mr. Smith ici.",
 	"[name]Mr. Smith[name]Enchères à la Cargo Tower :\n{1}, {2} BIT.",
 	"Mr. Smith le met aux enchères ici.\nApporte assez de BIT.",
+	"Tout fusionner",
+	"[square] Tout fusionner",
+	"Cartes : {1}",
+	"Fusionner {1} cartes ? {2} copies.",
+	"Avant {1}, là {2}",
+	"Fusionnées : {1}",
 ]
