@@ -37,7 +37,7 @@
      {0x17F, {0x30, 0x2C, 0x29, 0x22, 0x21, 1}, {0x55, 0x7D, 0x50, 0x50, 0x73, 0x64, 0x5F}, {1, 0, 0, 0, 0, 0, 0x35}, 0,
       {0x32, 0xA, 0x14, 0x28, 0x1E}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}, 0x64, 0, 8, 0x96, 0x64, 0x55, 0x37, {4, 3, 3, 3, 2, 3}, {2, 5, 2, 2, 4, 3, 3}, {9, 0x14, 0x21, 0x2F, 0x2D}, 1, 1},
      {0x181, {0x38, 0x3A, 0x13, 0x11, 0x31, 1}, {0x50, 0x73, 0x69, 0x78, 0x55, 0x73, 0x3C}, {3, 0, 0, 0, 0, 0, 0x37}, 0,
-@@ -116,6 +145,62 @@
+@@ -116,6 +145,65 @@
      {0x1D6, {1, 1, 1, 1, 1, 1}, {1, 1, 1, 1, 1, 1, 1}, {0, 0, 0, 0, 0, 0, 0}, 0,
       {1, 1, 1, 1, 1}, {1, 1, 1, 1, 1, 1}, {1, 1, 1, 1, 1}, 1, 0, 1, 1, 0, 1, 1, {1, 1, 1, 1, 1, 1}, {1, 1, 1, 1, 1, 1, 1}, {0, 0, 0, 0, 0}, 0x37, 1},
  };
@@ -79,28 +79,31 @@
 +    TechData *t = &TECHS[native_wargreymon_tech() - 1];
 +
 +    if (native_wargreymon_on()) {
++        /* element 32 multiplies by about 1.6 over the enemies' median resistance: the power gives that back (480) */
 +        TECHS[88 - 1].element = 2; /* fire: ELEMENT_FIRST (battle.h) */
-+        TECHS[88 - 1].elementPower = 64;
++        TECHS[88 - 1].elementPower = 32;
++        TECHS[88 - 1].power = 300;
 +    }
 +    t[0] = TECHS[88 - 1]; /* Dramon Cutter: claw waves */
 +    t[0].mp = 70;
 +    t[0].power = 360;
 +    t[0].icon = 2; /* TECH_PHYSICAL (battle.h) */
 +    t[0].element = 0;
++    t[0].family = 11; /* the dragons': half again the damage, more critical hits (the Dramon Killers) */
 +    t[0].script = 18;
 +    t[1] = TECHS[88 - 1]; /* Great Tornado: a drill of wind */
 +    t[1].mp = 100;
-+    t[1].power = 420;
++    t[1].power = 260; /* 420 with its element */
 +    t[1].icon = 2;
 +    t[1].element = 5; /* wind: the fourth from ELEMENT_FIRST, 2 */
-+    t[1].elementPower = 48;
++    t[1].elementPower = 32;
 +    t[1].script = 19;
 +}
 +#endif
  
  /* The index in DIGIMON_DATA of Digimon `id` (the first 52 entries are searched), or -1 */
  s32 findDigimon(s32 id) {
-@@ -127,9 +212,118 @@
+@@ -127,9 +215,118 @@
              return i;
          }
      }
@@ -219,3 +222,41 @@
  /* The DIGIMON_DATA entry of Digimon `id`, or NULL */
  DigimonData *getDigimon(s32 id) {
      s32 index = findDigimon(id);
+@@ -139,3 +336,37 @@
+     }
+     return NULL;
+ }
++
++#ifdef DW3_TESTFIGHT
++/* build.py --testfight (tools/testfight.py): DIGIMON alone at level 99 against ENEMY, on a party just given (platform/state.c) */
++void native_testfight(s32 digimon, s32 enemy, s32 hp) {
++    s32 partner = GAME.funcs.getPartyMember(0);
++    DigimonData *d = getDigimon(digimon);
++    PartnerEntry e = {0};
++    s16 slots[4] = {0};
++    s32 i;
++
++    addPartnerEntry(partner, d->id);
++    getPartnerEntry(partner, d->id, &e);
++    e.level = 99;
++    for (i = 0; i < 6; i++) {
++        e.skills[i] = d->skills[i + 1] | SKILL_KNOWN | (i == 5 ? SKILL_LAST : 0);
++    }
++    setPartnerEntry(partner, d->id, &e);
++    slots[0] = d->id, slots[1] = -1, slots[2] = -1;
++    setPartnerSlots(partner, slots);
++    GAME.partners[partner].battleDigivolve = d->id;
++    GAME.partners[partner].info.stats[STAT_LEVEL] = 99;
++    for (i = STAT_HP; i <= STAT_MAX_MP; i++) {
++        GAME.partners[partner].info.stats[i] = 9999;
++    }
++    BATTLE_SETUP.stage = 1;
++    BATTLE_SETUP.battle = 0;
++    BATTLE_SETUP.music = MUSIC_BATTLE;
++    BATTLE_SETUP.enemies[0].fighter = enemy;
++    BATTLE_SETUP.enemies[0].level = 50;
++    BATTLE_SETUP.enemies[0].hp = hp;
++    BATTLE_SETUP.enemies[0].mp = 0;
++    BATTLE_SETUP.enemies[0].strength = 1;
++}
++#endif

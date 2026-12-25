@@ -62,7 +62,12 @@ EDITOR = "--editor" in sys.argv
 MSVC = "--msvc" in sys.argv
 if MSVC and (X64 or SANITIZE or EDITOR):
     sys.exit("--msvc is for the plain 32-bit build only (no --x64, no --sanitize, no --editor)")
-OUT = NATIVE / (("build-editor" if EDITOR else "build-msvc" if MSVC else "build-x64" if X64 else "build-san" if SANITIZE else "build") + ("" if O2 or SANITIZE else "-o0"))
+# --testfight: a dev build that can open a test battle (tools/testfight.py), x64 only, into native/build-test. Not packaged
+TESTFIGHT = "--testfight" in sys.argv
+if TESTFIGHT and (not X64 or EDITOR or SANITIZE or not O2):
+    sys.exit("--testfight is for the plain --x64 build only")
+TEST_FLAGS = ["-DDW3_TESTFIGHT"] if TESTFIGHT else []
+OUT = NATIVE / "build-test" if TESTFIGHT else NATIVE / (("build-editor" if EDITOR else "build-msvc" if MSVC else "build-x64" if X64 else "build-san" if SANITIZE else "build") + ("" if O2 or SANITIZE else "-o0"))
 PATCHED = OUT / "patched"
 
 
@@ -132,14 +137,14 @@ GAME_CFLAGS = [
     "-Wno-error=incompatible-function-pointer-types", "-Wno-error=incompatible-pointer-types",
     f"-I{NATIVE / 'include'}", f"-I{PATCHED / 'include'}",
     f"-I{DECOMP / 'external/psyq_headers/psyq_lib47/include'}", f"-I{DECOMP / 'src/field/stages'}", f"-I{DECOMP / 'src'}",
-    "-DVERSION_EU", "-D_LANGUAGE_C", "-DLANGUAGE_C", "-DSKIP_ASM", '-DASM_DIR="asm/eu"', *SAN_FLAGS, *(["-DMENU_EDITOR"] if "--editor" in sys.argv else []),
+    "-DVERSION_EU", "-D_LANGUAGE_C", "-DLANGUAGE_C", "-DSKIP_ASM", '-DASM_DIR="asm/eu"', *SAN_FLAGS, *(["-DMENU_EDITOR"] if "--editor" in sys.argv else []), *TEST_FLAGS,
 ]
 # the UCRT marks the C's fopen/strcpy/... deprecated; the platform is written against the C library.
 # stb_image skips its SIMD by itself under mingw but not under _MSC_VER, where its SSE2 path calls
 # MSVC's <emmintrin.h> functions as externs; STBI_NO_SIMD keeps postcards.c (screenshots) off it
 PLATFORM_CFLAGS = ["-std=c11", "-c", "-O2", "-g", "-Wall", "-Wno-unused-parameter", f"-I{SDL / 'include'}", f"-I{OUT}", *SAN_FLAGS,
                    *MSVC_SYSINC, *(["-D_NO_CRT_STDIO_INLINE", "-D_CRT_SECURE_NO_WARNINGS", "-DSTBI_NO_SIMD"] if MSVC else []),
-                   *(["-DMENU_EDITOR"] if EDITOR else [])]
+                   *(["-DMENU_EDITOR"] if EDITOR else []), *TEST_FLAGS]
 # fixed image base (no ASLR): the GPU tags keep 24-bit addresses, so the
 # game's memory has to stay below 16 MB (main.c checks it at startup)
 # -mwindows: a window's program, not a console's (started from the launcher or Explorer, no console window opens)

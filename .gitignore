@@ -1,6 +1,7 @@
 build/
 build-san/
 build-x64/
+build-test/
 dist/
 data/
 saves/

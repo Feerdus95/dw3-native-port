@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **WarGreymon's attacks end with a sudden cut** to the target, as DW3's own signatures do, instead of a pan. **Terra Force's ball** is bigger, fills at once, grows as it is thrown and no longer crosses WarGreymon's head. With the files already made, they have to be made again.
-- **WarGreymon's attacks have their elements**, with his Digital Card Battle attacks on: Terra Force is fire (it had none) and Great Tornado's wind now counts.
+- **WarGreymon's attacks have their elements**, with his Digital Card Battle attacks on: Terra Force is fire (it had none) and Great Tornado is wind, with less power so they hit as hard as before against an average enemy. Dramon Cutter does half again the damage to dragons (MetalSeadramon, Megadramon...), as the Dramon Killers do. Terra Force's trails follow its ball.
 
 - **Damage and healing as numbers** with quick battle messages: they drop in over the Digimon, like in Final Fantasy VII, instead of a message (white damage, green HP, blue MP; one for each hit). Damage shows on the hit itself, with the HP bar, and the turn goes on without waiting for it. Idea by Fiore, who also asked for the shorter quick messages.
 - **No black gaps in the signature intro above the original frame rate** (`display_fps`): the blue band showed cut into blocks while it grew. Reported by Netska.

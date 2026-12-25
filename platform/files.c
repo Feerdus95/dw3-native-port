@@ -123,6 +123,11 @@ static FILE *open_file(int fid) {
         snprintf(path, sizeof s_path, "%s/files/%04d.bin", data_dir(), fid);
         f = fopen(path, "rb");
     }
+#ifdef DW3_TESTFIGHT /* what loaded, for tools/testfight.py */
+    if (fid > 400) {
+        fprintf(stderr, "open %d %s\n", fid, f != NULL ? path : "?");
+    }
+#endif
     return f;
 }
 

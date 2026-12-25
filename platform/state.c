@@ -189,6 +189,14 @@ void state_frame(void) {
         for (int i = 0; i < g_field_set_count; i++) {
             applyAction(g_field_sets[i][0], g_field_sets[i][1]);
         }
+#ifdef DW3_TESTFIGHT /* build.py --testfight */
+        if (getenv("DW3_TESTFIGHT") != NULL) {
+            void native_testfight(int digimon, int enemy, int hp);
+            const char *d = getenv("DW3_TEST_DIGIMON"), *e = getenv("DW3_TEST_ENEMY"), *hp = getenv("DW3_TEST_HP");
+
+            native_testfight(d != NULL ? atoi(d) : 213, e != NULL ? atoi(e) : 358, hp != NULL ? atoi(hp) : 30000);
+        }
+#endif
         /* as if from the title: from another mode the field puts the player
            back where a field was left (GAME.fieldPos, 0, 0 here), not at
            its start (fieldstg/field.c startField) */
