@@ -35,12 +35,11 @@ def build(motion, cam_frames, show, hits, fire, fx=(), tol=220.0, flashes=(), so
     for tk, i in fx: at(tk, [6, 0, i] + FX_POS)
     for tk, n in flashes: at(tk, [7, 0, n]); at(tk + n, [7, 1, 3 * n])      # a white flash, out again more slowly
     for tk, (ident, time) in sounds: at(tk, [10, ident, time])
-    if cut is not None:      # DW3's way to end a signature (its Terra Force): look at the target, the attacker out of sight, hit it, stay on it
-        at(cut, [2, 1, 4, 5, 24, 0, 5])      # a pan over to the target, not a cut
-        at(cut + 20, [2, 2, 0])      # the attacker leaves as the pan arrives: gone sooner, the pan would cross an empty arena
+    if cut is not None:      # DW3's way to end a signature (its Terra Force): cut to the target, the attacker out of sight, hit it, stay on it
+        at(cut, [2, 1, 4, 5, 0, 0, 5, 2, 2, 0])      # a sudden cut to the target: it shows and the attacker leaves in the same tick
         for n in range(hits):
-            at(cut + 28 + 20 * n, [1, 5 if n < hits - 1 else 0, 3, 0, 5, 0, 0, 32767, 3, 0, 2, 0, 0, 32767, 10, 99, 0])
-        h = cut + 28 + 20 * (hits - 1)
+            at(cut + 15 + 20 * n, [1, 5 if n < hits - 1 else 0, 3, 0, 5, 0, 0, 32767, 3, 0, 2, 0, 0, 32767, 10, 99, 0])
+        h = cut + 15 + 20 * (hits - 1)
         at(h + 20, [3, 0, 5, 10, 10, 32767, 10, 64, 0]); end = h + 120
     else: at(tick(show), [2, 1, 4])
     for n, h in enumerate(hits if cut is None else ()):

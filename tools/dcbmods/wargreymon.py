@@ -158,7 +158,7 @@ def build(src, pak, out):
             r = wg_fx.build(pak, sub, epak(sub), os.path.join(os.path.dirname(out), '%04d.bin' % fid), k, shift,
                             (shift[0], chest, -11500.0), body)      # the enemy, 11500 ahead in the fighter's own space
             fx = [(0, ident)]; flashes = r['flashes']; sounds = [(t, SOUNDS[n]) for t, n in r['sounds'] if n in SOUNDS]
-            cut = r['thrown'][1] - 10 if r['thrown'] else r['ticks']      # the look at the target: as the throw arrives, else when DCB's attack is over
+            cut = r['thrown'][1] if r['thrown'] else r['ticks']      # the cut to the target: when the throw arrives, else when DCB's attack is over
         parts += [b''] * (script + 1 - len(parts)); parts[script] = dcbscript.build(m, cam, show, hits, True, fx, flashes=flashes, sounds=sounds, cut=cut)
     ents[SCRIPTS] = D.archive(parts)
     data = D.archive(ents); open(out, 'wb').write(data)

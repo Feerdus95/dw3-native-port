@@ -9,6 +9,9 @@ CLIP_AT = 10 - 1        # script tick = DCB tick + the motion's blend - the scri
 FLIGHT = 33             # ticks a thrown effect takes to the enemy (DCB's own to its 5000 units at 150)
 MOVING = (1, 11, 12, 13, 70)
 RING_N = 16
+# Terra Force's ball (script 1105), bigger and quicker than DCB's: ours is seen from farther than it looks in DW3's own
+BALL, RING, SWIRLS = 0, 10, (20, 21)      # its effects
+HOLD, RISE, THROW, LIFT = 1.3, 10, 2.0, 1500      # held size over DCB's, ticks to fill, times it grows as it flies, raised (ours) off the head
 DIM = {(1106, 'model'): 0.55, (1106, 'ring'): 0.3}      # the tornado's layers add up to solid white seen from below (DCB never looks from there)
 DROP = {1106: (100,)}   # effects left out: Great Tornado's burst of lines only ever peeks into a corner of DW3's framing
 
@@ -198,6 +201,25 @@ def instances(events):
 def duration(script_pak, sub): return instances(fxrun.run(script_pak, sub))[1] + CLIP_AT
 
 
+def tune(phases, k):
+    """Terra Force's ball: full almost at once, bigger, clear of the head, and growing while it is thrown"""
+    for p in phases:
+        r = p['regs']
+        if p['id'] in (BALL, RING) + SWIRLS and r.get('target', 0) < 0: r['pos.y'] -= round(LIFT / k); r['pos2.y'] -= round(LIFT / k)
+        if p['id'] not in (BALL, RING): continue
+        thrown = r.get('pos2.z', 0) <= -3000
+        for a in 'xyz':
+            r['scale.' + a] = int(r['scale.' + a] * (HOLD if thrown or p['id'] == RING else 1))
+            r['scale2.' + a] = int(r['scale.' + a] * THROW) if thrown else int(r['scale2.' + a] * HOLD)
+            r['scStep.' + a] = (r['scale2.' + a] - r['scale.' + a]) // (FLIGHT if thrown else RISE) + 1
+
+
+def thrown_at(from0, enemy, u):
+    """where a thrown effect is U of the way: forward early and down late, so a big one passes over the fighter's head"""
+    way = (u, u * u, 1 - (1 - u) ** 1.5)
+    return [a + (b - a) * w for a, b, w in zip(from0, enemy, way)]
+
+
 def parent_of(r):
     """what the effect hangs from: nothing, another effect ('slot'), or a bone of the fighter ('body')"""
     target = r.get('target', 0); source = r.get('source', 0)
@@ -222,6 +244,7 @@ def build(script_pak, sub, epak, out, k, shift, enemy, body):
     """-> dict(flashes [(tick, frames)], thrown (tick it leaves, tick it lands), ...) and writes OUT. K, SHIFT: the body's (wg_dcb.py); ENEMY: where a
     thrown effect lands, in the fighter's own space; BODY(bone, tick) -> the fighter's DCB bone as a 4x4 in DCB's space"""
     phases, end = instances(fxrun.run(script_pak, sub)); ticks = end + CLIP_AT
+    if sub == 1105: tune(phases, k)
     page = Page(); shapes = {}; flashes = []; thrown = []; bones = []      # a bone: (parent, [(pos, rot, scale) a tick], shape bone, faces)
     rng = random.Random(sub); zero = (0, 0, 0); one = (4096, 4096, 4096); none = dict(verts=[[0, 0, 0]] * 3)
     clamp = lambda p: tuple(int(round(max(-32000, min(32000, c)))) for c in p)
@@ -257,7 +280,7 @@ def build(script_pak, sub, epak, out, k, shift, enemy, body):
         pos = [k * pp[x] + (shift[x] if root else 0) for x in range(3)]
         if root and s['mode'] == 70 and s['pos2'][2] <= -3000:      # thrown at the enemy: ours stands farther than DCB's
             from0 = [k * s['pos'][x] + shift[x] for x in range(3)]; u = min(max(t - a, 0) / FLIGHT, 1.0)
-            pos = [from0[x] + (enemy[x] - from0[x]) * u for x in range(3)]; thrown.append((a, a + FLIGHT))
+            pos = thrown_at(from0, enemy, u); thrown.append((a, a + FLIGHT))
         showing = p if a <= t < p['end'] + CLIP_AT and glow(r, t - a) > 0 else None
         return (clamp(pos), turn(rr), tuple(sc)), showing, t - a
 
