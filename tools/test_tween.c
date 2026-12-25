@@ -211,6 +211,33 @@ static void floor_look(void) {
     check(left <= 0.01f, "a hole at the edge the floor goes out by", left);
 }
 
+/* A band of identical tiles that stretches (a signature's intro): each is nearest to a neighbour's old place */
+static void band(float x) {
+    float w = 6 + x * 3;
+    uint32_t pk[10] = {0};
+    int i, j;
+
+    for (i = 0; i < 10; i++) {
+        GVtx v[6];
+
+        SDL_zeroa(v);
+        for (j = 0; j < 6; j++) {
+            int k = "012132"[j] - '0';
+
+            v[j].x = (i + (k & 1)) * w, v[j].y = s_b->area.y + 100.0f + (k >> 1) * 16, v[j].u = (float)((k & 1) * 16), v[j].mode = 2;
+        }
+        tween_packet(&pk[i]), tween_rec_triangles(v, 6, 0, s_b->area.y, 319, s_b->area.y + 239, -1);
+    }
+}
+
+static void band_look(void) {
+    int i;
+
+    for (i = 0; i + 6 < s_nall; i += 6) {
+        check(SDL_fabsf(s_all[i + 1].x - s_all[i + 6].x) < 0.01f, "a gap between two tiles of a band", s_all[i + 6].x - s_all[i + 1].x);
+    }
+}
+
 int main(void) {
     int locked, i;
 
@@ -257,6 +284,12 @@ int main(void) {
     tick(0), tick(1);
     s_look = floor_look;
     for (i = 2; i < 40; i++) {
+        tick((float)i);
+    }
+    s_look = NULL, s_scene = band;
+    tick(0), tick(1);
+    s_look = band_look;
+    for (i = 2; i < 9; i++) {
         tick((float)i);
     }
     if (s_bad == 0) {

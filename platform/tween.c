@@ -588,6 +588,46 @@ static void stayed(float limit) {
     }
 }
 
+/* 2D tiles alike side by side (a band that stretches) are each nearest to a neighbour's old place: matched so, they part.
+   When two that share a corner in B would go different ways, all of their kind go as their layer does */
+static void seams(void) {
+    int i, j, k, m;
+
+    index_units(s_b->u, s_b->nu);
+    for (i = 0; i < BUCKETS; i++) {
+        int torn = 0;
+
+        for (j = s_head[i]; j >= 0 && !torn; j = s_b->u[j].next) {
+            const Unit *u = &s_b->u[j];
+
+            for (m = u->next; m >= 0 && !torn && !u->deep; m = s_b->u[m].next) {
+                const Unit *o = &s_b->u[m];
+
+                for (k = u->first; o->sig == u->sig && k < u->first + u->n; k++) {
+                    int q;
+
+                    for (q = o->first; q < o->first + o->n; q++) {
+                        torn |= s_b->v[k].x == s_b->v[q].x && s_b->v[k].y == s_b->v[q].y &&
+                                (SDL_fabsf(s_b->f[k].dx - s_b->f[q].dx) > 0.5f || SDL_fabsf(s_b->f[k].dy - s_b->f[q].dy) > 0.5f);
+                    }
+                }
+            }
+        }
+        for (j = s_head[i]; j >= 0 && torn; j = s_b->u[j].next) {
+            const Unit *u = &s_b->u[j];
+            float dx, dy;
+
+            if (!u->deep) {
+                carried(u, &dx, &dy);
+                SDL_memset(&s_b->f[u->first], 0, (size_t)u->n * sizeof *s_b->f);
+                for (k = u->first; k < u->first + u->n; k++) {
+                    s_b->f[k].dx = dx, s_b->f[k].dy = dy;
+                }
+            }
+        }
+    }
+}
+
 static void match(void) {
     float ax = (float)(s_a->area.x - s_b->area.x), ay = (float)(s_a->area.y - s_b->area.y); /* A's buffer, seen from B's */
     int i, k, j, alone = 0;
@@ -638,6 +678,7 @@ static void match(void) {
             u->moves = u->deep ? 3 : 0;
         }
     }
+    seams();
     for (i = 0; i < s_b->nu; i++) {
         alone += s_b->u[i].moves == 3;
     }
