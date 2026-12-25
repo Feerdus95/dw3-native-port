@@ -1,5 +1,5 @@
---- a/src/battle/battle_mode/message.c	2026-11-21 20:06:01.758807900 -0300
-+++ b/src/battle/battle_mode/message.c	2026-11-21 20:06:23.697401700 -0300
+--- a/src/battle/battle_mode/message.c
++++ b/src/battle/battle_mode/message.c
 @@ -2,11 +2,49 @@
  
  #include "battle/battle_mode.h"
@@ -60,3 +60,38 @@
          FIGHTSTG_drawMessageBox(task);
          FIGHTSTG_stepMessage(task, children);
          break;
+@@ -91,6 +132,10 @@
+     }
+ }
+ 
++#ifdef NATIVE
++s32 native_form_name_id(s32 index); /* hud.c */
++#endif
++
+ /* Puts the name of side's fighter index (a partner's own, an enemy's from the
+    battle table) into the message's first line */
+ void FIGHTSTG_setMessageName(BattleMessageBox *task, BattleMessageBoxWindows *w, s32 side, s32 index) {
+@@ -98,6 +143,11 @@
+     BattleTableEntry *entry;
+ 
+     if (side == 0) {
++#ifdef NATIVE
++        if (native_form_name_id(index) >= 0) {
++            w->lines[0]->setSubString(w->lines[0], FILE_CACHE.load(TEXT_FILE(TEXT_DIGIMON_NAMES)), native_form_name_id(index), 1);
++        } else
++#endif
+         w->lines[0]->setSubString(w->lines[0], GAME.funcs.getPartnerStats(GAME.funcs.getPartyMember(index)), -1, 1);
+     } else {
+         fighter = &FIGHTSTG_battle.state.fighters[1][index];
+@@ -198,6 +248,11 @@
+             for (i = 0; i < task->foundCount; i++) {
+                 member = GAME.funcs.getPartyMember(task->found[i]);
+                 if (member >= 0) {
++#ifdef NATIVE
++                    if (native_form_name_id(task->found[i]) >= 0) {
++                        w->lines[0]->setSubString(w->lines[0], FILE_CACHE.load(TEXT_FILE(TEXT_DIGIMON_NAMES)), native_form_name_id(task->found[i]), i + 1);
++                    } else
++#endif
+                     w->lines[0]->setSubString(w->lines[0], GAME.funcs.getPartnerStats(member), -1, i + 1);
+                 }
+             }

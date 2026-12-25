@@ -242,7 +242,7 @@ own Digimon World 2 and Digimon World discs. A file in `data/mods/` still wins. 
     upscale_mode = 1     ; with fsr = 2 or 3: 0 DLAA, 1 Quality, 2 Balanced, 3 Performance (it sets the render size, not render_scale)
     battle_shadows = 1   ; 0: no shadows in battle
     battle_sky = 0       ; 1: a sky behind battles, the stage's far side fading into it
-    battle_form_name = 0 ; 1: the battle HUD names the partner's current form
+    battle_form_name = 0 ; 1: the battle HUD and messages name the partner's current form
     battle_cursor_memory = 0 ; 1: the battle's menu opens on the last turn's command
     soft_shadows = 0     ; 1: the field's shadows see-through and smooth
     vsync = 1            ; 0: frames shown at once, which can tear

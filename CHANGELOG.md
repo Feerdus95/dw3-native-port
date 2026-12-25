@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The battle's messages name the form** too with `battle_form_name` on, instead of the base name ("Kotemon Attacked").
 - **A Digimon tab** in the options menu and the launcher: the playable Digimon and the custom models moved there from Mods.
 - **WarGreymon's Digital Card Battle attacks** (Digimon tab; `wargreymon_attacks`, on by default, shown only with their files): Dramon Cutter (level 50) and Great Tornado (70) join Terra Force, animated as in that game. The files are made from your own discs; none is shipped.
 - **Agunimon and AncientGreymon no longer freeze the battle** with Speed Up and Soul Charge: the game picks what a support or item technique does by its id, and theirs are new ones. The same for a Digimon mod's techniques copied from one of those. Reported by Netska.
