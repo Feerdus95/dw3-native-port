@@ -10,7 +10,7 @@ FLIGHT = 33             # ticks a thrown effect takes to the enemy (DCB's own to
 MOVING = (1, 11, 12, 13, 70)
 RING_N = 16
 # Terra Force's ball (script 1105), bigger and quicker than DCB's: ours is seen from farther than it looks in DW3's own
-BALL, RING, SWIRLS, WAKE = 0, 10, (20, 21), (28, 31)      # its effects
+BALL, RING, SWIRLS = 0, 10, (20, 21)      # its effects
 HOLD, RISE, THROW, LIFT = 1.3, 10, 2.0, 1500      # held size over DCB's, ticks to fill, times it grows as it flies, raised (ours) off the head
 DIM = {(1106, 'model'): 0.55, (1106, 'ring'): 0.3}      # the tornado's layers add up to solid white seen from below (DCB never looks from there)
 DROP = {1106: (100,)}   # effects left out: Great Tornado's burst of lines only ever peeks into a corner of DW3's framing
@@ -220,13 +220,6 @@ def thrown_at(from0, enemy, u):
     return [a + (b - a) * w for a, b, w in zip(from0, enemy, way)]
 
 
-def wake(start, ball, reach):
-    """the ball's trails, hung from it and laid back to where it was thrown from -> (turn, share of their full length): their
-    meshes run down -z from 2300 to REACH"""
-    back = [b - s for s, b in zip(start, ball)]; long = math.sqrt(sum(c * c for c in back))
-    return (frame_of((1.0, 0.0, 0.0), back) if long else (0, 0, 0)), min(long / reach, 1.0)
-
-
 def parent_of(r):
     """what the effect hangs from: nothing, another effect ('slot'), or a bone of the fighter ('body')"""
     target = r.get('target', 0); source = r.get('source', 0)
@@ -289,11 +282,6 @@ def build(script_pak, sub, epak, out, k, shift, enemy, body):
             from0 = [k * s['pos'][x] + shift[x] for x in range(3)]; u = min(max(t - a, 0) / FLIGHT, 1.0)
             pos = thrown_at(from0, enemy, u); thrown.append((a, a + FLIGHT))
         showing = p if a <= t < p['end'] + CLIP_AT and glow(r, t - a) > 0 else None
-        if sub == 1105 and p['id'] in WAKE:      # DCB's run on the ground, ahead of its ball: ours follow it
-            balls = slots[BALL, None]; thrown_as = balls[-1]; go = thrown_as['start'] + CLIP_AT
-            start, ball = state(balls, go, True)[0][0], state(balls, max(t, go), True)[0][0]
-            way, share = wake(start, ball, 15000)
-            return (ball, turn(way), (sc[0], sc[1], int(4096 * share))), showing, t - a
         return (clamp(pos), turn(rr), tuple(sc)), showing, t - a
 
     def anchor(ident):

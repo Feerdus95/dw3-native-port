@@ -18,6 +18,7 @@ BLEND = 10
 MOTIONS = {62: (1, 20000), 63: (2, 21000), 64: (3, 22000)}
 SIGNATURES = {11: (62, 1, 80, 1), 18: (64, 3, 50, 3), 19: (63, 2, 60, 1)}      # script: (motion, DCB clip, -, hits)
 # DCB's effect sounds -> DW3's battle sounds (id, time), those its own Terra Force and signatures use
+BLAST = {11: 5, 19: 14, 18: None}      # script -> its element's burst on the hit: fire, wind (the game's own), none
 SOUNDS = {89: (35, 90), 98: (11, 0), 141: (38, 0), 142: (35, 60)}
 # script -> (DCB effect script and E pak, the effect model's id in the port, its file)
 EFFECTS = {11: (1105, 460, 7130), 19: (1106, 461, 7131), 18: (1107, 462, 7132)}
@@ -159,7 +160,7 @@ def build(src, pak, out):
                             (shift[0], chest, -11500.0), body)      # the enemy, 11500 ahead in the fighter's own space
             fx = [(0, ident)]; flashes = r['flashes']; sounds = [(t, SOUNDS[n]) for t, n in r['sounds'] if n in SOUNDS]
             cut = r['thrown'][1] if r['thrown'] else r['ticks']      # the cut to the target: when the throw arrives, else when DCB's attack is over
-        parts += [b''] * (script + 1 - len(parts)); parts[script] = dcbscript.build(m, cam, show, hits, True, fx, flashes=flashes, sounds=sounds, cut=cut)
+        parts += [b''] * (script + 1 - len(parts)); parts[script] = dcbscript.build(m, cam, show, hits, True, fx, flashes=flashes, sounds=sounds, cut=cut, blast=BLAST[script])
     ents[SCRIPTS] = D.archive(parts)
     data = D.archive(ents); open(out, 'wb').write(data)
     return dict(out=out, size=len(data), k=round(k, 3), ticks={m: s[1][1] for m, s in motions.items()})

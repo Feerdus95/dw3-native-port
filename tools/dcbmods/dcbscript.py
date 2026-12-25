@@ -17,9 +17,10 @@ END = [2, 1, 0, 5, 0, 0, 0, 10, 91, 0, 2, 0, 0, 1, 4, 0, 0, 15, 15, 11, 60, 255]
 def tick(frame): return 10 + C.TICKS * frame      # the motion blends in for 10 ticks (flame_dcb.BLEND) before its first frame
 
 
-def build(motion, cam_frames, show, hits, fire, fx=(), tol=220.0, flashes=(), sounds=(), cut=None):
+def build(motion, cam_frames, show, hits, fire, fx=(), tol=220.0, flashes=(), sounds=(), cut=None, blast=5):
     """-> the script's halfwords. MOTION: the attack's motion; CAM_FRAMES: dcbcamera.frames(...) of its clip; SHOW: the DCB frame the target appears at;
-    HITS: the frames it is hit at (the first starts its own reaction); FIRE: the hit is DW3's fire explosion, else its physical hit; FX: [(tick, effect model)]"""
+    HITS: the frames it is hit at (the first starts its own reaction); FIRE: the hit is DW3's fire explosion, else its physical hit; FX: [(tick, effect model)];
+    BLAST: with CUT, the sprite effect of its element over the hit (5 fire, 14 wind), None for a plain physical one"""
     ev = {}                                      # tick -> ops
     def at(t, ops): ev.setdefault(t, []).extend(ops)
     cams, ks = C.script(cam_frames, tol)         # the camera's own ops carry their waits: split them back into (tick, op)
@@ -38,9 +39,10 @@ def build(motion, cam_frames, show, hits, fire, fx=(), tol=220.0, flashes=(), so
     if cut is not None:      # DW3's way to end a signature (its Terra Force): cut to the target, the attacker out of sight, hit it, stay on it
         at(cut, [2, 1, 4, 5, 0, 0, 5, 2, 2, 0])      # a sudden cut to the target: it shows and the attacker leaves in the same tick
         for n in range(hits):
-            at(cut + 15 + 20 * n, [1, 5 if n < hits - 1 else 0, 3, 0, 5, 0, 0, 32767, 3, 0, 2, 0, 0, 32767, 10, 99, 0])
+            at(cut + 15 + 20 * n, [1, 5 if n < hits - 1 else 0] + ([3, 0, blast, 0, 0, 32767] if blast else []) + [3, 0, 2, 0, 0, 32767, 10, 99, 0])
         h = cut + 15 + 20 * (hits - 1)
-        at(h + 20, [3, 0, 5, 10, 10, 32767, 10, 64, 0]); end = h + 120
+        if blast: at(h + 20, [3, 0, blast, 10, 10, 32767, 10, 64 if blast == 5 else 99, 0])      # a second burst, fire's with its own sound
+        end = h + 120
     else: at(tick(show), [2, 1, 4])
     for n, h in enumerate(hits if cut is None else ()):
         sprite = [3, 0, 65, 0, 0, 32767] if fire else [3, 0, 2, 0, 0, 32767]
@@ -49,7 +51,7 @@ def build(motion, cam_frames, show, hits, fire, fx=(), tol=220.0, flashes=(), so
         h = tick(hits[-1])
         if fire: at(h + 20, [3, 0, 5, 0, 0, 32767, 10, 34, 0, 3, 0, 5, -40, 20, 32767])
         end = max(h + 80, last)
-    s = list(LOAD_FIRE if fire else LOAD_PHYS) + ([3, 1, 2] if cut is not None else []) + [x for i in sorted({i for _, i in fx}) for x in (6, 1, i)]; now = 0
+    s = list(LOAD_FIRE if fire else LOAD_PHYS) + ([3, 1, 2] + ([3, 1, blast] if blast and blast != 5 else []) if cut is not None else []) + [x for i in sorted({i for _, i in fx}) for x in (6, 1, i)]; now = 0
     for t in sorted(ev):
         if t > now: s += [11, t - now]; now = t
         s += ev[t]
