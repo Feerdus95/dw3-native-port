@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The turn order has its own panel** (classic-edit): the four portraits sit in a frame under the camera's window, with pointers from one turn to the next, instead of floating over the battle.
+
 ## v2.2.1
 
 - **WarGreymon's attacks can be installed.** v2.2.0 had them but no way to make their files. The launcher's Digimon tab now has *Get

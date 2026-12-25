@@ -11,20 +11,60 @@
       "h": 240,
       "children": [
         {
+          "type": "image",
+          "id": "panel",
+          "src": "frames/turns_body.png",
+          "x": 202,
+          "y": 143,
+          "w": 114,
+          "h": 34,
+          "filter": "nearest"
+        },
+        {
+          "type": "image",
+          "id": "next1",
+          "src": "frames/turns_next.png",
+          "x": 232,
+          "y": 154,
+          "w": 5,
+          "h": 7,
+          "filter": "nearest"
+        },
+        {
+          "type": "image",
+          "id": "next2",
+          "src": "frames/turns_next.png",
+          "x": 258,
+          "y": 154,
+          "w": 5,
+          "h": 7,
+          "filter": "nearest"
+        },
+        {
+          "type": "image",
+          "id": "next3",
+          "src": "frames/turns_next.png",
+          "x": 284,
+          "y": 154,
+          "w": 5,
+          "h": 7,
+          "filter": "nearest"
+        },
+        {
           "type": "group",
           "id": "turn0",
-          "x": 223,
-          "y": 149,
-          "w": 24,
-          "h": 24,
+          "x": 209,
+          "y": 146,
+          "w": 22,
+          "h": 22,
           "children": [
             {
               "type": "shape",
               "id": "back",
               "x": 0,
               "y": 0,
-              "w": 24,
-              "h": 24,
+              "w": 22,
+              "h": 22,
               "preset": "cut-corner",
               "cut": 2.6,
               "corners": "tl,tr,br,bl",
@@ -43,8 +83,8 @@
               "id": "face",
               "x": 2,
               "y": 2,
-              "w": 20,
-              "h": 20,
+              "w": 18,
+              "h": 18,
               "clip": true,
               "children": [
                 {
@@ -53,8 +93,8 @@
                   "src": "portraits/portraits0.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 20,
-                  "h": 23.75,
+                  "w": 18,
+                  "h": 21.375,
                   "frames": {
                     "grid": [
                       8,
@@ -71,8 +111,8 @@
                   "src": "portraits/portraits1.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 20,
-                  "h": 23.75,
+                  "w": 18,
+                  "h": 21.375,
                   "frames": {
                     "grid": [
                       8,
@@ -89,8 +129,8 @@
                   "src": "portraits/portraits2.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 20,
-                  "h": 23.75,
+                  "w": 18,
+                  "h": 21.375,
                   "frames": {
                     "grid": [
                       8,
@@ -107,8 +147,8 @@
                   "src": "portraits/portraits3.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 20,
-                  "h": 23.75,
+                  "w": 18,
+                  "h": 21.375,
                   "frames": {
                     "grid": [
                       8,
@@ -126,8 +166,8 @@
               "id": "edge",
               "x": 0,
               "y": 0,
-              "w": 24,
-              "h": 24,
+              "w": 22,
+              "h": 22,
               "preset": "cut-corner",
               "cut": 2.6,
               "corners": "tl,tr,br,bl",
@@ -141,8 +181,8 @@
         {
           "type": "group",
           "id": "turn1",
-          "x": 251,
-          "y": 155,
+          "x": 238,
+          "y": 148,
           "w": 18,
           "h": 18,
           "children": [
@@ -305,8 +345,8 @@
         {
           "type": "group",
           "id": "turn2",
-          "x": 273,
-          "y": 155,
+          "x": 264,
+          "y": 148,
           "w": 18,
           "h": 18,
           "children": [
@@ -469,8 +509,8 @@
         {
           "type": "group",
           "id": "turn3",
-          "x": 295,
-          "y": 155,
+          "x": 290,
+          "y": 148,
           "w": 18,
           "h": 18,
           "children": [

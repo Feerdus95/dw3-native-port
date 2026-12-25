@@ -175,6 +175,12 @@ def hud():
     triangle("down.png", 0xB33716, 0xFF370D, True)
 
 
+# --- turn_order: the four turns, a foot under the camera's frame, and the pointer from one to the next ---
+def turns():
+    panel("turns_body.png", 112, 32, 6)  # 114 x 34 at x202 y143 (tr): as wide as view_glass
+    png("turns_next.png", [[rgba(0xBDD8FF) if x in (min(y, 6 - y), min(y, 6 - y) + 1) else CLEAR for x in range(5)] for y in range(7)])
+
+
 # --- shared by every menu: the camera, the bottom band, the selection, the divider ---
 def kit():
     ring("view.png", 100, 60, t=4, hcut=3)  # 110 x 70 at x204 y72 (tr): window x208 y76 100x60
@@ -515,6 +521,7 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     hud()
     kit()
+    turns()
     commands()
     lists()
     partners()
