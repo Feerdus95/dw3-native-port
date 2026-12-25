@@ -185,6 +185,7 @@ int pump_events(void) {
             state_key((int)e.key.key);
         }
     }
+    menu_tick(SDL_GetTicks());
     return 1;
 }
 

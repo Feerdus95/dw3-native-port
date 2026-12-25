@@ -50,6 +50,7 @@ int menu_active(void);   /* the game waits while it is open */
 void menu_toggle(void);
 void native_quit(void); /* the field menu's Quit (include/native.h): saves the menu's changes, then exits */
 int menu_event(const union SDL_Event *e); /* 1: the menu's */
+void menu_tick(unsigned long long now);   /* once a frame: the left stick (ms) */
 void menu_draw(struct SDL_Renderer *r);
 int menu_shot(const char *dir);  /* --menu-shot: its pictures and self-test */
 /* The overlay's surface is MENU_SURFACE_W x 960, 4 pixels a unit: a wide window's menu takes all 428 units; the

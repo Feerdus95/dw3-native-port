@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The left stick moves through the options menu**: a push steps once, and held up or down it goes on. Reported by a tester.
+
 ## v2.3.0
 
 - **A new options menu.** On a wide screen: categories on the left, their options under headings, and on the right what the chosen one does and its default; in 4:3, one column with the explanation under it. It is in the game's language (English, Spanish, French, German or Italian) instead of English alone, follows the Original or Classic-edit interface, marks with a yellow dot what you changed and puts an option back with Square / X (R). "Mods" is split into Interface, Battle, Cards and World. The launcher's Settings have the same categories, in a column on the left, with the same headings and dots.

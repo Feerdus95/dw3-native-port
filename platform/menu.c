@@ -576,9 +576,33 @@ static void move(int up, int down, int left, int right, int ok, int tab, int bac
     *c = SDL_clamp(*c, 0, n - 1); /* a row hidden by the change (Preset, Upscaling) */
 }
 
+static int s_stick[2]; /* the left stick, as its events tell it */
+
+/* The left stick in the menu: a push presses its direction; held up or down, it goes on. Once a frame */
+void menu_tick(Uint64 now) {
+    static Uint64 next;
+    static int last;
+    int x = s_stick[0], y = s_stick[1], dir = 0;
+
+    if (SDL_max(SDL_abs(x), SDL_abs(y)) > 16000) { /* half way: a push, not a lean */
+        dir = SDL_abs(y) >= SDL_abs(x) ? (y < 0 ? 1 : 2) : (x < 0 ? 3 : 4);
+    }
+    if (dir != 0 && s_open && !controls_active() && (dir != last || (dir < 3 && now >= next))) {
+        move(dir == 1, dir == 2, dir == 3, dir == 4, 0, 0, 0);
+        next = now + (dir != last ? 350 : 90); /* the wait, then the pace */
+    }
+    last = dir; /* held as the menu opens: nothing until it is let go */
+}
+
 /* 1 when the event was the menu's */
 int menu_event(const SDL_Event *e) {
     controls_note(e);
+    if (e->type == SDL_EVENT_GAMEPAD_AXIS_MOTION && (e->gaxis.axis == SDL_GAMEPAD_AXIS_LEFTX || e->gaxis.axis == SDL_GAMEPAD_AXIS_LEFTY)) {
+        s_stick[e->gaxis.axis == SDL_GAMEPAD_AXIS_LEFTY] = e->gaxis.value;
+    }
+    if (e->type == SDL_EVENT_GAMEPAD_REMOVED) {
+        s_stick[0] = s_stick[1] = 0;
+    }
     if (s_open && controls_active()) {
         if (controls_event(e)) {
             s_changed = 1;
@@ -641,6 +665,24 @@ int menu_selftest(void) {
                 }
             }
         }
+    }
+    {
+        SDL_Event e = {.gaxis = {.type = SDL_EVENT_GAMEPAD_AXIS_MOTION, .axis = SDL_GAMEPAD_AXIS_LEFTY, .value = 32767}};
+
+        s_open = 1, s_cat = 0, s_cursor[0] = 0;
+        menu_event(&e);
+        menu_tick(1000);
+        menu_tick(1100); /* still waiting */
+        k = s_cursor[0];
+        menu_tick(1400);
+        e.gaxis.value = 0;
+        menu_event(&e);
+        menu_tick(1500);
+        if (k != 1 || s_cursor[0] != 2) {
+            LOG("menu: the stick went to %d then %d, not 1 then 2", k, s_cursor[0]);
+            bad++;
+        }
+        s_open = 0, s_cursor[0] = 0;
     }
     s_changed = 0; /* nothing of this is the player's */
     return bad;
