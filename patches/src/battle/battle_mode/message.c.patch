@@ -50,7 +50,7 @@
      initSpriteDrawer(&drawer);
      drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
      if (task->showArrow != 0) {
-@@ -27,6 +65,106 @@
+@@ -27,6 +65,110 @@
      drawer.draw(sheet, 0x31, 0xB, 0xBC);
  }
  
@@ -123,6 +123,7 @@
 +    ModelControl *control = models != NULL ? models->get(models, hit.side != 0 ? 0x10 : 0) : NULL;
 +    Layer *front = GFX.funcs.getLayer(BATTLE_LAYER_FRONT);
 +    SVECTOR at;
++    Layer *camera = GFX.funcs.getLayer(BATTLE_LAYER_CAMERA);
 +    ShortVec3 screen;
 +    s32 i, t, x, y;
 +
@@ -132,6 +133,9 @@
 +    at.vx = control->pos.x;
 +    at.vy = control->pos.y - NATIVE_NUMBER_HEIGHT;
 +    at.vz = control->pos.z;
++    if (camera->keepView) { /* the view the fighters are drawn with: at a task's turn another may be in */
++        camera->loadView(camera);
++    }
 +    FIGHTSTG_projectPoint(GFX.funcs.getLayer(BATTLE_LAYER_MODELS), &at, &screen);
 +    for (i = 0; i < hit.hits; i++) {
 +        u32 *p;
@@ -140,10 +144,10 @@
 +        if (t < 0 || t >= NATIVE_NUMBER_TICKS) {
 +            continue;
 +        }
-+        x = screen.x + (hit.hits > 1 ? AT[i % 3][0] : 0);
-+        y = screen.y - 6 + (hit.hits > 1 ? AT[i % 3][1] : 0);
++        x = 160 + screen.x + (hit.hits > 1 ? AT[i % 3][0] : 0); /* the projection is about the middle */
++        y = 120 + screen.y - 6 + (hit.hits > 1 ? AT[i % 3][1] : 0);
 +        x = x < 24 ? 24 : x > 296 ? 296 : x; /* a fighter out of the camera's view: at the edge */
-+        y = y < 40 ? 40 : y > 200 ? 200 : y;
++        y = y < 64 ? 64 : y > 200 ? 200 : y; /* below the two HUDs */
 +        p = GFX.funcs.getPrim();
 +        p[0] = 2 << 24;
 +        p[1] = (u32)NATIVE_PRIM_NUMBER << 24 | (hit.value & 0x3FFF) | hit.colour << 14 | t << 16;
@@ -157,7 +161,7 @@
  /* Shows the message's lines one by one, 3 frames apart, then on cross shows
     the queue's next message or ends; after finish (substate 4) it ends after
     0x14 frames or on cross */
-@@ -55,16 +193,30 @@
+@@ -55,16 +197,30 @@
          }
          break;
      case 3:
@@ -196,7 +200,7 @@
          break;
      case 4:
          if (GFX.funcs.getTime() - task->step > 0x14 || (PAD.getPressed(0) & (1 << PAD_CROSS))) {
-@@ -82,6 +234,32 @@
+@@ -82,6 +238,32 @@
          task->nextState(task);
          break;
      case TASK_RUN:
@@ -229,7 +233,7 @@
          FIGHTSTG_drawMessageBox(task);
          FIGHTSTG_stepMessage(task, children);
          break;
-@@ -91,6 +269,10 @@
+@@ -91,6 +273,10 @@
      }
  }
  
@@ -240,7 +244,7 @@
  /* Puts the name of side's fighter index (a partner's own, an enemy's from the
     battle table) into the message's first line */
  void FIGHTSTG_setMessageName(BattleMessageBox *task, BattleMessageBoxWindows *w, s32 side, s32 index) {
-@@ -98,6 +280,11 @@
+@@ -98,6 +284,11 @@
      BattleTableEntry *entry;
  
      if (side == 0) {
@@ -252,7 +256,7 @@
          w->lines[0]->setSubString(w->lines[0], GAME.funcs.getPartnerStats(GAME.funcs.getPartyMember(index)), -1, 1);
      } else {
          fighter = &FIGHTSTG_battle.state.fighters[1][index];
-@@ -198,6 +385,11 @@
+@@ -198,6 +389,11 @@
              for (i = 0; i < task->foundCount; i++) {
                  member = GAME.funcs.getPartyMember(task->found[i]);
                  if (member >= 0) {
@@ -264,7 +268,7 @@
                      w->lines[0]->setSubString(w->lines[0], GAME.funcs.getPartnerStats(member), -1, i + 1);
                  }
              }
-@@ -259,6 +451,12 @@
+@@ -259,6 +455,12 @@
      s32 total;
      s32 side;
  
