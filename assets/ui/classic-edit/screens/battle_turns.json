@@ -13,11 +13,11 @@
         {
           "type": "image",
           "id": "panel",
-          "src": "frames/turns_body.png",
+          "src": "frames/turns_dock.png",
           "x": 202,
-          "y": 141,
-          "w": 116,
-          "h": 32,
+          "y": 70,
+          "w": 114,
+          "h": 100,
           "filter": "nearest"
         },
         {
@@ -25,7 +25,7 @@
           "id": "next1",
           "src": "frames/turns_next.png",
           "x": 233,
-          "y": 153,
+          "y": 148,
           "w": 4,
           "h": 7,
           "filter": "nearest"
@@ -35,7 +35,7 @@
           "id": "next2",
           "src": "frames/turns_next.png",
           "x": 258,
-          "y": 153,
+          "y": 148,
           "w": 4,
           "h": 7,
           "filter": "nearest"
@@ -45,7 +45,7 @@
           "id": "next3",
           "src": "frames/turns_next.png",
           "x": 284,
-          "y": 153,
+          "y": 148,
           "w": 4,
           "h": 7,
           "filter": "nearest"
@@ -54,7 +54,7 @@
           "type": "group",
           "id": "slots",
           "x": 205,
-          "y": 144,
+          "y": 139,
           "w": 108,
           "h": 24,
           "clip": true,

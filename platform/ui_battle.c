@@ -550,7 +550,9 @@ static int get(int id, const int idx[2], UiValue *o) {
     case B_GAUGE_FULL: o->num = s_b.gauge >= 1000; break;
     case B_BLAST_BUTTON: o->num = s_blast; break;
     case B_TURNS: o->num = NUI_TURNS; break;
-    case B_TURN_SPECIES: case B_TURN_FOE: o->num = s_turn[id - B_TURN_SPECIES][SDL_min(r, NUI_TURNS - 1)]; break;
+    case B_TURN_SPECIES: case B_TURN_FOE: /* species 0 with the strip down: the camera's frame tells by it */
+        o->num = ui_ticks() - s_turn_at < HUD_MS ? s_turn[id - B_TURN_SPECIES][SDL_min(r, NUI_TURNS - 1)] : 0;
+        break;
     case B_TURN_SHIFT: o->num = turn_shift(SDL_min(r, NUI_TURNS - 1)); break;
     case B_NAME: o->type = UI_T_STR, o->str = s_b.name[0]; break;
     case B_FOE_NAME: o->type = UI_T_STR, o->str = s_b.name[1]; break;

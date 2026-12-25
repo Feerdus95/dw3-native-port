@@ -18,7 +18,8 @@
           "y": 70,
           "w": 114,
           "h": 74,
-          "filter": "nearest"
+          "filter": "nearest",
+          "visible": "turns[0].species == 0"
         }
       ]
     }
