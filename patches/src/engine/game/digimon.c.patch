@@ -37,7 +37,7 @@
      {0x17F, {0x30, 0x2C, 0x29, 0x22, 0x21, 1}, {0x55, 0x7D, 0x50, 0x50, 0x73, 0x64, 0x5F}, {1, 0, 0, 0, 0, 0, 0x35}, 0,
       {0x32, 0xA, 0x14, 0x28, 0x1E}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}, 0x64, 0, 8, 0x96, 0x64, 0x55, 0x37, {4, 3, 3, 3, 2, 3}, {2, 5, 2, 2, 4, 3, 3}, {9, 0x14, 0x21, 0x2F, 0x2D}, 1, 1},
      {0x181, {0x38, 0x3A, 0x13, 0x11, 0x31, 1}, {0x50, 0x73, 0x69, 0x78, 0x55, 0x73, 0x3C}, {3, 0, 0, 0, 0, 0, 0x37}, 0,
-@@ -116,6 +145,55 @@
+@@ -116,6 +145,62 @@
      {0x1D6, {1, 1, 1, 1, 1, 1}, {1, 1, 1, 1, 1, 1, 1}, {0, 0, 0, 0, 0, 0, 0}, 0,
       {1, 1, 1, 1, 1}, {1, 1, 1, 1, 1, 1}, {1, 1, 1, 1, 1}, 1, 0, 1, 1, 0, 1, 1, {1, 1, 1, 1, 1, 1}, {1, 1, 1, 1, 1, 1, 1}, {0, 0, 0, 0, 0}, 0x37, 1},
  };
@@ -72,10 +72,16 @@
 +
 +#ifdef NATIVE
 +/* WarGreymon's two signatures of Digital Card Battle (platform/wargreymon.c): Terra Force's entry with a cost, a power, an element and
-+   an action script of their own (18 and 19 of its model's file). Once the game's tables are read (platform/main.c) */
++   an action script of their own (18 and 19 of its model's file). Terra Force, which has no element in the game, is fire while they are
++   on. Once the game's tables are read (platform/main.c) */
++/* ponytail: read once at boot, so switching the option changes Terra Force's element on the next one */
 +void native_wargreymon_setup(void) {
 +    TechData *t = &TECHS[native_wargreymon_tech() - 1];
 +
++    if (native_wargreymon_on()) {
++        TECHS[88 - 1].element = 2; /* fire: ELEMENT_FIRST (battle.h) */
++        TECHS[88 - 1].elementPower = 64;
++    }
 +    t[0] = TECHS[88 - 1]; /* Dramon Cutter: claw waves */
 +    t[0].mp = 70;
 +    t[0].power = 360;
@@ -87,13 +93,14 @@
 +    t[1].power = 420;
 +    t[1].icon = 2;
 +    t[1].element = 5; /* wind: the fourth from ELEMENT_FIRST, 2 */
++    t[1].elementPower = 48;
 +    t[1].script = 19;
 +}
 +#endif
  
  /* The index in DIGIMON_DATA of Digimon `id` (the first 52 entries are searched), or -1 */
  s32 findDigimon(s32 id) {
-@@ -127,9 +205,118 @@
+@@ -127,9 +212,118 @@
              return i;
          }
      }
