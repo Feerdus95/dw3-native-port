@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Damage and healing as numbers** with quick battle messages: they drop in over the Digimon, like in Final Fantasy VII, instead of a message (white damage, green HP, blue MP; one for each hit).
+- **Damage and healing as numbers** with quick battle messages: they drop in over the Digimon, like in Final Fantasy VII, instead of a message (white damage, green HP, blue MP; one for each hit). Idea by Fiore, who also asked for the shorter quick messages.
 - **No black gaps in the signature intro above the original frame rate** (`display_fps`): the blue band showed cut into blocks while it grew. Reported by Netska.
 - **Quick battle messages hide more**: besides "Attack!", "Evade!" and your own technique's name aren't shown; the enemy's technique still is.
 - **BladeGarurumon lies flat when knocked out**: its front paws and head stayed in the air.
