@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Ranked cards keep their look in the folders** (classic-edit): after a while in the album, fusing or opening boosters, the folder editor's cards showed with no rank until the game was restarted. Reported by Netska.
 - **Quick battle messages** (options menu, Game tab; `battle_quick_messages`, off by default): "Attack!" isn't shown and the battle's messages close by themselves; new techniques and items still wait. After Flawe's Mod.
 - **The battle's messages name the form** too with `battle_form_name` on, instead of the base name ("Kotemon Attacked").
 - **A Digimon tab** in the options menu and the launcher: the playable Digimon and the custom models moved there from Mods.

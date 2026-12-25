@@ -36,12 +36,20 @@ UiTex *ui_card_fx(int fx) {
     if ((fx & 7) == NCR_NONE || (kept == NULL && (kept = SDL_calloc(KEPT, sizeof *kept)) == NULL)) return NULL;
     card_fx_size(fx, &w, &h, &margin);
     for (i = 0; i < KEPT && !(kept[i].tex != NULL && kept[i].fx == fx); i++) {
-        if (kept[i].tex != NULL && (kept[i].tex->w != w || kept[i].tex->h != h)) continue;
-        if (at < 0 || kept[i].used < kept[at].used) at = i;
+        if (at < 0 || kept[i].used < kept[at].used) at = i; /* an empty place, or the one unused for longest, whatever its size */
     }
     if (i < KEPT) at = i;
-    else if (at < 0 || (kept[at].tex == NULL && (kept[at].tex = ui_tex_new(w, h)) == NULL)) return NULL;
-    else kept[at].fx = fx, kept[at].step = -1;
+    else {
+        UiTex *t = kept[at].tex;
+
+        if (t != NULL && (t->w != w || t->h != h)) {
+            if (ui_tex_freed != NULL) ui_tex_freed(t);
+            SDL_free(t->px), SDL_free(t);
+            kept[at].tex = NULL;
+        }
+        if (kept[at].tex == NULL && (kept[at].tex = ui_tex_new(w, h)) == NULL) return NULL;
+        kept[at].fx = fx, kept[at].step = -1;
+    }
     if (kept[at].step != step) {
         UiTex *t = kept[at].tex;
 
