@@ -1,0 +1,39 @@
+--- a/src/battle/battle_mode/enemy_attack.c
++++ b/src/battle/battle_mode/enemy_attack.c
+@@ -32,6 +32,16 @@
+     }
+ }
+ 
++#ifdef NATIVE
++/* battle_quick_messages: these attacks take FIGHTSTG_action.damage once, whatever the technique: that is what the hit
++   shows (hits.c) */
++static void nativeExpectHit(s32 landed) {
++    s32 amount = FIGHTSTG_action.damage;
++
++    native_hits_expect(0, landed, &amount);
++}
++
++#endif
+ /* Shows the technique's damage and takes it from the player's active
+    fighter's HP (the European version's instant knockout takes it all). */
+ static inline void damagePlayer(EnemyAttack *task, BattleChild *children) {
+@@ -133,6 +143,9 @@
+             if (children[0].task == NULL) {
+                 FIGHTSTG_action.start(0x10, task->tech);
+                 children[0].script = WFIGHTMN_startTech(0x10, task->tech);
++#ifdef NATIVE
++                nativeExpectHit(FIGHTSTG_action.hits[0] != 0 && !FIGHTSTG_action.effects[TECH_EFFECT_KNOCK_OUT]);
++#endif
+                 if (task->resetIdleMotion != 0) {
+                     WFIGHTMN_setIdleMotion(SIDE_ENEMY, 0);
+                     task->resetIdleMotion = 0;
+@@ -210,6 +223,9 @@
+             case 1:
+                 FIGHTSTG_action.start(0x10, entry->techs[1]);
+                 children[0].script = WFIGHTMN_startTech(0x10, entry->techs[1]);
++#ifdef NATIVE
++                nativeExpectHit(FIGHTSTG_action.hits[0] != 0);
++#endif
+                 task->substate++;
+                 break;
+             case 2:

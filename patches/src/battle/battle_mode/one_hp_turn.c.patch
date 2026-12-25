@@ -1,0 +1,16 @@
+--- a/src/battle/battle_mode/one_hp_turn.c
++++ b/src/battle/battle_mode/one_hp_turn.c
+@@ -26,6 +26,13 @@
+         default:
+             if (children[0].task == NULL) {
+                 children[0].script = WFIGHTMN_startTech(0x10, task->lines[1]);
++#ifdef NATIVE
++                { /* no action is rolled here: the hit shows what this turn takes, all but 1 HP (hits.c) */
++                    s32 amount = FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]].hp - 1;
++
++                    native_hits_expect(0, 1, &amount);
++                }
++#endif
+                 task->substate++;
+             }
+             break;

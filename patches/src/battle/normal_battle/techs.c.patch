@@ -97,7 +97,7 @@
 +        s32 amounts[8];
 +        s32 n = 0;
 +
-+        if (id == 0x1B5) {
++        if (id == 0x1B5 || id == 0xBD) { /* 0xBD: the recovery's animation, with the last action still in FIGHTSTG_action */
 +        } else if (info->effect == TECH_EFFECT_DOUBLE_MAGIC) {
 +            for (i = 0; FIGHTSTG_action.hitsLanded != 0 && i < 2; i++) {
 +                if (FIGHTSTG_action.hits[i] != 0) {
