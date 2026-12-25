@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Quick battle messages** (options menu, Game tab; `battle_quick_messages`, off by default): "Attack!" isn't shown and the battle's messages close by themselves; new techniques and items still wait. After Flawe's Mod.
 - **The battle's messages name the form** too with `battle_form_name` on, instead of the base name ("Kotemon Attacked").
 - **A Digimon tab** in the options menu and the launcher: the playable Digimon and the custom models moved there from Mods.
 - **WarGreymon's Digital Card Battle attacks** (Digimon tab; `wargreymon_attacks`, on by default, shown only with their files): Dramon Cutter (level 50) and Great Tornado (70) join Terra Force, animated as in that game. The files are made from your own discs; none is shipped.

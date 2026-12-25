@@ -94,7 +94,32 @@
              report->step++;
          } else {
              STFGTREP_funcs.startFade(&report->header, 1);
-@@ -118,9 +180,18 @@
+@@ -94,6 +156,24 @@
+             SOUND.playSound(SOUND_MENU_CONFIRM);
+         } else {
+             report->arrowOn = 1;
++#ifdef NATIVE
++            /* battle_quick_messages: the EXP and money pages turn by themselves, the item won waits */
++            if (g_battle_quick_messages && !(report->substate == 0x19 && report->step == 1)) {
++                static s32 since, last;
++                TextWindow *message = children->message;
++                s32 now = GFX.funcs.getTime();
++
++                if (now - last > 4) { /* a new page's wait */
++                    since = now;
++                }
++                last = now;
++                if (now - since > NATIVE_QUICK_WAIT) { /* what the window does on cross */
++                    message->text[0].data[message->counter] = 5;
++                    message->typeTimer = message->typeDelay;
++                    message->setState(message, TASK_RUN);
++                }
++            }
++#endif
+         }
+     } else if (PAD_PRESSED(PAD_CROSS)) {
+         children->message->showPage(children->message);
+@@ -118,9 +198,18 @@
  
      stats = GAME.funcs.getPartnerStats(GAME.funcs.getPartyMember(BATTLE_RESULT.member));
      money = STFGTREP_rewards[BATTLE_RESULT.battle].money;
@@ -113,7 +138,7 @@
      children->message->setString(children->message, FILE_CACHE.load(TEXT_FILE(TEXT_FIGHT_REPORT)), 10);
      children->message->setNumber(children->message, 1, money);
      children->message->setTypeDelay(children->message, 6);
-@@ -150,6 +221,39 @@
+@@ -150,6 +239,39 @@
      }
  }
  
@@ -153,7 +178,7 @@
  /* Starts fading the screen and the footer out and hides the message */
  static inline void startFadeOut(FightReport *report, FightReportChildren *children) {
      children->fade = STFGTREP_createFader();
-@@ -246,13 +350,31 @@
+@@ -246,13 +368,31 @@
                  break;
              case 1:
                  report->substate = 0x32;
@@ -185,7 +210,7 @@
          startFadeOut(report, children);
          break;
      case 0x33:
-@@ -283,6 +405,22 @@
+@@ -283,6 +423,22 @@
      }
  }
  
@@ -208,7 +233,7 @@
  /* The report's main task: loads the files, shares the battle's exp among the
     partners who fought and creates their panels */
  void STFGTREP_updateReport(FightReport *report, FightReportChildren *children) {
-@@ -290,6 +428,9 @@
+@@ -290,6 +446,9 @@
      s32 exp;
      s32 i;
      s32 j;
@@ -218,7 +243,7 @@
  
      switch (report->state) {
      case TASK_INIT:
-@@ -297,7 +438,13 @@
+@@ -297,7 +456,13 @@
          switch (report->substate) {
          case 0:
          default:
@@ -232,7 +257,7 @@
              report->substate++;
              break;
          case 1:
-@@ -322,6 +469,10 @@
+@@ -322,6 +487,10 @@
                      }
                  }
              }
@@ -243,7 +268,7 @@
              switch (fought) {
              case 1:
              default:
-@@ -334,20 +485,65 @@
+@@ -334,20 +503,65 @@
                  exp = STFGTREP_rewards[BATTLE_RESULT.battle].exp / 3;
                  break;
              }

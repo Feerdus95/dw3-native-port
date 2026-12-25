@@ -281,6 +281,7 @@ extern int g_turn_order; /* turn_order = 1: the battle shows who acts next (nati
 extern int g_fishing_precise; /* fishing_precise = 1: X stops the fishing gauge at once (mods.c) */
 extern int g_steal_pity; /* steal_pity = 1: failed steals add to the next (mods.c) */
 extern int g_battle_form_name; /* battle_form_name = 1: the battle HUD names the current form (mods.c) */
+extern int g_battle_quick_messages; /* battle_quick_messages = 1: the battle's messages close by themselves (mods.c) */
 extern int g_battle_cursor_memory; /* battle_cursor_memory = 1: the command menu opens on the last turn's command (mods.c) */
 extern int g_menu_wrap;      /* menu_wrap = 1: a menu's cursor goes round at its ends (mods.c) */
 extern int g_ff_menu_speed;  /* ff_menu_speed = 1: menus repeat at their normal pace in fast forward (mods.c) */

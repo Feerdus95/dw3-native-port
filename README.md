@@ -173,6 +173,7 @@ button can be changed in the options menu's Input tab, **Controls**.
 | Button icons | the menu's icons: PS1 (the game's own in its texts), PS3, PS4, PS5 (the default), Xbox 360, Xbox One, Xbox Series, Switch, Keyboard, or Auto (the keyboard or the gamepad you used last, by its maker). The game's texts show their buttons (✕ ○ □ △) the same way, as the key or button each is bound to. By [Xelu](https://thoseawesomeguys.com/prompts/) |
 | Menus in fast forward | with fast forward on, a menu's cursor keeps its normal pace while a direction is held, instead of racing at x2, x3 or x5 |
 | Menu cursor wraps | up from the first row goes to the last and down from the last to the first, in the field menu, the item lists, the shops, the techniques list, the battle's menus and the cards of a card battle; the others keep stopping at their ends |
+| Quick battle messages | "Attack!" isn't shown, and the battle's messages (damage, technique names, EXP, bits) close by themselves; new techniques and items still wait for the button. After [Flawe's Mod](https://www.romhacking.net/hacks/9376/), by Flawe. `battle_quick_messages`, off by default |
 | Remember battle command | the battle's command menu opens on the command picked the turn before instead of Fight, so that a fight is repeated with one button. Each battle starts on Fight. `battle_cursor_memory`, off by default |
 | Skip PRESS START | the title screen shows New game / Continue at once, without waiting for Start (and without its ten seconds' timeout) |
 | Game language | `game_language` (Input tab, launcher): `en`, `fr`, `de`, `it`, `es`, `ja` or `retrad` (the Spanish retranslation) skips the language screen at start and opens the game in that language; `unset` shows the screen. Takes effect on restart. Unset by default |
@@ -243,6 +244,7 @@ own Digimon World 2 and Digimon World discs. A file in `data/mods/` still wins. 
     battle_shadows = 1   ; 0: no shadows in battle
     battle_sky = 0       ; 1: a sky behind battles, the stage's far side fading into it
     battle_form_name = 0 ; 1: the battle HUD and messages name the partner's current form
+    battle_quick_messages = 0 ; 1: the battle's messages close by themselves, "Attack!" isn't shown
     battle_cursor_memory = 0 ; 1: the battle's menu opens on the last turn's command
     soft_shadows = 0     ; 1: the field's shadows see-through and smooth
     vsync = 1            ; 0: frames shown at once, which can tear

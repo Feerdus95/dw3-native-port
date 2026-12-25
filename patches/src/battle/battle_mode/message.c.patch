@@ -50,17 +50,73 @@
      initSpriteDrawer(&drawer);
      drawer.setLayerId(BATTLE_LAYER_MENUS, 1);
      if (task->showArrow != 0) {
-@@ -82,6 +120,9 @@
+@@ -27,6 +65,12 @@
+     drawer.draw(sheet, 0x31, 0xB, 0xBC);
+ }
+ 
++#ifdef NATIVE
++/* battle_quick_messages: what the message shown does: 1 not shown ("Attack!"), -1 waits for the button (an item,
++   a new technique), 0 closes by itself. ponytail: one static, the battle has one message box at a time */
++static s32 quick;
++#endif
++
+ /* Shows the message's lines one by one, 3 frames apart, then on cross shows
+    the queue's next message or ends; after finish (substate 4) it ends after
+    0x14 frames or on cross */
+@@ -55,16 +99,30 @@
+         }
+         break;
+     case 3:
+-        if (PAD.getPressed(0) & (1 << PAD_CROSS)) {
++#ifdef NATIVE
++    {
++        s32 cross = PAD.getPressed(0) & (1 << PAD_CROSS);
++
++        if (!cross && !(g_battle_quick_messages && quick >= 0 && GFX.funcs.getTime() - task->shownTime > NATIVE_QUICK_WAIT)) {
++            break;
++        }
++        if (cross) {
+             SOUND.playSound(SOUND_MENU_CONFIRM);
+-            if (task->queue[++task->next] == 0) {
+-                task->state = 3;
+-            } else {
+-                task->show(task, task->queue[task->next], 0);
+-                task->setSubstate(task, 0);
+-            }
+-            task->showArrow = 0;
+         }
++    }
++#else
++        if (!(PAD.getPressed(0) & (1 << PAD_CROSS))) {
++            break;
++        }
++        SOUND.playSound(SOUND_MENU_CONFIRM);
++#endif
++        if (task->queue[++task->next] == 0) {
++            task->state = 3;
++        } else {
++            task->show(task, task->queue[task->next], 0);
++            task->setSubstate(task, 0);
++        }
++        task->showArrow = 0;
+         break;
+     case 4:
+         if (GFX.funcs.getTime() - task->step > 0x14 || (PAD.getPressed(0) & (1 << PAD_CROSS))) {
+@@ -82,6 +140,13 @@
          task->nextState(task);
          break;
      case TASK_RUN:
 +#ifdef NATIVE
++        if (g_battle_quick_messages && quick > 0) {
++            task->state = 3;
++            break;
++        }
 +        pushMessage(task, children);
 +#endif
          FIGHTSTG_drawMessageBox(task);
          FIGHTSTG_stepMessage(task, children);
          break;
-@@ -91,6 +132,10 @@
+@@ -91,6 +156,10 @@
      }
  }
  
@@ -71,7 +127,7 @@
  /* Puts the name of side's fighter index (a partner's own, an enemy's from the
     battle table) into the message's first line */
  void FIGHTSTG_setMessageName(BattleMessageBox *task, BattleMessageBoxWindows *w, s32 side, s32 index) {
-@@ -98,6 +143,11 @@
+@@ -98,6 +167,11 @@
      BattleTableEntry *entry;
  
      if (side == 0) {
@@ -83,7 +139,7 @@
          w->lines[0]->setSubString(w->lines[0], GAME.funcs.getPartnerStats(GAME.funcs.getPartyMember(index)), -1, 1);
      } else {
          fighter = &FIGHTSTG_battle.state.fighters[1][index];
-@@ -198,6 +248,11 @@
+@@ -198,6 +272,11 @@
              for (i = 0; i < task->foundCount; i++) {
                  member = GAME.funcs.getPartyMember(task->found[i]);
                  if (member >= 0) {
@@ -95,3 +151,13 @@
                      w->lines[0]->setSubString(w->lines[0], GAME.funcs.getPartnerStats(member), -1, i + 1);
                  }
              }
+@@ -259,6 +338,9 @@
+     s32 total;
+     s32 side;
+ 
++#ifdef NATIVE
++    quick = type == 17 || type == 22 ? -1 : type == 2 && data[0] == 8 ? 1 : 0; /* 8: "Attack!" */
++#endif
+     task->started = 1;
+     if (w->lines[0] == NULL) {
+         w->lines[0] = createTextWindow(BATTLE_LAYER_MENUS, 1, 0x14, 0xC2);

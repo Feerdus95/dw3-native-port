@@ -12,7 +12,7 @@ The native port of Digimon World 2003 builds on the work of others:
 - **[dmw3-randomizer](https://github.com/markisha64/dmw3-randomizer)** (MIT License, by markisha64). What the Randomizer draws and
   how: the port's is written anew in C (`platform/rando*.c`) and makes its own games out of a seed. Its licence is in
   `platform/dmw3-randomizer-LICENSE.md`.
-- **[Flawe's Mod](https://www.romhacking.net/hacks/9376/)** (by Flawe, on Romhacking). The idea of Fast travel: no part
+- **[Flawe's Mod](https://www.romhacking.net/hacks/9376/)** (by Flawe, on Romhacking). The ideas of Fast travel and of the quick battle messages: no part
   of it is copied, the port's goes through the game's own doors.
 - **Harmony** (a Digimon World 2003 mod). The ideas of the Difficulty tab's uncapped DV EXP and its EXP multiplier,
   brought by j0an2 (#26); no part of it is copied.

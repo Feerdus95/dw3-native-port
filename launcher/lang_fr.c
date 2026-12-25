@@ -244,6 +244,7 @@ const Lang LANG_FR = {
         [O_GAME_LANG] = {"Langue du jeu", "Choisissez une langue pour passer l'écran de langue du jeu au démarrage (au redémarrage)."},
         [O_MENU_WRAP] = {"Curseur en boucle", "Haut depuis la première ligne va à la dernière, et bas depuis la dernière à la première : menu, objets, boutiques, techniques et combats."},
         [O_BATTLE_CURSOR] = {"Retenir la commande", "En combat, le menu s'ouvre sur la commande choisie au tour précédent et non sur la première. Chaque combat repart de la première."},
+        [O_BATTLE_QUICK] = {"Messages de combat rapides", "\"Attaque\" n'est pas affiché et les messages de combat se ferment seuls. Nouvelles techniques et objets attendent. D'après Flawe's Mod."},
         [O_UI_THEME] = {"Interface", "Original : les menus et le HUD du jeu. Classic-edit : le même style, net à toute résolution, adapté au 16:9, avec plus d'infos en combat."},
         [O_DV_INDICATOR] = {"Affichage DV EXP", "La DV EXP du bilan de combat, avec l'interface Classic-edit : le nombre restant avant le niveau, une barre montrant le gain du combat, ou les deux."},
         [O_FAST_TEXT] = {"Texte rapide (maintenir X)", "Maintenir X fait avancer les dialogues sans appuyer à chaque ligne, hors combats et jeux de cartes, où X confirme les ordres. D'après Dmw2003FastText, de markisha64."},
