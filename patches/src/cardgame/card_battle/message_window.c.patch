@@ -22,7 +22,19 @@
      initSpriteDrawer(&drawer);
      drawer.setLayerId(0x100, 1);
      drawer.setTexture(0x280, 0);
-@@ -170,6 +178,10 @@
+@@ -83,6 +91,11 @@
+     } else if (screen->message.message != 0) {
+         items->moreTexts[1]->setPos(items->moreTexts[1], CARDGAME_messageWindowPositions[screen->message.place][0] + 0x1B, CARDGAME_messageWindowPositions[screen->message.place][1] + 4);
+         items->moreTexts[1]->setString(items->moreTexts[1], FILE_CACHE.load(TEXT_FILE(TEXT_CARD_GAME)), screen->message.message);
++#ifdef NATIVE
++        if (screen->message.message == 0x12 && g_card_fair_draw) { /* the disc's says the challenger loses */
++            items->moreTexts[1]->setString(items->moreTexts[1], (void *)native_packs_text(LANGUAGE), NATIVE_CARD_DRAW_TEXT);
++        }
++#endif
+         if (screen->message.message == 0x13) {
+             items->moreTexts[7]->setString(items->moreTexts[7], FILE_CACHE.load(TEXT_FILE(TEXT_CARD_GAME)), 0x2B);
+             items->moreTexts[7]->setPos(items->moreTexts[7], CARDGAME_messageWindowPositions[screen->message.place][0] + 0x1B, CARDGAME_messageWindowPositions[screen->message.place][1] + 0x12);
+@@ -170,6 +183,10 @@
  void CARDGAME_drawMenuFrame(CardScreen *screen, CardScreenItems *items, s16 scale, s32 x, s32 y) {
      SpriteDrawer drawer;
  

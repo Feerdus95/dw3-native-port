@@ -1,6 +1,62 @@
 --- a/src/cardgame/card_battle/battle.c
 +++ b/src/cardgame/card_battle/battle.c
-@@ -1862,6 +1862,14 @@
+@@ -795,6 +795,31 @@
+     items->marker->setPos(items->marker, CARDGAME_deckWindowPos[battle->deckChoice].x, CARDGAME_deckWindowPos[battle->deckChoice].y);
+ }
+ 
++#ifdef NATIVE
++/* card_random_hands: the opponent's deck left to draw, shuffled as the player's is. What says when the computer
++   draws (opponentDraws) stays by position: only which card is there changes */
++static void shuffleOpponent(CardBattle *battle) {
++    CardPile *pile = &battle->sides[1].pile;
++    s32 i;
++
++    if (!g_card_random_hands) {
++        return;
++    }
++    for (i = 39; i > pile->deckTop; i--) {
++        s32 j = pile->deckTop + RANDOM.next() % (i - pile->deckTop + 1);
++        s32 card = pile->deck[i];
++
++        pile->deck[i] = pile->deck[j];
++        pile->deck[j] = card;
++    }
++}
++
++/* card_fair_draw: the round's totals are equal, and nobody takes it */
++static s32 roundDrawn(CardBattle *battle) {
++    return g_card_fair_draw && battle->sides[0].pile.hpTotal == battle->sides[1].pile.hpTotal;
++}
++#endif
++
+ /* Loads the chosen deck (or the default one when it is empty) and the
+    opponent's, fills both piles and shuffles the player's */
+ static inline void loadChosenDeck(CardBattle *battle, CardBattleItems *items) {
+@@ -824,6 +849,9 @@
+     CARDGAME_showPanelValues(battle, items);
+     pile = &battle->sides[0].pile;
+     battle->shufflePile(battle, pile->deckTop, pile->deckCount);
++#ifdef NATIVE
++    shuffleOpponent(battle);
++#endif
+ }
+ 
+ /* Chooses the player's deck: opens the three deck windows and a marker, Up/Down/Cross pick one, then loads both decks' cards; 1 once done */
+@@ -1655,6 +1683,13 @@
+     CardFader *fader;
+     s32 side;
+ 
++#ifdef NATIVE
++    if (roundDrawn(battle)) { /* no win to count: straight to the draw's message */
++        screen->openMessage(screen, 18, 0, 0, 1);
++        battle->phaseStep = 12;
++        return;
++    }
++#endif
+     side = battle->roundWinner;
+     if (battle->phaseTime & 1) {
+         items->screen->panels[side].wins = battle->sides[side].pile.wins + 1;
+@@ -1862,6 +1897,14 @@
          closeBattleResult(battle, screen);
          break;
      case 21:
@@ -15,7 +71,30 @@
          if (screen->windows[5].state == 0 && CARDGAME_stepHidePanels(battle, items)) {
              battle->phaseStep = 22;
              screen->openMessage(screen, battle->prize, 0, 0, 3);
-@@ -1978,6 +1986,15 @@
+@@ -1908,6 +1951,12 @@
+     battle->shufflePile(battle, pile->deckTop, pile->deckCount);
+     battle->keptCard = 0;
+     battle->keptCount = 0;
++#ifdef NATIVE
++    /* a drawn round is played again: the computer's script only goes to the third round */
++    if (roundDrawn(battle)) {
++        battle->round--;
++    }
++#endif
+     battle->sides[0].pile.apTotal = 0;
+     battle->sides[0].pile.hpTotal = 0;
+     battle->sides[1].pile.apTotal = 0;
+@@ -1917,6 +1966,9 @@
+ #if VERSION_EU || VERSION_JP
+     CARDGAME_findOpponentDeckLimits(battle, items);
+ #endif
++#ifdef NATIVE
++    shuffleOpponent(battle);
++#endif
+ }
+ 
+ /* Starts the step of battle message prevPhase (CARDGAME_battleMessages) */
+@@ -1978,6 +2030,15 @@
              break;
          case 1:
              if (items->screen->fadeState == 2) {

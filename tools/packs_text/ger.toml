@@ -561,4 +561,5 @@ strings = [
 	"{1} Karten fusionieren? {2} Kopien.",
 	"Vorher {1}, jetzt {2}",
 	"Fusioniert: {1}",
+	"Unentschieden: keiner punktet.",
 ]

@@ -561,4 +561,5 @@ strings = [
 	"Fuse {1} cards? {2} copies.",
 	"Was {1}, now {2}",
 	"Fused: {1}",
+	"A draw: the round is nobody's.",
 ]

@@ -143,7 +143,7 @@ enum { K_NUM, K_STR, K_ROWS };
 #define BINDINGS(X) \
     X("cardgame.me.shown", UI_T_NUM, 0, 1, "1: the player's (bottom) panel is in, or sliding in", K_NUM, O(sd[0].shown), 0, 0) \
     X("cardgame.me.ap", UI_T_NUM, 0, 999, "Its AP total", K_NUM, O(sd[0].ap), 0, 0) \
-    X("cardgame.me.hp", UI_T_NUM, 0, 999, "Its HP total", K_NUM, O(sd[0].hp), 0, 0) \
+    X("cardgame.me.hp", UI_T_NUM, -999, 999, "Its HP total", K_NUM, O(sd[0].hp), 0, 0) \
     X("cardgame.me.deck", UI_T_NUM, 0, 99, "Cards in its deck", K_NUM, O(sd[0].deck), 0, 0) \
     X("cardgame.me.hand", UI_T_NUM, 0, 99, "Cards in its hand", K_NUM, O(sd[0].hand), 0, 0) \
     X("cardgame.me.trash", UI_T_NUM, 0, 99, "Cards in its trash", K_NUM, O(sd[0].trash), 0, 0) \
@@ -153,7 +153,7 @@ enum { K_NUM, K_STR, K_ROWS };
     X("cardgame.me.blink[]", UI_T_NUM, 0, 1, "1: a part blinks (0-4 the colours, 5 trash, 6 deck, 7 hand, 8 AP, 9 HP)", K_NUM, O(sd[0].blink), sizeof(int), 10) \
     X("cardgame.foe.shown", UI_T_NUM, 0, 1, "1: the opponent's (top) panel is in, or sliding in", K_NUM, O(sd[1].shown), 0, 0) \
     X("cardgame.foe.ap", UI_T_NUM, 0, 999, "Its AP total", K_NUM, O(sd[1].ap), 0, 0) \
-    X("cardgame.foe.hp", UI_T_NUM, 0, 999, "Its HP total", K_NUM, O(sd[1].hp), 0, 0) \
+    X("cardgame.foe.hp", UI_T_NUM, -999, 999, "Its HP total", K_NUM, O(sd[1].hp), 0, 0) \
     X("cardgame.foe.deck", UI_T_NUM, 0, 99, "Cards in its deck", K_NUM, O(sd[1].deck), 0, 0) \
     X("cardgame.foe.hand", UI_T_NUM, 0, 99, "Cards in its hand", K_NUM, O(sd[1].hand), 0, 0) \
     X("cardgame.foe.trash", UI_T_NUM, 0, 99, "Cards in its trash", K_NUM, O(sd[1].trash), 0, 0) \

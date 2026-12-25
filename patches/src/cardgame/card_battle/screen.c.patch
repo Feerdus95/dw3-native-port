@@ -1,6 +1,6 @@
 --- a/src/cardgame/card_battle/screen.c
 +++ b/src/cardgame/card_battle/screen.c
-@@ -5,6 +5,95 @@
+@@ -5,6 +5,101 @@
  
  /* The card screen's task: makes its cursor and text windows, then each frame
     updates its blinkers, windows, sprites, gauges, background and panels */
@@ -59,6 +59,12 @@
 +            d.text2 = duelString(TEXT_FILE(TEXT_DECK_EDITOR), (screen->opponent + 1) / 2);
 +        } else if (screen->message.message != 0) {
 +            d.text = duelString(file, screen->message.message);
++            if (screen->message.message == 0x12 && g_card_fair_draw) {
++                TextTools tools;
++
++                initTextTools(&tools);
++                d.text = (const unsigned char *)tools.getString((void *)native_packs_text(LANGUAGE), NATIVE_CARD_DRAW_TEXT);
++            }
 +        }
 +        if (screen->message.prompt == 1) d.options = duelString(file, 0x18);
 +        else if (screen->message.prompt == 2 || screen->message.prompt == 3) d.options = duelString(file, 0x45), d.option2 = duelString(file, 0x46);
@@ -96,7 +102,7 @@
  void CARDGAME_updateScreen(CardScreen *screen, CardScreenItems *items) {
      switch (screen->state) {
      case 0:
-@@ -41,6 +130,9 @@
+@@ -41,6 +136,9 @@
          CARDGAME_updateGauges(screen, items);
          CARDGAME_drawBackground(screen);
          CARDGAME_updatePanels(screen, items);

@@ -1,0 +1,37 @@
+--- a/src/cardgame/card_battle/round.c
++++ b/src/cardgame/card_battle/round.c
+@@ -782,13 +782,17 @@
+     battle->effectStep.time = 0;
+     battle->effectStep.vars[0] = 0;
+     battle->effectStep.vars[1] = battle->sides[side].pile.apTotal;
+-    battle->effectStep.vars[2] = battle->sides[side ^ 1].pile.hpTotal << 8;
++    battle->effectStep.vars[2] = battle->sides[side ^ 1].pile.hpTotal * 256;
+     battle->sides[side ^ 1].pile.hpTotal -= battle->sides[side].pile.apTotal;
++#ifdef NATIVE
++    if (battle->sides[side ^ 1].pile.hpTotal < 0 && !g_card_fair_draw) { /* card_fair_draw: what is over counts */
++#else
+     if (battle->sides[side ^ 1].pile.hpTotal < 0) {
++#endif
+         battle->sides[side ^ 1].pile.hpTotal = 0;
+     }
+     if (battle->players[side].slotCount != 0) {
+-        battle->effectStep.vars[3] = (battle->effectStep.vars[2] - (battle->sides[side ^ 1].pile.hpTotal << 8)) / (battle->players[side].slotCount * 28 - 16);
++        battle->effectStep.vars[3] = (battle->effectStep.vars[2] - (battle->sides[side ^ 1].pile.hpTotal * 256)) / (battle->players[side].slotCount * 28 - 16);
+         if (battle->effectStep.vars[3] == 0) {
+             battle->effectStep.vars[3] = 1;
+         }
+@@ -842,11 +846,11 @@
+             screen->setPanelValue(screen, side, CARD_PANEL_AP, value);
+             if (battle->effectStep.time < battle->players[side].slotCount * 28) {
+                 battle->effectStep.vars[2] -= battle->effectStep.vars[3];
+-                if (battle->effectStep.vars[2] < battle->sides[other].pile.hpTotal << 8) {
+-                    battle->effectStep.vars[2] = battle->sides[other].pile.hpTotal << 8;
++                if (battle->effectStep.vars[2] < battle->sides[other].pile.hpTotal * 256) {
++                    battle->effectStep.vars[2] = battle->sides[other].pile.hpTotal * 256;
+                 }
+             } else {
+-                battle->effectStep.vars[2] = battle->sides[other].pile.hpTotal << 8;
++                battle->effectStep.vars[2] = battle->sides[other].pile.hpTotal * 256;
+             }
+             screen->setPanelValue(screen, other, CARD_PANEL_HP, battle->effectStep.vars[2] >> 8);
+         }

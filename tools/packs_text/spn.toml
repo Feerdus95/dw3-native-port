@@ -561,4 +561,5 @@ strings = [
 	"¿Fusionar {1} cartas? {2} copias.",
 	"Era {1}, ahora {2}",
 	"Fusionadas: {1}",
+	"Empate: nadie se lleva la ronda.",
 ]

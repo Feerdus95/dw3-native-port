@@ -561,4 +561,5 @@ strings = [
 	"Fondere {1} carte? {2} copie.",
 	"Era {1}, ora {2}",
 	"Fusioni: {1}",
+	"Pareggio: turno di nessuno.",
 ]

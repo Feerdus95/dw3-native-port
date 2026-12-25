@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fairer card battles** (Difficulty tab and the launcher, off by default). `card_random_hands`: the opponent's deck is shuffled, as yours is, instead of always drawing the same cards. `card_fair_draw`: HP goes under 0, so -1 beats -6, and a round that is still drawn is nobody's and is played again, instead of your loss. Reported by Netska; ideas by Fiore.
+
 - **WarGreymon's attacks end with a sudden cut** to the target, as DW3's own signatures do, instead of a pan. **Terra Force's ball** is bigger, fills at once, grows as it is thrown and no longer crosses WarGreymon's head. With the files already made, they have to be made again.
 - **WarGreymon's attacks have their elements**, with his Digital Card Battle attacks on: Terra Force is fire (it had none) and Great Tornado is wind, with less power so they hit as hard as before against an average enemy. Dramon Cutter does half again the damage to dragons and every -dramon (Machinedramon included), as the Dramon Killers do. The three attacks have new descriptions, and only Terra Force ends in fire: Great Tornado hits with the game's wind and Dramon Cutter with a plain blow.
 - **Damage and healing as numbers** with quick battle messages: they drop in over the Digimon, like in Final Fantasy VII, instead of a message (white damage, green HP, blue MP; one for each hit). Damage shows on the hit itself, with the HP bar, and the turn goes on without waiting for it. Idea by Fiore, who also asked for the shorter quick messages.
