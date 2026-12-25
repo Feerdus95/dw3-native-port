@@ -403,6 +403,7 @@ int native_wargreymon_scroll_begin(int id);
 int native_wargreymon_scroll(int id, int x, int y);
 int native_wargreymon_tech(void); /* Dramon Cutter's id, Great Tornado's the next (main/game/digimon.c, patched) */
 void native_wargreymon_setup(void);
+int native_wargreymon_dramon(int name_id); /* a -dramon the game gives another family than the dragons' */
 extern const char *g_give_tamer; /* --tamer SKILL=RANK,... (native_tamer_given) */
 extern int g_give_form; /* --give ID: the form is given to every partner on a load (a development aid) */
 /* listPartnerEntries into room for max ids, BladeGarurumon included when there is */

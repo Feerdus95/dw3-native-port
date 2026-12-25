@@ -1201,6 +1201,7 @@ static const uint8_t *const SOLAR_LASER_HELP[5] = {
 typedef struct {
     uint32_t index;
     const uint8_t *text;
+    int over; /* in place of the file's own string */
 } Add;
 
 /* a text file with the strings ADD names (past its last, in order of their indices), the ones between empty; NULL when it has
@@ -1233,7 +1234,7 @@ static uint8_t *with_strings(int fid, const Add *add, int n_add, long *size) {
         if (next < n_add && add[next].index == i) {
             str = add[next].text;
         }
-        if (i < n) {
+        if (i < n && !(next < n_add && add[next].index == i && add[next].over)) {
             str = f + rd32(f + 4 + 4 * i);
             len = strnlen((const char *)str, fsize - (str - f)) + 1;
         } else {
@@ -1248,8 +1249,8 @@ static uint8_t *with_strings(int fid, const Add *add, int n_add, long *size) {
     return out;
 }
 
-/* ASCII (letters, space, comma, full stop) in the game's glyphs: A-Z from 0x0E, a-z from 0x28, and a prefix 0x01 before
-   a space (01), a comma (04) and a full stop (05); 0 ends. Into OUT (room for 2 bytes a character) */
+/* ASCII (letters, space, comma, full stop, apostrophe) and á é í ñ ó (UTF-8) in the game's glyphs: A-Z from 0x0E, a-z from
+   0x28, and a prefix 0x01 before the rest; 0 ends. Into OUT (room for 2 bytes a character) */
 static uint8_t *glyphs(const char *s, uint8_t *out) {
     uint8_t *w = out;
 
@@ -1258,8 +1259,12 @@ static uint8_t *glyphs(const char *s, uint8_t *out) {
             *w++ = 0x0E + *s - 'A';
         } else if (*s >= 'a' && *s <= 'z') {
             *w++ = 0x28 + *s - 'a';
+        } else if ((uint8_t)*s == 0xC3 && s[1]) {
+            uint8_t c = (uint8_t)*++s;
+
+            *w++ = 0x01, *w++ = c == 0xA1 ? 0x5F : c == 0xA9 ? 0x51 : c == 0xAD ? 0x60 : c == 0xB1 ? 0x57 : 0x61;
         } else {
-            *w++ = 0x01, *w++ = *s == ',' ? 0x04 : *s == '.' ? 0x05 : 0x01;
+            *w++ = 0x01, *w++ = *s == ',' ? 0x04 : *s == '.' ? 0x05 : *s == '\'' ? 0x13 : 0x01;
         }
     }
     *w = 0;
@@ -1288,8 +1293,8 @@ const uint8_t *bladegaru_file(int fid, long *size) {
     if (t >= 0) {
         if (!made[t]) {
             int mods = native_mods_count(), i, k, n = 0;
-            Add *add = native_must(calloc(1 + 6 * mods + NATIVE_WARGREYMON_TECHS, sizeof *add), "the mods' texts");
-            uint8_t (*buf)[220] = native_must(calloc(1 + 6 * mods + NATIVE_WARGREYMON_TECHS, sizeof *buf), "the mods' texts"); /* two bytes a glyph, a space or a stop three */
+            Add *add = native_must(calloc(2 + 6 * mods + NATIVE_WARGREYMON_TECHS, sizeof *add), "the mods' texts");
+            uint8_t (*buf)[220] = native_must(calloc(2 + 6 * mods + NATIVE_WARGREYMON_TECHS, sizeof *buf), "the mods' texts"); /* two bytes a glyph, a space or a stop three */
 
             made[t] = 1;
             if (t >= 10) { /* the Digimon mods' names */
@@ -1300,6 +1305,14 @@ const uint8_t *bladegaru_file(int fid, long *size) {
                     }
                 }
             } else {
+                if (t >= 5 && native_wargreymon_on()) { /* Terra Force's help, over the game's: fire now (first: its index is low) */
+                    static const char *const TF[5] = {"Hurl a huge sphere of fire.", "Lance une énorme boule de feu.",
+                                                      "Lancia un'enorme sfera di fuoco.", "Wirft eine riesige Feuerkugel.",
+                                                      "Lanza una enorme esfera de fuego."};
+
+                    add[n].index = 88, add[n].over = 1, add[n].text = glyphs(TF[t - 5], buf[n]);
+                    n++;
+                }
                 add[n].index = SOLAR_LASER_TECH, add[n++].text = t < 5 ? SOLAR_LASER_NAME : SOLAR_LASER_HELP[t - 5];
                 for (k = 0; k < mods; k++) { /* and their techniques': names, then helps in the languages' order */
                     for (i = 0; i < 6; i++, n++) {
@@ -1312,10 +1325,10 @@ const uint8_t *bladegaru_file(int fid, long *size) {
                 for (k = 0; native_wargreymon_ready() && k < NATIVE_WARGREYMON_TECHS; k++, n++) {
                     static const char *const WG[NATIVE_WARGREYMON_TECHS][6] = {
                         /* name, then help: English, French, Italian, German, Spanish */
-                        {"Dramon Cutter", "Claw waves. Physical attack.", "Atq physique, lames de griffes.", "Lame di artigli, attacco fisico.",
-                         "Klauenwellen. Nahkampfangriff.", "Tajo de garras. Ataque fisico."},
-                        {"Great Tornado", "Tornado drill. Physical attack.", "Atq physique, tornade.", "Tornado, attacco fisico.",
-                         "Wirbelsturm. Nahkampfangriff.", "Tornado giratorio. Ataque fisico."},
+                        {"Dramon Cutter", "Claws that tear dragons apart.", "Des griffes tueuses de dragons.", "Artigli che squarciano i draghi.",
+                         "Klauen, die Drachen zerfetzen.", "Garras que destrozan dragones."},
+                        {"Great Tornado", "Charge as a whirling tornado.", "Charge en tornade tournoyante.", "Carica roteando come un tornado.",
+                         "Rast als Wirbelsturm ins Ziel.", "Embiste girando como un tornado."},
                     };
 
                     add[n].index = native_wargreymon_tech() + k;

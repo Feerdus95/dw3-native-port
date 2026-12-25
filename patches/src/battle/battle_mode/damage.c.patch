@@ -1,6 +1,21 @@
 --- a/src/battle/battle_mode/damage.c
 +++ b/src/battle/battle_mode/damage.c
-@@ -60,14 +60,27 @@
+@@ -41,7 +41,14 @@
+ 
+     result += FIGHTSTG_getElementBoost(result, tech->element);
+     if (tech->family >= FAMILY_FIRST) {
++#ifdef NATIVE
++        /* and the Dramon Killers against the Digimon named -dramon that fight as another family (platform/wargreymon.c) */
++        if (tech->family == target->family ||
++            (id == native_wargreymon_tech() &&
++             native_wargreymon_dramon(FIGHTSTG_battleTableFunc(BATTLE_SETUP.enemies[FIGHTSTG_battle.state.active[1]].fighter)->nameId))) {
++#else
+         if (tech->family == target->family) {
++#endif
+             result += result / 2;
+         }
+     } else {
+@@ -60,14 +67,27 @@
      } else if ((tech->script < 11 || tech->script > 12) && user->element != 0) {
          result += result * user->elementPower * 2 / target->resist[user->element - ELEMENT_FIRST];
      }
@@ -28,7 +43,7 @@
          if (result <= 0) {
              result = 0;
          }
-@@ -76,8 +89,8 @@
+@@ -76,8 +96,8 @@
          result = value * 5;
      }
  #if VERSION_EU || VERSION_JP
@@ -39,7 +54,7 @@
      }
  #endif
      return result;
-@@ -160,20 +173,39 @@
+@@ -160,20 +180,39 @@
          resist = target->resist[tech->element - ELEMENT_FIRST];
          if (resist < 100) {
              result = result * (400 - resist * 3) / 100;
@@ -79,7 +94,7 @@
          if (result <= 0) {
              result = 0;
          }
-@@ -182,8 +214,8 @@
+@@ -182,8 +221,8 @@
          result = power * 5;
      }
  #if VERSION_EU || VERSION_JP
@@ -90,7 +105,7 @@
      }
  #endif
      return result;
-@@ -294,8 +326,13 @@
+@@ -294,8 +333,13 @@
      return (value << 6) + stats->stats[BATTLE_STAT_WISDOM] * value / 8;
  #elif VERSION_EU || VERSION_JP
      result = (value << 6) + stats->stats[BATTLE_STAT_WISDOM] * value / 8;
@@ -106,7 +121,7 @@
      }
      return result;
  #endif
-@@ -318,8 +355,8 @@
+@@ -318,8 +362,8 @@
          value = fighter->maxHp * (RANDOM.next() % 5 + 4) / 128;
      }
  #if VERSION_EU || VERSION_JP

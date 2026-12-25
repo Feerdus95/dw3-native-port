@@ -36,6 +36,19 @@ int native_wargreymon_on(void) {
     return g_wargreymon_attacks && native_wargreymon_ready();
 }
 
+/* Maildramon, Ebidramon, Devidramon, Shadramon and Machinedramon by nameId, the game's two of some: the dragons' family has the rest */
+int native_wargreymon_dramon(int name_id) {
+    static const uint8_t IDS[] = {98, 187, 130, 204, 144, 160, 163};
+    size_t i;
+
+    for (i = 0; i < sizeof IDS; i++) {
+        if (IDS[i] == name_id) {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 /* the file of effect model ID, when it is one of these */
 int native_wargreymon_effect(int id, int *fid) {
     if (id < EFFECT || id >= EFFECT + EFFECTS || !native_wargreymon_on()) {
