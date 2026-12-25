@@ -3,6 +3,8 @@
 
 void first_run_wait(void);
 
+static int first_selectable(void);
+
 static void go(int screen)
 {
     g_app.screen = screen;
@@ -10,6 +12,9 @@ static void go(int screen)
     g_app.btn = 0;
     g_app.tabfocus = false;
     g_app.playtab = false;
+    if (screen == SC_SETTINGS) { /* not on a heading */
+        g_app.sel[screen] = first_selectable();
+    }
 }
 
 void go_home(void)
@@ -27,6 +32,13 @@ static int first_selectable(void)
         i++;
     }
     return i;
+}
+
+void screens_tab(int tab) /* a tab picked: its first row */
+{
+    g_app.tab = tab;
+    g_app.sel[SC_SETTINGS] = first_selectable();
+    g_app.scroll = 0;
 }
 
 /* Home has two levels. The bar: Play | Settings | Saves | Tools | Randomizer | Language, moved with
@@ -217,13 +229,13 @@ void screens_action(int a)
     if (g_app.screen == SC_RANDO && rando_page_action(a)) {
         return;
     }
-    if (g_app.tabfocus) { /* the tabs: Left/Right switch, Down goes back to the rows */
-        if (a == A_LEFT || a == A_RIGHT) {
-            a = a == A_RIGHT ? A_NEXT : A_PREV;
-        } else if (a == A_DOWN || a == A_OK) {
+    if (g_app.tabfocus) { /* the tabs, a column: Up/Down switch, Right or OK goes back to the rows */
+        if (a == A_UP || a == A_DOWN) {
+            a = a == A_DOWN ? A_NEXT : A_PREV;
+        } else if (a == A_RIGHT || a == A_OK) {
             g_app.tabfocus = false;
             return;
-        } else if (a == A_UP || a == A_CLEAR) {
+        } else if (a == A_LEFT || a == A_CLEAR) {
             return;
         }
     } else if (a == A_UP && g_app.screen == SC_SETTINGS && first_selectable() == g_app.sel[SC_SETTINGS]) {
@@ -277,8 +289,7 @@ void screens_action(int a)
     case A_PREV:
     case A_NEXT:
         if (g_app.screen == SC_SETTINGS) {
-            g_app.tab = (g_app.tab + (a == A_NEXT ? 1 : TAB_COUNT - 1)) % TAB_COUNT;
-            g_app.sel[SC_SETTINGS] = 0;
+            screens_tab((g_app.tab + (a == A_NEXT ? 1 : TAB_COUNT - 1)) % TAB_COUNT);
         }
         break;
     default: break;

@@ -275,7 +275,7 @@ int gl_init(SDL_Window *window) {
 
     GLS.vram_tex = gl_texture(GL_R16UI, VRAM_W, VRAM_H, GL_RED_INTEGER, GL_UNSIGNED_SHORT, GL_NEAREST);
     GLS.movie_tex = gl_texture(GL_RGBA8, VRAM_W, VRAM_H, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR);
-    GLS.menu_tex = gl_texture(GL_RGBA8, 1280, 960, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR);
+    GLS.menu_tex = gl_texture(GL_RGBA8, MENU_SURFACE_W, 960, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR);
     GL(glPixelStorei)(GL_UNPACK_ALIGNMENT, 1);
     if (!gl_post_init()) {
         return 0;

@@ -29,7 +29,7 @@ DX_FUNCS(X)
 GFX_DECLARE(dx) /* renderer.h's, dx_* (gfx.c calls them through GFX_D3D12) */
 
 #define FRAMES 2
-#define MENU_W 1280
+#define MENU_W MENU_SURFACE_W
 #define MENU_H 960
 #define BATCH 6144
 #define FIF 2 /* frames in flight */

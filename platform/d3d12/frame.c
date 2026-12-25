@@ -101,8 +101,8 @@ void dx_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
         vp[2] = vp[3] * aw / ah;
     }
     vp[0] = (w - vp[2]) / 2, vp[1] = (h - vp[3]) / 2;
-    menu_vp[2] = w * 3 > h * 4 ? h * 4 / 3 : w;
-    menu_vp[3] = w * 3 > h * 4 ? h : w * 3 / 4;
+    menu_vp[3] = w * 3 > h * 4 ? h : w * 3 / 4; /* its middle 4:3 as the window fits it, the sides past it */
+    menu_vp[2] = menu_vp[3] * MENU_W / MENU_H;
     menu_vp[0] = (w - menu_vp[2]) / 2, menu_vp[1] = (h - menu_vp[3]) / 2;
     if (d.x + d.w > VRAM_W) d.w = VRAM_W - d.x;
     if (d.y + d.h > VRAM_H) d.h = VRAM_H - d.y;

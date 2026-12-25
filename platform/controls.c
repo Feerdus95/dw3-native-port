@@ -6,6 +6,7 @@
 #include "platform.h"
 #include "options.h"
 #include "menu_skin.h"
+#include "menu_int.h"
 
 int g_icons = ICONS_PS5; /* native.ini; the game's own buttons by default */
 const char *const ICON_NAMES[ICONS_COUNT] = {ICON_KEY_LIST};
@@ -174,41 +175,43 @@ static float button(SDL_Renderer *r, int fam, int src, float x, float y, int cha
     return icon(r, pad_icon(r, fam, src), src == DPAD ? "D-pad" : pad_source_name(src), x, y, chars, draw);
 }
 
-/* "[icon][icon] text  [icon] text": the help line, the tabs' or the page's,
-   by keyboard or pad; its width */
+/* "[icon][icon] text  [icon] text": the help line, the menu's or the
+   controls page's, by keyboard or pad; its width */
 float controls_hint(SDL_Renderer *r, float x, float y, int draw) {
     static const struct {
-        int key, src;
-        const char *text;
+        short key, src, text;
     } PARTS[4][6] = {
-        {{SDL_SCANCODE_Q, 0, NULL}, {SDL_SCANCODE_E, 0, "tab"}, {SDL_SCANCODE_LEFT, 0, NULL}, {SDL_SCANCODE_RIGHT, 0, "set"}, {SDL_SCANCODE_ESCAPE, 0, "close"}},
-        {{0, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, NULL}, {0, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, "tab"}, {0, DPAD, "set"}, {0, SDL_GAMEPAD_BUTTON_EAST, "close"}},
-        {{SDL_SCANCODE_RETURN, 0, "set"}, {SDL_SCANCODE_DELETE, 0, "clear"}, {SDL_SCANCODE_ESCAPE, 0, "back"}},
-        {{0, SDL_GAMEPAD_BUTTON_SOUTH, "set"}, {0, SDL_GAMEPAD_BUTTON_NORTH, "clear"}, {0, SDL_GAMEPAD_BUTTON_EAST, "back"}},
+        {{SDL_SCANCODE_Q, 0, -1}, {SDL_SCANCODE_E, 0, S_M_CATEGORY}, {SDL_SCANCODE_LEFT, 0, -1}, {SDL_SCANCODE_RIGHT, 0, S_M_CHANGE}, {SDL_SCANCODE_R, 0, S_M_RESTORE}, {SDL_SCANCODE_ESCAPE, 0, S_M_CLOSE}},
+        {{0, SDL_GAMEPAD_BUTTON_LEFT_SHOULDER, -1}, {0, SDL_GAMEPAD_BUTTON_RIGHT_SHOULDER, S_M_CATEGORY}, {0, DPAD, S_M_CHANGE}, {0, SDL_GAMEPAD_BUTTON_WEST, S_M_RESTORE}, {0, SDL_GAMEPAD_BUTTON_EAST, S_M_CLOSE}},
+        {{SDL_SCANCODE_RETURN, 0, S_M_SET}, {SDL_SCANCODE_DELETE, 0, S_M_CLEAR}, {SDL_SCANCODE_ESCAPE, 0, S_M_CLOSE}},
+        {{0, SDL_GAMEPAD_BUTTON_SOUTH, S_M_SET}, {0, SDL_GAMEPAD_BUTTON_NORTH, S_M_CLEAR}, {0, SDL_GAMEPAD_BUTTON_EAST, S_M_CLOSE}},
     };
     int set = (s_open ? 2 : 0) + !keyboard_hints(), fam = family(), i;
+    const Lang *l = menu_lang();
     float x0 = x;
 
     if (s_open && s_capture) {
-        const char *text = s_slot < 2 ? "Press a key (Esc: cancel)" : "Press a button (Back: cancel)";
+        const char *text = l->s[s_slot < 2 ? S_PRESS_KEY : S_PRESS_PAD];
 
         if (draw) {
-            skin_ink(r, INK_DIM);
-            skin_text(r, x, y, text);
+            skin_ink(r, INK_TEXT2);
+            skin_utf8(r, x, y, 0.75f, 0, text);
         }
-        return skin_text_width(text);
+        return skin_utf8_width(0.75f, text);
     }
-    for (i = 0; i < 6 && (PARTS[set][i].key || PARTS[set][i].src || PARTS[set][i].text); i++) {
+    for (i = 0; i < 6 && (PARTS[set][i].key || PARTS[set][i].src || PARTS[set][i].text > 0); i++) {
         x += PARTS[set][i].key ? key(r, PARTS[set][i].key, x, y, 5, draw) : button(r, fam, PARTS[set][i].src, x, y, 5, draw);
-        if (PARTS[set][i].text != NULL) {
+        if (PARTS[set][i].text >= 0) {
+            const char *text = l->s[PARTS[set][i].text];
+
             if (draw) {
-                skin_ink(r, INK_DIM);
-                skin_text(r, x + 3, y, PARTS[set][i].text);
+                skin_ink(r, INK_TEXT2);
+                skin_utf8(r, x + 3, y - 1, 0.75f, 0, text);
             }
-            x += 3 + skin_text_width(PARTS[set][i].text) + 10;
+            x += 3 + skin_utf8_width(0.75f, text) + 9;
         }
     }
-    return x - x0 - 10;
+    return x - x0 - 9;
 }
 
 /* The face button a sprite of the game's text shows: a font icon at the
@@ -449,14 +452,15 @@ int controls_event(const SDL_Event *e) {
 /* In the menu's box (at x, y, w wide, rows lines of options): a title for the
    tab bar, then the lines, scrolled to keep the cursor in sight */
 void controls_draw(SDL_Renderer *r, float x, float y, float w, int rows) {
+    const Lang *l = menu_lang();
     int first = SDL_clamp(s_line - rows / 2, 0, LINES - rows), fam = family(), i, slot;
     int blink = (SDL_GetTicks() / 267) & 1;
 
     skin_ink(r, INK_LABEL);
-    skin_text(r, x + 10, y + 8, "Controls");
+    skin_utf8(r, x + 10, y + 7, 0.75f, 0, l->s[S_G_CONTROLS]);
     skin_ink(r, INK_HEAD);
-    skin_text(r, x + COL[0] + 14, y + 8, "Keyboard");
-    skin_text(r, x + COL[2] + 6, y + 8, "Pad");
+    skin_utf8(r, x + COL[0] + 14, y + 7, 0.75f, 0, l->s[S_KEYBOARD]);
+    skin_utf8(r, x + COL[2] + 6, y + 7, 0.75f, 0, l->s[S_GAMEPAD]);
     skin_rule(r, x + 4, x + w - 5, y + 21);
 
     for (i = 0; i < rows && first + i < LINES; i++) {
@@ -470,17 +474,17 @@ void controls_draw(SDL_Renderer *r, float x, float y, float w, int rows) {
         }
         skin_ink(r, INK_LABEL);
         if (bit < 0) {
-            skin_text(r, x + 26, ly, line == LINE_SWAP ? "Swap Triangle/Circle" : "Reset to defaults");
+            skin_utf8(r, x + 26, ly - 1, 0.75f, 0, l->s[line == LINE_SWAP ? S_SWAP : S_RESET]);
             if (line == LINE_SWAP) { /* on or off, so it shows it took */
-                const char *state = pad_swapped() ? "On" : "Off";
+                const char *state = l->s[pad_swapped() ? S_ON : S_OFF];
 
                 skin_ink(r, INK_VALUE);
-                skin_text(r, x + w - 12 - skin_text_width(state), ly, state);
+                skin_utf8(r, x + w - 12 - skin_utf8_width(0.75f, state), ly - 1, 0.75f, 0, state);
             }
             continue;
         }
         button(r, FAM_PS5, PLACE[bit], x + 10, ly, 1, 1);
-        skin_text(r, x + 26, ly, LABELS[bit]);
+        skin_utf8(r, x + 26, ly - 1, 0.75f, 0, bit >= 4 && !(bit >= 8 && bit < 12) ? l->s[S_B_UP + bit - (bit < 8 ? 4 : 8)] : LABELS[bit]);
         for (slot = 0; slot < 3; slot++) {
             float sx = x + COL[slot];
             int code = slot < 2 ? pad_keys(bit)[slot] : *pad_source(bit);

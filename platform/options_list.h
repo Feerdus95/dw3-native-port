@@ -1,6 +1,6 @@
 /* Every option native.ini keeps, once: the game reads and saves from this list (options.c), and the launcher shows and edits
-   from it (launcher/options.c). A new option is a row here, its variable, its row in the game's menu (menu.c) and in the
-   launcher's tabs (screens.c) with its texts, and its line in native.ini.example (tools/test_options.c checks that one).
+   from it (launcher/options.c). A new option is a row here, its variable, its row in options_menu.h,
+   its texts in launcher/lang_*.c and its line in native.ini.example (tools/test_options.c checks that one).
 
    OPTION(the launcher's O_ id, the key, its kind (options.h), the game's variable, default, least, most, step)
    OPTION_OWN: the same without a variable: the game reads and saves it by itself (main.c, menu.c).

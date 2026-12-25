@@ -3,6 +3,7 @@
 #include "platform.h"
 #include "../include/native_ui_minimap.h"
 #include "options.h"
+#include "../launcher/lang.h"
 
 static const struct {
     const char *key;
@@ -70,4 +71,21 @@ int option_write(int i, char *key, size_t ksize, char *value, size_t vsize) {
         SDL_snprintf(value, vsize, "%d", *OPT[i].var);
     }
     return 1;
+}
+
+int *option_var(int o, int *kind, int *def) {
+    static const struct {
+        int *var, kind, def;
+    } BY_ID[O_COUNT] = {
+#define OPTION(id, key, kind, var, def, min, max, step) [O_##id] = {&var, kind, def},
+#define OPTION_OWN(id, key, kind, def, min, max, step)
+#include "options_list.h"
+    };
+
+    if (o < 0 || o >= O_COUNT || BY_ID[o].var == NULL) {
+        return NULL;
+    }
+    *kind = BY_ID[o].kind;
+    *def = BY_ID[o].kind == K_PERCENT ? BY_ID[o].def * 32767 / 100 : BY_ID[o].def;
+    return BY_ID[o].var;
 }

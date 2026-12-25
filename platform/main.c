@@ -324,6 +324,9 @@ int main(int argc, char **argv) {
     if (argc == 2 && SDL_strcmp(argv[1], "--postcards") == 0) {
         return postcards_make();
     }
+    if (argc == 3 && SDL_strcmp(argv[1], "--menu-shot") == 0) {
+        return menu_shot(argv[2]);
+    }
     postcards_start();
     for (int i = 1; i + 1 < argc; i++) {
         if (SDL_strcmp(argv[i], "--field") == 0) {

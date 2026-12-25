@@ -89,7 +89,7 @@ void screens_mouse(int x, int y, bool clicked)
             const SDL_Rect t = tab_rect(i);
             if (x >= t.x && x < t.x + t.w && y >= t.y && y < t.y + t.h) {
                 g_app.tab = i;
-                g_app.sel[SC_SETTINGS] = 0;
+                screens_tab(i);
                 return;
             }
         }

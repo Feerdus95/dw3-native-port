@@ -1,5 +1,7 @@
 #include "menu_skin.h"
 #include "platform.h"
+#include "ui_game.h"
+#include "ui_int.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -10,6 +12,8 @@
 #define CHOSEN 0x14, 0x3B, 0x65
 #define MARK 0x34, 0xC5, 0xF4
 #define CUT 3
+
+static int redrawn(void);
 
 static void color(SDL_Renderer *r, Uint8 red, Uint8 green, Uint8 blue) {
     SDL_SetRenderDrawColor(r, red, green, blue, 255);
@@ -28,6 +32,16 @@ static void shape(SDL_Renderer *r, const SDL_FRect *box, float d, SDL_FColor c) 
 void skin_panel(SDL_Renderer *r, const SDL_FRect *box) {
     float right = box->x + box->w - 1, bottom = box->y + box->h - 1;
 
+    if (redrawn()) { /* a cyan edge, a dark one inside it, navy */
+        color(r, 0x00, 0xC5, 0xFF);
+        SDL_RenderFillRect(r, box);
+        color(r, 0x00, 0x00, 0x29);
+        SDL_RenderFillRect(r, &(SDL_FRect){box->x + 1, box->y + 1, box->w - 2, box->h - 2});
+        color(r, 0x0C, 0x0C, 0x58);
+        SDL_RenderFillRect(r, &(SDL_FRect){box->x + 2, box->y + 2, box->w - 4, box->h - 4});
+        return;
+    }
+
     shape(r, box, 0, (SDL_FColor){0x00 / 255.0f, 0x00 / 255.0f, 0x21 / 255.0f, 1}); /* FILL */
     color(r, BORDER);
     SDL_RenderLine(r, box->x, box->y, right, box->y);
@@ -43,22 +57,49 @@ void skin_panel_shadow(SDL_Renderer *r, const SDL_FRect *box) {
     skin_panel(r, box);
 }
 
+/* The classic-edit interface's look (its tokens.json), else the game's own */
+static int redrawn(void) {
+    return SDL_strcmp(g_ui_theme, "classic-edit") == 0;
+}
+
 void skin_rule(SDL_Renderer *r, float x0, float x1, float y) {
-    color(r, RULE);
-    SDL_RenderLine(r, x0, y, x1, y);
+    if (redrawn()) {
+        color(r, 0x2A, 0x3C, 0xB8);
+    } else {
+        color(r, RULE);
+    }
+    SDL_RenderFillRect(r, &(SDL_FRect){x0, y, x1 - x0, 1});
+}
+
+void skin_vrule(SDL_Renderer *r, float x, float y0, float y1) {
+    if (redrawn()) {
+        color(r, 0x2A, 0x3C, 0xB8);
+    } else {
+        color(r, RULE);
+    }
+    SDL_RenderFillRect(r, &(SDL_FRect){x, y0, 1, y1 - y0});
 }
 
 void skin_row(SDL_Renderer *r, const SDL_FRect *bar) {
     SDL_FRect mark = {bar->x, bar->y, 2, bar->h};
 
+    if (redrawn()) { /* a blue bar going darker down, with a cyan rim */
+        int i;
+
+        for (i = 0; i < (int)bar->h; i++) {
+            float t = i / bar->h;
+
+            color(r, (Uint8)(0x20 - 0x20 * t), (Uint8)(0x30 - 0x28 * t), (Uint8)(0xD0 - 0x24 * t));
+            SDL_RenderFillRect(r, &(SDL_FRect){bar->x, bar->y + i, bar->w, 1});
+        }
+        color(r, 0x00, 0xC5, 0xFF);
+        SDL_RenderRect(r, bar);
+        return;
+    }
     color(r, CHOSEN);
     SDL_RenderFillRect(r, bar);
     color(r, MARK);
     SDL_RenderFillRect(r, &mark);
-}
-
-void skin_tab(SDL_Renderer *r, const SDL_FRect *plate) {
-    skin_row(r, plate);
 }
 
 void skin_thumb(SDL_Renderer *r, const SDL_FRect *thumb) {
@@ -69,9 +110,18 @@ void skin_thumb(SDL_Renderer *r, const SDL_FRect *thumb) {
 void skin_ink(SDL_Renderer *r, int which) {
     switch (which) {
     case INK_DIM: color(r, 0x8A, 0x8A, 0xB8); break;
-    case INK_HEAD: color(r, 0x6B, 0x6B, 0xD6); break;
+    case INK_HEAD:
+        if (redrawn()) {
+            color(r, 0xFF, 0xB0, 0x2E);
+        } else {
+            color(r, 0x8C, 0x8C, 0xF0);
+        }
+        break;
     case INK_VALUE: color(r, 0x91, 0xDB, 0xB6); break; /* the Digilog's "done" green */
     case INK_NOTE: color(r, 0x34, 0xC5, 0xF4); break;
+    case INK_OFF: color(r, 0x70, 0x70, 0x80); break;
+    case INK_CHANGED: color(r, 0xFF, 0xD8, 0x4A); break;
+    case INK_TEXT2: color(r, 0xBD, 0xD8, 0xFF); break;
     default: color(r, 255, 255, 255); break;
     }
 }
@@ -403,4 +453,149 @@ void skin_text(SDL_Renderer *r, float x, float y, const char *s) {
     SDL_GetRenderDrawColor(r, &red, &green, &blue, &alpha);
     SDL_SetTextureColorMod(cache[i].t, red, green, blue);
     SDL_RenderTexture(r, cache[i].t, NULL, &(SDL_FRect){x, y - PAD_TOP, (float)cache[i].w, LINE_H});
+}
+
+/* UTF-8 in the game's font at a scale, from the disc's copy (ui_disc.c): the accents of its five languages with it.
+   y: the line's top; a line is SKIN_LINE * scale high. Kept as textures. */
+static unsigned next_cp(const char **s) {
+    const unsigned char *p = (const unsigned char *)*s;
+    unsigned c = *p++;
+    int more = c >= 0xF0 ? 3 : c >= 0xE0 ? 2 : c >= 0xC0 ? 1 : 0;
+
+    c &= more ? 0x3F >> more : 0xFF;
+    while (more-- && (*p & 0xC0) == 0x80) {
+        c = c << 6 | (*p++ & 0x3F);
+    }
+    *s = (const char *)p;
+    return c;
+}
+
+static int glyph_of_cp(unsigned cp, UiDiscGlyph *g) {
+    if (cp == 0xC9 || cp == 0xC0) { /* É and À are drawn as small letters in the game's font */
+        cp = cp == 0xC9 ? 'E' : 'A';
+    }
+    return cp != ' ' && ui_disc_glyph(1, 0, cp, g);
+}
+
+/* the pixels the line takes at scale 1; into px (stride wide, SKIN_LINE + PAD_TOP high) unless NULL */
+static int put_line(const char *s, uint32_t *px, int stride) {
+    static UiDiscGlyph g;
+    int pen = 0, x, y;
+
+    while (*s) {
+        unsigned cp = next_cp(&s);
+
+        if (!glyph_of_cp(cp, &g)) {
+            pen += SPACE;
+            continue;
+        }
+        for (y = 0; px != NULL && y < g.h; y++) {
+            for (x = 0; x < g.w; x++) {
+                uint32_t c = g.px[y * UI_DISC_CELL + x], a = c >> 24;
+                int tx = pen + g.dx + x, ty = PAD_TOP + g.dy + y;
+
+                if (a != 0 && tx >= 0 && tx < stride && ty >= 0 && ty < SKIN_LINE + 2 * PAD_TOP) { /* the brightness only: the ink tints it */
+                    uint32_t l = SDL_max(SDL_max(c & 255, c >> 8 & 255), c >> 16 & 255);
+
+                    px[ty * stride + tx] = l | l << 8 | l << 16 | a << 24;
+                }
+            }
+        }
+        pen += g.advance;
+    }
+    return pen;
+}
+
+float skin_utf8_width(float scale, const char *s) {
+    if (!ui_disc_font_ok()) {
+        return 8.0f * SDL_strlen(s);
+    }
+    return put_line(s, NULL, 0) * scale;
+}
+
+void skin_utf8(SDL_Renderer *r, float x, float y, float scale, float clip, const char *s) {
+    enum { SLOTS = 128 };
+    static struct {
+        char s[128];
+        SDL_Renderer *r;
+        SDL_Texture *t;
+        int w;
+    } cache[SLOTS];
+    static int used;
+    Uint8 red, green, blue, alpha;
+    int i, w;
+
+    if (s[0] == 0) {
+        return;
+    }
+    if (SDL_strlen(s) >= sizeof cache[0].s || !ui_disc_font_ok()) {
+        SDL_RenderDebugText(r, x, y, s);
+        return;
+    }
+    for (i = 0; i < used && (cache[i].r != r || SDL_strcmp(cache[i].s, s) != 0); i++) {
+    }
+    if (i == used) {
+        SDL_Surface *surf;
+
+        if (used == SLOTS) { /* full: start over */
+            for (i = 0; i < SLOTS; i++) {
+                SDL_DestroyTexture(cache[i].t);
+            }
+            used = 0;
+        }
+        w = put_line(s, NULL, 0) + 4;
+        surf = SDL_CreateSurface(w, SKIN_LINE + 2 * PAD_TOP, SDL_PIXELFORMAT_ABGR8888);
+        if (surf == NULL) {
+            return;
+        }
+        SDL_ClearSurface(surf, 0, 0, 0, 0);
+        put_line(s, surf->pixels, surf->pitch / 4);
+        SDL_strlcpy(cache[used].s, s, sizeof cache[used].s);
+        cache[used].r = r;
+        cache[used].w = w;
+        cache[used].t = SDL_CreateTextureFromSurface(r, surf);
+        SDL_DestroySurface(surf);
+        if (cache[used].t != NULL) {
+            SDL_SetTextureScaleMode(cache[used].t, SDL_SCALEMODE_NEAREST);
+        }
+        i = used++;
+    }
+    if (cache[i].t != NULL) {
+        float cw = clip > 0 ? SDL_min((float)cache[i].w, clip / scale) : cache[i].w;
+        SDL_FRect src = {0, 0, cw, SKIN_LINE + 2 * PAD_TOP}, dst = {x, y - PAD_TOP * scale, cw * scale, src.h * scale};
+
+        SDL_GetRenderDrawColor(r, &red, &green, &blue, &alpha);
+        SDL_SetTextureColorMod(cache[i].t, red, green, blue);
+        SDL_RenderTexture(r, cache[i].t, &src, &dst);
+    }
+}
+
+int skin_wrap(SDL_Renderer *r, float x, float y, float scale, float width, float step, int most, const char *s) {
+    char line[128] = "", word[96], next[128];
+    int lines = 0, n;
+
+    while (*s) {
+        for (n = 0; s[n] != 0 && s[n] != ' '; n++) {
+        }
+        SDL_snprintf(word, SDL_min((size_t)n + 1, sizeof word), "%s", s);
+        s += n;
+        s += *s == ' ';
+        SDL_snprintf(next, sizeof next, "%s%s%s", line, line[0] ? " " : "", word);
+        if (line[0] != 0 && skin_utf8_width(scale, next) > width) {
+            if (r != NULL && lines < most) {
+                skin_utf8(r, x, y + lines * step, scale, 0, line);
+            }
+            lines++;
+            SDL_strlcpy(line, word, sizeof line);
+        } else {
+            SDL_strlcpy(line, next, sizeof line);
+        }
+    }
+    if (line[0] != 0) {
+        if (r != NULL && lines < most) {
+            skin_utf8(r, x, y + lines * step, scale, 0, line);
+        }
+        lines++;
+    }
+    return lines;
 }

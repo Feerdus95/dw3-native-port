@@ -202,3 +202,4 @@ bool option_is_switch(int o) { return DEF[o].kind == K_BOOL; }
 int option_unit(int o) { return DEF[o].step; }
 bool option_is_off(int o) { return (DEF[o].kind == K_BOOL && !s_value[o]); }
 int option_int(int o) { return s_value[o]; }
+bool option_changed(int o) { return s_value[o] != DEF[o].def; }

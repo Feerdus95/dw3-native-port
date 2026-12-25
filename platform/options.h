@@ -24,4 +24,7 @@ static inline int option_rate_step(int kind, int v, int dir) {
     return list[(i + (dir < 0 ? 4 : 1)) % 5];
 }
 
+/* The variable of an option by its O_ id (launcher/lang.h), its kind and default; NULL for one without (options.c) */
+int *option_var(int o, int *kind, int *def);
+
 #endif

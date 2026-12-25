@@ -422,8 +422,9 @@ def main():
 
     platform = []
     renderer = sorted(p for d in (("gl", "d3d12") if X64 else ("gl",)) for p in (NATIVE / "platform" / d).glob("*.c"))  # behind renderer.h, gfx.c
-    for src in sorted((NATIVE / "platform").glob("*.c")) + renderer:
-        rel = src.relative_to(NATIVE / "platform")
+    texts = sorted((NATIVE / "launcher").glob("lang_*.c"))  # the launcher's strings: the options menu reads them
+    for src in sorted((NATIVE / "platform").glob("*.c")) + renderer + texts:
+        rel = src.relative_to(NATIVE / "launcher" if src in texts else NATIVE / "platform")
         obj = OUT / "platform" / rel.with_suffix(".o")
         obj.parent.mkdir(parents=True, exist_ok=True)
         deps = [src, *(NATIVE / "platform").glob("*.h"), *(NATIVE / "include").glob("*.h"), *src.parent.glob("*.h")]

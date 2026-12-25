@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **A new options menu.** On a wide screen: categories on the left, their options under headings, and on the right what the chosen one does and its default; in 4:3, one column with the explanation under it. It is in the game's language (English, Spanish, French, German or Italian) instead of English alone, follows the Original or Classic-edit interface, marks with a yellow dot what you changed and puts an option back with Square / X (R). "Mods" is split into Interface, Battle, Cards and World. The launcher's Settings have the same categories, in a column on the left, with the same headings and dots.
+
 - **Fairer card battles** (Difficulty tab and the launcher, off by default). `card_random_hands`: the opponent's deck is shuffled, as yours is, instead of always drawing the same cards. `card_fair_draw`: HP goes under 0, so -1 beats -6, and a round that is still drawn is nobody's and is played again, instead of your loss. Reported by Netska; ideas by Fiore.
 
 - **WarGreymon's attacks end with a sudden cut** to the target, as DW3's own signatures do, instead of a pan. **Terra Force's ball** is bigger, fills at once, grows as it is thrown and no longer crosses WarGreymon's head. With the files already made, they have to be made again.

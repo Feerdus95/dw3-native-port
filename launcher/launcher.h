@@ -4,7 +4,7 @@
 #include <SDL3/SDL.h>
 #include <stdbool.h>
 
-enum { SCREEN_W = 480, SCREEN_H = 270, LANGS = 5, LINE_H = 12, ROW_H_PIXELS = 13 };
+enum { SCREEN_W = 480, SCREEN_H = 270, LINE_H = 12, ROW_H_PIXELS = 13 };
 
 /* the old first-run screen's palette: every colour on screen comes from here */
 enum {
@@ -35,47 +35,7 @@ void triangle(int x, int y, int half, int dir, Uint32 colour);   /* dir: -1 left
 void art_icon(int x, int y); /* icon.c: the bar's DW3 badge */
 void art_flag(int x, int y, int lang); /* 16x10: en, es, fr, de, it */
 
-/* lang_*.c */
-enum {
-#define OPTION(id, key, kind, var, def, min, max, step) O_##id,
-#define OPTION_OWN(id, key, kind, def, min, max, step) O_##id,
-#include "options_list.h"
-    O_COUNT
-};
-enum {
-    S_TAGLINE, S_FAN,
-    S_PLAY, S_PLAY_D, S_SETTINGS, S_SETTINGS_D, S_TOOLS, S_TOOLS_D, S_LANGUAGE, S_LANGUAGE_D, S_QUIT, S_QUIT_D,
-    S_RELEASE, S_RELEASE_D, S_U_CLOSE_GAME, S_READY, S_DISC_OK, S_VERSION,
-    S_BROWSE, S_NEED, S_ONCE, S_DROP, S_OR, S_ISO, S_KEYS, S_READING, S_CANCEL,
-    S_E_OPEN, S_E_GAME, S_E_BAD, S_E_WRITE, S_E_READ, S_E_TRUNCATED, S_E_CUE, S_E_SPACE, S_SEE_LOG,
-    S_DISPLAY, S_GRAPHICS, S_INPUT, S_MODS, S_DIGIMON, S_DIFFICULTY, S_RANDO, S_RANDO_D, S_PLAYABLE, S_RESET, S_RESET_D, S_SWAP, S_SWAP_D, S_ON, S_OFF, S_AUTO, S_UNSET, S_KEYBOARD, S_MUTE, S_PAUSE, S_DV_BOTH, S_DV_BAR, S_DV_NUMBER, S_SCREEN,
-    S_BACK, S_BACK_D, S_FOLDER, S_FOLDER_D, S_LOG, S_LOG_D, S_VIEWER, S_VIEWER_D, S_EDITOR, S_EDITOR_D, S_STUDIO, S_STUDIO_D, S_STUDIO_MISSING, S_CHECK, S_CHECK_D,
-    S_CHECKING, S_UP_TO_DATE, S_CHECK_FAILED, S_GAME_RUNNING, S_GAME_FAILED, S_NO_EXE, S_SAVE_FAILED, S_NO_LOG,
-    S_HINT_MENU, S_HINT_SETTINGS, S_HINT_RANDO,
-    S_CREDITS, S_CREDITS_D, S_BUTTONS, S_GAMEPAD, S_BIND_D, S_PRESS_KEY, S_PRESS_PAD,
-    S_B_UP, S_B_RIGHT, S_B_DOWN, S_B_LEFT, S_B_TRIANGLE, S_B_CIRCLE, S_B_CROSS, S_B_SQUARE,
-    S_T_GET, S_T_OPEN, S_T_SETUP, S_T_DOWNLOADING, S_T_UNPACKING, S_T_PREPARING, S_T_READY, S_T_FAILED, S_T_CANCELLED, S_T_NO_START, S_T_BUSY, S_T_NEED_DISC,
-    S_T_UPDATE, S_T_UPDATE_D, S_T_UPDATED, S_T_CLOSE_IT,
-    S_FSR_DLL, S_FSR_DLL_D, S_FSR_HAVE, S_FSR_DONE, S_DS_DLL, S_DS_DLL_D, S_DS_DONE, S_DLSS_DLL, S_DLSS_DLL_D, S_DLSS_DONE,
-    S_WG, S_WG_D, S_WG_DONE, S_WG_NOT_DISC, S_WG_FAILED,
-    S_TEAM, S_LAST_SAVE, S_LEVEL, S_NO_TEAM,
-    S_SAVES, S_SAVES_D, S_EXPORT, S_EXPORT_D, S_IMPORT, S_IMPORT_D, S_UNDO, S_UNDO_D, S_SV_FOLDER, S_SV_FOLDER_D,
-    S_SV_SLOT, S_SV_EMPTY, S_SV_DAMAGED, S_SV_NONE, S_SV_OK, S_SV_STALE, S_SV_NEWER, S_SV_BAD, S_SV_NOCARD,
-    S_RN_SEED, S_RN_PREV, S_RN_PREV_D, S_RN_NEW, S_RN_NEW_D, S_RN_COPY, S_RN_COPY_D, S_RN_PASTE, S_RN_PASTE_D, S_RN_SPOILER, S_RN_SPOILER_D, S_RN_RESET, S_RN_RESET_D,
-    S_RN_COPIED, S_RN_PASTED, S_RN_BAD, S_RN_NO_SPOILER,
-    S_RP_TEAM, S_RP_TEAM_D, S_RP_FIGHTS, S_RP_FIGHTS_D, S_RP_GAINS, S_RP_GAINS_D, S_RP_MAPS, S_RP_MAPS_D, S_RP_SHOPS, S_RP_SHOPS_D, S_RP_CARDS, S_RP_CARDS_D, S_RP_RUN, S_RP_RUN_D,
-    S_SV_EXPORTED, S_SV_IMPORTED, S_SV_WARN, S_SV_REJECT, S_SV_RESTORED, S_SV_NO_BACKUP, S_SV_FAILED,
-    S_COUNT
-};
-typedef struct { const char *name, *desc; } Text;
-typedef struct {
-    const char *name;
-    const char *s[S_COUNT];
-    Text option[O_COUNT];
-} Lang;
-extern const Lang LANG_EN, LANG_ES, LANG_FR, LANG_DE, LANG_IT;
-extern const Lang *const LANG_TABLE[LANGS];
-extern const char *const LANG_CODES[LANGS];
+#include "lang.h"
 
 /* paths.c: the folders, the log, and ini files that keep what they don't touch */
 typedef struct { const char *key, *value; bool done; } IniEdit; /* value NULL: the line goes */
@@ -99,6 +59,7 @@ void option_step(int option, int dir);
 void option_value(int option, const Lang *lang, char *out, int size);
 bool option_is_off(int option);
 int option_int(int option); /* its value as kept */
+bool option_changed(int option); /* not its default */
 void option_set(int option, int value); /* within its limits */
 bool option_is_switch(int option); /* on or off, nothing else */
 int option_unit(int option); /* what a step adds */
@@ -222,7 +183,7 @@ int release_finished_manual(void); /* once after a manual check: a string to sho
 int release_selftest(void);
 
 /* screens.c: what's on screen */
-enum { TAB_COUNT = 6 };
+enum { TAB_COUNT = 9 };
 enum { R_ACTION, R_OPTION, R_LANGUAGE, R_HEADING, R_BIND, R_END };
 enum { SC_HOME, SC_SETTINGS, SC_TOOLS, SC_SAVES, SC_RANDO, SC_COUNT };
 enum { ST_READY, ST_NO_GAME, ST_ERROR };
@@ -258,6 +219,7 @@ void screens_draw(void);
 /* input.c: what's done with it */
 enum { A_NONE, A_UP, A_DOWN, A_LEFT, A_RIGHT, A_OK, A_BACK, A_PREV, A_NEXT, A_CLEAR };
 void screens_action(int action);
+void screens_tab(int tab);
 void activate(int id); /* a button's id (S_*) pressed */
 void go_home(void);
 void screens_mouse(int x, int y, bool clicked); /* mouse.c */

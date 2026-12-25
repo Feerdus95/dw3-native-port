@@ -122,10 +122,15 @@ int video_init(int scale, int fullscreen) {
         LOG("renderer: failed, OpenGL instead");
     }
     /* the menu in 320x240 units, four times as fine: its icons sharp */
-    s_menu = SDL_CreateSurface(1280, 960, SDL_PIXELFORMAT_ABGR8888);
+    s_menu = SDL_CreateSurface(MENU_SURFACE_W, 960, SDL_PIXELFORMAT_ABGR8888);
     s_menu_renderer = SDL_CreateSoftwareRenderer(s_menu);
     SDL_SetRenderScale(s_menu_renderer, 4, 4);
+    video_menu_viewport(s_menu_renderer);
     return 1;
+}
+
+void video_menu_viewport(SDL_Renderer *r) {
+    SDL_SetRenderViewport(r, &(SDL_Rect){MENU_SIDE, 0, 320, 240});
 }
 
 SDL_Window *video_window(void) {

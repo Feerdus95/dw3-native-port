@@ -1,7 +1,7 @@
 /* --check: every string of every language exists and fits where it is drawn. */
 #include "launcher.h"
 
-enum { DESC_W = SCREEN_W - 48, DESC_LINES = 4, ZONE_W = 340, BUTTON_W = 120, PICKER_W = 60, BOTTOM_W = SCREEN_W - 16, MENU_W = 160, STATUS_W = 224, LABEL_W = 270, TOOL_VALUE_W = 200, BIND_NAME_W = 100, UPDATE_W = 150 };
+enum { DESC_W = SCREEN_W - 48, DESC_LINES = 4, ZONE_W = 340, BUTTON_W = 120, PICKER_W = 60, BOTTOM_W = SCREEN_W - 16, MENU_W = 160, STATUS_W = 224, LABEL_W = 230, TOOL_VALUE_W = 200, BIND_NAME_W = 100, UPDATE_W = 150 };
 
 static const short DESCRIPTIONS[] = {S_PLAY_D, S_SETTINGS_D, S_TOOLS_D, S_LANGUAGE_D, S_QUIT_D, S_RELEASE_D,
                                      S_RESET_D, S_BACK_D, S_CREDITS_D, S_FOLDER_D, S_LOG_D, S_VIEWER_D, S_EDITOR_D, S_STUDIO_D, S_STUDIO_MISSING, S_CHECK_D,
@@ -103,12 +103,8 @@ static void check_lang(const Lang *l)
     if (!home_fits(l)) {
         fail(l, "home screen", l->s[S_READY]);
     }
-    int tabs = 0;
     for (int i = S_DISPLAY; i <= S_DIFFICULTY; i++) {
-        tabs += text_width(l->s[i], 1) + 18;
-    }
-    if (tabs > DESC_W) {
-        fail(l, "tabs", l->s[S_DISPLAY]);
+        check_width(l, "tab", l->s[i], 92 - 14); /* screens.c's column, less its padding and mark */
     }
 }
 

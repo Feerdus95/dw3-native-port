@@ -51,6 +51,12 @@ void menu_toggle(void);
 void native_quit(void); /* the field menu's Quit (include/native.h): saves the menu's changes, then exits */
 int menu_event(const union SDL_Event *e); /* 1: the menu's */
 void menu_draw(struct SDL_Renderer *r);
+int menu_shot(const char *dir);  /* --menu-shot: its pictures and self-test */
+/* The overlay's surface is MENU_SURFACE_W x 960, 4 pixels a unit: a wide window's menu takes all 428 units; the
+   rest draws in the 320 in the middle (video_menu_viewport) */
+#define MENU_SURFACE_W 1712
+#define MENU_SIDE ((MENU_SURFACE_W / 4 - 320) / 2)
+void video_menu_viewport(struct SDL_Renderer *r);
 void set_fps(int sixty); /* the game's 60 Hz mode on or off */
 
 #include "renderer.h" /* the drawing on the graphics card (gl.c) */
