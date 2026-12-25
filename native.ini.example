@@ -216,7 +216,7 @@ blast_manual = 0
 tech_power = 0
 
 # 1: battles show who acts next, four portraits under the partner's picture: the turn now, with the gold edge, and the three after
-# it. With the cursor on a technique or an item that changes a speed, arrows say who would act sooner or later. In both interfaces.
+# it. With the cursor on a technique or an item that changes a speed, the portraits slide to the order it would leave. In both interfaces.
 turn_order = 0
 
 # 1: player techniques with prepared scripts 9/13 use the projectile, launch,

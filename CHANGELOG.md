@@ -3,7 +3,7 @@
 ## Unreleased
 
 - **BladeGarurumon lies flat when knocked out**: its front paws and head stayed in the air.
-- **The turn order has its own panel** (classic-edit): the four portraits sit in a frame under the camera's window, with pointers from one turn to the next, instead of floating over the battle.
+- **The turn order has its own panel** (classic-edit): the four portraits sit in a frame under the camera's window, with pointers from one turn to the next, instead of floating over the battle. With the cursor on a command that changes a speed, the portraits slide to the order it would leave (in both interfaces); the sooner and later arrows are gone.
 
 ## v2.2.1
 

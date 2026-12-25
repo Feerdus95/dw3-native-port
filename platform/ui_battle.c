@@ -90,14 +90,38 @@ void native_ui_partner_info(const NativeUiInfo *i) {
     s_info_at = ui_ticks();
 }
 
-static int s_turn[3][NUI_TURNS]; /* species, foe, move */
-static Uint64 s_turn_at;
-void native_ui_turns(const int species[NUI_TURNS], const int foe[NUI_TURNS], const int move[NUI_TURNS]) {
-    SDL_memcpy(s_turn[0], species, sizeof s_turn[0]), SDL_memcpy(s_turn[1], foe, sizeof s_turn[1]), SDL_memcpy(s_turn[2], move, sizeof s_turn[2]);
+/* A change of the turns' order while the strip is up: each turn (a side's first, second...) slides from the place it had */
+#define SLIDE_MS 260
+static int s_turn[2][NUI_TURNS]; /* species, foe */
+static int s_from[NUI_TURNS];    /* slots x 100 from its place when the order changed; 400 for one that wasn't shown */
+static Uint64 s_turn_at, s_slide_at;
+
+static int turn_shift(int i) {
+    float left = 1 - (float)SDL_min(ui_ticks() - s_slide_at, (Uint64)SLIDE_MS) / SLIDE_MS;
+
+    return (int)(s_from[i] * left * left * left);
+}
+
+void native_ui_turns(const int species[NUI_TURNS], const int foe[NUI_TURNS]) {
+    int from[NUI_TURNS], i, j, k;
+
+    if (ui_ticks() - s_turn_at >= HUD_MS) {
+        SDL_zeroa(s_from);
+    } else if (SDL_memcmp(s_turn[1], foe, sizeof s_turn[1]) != 0) {
+        for (i = 0; i < NUI_TURNS; i++) {
+            for (k = 0, j = 0; j < i; j++) k += foe[j] == foe[i];
+            for (j = 0; j < NUI_TURNS && (s_turn[1][j] != foe[i] || k-- > 0); j++) {
+            }
+            from[i] = (j < NUI_TURNS ? j * 100 + turn_shift(j) : NUI_TURNS * 100) - i * 100;
+        }
+        SDL_memcpy(s_from, from, sizeof s_from);
+        s_slide_at = ui_ticks();
+    }
+    SDL_memcpy(s_turn[0], species, sizeof s_turn[0]), SDL_memcpy(s_turn[1], foe, sizeof s_turn[1]);
     s_turn_at = ui_ticks();
 }
 
-enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_BLAST_BUTTON, B_TURNS, B_TURN_SPECIES, B_TURN_FOE, B_TURN_MOVE, B_NAME, B_FOE_NAME, B_FLAG, B_FOE_FLAG = B_FLAG + 6, B_ALLY = B_FOE_FLAG + 6, B_ALLY_STATE, B_ALLY_ACTIVE, B_PARTY, B_PARTY_HEALTH, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_FOE_PARTY, B_FOE_PARTY_HEALTH, B_TAGS, B_ATTRIBUTE, B_ELEMENT, B_WEAKS, B_WEAK, B_WEAK_LABEL, B_FOE_TAGS, B_FOE_ATTRIBUTE, B_FOE_ELEMENT, B_FOE_WEAKS, B_FOE_WEAK, B_FOE_WEAK_LABEL, B_MATCHUP, B_MATCHUP_LABEL, B_ELEMENT_ID, B_FOE_ELEMENT_ID, B_ATTRIBUTE_ID, B_FOE_ATTRIBUTE_ID, B_SPECIES, B_FOE_SPECIES, B_FOE_WEAK_ELEM, B_FOE_WEAK_ELEM_ICON, B_FOE_WEAK_ELEM_ID, B_HP_LABEL, B_MP_LABEL, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_DV_GAIN, B_REP_DV_MIXED, B_REP_DV_STYLE, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 32 };
+enum { B_HP, B_HP_MAX, B_FOE_HP, B_FOE_HP_MAX, B_MP, B_MP_MAX, B_FOE_MP, B_FOE_MP_MAX, B_LEVEL, B_FOE_LEVEL, B_GAUGE, B_GAUGE_FULL, B_BLAST_BUTTON, B_TURNS, B_TURN_SPECIES, B_TURN_FOE, B_TURN_SHIFT, B_NAME, B_FOE_NAME, B_FLAG, B_FOE_FLAG = B_FLAG + 6, B_ALLY = B_FOE_FLAG + 6, B_ALLY_STATE, B_ALLY_ACTIVE, B_PARTY, B_PARTY_HEALTH, B_FOE, B_FOE_STATE, B_FOE_ACTIVE, B_FOE_PARTY, B_FOE_PARTY_HEALTH, B_TAGS, B_ATTRIBUTE, B_ELEMENT, B_WEAKS, B_WEAK, B_WEAK_LABEL, B_FOE_TAGS, B_FOE_ATTRIBUTE, B_FOE_ELEMENT, B_FOE_WEAKS, B_FOE_WEAK, B_FOE_WEAK_LABEL, B_MATCHUP, B_MATCHUP_LABEL, B_ELEMENT_ID, B_FOE_ELEMENT_ID, B_ATTRIBUTE_ID, B_FOE_ATTRIBUTE_ID, B_SPECIES, B_FOE_SPECIES, B_FOE_WEAK_ELEM, B_FOE_WEAK_ELEM_ICON, B_FOE_WEAK_ELEM_ID, B_HP_LABEL, B_MP_LABEL, B_INFO_PAGE, B_INFO_PAGES, B_INFO_LEVEL, B_INFO_STAT, B_INFO_CUT = B_INFO_STAT + 13, B_INFO_TECHS = B_INFO_CUT + 3, B_INFO_TECH_COUNT, B_INFO_TECH_LABEL, B_INFO_TECH_KIND, B_INFO_TECH_ICON, B_INFO_LV_LABEL, B_REP, B_REP_HEADER = B_REP, B_REP_FOOTER, B_REP_GAIN, B_REP_GAIN_ON, B_REP_EXP_LABEL, B_REP_LV_LABEL, B_REP_DV_GAIN, B_REP_DV_MIXED, B_REP_DV_STYLE, B_REP_PARTNER, B_REP_P, B_MENUS = B_REP_P + 32 };
 /* The report's partner fields, in the order of B_REP_P + n: name, type, min, max, what it is */
 #define REP_FIELDS(X) \
     X("fade", UI_T_NUM, 0, 1000, "How far the panel is faded in; 0 it is not there") \
@@ -286,7 +310,7 @@ static const UiBindingDef DEFS[] = {
     {"turns", UI_T_LIST, 0, 4, "turn_order: the turn now and the ones after it"},
     {"turns[].species", UI_T_NUM, 0, 255, "Whose turn, as player.species (a cell of the portraits); 0 unknown"},
     {"turns[].foe", UI_T_NUM, 0, 1, "1: the enemy's"},
-    {"turns[].move", UI_T_NUM, -1, 1, "With the command under the cursor: 1 it comes sooner, -1 later, 0 the same"},
+    {"turns[].shift", UI_T_NUM, -400, 400, "Sliding to a new place when the order changes: hundredths of a turn's place still to go (positive: comes from the right)"},
     {"player.name", UI_T_STR, 0, 0, "The partner's name"},
     {"enemy.name", UI_T_STR, 0, 0, "The enemy's name"},
     {"player.poisoned", UI_T_NUM, 0, 1, "1 when the partner in front is poisoned: loses HP each turn"},
@@ -526,7 +550,8 @@ static int get(int id, const int idx[2], UiValue *o) {
     case B_GAUGE_FULL: o->num = s_b.gauge >= 1000; break;
     case B_BLAST_BUTTON: o->num = s_blast; break;
     case B_TURNS: o->num = NUI_TURNS; break;
-    case B_TURN_SPECIES: case B_TURN_FOE: case B_TURN_MOVE: o->num = s_turn[id - B_TURN_SPECIES][SDL_min(r, NUI_TURNS - 1)]; break;
+    case B_TURN_SPECIES: case B_TURN_FOE: o->num = s_turn[id - B_TURN_SPECIES][SDL_min(r, NUI_TURNS - 1)]; break;
+    case B_TURN_SHIFT: o->num = turn_shift(SDL_min(r, NUI_TURNS - 1)); break;
     case B_NAME: o->type = UI_T_STR, o->str = s_b.name[0]; break;
     case B_FOE_NAME: o->type = UI_T_STR, o->str = s_b.name[1]; break;
     case B_FLAG: case B_FLAG + 1: case B_FLAG + 2: case B_FLAG + 3: case B_FLAG + 4: case B_FLAG + 5:

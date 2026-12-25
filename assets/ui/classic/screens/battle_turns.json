@@ -253,33 +253,9 @@
          "visible": "turns[1].species >= 192 && turns[1].species < 256"
         }
        ]
-      },
-      {
-       "type": "image",
-       "id": "sooner",
-       "src": "frames/chevron.png",
-       "x": 4.6,
-       "y": 19.4,
-       "w": 8.8,
-       "h": 4.8,
-       "tint": "#3ee06a",
-       "filter": "nearest",
-       "visible": "turns[1].move > 0"
-      },
-      {
-       "type": "image",
-       "id": "later",
-       "src": "frames/chevron.png",
-       "x": 4.6,
-       "y": 19.4,
-       "w": 8.8,
-       "h": 4.8,
-       "flip": "y",
-       "tint": "#ff4a3a",
-       "filter": "nearest",
-       "visible": "turns[1].move < 0"
       }
-     ]
+     ],
+     "x_bind": "turns[1].shift * 0.22"
     },
     {
      "type": "group",
@@ -405,33 +381,9 @@
          "visible": "turns[2].species >= 192 && turns[2].species < 256"
         }
        ]
-      },
-      {
-       "type": "image",
-       "id": "sooner",
-       "src": "frames/chevron.png",
-       "x": 4.6,
-       "y": 19.4,
-       "w": 8.8,
-       "h": 4.8,
-       "tint": "#3ee06a",
-       "filter": "nearest",
-       "visible": "turns[2].move > 0"
-      },
-      {
-       "type": "image",
-       "id": "later",
-       "src": "frames/chevron.png",
-       "x": 4.6,
-       "y": 19.4,
-       "w": 8.8,
-       "h": 4.8,
-       "flip": "y",
-       "tint": "#ff4a3a",
-       "filter": "nearest",
-       "visible": "turns[2].move < 0"
       }
-     ]
+     ],
+     "x_bind": "turns[2].shift * 0.22"
     },
     {
      "type": "group",
@@ -557,33 +509,9 @@
          "visible": "turns[3].species >= 192 && turns[3].species < 256"
         }
        ]
-      },
-      {
-       "type": "image",
-       "id": "sooner",
-       "src": "frames/chevron.png",
-       "x": 4.6,
-       "y": 19.4,
-       "w": 8.8,
-       "h": 4.8,
-       "tint": "#3ee06a",
-       "filter": "nearest",
-       "visible": "turns[3].move > 0"
-      },
-      {
-       "type": "image",
-       "id": "later",
-       "src": "frames/chevron.png",
-       "x": 4.6,
-       "y": 19.4,
-       "w": 8.8,
-       "h": 4.8,
-       "flip": "y",
-       "tint": "#ff4a3a",
-       "filter": "nearest",
-       "visible": "turns[3].move < 0"
       }
-     ]
+     ],
+     "x_bind": "turns[3].shift * 0.22"
     }
    ]
   }

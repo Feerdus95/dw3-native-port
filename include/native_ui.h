@@ -75,9 +75,9 @@ typedef struct {
 void native_ui_battle(const NativeUiBattle *b);
 /* The button of the player's blast by its gauge (blast_manual), every frame the HUD is up, whichever theme: 0 none, 1 the gauge is full, 2 and the button starts it now */
 void native_ui_blast(int button);
-/* The next turns (turn_order), every frame the turn's menu is up, whichever theme: whose species, whether it is the enemy's, and 1 sooner, -1 later with the command under the cursor */
+/* The next turns (turn_order), every frame the turn's menu is up, whichever theme: whose species and whether it is the enemy's, as the command under the cursor would leave them; a change of order slides (turns[].shift) */
 #define NUI_TURNS 4
-void native_ui_turns(const int species[NUI_TURNS], const int foe[NUI_TURNS], const int move[NUI_TURNS]);
+void native_ui_turns(const int species[NUI_TURNS], const int foe[NUI_TURNS]);
 /* Fills a side's species tags from the game's nameId, in the game's language (platform/ui_digimon.c) */
 void native_ui_species(NativeUiBattle *b, int side, int name_id, int language);
 void native_ui_matchup(NativeUiBattle *b, int name_id, int foe_id, int language);

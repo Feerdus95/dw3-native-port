@@ -14,7 +14,7 @@ blast_button	number	0	2	blast_manual: 0 nothing to start, 1 the gauge is full, 2
 turns	list	0	4	turn_order: the turn now and the ones after it
 turns[].species	number	0	255	Whose turn, as player.species (a cell of the portraits); 0 unknown
 turns[].foe	number	0	1	1: the enemy's
-turns[].move	number	-1	1	With the command under the cursor: 1 it comes sooner, -1 later, 0 the same
+turns[].shift	number	-400	400	Sliding to a new place when the order changes: hundredths of a turn's place still to go (positive: comes from the right)
 player.name	text	0	0	The partner's name
 enemy.name	text	0	0	The enemy's name
 player.poisoned	number	0	1	1 when the partner in front is poisoned: loses HP each turn

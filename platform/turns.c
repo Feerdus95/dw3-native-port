@@ -35,14 +35,4 @@ static void sequence(const NativeTurns *t, const int *after, int *side, int n) {
     }
 }
 
-void native_turn_order(const NativeTurns *t, int side[NATIVE_TURNS], int move[NATIVE_TURNS]) {
-    int now[NATIVE_TURNS * 3], seen[2] = {0, 0}, i, j, k; /* at most two turns to one: the four's own places are within */
-
-    sequence(t, NULL, now, NATIVE_TURNS * 3);
-    sequence(t, t->after, side, NATIVE_TURNS);
-    for (i = 0; i < NATIVE_TURNS; i++) {
-        for (j = 0, k = seen[side[i]]++; j < NATIVE_TURNS * 3 && (now[j] != side[i] || k-- > 0); j++) {
-        }
-        move[i] = j > i ? 1 : j < i ? -1 : 0;
-    }
-}
+void native_turn_order(const NativeTurns *t, int side[NATIVE_TURNS]) { sequence(t, t->after, side, NATIVE_TURNS); }

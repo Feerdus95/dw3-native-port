@@ -293,7 +293,7 @@
          default:
              task->action = -1;
              task->setSubstate(task, 0);
-@@ -259,10 +503,98 @@
+@@ -259,10 +503,97 @@
      }
  }
  
@@ -336,7 +336,6 @@
 +    s32 names[2];
 +    s32 species[NATIVE_TURNS];
 +    s32 side[NATIVE_TURNS];
-+    s32 move[NATIVE_TURNS];
 +    s32 id;
 +    s32 i;
 +    s32 j;
@@ -374,13 +373,13 @@
 +            previewBoost(&t, 1, -(s32)ITEM_FUNCS.get(id)->data.effect->amount);
 +        }
 +    }
-+    native_turn_order(&t, side, move);
++    native_turn_order(&t, side);
 +    names[0] = GET_DIGIMON(ACTIVE_FIGHTER(0)->id)->nameId;
 +    names[1] = FIGHTSTG_battleTableFunc(ACTIVE_FIGHTER(1)->id)->nameId;
 +    for (i = 0; i < NATIVE_TURNS; i++) {
 +        species[i] = names[side[i]] > 0 && names[side[i]] < 256 ? names[side[i]] : 0;
 +    }
-+    native_ui_turns(species, side, move);
++    native_ui_turns(species, side);
 +}
 +#endif
 +
@@ -394,7 +393,7 @@
     and goes back to substate 0, which closes the children. The match depends on the menus'
     results being switches with case -1 first and on each of the two endings
     of the command menu's last step being written out. */
-@@ -272,6 +604,9 @@
+@@ -272,6 +603,9 @@
      switch (task->state) {
      case TASK_INIT:
      default:
@@ -404,7 +403,7 @@
          task->nextState(task);
          break;
      case TASK_RUN:
-@@ -281,7 +616,14 @@
+@@ -281,7 +615,14 @@
              switch (task->step) {
              case 0:
              default:
@@ -419,7 +418,7 @@
                  for (i = 1; i < 7; i++) {
                      if (children[i].task != NULL) {
                          children[i].task->setState(children[i].task, 3);
-@@ -317,6 +659,11 @@
+@@ -317,6 +658,11 @@
              case 4:
                  runSwitchMenu(task, children);
                  break;
@@ -431,7 +430,7 @@
              }
              break;
          case 3:
-@@ -325,7 +672,15 @@
+@@ -325,7 +671,15 @@
          case 4:
              runKnockOutSwitchMenu(task, children);
              break;

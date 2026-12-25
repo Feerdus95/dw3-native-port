@@ -13,7 +13,7 @@ typedef struct {
     int div, min, max;  /* the game's range of a turn's delay (FIGHTSTG_eventDelays[0]) */
 } NativeTurns;
 
-/* In the partner's turn: SIDE of each turn, 0 the partner's, 1 the enemy's; MOVE 1 sooner than without the command, -1 later, 0 the same */
-void native_turn_order(const NativeTurns *t, int side[NATIVE_TURNS], int move[NATIVE_TURNS]);
+/* In the partner's turn: SIDE of each turn, 0 the partner's, 1 the enemy's, once the command under the cursor is done */
+void native_turn_order(const NativeTurns *t, int side[NATIVE_TURNS]);
 
 #endif
