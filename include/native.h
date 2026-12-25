@@ -105,6 +105,17 @@ extern int g_battle_form_name; /* battle_form_name = 1: the battle HUD names the
 #define NATIVE_NUMBER_TICKS 54  /* a number's life */
 #define NATIVE_NUMBER_NEXT 8    /* between a technique's hits */
 #define NATIVE_NUMBER_HEIGHT 1200 /* over the fighter's feet, in the stage's units */
+#define NATIVE_NUMBERS 12         /* alive at once */
+/* and they show on the hit (platform/hits.c); a side is 0 the partner's, 1 the enemy's */
+typedef struct {
+    int used, side, value, colour, place, since; /* place: how many its side had up as it came */
+} NativeNumber;
+void native_number_add(int side, int value, int colour, int since);
+const NativeNumber *native_number_get(int i, int now, int *age); /* NULL: none there now */
+void native_hits_expect(int side, int n, const int *amount);     /* what each hit on side will do */
+void native_hits_land(int side, int last, int index, int hp, int now);
+int native_hits_hp(int side, int index, int hp); /* the HP to show */
+int native_hits_told(int side, int now);         /* at the message: 1 if the hits showed it */
 extern int g_battle_quick_messages;
 extern int g_battle_cursor_memory; /* battle_cursor_memory = 1: the command menu opens on the last turn's command (mods.c; FIGHTSTG player_turn.c patch) */
 extern int g_menu_wrap; /* menu_wrap = 1: a menu's cursor goes round at its ends (mods.c; the menus' patches) */

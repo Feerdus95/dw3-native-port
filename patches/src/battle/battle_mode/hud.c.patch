@@ -1,6 +1,16 @@
 --- a/src/battle/battle_mode/hud.c
 +++ b/src/battle/battle_mode/hud.c
-@@ -61,15 +61,74 @@
+@@ -28,6 +28,9 @@
+         for (j = 0; j < 2; j++) {
+             row = FIGHTSTG_battle.state.fighters[j];
+             hp = row[FIGHTSTG_battle.state.active[j]].hp;
++#ifdef NATIVE
++            hp = native_hits_hp(j, FIGHTSTG_battle.state.active[j], hp); /* a hit already shown (hits.c) */
++#endif
+             if (hp <= 0) {
+                 hp = 0;
+             }
+@@ -61,15 +64,74 @@
      }
  }
  
@@ -75,7 +85,7 @@
          windows[0]->setString(windows[0], GAME.partners[GAME.funcs.getPartyMember(FIGHTSTG_battle.state.active[0])].info.name, -1);
      }
      if (FIGHTSTG_battle.state.active[1] != task->shown[1]) {
-@@ -119,6 +178,111 @@
+@@ -119,6 +181,111 @@
      { 0x0025, 0x001A, 0x000F },
  };
  
@@ -187,7 +197,7 @@
  /* Draws the battle HUD: both HP bars, the technique gauge (full at 1000) and
     the fighters' icons */
  void FIGHTSTG_drawHud(HpDisplay *task, TextWindow **windows) {
-@@ -134,23 +298,27 @@
+@@ -134,23 +301,27 @@
      s32 side;
      s32 slot;
  
@@ -219,17 +229,17 @@
      windows[3]->setRightAlign(windows[3], 1);
      for (i = 0; i < 2; i++) {
          fighter = &FIGHTSTG_battle.state.fighters[i][FIGHTSTG_battle.state.active[i]];
-@@ -178,23 +346,28 @@
+@@ -178,23 +349,28 @@
              colors[0] = colors[2] = FIGHTSTG_hpBarColors[2];
              colors[1] = colors[3] = FIGHTSTG_hpBarColors[3];
          }
 -        FIGHTSTG_battle.drawQuad(BATTLE_LAYER_MENUS, 1, FIGHTSTG_hpBars[i], colors);
 +        HUD_GUARD FIGHTSTG_battle.drawQuad(BATTLE_LAYER_MENUS, 1, FIGHTSTG_hpBars[i], colors);
-+    }
+     }
 +#ifdef NATIVE
 +    if (hudHide) {
 +        pushHud(task, windows);
-     }
++    }
 +#endif
      blink = (GFX.funcs.getTime() >> 2) & 3;
      member = GAME.funcs.getPartyMember(FIGHTSTG_battle.state.active[0]);
@@ -254,7 +264,7 @@
      for (side = 0; side < 2; side++) {
          for (slot = 0; slot < 3; slot++) {
              if (FIGHTSTG_battle.state.kind >= BATTLE_KIND_FINAL && slot > 0 && side > 0) {
-@@ -214,7 +387,7 @@
+@@ -214,12 +390,53 @@
                  } else {
                      frame += 0x3C;
                  }
@@ -263,7 +273,53 @@
              }
          }
      }
-@@ -237,10 +410,10 @@
+ }
+ 
++#ifdef NATIVE
++/* A packet for each number up (hits.c), over its fighter */
++static void drawNumbers(void) {
++    static const s8 AT[3][2] = {{0, 0}, {13, -12}, {-12, 12}}; /* by how many its side had up */
++    Models *models = TASK_REGISTRY.funcs.find(BATTLE_TASK_MODELS, -1, -1);
++    Layer *front = GFX.funcs.getLayer(BATTLE_LAYER_FRONT);
++    Layer *camera = GFX.funcs.getLayer(BATTLE_LAYER_CAMERA);
++    ModelControl *control;
++    const NativeNumber *n;
++    SVECTOR at;
++    ShortVec3 screen;
++    s32 i, age, x, y;
++    u32 *p;
++
++    for (i = 0; i < NATIVE_NUMBERS; i++) {
++        n = native_number_get(i, GFX.funcs.getTime(), &age);
++        control = n != NULL && models != NULL ? models->get(models, n->side != 0 ? 0x10 : 0) : NULL;
++        if (control == NULL) {
++            continue;
++        }
++        at.vx = control->pos.x;
++        at.vy = control->pos.y - NATIVE_NUMBER_HEIGHT;
++        at.vz = control->pos.z;
++        if (camera->keepView) { /* the view the fighters are drawn with: at a task's turn another may be in */
++            camera->loadView(camera);
++        }
++        FIGHTSTG_projectPoint(GFX.funcs.getLayer(BATTLE_LAYER_MODELS), &at, &screen);
++        x = 160 + screen.x + AT[n->place % 3][0]; /* the projection is about the middle */
++        y = 120 + screen.y - 6 + AT[n->place % 3][1];
++        x = x < 24 ? 24 : x > 296 ? 296 : x; /* a fighter out of the camera's view: at the edge */
++        y = y < 64 ? 64 : y > 200 ? 200 : y; /* below the two HUDs */
++        p = GFX.funcs.getPrim();
++        p[0] = 2 << 24;
++        p[1] = (u32)NATIVE_PRIM_NUMBER << 24 | (n->value & 0x3FFF) | n->colour << 14 | age << 16;
++        p[2] = (u16)x | (u32)(u16)y << 16;
++        addPrim(front->getOtEntry(front, 0), p);
++        GFX.funcs.setPrim(p + 3);
++    }
++}
++
++#endif
+ /* The battle HUD's task: makes its windows and starts the HP numbers at the
+    fighters' HP, then each frame eases them and draws the HUD
+    (FIGHTSTG_drawHud) */
+@@ -237,10 +454,10 @@
          windows[2]->setString(windows[2], FILE_CACHE.load(TEXT_FILE(TEXT_BATTLE_MENU)), 0x10);
          fighters = FIGHTSTG_battle.state.fighters;
          windows[4] = createTextWindow(BATTLE_LAYER_MENUS, 3, 0x10B, 0x1A);
@@ -276,3 +332,13 @@
          windows[3]->setRightAlign(windows[3], 1);
          for (i = 0; i < 2; i++) {
              task->hp[i].from = fighters[i][FIGHTSTG_battle.state.active[i]].hp;
+@@ -260,6 +477,9 @@
+         FIGHTSTG_stepHpTween(&task->hp[0]);
+         FIGHTSTG_stepHpTween(&task->hp[1]);
+         FIGHTSTG_drawHud(task, windows);
++#ifdef NATIVE
++        drawNumbers();
++#endif
+         break;
+     case TASK_DONE:
+         task->nextState(task);

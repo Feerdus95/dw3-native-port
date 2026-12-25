@@ -11,7 +11,21 @@
      if (task->side == 0 && tech->script == 5) {
          children[0].script->index = 6;
      } else {
-@@ -160,9 +164,15 @@
+@@ -58,6 +62,13 @@
+     } else {
+         children[0].script->hits[3] = 3;
+     }
++#ifdef NATIVE
++    {
++        s32 amount = task->damage;
++
++        native_hits_expect(task->side == 0, task->hit != 0, &amount);
++    }
++#endif
+     row = FIGHTSTG_battle.state.fighters[0];
+     if (task->side != 0) {
+         row = FIGHTSTG_battle.state.fighters[1];
+@@ -160,9 +171,15 @@
          task->hit = FIGHTSTG_battleFuncs.rollHit(task->side, task->tech);
          if (task->hit != 0) {
              task->damage = FIGHTSTG_battleFuncs.computeCounterDamage(task->side, task->tech, task->received);

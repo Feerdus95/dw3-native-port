@@ -88,7 +88,37 @@
      } else if (info->effect == TECH_EFFECT_END_BATTLE && FIGHTSTG_action.effects[TECH_EFFECT_END_BATTLE] != 0) {
          task->hits[3] = 1;
          damage = FIGHTSTG_action.damage;
-@@ -357,3 +382,29 @@
+@@ -271,6 +296,29 @@
+     } else {
+         damage = getHealDamage(actor, id);
+     }
++#ifdef NATIVE
++    { /* what each hit will do, as tech_action.c takes it: the script's hit command shows it (hits.c) */
++        s32 amounts[8];
++        s32 n = 0;
++
++        if (id == 0x1B5) {
++        } else if (info->effect == TECH_EFFECT_DOUBLE_MAGIC) {
++            for (i = 0; FIGHTSTG_action.hitsLanded != 0 && i < 2; i++) {
++                if (FIGHTSTG_action.hits[i] != 0) {
++                    amounts[n++] = FIGHTSTG_action.hitDamage[i];
++                }
++            }
++        } else if (FIGHTSTG_action.effects[TECH_EFFECT_MULTI_HIT] != 0) {
++            for (i = 0; i < FIGHTSTG_action.hitsLanded && n < 8; i++) {
++                amounts[n++] = FIGHTSTG_action.damage;
++            }
++        } else if (FIGHTSTG_action.effects[TECH_EFFECT_KNOCK_OUT] == 0 && info->effect != TECH_EFFECT_END_BATTLE &&
++                   (info->icon == TECH_PHYSICAL || info->icon == TECH_MAGIC) && FIGHTSTG_action.hits[0] != 0) {
++            amounts[n++] = FIGHTSTG_action.damage;
++        }
++        native_hits_expect(actor == 0, n, amounts);
++    }
++#endif
+     setTechIdleMotions(info, actor, id, damage);
+     return task;
+ }
+@@ -357,3 +405,29 @@
      }
      return damage;
  }
