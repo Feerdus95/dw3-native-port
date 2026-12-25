@@ -15,18 +15,18 @@
           "id": "panel",
           "src": "frames/turns_body.png",
           "x": 202,
-          "y": 143,
-          "w": 114,
-          "h": 34,
+          "y": 141,
+          "w": 116,
+          "h": 32,
           "filter": "nearest"
         },
         {
           "type": "image",
           "id": "next1",
           "src": "frames/turns_next.png",
-          "x": 232,
-          "y": 154,
-          "w": 5,
+          "x": 233,
+          "y": 153,
+          "w": 4,
           "h": 7,
           "filter": "nearest"
         },
@@ -35,8 +35,8 @@
           "id": "next2",
           "src": "frames/turns_next.png",
           "x": 258,
-          "y": 154,
-          "w": 5,
+          "y": 153,
+          "w": 4,
           "h": 7,
           "filter": "nearest"
         },
@@ -45,8 +45,8 @@
           "id": "next3",
           "src": "frames/turns_next.png",
           "x": 284,
-          "y": 154,
-          "w": 5,
+          "y": 153,
+          "w": 4,
           "h": 7,
           "filter": "nearest"
         },
@@ -54,29 +54,19 @@
           "type": "group",
           "id": "turn0",
           "x": 209,
-          "y": 146,
+          "y": 145,
           "w": 22,
           "h": 22,
           "children": [
             {
-              "type": "shape",
+              "type": "image",
               "id": "back",
+              "src": "frames/turns_now.png",
               "x": 0,
               "y": 0,
               "w": 22,
               "h": 22,
-              "preset": "cut-corner",
-              "cut": 2.6,
-              "corners": "tl,tr,br,bl",
-              "fill": "#060a48",
-              "states": [
-                {
-                  "when": "turns[0].foe == 1",
-                  "set": {
-                    "fill": "#3c0814"
-                  }
-                }
-              ]
+              "filter": "nearest"
             },
             {
               "type": "group",
@@ -160,21 +150,6 @@
                   "visible": "turns[0].species >= 192 && turns[0].species < 256"
                 }
               ]
-            },
-            {
-              "type": "shape",
-              "id": "edge",
-              "x": 0,
-              "y": 0,
-              "w": 22,
-              "h": 22,
-              "preset": "cut-corner",
-              "cut": 2.6,
-              "corners": "tl,tr,br,bl",
-              "border": [
-                2,
-                "#ffd65a"
-              ]
             }
           ]
         },
@@ -182,37 +157,39 @@
           "type": "group",
           "id": "turn1",
           "x": 238,
-          "y": 148,
+          "y": 147,
           "w": 18,
           "h": 18,
           "children": [
             {
-              "type": "shape",
+              "type": "image",
               "id": "back",
+              "src": "frames/turns_me.png",
               "x": 0,
               "y": 0,
               "w": 18,
               "h": 18,
-              "preset": "cut-corner",
-              "cut": 2,
-              "corners": "tl,tr,br,bl",
-              "fill": "#060a48",
-              "states": [
-                {
-                  "when": "turns[1].foe == 1",
-                  "set": {
-                    "fill": "#3c0814"
-                  }
-                }
-              ]
+              "filter": "nearest",
+              "visible": "turns[1].foe == 0"
+            },
+            {
+              "type": "image",
+              "id": "back_foe",
+              "src": "frames/turns_foe.png",
+              "x": 0,
+              "y": 0,
+              "w": 18,
+              "h": 18,
+              "filter": "nearest",
+              "visible": "turns[1].foe == 1"
             },
             {
               "type": "group",
               "id": "face",
-              "x": 1.3,
-              "y": 1.3,
-              "w": 15.4,
-              "h": 15.4,
+              "x": 2,
+              "y": 2,
+              "w": 14,
+              "h": 14,
               "clip": true,
               "children": [
                 {
@@ -221,8 +198,8 @@
                   "src": "portraits/portraits0.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 15.4,
-                  "h": 18.29,
+                  "w": 14,
+                  "h": 16.625,
                   "frames": {
                     "grid": [
                       8,
@@ -239,8 +216,8 @@
                   "src": "portraits/portraits1.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 15.4,
-                  "h": 18.29,
+                  "w": 14,
+                  "h": 16.625,
                   "frames": {
                     "grid": [
                       8,
@@ -257,8 +234,8 @@
                   "src": "portraits/portraits2.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 15.4,
-                  "h": 18.29,
+                  "w": 14,
+                  "h": 16.625,
                   "frames": {
                     "grid": [
                       8,
@@ -275,8 +252,8 @@
                   "src": "portraits/portraits3.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 15.4,
-                  "h": 18.29,
+                  "w": 14,
+                  "h": 16.625,
                   "frames": {
                     "grid": [
                       8,
@@ -290,39 +267,13 @@
               ]
             },
             {
-              "type": "shape",
-              "id": "edge",
-              "x": 0,
-              "y": 0,
-              "w": 18,
-              "h": 18,
-              "preset": "cut-corner",
-              "cut": 2,
-              "corners": "tl,tr,br,bl",
-              "border": [
-                1.3,
-                "#40d8ff"
-              ],
-              "states": [
-                {
-                  "when": "turns[1].foe == 1",
-                  "set": {
-                    "border": [
-                      1.3,
-                      "#ff6048"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
               "type": "image",
               "id": "sooner",
               "src": "frames/chevron.png",
-              "x": 4.6,
-              "y": 19.4,
-              "w": 8.8,
-              "h": 4.8,
+              "x": 5.5,
+              "y": 14,
+              "w": 7,
+              "h": 4,
               "tint": "#3ee06a",
               "filter": "nearest",
               "visible": "turns[1].move > 0"
@@ -331,10 +282,10 @@
               "type": "image",
               "id": "later",
               "src": "frames/chevron.png",
-              "x": 4.6,
-              "y": 19.4,
-              "w": 8.8,
-              "h": 4.8,
+              "x": 5.5,
+              "y": 14,
+              "w": 7,
+              "h": 4,
               "flip": "y",
               "tint": "#ff4a3a",
               "filter": "nearest",
@@ -346,37 +297,39 @@
           "type": "group",
           "id": "turn2",
           "x": 264,
-          "y": 148,
+          "y": 147,
           "w": 18,
           "h": 18,
           "children": [
             {
-              "type": "shape",
+              "type": "image",
               "id": "back",
+              "src": "frames/turns_me.png",
               "x": 0,
               "y": 0,
               "w": 18,
               "h": 18,
-              "preset": "cut-corner",
-              "cut": 2,
-              "corners": "tl,tr,br,bl",
-              "fill": "#060a48",
-              "states": [
-                {
-                  "when": "turns[2].foe == 1",
-                  "set": {
-                    "fill": "#3c0814"
-                  }
-                }
-              ]
+              "filter": "nearest",
+              "visible": "turns[2].foe == 0"
+            },
+            {
+              "type": "image",
+              "id": "back_foe",
+              "src": "frames/turns_foe.png",
+              "x": 0,
+              "y": 0,
+              "w": 18,
+              "h": 18,
+              "filter": "nearest",
+              "visible": "turns[2].foe == 1"
             },
             {
               "type": "group",
               "id": "face",
-              "x": 1.3,
-              "y": 1.3,
-              "w": 15.4,
-              "h": 15.4,
+              "x": 2,
+              "y": 2,
+              "w": 14,
+              "h": 14,
               "clip": true,
               "children": [
                 {
@@ -385,8 +338,8 @@
                   "src": "portraits/portraits0.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 15.4,
-                  "h": 18.29,
+                  "w": 14,
+                  "h": 16.625,
                   "frames": {
                     "grid": [
                       8,
@@ -403,8 +356,8 @@
                   "src": "portraits/portraits1.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 15.4,
-                  "h": 18.29,
+                  "w": 14,
+                  "h": 16.625,
                   "frames": {
                     "grid": [
                       8,
@@ -421,8 +374,8 @@
                   "src": "portraits/portraits2.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 15.4,
-                  "h": 18.29,
+                  "w": 14,
+                  "h": 16.625,
                   "frames": {
                     "grid": [
                       8,
@@ -439,8 +392,8 @@
                   "src": "portraits/portraits3.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 15.4,
-                  "h": 18.29,
+                  "w": 14,
+                  "h": 16.625,
                   "frames": {
                     "grid": [
                       8,
@@ -454,39 +407,13 @@
               ]
             },
             {
-              "type": "shape",
-              "id": "edge",
-              "x": 0,
-              "y": 0,
-              "w": 18,
-              "h": 18,
-              "preset": "cut-corner",
-              "cut": 2,
-              "corners": "tl,tr,br,bl",
-              "border": [
-                1.3,
-                "#40d8ff"
-              ],
-              "states": [
-                {
-                  "when": "turns[2].foe == 1",
-                  "set": {
-                    "border": [
-                      1.3,
-                      "#ff6048"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
               "type": "image",
               "id": "sooner",
               "src": "frames/chevron.png",
-              "x": 4.6,
-              "y": 19.4,
-              "w": 8.8,
-              "h": 4.8,
+              "x": 5.5,
+              "y": 14,
+              "w": 7,
+              "h": 4,
               "tint": "#3ee06a",
               "filter": "nearest",
               "visible": "turns[2].move > 0"
@@ -495,10 +422,10 @@
               "type": "image",
               "id": "later",
               "src": "frames/chevron.png",
-              "x": 4.6,
-              "y": 19.4,
-              "w": 8.8,
-              "h": 4.8,
+              "x": 5.5,
+              "y": 14,
+              "w": 7,
+              "h": 4,
               "flip": "y",
               "tint": "#ff4a3a",
               "filter": "nearest",
@@ -510,37 +437,39 @@
           "type": "group",
           "id": "turn3",
           "x": 290,
-          "y": 148,
+          "y": 147,
           "w": 18,
           "h": 18,
           "children": [
             {
-              "type": "shape",
+              "type": "image",
               "id": "back",
+              "src": "frames/turns_me.png",
               "x": 0,
               "y": 0,
               "w": 18,
               "h": 18,
-              "preset": "cut-corner",
-              "cut": 2,
-              "corners": "tl,tr,br,bl",
-              "fill": "#060a48",
-              "states": [
-                {
-                  "when": "turns[3].foe == 1",
-                  "set": {
-                    "fill": "#3c0814"
-                  }
-                }
-              ]
+              "filter": "nearest",
+              "visible": "turns[3].foe == 0"
+            },
+            {
+              "type": "image",
+              "id": "back_foe",
+              "src": "frames/turns_foe.png",
+              "x": 0,
+              "y": 0,
+              "w": 18,
+              "h": 18,
+              "filter": "nearest",
+              "visible": "turns[3].foe == 1"
             },
             {
               "type": "group",
               "id": "face",
-              "x": 1.3,
-              "y": 1.3,
-              "w": 15.4,
-              "h": 15.4,
+              "x": 2,
+              "y": 2,
+              "w": 14,
+              "h": 14,
               "clip": true,
               "children": [
                 {
@@ -549,8 +478,8 @@
                   "src": "portraits/portraits0.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 15.4,
-                  "h": 18.29,
+                  "w": 14,
+                  "h": 16.625,
                   "frames": {
                     "grid": [
                       8,
@@ -567,8 +496,8 @@
                   "src": "portraits/portraits1.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 15.4,
-                  "h": 18.29,
+                  "w": 14,
+                  "h": 16.625,
                   "frames": {
                     "grid": [
                       8,
@@ -585,8 +514,8 @@
                   "src": "portraits/portraits2.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 15.4,
-                  "h": 18.29,
+                  "w": 14,
+                  "h": 16.625,
                   "frames": {
                     "grid": [
                       8,
@@ -603,8 +532,8 @@
                   "src": "portraits/portraits3.uit",
                   "x": 0,
                   "y": 0,
-                  "w": 15.4,
-                  "h": 18.29,
+                  "w": 14,
+                  "h": 16.625,
                   "frames": {
                     "grid": [
                       8,
@@ -618,39 +547,13 @@
               ]
             },
             {
-              "type": "shape",
-              "id": "edge",
-              "x": 0,
-              "y": 0,
-              "w": 18,
-              "h": 18,
-              "preset": "cut-corner",
-              "cut": 2,
-              "corners": "tl,tr,br,bl",
-              "border": [
-                1.3,
-                "#40d8ff"
-              ],
-              "states": [
-                {
-                  "when": "turns[3].foe == 1",
-                  "set": {
-                    "border": [
-                      1.3,
-                      "#ff6048"
-                    ]
-                  }
-                }
-              ]
-            },
-            {
               "type": "image",
               "id": "sooner",
               "src": "frames/chevron.png",
-              "x": 4.6,
-              "y": 19.4,
-              "w": 8.8,
-              "h": 4.8,
+              "x": 5.5,
+              "y": 14,
+              "w": 7,
+              "h": 4,
               "tint": "#3ee06a",
               "filter": "nearest",
               "visible": "turns[3].move > 0"
@@ -659,10 +562,10 @@
               "type": "image",
               "id": "later",
               "src": "frames/chevron.png",
-              "x": 4.6,
-              "y": 19.4,
-              "w": 8.8,
-              "h": 4.8,
+              "x": 5.5,
+              "y": 14,
+              "w": 7,
+              "h": 4,
               "flip": "y",
               "tint": "#ff4a3a",
               "filter": "nearest",

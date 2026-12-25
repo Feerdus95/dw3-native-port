@@ -175,10 +175,21 @@ def hud():
     triangle("down.png", 0xB33716, 0xFF370D, True)
 
 
-# --- turn_order: the four turns, a foot under the camera's frame, and the pointer from one to the next ---
+# --- turn_order: the four turns, a foot under the camera's frame, a slot a turn and the pointer from one to the next ---
 def turns():
-    panel("turns_body.png", 112, 32, 6)  # 114 x 34 at x202 y143 (tr): as wide as view_glass
-    png("turns_next.png", [[rgba(0xBDD8FF) if x in (min(y, 6 - y), min(y, 6 - y) + 1) else CLEAR for x in range(5)] for y in range(7)])
+    w, h = 114, 30  # 116 x 32 with the shadow, at x202 y141 (tr)
+
+    def at(x, y):
+        for inset, cut, c in ((3, 4, 0x0E0E5C), (2, 5, EDGE_IN), (1, 5, PANEL_BOT), (0, 6, RULE_DARK)):
+            if inside(x - inset, y - inset, w - 2 * inset, h - 2 * inset, cut):
+                return rgba(EDGE_HI if x in (0, w - 1) and 9 <= y <= h - 10 else c)
+        return (0, 0, 20, 150) if inside(x - 2, y - 2, w, h, 6) else CLEAR
+
+    png("turns_body.png", [[at(x, y) for x in range(w + 2)] for y in range(h + 2)])
+    for name, s, rim, back in (("now", 22, 0xFFD65A, 0x060A48), ("me", 18, 0x40D8FF, 0x060A48), ("foe", 18, 0xFF6048, 0x3C0814)):
+        png(f"turns_{name}.png", [[rgba(back) if inside(x - 1, y - 1, s - 2, s - 2, 1) else rgba(rim) if inside(x, y, s, s, 2) else CLEAR
+                                   for x in range(s)] for y in range(s)])
+    png("turns_next.png", [[rgba(0xBDD8FF) if x == min(y, 6 - y) else CLEAR for x in range(4)] for y in range(7)])
 
 
 # --- shared by every menu: the camera, the bottom band, the selection, the divider ---
