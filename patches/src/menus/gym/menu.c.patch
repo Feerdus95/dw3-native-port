@@ -1,0 +1,115 @@
+--- a/src/menus/gym/menu.c
++++ b/src/menus/gym/menu.c
+@@ -2,12 +2,19 @@
+ 
+ #include "menus/gym.h"
+ 
++#ifdef NATIVE
++/* 16:9: the left panels go to the screen's left edge and the right ones to its right edge */
++#define SIDE native_field_margin()
++#else
++#define SIDE 0
++#endif
++
+ /* Creates the training menu's text windows */
+ void STGTRAIN_createMenuWindows(TrainMenu *menu, TextWindow **win) {
+-    win[0] = createTextWindow(menu->layerId, 1, 0xAE, 0x49);
+-    win[1] = createTextWindow(menu->layerId, 1, 0xA3, 0xA0);
+-    win[2] = createTextWindow(menu->layerId, 1, 0x74, 0xC0);
+-    win[3] = createTextWindow(menu->layerId, 1, 0x74, 0xCE);
++    win[0] = createTextWindow(menu->layerId, 1, 0xAE + SIDE, 0x49);
++    win[1] = createTextWindow(menu->layerId, 1, 0xA3 + SIDE, 0xA0);
++    win[2] = createTextWindow(menu->layerId, 1, 0x74 + SIDE, 0xC0);
++    win[3] = createTextWindow(menu->layerId, 1, 0x74 + SIDE, 0xCE);
+ }
+ 
+ /* Shows the name and description of the selected training (show) or hides them */
+@@ -40,9 +47,9 @@
+     if (menu->panels[0].level != 0) {
+         if (menu->panels[0].level != ONE) {
+             sprite.setScale(menu->panels[0].level, ONE, ONE);
+-            sprite.setPivot(0x140, 0x4E);
++            sprite.setPivot(0x140 + SIDE, 0x4E);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x22, 0x92, 0x43);
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x22, 0x92 + SIDE, 0x43);
+     }
+     if (menu->cursorShown != 0) {
+         if (GFX.funcs.getTime() - menu->cursorTime >= 0xB) {
+@@ -53,7 +60,7 @@
+             }
+         }
+         sprite.setClutRow(menu->cursorClut);
+-        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x1E, menu->col * 40 + 0x94, menu->row * 40 + 0x64);
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x1E, menu->col * 40 + 0x94 + SIDE, menu->row * 40 + 0x64);
+         sprite.setClutRow(0);
+     }
+     if (menu->panels[2].level != 0) {
+@@ -73,18 +80,18 @@
+                 x = (i % 4) * 40;
+                 y = (i / 4) * 40;
+                 if (menu->panels[2].level != ONE) {
+-                    sprite.setPivot(x + 0xA8, y + 0x76);
++                    sprite.setPivot(x + 0xA8 + SIDE, y + 0x76);
+                 }
+                 if (entry == -1) {
+-                    sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x5F, x + 0x94, y + 0x64);
++                    sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x5F, x + 0x94 + SIDE, y + 0x64);
+                 } else if (i == menu->col + menu->row * 4) {
+                     sprite.setClutRow(0);
+                     sprite.draw(FILE_CACHE.getEntry(STGTRAIN_FILE_SPRITES << 16),
+-                                STGTRAIN_state.trainings[entry].icons[menu->iconFrame], x + 0x94, y + 0x64);
++                                STGTRAIN_state.trainings[entry].icons[menu->iconFrame], x + 0x94 + SIDE, y + 0x64);
+                 } else {
+                     sprite.setClutRow(1);
+                     sprite.draw(FILE_CACHE.getEntry(STGTRAIN_FILE_SPRITES << 16), STGTRAIN_state.trainings[entry].icons[0],
+-                                x + 0x94, y + 0x64);
++                                x + 0x94 + SIDE, y + 0x64);
+                 }
+             }
+         }
+@@ -99,25 +106,25 @@
+         }
+         sprite.setClutRow(menu->arrowClut);
+         if (menu->page == 0) {
+-            sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x2C, 0xE4, 0xA0);
++            sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x2C, 0xE4 + SIDE, 0xA0);
+         } else {
+-            sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x2B, 0x94, 0xA0);
++            sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x2B, 0x94 + SIDE, 0xA0);
+         }
+     }
+     sprite.setClutRow(0);
+     if (menu->panels[1].level != 0) {
+         sprite.setScale(menu->panels[1].level, ONE, ONE);
+         if (menu->panels[1].level != ONE) {
+-            sprite.setPivot(0x140, 0x8A);
++            sprite.setPivot(0x140 + SIDE, 0x8A);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x24, 0x8F, 0x5F);
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x24, 0x8F + SIDE, 0x5F);
+     }
+     if (menu->panels[3].level != 0) {
+         if (menu->panels[3].level != ONE) {
+             sprite.setScale(menu->panels[3].level, ONE, ONE);
+-            sprite.setPivot(0x140, 0xCD);
++            sprite.setPivot(0x140 + SIDE, 0xCD);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x23, 0x46, 0xBA);
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x23, 0x46 + SIDE, 0xBA);
+     }
+ }
+ 
+@@ -125,10 +132,10 @@
+ static inline void STGTRAIN_showPageHint(TrainMenu *menu, TextWindow **win) {
+     if (menu->page == 0) {
+         win[1]->setString(win[1], FILE_CACHE.load(STGTRAIN_TEXT), 0x45);
+-        win[1]->setPos(win[1], 0xE4, 0xA0);
++        win[1]->setPos(win[1], 0xE4 + SIDE, 0xA0);
+     } else {
+         win[1]->setString(win[1], FILE_CACHE.load(STGTRAIN_TEXT), 0x44);
+-        win[1]->setPos(win[1], 0xA3, 0xA0);
++        win[1]->setPos(win[1], 0xA3 + SIDE, 0xA0);
+     }
+ }
+ 

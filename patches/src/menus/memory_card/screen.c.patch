@@ -1,7 +1,20 @@
---- a/src/menus/memory_card/screen.c
-+++ b/src/menus/memory_card/screen.c
-@@ -66,6 +66,12 @@
-         SOUND.stopSound(0x60800000);
+--- a/src/menus/memory_card/screen.c	2026-12-26 13:39:22.161892300 -0300
++++ b/src/menus/memory_card/screen.c	2026-12-26 13:39:30.637205100 -0300
+@@ -59,6 +59,12 @@
+             screen->bgTick = 1;
+         }
+         sprite.draw(FILE_CACHE.getEntry(FILE_GMCARD_SHEET << 16), 30, screen->bgScroll, screen->bgScroll);
++#ifdef NATIVE
++        if (native_field_margin() != 0) { /* 16:9: the pattern repeats every 96, over the sides too */
++            sprite.draw(FILE_CACHE.getEntry(FILE_GMCARD_SHEET << 16), 30, screen->bgScroll - 96, screen->bgScroll);
++            sprite.draw(FILE_CACHE.getEntry(FILE_GMCARD_SHEET << 16), 30, screen->bgScroll + 96, screen->bgScroll);
++        }
++#endif
+         break;
+     case TASK_DONE:
+         break;
+@@ -66,6 +72,12 @@
+         SOUND.stopSound(MUSIC_MEMORY_CARD);
          if (screen->step != 0) {
              if (screen->loading == 0) {
 +#ifdef NATIVE
@@ -13,7 +26,7 @@
                  GAME.funcs.requestMode(GAME.funcs.getPrevMode(), 0);
              } else {
                  GAME.funcs.requestMode(MODE_TITLE, 0);
-@@ -74,6 +80,9 @@
+@@ -74,6 +86,9 @@
              GAME.funcs.requestMode(GAME.fieldMode, 0);
          }
          STGMCARD_funcs.freeBuffers();
@@ -23,7 +36,7 @@
          break;
      }
  }
-@@ -90,12 +99,38 @@
+@@ -90,12 +105,38 @@
      mode = GAME.funcs.getMode() & 0xFF;
      screen->loading = (u32)GAME.funcs.getModeArg() >> 31 ^ 1;
      prev = GAME.funcs.getPrevMode();
@@ -62,7 +75,7 @@
      SOUND.loadBank(0x20);
      return screen;
  }
-@@ -134,6 +169,9 @@
+@@ -134,6 +175,9 @@
      FILE_CACHE.request(TEXT_FILE(TEXT_MEMORY_CARD));
      FILE_CACHE.request(TEXT_FILE(TEXT_AREA_NAMES));
      FILE_CACHE.request(TEXT_FILE(TEXT_SHOP_NAMES));
@@ -72,7 +85,7 @@
  }
  
  /* Whether the screen's strings are still loading */
-@@ -144,6 +182,11 @@
+@@ -144,6 +188,11 @@
      if (FILE_CACHE.isLoading(TEXT_FILE(TEXT_AREA_NAMES)) != 0) {
          return 1;
      }
@@ -84,3 +97,10 @@
      return FILE_CACHE.isLoading(TEXT_FILE(TEXT_SHOP_NAMES)) != 0;
  }
  
+@@ -160,4 +209,4 @@
+ #include "shared/start_fade.inc.c"
+ #include "shared/update_fade.inc.c"
+ #include "shared/start_lerp.inc.c"
+-#include "shared/update_lerp.inc.c"
+\ No newline at end of file
++#include "shared/update_lerp.inc.c"

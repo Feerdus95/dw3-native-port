@@ -1,6 +1,62 @@
 --- a/src/menus/gym/screen.c
 +++ b/src/menus/gym/screen.c
-@@ -46,15 +46,15 @@
+@@ -3,31 +3,38 @@
+ 
+ #include "menus/gym.h"
+ 
++#ifdef NATIVE
++/* 16:9: the left panels go to the screen's left edge and the right ones to its right edge */
++#define SIDE native_field_margin()
++#else
++#define SIDE 0
++#endif
++
+ /* Creates the screen's text windows */
+ void STGTRAIN_createScreenWindows(TrainScreen *screen, TrainScreenWindows *win) {
+     s32 i;
+ 
+-    win->name = createTextWindow(screen->layerId, 1, 0x33, 0x13);
+-    win->level[0] = createTextWindow(screen->layerId, 3, 0x33, 0x22);
+-    win->level[1] = createTextWindow(screen->layerId, 3, 0x50, 0x22);
+-    win->hp[0] = createTextWindow(screen->layerId, 3, 0x33, 0x2C);
+-    win->hp[1] = createTextWindow(screen->layerId, 3, 0x5D, 0x2C);
+-    win->hp[2] = createTextWindow(screen->layerId, 3, 0x80, 0x2C);
+-    win->mp[0] = createTextWindow(screen->layerId, 3, 0x33, 0x35);
+-    win->mp[1] = createTextWindow(screen->layerId, 3, 0x5D, 0x35);
+-    win->mp[2] = createTextWindow(screen->layerId, 3, 0x80, 0x35);
+-    win->slashes[0] = createTextWindow(screen->layerId, 3, 0x5F, 0x2C);
+-    win->slashes[1] = createTextWindow(screen->layerId, 3, 0x5F, 0x35);
++    win->name = createTextWindow(screen->layerId, 1, 0x33 - SIDE, 0x13);
++    win->level[0] = createTextWindow(screen->layerId, 3, 0x33 - SIDE, 0x22);
++    win->level[1] = createTextWindow(screen->layerId, 3, 0x50 - SIDE, 0x22);
++    win->hp[0] = createTextWindow(screen->layerId, 3, 0x33 - SIDE, 0x2C);
++    win->hp[1] = createTextWindow(screen->layerId, 3, 0x5D - SIDE, 0x2C);
++    win->hp[2] = createTextWindow(screen->layerId, 3, 0x80 - SIDE, 0x2C);
++    win->mp[0] = createTextWindow(screen->layerId, 3, 0x33 - SIDE, 0x35);
++    win->mp[1] = createTextWindow(screen->layerId, 3, 0x5D - SIDE, 0x35);
++    win->mp[2] = createTextWindow(screen->layerId, 3, 0x80 - SIDE, 0x35);
++    win->slashes[0] = createTextWindow(screen->layerId, 3, 0x5F - SIDE, 0x2C);
++    win->slashes[1] = createTextWindow(screen->layerId, 3, 0x5F - SIDE, 0x35);
+     for (i = 0; i < 6; i++) {
+-        win->stats[i] = createTextWindow(screen->layerId, 1, 0x33, i * 0xE + 0x4F);
++        win->stats[i] = createTextWindow(screen->layerId, 1, 0x33 - SIDE, i * 0xE + 0x4F);
+     }
+     for (i = 0; i < 7; i++) {
+-        win->resistances[i] = createTextWindow(screen->layerId, 1, 0x5D, i * 0xE + 0x4F);
++        win->resistances[i] = createTextWindow(screen->layerId, 1, 0x5D - SIDE, i * 0xE + 0x4F);
+     }
+-    win->tp[0] = createTextWindow(screen->layerId, 1, 0x10, 0xBB);
+-    win->tp[1] = createTextWindow(screen->layerId, 1, 0x2C, 0xBB);
+-    win->help = createTextWindow(screen->layerId, 1, 0xA1, 0x17);
+-    win->prompt = createTextWindow(screen->layerId, 1, 0xAE, 0x49);
++    win->tp[0] = createTextWindow(screen->layerId, 1, 0x10 - SIDE, 0xBB);
++    win->tp[1] = createTextWindow(screen->layerId, 1, 0x2C - SIDE, 0xBB);
++    win->help = createTextWindow(screen->layerId, 1, 0xA1 + SIDE, 0x17);
++    win->prompt = createTextWindow(screen->layerId, 1, 0xAE + SIDE, 0x49);
+ }
+ 
+ /* Shows or hides the selected partner's name, level, HP and MP */
+@@ -46,15 +53,15 @@
          win->level[1]->setNumber(win->level[1], 0, totals.fields.level);
          win->level[1]->setRightAlign(win->level[1], 1);
          win->hp[0]->setString(win->hp[0], FILE_CACHE.load(STGTRAIN_TEXT), 2);
@@ -20,7 +76,7 @@
          for (i = 1; i < 3; i++) {
              win->mp[i]->setPalette(win->mp[i], PALETTE_WHITE);
              win->mp[i]->setRightAlign(win->mp[i], 1);
-@@ -85,7 +85,7 @@
+@@ -85,7 +92,7 @@
      if (show) {
          GAME.funcs.computeStats(GAME.funcs.getPartyMember(screen->partner), &totals);
          for (i = 0; i < 6; i++) {
@@ -29,7 +85,7 @@
              win->stats[i]->setRightAlign(win->stats[i], 1);
              win->stats[i]->setPalette(win->stats[i], PALETTE_WHITE);
          }
-@@ -99,7 +99,7 @@
+@@ -99,7 +106,7 @@
              win->stats[4]->setPalette(win->stats[4], PALETTE_PURPLE);
          }
          for (i = 0; i < 7; i++) {
@@ -38,7 +94,7 @@
              win->resistances[i]->setRightAlign(win->resistances[i], 1);
              win->resistances[i]->setPalette(win->resistances[i], PALETTE_WHITE);
          }
-@@ -121,7 +121,7 @@
+@@ -121,7 +128,7 @@
      if (show) {
          GAME.funcs.computeStats(GAME.funcs.getPartyMember(screen->partner), &totals);
          win->tp[0]->setString(win->tp[0], FILE_CACHE.load(STGTRAIN_TEXT), 4);
@@ -47,7 +103,7 @@
          win->tp[1]->setRightAlign(win->tp[1], 1);
      } else {
          for (i = 0; i < 2; i++) {
-@@ -151,8 +151,8 @@
+@@ -151,8 +158,8 @@
      GAME.funcs.getPartnerStats(partner);
      GAME.funcs.computeStats(partner, &totals);
      win->hp[0]->setString(win->hp[0], FILE_CACHE.load(STGTRAIN_TEXT), 2);
@@ -58,7 +114,7 @@
      for (i = 1; i < 3; i++) {
          win->hp[i]->setRightAlign(win->hp[i], 1);
      }
-@@ -164,8 +164,8 @@
+@@ -164,8 +171,8 @@
          win->hp[2]->setPalette(win->hp[2], PALETTE_WHITE);
      }
      win->mp[0]->setString(win->mp[i], FILE_CACHE.load(STGTRAIN_TEXT), 3);
@@ -69,7 +125,7 @@
      for (i = 1; i < 3; i++) {
          win->mp[i]->setRightAlign(win->mp[i], 1);
      }
-@@ -189,7 +189,7 @@
+@@ -189,7 +196,7 @@
          win->stats[4]->setPalette(win->stats[4], PALETTE_PURPLE);
      }
      for (i = 0; i < 6; i++) {
@@ -78,7 +134,7 @@
          win->stats[i]->setRightAlign(win->stats[i], 1);
          if (before->fields.battle[i] < *(totals.fields.battle + i)) {
              win->stats[i]->setPalette(win->stats[i], PALETTE_BLUE);
-@@ -198,7 +198,7 @@
+@@ -198,7 +205,7 @@
          }
      }
      for (i = 0; i < 7; i++) {
@@ -87,3 +143,108 @@
          win->resistances[i]->setRightAlign(win->resistances[i], 1);
          if (before->fields.resist[i] < *(totals.fields.resist + i)) {
              win->resistances[i]->setPalette(win->resistances[i], PALETTE_BLUE);
+@@ -242,41 +249,41 @@
+     if (screen->panels[0].level != 0) {
+         if (screen->panels[0].level != ONE) {
+             sprite.setScale(screen->panels[0].level, ONE, ONE);
+-            sprite.setPivot(0, 0x2B);
++            sprite.setPivot(-SIDE, 0x2B);
+         } else {
+             sprite.setTexture(0x240, 0x100);
+-            sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), STGTRAIN_waitAnims[partner][screen->frame], 0x10, 0x16);
++            sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), STGTRAIN_waitAnims[partner][screen->frame], 0x10 - SIDE, 0x16);
+         }
+         sprite.setTexture(0x140, 0);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xE, 0, 0xF);
++        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xE, -SIDE, 0xF);
+         sprite.setTexture(0x240, 0x100);
+-        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x1F, 0, 0xF);
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x1F, -SIDE, 0xF);
+     }
+     if (screen->panels[1].level != 0) {
+         if (screen->panels[1].level != ONE) {
+             sprite.setScale(screen->panels[1].level, ONE, ONE);
+-            sprite.setPivot(0, 0x7F);
++            sprite.setPivot(-SIDE, 0x7F);
+         }
+         sprite.setTexture(0x140, 0);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xF, 0, 0x4B);
++        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xF, -SIDE, 0x4B);
+         sprite.setTexture(0x240, 0x100);
+-        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x20, 0, 0x4B);
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x20, -SIDE, 0x4B);
+     }
+     if (screen->panels[2].level != 0) {
+         if (screen->panels[2].level != ONE) {
+             sprite.setScale(screen->panels[2].level, ONE, ONE);
+-            sprite.setPivot(0, 0xC1);
++            sprite.setPivot(-SIDE, 0xC1);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x21, 0, 0xB6);
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x21, -SIDE, 0xB6);
+     }
+     if (screen->panels[5].level != 0) {
+         for (i = 0; i < screen->partyCount; i++) {
+             if (screen->panels[5].level != ONE) {
+                 sprite.setScale(screen->panels[5].level, ONE, ONE);
+-                sprite.setPivot(i * 0x30 + 0xB4, 0x8A);
++                sprite.setPivot(i * 0x30 + 0xB4 + SIDE, 0x8A);
+             }
+             partner = GAME.funcs.getPartyMember(i);
+-            sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), STGTRAIN_waitAnims[partner][screen->anims[i].frame], i * 0x30 + 0xA4, 0x81);
++            sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), STGTRAIN_waitAnims[partner][screen->anims[i].frame], i * 0x30 + 0xA4 + SIDE, 0x81);
+         }
+     }
+     if (screen->cursorShown != 0) {
+@@ -290,29 +297,29 @@
+         sprite.setLayerId(screen->layerId, screen->depth - 2);
+         sprite.setTexture(0x140, 0);
+         sprite.setClutRow(screen->cursorClut);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xD, screen->partner * 0x30 + 0xA4, 0x65);
++        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xD, screen->partner * 0x30 + 0xA4 + SIDE, 0x65);
+         sprite.setClutRow(0);
+     }
+     if (screen->panels[6].level != 0) {
+-        STRETCH_SPRITE(sprite, screen->panels[6].level, 0x140, 0x8A);
++        STRETCH_SPRITE(sprite, screen->panels[6].level, 0x140 + SIDE, 0x8A);
+         sprite.setLayerId(screen->layerId, screen->depth - 1);
+         sprite.setTexture(0x140, 0);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x10, 0x8F, 0x5F);
++        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x10, 0x8F + SIDE, 0x5F);
+         sprite.setLayerId(screen->layerId, screen->depth);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x11, 0x8F, 0x5F);
++        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x11, 0x8F + SIDE, 0x5F);
+         sprite.setTexture(0x240, 0x100);
+-        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x24, 0x8F, 0x5F);
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x24, 0x8F + SIDE, 0x5F);
+     }
+     if (screen->panels[3].level != 0) {
+-        STRETCH_SPRITE(sprite, screen->panels[3].level, 0x140, 0x1D);
+-        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x27, 0x8F, 0xF);
++        STRETCH_SPRITE(sprite, screen->panels[3].level, 0x140 + SIDE, 0x1D);
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x27, 0x8F + SIDE, 0xF);
+     }
+     if (screen->panels[4].level != 0) {
+         if (screen->panels[4].level != ONE) {
+             sprite.setScale(screen->panels[4].level, ONE, ONE);
+-            sprite.setPivot(0x140, 0x4E);
++            sprite.setPivot(0x140 + SIDE, 0x4E);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x22, 0x92, 0x43);
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x22, 0x92 + SIDE, 0x43);
+     }
+     initSpriteDrawer(&sprite);
+     sprite.setLayerId(screen->layerId, 7);
+@@ -325,6 +332,12 @@
+         screen->bgTick = 1;
+     }
+     sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), screen->bgSprite, screen->bgScroll, screen->bgScroll);
++#ifdef NATIVE
++    if (SIDE != 0) { /* the background repeats every 96 px */
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), screen->bgSprite, screen->bgScroll - 0x60, screen->bgScroll);
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), screen->bgSprite, screen->bgScroll + 0x60, screen->bgScroll);
++    }
++#endif
+ }
+ 
+ /* Moves the cursor over the party (left, right), showing the partner's
