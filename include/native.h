@@ -253,6 +253,7 @@ int native_bladegarurumon_depth(const int (*pose)[3][3], int count);
 #define NATIVE_SOLAR_LASER 444 /* its signature: a technique past the game's 443 */
 extern int g_bladegarurumon;
 void native_bladegarurumon_setup(void);
+void native_bladegarurumon_prepare(void); /* its files, made at start (bladegaru.c) */
 /* Full EXP Share: battle-end eligibility and the option frozen for this report
    (platform/mods.c; WFIGHTMN and STFGTREP patches). */
 extern int g_full_exp_share;

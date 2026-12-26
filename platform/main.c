@@ -327,6 +327,7 @@ int main(int argc, char **argv) {
     if (argc == 3 && SDL_strcmp(argv[1], "--menu-shot") == 0) {
         return menu_shot(argv[2]);
     }
+    native_bladegarurumon_prepare(); /* its model now, not in the first battle's transition */
     postcards_start();
     for (int i = 1; i + 1 < argc; i++) {
         if (SDL_strcmp(argv[i], "--field") == 0) {

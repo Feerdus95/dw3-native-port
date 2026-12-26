@@ -364,20 +364,43 @@ typedef struct {
     double m[3][3], p[3];
 } World;
 
+/* cos and sin of an angle in 4096ths of a turn, from a table: the legs' solve asks millions of times, as the battle starts */
+static const double *turn_of(int a) {
+    static double(*table)[2];
+
+    if (table == NULL) {
+        table = native_must(malloc(4096 * sizeof *table), "the turns");
+        for (int i = 0; i < 4096; i++) {
+            table[i][0] = cos(i * TURN), table[i][1] = sin(i * TURN);
+        }
+    }
+    return table[a & 4095];
+}
+
+/* The matrices already worked out for one pose and D */
+typedef struct {
+    World w[NODES];
+    char has[NODES];
+} Memo;
+
 /* NODE's matrix in POSE under its parents', the leg's joints turned by D (NULL: none) */
-static World world(const Body *body, const Pose *pose, int node, const Leg *leg, const int *d) {
+static World world(const Body *body, const Pose *pose, int node, const Leg *leg, const int *d, Memo *memo) {
     const Node *n = &body->nodes[node];
     const int *pos = pose[node][0], *scale = pose[node][2];
     World w, up;
     int rot[3], i, j;
     double cx, sx, cy, sy, cz, sz;
 
+    if (memo->has[node]) {
+        return memo->w[node];
+    }
+    memo->has[node] = 1;
     memcpy(rot, pose[node][1], sizeof rot);
     for (i = 0; d != NULL && i < 3; i++) {
         rot[0] += leg->joint[i] == node ? d[i] : 0;
     }
-    cx = cos(rot[0] * TURN), sx = sin(rot[0] * TURN), cy = cos(rot[1] * TURN), sy = sin(rot[1] * TURN);
-    cz = cos(rot[2] * TURN), sz = sin(rot[2] * TURN);
+    cx = turn_of(rot[0])[0], sx = turn_of(rot[0])[1], cy = turn_of(rot[1])[0], sy = turn_of(rot[1])[1];
+    cz = turn_of(rot[2])[0], sz = turn_of(rot[2])[1];
     {
         double r[3][3] = {{cz * cy, cz * sy * sx - sz * cx, cz * sy * cx + sz * sx}, /* Rz * Ry * Rx */
                           {sz * cy, sz * sy * sx + cz * cx, sz * sy * cx - cz * sx},
@@ -391,9 +414,9 @@ static World world(const Body *body, const Pose *pose, int node, const Leg *leg,
         }
     }
     if (n->parent < 0) {
-        return w;
+        return memo->w[node] = w;
     }
-    up = world(body, pose, n->parent, leg, d);
+    up = world(body, pose, n->parent, leg, d, memo);
     {
         World out;
 
@@ -403,19 +426,25 @@ static World world(const Body *body, const Pose *pose, int node, const Leg *leg,
             }
             out.p[i] = up.p[i] + up.m[i][0] * w.p[0] + up.m[i][1] * w.p[1] + up.m[i][2] * w.p[2];
         }
-        return out;
+        return memo->w[node] = out;
     }
 }
 
 /* the lowest point (y points down) of the leg's meshes from FIRST on: 0 the thigh, 1 the lower bone, then ankle and claws */
-static double low_of(const Body *body, const Pose *pose, const int *set, int n_set, const Leg *leg, const int *d) {
+static double low_of(const Body *body, const Pose *pose, const int *set, int n_set, const Leg *leg, const int *d, Memo *memo) {
     double low = -1e9;
     int k, i;
+    Memo mine;
+
+    if (memo == NULL) {
+        memo = &mine;
+        memset(mine.has, 0, sizeof mine.has);
+    }
 
     for (k = 0; k < n_set; k++) {
         const Blob v = body->nodes[set[k]].verts;
         int count = v.n >= 6 ? v.p[0] | v.p[1] << 8 : 0;
-        World w = world(body, pose, set[k], leg, d);
+        World w = world(body, pose, set[k], leg, d, memo);
 
         for (i = 0; i < count && 6 + 6 * (uint32_t)(i + 1) <= v.n; i++) {
             const uint8_t *p = v.p + 6 + 6 * i;
@@ -428,10 +457,10 @@ static double low_of(const Body *body, const Pose *pose, const int *set, int n_s
     return low;
 }
 
-static double lowest(const Body *body, const Pose *pose, const Leg *leg, int first, const int *d) {
+static double lowest(const Body *body, const Pose *pose, const Leg *leg, int first, const int *d, Memo *memo) {
     const int set[5] = {leg->joint[0], leg->joint[1], leg->joint[2], leg->paw[0], leg->paw[1]};
 
-    return low_of(body, pose, set + first, 5 - first, leg, d);
+    return low_of(body, pose, set + first, 5 - first, leg, d, memo);
 }
 
 static int wrap_turn(double a) {
@@ -439,11 +468,16 @@ static int wrap_turn(double a) {
 }
 
 /* how far the leg is under the floor at T with D: the lower leg and paw under FLOOR_Y, the thigh (it has a spur behind) under THIGH_Y */
-static double under(const Body *body, const Pose *pose, const Leg *leg, const int *d, double floor_y, double thigh_y) {
-    World w = world(body, pose, leg->joint[0], leg, d);
+static double under(const Body *body, const Pose *pose, const Leg *leg, const int *d, double floor_y, double thigh_y, Memo *memo) {
+    Memo mine;
+    if (memo == NULL) {
+        memo = &mine;
+        memset(mine.has, 0, sizeof mine.has);
+    }
+    World w = world(body, pose, leg->joint[0], leg, d, memo);
     const Blob v = body->nodes[leg->joint[0]].verts;
     int count = v.n >= 6 ? v.p[0] | v.p[1] << 8 : 0, i;
-    double over = lowest(body, pose, leg, 1, d) - floor_y;
+    double over = lowest(body, pose, leg, 1, d, memo) - floor_y;
 
     for (i = 0; i < count && 6 + 6 * (uint32_t)(i + 1) <= v.n; i++) {
         const uint8_t *p = v.p + 6 + 6 * i;
@@ -458,7 +492,7 @@ static double under(const Body *body, const Pose *pose, const Leg *leg, const in
 /* the turns (about X) that put the leg's paw back on the floor; 0 when it isn't under it */
 static void plant_paw(const Body *body, const Leg *leg, int d[3]) {
     const Pose *now = body->now, *at_rest = body->rest;
-    double floor_y = body->floor_y, depth = lowest(body, now, leg, 1, NULL) - floor_y, lift = depth, u, v, bend, at[3][2], rest[3][2];
+    double floor_y = body->floor_y, depth = lowest(body, now, leg, 1, NULL, NULL) - floor_y, lift = depth, u, v, bend, at[3][2], rest[3][2];
     int i, k;
 
     d[0] = d[1] = d[2] = 0;
@@ -466,7 +500,10 @@ static void plant_paw(const Body *body, const Leg *leg, int d[3]) {
         return;
     }
     for (i = 0; i < 3; i++) { /* hip, knee and ankle, seen from the side: (y, z) */
-        World a = world(body, now, leg->joint[i], leg, NULL), b = world(body, at_rest, leg->joint[i], leg, NULL);
+        Memo of_now, of_rest;
+
+        memset(of_now.has, 0, sizeof of_now.has), memset(of_rest.has, 0, sizeof of_rest.has);
+        World a = world(body, now, leg->joint[i], leg, NULL, &of_now), b = world(body, at_rest, leg->joint[i], leg, NULL, &of_rest);
 
         at[i][0] = a.p[1], at[i][1] = a.p[2];
         rest[i][0] = b.p[1], rest[i][1] = b.p[2];
@@ -486,7 +523,7 @@ static void plant_paw(const Body *body, const Leg *leg, int d[3]) {
         d[0] = wrap_turn((hip - atan2(at[1][1] - at[0][1], at[1][0] - at[0][0])) / TURN);
         d[1] = wrap_turn((knee - atan2(at[2][1] - at[1][1], at[2][0] - at[1][0])) / TURN - d[0]);
         d[2] = wrap_turn(-d[0] - d[1]); /* the paw keeps the angle the pose gives it */
-        over = lowest(body, now, leg, 1, d) - floor_y;
+        over = lowest(body, now, leg, 1, d, NULL) - floor_y;
         if (over <= 6) {
             break;
         }
@@ -498,15 +535,21 @@ static void plant_paw(const Body *body, const Leg *leg, int d[3]) {
    way, the knee turning back (a thigh clear of the floor too). OVER: how far each leaves the leg under the floor */
 static void candidates(const Body *body, int i, int d[TURNS][3], float over[TURNS]) {
     const Leg *leg = &LEGS[i];
-    int k, paw[3];
+    int k, j, paw[3];
+    Memo memo; /* the body above the hip stays put from one turn of the leg to the next */
 
+    memset(memo.has, 0, sizeof memo.has);
     plant_paw(body, leg, paw);
     for (k = 0; k < TURNS; k++) {
         int turn = (k - TURNS / 2) * HIP_STEP; /* TURNS is odd: the middle one is the paw solve */
         double under_floor;
 
         d[k][0] = wrap_turn(paw[0] + turn), d[k][1] = wrap_turn(paw[1] - turn), d[k][2] = wrap_turn(paw[2]);
-        under_floor = under(body, body->now, leg, d[k], body->floor_y, body->thigh_y[i]) - 8;
+        for (j = 0; j < 3; j++) {
+            memo.has[leg->joint[j]] = 0;
+        }
+        memo.has[leg->paw[0]] = memo.has[leg->paw[1]] = 0;
+        under_floor = under(body, body->now, leg, d[k], body->floor_y, body->thigh_y[i], &memo) - 8;
         over[k] = (float)(under_floor > 0 ? under_floor : 0);
     }
 }
@@ -577,7 +620,7 @@ static void knock_down(Body *body, Keys (*keys)[4], const Leg *turned_leg, const
     for (a = -1024; a <= 1024; a += 16) {
         for (b = knee ? -640 : 0; b <= (knee ? 640 : 0); b += 32) {
             int d[3] = {want[KO_END][0] + a, want[KO_END][1] + b, want[KO_END][2] - (knee ? a + b : 0)};
-            double off = low_of(body, body->now, set, n_set, turned_leg, d) - body->floor_y;
+            double off = low_of(body, body->now, set, n_set, turned_leg, d, NULL) - body->floor_y;
             double cost = off * off + ((double)a * a + (double)b * b) / 40;
 
             if (cost < best) {
@@ -594,7 +637,7 @@ static void knock_down(Body *body, Keys (*keys)[4], const Leg *turned_leg, const
             for (k = 0; k < 3; k++) {
                 d[k] = want[t][k] + (int)(ko[k] * fmax(w, 0));
             }
-            if (w <= 0 || low_of(body, body->now, set, n_set, turned_leg, d) <= body->floor_y + 6) {
+            if (w <= 0 || low_of(body, body->now, set, n_set, turned_leg, d, NULL) <= body->floor_y + 6) {
                 break;
             }
         }
@@ -694,12 +737,12 @@ static int read_body(Body *body, Keys (*keys)[4], const Blob *subs, int nb, Blob
     }
     body->floor_y = -1e9;
     for (i = 0; i < 4; i++) {
-        double y = lowest(body, body->rest, &LEGS[i], 2, NULL); /* ankle and claws: what stands */
+        double y = lowest(body, body->rest, &LEGS[i], 2, NULL, NULL); /* ankle and claws: what stands */
 
         body->floor_y = y > body->floor_y ? y : body->floor_y;
     }
     for (i = 0; i < 4; i++) { /* what dips at rest is the model's own */
-        body->thigh_y[i] = fmax(body->floor_y, under(body, body->rest, &LEGS[i], NULL, 1e9, 0));
+        body->thigh_y[i] = fmax(body->floor_y, under(body, body->rest, &LEGS[i], NULL, 1e9, 0, NULL));
     }
     return 1;
 }
@@ -791,7 +834,7 @@ static int pose_depth(const uint8_t *model, long size, const Pose *pose, int cou
         return 0;
     }
     for (i = 0; i < 4; i++) {
-        depth = fmax(depth, under(&body, pose, &LEGS[i], NULL, body.floor_y, body.thigh_y[i]));
+        depth = fmax(depth, under(&body, pose, &LEGS[i], NULL, body.floor_y, body.thigh_y[i], NULL));
     }
     return (int)depth;
 }
@@ -1392,4 +1435,11 @@ const uint8_t *bladegaru_file(int fid, long *size) {
     }
     *size = model_size;
     return model;
+}
+
+/* Made as the game starts: the legs' solve takes long enough to stall the first battle's transition */
+void native_bladegarurumon_prepare(void) {
+    long size;
+
+    bladegaru_file(FIGHTERS_FILE, &size);
 }

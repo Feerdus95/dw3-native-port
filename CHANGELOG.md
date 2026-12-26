@@ -3,6 +3,7 @@
 ## Unreleased
 
 - **The left stick moves through the options menu**: a push steps once, and held up or down it goes on. Reported by a tester.
+- **No stall going into the first battle**: BladeGarurumon's model was built right then, about a second. It's built as the game starts, in less than half the time.
 
 ## v2.3.0
 
