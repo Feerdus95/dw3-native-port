@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **The equipment and Digi-Lab lists' scroll bars stay at their list's edge in widescreen.**
 - **The Digi-Lab's technique card stays together in widescreen** (Original interface): its resistances, techniques and level
   no longer drift off it.
 - **Full-width bars and dialog boxes reach the sides in widescreen** (Original interface), like the lines beside the account

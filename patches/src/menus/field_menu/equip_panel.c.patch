@@ -1,5 +1,5 @@
---- a/src/menus/field_menu/equip_panel.c
-+++ b/src/menus/field_menu/equip_panel.c
+--- a/src/menus/field_menu/equip_panel.c	2026-12-26 19:35:44.127228900 -0300
++++ b/src/menus/field_menu/equip_panel.c	2026-12-26 19:35:46.118716500 -0300
 @@ -3,29 +3,137 @@
  
  #include "menus/field_menu.h"
@@ -262,7 +262,7 @@
      } else if (PAD_PRESSED(PAD_CROSS)) {
          SOUND.playSound(SOUND_SELECT);
          n = 1;
-@@ -344,10 +454,14 @@
+@@ -344,12 +454,16 @@
  static inline void STSTATUS_enterEquipList(EquipPanel *panel, EquipPanelWindows *windows) {
      if (STSTATUS_data.funcs.updateFade(&panel->panels[2])) {
          STSTATUS_showEquipList(panel, windows, 1);
@@ -276,8 +276,11 @@
          if (panel->count >= 9) {
 +#endif
              windows->scrollBar = STSTATUS_createScrollBar();
-             windows->scrollBar->setX(windows->scrollBar, 0x125, 0xC);
+-            windows->scrollBar->setX(windows->scrollBar, 0x125, 0xC);
++            windows->scrollBar->setX(windows->scrollBar, 0x125 + PANEL_SIDE, 0xC);
              windows->scrollBar->setRange(windows->scrollBar, 0x4E, 0xB3);
+             windows->scrollBar->setCount(windows->scrollBar, 8, panel->count);
+             windows->scrollBar->setPos(windows->scrollBar, 0);
 @@ -408,7 +522,7 @@
      }
      if (oldCursor != panel->cursor) {

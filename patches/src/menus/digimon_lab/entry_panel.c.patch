@@ -1,5 +1,5 @@
---- a/src/menus/digimon_lab/entry_panel.c
-+++ b/src/menus/digimon_lab/entry_panel.c
+--- a/src/menus/digimon_lab/entry_panel.c	2026-12-26 19:35:51.329414300 -0300
++++ b/src/menus/digimon_lab/entry_panel.c	2026-12-26 19:35:53.811179000 -0300
 @@ -3,25 +3,109 @@
  
  #include "menus/digimon_lab.h"
@@ -246,6 +246,15 @@
          STGDGLAB_createEntryPanelWindows(panel, windows);
          panel->fades[1].duration = 10;
          break;
+@@ -412,7 +505,7 @@
+ #if VERSION_US
+                     if (panel->entryCount >= 11) {
+                         windows->scrollBar = STGDGLAB_createScrollBar();
+-                        windows->scrollBar->setX(windows->scrollBar, 0x122, 0xC);
++                        windows->scrollBar->setX(windows->scrollBar, 0x122 + SIDE, 0xC);
+                         windows->scrollBar->setRange(windows->scrollBar, 0x1B, 0x55);
+                         windows->scrollBar->setCount(windows->scrollBar, 10, panel->entryCount / 2);
+                         windows->scrollBar->setPos(windows->scrollBar, 0);
 @@ -459,7 +552,7 @@
              if (STGDGLAB_data.funcs.updateFade(&panel->fades[1])) {
                  STGDGLAB_showEntryPanelOptions(panel, windows, 1);
