@@ -1,12 +1,15 @@
---- a/src/menus/digimon_lab/entry_list.c
-+++ b/src/menus/digimon_lab/entry_list.c
-@@ -3,26 +3,109 @@
+--- a/src/menus/digimon_lab/entry_list.c	2026-12-26 19:23:25.531352400 -0300
++++ b/src/menus/digimon_lab/entry_list.c	2026-12-26 19:24:44.336692900 -0300
+@@ -3,26 +3,112 @@
  
  #include "menus/digimon_lab.h"
  
 +/* 16:9: what is left of 0x8F moves into the left margin, the rest into the right one (both 0 at 4:3) */
 +#ifdef NATIVE
 +#define AT16(x) ((x) + ((x) < 0x8F ? -native_field_margin() : native_field_margin()))
++/* the entry's card (from y CARD_Y down) goes right as one, whatever its parts' x: its frame is open on that side */
++#define CARD_Y 0x64
++#define AT16XY(x, y) ((y) >= CARD_Y ? (x) + native_field_margin() : AT16(x))
 +#else
 +#define AT16(x) (x)
 +#endif
@@ -20,14 +23,14 @@
 +/* each text window and frame has an id (data/retrad/layout.txt, platform/layout.c); the numbers here are its place without one */
 +static TextWindow *mk(s32 layer, const char *id, s32 n, s32 x, s32 y) {
 +    native_lay_n(id, n, &x, &y);
-+    x = AT16(x);
++    x = AT16XY(x, y);
 +    return createTextWindow(layer, 1, x, y);
 +}
 +#define LAB_DRAW(sprite, file, frame, id, X, Y)       \
 +    {                                                  \
 +        s32 px = (X), py = (Y);                        \
 +        native_lay_n(id, -1, &px, &py);                \
-+        px = AT16(px);                \
++        px = AT16XY(px, py);                \
 +        native_lay_begin(id);                          \
 +        (sprite).draw(file, frame, px, py);            \
 +        native_lay_end();                              \
@@ -36,7 +39,7 @@
 +    {                                                  \
 +        s32 px = (X), py = (Y);                        \
 +        native_lay_n(id, n, &px, &py);                 \
-+        px = AT16(px);                 \
++        px = AT16XY(px, py);                 \
 +        native_lay_begin_n(id, n);                     \
 +        (sprite).draw(file, frame, px, py);            \
 +        native_lay_end();                              \
@@ -44,7 +47,7 @@
 +/* the windows follow the layout every frame, with its size, and are tied to their ids for the menu editor's boxes */
 +static void syncText(const char *id, s32 n, TextWindow *w, s32 x, s32 y) {
 +    native_lay_n(id, n, &x, &y);
-+    x = AT16(x);
++    x = AT16XY(x, y);
 +    native_lay_bind_n(id, n, w);
 +    if (w->x != x || w->y != y) {
 +        w->setPos(w, x, y);
@@ -110,7 +113,7 @@
 +    windows->levelLabel = mk(panel->layer, "list.levellabel", -1, 0xEB, 0x6A);
 +    windows->values[13] = mk(panel->layer, "list.level", -1, LEVEL_X, 0x6A);
 +#ifdef NATIVE
-+    windows->levelLabel->fitRight = AT16(LEVEL_LABEL_RIGHT);
++    windows->levelLabel->fitRight = LEVEL_LABEL_RIGHT + native_field_margin();
 +#endif
      for (i = 0; i < 6; i++) {
 -        windows->skills[i] = createTextWindow(panel->layer, 1, 0xC2, i * 0xE + 0x8B);
@@ -118,7 +121,7 @@
      }
      for (i = 0, items = panel->children; i < panel->childCount - 2; i++, items++) {
          if (*items != NULL) {
-@@ -79,10 +162,10 @@
+@@ -79,10 +165,10 @@
              windows->values[13]->setNumber(windows->values[13], 0, entry.level);
              for (i = 0; i < 6; i++) {
                  value = totals.fields.battle[i] + data->battleStats[i];
@@ -132,7 +135,7 @@
                  if ((i == 0 && totals.fields.lowered[0] != 0) || (i == 1 && totals.fields.lowered[1] != 0) ||
                      (i == 4 && totals.fields.lowered[2] != 0)) {
                      windows->values[i]->setPalette(windows->values[i], PALETTE_PURPLE);
-@@ -91,10 +174,10 @@
+@@ -91,10 +177,10 @@
              stats = totals.stats;
              for (i = 0; i < 7; i++) {
                  value = stats[i + 12] + data->resistances[i];
@@ -146,7 +149,7 @@
              }
              for (i = 0; i < 6; i++) {
                  if (entry.skills[i] != 0) {
-@@ -158,8 +241,8 @@
+@@ -158,8 +244,8 @@
              windows->cursor->setVisible(windows->cursor, 1);
              if (panel->count >= 4) {
                  windows->scrollBar = STGDGLAB_createScrollBar();
@@ -157,7 +160,7 @@
                  windows->scrollBar->setCount(windows->scrollBar, 3, panel->count);
                  windows->scrollBar->setPos(windows->scrollBar, panel->cursor);
              }
-@@ -204,7 +287,7 @@
+@@ -204,7 +290,7 @@
              if (cursor != panel->cursor || scroll != panel->scroll) {
                  SOUND.playSound(SOUND_CURSOR);
                  STGDGLAB_showEntryList(panel, windows, 1);
@@ -166,7 +169,7 @@
  #if VERSION_US
                  if (windows->scrollBar != NULL) {
                      windows->scrollBar->setPos(windows->scrollBar, panel->cursor + panel->scroll);
-@@ -244,14 +327,15 @@
+@@ -244,14 +330,15 @@
      s32 i;
  
      initSpriteDrawer(&sprite);
@@ -185,7 +188,7 @@
      if (panel->listPanel.level == ONE) {
          if (GFX.funcs.getTime() - panel->blinkTime >= 8) {
              panel->blinkTime = GFX.funcs.getTime();
-@@ -259,30 +343,30 @@
+@@ -259,30 +346,30 @@
          }
          if (panel->blink) {
              if (panel->scroll != 0) {
@@ -224,7 +227,7 @@
              }
          }
      }
-@@ -318,7 +402,7 @@
+@@ -318,7 +405,7 @@
              }
          }
          STGDGLAB_createEntryListWindows(panel, windows);

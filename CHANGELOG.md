@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The Digi-Lab's technique card stays together in widescreen** (Original interface): its resistances, techniques and level
+  no longer drift off it.
 - **Full-width bars and dialog boxes reach the sides in widescreen** (Original interface), like the lines beside the account
   registration box of a new game.
 - **The stages' menus and the inn use the whole width in widescreen** (Original interface): the Main Lobby's guide, the other questions and topic lists of Asuka and Amaterasu, and the inn had their panels cut at the 4:3 edge.
