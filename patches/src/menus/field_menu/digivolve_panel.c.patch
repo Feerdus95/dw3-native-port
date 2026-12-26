@@ -162,7 +162,7 @@
  /* Creates the digivolution panel's windows: the three slots, the question about
     a slot, the entry's techniques and stats, the help and the MP cost */
  void STSTATUS_createDigivolveWindows(DigivolvePanel *panel, DigivolvePanelWindows *windows) {
-@@ -11,20 +166,23 @@
+@@ -11,39 +166,42 @@
      s32 i;
  
      for (i = 0; i < 3; i++) {
@@ -172,8 +172,9 @@
 -    windows->slotCursor = createCursor(panel->layer, panel->depth - 1, 0xB0, panel->slot * 14 + 0x31);
 +    windows->slotCursor = createCursor(panel->layer, panel->depth - 1, 0xB0 + PANEL_SIDE, panel->slot * 14 + 0x31);
      windows->slotCursor->setVisible(windows->slotCursor, 0);
-     windows->partnerName = createTextWindow(panel->layer, 1, 0x5E, 0x4D);
+-    windows->partnerName = createTextWindow(panel->layer, 1, 0x5E, 0x4D);
 -    windows->choiceTitle = createTextWindow(panel->layer, 1, 0xB2, 0x2A);
++    windows->partnerName = createTextWindow(panel->layer, 1, 0x5E + PANEL_SIDE, 0x4D);
 +    windows->choiceTitle = createTextWindow(panel->layer, 1, 0xB2 + PANEL_SIDE, 0x2A);
      for (i = 0; i < 2; i++) {
 -        windows->options[i] = createTextWindow(panel->layer, 1, 0xBD, i * 14 + 0x3A);
@@ -182,19 +183,29 @@
 -    windows->optionCursor = createCursor(panel->layer, panel->depth - 1, 0xB4, panel->option * 14 + 0x3A);
 +    windows->optionCursor = createCursor(panel->layer, panel->depth - 1, 0xB4 + PANEL_SIDE, panel->option * 14 + 0x3A);
      windows->optionCursor->setVisible(windows->optionCursor, 0);
-     windows->entryName = createTextWindow(panel->layer, 1, 0x4F, 0x68);
-     windows->skillLabel = createTextWindow(panel->layer, 1, 0xEB, 0x68);
+-    windows->entryName = createTextWindow(panel->layer, 1, 0x4F, 0x68);
+-    windows->skillLabel = createTextWindow(panel->layer, 1, 0xEB, 0x68);
 -    windows->skillLevel = createTextWindow(panel->layer, 1, 0x12F, 0x68);
-+    windows->skillLevel = createTextWindow(panel->layer, 1, LEVEL_X, 0x68);
++    windows->entryName = createTextWindow(panel->layer, 1, 0x4F + PANEL_SIDE, 0x68);
++    windows->skillLabel = createTextWindow(panel->layer, 1, 0xEB + PANEL_SIDE, 0x68);
++    windows->skillLevel = createTextWindow(panel->layer, 1, LEVEL_X + PANEL_SIDE, 0x68);
 +#ifdef NATIVE
-+    windows->skillLabel->fitRight = LEVEL_LABEL_RIGHT;
++    windows->skillLabel->fitRight = LEVEL_LABEL_RIGHT + PANEL_SIDE;
 +#endif
      for (i = 0; i < 6; i++) {
-         windows->list[i] = createTextWindow(panel->layer, 1, 0x71, i * 14 + 0x7C);
+-        windows->list[i] = createTextWindow(panel->layer, 1, 0x71, i * 14 + 0x7C);
++        windows->list[i] = createTextWindow(panel->layer, 1, 0x71 + PANEL_SIDE, i * 14 + 0x7C);
      }
-@@ -36,14 +194,14 @@
+     for (i = 0; i < 7; i++) {
+-        windows->list[i + 6] = createTextWindow(panel->layer, 1, 0x9B, i * 14 + 0x7C);
++        windows->list[i + 6] = createTextWindow(panel->layer, 1, 0x9B + PANEL_SIDE, i * 14 + 0x7C);
      }
-     windows->listCursor = createCursor(panel->layer, panel->depth - 1, 0xA9, 0x88);
+     for (i = 0; i < 6; i++) {
+-        windows->values[i] = createTextWindow(panel->layer, 1, 0xC4, i * 14 + 0x88);
++        windows->values[i] = createTextWindow(panel->layer, 1, 0xC4 + PANEL_SIDE, i * 14 + 0x88);
+     }
+-    windows->listCursor = createCursor(panel->layer, panel->depth - 1, 0xA9, 0x88);
++    windows->listCursor = createCursor(panel->layer, panel->depth - 1, 0xA9 + PANEL_SIDE, 0x88);
      windows->listCursor->setVisible(windows->listCursor, 0);
 -    windows->title = createTextWindow(panel->layer, 1, 0x98, 0x13);
 +    windows->title = createTextWindow(panel->layer, 1, 0x98 + PANEL_SIDE, 0x13);
@@ -267,15 +278,30 @@
              }
              for (i = 0; i < 13; i++) {
                  windows->list[i]->setRightAlign(windows->list[i], 1);
-@@ -238,7 +396,7 @@
+@@ -236,17 +394,17 @@
+ 
+     /* the match depends on the (s16) casts in the loops: without them, the
         0x7C and 0x88 go into i * 14's induction variable */
-     windows->entryName->setPos(windows->entryName, 0x4F, panel->scroll.value + 0x68);
-     windows->skillLabel->setPos(windows->skillLabel, 0xEB, panel->scroll.value + 0x68);
+-    windows->entryName->setPos(windows->entryName, 0x4F, panel->scroll.value + 0x68);
+-    windows->skillLabel->setPos(windows->skillLabel, 0xEB, panel->scroll.value + 0x68);
 -    windows->skillLevel->setPos(windows->skillLevel, 0x12F, panel->scroll.value + 0x68);
-+    windows->skillLevel->setPos(windows->skillLevel, LEVEL_X, panel->scroll.value + 0x68);
++    windows->entryName->setPos(windows->entryName, 0x4F + PANEL_SIDE, panel->scroll.value + 0x68);
++    windows->skillLabel->setPos(windows->skillLabel, 0xEB + PANEL_SIDE, panel->scroll.value + 0x68);
++    windows->skillLevel->setPos(windows->skillLevel, LEVEL_X + PANEL_SIDE, panel->scroll.value + 0x68);
      for (i = 0; i < 6; i++) {
-         windows->list[i]->setPos(windows->list[i], 0x71, i * 14 + (s16)(panel->scroll.value + 0x7C));
+-        windows->list[i]->setPos(windows->list[i], 0x71, i * 14 + (s16)(panel->scroll.value + 0x7C));
++        windows->list[i]->setPos(windows->list[i], 0x71 + PANEL_SIDE, i * 14 + (s16)(panel->scroll.value + 0x7C));
      }
+     for (i = 0; i < 7; i++) {
+-        windows->list[i + 6]->setPos(windows->list[i + 6], 0x9B, i * 14 + (s16)(panel->scroll.value + 0x7C));
++        windows->list[i + 6]->setPos(windows->list[i + 6], 0x9B + PANEL_SIDE, i * 14 + (s16)(panel->scroll.value + 0x7C));
+     }
+     for (i = 0; i < 6; i++) {
+-        windows->values[i]->setPos(windows->values[i], 0xC4, i * 14 + (s16)(panel->scroll.value + 0x88));
++        windows->values[i]->setPos(windows->values[i], 0xC4 + PANEL_SIDE, i * 14 + (s16)(panel->scroll.value + 0x88));
+     }
+ }
+ 
 @@ -263,9 +421,13 @@
              GAME.funcs.getPartnerEntry(id, panel->slots[panel->slot], &entry);
              tech = entry.skills[panel->tech] & SKILL_ID;
@@ -306,7 +332,7 @@
                  windows->mp->setRightAlign(windows->mp, 1);
                  return;
              }
-@@ -301,13 +467,13 @@
+@@ -301,18 +467,18 @@
      if (panel->fades[1].level != 0) {
          if (panel->fades[1].level != ONE) {
              sprite.setScale(panel->fades[1].level, ONE, ONE);
@@ -323,7 +349,40 @@
 +        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x26, 0xA8 + PANEL_SIDE, 0x28);
      }
      if (panel->fades[3].level != 0) {
-         STRETCH_SPRITE(sprite, panel->fades[3].level, 0x140, 0xA2);
+-        STRETCH_SPRITE(sprite, panel->fades[3].level, 0x140, 0xA2);
++        STRETCH_SPRITE(sprite, panel->fades[3].level, 0x140 + PANEL_SIDE, 0xA2);
+         sprite.setTexture(0x140, 0);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x14, 0x4F, panel->scroll.value + 0x7C);
++        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x14, 0x4F + PANEL_SIDE, panel->scroll.value + 0x7C);
+         if (panel->listShown) {
+             id = GAME.funcs.getPartyMember(panel->member);
+             if (panel->fromEntry) {
+@@ -320,7 +486,7 @@
+                 for (i = 0; i < 6; i++) {
+                     tech = entry.skills[i] & SKILL_ID;
+                     if (tech != 0) {
+-                        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), TECHS[tech - 1].icon + 0x37, 0xB6,
++                        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), TECHS[tech - 1].icon + 0x37, 0xB6 + PANEL_SIDE,
+                                     panel->scroll.value + 0x88 + i * 14);
+                     }
+                 }
+@@ -329,14 +495,14 @@
+                 for (i = 0; i < 6; i++) {
+                     tech = data->skills[i + 1];
+                     if (tech > 0) {
+-                        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), TECHS[tech - 1].icon + 0x37, 0xB6,
++                        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), TECHS[tech - 1].icon + 0x37, 0xB6 + PANEL_SIDE,
+                                     panel->scroll.value + 0x88 + i * 14);
+                     }
+                 }
+             }
+         }
+         sprite.setTexture(0x280, 0x100);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x27, 0x48, panel->scroll.value + 0x61);
++        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x27, 0x48 + PANEL_SIDE, panel->scroll.value + 0x61);
+     }
+     if (panel->fades[4].level != 0) {
+         if (panel->blink) {
 @@ -349,17 +515,19 @@
              }
              sprite.setTexture(0x140, 0);
@@ -348,6 +407,24 @@
      }
  }
  
+@@ -385,7 +553,7 @@
+ static inline void STSTATUS_openDigivolveStats(DigivolvePanel *panel, DigivolvePanelWindows *windows) {
+     if (STSTATUS_data.funcs.updateFade(&panel->fades[3])) {
+         STSTATUS_showDigivolveStats(panel, windows, 1);
+-        windows->slotCursor->setPos(windows->slotCursor, 0x50, 0x4D);
++        windows->slotCursor->setPos(windows->slotCursor, 0x50 + PANEL_SIDE, 0x4D);
+         windows->slotCursor->setVisible(windows->slotCursor, 1);
+         panel->substate++;
+     }
+@@ -402,7 +570,7 @@
+         if (PAD_PRESSED(PAD_LEFT)) {
+             panel->fromEntry = 0;
+             STSTATUS_showDigivolveStats(panel, windows, 1);
+-            windows->slotCursor->setPos(windows->slotCursor, 0x50, 0x4D);
++            windows->slotCursor->setPos(windows->slotCursor, 0x50 + PANEL_SIDE, 0x4D);
+             SOUND.playSound(SOUND_CURSOR);
+             return;
+         }
 @@ -419,7 +587,7 @@
          }
          if (slot != panel->slot) {
@@ -375,9 +452,12 @@
      }
      if (PAD_PRESSED(PAD_CROSS)) {
          SOUND.playSound(SOUND_SELECT);
-@@ -712,9 +880,13 @@
+@@ -710,11 +878,15 @@
+         data = &DIGIMON_DATA[GAME.funcs.getPartyMember(panel->member)];
+         tech = data->skills[6];
          panel->tech = 5;
-         windows->listCursor->setPos(windows->listCursor, 0xA9, panel->scroll.value + 0xCE);
+-        windows->listCursor->setPos(windows->listCursor, 0xA9, panel->scroll.value + 0xCE);
++        windows->listCursor->setPos(windows->listCursor, 0xA9 + PANEL_SIDE, panel->scroll.value + 0xCE);
          windows->listCursor->setVisible(windows->listCursor, 1);
 +#ifdef NATIVE
 +        native_tech_help(windows->help, tech);
@@ -390,6 +470,24 @@
          windows->mp->setRightAlign(windows->mp, 1);
          panel->substate++;
      }
+@@ -851,7 +1023,7 @@
+             if (panel->techCount != 0) {
+                 /* the match depends on this order of the terms, here and in case
+                    0x2C: the scroll first, or the row last, gives other adds */
+-                windows->listCursor->setPos(windows->listCursor, 0xA9, panel->tech * 0xE + 0x88 + panel->scroll.value);
++                windows->listCursor->setPos(windows->listCursor, 0xA9 + PANEL_SIDE, panel->tech * 0xE + 0x88 + panel->scroll.value);
+                 windows->listCursor->setVisible(windows->listCursor, 1);
+                 STSTATUS_showTechCost(panel, windows, 1);
+                 panel->substate++; /* in both branches: the match depends on it */
+@@ -884,7 +1056,7 @@
+             }
+             if (old != panel->tech) {
+                 SOUND.playSound(SOUND_CURSOR);
+-                windows->listCursor->setPos(windows->listCursor, 0xA9, panel->tech * 0xE + 0x88 + panel->scroll.value);
++                windows->listCursor->setPos(windows->listCursor, 0xA9 + PANEL_SIDE, panel->tech * 0xE + 0x88 + panel->scroll.value);
+                 STSTATUS_showTechCost(panel, windows, 1);
+             }
+         }
 @@ -963,6 +1135,11 @@
          break;
      case TASK_RUN:
