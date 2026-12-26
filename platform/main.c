@@ -335,6 +335,13 @@ int main(int argc, char **argv) {
     }
     native_bladegarurumon_prepare(); /* its model now, not in the first battle's transition */
     postcards_start();
+    for (int i = 1; i < argc; i++) {
+        if (SDL_strcmp(argv[i], "--dev-party") == 0) {
+            extern int g_dev_party;
+
+            g_dev_party = 1;
+        }
+    }
     for (int i = 1; i + 1 < argc; i++) {
         if (SDL_strcmp(argv[i], "--field") == 0) {
             g_field_mode = SDL_atoi(argv[++i]);

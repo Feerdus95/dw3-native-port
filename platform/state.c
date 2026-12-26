@@ -45,6 +45,11 @@ int g_field_mode, g_field_progress = -1, g_field_event, g_field_at_x = -1, g_fie
    actions (main/game/events.c's codes) before the field */
 int g_field_sets[64][2], g_field_set_count;
 int g_field_arg; /* --arg N: the mode's argument (the stage select's scene test takes 1) */
+int g_dev_party; /* --dev-party: digivolutions, items and money, so no panel comes up empty (tools/screens.py) */
+int getPartyMember(int);             /* main/game/party.c */
+int addPartnerEntry(int, int);       /* main/game/partner.c */
+void setPartnerSlots(int, int16_t *);
+extern void *(*GET_DIGIMON)(int id); /* NULL for an id that is no Digimon */
 int g_field_party; /* --party N: the starter set (0-2) given when there is no party */
 void applyAction(int code, int value); /* main/game/events.c */
 void setParty(int set);                /* main/game/party.c */
@@ -185,6 +190,21 @@ void state_frame(void) {
         /* no save: the party a new game is given (a starter set), which battles need */
         if (*(int32_t *)(GAME + GAME_PARTY) < 0) {
             setParty(g_field_party);
+        }
+        if (g_dev_party) {
+            for (int m = 0; m < 3; m++) {
+                int p = getPartyMember(m), n = 0;
+                int16_t ids[3] = {0, 0, 0};
+
+                for (int id = 9; p >= 0 && id < 600 && n < 3; id++) {
+                    if (GET_DIGIMON(id) != NULL && addPartnerEntry(p, id)) {
+                        ids[n++] = (int16_t)id;
+                    }
+                }
+                setPartnerSlots(p, ids);
+            }
+            *(int32_t *)(GAME + 0x6C) = 999999; /* money */
+            memset(GAME + 0x7C + 1, 2, 0x192);  /* two of every item */
         }
         for (int i = 0; i < g_field_set_count; i++) {
             applyAction(g_field_sets[i][0], g_field_sets[i][1]);
