@@ -195,7 +195,7 @@
             {
               "type": "group",
               "id": "menu",
-              "x": 217,
+              "x": 266,
               "y": 32,
               "w": 152,
               "h": 48,
@@ -350,7 +350,7 @@
             {
               "type": "group",
               "id": "types",
-              "x": 217,
+              "x": 266,
               "y": 32,
               "w": 152,
               "h": 80,
@@ -1530,37 +1530,21 @@
               ],
               "children": [
                 {
-                  "type": "nine",
-                  "id": "stats_frame",
-                  "src": "frames/g2_list_techs.png",
-                  "x": 0,
-                  "y": 0,
-                  "w": 410,
-                  "h": 90,
-                  "slice": [
-                    10,
-                    10,
-                    10,
-                    10
-                  ],
-                  "filter": "nearest"
-                },
-                {
                   "type": "repeat",
                   "id": "party",
                   "list": "itemshop.partner",
                   "component": "is_partner",
                   "max": 3,
-                  "x": 4,
-                  "y": 5,
+                  "x": 0,
+                  "y": 0,
                   "layout": "grid",
-                  "cols": 1,
+                  "cols": 3,
                   "gap": 1
                 }
               ],
               "pivot": [
-                0,
-                0.5
+                0.5,
+                0
               ]
             },
             {
@@ -3504,37 +3488,21 @@
               ],
               "children": [
                 {
-                  "type": "nine",
-                  "id": "stats_frame",
-                  "src": "frames/g2_list_techs.png",
-                  "x": 0,
-                  "y": 0,
-                  "w": 312,
-                  "h": 90,
-                  "slice": [
-                    10,
-                    10,
-                    10,
-                    10
-                  ],
-                  "filter": "nearest"
-                },
-                {
                   "type": "repeat",
                   "id": "party",
                   "list": "itemshop.partner",
                   "component": "is_partner_narrow",
                   "max": 3,
-                  "x": 4,
-                  "y": 5,
+                  "x": 0,
+                  "y": 0,
                   "layout": "grid",
-                  "cols": 1,
-                  "gap": 1
+                  "cols": 3,
+                  "gap": 0
                 }
               ],
               "pivot": [
-                0,
-                0.5
+                0.5,
+                0
               ]
             },
             {
