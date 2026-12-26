@@ -1,5 +1,63 @@
 --- a/src/menus/field_menu/item_screen.c
 +++ b/src/menus/field_menu/item_screen.c
+@@ -10,39 +10,39 @@
+     s32 j;
+ 
+     pos = &STSTATUS_data.layout[11];
+-    windows->title = createTextWindow(screen->layer, 1, pos->x, pos->y);
++    windows->title = createTextWindow(screen->layer, 1, pos->x + PANEL_SIDE, pos->y);
+     pos = &STSTATUS_data.layout[12];
+-    windows->help = createTextWindow(screen->layer, 1, pos->x, pos->y);
+-    windows->kind = createTextWindow(screen->layer, 1, pos->x, pos->y + 14);
+-    windows->answers[0] = createTextWindow(screen->layer, 1, pos->x + 0x10, pos->y + 14);
+-    windows->answers[1] = createTextWindow(screen->layer, 1, pos->x + 0x42, pos->y + 14);
+-    windows->answerCursor = createCursor(screen->layer, screen->depth - 1, pos->x, pos->y + 14);
++    windows->help = createTextWindow(screen->layer, 1, WIDE_X(pos->x), pos->y);
++    windows->kind = createTextWindow(screen->layer, 1, WIDE_X(pos->x), pos->y + 14);
++    windows->answers[0] = createTextWindow(screen->layer, 1, WIDE_X(pos->x + 0x10), pos->y + 14);
++    windows->answers[1] = createTextWindow(screen->layer, 1, WIDE_X(pos->x + 0x42), pos->y + 14);
++    windows->answerCursor = createCursor(screen->layer, screen->depth - 1, WIDE_X(pos->x), pos->y + 14);
+     windows->answerCursor->setVisible(windows->answerCursor, 0);
+     for (j = 0; j < 3; j++) {
+         pos = &STSTATUS_data.layout[0];
+-        windows->pages[j].name = createTextWindow(screen->layer, 1, pos->x, pos->y + j * 46);
++        windows->pages[j].name = createTextWindow(screen->layer, 1, pos->x - PANEL_SIDE, pos->y + j * 46);
+         pos = &STSTATUS_data.layout[1];
+         for (i = 0; i < 5; i++, pos++) {
+-            windows->pages[j].labels[i] = createTextWindow(screen->layer, 3, pos->x, pos->y + j * 46);
++            windows->pages[j].labels[i] = createTextWindow(screen->layer, 3, pos->x - PANEL_SIDE, pos->y + j * 46);
+         }
+         pos = &STSTATUS_data.layout[6];
+         for (i = 0; i < 5; i++, pos++) {
+-            windows->pages[j].values[i] = createTextWindow(screen->layer, 3, pos->x, pos->y + j * 46);
++            windows->pages[j].values[i] = createTextWindow(screen->layer, 3, pos->x - PANEL_SIDE, pos->y + j * 46);
+         }
+     }
+-    windows->money = createTextWindow(screen->layer, 3, 0x42, 0xA6);
+-    windows->moneyLabel = createTextWindow(screen->layer, 3, 0x46, 0xA6);
++    windows->money = createTextWindow(screen->layer, 3, 0x42 - PANEL_SIDE, 0xA6);
++    windows->moneyLabel = createTextWindow(screen->layer, 3, 0x46 - PANEL_SIDE, 0xA6);
+     pos = &STSTATUS_data.layout[15];
+     for (i = 0; i < 5; i++) {
+-        windows->options[i] = createTextWindow(screen->layer, 1, pos->x, pos->y + i * 14);
++        windows->options[i] = createTextWindow(screen->layer, 1, pos->x + PANEL_SIDE, pos->y + i * 14);
+     }
+-    windows->optionCursor = createCursor(screen->layer, screen->depth - 1, 0xB0, screen->option * 14 + 0x31);
++    windows->optionCursor = createCursor(screen->layer, screen->depth - 1, 0xB0 + PANEL_SIDE, screen->option * 14 + 0x31);
+     windows->optionCursor->setVisible(windows->optionCursor, 0);
+-    windows->itemName = createTextWindow(screen->layer, 1, 0x25, 0xAE);
+-    windows->equippedLabel = createTextWindow(screen->layer, 1, 0xA1, 0xAF);
+-    windows->equipped = createTextWindow(screen->layer, 1, 0xE0, 0xAF);
+-    windows->ownedLabel = createTextWindow(screen->layer, 1, 0xEA, 0xAF);
+-    windows->owned = createTextWindow(screen->layer, 1, 0x128, 0xAF);
++    windows->itemName = createTextWindow(screen->layer, 1, WIDE_X(0x25), 0xAE);
++    windows->equippedLabel = createTextWindow(screen->layer, 1, WIDE_X(0xA1), 0xAF);
++    windows->equipped = createTextWindow(screen->layer, 1, WIDE_X(0xE0), 0xAF);
++    windows->ownedLabel = createTextWindow(screen->layer, 1, WIDE_X(0xEA), 0xAF);
++    windows->owned = createTextWindow(screen->layer, 1, WIDE_X(0x128), 0xAF);
+ }
+ 
+ /* As STSTATUS_showCardPage */
 @@ -62,7 +62,7 @@
                                                          FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), layout->string);
          }
@@ -71,7 +129,7 @@
                      result = 1;
                  }
                  break;
-@@ -274,12 +292,64 @@
+@@ -274,38 +292,90 @@
      }
  }
  
@@ -136,3 +194,85 @@
      initSpriteDrawer(&sprite);
      sprite.setLayerId(screen->layer, screen->depth);
      STSTATUS_animateItemPortraits(screen);
+     for (i = 0; i < screen->count; i++) {
+         if (screen->pageFades[i].level != 0) {
+-            ZOOM_SPRITE(sprite, screen->pageFades[i].level, 0x7C, i * 0x2E + 0x27);
++            ZOOM_SPRITE(sprite, screen->pageFades[i].level, 0x7C - PANEL_SIDE, i * 0x2E + 0x27);
+             id = GAME.funcs.getPartyMember(i);
+             sprite.setTexture(0x280, 0x100);
+             sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16),
+-                        STSTATUS_data.partnerAnims[id].frames[screen->frames[i]], 0x6B,
++                        STSTATUS_data.partnerAnims[id].frames[screen->frames[i]], 0x6B - PANEL_SIDE,
+                         i * 0x2E + 0x13);
+         }
+     }
+     sprite.setTexture(0x140, 0);
+     DRAW_PAGE_PANELS(sprite, screen, i);
+     if (screen->fades[0].level != 0) {
+-        STRETCH_SPRITE(sprite, screen->fades[0].level, 0x140, 0x19);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x18, 0x22, 0xD);
++        STRETCH_SPRITE(sprite, screen->fades[0].level, 0x140 + PANEL_SIDE, 0x19);
++        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x18, 0x22 + PANEL_SIDE, 0xD);
+     }
+     if (screen->fades2[0].level != 0) {
+-        STRETCH_SPRITE(sprite, screen->fades2[0].level, 0x140, 0x52);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x1C, 0xA8, 0x28);
++        STRETCH_SPRITE(sprite, screen->fades2[0].level, 0x140 + PANEL_SIDE, 0x52);
++        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x1C, 0xA8 + PANEL_SIDE, 0x28);
+     }
+     if (screen->fades2[1].level != 0) {
+-        STRETCH_SPRITE(sprite, screen->fades2[1].level, 0, 0xA8);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x1A, 0, 0x9E);
++        STRETCH_SPRITE(sprite, screen->fades2[1].level, -PANEL_SIDE, 0xA8);
++        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x1A, -PANEL_SIDE, 0x9E);
+     }
+     if (screen->fades[1].level != 0) {
+         if (screen->blink) {
+@@ -318,12 +388,14 @@
+             }
+             sprite.setTexture(0x140, 0);
+             sprite.setClutRow(screen->blinkFrame);
+-            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x123, 0xD6);
++            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x123 + PANEL_SIDE, 0xD6);
+             sprite.setClutRow(0);
+         }
+-        STRETCH_SPRITE(sprite, screen->fades[1].level, 0, 0xD3);
++        STRETCH_SPRITE(sprite, screen->fades[1].level, -PANEL_SIDE, 0xD3);
+         sprite.setTexture(0x280, 0x100);
++        WIDE_BAR(sprite, screen->fades[1].level, 0xD3);
+         sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x20, 0, 0xC2);
++        sprite.setScale(ONE, ONE, ONE);
+     }
+     if (screen->fade.level != 0) {
+         if (screen->fade.level != ONE) {
+@@ -332,17 +404,19 @@
+         } else {
+             sprite.setScale(ONE, ONE, ONE);
+             sprite.setTexture(0x140, 0);
+-            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), ITEM_FUNCS.getCategory(screen->item), 0x16, 0xAE);
++            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), ITEM_FUNCS.getCategory(screen->item), WIDE_X(0x16), 0xAE);
+         }
+         sprite.setTexture(0x280, 0x100);
++        WIDE_BAR(sprite, screen->fade.level, 0xB2);
+         sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x2F, 0xF, 0xA5);
++        sprite.setScale(ONE, ONE, ONE);
+     }
+     if (screen->cursorShown) {
+         STSTATUS_stepItemCursor(screen);
+         sprite.setScale(ONE, ONE, ONE);
+         sprite.setLayerId(screen->layer, screen->depth - 1);
+         sprite.setClutRow(screen->cursorFrame);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, 0, screen->member * 0x2E + 0x11);
++        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, -PANEL_SIDE, screen->member * 0x2E + 0x11);
+     }
+ }
+ 
+@@ -493,7 +567,7 @@
+     if (old != screen->option) {
+         SOUND.playSound(SOUND_CURSOR);
+         windows->help->setString(windows->help, FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), screen->option + 0x1B);
+-        windows->optionCursor->setPos(windows->optionCursor, 0xB0, screen->option * 0xE + 0x31);
++        windows->optionCursor->setPos(windows->optionCursor, 0xB0 + PANEL_SIDE, screen->option * 0xE + 0x31);
+     } else if (PAD_PRESSED(PAD_CROSS)) {
+         SOUND.playSound(SOUND_SELECT);
+         screen->itemCount = ITEM_FUNCS.list(STSTATUS_itemLists[screen->option], screen->items);

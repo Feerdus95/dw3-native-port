@@ -1,6 +1,51 @@
 --- a/src/engine/menu/field_menu.c
 +++ b/src/engine/menu/field_menu.c
-@@ -100,7 +100,7 @@
+@@ -55,30 +55,36 @@
+ /* The stats the pages' values show, as indices into the stats halfwords */
+ s32 PAGE_STATS[5] = { STAT_LEVEL, STAT_HP, STAT_MAX_HP, STAT_MP, STAT_MAX_MP };
+ 
++#ifdef NATIVE
++#define SIDE native_field_margin() /* 16:9: the left panels go to the left edge, the right ones to the right */
++#else
++#define SIDE 0
++#endif
++
+ /* Creates the field menu's windows: the title, the options, the cursor, the money and the pages */
+ void createFieldMenuWindows(FieldMenu *task, FieldMenuWindows *win) {
+     s32 i;
+     s32 j;
+     WindowPos *pos;
+ 
+-    win->title = createTextWindow(task->layerId, 1, 0x98, 0x13);
++    win->title = createTextWindow(task->layerId, 1, 0x98 + SIDE, 0x13);
+     for (i = 0; i < task->count; i++) {
+-        win->options[i] = createTextWindow(task->layerId, 1, 0xBD, 0x31 + i * 14);
++        win->options[i] = createTextWindow(task->layerId, 1, 0xBD + SIDE, 0x31 + i * 14);
+     }
+-    win->cursor = createCursor(task->layerId, 0, 0xB0, task->cursor * 14 + 0x31);
++    win->cursor = createCursor(task->layerId, 0, 0xB0 + SIDE, task->cursor * 14 + 0x31);
+     win->cursor->setVisible(win->cursor, 0);
+-    win->moneyLabel = createTextWindow(task->layerId, 3, 0x46, 0xA6);
+-    win->money = createTextWindow(task->layerId, 3, 0x42, 0xA6);
++    win->moneyLabel = createTextWindow(task->layerId, 3, 0x46 - SIDE, 0xA6);
++    win->money = createTextWindow(task->layerId, 3, 0x42 - SIDE, 0xA6);
+     for (j = 0; j < 3; j++) {
+         pos = &FIELD_MENU_LAYOUT[0];
+-        win->pages[j].name = createTextWindow(task->layerId, 1, pos->x, pos->y + j * 46);
++        win->pages[j].name = createTextWindow(task->layerId, 1, pos->x - SIDE, pos->y + j * 46);
+         for (i = 0; i < 5; i++) {
+             pos = &FIELD_MENU_LAYOUT[1 + i];
+-            win->pages[j].labels[i] = createTextWindow(task->layerId, 3, pos->x, pos->y + j * 46);
++            win->pages[j].labels[i] = createTextWindow(task->layerId, 3, pos->x - SIDE, pos->y + j * 46);
+         }
+         for (i = 0; i < 5; i++) {
+             pos = &FIELD_MENU_LAYOUT[6 + i];
+-            win->pages[j].values[i] = createTextWindow(task->layerId, 3, pos->x, pos->y + j * 46);
++            win->pages[j].values[i] = createTextWindow(task->layerId, 3, pos->x - SIDE, pos->y + j * 46);
+         }
+     }
+ }
+@@ -100,7 +106,7 @@
                  /* the match depends on these two forms: (&FIELD_MENU_LAYOUT[1])[i] steps a pointer
                     from the labels, FIELD_MENU_LAYOUT[6 + i] below an offset from the array */
                  win->pages[page].labels[i]->setString(win->pages[page].labels[i], FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), (&FIELD_MENU_LAYOUT[1])[i].string);
@@ -9,7 +54,7 @@
                  win->pages[page].values[i]->setRightAlign(win->pages[page].values[i], 1);
              }
          } else {
-@@ -141,6 +141,110 @@
+@@ -141,6 +147,110 @@
  
  s32 FIELD_MENU_SPRITES[6] = { 29, 30, 31, 32, 33, 34 };
  
@@ -58,7 +103,7 @@
 +    if (ask) {
 +        quitRows = task->count;
 +        task->count = 3;
-+        win->title->setPos(win->title, QUIT_BANNER_X, 0x13);
++        win->title->setPos(win->title, QUIT_BANNER_X + SIDE, 0x13);
 +        win->title->setString(win->title, own, QUIT_ASK_TEXT);
 +        for (i = 0; i < 3; i++) {
 +            win->options[i]->setString(win->options[i], own, QUIT_ANSWER_TEXT + i);
@@ -69,7 +114,7 @@
 +        }
 +    } else {
 +        task->count = quitRows;
-+        win->title->setPos(win->title, 0x98, 0x13);
++        win->title->setPos(win->title, 0x98 + SIDE, 0x13);
 +        win->title->setString(win->title, FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), 0x13);
 +        for (i = 0; i < task->count; i++) {
 +            setFieldRow(task, win, i);
@@ -79,7 +124,7 @@
 +    }
 +    quitAsk = ask;
 +    task->cursor = ask ? 2 : task->count - 1; /* cancel / the Quit row */
-+    win->cursor->setPos(win->cursor, 0xB0, task->cursor * 14 + 0x31);
++    win->cursor->setPos(win->cursor, 0xB0 + SIDE, task->cursor * 14 + 0x31);
 +}
 +
 +/* While it asks: up and down choose, X answers, triangle cancels. 1 to go to
@@ -98,7 +143,7 @@
 +    }
 +    if (prev != task->cursor) {
 +        SOUND.playSound(SOUND_CURSOR);
-+        win->cursor->setPos(win->cursor, 0xB0, task->cursor * 14 + 0x31);
++        win->cursor->setPos(win->cursor, 0xB0 + SIDE, task->cursor * 14 + 0x31);
 +    } else if (PAD_PRESSED(PAD_CROSS)) {
 +        SOUND.playSound(SOUND_SELECT);
 +        if (task->cursor == 1) {
@@ -120,7 +165,7 @@
  /* Starts the field menu: opens the panels and the windows, with the extra option
     when the player has item 0x192 and option 2 only in a field zone */
  static inline void openFieldMenu(FieldMenu *task, FieldMenuWindows *win) {
-@@ -156,6 +260,18 @@
+@@ -156,6 +266,18 @@
          FIELD_MENU_CHOICE.extra = 0;
      }
      task->count = task->extraOption + 5;
@@ -139,7 +184,7 @@
      if (getFieldZone() >= 0) {
          task->option2Enabled = 1;
      } else {
-@@ -168,6 +284,10 @@
+@@ -168,6 +290,10 @@
  static inline void showFieldMenuOptions(FieldMenu *task, FieldMenuWindows *win) {
      showPartnerPage(task, win, 1, 1);
      for (task->counter = 0; task->counter < task->count; task->counter++) {
@@ -150,7 +195,7 @@
          win->options[task->counter]->setString(win->options[task->counter], FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)),
                                    FIELD_MENU_OPTIONS[task->extraOption][task->counter]);
      }
-@@ -194,16 +314,32 @@
+@@ -194,20 +320,36 @@
      s32 prev;
      s32 done;
  
@@ -183,7 +228,12 @@
      }
      if (prev != task->cursor) {
          SOUND.playSound(SOUND_CURSOR);
-@@ -216,6 +352,13 @@
+-        win->cursor->setPos(win->cursor, 0xB0, task->cursor * 14 + 0x31);
++        win->cursor->setPos(win->cursor, 0xB0 + SIDE, task->cursor * 14 + 0x31);
+         return;
+     }
+     done = 0;
+@@ -216,6 +358,13 @@
          if (task->option2Enabled == 0 && task->cursor == 2) {
              return;
          }
@@ -197,7 +247,7 @@
          done = 1;
          if (GAME.funcs.getMode() == MODE_STATUS) {
              task->step = 1;
-@@ -223,6 +366,11 @@
+@@ -223,6 +372,11 @@
              task->step = 0;
          }
          FIELD_MENU_CHOICE.option = task->cursor;
@@ -209,7 +259,7 @@
      } else if (PAD_PRESSED(PAD_TRIANGLE)) {
          SOUND.playSound(SOUND_MENU_CANCEL);
          done = 1;
-@@ -232,6 +380,9 @@
+@@ -232,6 +386,9 @@
              task->step = 1;
          }
      }
@@ -219,7 +269,7 @@
      if (done) {
          startPanel(&task->panels[0], 0);
          startPanel(&task->panels[1], 0);
-@@ -283,6 +434,19 @@
+@@ -283,6 +440,19 @@
          }
          break;
      case 6:
@@ -239,7 +289,7 @@
          if (GAME.funcs.getMode() == MODE_STATUS) {
              GAME.funcs.requestMode(GAME.fieldMode, 0);
          } else {
-@@ -317,8 +481,150 @@
+@@ -317,8 +487,150 @@
              obj2.setClutRow(0xF);
          }
          obj2.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), FIELD_MENU_SPRITES[j], 0, 0);
@@ -390,7 +440,7 @@
  
  /* Runs the field menu: opens its panels, moves the cursor and switches mode on a choice */
  void updateFieldMenu(FieldMenu *task, FieldMenuWindows *win) {
-@@ -387,6 +693,11 @@
+@@ -387,30 +699,42 @@
              }
              break;
          }
@@ -402,17 +452,43 @@
          initSpriteDrawer(&obj);
          obj.setTexture(0x140, 0);
          obj.setLayerId(task->layerId, task->depth);
-@@ -406,6 +717,13 @@
+         obj.setFollowScroll(0);
+         for (i = 0, y = 0x11, y2 = 0x25; i < 3; i++) {
+             if (task->panels[i].level != 0) {
+-                STRETCH_SPRITE(obj, task->panels[i].level, 0, y2);
+-                obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x15, 0, y);
+-                obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x17, 0, y);
++                STRETCH_SPRITE(obj, task->panels[i].level, -SIDE, y2);
++                obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x15, -SIDE, y);
++                obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x17, -SIDE, y);
+             }
+             y += 0x2E;
+             y2 += 0x2E;
+         }
+         if (task->panels[0].level != 0) {
+-            STRETCH_SPRITE(obj, task->panels[0].level, 0x140, 0x19);
+-            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x18, 0x22, 0xD);
++            STRETCH_SPRITE(obj, task->panels[0].level, 0x140 + SIDE, 0x19);
++            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x18, 0x22 + SIDE, 0xD);
          }
          if (task->panels[1].level != 0) {
-             STRETCH_SPRITE(obj, task->panels[1].level, 0x140, 0x52);
+-            STRETCH_SPRITE(obj, task->panels[1].level, 0x140, 0x52);
+-            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x1C - task->extraOption, 0xA8, 0x28);
++            STRETCH_SPRITE(obj, task->panels[1].level, 0x140 + SIDE, 0x52);
 +#ifdef NATIVE
 +            if (task->count >= 7 || task->count < 5) {
-+                obj.draw(sevenRowPanel(task->count - 6), PANEL_ROWS6, 0xA8, 0x28);
++                obj.draw(sevenRowPanel(task->count - 6), PANEL_ROWS6, 0xA8 + SIDE, 0x28);
 +            } else if (task->count == 6) {
-+                obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), PANEL_ROWS6, 0xA8, 0x28);
++                obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), PANEL_ROWS6, 0xA8 + SIDE, 0x28);
 +            } else
 +#endif
-             obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x1C - task->extraOption, 0xA8, 0x28);
++            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x1C - task->extraOption, 0xA8 + SIDE, 0x28);
          }
          if (task->panels[2].level != 0) {
+-            STRETCH_SPRITE(obj, task->panels[2].level, 0, 0xA8);
+-            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x1A, 0, 0x9E);
++            STRETCH_SPRITE(obj, task->panels[2].level, -SIDE, 0xA8);
++            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x1A, -SIDE, 0x9E);
+         }
+         break;
+     case 2:

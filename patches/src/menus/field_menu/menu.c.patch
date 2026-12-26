@@ -45,7 +45,7 @@
              children->fieldMenu = createFieldMenu(menu->layer, FIELD_MENU_CHOICE.option);
              menu->setState(menu, TASK_DONE);
          }
-@@ -51,6 +75,10 @@
+@@ -51,7 +75,17 @@
      } else {
          menu->bgTick = 1;
      }
@@ -54,5 +54,12 @@
 +    native_ui_field_bg(menu->bgScroll);
 +#endif
      sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1D, menu->bgScroll, menu->bgScroll);
++#ifdef NATIVE
++    if (native_field_margin() != 0) { /* 16:9: the tiles repeat every 96, one more sheet on each side */
++        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1D, menu->bgScroll - 96, menu->bgScroll);
++        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1D, menu->bgScroll + 96, menu->bgScroll);
++    }
++#endif
  }
  
+ /* The mode's main task: loads the files and the background's textures, then runs

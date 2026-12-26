@@ -1,0 +1,53 @@
+--- a/include/menus/field_menu.h	2026-12-26 13:11:49.924817300 -0300
++++ b/include/menus/field_menu.h	2026-12-26 13:14:45.918646700 -0300
+@@ -452,24 +452,41 @@
+  * branches drawing the panel's last part: drawn once after the if, the saved
+  * registers change.
+  */
++#ifdef NATIVE
++#include "native.h"
++/* 16:9 (native.h): the left panels go to the left edge, the right ones to the right, the bars span the picture */
++#define PANEL_SIDE native_field_margin()
++/* a 320 wide bar stretched about the middle to the picture's width, opening by LEVEL */
++/* where a text or an icon inside such a bar goes */
++#define WIDE_X(x) (160 + ((x) - 160) * (160 + PANEL_SIDE) / 160)
++#define WIDE_BAR(sprite, level, y)                                                                     \
++    if (PANEL_SIDE != 0) {                                                                             \
++        (sprite).setScale((level) * (160 + PANEL_SIDE) / 160, ONE, ONE);                               \
++        (sprite).setPivot(160, y);                                                                     \
++    }
++#else
++#define PANEL_SIDE 0
++#define WIDE_X(x) (x)
++#define WIDE_BAR(sprite, level, y)
++#endif
+ #define DRAW_PAGE_PANELS(sprite, screen, i)                                                           \
+     for (i = 0; i < (screen)->count; i++) {                                                          \
+         if ((screen)->pageFades[i].level != 0) {                                                     \
+             if ((screen)->pageFades[i].level != ONE) {                                               \
+                 (sprite).setScale((screen)->pageFades[i].level, ONE, ONE);                           \
+-                (sprite).setPivot(0, i * 0x2E + 0x25);                                               \
+-                (sprite).draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x15, 0, i * 0x2E + 0x11);    \
++                (sprite).setPivot(-PANEL_SIDE, i * 0x2E + 0x25);                                               \
++                (sprite).draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x15, -PANEL_SIDE, i * 0x2E + 0x11);    \
+                 (sprite).setScale((screen)->pageFades[i].level, (screen)->pageFades[i].level, ONE);  \
+-                (sprite).setPivot(0x7C, i * 0x2E + 0x27);                                            \
+-                (sprite).draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x16, 0x67, i * 0x2E + 0x13); \
++                (sprite).setPivot(0x7C - PANEL_SIDE, i * 0x2E + 0x27);                                            \
++                (sprite).draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x16, 0x67 - PANEL_SIDE, i * 0x2E + 0x13); \
+                 (sprite).setScale((screen)->pageFades[i].level, ONE, ONE);                           \
+-                (sprite).setPivot(0, i * 0x2E + 0x25);                                               \
+-                (sprite).draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x17, 0, i * 0x2E + 0x11);    \
++                (sprite).setPivot(-PANEL_SIDE, i * 0x2E + 0x25);                                               \
++                (sprite).draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x17, -PANEL_SIDE, i * 0x2E + 0x11);    \
+             } else {                                                                                 \
+                 (sprite).setScale(ONE, ONE, ONE);                                                    \
+-                (sprite).draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x15, 0, i * 0x2E + 0x11);    \
+-                (sprite).draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x16, 0x67, i * 0x2E + 0x13); \
+-                (sprite).draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x17, 0, i * 0x2E + 0x11);    \
++                (sprite).draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x15, -PANEL_SIDE, i * 0x2E + 0x11);    \
++                (sprite).draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x16, 0x67 - PANEL_SIDE, i * 0x2E + 0x13); \
++                (sprite).draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x17, -PANEL_SIDE, i * 0x2E + 0x11);    \
+             }                                                                                        \
+         }                                                                                            \
+     }
