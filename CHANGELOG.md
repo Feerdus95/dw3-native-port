@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.4.1
+
 - **Widescreen menus use the whole width** (Original interface): the field menu and its screens, the Digimon Lab, the gym, the shops, the card album and deck folders, partner naming and the memory card had their panels in the 4:3 middle, or a background cut at one side; they now sit at the edges of the screen. The interface can still be changed while playing.
 
 ## v2.4.0
