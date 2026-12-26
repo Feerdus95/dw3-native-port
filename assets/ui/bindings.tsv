@@ -811,7 +811,7 @@ cardgame.text[]	text	0	0	Its effect, two lines
 cardgame.menu	number	0	1	1: the battle menu is up
 cardgame.menu_row	number	0	4	The menu row the cursor is on
 cardgame.menu_item	list	0	5	The menu's rows
-cardgame.menu_item[].label	text	0	0	A row: Hand, Field, Trash, Cancel, Surrender
+cardgame.menu_item[].label	text	0	0	A row: Hand, Field, Trash, Surrender
 cardgame.bar_on	number	0	1	1: the button bar is up (the hand's hint, the battle menu's button)
 cardgame.bar	text	0	0	The bar up to Start's picture: the hand's hint, and Start's name when it has no picture
 cardgame.bar_tail	text	0	0	The bar after Start's picture: the word for Menu; empty when the menu can't be opened

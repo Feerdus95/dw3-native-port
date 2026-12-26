@@ -110,3 +110,68 @@
                  battle->nextPhase = CARD_PHASE_MESSAGE;
              }
              break;
+@@ -2297,11 +2358,21 @@
+         if (cursor < 0) {
+             cursor = 4;
+         }
++#ifdef NATIVE /* the theme's menu has no Cancel row (3): Triangle does that */
++        if (cursor == 3 && native_ui_hides("cards_duel")) {
++            cursor = 2;
++        }
++#endif
+         battle->record.menuCursor = cursor;
+         SOUND.playSound(SOUND_CURSOR);
+     } else if ((PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_DOWN))) |
+                (PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_DOWN)))) {
+         battle->record.menuCursor = (u8)(battle->record.menuCursor + 1) % 5;
++#ifdef NATIVE
++        if (battle->record.menuCursor == 3 && native_ui_hides("cards_duel")) {
++            battle->record.menuCursor = 4;
++        }
++#endif
+         SOUND.playSound(SOUND_CURSOR);
+     }
+     if (PAD_PRESSED(PAD_CROSS)) {
+@@ -2372,6 +2443,42 @@
+ s32 CARDGAME_runBattleMenu(CardBattle *battle, CardBattleItems *items) {
+     s32 result = 0;
+ 
++#ifdef NATIVE
++    /* The theme's menu opens over the board; only Hand, Field and Trash (rows 0-2), which show cards of their own, take it away
++       first, and then the menu closes with them instead of coming back over nothing. g_card_menu_hidden tells the caller whether
++       to show the board again (always, with the game's own drawing) */
++    if (battle->record.menuState <= 1) {
++        g_card_menu_hidden = !native_ui_hides("cards_duel");
++    } else if (native_ui_hides("cards_duel")) {
++        CardScreen *screen = items->screen;
++        s32 i;
++
++        if (battle->record.menuState == 4 && screen->menuState == 0 && battle->record.menuCursor <= 2) {
++            battle->savedStep.time = battle->anim.hide; /* showHandAfterMenu reads it */
++            battle->anim.next = battle->anim.hide;
++            for (i = 0; i < 2; i++) {
++                if (screen->panels[i].state != 0) {
++                    screen->closePanel(screen, i);
++                }
++            }
++            for (i = 0; i < 6; i++) {
++                screen->closeWindow(screen, i);
++            }
++            g_card_menu_hidden = 1;
++            battle->record.menuState = 16;
++            return 0;
++        }
++        if (battle->record.menuState == 16) {
++            if (screen->panels[0].state == 0 && screen->panels[1].state == 0 && battle->anim.current == CARD_ANIM_NONE) {
++                battle->record.menuState = 5 + battle->record.menuCursor;
++            }
++            return 0;
++        }
++        if (battle->record.menuState >= 11 && battle->record.menuState <= 13) {
++            battle->record.menuState = 15;
++        }
++    }
++#endif
+     switch (battle->record.menuState) {
+     case 1:
+     default:

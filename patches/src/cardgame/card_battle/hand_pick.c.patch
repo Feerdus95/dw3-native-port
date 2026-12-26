@@ -100,3 +100,36 @@
          }
      }
  }
+@@ -414,6 +453,9 @@
+         battle->effectStep.time = 0;
+         break;
+     case 11:
++#ifdef NATIVE /* the theme's menu opens over the hand: nothing to hide */
++        if (!native_ui_hides("cards_duel"))
++#endif
+         hideHandForMenu(battle, screen, pile);
+         break;
+     case 13:
+@@ -664,14 +706,22 @@
+         backToChoosing(battle, screen, pile);
+         break;
+     case 11:
++#ifdef NATIVE
++        if (native_ui_hides("cards_duel") || (screen->panels[0].state == 0 && battle->anim.current == CARD_ANIM_NONE)) {
++#else
+         if (screen->panels[0].state == 0 && battle->anim.current == CARD_ANIM_NONE) {
++#endif
+             battle->effectStep.nextState = 12;
+             battle->record.menuState = 0;
+             battle->run = CARD_RUN_MENU;
+         }
+         break;
+     case 12:
++#ifdef NATIVE /* back to choosing at once, unless a row of the menu took the hand away */
++        battle->effectStep.nextState = g_card_menu_hidden ? 13 : 3;
++#else
+         battle->effectStep.nextState = 13;
++#endif
+         break;
+     case 13:
+         resumeChoosing(battle, screen, pile);

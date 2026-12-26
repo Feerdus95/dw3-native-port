@@ -34,6 +34,7 @@ static struct {
     char bar[140], bar_tail[32]; /* the button bar: what goes before Start's picture and after it */
 } s;
 static int s_menu_listen;
+int g_card_menu_hidden;
 static Uint64 s_at;
 
 const void *native_packs_text(int language);
@@ -116,7 +117,7 @@ void native_ui_cards_duel(const NativeUiDuel *d) {
             add_lines(d->text2); /* the prize's item */
         }
         s.top = s.rows == 0 ? 0 : 1;
-    } else if (d->info) s.top = 3;
+    } else if (d->info && !d->menu) s.top = 3; /* the menu opens over the card's windows: they give it their place */
     s.wide[0] = 0; /* the widest of the message's or question's lines, for a window that fits its text */
     for (i = 0; i < 3; i++) if (ui_game_text_width(s.line[i]) > ui_game_text_width(s.wide)) SDL_strlcpy(s.wide, s.line[i], sizeof s.wide);
     for (i = 0; i < 2; i++) if (ui_game_text_width(s.option[i]) + 14 > ui_game_text_width(s.wide)) SDL_strlcpy(s.wide, s.option[i], sizeof s.wide);
@@ -145,11 +146,12 @@ void native_ui_cards_duel(const NativeUiDuel *d) {
         SDL_snprintf(s.bar, sizeof s.bar, "%s%s%s", s.hint, menu && s.hint[0] != 0 ? "  " : "",
                      menu && ui_prompt_tex(PAD_BIT_START) == NULL ? "Start" : "");
         SDL_snprintf(s.bar_tail, sizeof s.bar_tail, "%s%s", menu ? " " : "", menu ? word : "");
-        s.bar_on = menu || s.hint[0] != 0;
+        s.bar_on = !d->menu && (menu || s.hint[0] != 0);
     }
-    s.menu = d->menu, s.menu_row = d->menu_row, s.menu_rows = 0;
-    for (i = 0; i < 5; i++) {
-        line_of(d->menu_text, i, s.menu_label[i], sizeof s.menu_label[0]);
+    s.menu = d->menu, s.menu_rows = 0;
+    if (d->menu_row != 3) s.menu_row = d->menu_row > 3 ? 3 : d->menu_row; /* 3 is Cancel, left out (Triangle closes the menu) */
+    for (i = 0; i < 4; i++) {
+        line_of(d->menu_text, i < 3 ? i : 4, s.menu_label[i], sizeof s.menu_label[0]);
         if (s.menu_label[i][0] != 0) s.menu_rows = i + 1;
     }
 }
@@ -215,7 +217,7 @@ enum { K_NUM, K_STR, K_ROWS, K_START };
     X("cardgame.menu", UI_T_NUM, 0, 1, "1: the battle menu is up", K_NUM, O(menu), 0, 0) \
     X("cardgame.menu_row", UI_T_NUM, 0, 4, "The menu row the cursor is on", K_NUM, O(menu_row), 0, 0) \
     X("cardgame.menu_item", UI_T_LIST, 0, 5, "The menu's rows", K_ROWS, 0, 0, 0) \
-    X("cardgame.menu_item[].label", UI_T_STR, 0, 0, "A row: Hand, Field, Trash, Cancel, Surrender", K_STR, O(menu_label), sizeof(s.menu_label[0]), 5) \
+    X("cardgame.menu_item[].label", UI_T_STR, 0, 0, "A row: Hand, Field, Trash, Surrender", K_STR, O(menu_label), sizeof(s.menu_label[0]), 5) \
     X("cardgame.bar_on", UI_T_NUM, 0, 1, "1: the button bar is up (the hand's hint, the battle menu's button)", K_NUM, O(bar_on), 0, 0) \
     X("cardgame.bar", UI_T_STR, 0, 0, "The bar up to Start's picture: the hand's hint, and Start's name when it has no picture", K_STR, O(bar), 0, 0) \
     X("cardgame.bar_tail", UI_T_STR, 0, 0, "The bar after Start's picture: the word for Menu; empty when the menu can't be opened", K_STR, O(bar_tail), 0, 0) \

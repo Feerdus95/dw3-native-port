@@ -22,3 +22,32 @@
          screen->closeMessage(screen);
          battle->effectStep.time = 0;
          battle->effectStep.state = 3;
+@@ -114,6 +121,14 @@
+ static inline void hideForMenu(CardBattle *battle, CardScreen *screen) {
+     switch (battle->effectStep.time) {
+     case 0:
++#ifdef NATIVE /* the theme's menu opens over the board */
++        if (screen->message.state == 0 && native_ui_hides("cards_duel")) {
++            battle->run = CARD_RUN_MENU;
++            battle->record.menuState = 0;
++            battle->effectStep.state = 4;
++            break;
++        }
++#endif
+         if (screen->message.state == 0) {
+             battle->anim.next = CARD_ANIM_HIDE_SLOTS;
+             screen->closePanels(screen);
+@@ -203,6 +218,13 @@
+         hideForMenu(battle, screen);
+         break;
+     case 4:
++#ifdef NATIVE /* the board is still up unless a row of the menu took it away */
++        if (!g_card_menu_hidden) {
++            battle->effectStep.state = 5;
++            battle->effectStep.time = 0;
++            break;
++        }
++#endif
+         battle->anim.dimAll = CARD_ANIM_UNDIM_ALL;
+         battle->anim.next = CARD_ANIM_SHOW_SLOTS;
+         screen->openPanels(screen);

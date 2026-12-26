@@ -53,5 +53,7 @@ void native_ui_cards_duel(const NativeUiDuel *d);
 int native_ui_duel_wide(void);
 /* Called while the game reads a button that opens the battle menu (Circle, or Start): the theme says so on screen */
 void native_card_menu_listen(void);
+/* 1 while the battle menu has taken the board away (its Hand, Field and Trash rows, or the game's own drawing) */
+extern int g_card_menu_hidden;
 
 #endif
