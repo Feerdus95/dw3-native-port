@@ -1,5 +1,39 @@
 --- a/src/menus/field_menu/demo_screen.c
 +++ b/src/menus/field_menu/demo_screen.c
+@@ -12,25 +12,25 @@
+ 
+     for (j = 0; j < 3; j++) {
+         pos = &STSTATUS_data.layout[0];
+-        windows->pages[j].name = createTextWindow(screen->layer, 1, pos->x, pos->y + j * 46);
++        windows->pages[j].name = createTextWindow(screen->layer, 1, pos->x - PANEL_SIDE, pos->y + j * 46);
+         pos = &STSTATUS_data.layout[1];
+         for (i = 0; i < 5; i++, pos++) {
+-            windows->pages[j].labels[i] = createTextWindow(screen->layer, 3, pos->x, pos->y + j * 46);
++            windows->pages[j].labels[i] = createTextWindow(screen->layer, 3, pos->x - PANEL_SIDE, pos->y + j * 46);
+         }
+         pos = &STSTATUS_data.layout[6];
+         for (i = 0; i < 5; i++, pos++) {
+-            windows->pages[j].values[i] = createTextWindow(screen->layer, 3, pos->x, pos->y + j * 46);
++            windows->pages[j].values[i] = createTextWindow(screen->layer, 3, pos->x - PANEL_SIDE, pos->y + j * 46);
+         }
+     }
+     pos = &STSTATUS_data.layout[12];
+-    windows->help = createTextWindow(screen->layer, 1, pos->x, pos->y);
++    windows->help = createTextWindow(screen->layer, 1, WIDE_X(pos->x), pos->y);
+     windows->help->setLines(windows->help, 2);
+-    windows->hint = createTextWindow(screen->layer, 1, pos->x, pos->y + 14);
+-    windows->choiceTitle = createTextWindow(screen->layer, 1, 0xB2, 0x2A);
++    windows->hint = createTextWindow(screen->layer, 1, WIDE_X(pos->x), pos->y + 14);
++    windows->choiceTitle = createTextWindow(screen->layer, 1, 0xB2 + PANEL_SIDE, 0x2A);
+     for (i = 0; i < 2; i++) {
+-        windows->options[i] = createTextWindow(screen->layer, 1, 0xC5, 0x3A + i * 14);
++        windows->options[i] = createTextWindow(screen->layer, 1, 0xC5 + PANEL_SIDE, 0x3A + i * 14);
+     }
+-    windows->cursor = createCursor(screen->layer, screen->depth - 1, 0xB8, 0x3A);
++    windows->cursor = createCursor(screen->layer, screen->depth - 1, 0xB8 + PANEL_SIDE, 0x3A);
+     windows->cursor->setVisible(windows->cursor, 0);
+ }
+ 
 @@ -51,7 +51,7 @@
                                                          FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), layout->string);
          }
@@ -9,3 +43,56 @@
              windows->pages[member].values[i]->setRightAlign(windows->pages[member].values[i], 1);
          }
      } else {
+@@ -76,7 +76,7 @@
+             windows->options[i]->setString(windows->options[i], FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), i + 0x47);
+         }
+         screen->choice = 1 - GAME.digivolveDemo;
+-        windows->cursor->setPos(windows->cursor, 0xB8, screen->choice * 14 + 0x3A);
++        windows->cursor->setPos(windows->cursor, 0xB8 + PANEL_SIDE, screen->choice * 14 + 0x3A);
+         if (screen->choice == 0) {
+             windows->options[0]->setPalette(windows->options[0], PALETTE_BLUE);
+             windows->options[1]->setPalette(windows->options[1], PALETTE_WHITE);
+@@ -116,18 +116,19 @@
+     for (i = 0; i < screen->count; i++) {
+         level = screen->pageFades[i].level;
+         if (level != 0) {
+-            ZOOM_SPRITE(sprite, level, 0x7C, i * 46 + 0x27);
++            ZOOM_SPRITE(sprite, level, 0x7C - PANEL_SIDE, i * 46 + 0x27);
+             member = GAME.funcs.getPartyMember(i);
+             sprite.setTexture(0x280, 0x100);
+             sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16),
+-                        STSTATUS_data.partnerAnims[member].frames[screen->frames[i]], 0x6B, i * 46 + 0x13);
++                        STSTATUS_data.partnerAnims[member].frames[screen->frames[i]], 0x6B - PANEL_SIDE, i * 46 + 0x13);
+         }
+     }
+     sprite.setTexture(0x140, 0);
+     DRAW_PAGE_PANELS(sprite, screen, i);
+     level = screen->fades[1].level;
+     if (level != 0) {
+-        STRETCH_SPRITE(sprite, level, 0, 0xD3);
++        STRETCH_SPRITE(sprite, level, -PANEL_SIDE, 0xD3);
++        WIDE_BAR(sprite, level, 0xD3);
+         sprite.setTexture(0x280, 0x100);
+         sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x20, 0, 0xC2);
+     }
+@@ -138,9 +139,9 @@
+         level = screen->fade.level;
+         if (level != ONE) {
+             sprite.setScale(level, ONE, ONE);
+-            sprite.setPivot(0x140, 0x40);
++            sprite.setPivot(0x140 + PANEL_SIDE, 0x40);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x3A, 0xA8, 0x28);
++        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x3A, 0xA8 + PANEL_SIDE, 0x28);
+     }
+ }
+ 
+@@ -241,7 +242,7 @@
+     }
+     if (choice != screen->choice) {
+         SOUND.playSound(SOUND_CURSOR);
+-        windows->cursor->setPos(windows->cursor, 0xB8, screen->choice * 14 + 0x3A);
++        windows->cursor->setPos(windows->cursor, 0xB8 + PANEL_SIDE, screen->choice * 14 + 0x3A);
+     }
+     if (PAD_PRESSED(PAD_CROSS)) {
+         SOUND.playSound(SOUND_SELECT);

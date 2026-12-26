@@ -1,19 +1,36 @@
 --- a/src/menus/digimon_lab/skill_panel.c
 +++ b/src/menus/digimon_lab/skill_panel.c
-@@ -2,25 +2,77 @@
+@@ -2,25 +2,95 @@
  
  #include "menus/digimon_lab.h"
  
 +#ifdef NATIVE
++/* 16:9 (native.h): the panel over the lab stays centred; what hangs from the right edge goes to it, the help bar spans
++   the picture (0 at 4:3) */
++#define SIDE native_field_margin()
++int strcmp(const char *, const char *);
++static s32 sideX(const char *id, s32 x) {
++    if (strcmp(id, "sk.message") == 0 || strcmp(id, "sk.yes") == 0 || strcmp(id, "sk.no") == 0 || strcmp(id, "sk.title.bg") == 0 || strcmp(id, "sk.yesno.bg") == 0 || strcmp(id, "sk.mplabel") == 0 || strcmp(id, "sk.mpnum") == 0) {
++        return x + SIDE;
++    }
++    return strcmp(id, "sk.help") == 0 ? x - SIDE : x;
++}
++#else
++#define SIDE 0
++#endif
++
++#ifdef NATIVE
 +/* each text window has an id (data/retrad/layout.txt, platform/layout.c); the numbers here are its place without one */
 +static TextWindow *mk(s32 layer, const char *id, s32 n, s32 x, s32 y) {
 +    native_lay_n(id, n, &x, &y);
++    x = sideX(id, x);
 +    return createTextWindow(layer, 1, x, y);
 +}
 +#define LAB_DRAW(sprite, file, frame, id, n, X, Y)     \
 +    {                                                  \
 +        s32 px = (X), py = (Y);                        \
 +        native_lay_n(id, n, &px, &py);                 \
++        px = sideX(id, px);                            \
 +        native_lay_begin_n(id, n);                      \
 +        (sprite).draw(file, frame, px, py);            \
 +        native_lay_end();                              \
@@ -24,6 +41,7 @@
 +        return;
 +    }
 +    native_lay_n(id, n, &x, &y);
++    x = sideX(id, x);
 +    native_lay_bind_n(id, n, w);
 +    if (w->x != x || w->y != y) {
 +        w->setPos(w, x, y);
@@ -89,7 +107,16 @@
      for (i = 0, items = panel->children; i < panel->childCount - 2; i++, items++) {
          if (*items != NULL) {
              (*items)->setDepth(*items, panel->depth - 1);
-@@ -81,9 +133,13 @@
+@@ -28,7 +98,7 @@
+     }
+     windows->yes->setDepth(windows->yes, 0);
+     windows->no->setDepth(windows->no, 0);
+-    windows->optionCursor = createCursor(panel->layer, 0, 0xB8, 0x38);
++    windows->optionCursor = createCursor(panel->layer, 0, 0xB8 + SIDE, 0x38);
+     windows->optionCursor->setVisible(windows->optionCursor, 0);
+     windows->cursor = createCursor(panel->layer, panel->depth - 1, 0x4C, 0x58);
+     windows->cursor->setVisible(windows->cursor, 0);
+@@ -81,9 +151,13 @@
              windows->learned->setRightAlign(windows->learned, 1);
              id = panel->entry.skills[panel->cursor] & SKILL_ID;
              if (id != 0) {
@@ -104,7 +131,7 @@
                  windows->mp->setRightAlign(windows->mp, 1);
              } else {
                  windows->help->setVisible(windows->help, 0);
-@@ -116,25 +172,25 @@
+@@ -116,25 +190,32 @@
          for (i = 0; i < 6; i++) {
              if (panel->entry.skills[i] != 0) {
                  id = panel->entry.skills[i] & SKILL_ID;
@@ -122,21 +149,48 @@
          sprite.setPivot(0, 0xD0);
      }
 -    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x2B, 0, 0xBF);
++    if (SIDE != 0) { /* 16:9: the help bar spans the picture */
++        sprite.setScale(panel->fade.level * (160 + SIDE) / 160, ONE, ONE);
++        sprite.setPivot(160, 0xD0);
++    }
 +    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x2B, "sk.help.bg", -1, 0, 0xBF)
++    if (SIDE != 0) {
++        sprite.setScale(panel->fade.level, ONE, ONE);
++    }
      if (panel->fade.level != ONE) {
-         sprite.setPivot(0x140, 0x1F);
+-        sprite.setPivot(0x140, 0x1F);
++        sprite.setPivot(0x140 + SIDE, 0x1F);
      }
 -    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x24, 0x92, 0x13);
 +    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x24, "sk.title.bg", -1, 0x92, 0x13)
      if (panel->confirm.level != 0) {
-         STRETCH_SPRITE(sprite, panel->confirm.level, 0x140, 0x46);
+-        STRETCH_SPRITE(sprite, panel->confirm.level, 0x140, 0x46);
++        STRETCH_SPRITE(sprite, panel->confirm.level, 0x140 + SIDE, 0x46);
          sprite.setLayerId(panel->layer, 1);
 -        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x23, 0xAE, 0x32);
 +        LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x23, "sk.yesno.bg", -1, 0xAE, 0x32)
      }
  }
  
-@@ -326,6 +382,7 @@
+@@ -145,7 +226,7 @@
+     windows->no->setString(windows->no, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0xD);
+     panel->choice = 0;
+     windows->optionCursor->setVisible(windows->optionCursor, 1);
+-    windows->optionCursor->setPos(windows->optionCursor, 0xB8, panel->choice * 0x10 + 0x38);
++    windows->optionCursor->setPos(windows->optionCursor, 0xB8 + SIDE, panel->choice * 0x10 + 0x38);
+     panel->substate++;
+ }
+ 
+@@ -162,7 +243,7 @@
+     }
+     if (old != panel->choice) {
+         SOUND.playSound(SOUND_CURSOR);
+-        windows->optionCursor->setPos(windows->optionCursor, 0xB8, panel->choice * 0x10 + 0x38);
++        windows->optionCursor->setPos(windows->optionCursor, 0xB8 + SIDE, panel->choice * 0x10 + 0x38);
+     }
+     if (PAD_PRESSED(PAD_CROSS)) {
+         SOUND.playSound(SOUND_SELECT);
+@@ -326,6 +407,7 @@
              }
              break;
          }
