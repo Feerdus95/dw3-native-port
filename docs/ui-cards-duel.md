@@ -64,6 +64,7 @@ Two layouts, by the view: 16:9 (`wide` group) and 4:3 (`narrow`).
 | option[0-1], choice, grey1, place | a question's answers; `place` is the game's window place (L1/R1 move it between 0 and 2) |
 | header, hint, name, level, count_on, count, color, stats, ap, hp, text[0-1] | card info |
 | menu, menu_row, menu_item (list), menu_item[].label | battle menu |
+| menu_hint, menu_word, start_img, has_start_img | the "Start · Menu" note, up while the game reads a button that opens the battle menu (Circle or Start) |
 
 ## Test (in game, theme classic-edit, 16:9 and 4:3)
 Start a card battle: both strips slide in with numbers, cubes and wins; play a round (phase titles with their text, Calumon / first turn,

@@ -1,5 +1,5 @@
---- a/src/cardgame/card_battle/hand_pick.c	2026-12-24 11:22:17.844275700 -0300
-+++ b/src/cardgame/card_battle/hand_pick.c	2026-12-24 11:22:19.253467100 -0300
+--- a/src/cardgame/card_battle/hand_pick.c
++++ b/src/cardgame/card_battle/hand_pick.c
 @@ -4,6 +4,9 @@
     jump table would lose its alignment). */
  
@@ -10,7 +10,20 @@
  
  /* Starts a pick from pile's hand: flags (effectStep.eligible) the cards that can be
     played, and opens the player's panel */
-@@ -175,11 +178,19 @@
+@@ -167,7 +170,12 @@
+         battle->effectStep.choice = -1;
+         battle->effectStep.nextState = 14;
+     }
++#ifdef NATIVE /* Start opens the battle menu too, and the screen says so */
++    native_card_menu_listen();
++    if (PAD_PRESSED(PAD_CIRCLE) || PAD_PRESSED(PAD_START)) {
++#else
+     if (PAD_PRESSED(PAD_CIRCLE)) {
++#endif
+         battle->effectStep.nextState = 11;
+     }
+     if (pile->handCount != 0) {
+@@ -175,11 +183,19 @@
              (PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_LEFT)))) {
              if (battle->effectStep.cursor > 0) {
                  CARDGAME_movePileSelection(battle, screen, pile, -1);
@@ -30,7 +43,20 @@
              }
          } else if (PAD_PRESSED(PAD_CROSS) && battle->effectStep.eligible[battle->effectStep.cursor] != 0) {
              battle->effectStep.nextState = 5;
-@@ -204,11 +215,19 @@
+@@ -196,7 +212,12 @@
+     if (PAD_PRESSED(PAD_SQUARE)) {
+         battle->effectStep.nextState = 6;
+     }
++#ifdef NATIVE /* Start opens the battle menu too, and the screen says so */
++    native_card_menu_listen();
++    if (PAD_PRESSED(PAD_CIRCLE) || PAD_PRESSED(PAD_START)) {
++#else
+     if (PAD_PRESSED(PAD_CIRCLE)) {
++#endif
+         battle->effectStep.nextState = 11;
+     }
+     if (pile->handCount != 0) {
+@@ -204,11 +225,19 @@
              (PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_LEFT)))) {
              if (battle->effectStep.cursor > 0) {
                  CARDGAME_movePileSelection(battle, screen, pile, -1);
@@ -50,7 +76,7 @@
              }
          } else if (PAD_PRESSED(PAD_CROSS) && CARDGAME_togglePick(battle, screen, pile)) {
              battle->effectStep.nextState = 4;
-@@ -228,13 +247,23 @@
+@@ -228,13 +257,23 @@
      if (count != 0) {
          if (((PAD.getRepeated(0) & (1 << PAD.getButtonBit(0, PAD_LEFT))) |
               (PAD.getPressed(0) & (1 << PAD.getButtonBit(0, PAD_LEFT)))) &&

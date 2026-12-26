@@ -11,6 +11,8 @@
 #include "../include/native_ui_cards_duel.h"
 
 #define SHOW_MS 80 /* the screen outlives its last push by this */
+#define PAD_BIT_START 3
+#define NATIVE_PACKS_MENU_TEXT 563 /* "Menu", in native_packs_text */
 
 typedef struct {
     int shown, ap, hp, deck, hand, trash, wins, pass;
@@ -28,7 +30,10 @@ static struct {
     int count_on, count, color, stats, ap, hp;
     int menu, menu_row, menu_rows;
     char menu_label[5][32];
+    int menu_hint, menu_has_img;
+    char menu_word[24];
 } s;
+static int s_menu_listen;
 static Uint64 s_at;
 
 const void *native_packs_text(int language);
@@ -60,6 +65,8 @@ static void add_lines(const unsigned char *raw) {
         s.rows++;
     }
 }
+
+void native_card_menu_listen(void) { s_menu_listen = 1; }
 
 void native_ui_cards_duel(const NativeUiDuel *d) {
     char a[48], b[48];
@@ -129,6 +136,9 @@ void native_ui_cards_duel(const NativeUiDuel *d) {
         w = SDL_max(w, SDL_max(o0, o1));
         s.q_x = (int)(213 - (w + 24) / 2 + 12 + 0.5f); /* the window is w + 24 wide, centred on the 426-unit view */
     }
+    s.menu_hint = s_menu_listen && !d->menu, s_menu_listen = 0; /* the game says it again every frame it listens */
+    s.menu_has_img = ui_prompt_tex(PAD_BIT_START) != NULL;
+    own_text(d->lang, NATIVE_PACKS_MENU_TEXT, s.menu_word, sizeof s.menu_word);
     s.menu = d->menu, s.menu_row = d->menu_row, s.menu_rows = 0;
     for (i = 0; i < 5; i++) {
         line_of(d->menu_text, i, s.menu_label[i], sizeof s.menu_label[0]);
@@ -136,7 +146,7 @@ void native_ui_cards_duel(const NativeUiDuel *d) {
     }
 }
 
-enum { K_NUM, K_STR, K_ROWS };
+enum { K_NUM, K_STR, K_ROWS, K_START };
 
 #define O(f) offsetof(__typeof__(s), f)
 /* name, type, min, max, what it is, how it is read, offset, stride, rows */
@@ -197,7 +207,11 @@ enum { K_NUM, K_STR, K_ROWS };
     X("cardgame.menu", UI_T_NUM, 0, 1, "1: the battle menu is up", K_NUM, O(menu), 0, 0) \
     X("cardgame.menu_row", UI_T_NUM, 0, 4, "The menu row the cursor is on", K_NUM, O(menu_row), 0, 0) \
     X("cardgame.menu_item", UI_T_LIST, 0, 5, "The menu's rows", K_ROWS, 0, 0, 0) \
-    X("cardgame.menu_item[].label", UI_T_STR, 0, 0, "A row: Hand, Field, Trash, Cancel, Surrender", K_STR, O(menu_label), sizeof(s.menu_label[0]), 5)
+    X("cardgame.menu_item[].label", UI_T_STR, 0, 0, "A row: Hand, Field, Trash, Cancel, Surrender", K_STR, O(menu_label), sizeof(s.menu_label[0]), 5) \
+    X("cardgame.menu_hint", UI_T_NUM, 0, 1, "1: Circle or Start would open the battle menu now", K_NUM, O(menu_hint), 0, 0) \
+    X("cardgame.menu_word", UI_T_STR, 0, 0, "The word for Menu (the port's text 563)", K_STR, O(menu_word), 0, 0) \
+    X("cardgame.start_img", UI_T_IMG, 0, 0, "Start's prompt as a picture, the one of the rest of the menus", K_START, 0, 0, 0) \
+    X("cardgame.has_start_img", UI_T_NUM, 0, 1, "1: Start's prompt has a picture (else its name)", K_NUM, O(menu_has_img), 0, 0)
 
 #define DEF(name, type, lo, hi, desc, kind, off, stride, rows) {name, type, lo, hi, desc},
 #define META(name, type, lo, hi, desc, kind, off, stride, rows) {kind, off, stride, rows},
@@ -212,11 +226,12 @@ static int get(int id, const int idx[2], UiValue *o) {
     const char *base = (const char *)&s;
     int rows = META[id].rows ? META[id].rows : 1, r = idx[0] < 0 ? 0 : idx[0] >= rows ? rows - 1 : idx[0];
 
-    o->type = DEFS[id].type == UI_T_STR ? UI_T_STR : UI_T_NUM;
+    o->type = DEFS[id].type == UI_T_STR || DEFS[id].type == UI_T_IMG ? DEFS[id].type : UI_T_NUM;
     switch (META[id].kind) {
     case K_NUM: o->num = *(const int *)(base + META[id].off + (size_t)r * META[id].stride); return 1;
     case K_STR: o->str = base + META[id].off + (size_t)r * META[id].stride; return 1;
     case K_ROWS: o->num = s.menu_rows; return 1;
+    case K_START: o->img = ui_prompt_tex(PAD_BIT_START); return 1;
     }
     return 0;
 }

@@ -812,6 +812,10 @@ cardgame.menu	number	0	1	1: the battle menu is up
 cardgame.menu_row	number	0	4	The menu row the cursor is on
 cardgame.menu_item	list	0	5	The menu's rows
 cardgame.menu_item[].label	text	0	0	A row: Hand, Field, Trash, Cancel, Surrender
+cardgame.menu_hint	number	0	1	1: Circle or Start would open the battle menu now
+cardgame.menu_word	text	0	0	The word for Menu (the port's text 563)
+cardgame.start_img	image	0	0	Start's prompt as a picture, the one of the rest of the menus
+cardgame.has_start_img	number	0	1	1: Start's prompt has a picture (else its name)
 minimap.smooth	image	0	0	The map round the player, 72 x 54 units and a unit round it for the sensor's line, smooth (222 x 168 pixels)
 minimap.pixel	image	0	0	The map round the player in the Tree Boots' radar's look, 70 x 56 units, a pixel each
 minimap.smooth_full	image	0	0	The whole map, smooth: 168 units high, 214 wide (280 when minimap.wide), and a unit round it

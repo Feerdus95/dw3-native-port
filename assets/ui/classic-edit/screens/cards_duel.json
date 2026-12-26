@@ -2457,6 +2457,65 @@
               "gap": 0
             }
           ]
+        },
+        {
+          "type": "nine",
+          "id": "w_mh_bg",
+          "src": "frames/cg_chip.png",
+          "x": 372,
+          "y": 159,
+          "w": 48,
+          "h": 32,
+          "slice": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "filter": "nearest",
+          "visible": "cardgame.menu_hint == 1"
+        },
+        {
+          "type": "image",
+          "id": "w_mh_ic",
+          "x": 389,
+          "y": 163,
+          "w": 14,
+          "h": 14,
+          "filter": "linear",
+          "bind": "cardgame.start_img",
+          "fit": "contain",
+          "visible": "cardgame.menu_hint == 1 && cardgame.has_start_img == 1"
+        },
+        {
+          "type": "text",
+          "id": "w_mh_key",
+          "x": 372,
+          "y": 166,
+          "w": 48,
+          "h": 9,
+          "text": "Start",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffd060",
+          "align": "center",
+          "overflow": "visible",
+          "visible": "cardgame.menu_hint == 1 && cardgame.has_start_img == 0"
+        },
+        {
+          "type": "text",
+          "id": "w_mh_word",
+          "x": 372,
+          "y": 178,
+          "w": 48,
+          "h": 9,
+          "text": "{cardgame.menu_word}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "center",
+          "overflow": "visible",
+          "visible": "cardgame.menu_hint == 1"
         }
       ]
     },
@@ -3055,6 +3114,65 @@
               "gap": 0
             }
           ]
+        },
+        {
+          "type": "nine",
+          "id": "n_mh_bg",
+          "src": "frames/cg_chip.png",
+          "x": 270,
+          "y": 154,
+          "w": 48,
+          "h": 32,
+          "slice": [
+            3,
+            3,
+            3,
+            3
+          ],
+          "filter": "nearest",
+          "visible": "cardgame.menu_hint == 1"
+        },
+        {
+          "type": "image",
+          "id": "n_mh_ic",
+          "x": 287,
+          "y": 158,
+          "w": 14,
+          "h": 14,
+          "filter": "linear",
+          "bind": "cardgame.start_img",
+          "fit": "contain",
+          "visible": "cardgame.menu_hint == 1 && cardgame.has_start_img == 1"
+        },
+        {
+          "type": "text",
+          "id": "n_mh_key",
+          "x": 270,
+          "y": 161,
+          "w": 48,
+          "h": 9,
+          "text": "Start",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffd060",
+          "align": "center",
+          "overflow": "visible",
+          "visible": "cardgame.menu_hint == 1 && cardgame.has_start_img == 0"
+        },
+        {
+          "type": "text",
+          "id": "n_mh_word",
+          "x": 270,
+          "y": 173,
+          "w": 48,
+          "h": 9,
+          "text": "{cardgame.menu_word}",
+          "font": "f1",
+          "size": 12,
+          "color": "#ffffff",
+          "align": "center",
+          "overflow": "visible",
+          "visible": "cardgame.menu_hint == 1"
         }
       ]
     }

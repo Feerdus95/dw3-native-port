@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Card battle: Start opens the battle menu too**, where Surrender is, as Circle always did, and in the Classic-edit interface a "Start · Menu" note shows at the foot of the screen whenever it can be opened.
+
 ## v2.3.1
 
 - **The left stick moves through the options menu**: a push steps once, and held up or down it goes on. Reported by Netska.

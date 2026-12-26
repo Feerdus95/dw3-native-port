@@ -51,5 +51,7 @@ typedef struct {
 void native_ui_cards_duel(const NativeUiDuel *d);
 /* 1 while the theme draws the battle in its 16:9 layout: the patched sprite drawing then moves the card rows to the theme's slots */
 int native_ui_duel_wide(void);
+/* Called while the game reads a button that opens the battle menu (Circle, or Start): the theme says so on screen */
+void native_card_menu_listen(void);
 
 #endif

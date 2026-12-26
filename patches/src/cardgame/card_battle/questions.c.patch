@@ -1,0 +1,24 @@
+--- a/src/cardgame/card_battle/questions.c
++++ b/src/cardgame/card_battle/questions.c
+@@ -84,6 +84,9 @@
+    choice, up and down change the choice, L1 or R1 moves the window and
+    circle opens the battle menu */
+ static inline void readYesNoInput(CardBattle *battle, CardScreen *screen) {
++#ifdef NATIVE /* Start opens the battle menu too, and the screen says so */
++    native_card_menu_listen();
++#endif
+     if (PAD_PRESSED(PAD_CROSS)) {
+         screen->confirmMessage(screen);
+         battle->effectStep.state = 7;
+@@ -103,7 +106,11 @@
+     } else if ((!PAD_HELD(PAD_R1) && PAD_PRESSED(PAD_L1)) || (!PAD_HELD(PAD_L1) && PAD_PRESSED(PAD_R1))) {
+         screen->closeMessage(screen);
+         battle->effectStep.state = 6;
++#ifdef NATIVE
++    } else if (PAD_PRESSED(PAD_CIRCLE) || PAD_PRESSED(PAD_START)) {
++#else
+     } else if (PAD_PRESSED(PAD_CIRCLE)) {
++#endif
+         screen->closeMessage(screen);
+         battle->effectStep.time = 0;
+         battle->effectStep.state = 3;
