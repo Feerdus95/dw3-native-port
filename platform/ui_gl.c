@@ -11,7 +11,7 @@
     X(glEnable) X(glDisable) X(glScissor) X(glGenTextures) X(glDeleteTextures) X(glBindTexture) X(glTexImage2D) X(glTexSubImage2D) X(glTexParameteri) \
     X(glPixelStorei) X(glDrawArrays) X(glActiveTexture) X(glBlendFuncSeparate) X(glCreateShader) X(glShaderSource)                  \
     X(glCompileShader) X(glGetShaderiv) X(glGetShaderInfoLog) X(glCreateProgram) X(glAttachShader) X(glLinkProgram)                   \
-    X(glGetProgramiv) X(glUseProgram) X(glGetUniformLocation) X(glUniform1i) X(glUniform2f) X(glGenVertexArrays) X(glBindVertexArray)  \
+    X(glGetProgramiv) X(glUseProgram) X(glGetUniformLocation) X(glUniform1i) X(glUniform2f) X(glUniform1f) X(glGenVertexArrays) X(glBindVertexArray)  \
     X(glGenBuffers) X(glBindBuffer) X(glBufferData) X(glEnableVertexAttribArray) X(glVertexAttribPointer) X(glIsEnabled)               \
     X(glGetIntegerv) X(glDeleteShader) X(glDeleteProgram) X(glDeleteBuffers) X(glDeleteVertexArrays) X(glColorMask)
 
@@ -37,6 +37,7 @@ static const char *FS =
     "uniform sampler2D tex;\n"
     "uniform sampler2D pal;\n"
     "uniform bool indexed;\n"
+    "uniform float sub;\n"
     "in vec2 v_uv;\n"
     "in vec4 v_c;\n"
     "out vec4 o;\n"
@@ -44,6 +45,7 @@ static const char *FS =
     "    vec4 t = texture(tex, v_uv);\n"
     "    if (indexed) t = texelFetch(pal, ivec2(int(t.r * 255.0 + 0.5), 0), 0);\n"
     "    o = t * v_c;\n"
+    "    o.rgb = max(o.rgb - sub * o.a, 0.0);\n"
     "}\n";
 
 enum { DEV = 1 };
@@ -215,6 +217,7 @@ static void gl_draw(const UiDrawList *l, int w, int h) {
     blend = u_glIsEnabled(GL_BLEND), scis = u_glIsEnabled(GL_SCISSOR_TEST);
     u_glUseProgram(s_prog);
     u_glUniform2f(s_size_loc, (float)w, (float)h);
+    u_glUniform1f(u_glGetUniformLocation(s_prog, "sub"), l->sub);
     u_glUniform1i(u_glGetUniformLocation(s_prog, "tex"), 0);
     u_glUniform1i(u_glGetUniformLocation(s_prog, "pal"), 1);
     u_glActiveTexture(GL_TEXTURE0);

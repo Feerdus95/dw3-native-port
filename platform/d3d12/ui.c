@@ -3,7 +3,7 @@
 #include "dx.h"
 
 static const char *UI_HLSL =
-    "cbuffer C : register(b0) { float2 size; };\n"
+    "cbuffer C : register(b0) { float2 size; float sub; };\n"
     "Texture2D t : register(t0);\n"
     "Texture2D<float4> pal : register(t1);\n"
     "SamplerState sl : register(s0);\n"
@@ -11,9 +11,10 @@ static const char *UI_HLSL =
     "struct V { float2 p : POSITION; float2 uv : TEXCOORD0; float4 c : COLOR0; };\n"
     "struct O { float4 p : SV_POSITION; float2 uv : TEXCOORD0; float4 c : COLOR0; };\n"
     "O vs(V v) { O o; o.p = float4(v.p.x / size.x * 2 - 1, 1 - v.p.y / size.y * 2, 0, 1); o.uv = v.uv; o.c = v.c; return o; }\n"
-    "float4 ps(O i) : SV_Target { return t.Sample(sl, i.uv) * i.c; }\n"
-    "float4 psn(O i) : SV_Target { return t.Sample(sn, i.uv) * i.c; }\n"
-    "float4 psx(O i) : SV_Target { return pal.Load(int3((int)(t.Sample(sn, i.uv).r * 255 + 0.5), 0, 0)) * i.c; }\n"; /* indexed */
+    "float4 fade(float4 c) { return float4(max(c.rgb - sub * c.a, 0), c.a); }\n"
+    "float4 ps(O i) : SV_Target { return fade(t.Sample(sl, i.uv) * i.c); }\n"
+    "float4 psn(O i) : SV_Target { return fade(t.Sample(sn, i.uv) * i.c); }\n"
+    "float4 psx(O i) : SV_Target { return fade(pal.Load(int3((int)(t.Sample(sn, i.uv).r * 255 + 0.5), 0, 0)) * i.c); }\n"; /* indexed */
 
 enum { DEV = 2 };
 static ID3D12RootSignature *s_root;
@@ -69,7 +70,7 @@ static int init(void) {
     s_ok = 0;
     rp[0].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE, rp[0].DescriptorTable.NumDescriptorRanges = 1, rp[0].DescriptorTable.pDescriptorRanges = &range;
     rp[0].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
-    rp[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS, rp[1].Constants.Num32BitValues = 2, rp[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_VERTEX;
+    rp[1].ParameterType = D3D12_ROOT_PARAMETER_TYPE_32BIT_CONSTANTS, rp[1].Constants.Num32BitValues = 3, rp[1].ShaderVisibility = D3D12_SHADER_VISIBILITY_ALL;
     rp[2] = rp[0], rp[2].DescriptorTable.pDescriptorRanges = &colours;
     for (i = 0; i < 2; i++) {
         ss[i].Filter = i == 0 ? D3D12_FILTER_MIN_MAG_MIP_LINEAR : D3D12_FILTER_MIN_MAG_MIP_POINT;
@@ -155,7 +156,7 @@ static D3D12_GPU_DESCRIPTOR_HANDLE slot_of(unsigned id) {
 void dx_ui_draw(const UiDrawList *l, int w, int h, D3D12_CPU_DESCRIPTOR_HANDLE rtv) {
     D3D12_VERTEX_BUFFER_VIEW vb;
     D3D12_VIEWPORT vp = {0, 0, (float)w, (float)h, 0, 1};
-    const float size[2] = {(float)w, (float)h};
+    const float k[3] = {(float)w, (float)h, l != NULL ? l->sub : 0};
     UINT bytes, off;
     UINT8 *p;
     int i;
@@ -172,7 +173,7 @@ void dx_ui_draw(const UiDrawList *l, int w, int h, D3D12_CPU_DESCRIPTOR_HANDLE r
     ID3D12GraphicsCommandList_OMSetRenderTargets(DXS.list, 1, &rtv, FALSE, NULL);
     ID3D12GraphicsCommandList_RSSetViewports(DXS.list, 1, &vp);
     ID3D12GraphicsCommandList_SetGraphicsRootSignature(DXS.list, s_root);
-    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(DXS.list, 1, 2, size, 0);
+    ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(DXS.list, 1, 3, k, 0);
     ID3D12GraphicsCommandList_IASetPrimitiveTopology(DXS.list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
     ID3D12GraphicsCommandList_IASetVertexBuffers(DXS.list, 0, 1, &vb);
     for (i = 0; i < l->nb; i++) {

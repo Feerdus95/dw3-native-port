@@ -40,6 +40,7 @@ typedef struct {
     UiBatch *b;
     int nb, cap_b;
     int overflow; /* triangles that did not fit this frame */
+    float sub;    /* 0..1 taken off every colour drawn: the game's own fade, which subtracts */
 } UiDrawList;
 
 /* Set by whoever draws (a backend): told before a texture's pixels go, so its own copy goes too */
