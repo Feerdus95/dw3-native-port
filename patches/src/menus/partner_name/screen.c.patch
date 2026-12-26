@@ -1,0 +1,15 @@
+--- a/src/menus/partner_name/screen.c	2026-12-26 13:47:22.545692600 -0300
++++ b/src/menus/partner_name/screen.c	2026-12-26 13:47:22.546764800 -0300
+@@ -71,6 +71,12 @@
+         task->bgTick = 1;
+     }
+     sprite.draw(FILE_CACHE.getEntry(STDGNAME_SPRITES), 0x24, task->bgScroll, task->bgScroll);
++#ifdef NATIVE
++    if (native_field_margin() != 0) { /* 16:9: the pattern repeats every 96, over the sides too */
++        sprite.draw(FILE_CACHE.getEntry(STDGNAME_SPRITES), 0x24, task->bgScroll - 96, task->bgScroll);
++        sprite.draw(FILE_CACHE.getEntry(STDGNAME_SPRITES), 0x24, task->bgScroll + 96, task->bgScroll);
++    }
++#endif
+ }
+ 
+ /* The renaming screen's task: loads its files, then runs the screen and draws

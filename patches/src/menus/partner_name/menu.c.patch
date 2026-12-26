@@ -1,0 +1,79 @@
+--- a/src/menus/partner_name/menu.c	2026-12-26 13:47:22.683719300 -0300
++++ b/src/menus/partner_name/menu.c	2026-12-26 13:47:22.684247600 -0300
+@@ -2,6 +2,13 @@
+ 
+ #include "menus/partner_name.h"
+ 
++#ifdef NATIVE
++/* 16:9: the title and the partners go to the left edge, the back panel (window 1, sprite 1) to the right */
++#define SIDE(i) ((i) == 1 ? native_field_margin() : -native_field_margin())
++#else
++#define SIDE(i) 0
++#endif
++
+ /* Shows (creating it the first time) or hides a text window of the partner menu:
+    2 to 4 are the party's names, the others strings of TEXT_DIGIMON_NAMING */
+ void STDGNAME_showMenuWindow(PartnerMenuTask *task, TextWindow **window, s32 index, s32 show) {
+@@ -13,7 +20,7 @@
+     }
+     if (show) {
+         if (*window == NULL) {
+-            *window = createTextWindow(layer, 1, STDGNAME_menuWindows[index].x, STDGNAME_menuWindows[index].y);
++            *window = createTextWindow(layer, 1, STDGNAME_menuWindows[index].x + SIDE(index), STDGNAME_menuWindows[index].y);
+             (*window)->setDepth(*window, 1);
+         }
+         if (index >= 2 && index <= 4) {
+@@ -53,9 +60,9 @@
+                 sprite.setScale(value, ONE, ONE);
+             }
+             if (STDGNAME_menuSprites[i].sprite == 0x20) {
+-                sprite.setPivot(STDGNAME_menuSprites[i].pivotX, STDGNAME_menuSprites[i].pivotY + STDGNAME_funcs.partner * 43);
++                sprite.setPivot(STDGNAME_menuSprites[i].pivotX + SIDE(i), STDGNAME_menuSprites[i].pivotY + STDGNAME_funcs.partner * 43);
+             } else {
+-                sprite.setPivot(STDGNAME_menuSprites[i].pivotX, STDGNAME_menuSprites[i].pivotY);
++                sprite.setPivot(STDGNAME_menuSprites[i].pivotX + SIDE(i), STDGNAME_menuSprites[i].pivotY);
+             }
+         } else {
+             sprite.setScale(ONE, ONE, ONE);
+@@ -67,10 +74,10 @@
+                 }
+             }
+             sprite.setClutRow(task->titleClut);
+-            sprite.draw(FILE_CACHE.getEntry(STDGNAME_SPRITES), STDGNAME_menuSprites[i].sprite, STDGNAME_menuSprites[i].x, STDGNAME_menuSprites[i].y + STDGNAME_funcs.partner * 43);
++            sprite.draw(FILE_CACHE.getEntry(STDGNAME_SPRITES), STDGNAME_menuSprites[i].sprite, STDGNAME_menuSprites[i].x + SIDE(i), STDGNAME_menuSprites[i].y + STDGNAME_funcs.partner * 43);
+             sprite.setClutRow(0);
+         } else {
+-            sprite.draw(FILE_CACHE.getEntry(STDGNAME_SPRITES), STDGNAME_menuSprites[i].sprite, STDGNAME_menuSprites[i].x, STDGNAME_menuSprites[i].y);
++            sprite.draw(FILE_CACHE.getEntry(STDGNAME_SPRITES), STDGNAME_menuSprites[i].sprite, STDGNAME_menuSprites[i].x + SIDE(i), STDGNAME_menuSprites[i].y);
+         }
+     }
+     for (i = 0; i < task->partyCount; i++) {
+@@ -82,9 +89,9 @@
+                     task->anims[i].frame = 0;
+                 }
+             }
+-            STRETCH_SPRITE(sprite, task->tweens[i + 3].level, STDGNAME_menuSlots[0].pivotX + 2, STDGNAME_menuSlots[0].pivotY + 2);
++            STRETCH_SPRITE(sprite, task->tweens[i + 3].level, STDGNAME_menuSlots[0].pivotX + 2 + SIDE(0), STDGNAME_menuSlots[0].pivotY + 2);
+             sprite.draw(FILE_CACHE.getEntry(STDGNAME_SPRITES), STDGNAME_menuAnims[partner][task->anims[i].frame],
+-                        STDGNAME_menuSlots[0].x + 2, STDGNAME_menuSlots[0].y + 2 + i * 43);
++                        STDGNAME_menuSlots[0].x + 2 + SIDE(0), STDGNAME_menuSlots[0].y + 2 + i * 43);
+         }
+     }
+     if ((GFX.funcs.getTime() & 3) == 3) {
+@@ -95,13 +102,13 @@
+     for (i = 0; i < task->partyCount; i++) {
+         if (GAME.funcs.getPartyPartner(i) >= 0) {
+             if (task->tweens[i + 3].level != 0) {
+-                STRETCH_SPRITE(sprite, task->tweens[i + 3].level, STDGNAME_menuSlots[0].pivotX, STDGNAME_menuSlots[0].pivotY + i * 43);
++                STRETCH_SPRITE(sprite, task->tweens[i + 3].level, STDGNAME_menuSlots[0].pivotX + SIDE(0), STDGNAME_menuSlots[0].pivotY + i * 43);
+                 sprite.setLayerId(task->layer, 1);
+                 sprite.setClutRow(task->cursorClut);
+-                sprite.draw(FILE_CACHE.getEntry(STDGNAME_SPRITES), 0x1F, STDGNAME_menuSlots[0].x, STDGNAME_menuSlots[0].y + i * 43);
++                sprite.draw(FILE_CACHE.getEntry(STDGNAME_SPRITES), 0x1F, STDGNAME_menuSlots[0].x + SIDE(0), STDGNAME_menuSlots[0].y + i * 43);
+                 sprite.setLayerId(task->layer, 2);
+                 sprite.setClutRow(0);
+-                sprite.draw(FILE_CACHE.getEntry(STDGNAME_SPRITES), 0x1E, STDGNAME_menuSlots[0].x, STDGNAME_menuSlots[0].y + i * 43);
++                sprite.draw(FILE_CACHE.getEntry(STDGNAME_SPRITES), 0x1E, STDGNAME_menuSlots[0].x + SIDE(0), STDGNAME_menuSlots[0].y + i * 43);
+             }
+         }
+     }

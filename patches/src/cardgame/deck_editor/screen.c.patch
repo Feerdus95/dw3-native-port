@@ -1,9 +1,15 @@
---- a/src/cardgame/deck_editor/screen.c
-+++ b/src/cardgame/deck_editor/screen.c
-@@ -3,6 +3,69 @@
+--- a/src/cardgame/deck_editor/screen.c	2026-12-26 13:47:22.405754200 -0300
++++ b/src/cardgame/deck_editor/screen.c	2026-12-26 13:47:22.407294900 -0300
+@@ -3,6 +3,75 @@
  
  #include "cardgame/deck_editor.h"
  
++#ifdef NATIVE
++#define SIDE native_field_margin() /* 16:9: the left panels go to the left edge, the right ones to the right */
++#else
++#define SIDE 0
++#endif
++
 +#ifdef NATIVE
 +/* The interface theme's screens of the overlay (include/native_ui_cards_deck.h): the backdrop's scroll the editor and the name entry show
 +   too, and a text of the game's files as UTF-8 */
@@ -70,7 +76,28 @@
  /* The title, each deck's name and six counts, the two options and the
     cursor, then every window from the title on takes the cursor's depth */
  void STCRDDEK_createScreenWindows(DeckScreen *task, DeckScreenChildren *children) {
-@@ -66,6 +129,12 @@
+@@ -11,7 +80,7 @@
+     s32 y;
+     TextWindow **windows;
+ 
+-    children->title = createTextWindow(task->layer, 1, 0x97, 0x22);
++    children->title = createTextWindow(task->layer, 1, 0x97 + SIDE, 0x22);
+     for (i = 0; i < 3; i++) {
+         /* the match depends on y: with i * 0x2D written in both calls, the
+            options loop's counter takes s2 instead of the other loops' s3 */
+@@ -22,9 +91,9 @@
+         }
+     }
+     for (i = 0; i < 2; i++) {
+-        children->options[i] = createTextWindow(task->layer, 1, 0xA7, 0x23 + i * 0xE);
++        children->options[i] = createTextWindow(task->layer, 1, 0xA7 + SIDE, 0x23 + i * 0xE);
+     }
+-    children->cursor = createCursor(task->layer, task->depth - 2, 0x9A, 0x23);
++    children->cursor = createCursor(task->layer, task->depth - 2, 0x9A + SIDE, 0x23);
+     children->cursor->setVisible(children->cursor, 0);
+     windows = &children->title;
+     for (i = 0; i < task->childCount - 3; i++, windows++) {
+@@ -66,14 +135,26 @@
      } else {
          task->tick = 1;
      }
@@ -81,9 +108,55 @@
 +    }
 +#endif
      sprite.draw(FILE_CACHE.getEntry(STCRDDEK_SPRITES), 8, task->scroll, task->scroll);
++#ifdef NATIVE
++    if (native_field_margin() != 0) { /* 16:9: the pattern repeats every 96, over the sides too */
++        sprite.draw(FILE_CACHE.getEntry(STCRDDEK_SPRITES), 8, task->scroll - 96, task->scroll);
++        sprite.draw(FILE_CACHE.getEntry(STCRDDEK_SPRITES), 8, task->scroll + 96, task->scroll);
++    }
++#endif
      sprite.setLayerId(task->layer, task->depth - 1);
      if (task->panels[0].level != 0) {
-@@ -394,6 +463,12 @@
+         if (task->panels[0].level != ONE) {
+             sprite.setScale(task->panels[0].level, ONE, ONE);
+-            sprite.setPivot(0x140, 0x22);
++            sprite.setPivot(0x140 + SIDE, 0x22);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(STCRDDEK_SPRITES), 0x30, 0x7B, 0x1C);
++        sprite.draw(FILE_CACHE.getEntry(STCRDDEK_SPRITES), 0x30, 0x7B + SIDE, 0x1C);
+     }
+     for (i = 0; i < 3; i++) {
+         if (task->rowPanels[i].level != 0) {
+@@ -87,9 +168,9 @@
+     if (task->panels[1].level != 0) {
+         sprite.setScale(task->panels[1].level, ONE, ONE);
+         if (task->panels[1].level != ONE) {
+-            sprite.setPivot(0x140, 0x37);
++            sprite.setPivot(0x140 + SIDE, 0x37);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(STCRDDEK_SPRITES), 0x2D, 0x92, 0x1C);
++        sprite.draw(FILE_CACHE.getEntry(STCRDDEK_SPRITES), 0x2D, 0x92 + SIDE, 0x1C);
+     }
+     if (task->panels[2].level != 0) {
+         sprite.setLayerId(task->layer, task->depth - 2);
+@@ -161,7 +242,7 @@
+ static inline void STCRDDEK_openDeckOptions(DeckScreen *task, DeckScreenChildren *children) {
+     if (STCRDDEK_funcs.updateFade(&task->panels[1])) {
+         task->renaming = 0;
+-        children->cursor->setPos(children->cursor, 0x9A, 0x23);
++        children->cursor->setPos(children->cursor, 0x9A + SIDE, 0x23);
+         children->cursor->setVisible(children->cursor, 1);
+         children->options[0]->setString(children->options[0], FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 0x1A);
+         children->options[1]->setString(children->options[1], FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 0x1B);
+@@ -182,7 +263,7 @@
+     }
+     if (prevChoice != task->renaming) {
+         SOUND.playSound(SOUND_CURSOR);
+-        children->cursor->setPos(children->cursor, 0x9A, task->renaming * 14 + 0x23);
++        children->cursor->setPos(children->cursor, 0x9A + SIDE, task->renaming * 14 + 0x23);
+     } else if (PAD_PRESSED(PAD_CROSS)) {
+         SOUND.playSound(SOUND_SELECT);
+         task->setSubstate(task, 50);
+@@ -394,6 +475,12 @@
      case TASK_RUN:
          STCRDDEK_stepScreen(task, children);
          STCRDDEK_drawScreen(task);
