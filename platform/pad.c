@@ -3,6 +3,7 @@
    PadInitDirect, as libpad did in its interrupt. */
 #include <SDL3/SDL.h>
 #include "platform.h"
+#include "ui_game.h"
 
 /* Raw button bits; the buffer has them clear while pressed */
 enum {
@@ -214,6 +215,10 @@ static uint16_t scripted(int frame) {
         }
         if (frame == at && SDL_strcmp(name, "esc") == 0) {
             menu_toggle(); /* the options menu */
+        }
+        if (frame == at && SDL_strcmp(name, "theme") == 0) { /* the other interface, as the options menu's row does it */
+            SDL_strlcpy(g_ui_theme, SDL_strcmp(g_ui_theme, "classic") == 0 ? "classic-edit" : "classic", sizeof g_ui_theme);
+            ui_game_reload();
         }
         if (frame >= at && frame < at + 6) {
             for (i = 0; i < 16; i++) {

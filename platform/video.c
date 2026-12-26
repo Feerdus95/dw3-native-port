@@ -353,6 +353,11 @@ void present_frame(void) {
     float ring;
     int cue = menu_active() ? 0 : native_skip_cue(&ring), sk = !menu_active() && (cue || native_skip_blank() > 0);
 
+    { /* DW3_EXIT=N: quits at vsync N, so a scripted run (DW3_PRESS, DW3_DUMP) ends by itself */
+        static int exit_at = -1, frame;
+        if (exit_at < 0) exit_at = SDL_getenv("DW3_EXIT") != NULL ? SDL_atoi(SDL_getenv("DW3_EXIT")) : 0;
+        if (exit_at != 0 && ++frame > exit_at) exit(0);
+    }
     gfx_sync(0);
     if (s_boot_shown && !g_disp_on && !menu_active() && n == 0) { /* main()'s black frames before its SetDispMask(1): boot_image's stays */
         return;
