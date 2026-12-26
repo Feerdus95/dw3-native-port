@@ -1,6 +1,39 @@
 --- a/src/field/field_mode/stream.c
 +++ b/src/field/field_mode/stream.c
-@@ -74,8 +74,14 @@
+@@ -1,6 +1,9 @@
+ /* The tasks that read a tile of the map from the CD and draw it */
+ 
+ #include "field/field_mode.h"
++#ifdef NATIVE
++#include <libgs.h>
++#endif
+ 
+ /* Marks a stream task used now (FIELDSTG_findOldestStream) */
+ void FIELDSTG_touchStream(StreamTask *task) {
+@@ -41,6 +44,22 @@
+         ot = layer->getOtEntry(layer, FIELDSTG_spriteDepths[i]);
+         for (j = 0; j < 5; j++) {
+             if (task->sprites[i][j].visible) {
++#ifdef NATIVE
++                if (task->loadedSlot >= 12) { /* widescreen: a tile the port keeps (field_tiles.c) */
++                    u_long *p = (u_long *)prim.any;
++                    s32 tint = i == 2 || FIELDSTG_state.spriteColor.cd != 0;
++
++                    setlen(p, 4);
++                    p[1] = (u32)NATIVE_PRIM_TILE << 24 | (tint ? FIELDSTG_state.spriteColor.r | FIELDSTG_state.spriteColor.g << 8 |
++                                                              FIELDSTG_state.spriteColor.b << 16 : 0x808080);
++                    p[2] = (u16)(task->sprites[i][j].x + x - scroll.x) | (u32)(u16)(task->sprites[i][j].y + y - scroll.y) << 16;
++                    p[3] = (u8)task->sprites[i][j].u | (u8)task->sprites[i][j].v << 8 | (task->loadedSlot - 12) << 16;
++                    p[4] = (u16)task->sprites[i][j].w | (u32)(u16)task->sprites[i][j].h << 16;
++                    addPrim(ot, p);
++                    prim.sprt = (SPRT *)(p + 5);
++                    continue;
++                }
++#endif
+                 SetSprt(prim.sprt);
+                 if (i == 2 || FIELDSTG_state.spriteColor.cd != 0) {
+                     prim.sprt->r0 = FIELDSTG_state.spriteColor.r;
+@@ -74,8 +93,14 @@
  void FIELDSTG_setStreamSource(StreamTask *task, s32 slot, Decompressor *source) {
      task->slot = slot;
      task->source = source;
@@ -15,3 +48,21 @@
  }
  
  /* Takes a decompressed tile's sprites and loads its image into its slot's
+@@ -105,6 +130,17 @@
+             task->sprites[i][j].visible = 0;
+         }
+     }
++#ifdef NATIVE
++    if (slot >= 12) { /* widescreen: no room in VRAM, the port keeps the image */
++        GsIMAGE tim;
++
++        task->loadedSlot = slot;
++        GsGetTimInfo((u_long *)FILE_CACHE.getArchiveEntry(0, data) + 1, &tim);
++        native_field_tile_load(slot - 12, (const u16 *)tim.clut, (const u8 *)tim.pixel, tim.pw, tim.ph);
++        FIELDSTG_touchStream(task);
++        return;
++    }
++#endif
+     task->loadedSlot = slot;
+     task->imageX = FIELDSTG_slotImages[slot].x;
+     task->imageY = FIELDSTG_slotImages[slot].y;

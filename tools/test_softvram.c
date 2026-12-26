@@ -24,8 +24,16 @@ uint16_t g_vram_dirty[8];
 void gfx_sync(int force) {}
 void tween_packet(const void *p) {}
 static int s_tri_n, s_shadow_at, s_shadow_x2; /* what test_shadows sees */
+static float s_lo, s_hi; /* test_field's: the card's x range */
+static int s_margin;     /* native_field_margin's */
+int native_field_margin(void) { return s_margin; }
+void field_tile_draw(unsigned rgb, int slot, float x0, float y0, float x1, float y1, int u, int v, float w, float h, int cx1,
+                     int cy1, int cx2, int cy2) {}
 void gfx_triangles(const GVtx *v, int n, int x1, int y1, int x2, int y2, int semi) {
     s_tri_n++;
+    for (int i = 0; i < n; i++) {
+        s_lo = v[i].x < s_lo ? v[i].x : s_lo, s_hi = v[i].x > s_hi ? v[i].x : s_hi;
+    }
     if (semi == 5) {
         s_shadow_at = s_tri_n, s_shadow_x2 = x2;
     }
@@ -309,6 +317,23 @@ static void test_hires(void) {
     gpu_hires_close(slot);
 }
 
+/* The widescreen field: the 2D narrowed to 3/4 about x 160, a flat quad across the whole screen stretched over the sides
+   first (a fade), one that isn't only narrowed */
+static void test_field(void) {
+    static uint32_t fade[6], part[6];
+
+    fade[0] = 5u << 24 | 0xFFFFFF, fade[1] = 0x28000000u, fade[2] = 0, fade[3] = 320, fade[4] = 240u << 16, fade[5] = 240u << 16 | 320;
+    memcpy(part, fade, sizeof part), part[3] = 100, part[5] = 240u << 16 | 100;
+    s_margin = 54;
+    s_lo = 1e9f, s_hi = -1e9f;
+    DrawOTag(fade);
+    assert(s_lo == -0.5f && s_hi == 320.5f);
+    s_lo = 1e9f, s_hi = -1e9f;
+    DrawOTag(part);
+    assert(s_lo == 40 && s_hi == 115);
+    s_margin = 0;
+}
+
 /* Fast forward in a fight: a tick that isn't shown draws nothing, but the eyes' copy (face.c sends it once, when they
    change) is done: a fighter's eyes stayed shut. The cursor's bar, onto the screen's buffers, is drawn each tick: not then */
 static void test_unseen(void) {
@@ -379,6 +404,7 @@ int main(int argc, char **argv) {
     test_card_back();
     ClearImage(&(RECT){0, 0, VRAM_W, VRAM_H}, 0, 0, 0);
     test_unseen();
+    test_field();
     test_shadows();
     ResetGraph(0);
     s_eager = 1, run(eager);

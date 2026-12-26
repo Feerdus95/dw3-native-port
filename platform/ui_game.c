@@ -302,6 +302,9 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
     dim_screens();
     v.x = (float)vp[0], v.y = (float)vp[1], v.w = (float)vp[2], v.h = (float)vp[3];
     v.win_w = win_w, v.win_h = win_h, v.wide = gte_widescreen();
+    if (v.wide && !gte_in_battle()) { /* the field's 16:9 picture: the theme as over a 4:3 one, its middle */
+        v.x += v.w / 8, v.w *= 0.75f, v.wide = 0;
+    }
     if (!v.wide && g_widescreen && field_screen_up()) {
         /* the field menu's screens in widescreen: the 4:3 picture keeps its place in the middle, the theme's canvas is the whole 16:9 window */
         float cw = v.h * 426.0f / 240.0f;

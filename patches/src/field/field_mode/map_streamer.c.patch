@@ -1,17 +1,141 @@
 --- a/src/field/field_mode/map_streamer.c
 +++ b/src/field/field_mode/map_streamer.c
-@@ -207,8 +207,14 @@
+@@ -120,12 +120,27 @@
+     /* 0x14 */ s32 y;
+ } MapSlot;
+ 
++#ifdef NATIVE
++/* widescreen: the view meets 5 columns, 15 tiles; the slots past the VRAM's 12 are the port's (field_tiles.c) */
++#define SLOTS_MAX 15
++#define SLOTS (native_field_margin() != 0 ? SLOTS_MAX : 12)
++static MapImage extraImages[SLOTS_MAX - 12];
++#define IMAGE(task, i) ((i) < 12 ? &(task)->images[i] : &extraImages[(i) - 12])
++#else
++#define SLOTS 12
++#define IMAGE(task, i) (&(task)->images[i])
++#endif
++
+ /* Draws the map's tiles in view, under a cover that fades from the new ones,
+    and while the decompressor is free, gives the first loaded tile without an
+    entry the oldest of the 12 */
+ void FIELDSTG_drawMapTiles(MapStreamer *task, StreamPool *pool) {
+     Vec2 tile;
++#ifdef NATIVE
++    MapSlot slots[SLOTS_MAX];
++#else
+     MapSlot slots[12];
++#endif
+     Layer *layer;
+     StreamTask *stream;
+     s32 count;
+@@ -140,13 +155,21 @@
+ 
+     layer = GFX.funcs.getLayer(FIELD_LAYER_MAP);
+     count = 0;
++#ifdef NATIVE
++    tile.x = task->scroll.x - native_field_margin() >= 0x20 ? (task->scroll.x - native_field_margin() - 0x20) / 128 : 0;
++#else
+     tile.x = task->scroll.x >= 0x20 ? (task->scroll.x - 0x20) / 128 : 0;
++#endif
+     tile.y = task->scroll.y >= 8 ? (task->scroll.y - 8) / 128 : 0;
+     for (r = 0; r < 3; r++) {
+         if (r + tile.y >= task->height) {
+             break;
+         }
++#ifdef NATIVE
++        for (c = 0; c < (native_field_margin() != 0 ? 5 : 4); c++) {
++#else
+         for (c = 0; c < 4; c++) {
++#endif
+             if (c + tile.x >= task->width) {
+                 break;
+             }
+@@ -168,21 +191,21 @@
+     }
+     for (i = 0; i < count; i++) {
+         if (slots[i].loaded && slots[i].entry != -1) {
+-            level = task->images[slots[i].entry].cover;
++            level = IMAGE(task, slots[i].entry)->cover;
+             if (level != 0) {
+                 if (level == 0xFFFF && slots[i].stream->loadedTime < GFX.funcs.getTime() - 10) {
+-                    task->images[slots[i].entry].cover = 0;
++                    IMAGE(task, slots[i].entry)->cover = 0;
+                 } else {
+                     FIELDSTG_drawCoverBlock(layer, slots[i].x, slots[i].y, level);
+                     level -= 0x2AAA;
+                     if (level <= 0) {
+                         level = 0;
+                     }
+-                    task->images[slots[i].entry].cover = level;
++                    IMAGE(task, slots[i].entry)->cover = level;
                  }
-                 task->images[best].frame = slots[i].frame;
-                 task->images[best].time = GFX.funcs.getTime();
+             }
+             slots[i].stream->draw(slots[i].stream, layer, slots[i].x, slots[i].y);
+-            task->images[slots[i].entry].time = GFX.funcs.getTime();
++            IMAGE(task, slots[i].entry)->time = GFX.funcs.getTime();
+         } else if (slots[i].tile != 0) {
+             FIELDSTG_drawCoverBlock(layer, slots[i].x, slots[i].y, 0xFFFF);
+         }
+@@ -192,23 +215,29 @@
+                 if (slots[i].loaded && slots[i].entry == -1 && slots[i].stream->isLoaded(slots[i].stream)) {
+                 best = 0;
+                 oldest = GFX.funcs.getTime();
+-                for (j = 0; j < 12; j++) {
+-                    if (task->images[j].time < oldest) {
+-                        oldest = task->images[j].time;
++                for (j = 0; j < SLOTS; j++) {
++                    if (IMAGE(task, j)->time < oldest) {
++                        oldest = IMAGE(task, j)->time;
+                         best = j;
+                     }
+                 }
+                 slots[i].stream->setSource(slots[i].stream, best, pool->decompressor);
+-                if (task->images[best].frame != -1) {
+-                    stream = FIELDSTG_findStream(pool, task->images[best].frame);
++                if (IMAGE(task, best)->frame != -1) {
++                    stream = FIELDSTG_findStream(pool, IMAGE(task, best)->frame);
+                     if (stream != NULL) {
+                         stream->clearSlot(stream);
+                     }
+                 }
+-                task->images[best].frame = slots[i].frame;
+-                task->images[best].time = GFX.funcs.getTime();
+-                task->images[best].cover = 0xFFFF;
++                IMAGE(task, best)->frame = slots[i].frame;
++                IMAGE(task, best)->time = GFX.funcs.getTime();
 +#ifdef NATIVE
 +                /* native: every tile in view at once, and shown at once, with
 +                   no cover fading from it */
-+                task->images[best].cover = 0;
++                IMAGE(task, best)->cover = 0;
 +#else
-                 task->images[best].cover = 0xFFFF;
++                IMAGE(task, best)->cover = 0xFFFF;
                  return;
 +#endif
              }
          }
      }
+@@ -330,6 +359,12 @@
+                     task->images[i].frame = -1;
+                     task->images[i].time = 0;
+                 }
++#ifdef NATIVE
++                for (i = 0; i < SLOTS_MAX - 12; i++) {
++                    extraImages[i].frame = -1;
++                    extraImages[i].time = 0;
++                }
++#endif
+                 pool->decompressor = createDecompressor();
+                 task->nextState(task);
+             }
+@@ -380,7 +415,11 @@
+ 
+     if (layer != NULL) {
+         for (y = 0; y < SCREEN_HEIGHT; y += 0x80) {
++#ifdef NATIVE
++            for (x = native_field_margin() != 0 ? -0x80 : 0; x < SCREEN_WIDTH; x += 0x80) {
++#else
+             for (x = 0; x < SCREEN_WIDTH; x += 0x80) {
++#endif
+                 FIELDSTG_drawCoverBlock(layer, x, y, level);
+             }
+         }

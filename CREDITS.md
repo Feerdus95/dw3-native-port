@@ -39,6 +39,7 @@ The native port of Digimon World 2003 builds on the work of others:
 - **j0an2** (issue #26). The report of the original's battle bugs that Original bug fixes puts right, and the ideas of Technique power and Turn order.
 - **Hucaru** (issue #15). The idea of Skip scenes: holding a button to jump the cutscenes, for repeated runs.
 - **Aidilmuzar** (issue #34). The idea of Win card battles.
+- **Dukemon1627** (issue #38). Asked for the field in widescreen.
 - **Fiore**. The idea of damage and healing as numbers, the messages quick battle messages now hide, and the random rival hands and fair draws of the card battle.
 - **Netska**. Testing and reports: the black gaps in the signature intro above the original frame rate, the card battle's repeated hands and draws, and the left stick in the options menu.
 - **AMD FidelityFX Contrast Adaptive Sharpening** (CAS, MIT). The idea behind the Sharpen option: a sharpening

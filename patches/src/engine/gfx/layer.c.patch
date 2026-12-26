@@ -1,0 +1,16 @@
+--- a/src/engine/gfx/layer.c
++++ b/src/engine/gfx/layer.c
+@@ -247,6 +247,13 @@
+     rect->y = layer->y - layer->offsetY + (layer->scrollY >> 8);
+     rect->w = layer->w;
+     rect->h = layer->h;
++#ifdef NATIVE
++    /* widescreen on the field: what is in the sides is in view too */
++    if (native_field_margin() != 0 && rect->w == SCREEN_WIDTH) {
++        rect->x -= native_field_margin();
++        rect->w += 2 * native_field_margin();
++    }
++#endif
+ }
+ 
+ /* Layer method: frees its OTs and draw callbacks, once the GPU is done with them */

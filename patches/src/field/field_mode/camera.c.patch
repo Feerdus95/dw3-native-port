@@ -1,0 +1,23 @@
+--- a/src/field/field_mode/camera.c
++++ b/src/field/field_mode/camera.c
+@@ -42,6 +42,20 @@
+     if (task->bounds.y - SCREEN_HEIGHT < y) {
+         y = task->bounds.y - SCREEN_HEIGHT;
+     }
++#ifdef NATIVE
++    /* widescreen: the sides stay on the map too; a map narrower than the picture stays in its middle */
++    if (native_field_margin() != 0) {
++        s32 margin = native_field_margin();
++
++        if (task->bounds.x < SCREEN_WIDTH + 2 * margin) {
++            x = (task->bounds.x - SCREEN_WIDTH) / 2;
++        } else if (x < margin) {
++            x = margin;
++        } else if (x > task->bounds.x - SCREEN_WIDTH - margin) {
++            x = task->bounds.x - SCREEN_WIDTH - margin;
++        }
++    }
++#endif
+     shake = 0;
+     if (task->shaking != 0) {
+         task->shake = (task->shake + 1) & 3;

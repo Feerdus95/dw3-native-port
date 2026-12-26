@@ -102,6 +102,14 @@ extern int g_battle_form_name; /* battle_form_name = 1: the battle HUD names the
 /* and damage and healing aren't told: a number over the fighter (platform/numbers.c), its packet {2 words: NATIVE_PRIM_NUMBER
    << 24 | value | colour << 14 | age << 16, its middle's x | top's y << 16} */
 #define NATIVE_PRIM_NUMBER 0x19
+/* widescreen on the field: the pixels shown past each side of the 320, 0 elsewhere (platform/gte.c) */
+int native_field_margin(void);
+/* a map tile past the VRAM's 12 (platform/field_tiles.c): its image kept by the port, its sprites drawn by the packet
+   {4 words: NATIVE_PRIM_TILE << 24 | rgb, x | y << 16, u | v << 8 | slot << 16, w | h << 16} */
+#define NATIVE_PRIM_TILE 0x18
+void native_field_tile_load(int slot, const unsigned short *clut, const unsigned char *pix, int w, int h);
+void field_tile_draw(unsigned rgb, int slot, float x0, float y0, float x1, float y1, int u, int v, float w, float h, int cx1,
+                     int cy1, int cx2, int cy2);
 #define NATIVE_NUMBER_TICKS 54  /* a number's life */
 #define NATIVE_NUMBER_NEXT 8    /* between a technique's hits */
 #define NATIVE_NUMBER_HEIGHT 1200 /* over the fighter's feet, in the stage's units */

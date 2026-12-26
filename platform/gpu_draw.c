@@ -279,6 +279,8 @@ int g_draw_layer;
 /* The drawing area for the card, as s_clip_* place it */
 #define CLIPX(x) ((int)(s_clip_a + ((x) - s_clip_a) * s_clip_s + 0.5f))
 #define CLIP CLIPX(g.x1), g.y1, CLIPX(g.x2), g.y2
+/* The field on the 16:9 picture: the game's 2D narrowed, its drawing area as it is (the whole picture) */
+static int s_field;
 
 void native_wide_side(int edge) {
     if (gte_widescreen()) {
@@ -286,11 +288,17 @@ void native_wide_side(int edge) {
     }
 }
 
+#define FIELD_SIDE 54 /* native_field_margin() */
+
+static float map_x(float x) {
+    return s_map_a + (x - s_map_a) * s_map_s + s_map_d;
+}
+
 /* A vertex for the card with the drawing state; flags as triangle()'s */
 static GVtx gvtx(float x, float y, int r, int gg, int b, int u, int v, int clut, int flags, int dither) {
     GVtx o;
 
-    o.x = s_map_a + (x - s_map_a) * s_map_s + s_map_d;
+    o.x = map_x(x);
     o.y = y;
     o.u = (float)u;
     o.v = (float)v;
@@ -1101,6 +1109,16 @@ void gpu_gp0(const uint32_t *p, int n) {
                 v[i].u = v[i].v = 0;
             }
         }
+        if (s_field && !tex) { /* a fade or a flash over the whole screen: over the sides too */
+            float lo = fx[0], hi = fx[0];
+
+            for (i = 1; i < nv; i++) {
+                lo = SDL_min(lo, fx[i]), hi = SDL_max(hi, fx[i]);
+            }
+            for (i = 0; lo <= 0 && hi >= 319 && i < nv; i++) {
+                fx[i] += fx[i] <= 0 ? -FIELD_SIDE : fx[i] >= 319 ? FIELD_SIDE : 0;
+            }
+        }
         if (tex && (tpg & 0x8000)) { /* field_model3d's (model_mesh.c): the card alone, from the port's own texture (f3d.c) */
             uint8_t uv[4][2], col[4][3];
             int clip[4] = { CLIP };
@@ -1108,6 +1126,7 @@ void gpu_gp0(const uint32_t *p, int n) {
             for (i = 0; i < nv; i++) {
                 uv[i][0] = v[i].u, uv[i][1] = v[i].v;
                 col[i][0] = v[i].r, col[i][1] = v[i].g, col[i][2] = v[i].b;
+                fx[i] = map_x(fx[i]);
             }
             f3d_add(tpg & 0x7FFF, clut, nv, fx, fy, fz, uv, col, clip);
             return;
@@ -1122,7 +1141,7 @@ void gpu_gp0(const uint32_t *p, int n) {
                 uv16[i][0] = hi_uv[2 * i];
                 uv16[i][1] = hi_uv[2 * i + 1];
                 col[i][0] = v[i].r, col[i][1] = v[i].g, col[i][2] = v[i].b;
-                fx[i] = s_map_a + (fx[i] - s_map_a) * s_map_s + s_map_d; /* widescreen, as gvtx: the partner's picture */
+                fx[i] = map_x(fx[i]); /* widescreen, as gvtx */
             }
             f3d_add16(hi_slot, nv, fx, fy, fz, uv16, col, clip);
             return;
@@ -1157,6 +1176,10 @@ void gpu_gp0(const uint32_t *p, int n) {
                 gl_tri(gv[1], gv[2], gv[3]);
             }
         }
+    } else if (cmd == NATIVE_PRIM_TILE) { /* a field tile the VRAM has no room for (field_tiles.c): the card alone */
+        float x = (float)(sx(p[1]) + g.ox), y = (float)(sy(p[1]) + g.oy), w = (float)(p[3] & 0x3FF), h = (float)(p[3] >> 16 & 0x1FF);
+
+        field_tile_draw(p[0] & 0xFFFFFF, p[2] >> 16, map_x(x), y, map_x(x + w), y + h, p[2] & 0xFF, p[2] >> 8 & 0xFF, w, h, CLIP);
     } else if (cmd == 0x1C) {
         /* a battle shadow's triangle (native.h): the card alone, by the depth
            buffer, where every point has its depth */
@@ -1174,8 +1197,8 @@ void gpu_gp0(const uint32_t *p, int n) {
         }
         gfx_triangles(gv, 3, CLIP, 5);
     } else if (cmd == 0x1B) { /* the journal's picture of a field (native.h): the card alone */
-        postcard_draw(p[0] & 0xFFFF, (float)(sx(p[1]) + g.ox), (float)(sy(p[1]) + g.oy), (float)(p[2] & 0x3FF), (float)(p[2] >> 16 & 0x1FF),
-                      CLIP);
+        postcard_draw(p[0] & 0xFFFF, map_x((float)(sx(p[1]) + g.ox)), (float)(sy(p[1]) + g.oy), (float)(p[2] & 0x3FF) * s_map_s,
+                      (float)(p[2] >> 16 & 0x1FF), CLIP);
     } else if (cmd == 0x1A) { /* a card's rank (native_cards.h): the card alone */
         card_fx_draw(p[0] & 0xFFFFFF, s_map_a + (sx(p[1]) + g.ox - s_map_a) * s_map_s + s_map_d, (float)(sy(p[1]) + g.oy),
                      (int16_t)p[2] / 4096.0f * s_map_s, (int16_t)(p[2] >> 16) / 4096.0f, CLIP);
@@ -1195,7 +1218,11 @@ void gpu_gp0(const uint32_t *p, int n) {
         float bright;
         const StageFx *fx = w >= 256 && h >= 200 ? stagefx_current(&bright) : NULL;
 
-        rect(x, y, w, h, p[0] & 0xFFFFFF, 0, 0, 0, 0, 0, 0, 0);
+        if (s_field && w >= 320) { /* the field's: the sides are cleared too (the 1x VRAM's drawing area cuts them) */
+            rect(x - FIELD_SIDE, y, w + 2 * FIELD_SIDE, h, p[0] & 0xFFFFFF, 0, 0, 0, 0, 0, 0, 0);
+        } else {
+            rect(x, y, w, h, p[0] & 0xFFFFFF, 0, 0, 0, 0, 0, 0, 0);
+        }
         if (fx != NULL && fx->sky) {
             static const int CX[6] = {0, 1, 0, 1, 1, 0}, CY[6] = {0, 0, 1, 0, 1, 1};
             GVtx q[6];
@@ -1314,7 +1341,8 @@ void gpu_gp0(const uint32_t *p, int n) {
             e.read[1][0] = 1, e.read[1][2] = 0;
             soft_push(&e, 0);
         }
-        gfx_copy_to(sx0, sy0, w, h, s_map_a + (dx - s_map_a) * s_map_s, dy, w * s_map_s); /* a menu's highlight, placed with it */
+        /* a menu's highlight, placed with it; not a copy from texture to texture */
+        gfx_copy_to(sx0, sy0, w, h, dx < 320 ? map_x((float)dx) : (float)dx, dy, dx < 320 ? w * s_map_s : (float)w);
     } else if (cmd >= 0xE1 && cmd <= 0xE6) {
         gp0_env(p[0]);
     } else if (cmd > 0x02) {
@@ -1334,6 +1362,7 @@ static int cmd_words(const uint32_t *p) {
     if (cmd >= 0x60 && cmd < 0x80) return 2 + ((cmd & 4) ? 1 : 0) + (((cmd >> 3 & 3) == 0) ? 1 : 0);
     if (cmd == 0x02) return 3;
     if (cmd == 0x1C) return 4; /* a battle shadow's triangle (native.h) */
+    if (cmd == NATIVE_PRIM_TILE) return 4; /* a field tile (native.h) */
     if (cmd == 0x1B) return 3; /* the journal's picture of a field (native.h) */
     if (cmd == 0x1A) return 3; /* a card's rank (native_cards.h) */
     if (cmd == NATIVE_PRIM_NUMBER) return 2; /* a battle's number (native.h) */
@@ -1565,6 +1594,10 @@ void DrawOTag(uint32_t *p) {
     perf_begin(PF_DRAW);
     gfx_sync(0);
     gfx_depth_clear();
+    if (native_field_margin()) { /* the field on the 16:9 picture: all of it narrowed about the middle (the frame buffers start at x 0) */
+        s_map_a = 160, s_map_s = 0.75f;
+        s_field = 1;
+    }
     if (wide) {
         wide_plan(p);
     }
@@ -1600,7 +1633,7 @@ void DrawOTag(uint32_t *p) {
     }
     f3d_flush(); /* field_model3d's last polygons (f3d.c) */
     s_map_a = 0, s_map_s = 1, s_map_d = 0;
-    s_clip_a = 0, s_clip_s = 1;
+    s_clip_a = 0, s_clip_s = 1, s_field = 0;
     if (gte_in_battle() && g_draw_layer == 0x1002) { /* BATTLE_LAYER_STAGE: its depth, for the props (stagefx.c) */
         stagefx_stage_drawn(drawn);
         gfx_depth_save();

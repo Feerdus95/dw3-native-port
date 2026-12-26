@@ -140,11 +140,14 @@ static float s_sxy2[3];
 static int s_stat[8]; /* faced, culled, no entry, other value, stale; projections near, clamped */
 enum { ST_FACED, ST_CULLED, ST_NONE, ST_VALUE, ST_STALE, ST_NEAR, ST_CLAMP };
 
-/* Widescreen (widescreen = 1): in battles, the 3D's x narrowed to 3/4 around
-   the screen's middle, the picture then shown 16:9 (gl.c), so that the 3D
-   keeps its shape and sees a third wider; the 2D is stretched */
+/* Widescreen (widescreen = 1): the picture shown 16:9 (gl.c) in battles and
+   on the field. In battles the 3D's x is narrowed to 3/4 around the screen's
+   middle, so that it keeps its shape and sees a third wider, and the 2D is
+   stretched; on the field all of it is narrowed as it is drawn (gpu_draw.c)
+   and the game draws the map's sides too (native_field_margin) */
 int g_widescreen;
-static int s_wide;
+static int s_wide; /* a battle's */
+static int s_wide_picture;
 int getMode(void); /* main/game/state.c */
 
 int gte_proj_h(void) {
@@ -152,7 +155,12 @@ int gte_proj_h(void) {
 }
 
 int gte_widescreen(void) {
-    return s_wide;
+    return s_wide_picture;
+}
+
+/* The pixels the field shows past each side of the 320, 0 when not on the field (FIELDSTG, modes 0x2xx and 0x3xx) */
+int native_field_margin(void) {
+    return g_widescreen && (unsigned)((getMode() >> 8) - 2) < 2 ? 54 : 0;
 }
 
 static int s_battle;
@@ -176,6 +184,7 @@ void gte_motion_enable(void) {
 void gte_precise_frame(void) {
     s_battle = getMode() >> 8 == 6; /* FIGHTSTG */
     s_wide = g_widescreen && s_battle;
+    s_wide_picture = s_wide || native_field_margin() > 0;
     if (s_mv_log && s_mv.n > 0 && s_mv_logs < 240 && (s_mv_logs < 12 || s_frame % 60 < 6)) {
         int hit = s_mv.age[1] + s_mv.age[2] + s_mv.age[3];
 
