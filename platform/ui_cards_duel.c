@@ -257,7 +257,7 @@ static int get(int id, const int idx[2], UiValue *o) {
     case K_NUM: o->num = *(const int *)(base + META[id].off + (size_t)r * META[id].stride); return 1;
     case K_STR: o->str = base + META[id].off + (size_t)r * META[id].stride; return 1;
     case K_ROWS: o->num = s.menu_rows; return 1;
-    case K_START: o->img = ui_prompt_tex(PAD_BIT_START); return 1;
+    case K_START: o->img = s.bar_tail[0] != 0 ? ui_prompt_tex(PAD_BIT_START) : NULL; return 1; /* never without its word */
     case K_ACCEPT: o->img = ui_prompt_tex(PAD_BIT_CROSS); return 1;
     case K_BACK: o->img = ui_prompt_tex(PAD_BIT_TRIANGLE); return 1;
     case K_Q: o->img = s.top == 2 ? ui_prompt_tex(PAD_BIT_CROSS) : NULL; return 1;

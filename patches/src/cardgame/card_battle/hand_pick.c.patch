@@ -110,7 +110,20 @@
          hideHandForMenu(battle, screen, pile);
          break;
      case 13:
-@@ -664,14 +706,22 @@
+@@ -569,6 +611,12 @@
+         battle->effectStep.state = battle->effectStep.nextState;
+         battle->effectStep.nextState = 0;
+     }
++#ifdef NATIVE /* "Menu" stays in the bar while the hand opens and its cursor moves, between the reads of the button */
++    if ((battle->effectStep.state == 1 || battle->effectStep.state == 2 || battle->effectStep.state == 4) &&
++        (battle->effectStep.id == 0x99 || battle->effectStep.id == 0x9A || battle->effectStep.id == 0x9D)) {
++        native_card_menu_listen();
++    }
++#endif
+ 
+     switch (battle->effectStep.state) {
+     case 1:
+@@ -664,14 +712,22 @@
          backToChoosing(battle, screen, pile);
          break;
      case 11:

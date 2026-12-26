@@ -37,7 +37,19 @@
          if (screen->message.state == 0) {
              battle->anim.next = CARD_ANIM_HIDE_SLOTS;
              screen->closePanels(screen);
-@@ -203,6 +218,13 @@
+@@ -155,6 +170,11 @@
+ s32 CARDGAME_stepYesNo(CardBattle *battle, CardScreen *screen) {
+     s32 result = 0;
+ 
++#ifdef NATIVE /* "Menu" shows with the window, not once it has opened */
++    if (battle->effectStep.state == 1 || battle->effectStep.state == 6) {
++        native_card_menu_listen();
++    }
++#endif
+     switch (battle->effectStep.state) {
+     case 0:
+         battle->effectStep.time += GFX.funcs.getFrameTime();
+@@ -203,6 +223,13 @@
          hideForMenu(battle, screen);
          break;
      case 4:
