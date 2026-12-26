@@ -239,10 +239,20 @@
          if (GAME.funcs.getMode() == MODE_STATUS) {
              GAME.funcs.requestMode(GAME.fieldMode, 0);
          } else {
-@@ -320,6 +484,141 @@
-     }
- }
- 
+@@ -317,8 +481,150 @@
+             obj2.setClutRow(0xF);
+         }
+         obj2.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), FIELD_MENU_SPRITES[j], 0, 0);
++#ifdef NATIVE
++        /* the sheets cover the 320 only: once more on each side of the field's 16:9 picture */
++        if (native_field_margin() != 0) {
++            obj2.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), FIELD_MENU_SPRITES[j], -320, 0);
++            obj2.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), FIELD_MENU_SPRITES[j], 320, 0);
++        }
++#endif
++    }
++}
++
 +#ifdef NATIVE
 +/* The options' panel with seven rows (the journal's and the cards'): a sheet
 +   of its own with one frame, the six rows' (0x1B) with one more middle row
@@ -264,7 +274,7 @@
 +    s32 j;
 +
 +    for (i = 0; ids[i] != PANEL_ROWS6; i++) {
-+    }
+     }
 +    frame = (s16 *)((u8 *)orig + orig[i + 2]);
 +    count = frame[0];
 +    for (i = 0; i < count; i++) {
@@ -298,7 +308,7 @@
 +    sheet[0] = (16 + (3 + n * 3) * 2 + 3) & ~3;
 +    memcpy((u8 *)sheet + sheet[0], (u8 *)orig + orig[0], parts * sizeof(SpritePart));
 +    return sheet;
-+}
+ }
 +#endif
 +
 +#ifdef NATIVE
@@ -377,11 +387,10 @@
 +    return 1;
 +}
 +#endif
-+
+ 
  /* Runs the field menu: opens its panels, moves the cursor and switches mode on a choice */
  void updateFieldMenu(FieldMenu *task, FieldMenuWindows *win) {
-     SpriteDrawer obj;
-@@ -387,6 +686,11 @@
+@@ -387,6 +693,11 @@
              }
              break;
          }
@@ -393,7 +402,7 @@
          initSpriteDrawer(&obj);
          obj.setTexture(0x140, 0);
          obj.setLayerId(task->layerId, task->depth);
-@@ -406,6 +710,13 @@
+@@ -406,6 +717,13 @@
          }
          if (task->panels[1].level != 0) {
              STRETCH_SPRITE(obj, task->panels[1].level, 0x140, 0x52);
