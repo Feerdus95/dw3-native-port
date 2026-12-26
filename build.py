@@ -136,7 +136,7 @@ GAME_CFLAGS = [
     # K&R-style calls through `()` pointers and loose casts the PSX GCC took
     "-Wno-error=incompatible-function-pointer-types", "-Wno-error=incompatible-pointer-types",
     f"-I{NATIVE / 'include'}", f"-I{PATCHED / 'include'}",
-    f"-I{DECOMP / 'external/psyq_headers/psyq_lib47/include'}", f"-I{DECOMP / 'src/field/stages'}", f"-I{DECOMP / 'src'}",
+    f"-I{DECOMP / 'external/psyq_headers/psyq_lib47/include'}", f"-I{PATCHED / 'src/field/stages'}", f"-I{DECOMP / 'src/field/stages'}", f"-I{DECOMP / 'src'}",
     "-DVERSION_EU", "-D_LANGUAGE_C", "-DLANGUAGE_C", "-DSKIP_ASM", '-DASM_DIR="asm/eu"', *SAN_FLAGS, *(["-DMENU_EDITOR"] if "--editor" in sys.argv else []), *TEST_FLAGS,
 ]
 # the UCRT marks the C's fopen/strcpy/... deprecated; the platform is written against the C library.
