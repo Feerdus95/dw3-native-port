@@ -1,0 +1,15 @@
+--- a/src/menus/digimon_lab/lab.c
++++ b/src/menus/digimon_lab/lab.c
+@@ -99,6 +99,12 @@
+             lab->bgTick = 1;
+         }
+         sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x37, lab->bgScroll, lab->bgScroll);
++#ifdef NATIVE
++        if (native_field_margin() != 0) { /* the background repeats every 96 px */
++            sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x37, lab->bgScroll - 0x60, lab->bgScroll);
++            sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x37, lab->bgScroll + 0x60, lab->bgScroll);
++        }
++#endif
+         break;
+     case TASK_DONE:
+         break;

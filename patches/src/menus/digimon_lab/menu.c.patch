@@ -1,9 +1,16 @@
 --- a/src/menus/digimon_lab/menu.c
 +++ b/src/menus/digimon_lab/menu.c
-@@ -2,6 +2,128 @@
+@@ -2,6 +2,136 @@
  
  #include "menus/digimon_lab.h"
  
++/* 16:9: what is left of 0x8F moves into the left margin, the rest into the right one (both 0 at 4:3) */
++#ifdef NATIVE
++#define AT16(x) ((x) + ((x) < 0x8F ? -native_field_margin() : native_field_margin()))
++#else
++#define AT16(x) (x)
++#endif
++
 +#ifdef NATIVE
 +/* RETRAD: on a page the left panels (and their text) move LAB_SHIFT px to the left and the right ones grow
 +   into that room, so the longer Spanish lines fit; the capsules stay where they were: the group sits left of its panel's centre in the original, and
@@ -30,6 +37,7 @@
 +        *x -= LAB_SHIFT;
 +    }
 +    native_lay(name, x, y);
++    *x = AT16(*x);
 +}
 +/* the right panel's background, drawn at x, widened to the left (its right edge stays on the screen's) */
 +#define LAB_WIDEN(sprite, level, x, y, id)                                                  \
@@ -37,11 +45,11 @@
 +        s32 pct = native_lay_w(id, 100 * (0x140 - (x) + LAB_SHIFT) / (0x140 - (x)));            \
 +        if (pct != 100) {                                                                       \
 +            (sprite).setScale(ONE * pct / 100, ONE, ONE);                                       \
-+            (sprite).setPivot(0x140, y);                                                        \
++            (sprite).setPivot(AT16(0x140), y);                                                        \
 +        }                                                                                       \
 +    }
 +#define LAB_STRETCH(sprite, level, x, y, id) \
-+    STRETCH_SPRITE(sprite, level, 0x140, y); \
++    STRETCH_SPRITE(sprite, level, AT16(0x140), y); \
 +    LAB_WIDEN(sprite, level, x, y, id)
 +/* the party cursor sits over the capsule of member m, at the offset lab.cursor puts it from the first capsule: one id for the three
 +   (edit it with the first member selected) */
@@ -68,12 +76,12 @@
 +    }
 +/* the same for the first screen's panels, which are not widened unless the layout says so */
 +#define MENU_STRETCH(sprite, level, x, y, id)            \
-+    STRETCH_SPRITE(sprite, level, 0x140, y);             \
++    STRETCH_SPRITE(sprite, level, AT16(0x140), y);       \
 +    if ((level) == ONE) {                                \
 +        s32 pct = native_lay_w(id, 100);                 \
 +        if (pct != 100) {                                \
 +            (sprite).setScale(ONE * pct / 100, ONE, ONE); \
-+            (sprite).setPivot(0x140, y);                 \
++            (sprite).setPivot(AT16(0x140), y);                 \
 +        }                                                \
 +    }
 +/* each frame the text windows are tied to their ids (for the menu editor's boxes), put where the layout says and given its size
@@ -129,7 +137,7 @@
  /* The main menu's open: fades its page back in, which then shows the party
     member's stats again (STGDGLAB_updateMenu) */
  void STGDGLAB_openMenu(LabMenu *menu) {
-@@ -47,7 +169,10 @@
+@@ -47,7 +177,10 @@
      for (i = 0; i < 5; i++) {
          pos = &STGDGLAB_data.layout[i];
          if (windows->statLabels[i] == NULL) {
@@ -141,7 +149,7 @@
              windows->statLabels[i]->setDepth(windows->statLabels[i], menu->depth - 1);
          }
          windows->statLabels[i]->setString(windows->statLabels[i], FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), pos->string);
-@@ -59,7 +184,10 @@
+@@ -59,7 +192,10 @@
      for (i = 0; i < 5; i++) {
          pos = &STGDGLAB_data.layout[i + 5];
          if (windows->statValues[i] == NULL) {
@@ -153,7 +161,7 @@
              windows->statValues[i]->setDepth(windows->statValues[i], menu->depth - 1);
          }
          if (member < 0) {
-@@ -69,13 +197,16 @@
+@@ -69,13 +205,16 @@
                  windows->statValues[i]->setString(windows->statValues[i], FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x12);
              }
          } else {
@@ -172,7 +180,56 @@
          windows->name->setDepth(windows->name, menu->depth - 1);
      }
      if (member < 0) {
-@@ -251,11 +382,14 @@
+@@ -100,19 +239,19 @@
+     done = 0;
+     if (STGDGLAB_data.funcs.updateFade(&menu->panels[0])) {
+         if (windows->title == NULL) {
+-            windows->title = createTextWindow(menu->layer, 1, 0xAE, 0x15);
++            windows->title = createTextWindow(menu->layer, 1, AT16(0xAE), 0x15);
+             windows->title->setDepth(windows->title, menu->depth - 1);
+         }
+-        windows->title->setPos(windows->title, 0xAE, 0x15);
++        windows->title->setPos(windows->title, AT16(0xAE), 0x15);
+         done = 1;
+         windows->title->setString(windows->title, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 1);
+     }
+     if (STGDGLAB_data.funcs.updateFade(&menu->panels[2])) {
+         if (windows->label == NULL) {
+-            windows->label = createTextWindow(menu->layer, 1, 0xD3, 0xCC);
++            windows->label = createTextWindow(menu->layer, 1, AT16(0xD3), 0xCC);
+             windows->label->setDepth(windows->label, menu->depth - 1);
+         }
+-        windows->label->setPos(windows->label, 0xD3, 0xCC);
++        windows->label->setPos(windows->label, AT16(0xD3), 0xCC);
+         done++;
+         windows->label->setString(windows->label, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 5);
+     }
+@@ -129,13 +268,13 @@
+     if (STGDGLAB_data.funcs.updateFade(&menu->panels[1])) {
+         for (i = 0; i < 3; i++) {
+             if (windows->options[i] == NULL) {
+-                windows->options[i] = createTextWindow(menu->layer, 1, 0xA7, i * 0xE + 0x31);
++                windows->options[i] = createTextWindow(menu->layer, 1, AT16(0xA7), i * 0xE + 0x31);
+                 windows->options[i]->setDepth(windows->options[i], menu->depth - 1);
+             }
+             windows->options[i]->setString(windows->options[i], FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), i + 2);
+         }
+         if (windows->cursor == NULL) {
+-            windows->cursor = createCursor(menu->layer, 1, 0x9A, menu->choice * 0xE + 0x31);
++            windows->cursor = createCursor(menu->layer, 1, AT16(0x9A), menu->choice * 0xE + 0x31);
+         }
+         windows->cursor->setVisible(windows->cursor, 1);
+         menu->substate++;
+@@ -158,7 +297,7 @@
+     }
+     if (old != menu->choice) {
+         SOUND.playSound(SOUND_CURSOR);
+-        windows->cursor->setPos(windows->cursor, 0x9A, menu->choice * 0xE + 0x31);
++        windows->cursor->setPos(windows->cursor, AT16(0x9A), menu->choice * 0xE + 0x31);
+     }
+     if (PAD_PRESSED(PAD_CROSS)) {
+         SOUND.playSound(SOUND_SELECT);
+@@ -251,11 +390,14 @@
      STGDGLAB_data.funcs.updateFade(&menu->panels[3]);
      if (STGDGLAB_data.funcs.updateFade(&menu->panels[4])) {
          STGDGLAB_showMenuPage(menu, windows);
@@ -189,7 +246,7 @@
          windows->label->setString(windows->label, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 6);
          menu->substate++;
      }
-@@ -266,17 +400,26 @@
+@@ -266,17 +408,26 @@
  static inline void showMenuPageTitle(LabMenu *menu, LabMenuWindows *windows) {
      if (menu->choice == 0 && STGDGLAB_data.funcs.updateFade(&menu->panels[8])) {
          if (windows->entriesHint == NULL) {
@@ -200,7 +257,7 @@
 +            windows->entriesHint = createTextWindow(menu->layer, 1, hx, hy);
              windows->entriesHint->setDepth(windows->entriesHint, menu->depth - 1);
 +#ifdef NATIVE
-+            windows->entriesHint->fitRight = 0x82; /* the panel's right edge, as on the party screen (pc.hint) */
++            windows->entriesHint->fitRight = AT16(0x82); /* the panel's right edge, as on the party screen (pc.hint) */
 +#endif
          }
          windows->entriesHint->setString(windows->entriesHint, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x14);
@@ -219,7 +276,7 @@
          windows->title->setString(windows->title, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), menu->choice + 0x18);
          menu->substate++;
      }
-@@ -428,8 +571,10 @@
+@@ -428,25 +579,39 @@
      s32 member;
      s32 id;
      s32 i;
@@ -230,9 +287,11 @@
      if (menu->substate < 10) {
          sprite.setTexture(0x280, 0x100);
          sprite.setLayerId(menu->layer, menu->depth);
-@@ -438,15 +583,27 @@
+         if (menu->panels[0].level != 0) {
+             if (menu->panels[0].level != ONE) {
                  sprite.setScale(menu->panels[0].level, ONE, ONE);
-                 sprite.setPivot(0x140, 0x15);
+-                sprite.setPivot(0x140, 0x15);
++                sprite.setPivot(AT16(0x140), 0x15);
              }
 -            sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x20, 0x92, 0xF);
 +            bx = 0x92, by = 0xF;
@@ -263,7 +322,7 @@
          }
          return;
      }
-@@ -488,7 +645,7 @@
+@@ -488,7 +653,7 @@
              sprite.setTexture(0x140, 0);
              sprite.setLayerId(menu->layer, menu->depth - 1);
              sprite.setClutRow(menu->frames[4]);
@@ -272,8 +331,12 @@
              sprite.setLayerId(menu->layer, menu->depth);
              sprite.setClutRow(0);
          }
-@@ -500,7 +657,7 @@
-                     sprite.setPivot(i * 0x30 + 0xB4, 0x8A);
+@@ -497,47 +662,72 @@
+             id = GAME.funcs.getPartyPartner(i);
+             if (id >= 0) {
+                 if (menu->panels[7].level != ONE) {
+-                    sprite.setPivot(i * 0x30 + 0xB4, 0x8A);
++                    sprite.setPivot(AT16(i * 0x30 + 0xB4), 0x8A);
                  }
                  anim = &STGDGLAB_data.anim[id];
 -                sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), anim->frames[menu->frames[i]], i * 0x30 + 0xA5, 0x81);
@@ -281,8 +344,9 @@
              }
          }
      }
-@@ -508,36 +665,61 @@
-         STRETCH_SPRITE(sprite, menu->panels[6].level, 0x140, 0x8A);
+     if (menu->panels[6].level != 0) {
+-        STRETCH_SPRITE(sprite, menu->panels[6].level, 0x140, 0x8A);
++        STRETCH_SPRITE(sprite, menu->panels[6].level, AT16(0x140), 0x8A);
          sprite.setTexture(0x140, 0);
          sprite.setLayerId(menu->layer, menu->depth - 1);
 -        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x10, 0x90, 0x5F);
@@ -301,7 +365,8 @@
 +        native_lay_end();
      }
      if (menu->panels[3].level != 0) {
-         STRETCH_SPRITE(sprite, menu->panels[3].level, 0, 0x2F);
+-        STRETCH_SPRITE(sprite, menu->panels[3].level, 0, 0x2F);
++        STRETCH_SPRITE(sprite, menu->panels[3].level, AT16(0), 0x2F);
          if (member >= 0) {
 +            bx = 0x10, by = 0x16;
 +            labAt("lab.partner", -1, 1, &bx, &by);
@@ -345,8 +410,9 @@
 +        native_lay_end();
      }
      if (menu->panels[8].level != 0) {
-         STRETCH_SPRITE(sprite, menu->panels[8].level, 0, 0x5A);
+-        STRETCH_SPRITE(sprite, menu->panels[8].level, 0, 0x5A);
 -        sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x26, 0, 0x4D);
++        STRETCH_SPRITE(sprite, menu->panels[8].level, AT16(0), 0x5A);
 +        bx = 0, by = 0x4D;
 +        labAt("lab.hint.bg", -1, 1, &bx, &by);
 +        native_lay_begin("lab.hint.bg");
@@ -354,4 +420,3 @@
 +        native_lay_end();
      }
  }
- 

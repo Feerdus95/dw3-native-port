@@ -1,19 +1,28 @@
---- a/src/menus/digimon_lab/recipe_screen.c	2026-11-17 17:19:22.598940500 -0300
-+++ b/src/menus/digimon_lab/recipe_screen.c	2026-11-17 17:19:22.603380800 -0300
-@@ -3,6 +3,60 @@
+--- a/src/menus/digimon_lab/recipe_screen.c
++++ b/src/menus/digimon_lab/recipe_screen.c
+@@ -3,6 +3,70 @@
  
  #include "menus/digimon_lab.h"
  
 +#ifdef NATIVE
 +/* each text window and frame has an id (data/retrad/layout.txt, platform/layout.c); the numbers here are its place without one */
++/* 16:9: the top bars, the arrows and their keys go to the sides; the chart stays centred */
++static s32 rcAt(const char *id, s32 x) {
++    if (id[3] == 't' || id[3] == 'a' || id[3] == 'p' || (id[3] == 'r' && id[4] == 'o') || (id[3] == 'n' && id[4] == 'e')) {
++        return x + (x < 0x8F ? -native_field_margin() : native_field_margin());
++    }
++    return x;
++}
 +static TextWindow *mk(s32 layer, const char *id, s32 n, s32 x, s32 y) {
 +    native_lay_n(id, n, &x, &y);
++    x = rcAt(id, x);
 +    return createTextWindow(layer, 1, x, y);
 +}
 +#define LAB_DRAW(sprite, file, frame, id, n, X, Y)     \
 +    {                                                  \
 +        s32 px = (X), py = (Y);                        \
 +        native_lay_n(id, n, &px, &py);                 \
++        px = rcAt(id, px);                 \
 +        native_lay_begin_n(id, n);                      \
 +        (sprite).draw(file, frame, px, py);            \
 +        native_lay_end();                              \
@@ -24,6 +33,7 @@
 +        return;
 +    }
 +    native_lay_n(id, n, &x, &y);
++    x = rcAt(id, x);
 +    native_lay_bind_n(id, n, w);
 +    if (w->x != x || w->y != y) {
 +        w->setPos(w, x, y);
@@ -61,7 +71,7 @@
  /* Puts in found[row][slot] the owned ids of the recipe (row, col) and clears
     complete[row] when they're fewer than the recipe needs; gives the ids
     checked, 0 for a column past the recipes */
-@@ -116,7 +170,12 @@
+@@ -116,7 +180,12 @@
      s32 k;
      s32 m;
      s32 n;
@@ -74,7 +84,7 @@
      complete = 0;
      if (screen->complete[0] != 0 && screen->complete[1] != 0 && screen->complete[2] != 0) {
          complete = screen->complete[3] != 0;
-@@ -135,7 +194,7 @@
+@@ -135,7 +204,7 @@
                  sprite.draw(FILE_CACHE.getEntry((FILE_LAB_SPRITES << 16) | 1), frame, 0x14, 0xAF);
              }
              sprite.setTexture(0x280, 0x100);
@@ -83,7 +93,7 @@
          } else {
              sprite.setPivot(0, 0x4C);
              if (id != 0) {
-@@ -143,7 +202,7 @@
+@@ -143,7 +212,7 @@
                  sprite.draw(FILE_CACHE.getEntry((FILE_LAB_SPRITES << 16) | 1), frame, 0x14, 0x39);
              }
              sprite.setTexture(0x280, 0x100);
@@ -92,7 +102,7 @@
          }
      }
      initSpriteDrawer(&sprite);
-@@ -157,25 +216,28 @@
+@@ -157,25 +226,28 @@
      }
      sprite.setClutRow(screen->clutRow);
      if (screen->panels[4].level == ONE) {
@@ -112,12 +122,14 @@
      sprite.setClutRow(0);
      if (screen->panels[0].level != ONE) {
          sprite.setScale(screen->panels[0].level, ONE, ONE);
-         sprite.setPivot(0, 0x1F);
+-        sprite.setPivot(0, 0x1F);
++        sprite.setPivot(-native_field_margin(), 0x1F);
      }
 -    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x44, 0, 0x11);
 +    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x44, "rc.top.left", -1, 0, 0x11)
      if (screen->panels[0].level != ONE) {
-         sprite.setPivot(0x140, 0x1F);
+-        sprite.setPivot(0x140, 0x1F);
++        sprite.setPivot(0x140 + native_field_margin(), 0x1F);
      }
 -    sprite.draw(FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x43, 0xF0, 0x11);
 +    LAB_DRAW(sprite, FILE_CACHE.getEntry(FILE_LAB_SPRITES << 16), 0x43, "rc.top.right", -1, 0xF0, 0x11)
@@ -126,7 +138,7 @@
      if (screen->found[screen->row][0][0] != -1) {
          if (complete) {
              sprite.setClutRow(2);
-@@ -188,16 +250,17 @@
+@@ -188,16 +260,17 @@
                  if (id != 0) {
                      if (STGDGLAB_data.funcs.getSprite(id) != -1) {
                          shown = 1;
@@ -147,7 +159,7 @@
      if (complete) {
          sprite.setClutRow(2);
      } else {
-@@ -205,18 +268,18 @@
+@@ -205,18 +278,18 @@
      }
      STRETCH_SPRITE_V(sprite, screen->panels[3].level, 0x40, 0x3F);
      for (k = screen->slots - 2; k >= 0; k--) {
@@ -170,7 +182,7 @@
      STRETCH_SPRITE(sprite, screen->panels[4].level, 0x44, 0x42);
      if (screen->found[screen->row][0][0] != -1) {
          for (m = 0; m < 4; m++) {
-@@ -225,14 +288,14 @@
+@@ -225,14 +298,14 @@
                  if (id != 0) {
                      frame = STGDGLAB_data.funcs.getSprite(id);
                      if (frame != -1) {
@@ -187,7 +199,7 @@
      }
  }
  
-@@ -308,9 +371,21 @@
+@@ -308,9 +381,21 @@
          win->rowNumber->setNumber(win->rowNumber, 0, screen->row + 1);
          win->rowNumber->setRightAlign(win->rowNumber, 1);
          win->rowLabel->setString(win->rowLabel, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x28);
@@ -209,7 +221,7 @@
          STGDGLAB_data.funcs.startFade(&screen->panels[3], 1);
          screen->substate++;
      }
-@@ -548,16 +623,16 @@
+@@ -548,16 +633,16 @@
              screen->nextState(screen);
              screen->table = GAME.funcs.getPartyMember(screen->lab->member);
              screen->ownedCount = GAME.funcs.listPartnerEntries(screen->table, screen->owned);
