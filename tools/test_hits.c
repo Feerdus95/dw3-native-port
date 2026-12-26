@@ -3,6 +3,8 @@
 #include <stddef.h>
 #include "../include/native.h"
 
+int g_ff_speed = 1;
+
 static int values(int now) {
     int i, age, sum = 0;
 
@@ -37,5 +39,9 @@ int main(void) {
     native_hits_expect(0, 0, three);
     native_hits_land(0, 0, 0, 100, 900);
     assert(values(900) == 0 && native_hits_told(0, 900) == 0);
+    /* fast forward: a number lives as long on the player's clock */
+    native_number_add(0, 7, 0, 2000);
+    g_ff_speed = 3;
+    assert(values(2000 + 3 * NATIVE_NUMBER_TICKS - 1) == 7 && values(2000 + 3 * NATIVE_NUMBER_TICKS) == 0);
     return 0;
 }

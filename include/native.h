@@ -111,7 +111,8 @@ int native_field_margin(void);
 void native_field_tile_load(int slot, const unsigned short *clut, const unsigned char *pix, int w, int h);
 void field_tile_draw(unsigned rgb, int slot, float x0, float y0, float x1, float y1, int u, int v, float w, float h, int cx1,
                      int cy1, int cx2, int cy2);
-#define NATIVE_NUMBER_TICKS 54  /* a number's life */
+extern int g_ff_speed;
+#define NATIVE_NUMBER_TICKS 54  /* a number's life, its age counted in real time: the game's ticks over g_ff_speed */
 #define NATIVE_NUMBER_NEXT 8    /* between a technique's hits */
 #define NATIVE_NUMBER_HEIGHT 1200 /* over the fighter's feet, in the stage's units */
 #define NATIVE_NUMBERS 12         /* alive at once */

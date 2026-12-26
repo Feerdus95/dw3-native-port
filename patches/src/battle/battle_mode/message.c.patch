@@ -173,7 +173,7 @@
      case TASK_RUN:
 +#ifdef NATIVE
 +        if (g_battle_quick_messages && quick == 2) {
-+            s32 age = GFX.funcs.getTime() - hit.since;
++            s32 age = (GFX.funcs.getTime() - hit.since) / g_ff_speed; /* read as long with fast forward */
 +            s32 cross = PAD.getPressed(0) & (1 << PAD_CROSS);
 +
 +            if (hit.hits && !cross && age < NATIVE_NUMBER_TICKS + NATIVE_NUMBER_NEXT * (hit.hits - 1)) {

@@ -27,7 +27,7 @@ void native_number_add(int side, int value, int colour, int since) {
 const NativeNumber *native_number_get(int i, int now, int *age) {
     NativeNumber *n = &s_num[i];
 
-    *age = now - n->since;
+    *age = (now - n->since) / g_ff_speed;
     if (*age >= NATIVE_NUMBER_TICKS || *age < -NATIVE_NUMBER_TICKS) { /* done, or left by a clock that started over */
         n->used = 0;
     }
