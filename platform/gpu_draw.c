@@ -1002,7 +1002,9 @@ static void rect(int x, int y, int w, int h, int col, int textured, int raw, int
         controls_game_icon(bit, &img, &tex)) {
         float c = s_map_a + (x + w / 2.0f - s_map_a) * s_map_s + s_map_d;
 
-        gfx_image(img, tex, c - h / 2.0f, (float)y, c + h / 2.0f, (float)(y + h), 0, CLIP);
+        float half = h * s_map_s / 2.0f; /* as narrow as the text around it in widescreen */
+
+        gfx_image(img, tex, c - half, (float)y, c + half, (float)(y + h), 0, CLIP);
     } else if (w > 0 && h > 0) {
         gl_rect(x, y, w, h, col & 255, col >> 8 & 255, col >> 16 & 255,
                 (textured ? 2 : 0) | (textured && raw ? 4 : 0) | (semi ? 8 : 0) | (soft ? 512 : 0), u0, v0, clut);
