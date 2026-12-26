@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.4.0
+
 - **Item shops in the Classic-edit interface**: buying and selling, the list, the item's details, what each partner's stats would become, the quantity and the questions, in the same style as the card shop; with widescreen on, the shop's background fills the sides and what each partner's stats would become is always shown. With the Original interface the only change is in widescreen, where the shops' backgrounds now fill the sides.
 - **The damage numbers last as long with fast forward**: at x2 or x3 they were gone too soon to read. Reported by Netska.
 - **The area name banner's sides** in widescreen are drawn by the game, so scanlines and the picture's other effects cover them too.
