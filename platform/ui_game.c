@@ -506,6 +506,10 @@ int native_ui_duel_wide(void) {
     return g_widescreen && s_wide_ok && ui_game_replaces("cards_duel");
 }
 
+int native_ui_itemshop_wide(void) {
+    return g_widescreen && s_wide_ok && ui_game_replaces("field_shop");
+}
+
 int native_ui_map_wide(void) {
     return g_widescreen && s_wide_ok && ui_game_replaces("field_map");
 }

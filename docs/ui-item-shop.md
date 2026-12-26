@@ -12,4 +12,4 @@ the game's panels and icons; the scrolling background stays the game's.
 - `info.c`: `STITSHOP_updateInfo`.
 - `trade.c`: `STITSHOP_drawBuy`, `STITSHOP_drawSell`.
 
-In 16:9 the theme tiles the shop's background over the sides, as the card shop does.
+In 16:9 the theme tiles the shop's background over the sides, as the card shop does, and has its own layout: the list and the details side by side, the description under them and the partners' comparison always at the foot (`native_ui_itemshop_wide`: the patch fills the partners' rows whichever page the game is on, and the details' button does nothing). In 4:3 the comparison takes the description's place with that button, as in the game.

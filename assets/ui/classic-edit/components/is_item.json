@@ -1,7 +1,7 @@
 {
   "component": "is_item",
   "size": [
-    144,
+    128,
     14
   ],
   "elements": [
@@ -11,7 +11,7 @@
       "src": "frames/sel_bar.png",
       "x": 0,
       "y": 0,
-      "w": 142,
+      "w": 126,
       "h": 14,
       "slice": [
         4,
@@ -28,7 +28,7 @@
       "src": "frames/sel_bar_off.png",
       "x": 0,
       "y": 0,
-      "w": 142,
+      "w": 126,
       "h": 14,
       "slice": [
         4,
@@ -82,7 +82,7 @@
       "id": "name",
       "x": 29,
       "y": 0,
-      "w": 112,
+      "w": 97,
       "h": 14,
       "text": "{{item}.name}",
       "font": "f1",

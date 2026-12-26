@@ -1,0 +1,463 @@
+{
+  "component": "is_partner_narrow",
+  "size": [
+    300,
+    26
+  ],
+  "elements": [
+    {
+      "type": "nine",
+      "id": "marked",
+      "src": "frames/sel_bar.png",
+      "x": 0,
+      "y": 0,
+      "w": 68,
+      "h": 14,
+      "slice": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "filter": "nearest",
+      "visible": "itemshop.marker == {index}"
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "x": 4,
+      "y": 0,
+      "w": 63,
+      "h": 14,
+      "text": "{{item}.name}",
+      "font": "f1",
+      "size": 12,
+      "color": "$ink",
+      "overflow": "marquee",
+      "states": [
+        {
+          "when": "{item}.grey == 1",
+          "set": {
+            "font": "f1_grey"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "cross",
+      "src": "frames/is_cross.png",
+      "x": 143,
+      "y": 4,
+      "w": 18,
+      "h": 18,
+      "filter": "nearest",
+      "fit": "none",
+      "visible": "{item}.grey == 1"
+    },
+    {
+      "type": "image",
+      "id": "i0",
+      "src": "disc:menu/37-50",
+      "x": 70,
+      "y": 1,
+      "w": 12,
+      "h": 12,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          14,
+          1
+        ]
+      },
+      "frame": "{item}.i0 - 37",
+      "visible": "{item}.i0 > 0"
+    },
+    {
+      "type": "text",
+      "id": "v0",
+      "x": 82,
+      "y": 0,
+      "w": 26,
+      "h": 14,
+      "text": "{{item}.v0}",
+      "font": "f1",
+      "size": 12,
+      "color": "$ink",
+      "overflow": "clip",
+      "align": "right",
+      "states": [
+        {
+          "when": "{item}.c0 == 1",
+          "set": {
+            "font": "f1_blue"
+          }
+        },
+        {
+          "when": "{item}.c0 == 5",
+          "set": {
+            "font": "f1_red"
+          }
+        },
+        {
+          "when": "{item}.c0 == 6",
+          "set": {
+            "font": "f1_purple"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "a0",
+      "src": "frames/cg_arr_r.png",
+      "x": 109,
+      "y": 3,
+      "w": 6,
+      "h": 8,
+      "filter": "nearest",
+      "fit": "contain",
+      "visible": "{item}.arrow0"
+    },
+    {
+      "type": "text",
+      "id": "v2",
+      "x": 116,
+      "y": 0,
+      "w": 26,
+      "h": 14,
+      "text": "{{item}.v2}",
+      "font": "f1",
+      "size": 12,
+      "color": "$ink",
+      "overflow": "clip",
+      "align": "right",
+      "states": [
+        {
+          "when": "{item}.c2 == 1",
+          "set": {
+            "font": "f1_blue"
+          }
+        },
+        {
+          "when": "{item}.c2 == 5",
+          "set": {
+            "font": "f1_red"
+          }
+        },
+        {
+          "when": "{item}.c2 == 6",
+          "set": {
+            "font": "f1_purple"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "i1",
+      "src": "disc:menu/37-50",
+      "x": 145,
+      "y": 1,
+      "w": 12,
+      "h": 12,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          14,
+          1
+        ]
+      },
+      "frame": "{item}.i1 - 37",
+      "visible": "{item}.i1 > 0"
+    },
+    {
+      "type": "text",
+      "id": "v1",
+      "x": 157,
+      "y": 0,
+      "w": 26,
+      "h": 14,
+      "text": "{{item}.v1}",
+      "font": "f1",
+      "size": 12,
+      "color": "$ink",
+      "overflow": "clip",
+      "align": "right",
+      "states": [
+        {
+          "when": "{item}.c1 == 1",
+          "set": {
+            "font": "f1_blue"
+          }
+        },
+        {
+          "when": "{item}.c1 == 5",
+          "set": {
+            "font": "f1_red"
+          }
+        },
+        {
+          "when": "{item}.c1 == 6",
+          "set": {
+            "font": "f1_purple"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "a1",
+      "src": "frames/cg_arr_r.png",
+      "x": 184,
+      "y": 3,
+      "w": 6,
+      "h": 8,
+      "filter": "nearest",
+      "fit": "contain",
+      "visible": "{item}.arrow1"
+    },
+    {
+      "type": "text",
+      "id": "v3",
+      "x": 191,
+      "y": 0,
+      "w": 26,
+      "h": 14,
+      "text": "{{item}.v3}",
+      "font": "f1",
+      "size": 12,
+      "color": "$ink",
+      "overflow": "clip",
+      "align": "right",
+      "states": [
+        {
+          "when": "{item}.c3 == 1",
+          "set": {
+            "font": "f1_blue"
+          }
+        },
+        {
+          "when": "{item}.c3 == 5",
+          "set": {
+            "font": "f1_red"
+          }
+        },
+        {
+          "when": "{item}.c3 == 6",
+          "set": {
+            "font": "f1_purple"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "i2",
+      "src": "disc:menu/37-50",
+      "x": 220,
+      "y": 1,
+      "w": 12,
+      "h": 12,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          14,
+          1
+        ]
+      },
+      "frame": "{item}.i2 - 37",
+      "visible": "{item}.i2 > 0"
+    },
+    {
+      "type": "text",
+      "id": "v4",
+      "x": 232,
+      "y": 0,
+      "w": 26,
+      "h": 14,
+      "text": "{{item}.v4}",
+      "font": "f1",
+      "size": 12,
+      "color": "$ink",
+      "overflow": "clip",
+      "align": "right",
+      "states": [
+        {
+          "when": "{item}.c4 == 1",
+          "set": {
+            "font": "f1_blue"
+          }
+        },
+        {
+          "when": "{item}.c4 == 5",
+          "set": {
+            "font": "f1_red"
+          }
+        },
+        {
+          "when": "{item}.c4 == 6",
+          "set": {
+            "font": "f1_purple"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "i3",
+      "src": "disc:menu/37-50",
+      "x": 70,
+      "y": 14,
+      "w": 12,
+      "h": 12,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          14,
+          1
+        ]
+      },
+      "frame": "{item}.i3 - 37",
+      "visible": "{item}.i3 > 0"
+    },
+    {
+      "type": "text",
+      "id": "v5",
+      "x": 82,
+      "y": 13,
+      "w": 26,
+      "h": 14,
+      "text": "{{item}.v5}",
+      "font": "f1",
+      "size": 12,
+      "color": "$ink",
+      "overflow": "clip",
+      "align": "right",
+      "states": [
+        {
+          "when": "{item}.c5 == 1",
+          "set": {
+            "font": "f1_blue"
+          }
+        },
+        {
+          "when": "{item}.c5 == 5",
+          "set": {
+            "font": "f1_red"
+          }
+        },
+        {
+          "when": "{item}.c5 == 6",
+          "set": {
+            "font": "f1_purple"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "i4",
+      "src": "disc:menu/37-50",
+      "x": 145,
+      "y": 14,
+      "w": 12,
+      "h": 12,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          14,
+          1
+        ]
+      },
+      "frame": "{item}.i4 - 37",
+      "visible": "{item}.i4 > 0"
+    },
+    {
+      "type": "text",
+      "id": "v6",
+      "x": 157,
+      "y": 13,
+      "w": 26,
+      "h": 14,
+      "text": "{{item}.v6}",
+      "font": "f1",
+      "size": 12,
+      "color": "$ink",
+      "overflow": "clip",
+      "align": "right",
+      "states": [
+        {
+          "when": "{item}.c6 == 1",
+          "set": {
+            "font": "f1_blue"
+          }
+        },
+        {
+          "when": "{item}.c6 == 5",
+          "set": {
+            "font": "f1_red"
+          }
+        },
+        {
+          "when": "{item}.c6 == 6",
+          "set": {
+            "font": "f1_purple"
+          }
+        }
+      ]
+    },
+    {
+      "type": "image",
+      "id": "i5",
+      "src": "disc:menu/37-50",
+      "x": 220,
+      "y": 14,
+      "w": 12,
+      "h": 12,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          14,
+          1
+        ]
+      },
+      "frame": "{item}.i5 - 37",
+      "visible": "{item}.i5 > 0"
+    },
+    {
+      "type": "text",
+      "id": "v7",
+      "x": 232,
+      "y": 13,
+      "w": 26,
+      "h": 14,
+      "text": "{{item}.v7}",
+      "font": "f1",
+      "size": 12,
+      "color": "$ink",
+      "overflow": "clip",
+      "align": "right",
+      "states": [
+        {
+          "when": "{item}.c7 == 1",
+          "set": {
+            "font": "f1_blue"
+          }
+        },
+        {
+          "when": "{item}.c7 == 5",
+          "set": {
+            "font": "f1_red"
+          }
+        },
+        {
+          "when": "{item}.c7 == 6",
+          "set": {
+            "font": "f1_purple"
+          }
+        }
+      ]
+    }
+  ]
+}

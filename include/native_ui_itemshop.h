@@ -5,6 +5,9 @@
 #ifndef NATIVE_UI_ITEMSHOP_H
 #define NATIVE_UI_ITEMSHOP_H
 
+/* 1: the theme draws the shop on the 16:9 canvas: the partners' comparison is always up there, and its button does nothing */
+int native_ui_itemshop_wide(void);
+
 #define NUIS_ROWS 14 /* a page of the item list: 8 buying, 14 selling */
 
 /* The shop's own task: the title, the money and buy / sell */
