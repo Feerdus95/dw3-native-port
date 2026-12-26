@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Card battle: Start opens the battle menu too**, where Surrender is, as Circle always did, and in the Classic-edit interface a "Start · Menu" note shows at the foot of the screen whenever it can be opened.
+- **Card battle: Start opens the battle menu too**, where Surrender is, as Circle always did, and in the Classic-edit interface "Menu" with its button joins the hand's hint in one bar under the cards whenever it can be opened. The bar no longer covers your HP and AP.
 
 ## v2.3.1
 

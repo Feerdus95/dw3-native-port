@@ -2367,39 +2367,6 @@
               "size": 12,
               "color": "$ink",
               "visible": "cardgame.stats == 2"
-            },
-            {
-              "type": "nine",
-              "id": "frame_hint",
-              "src": "frames/g2_list_techs.png",
-              "x": 50,
-              "y": 95,
-              "w": 24,
-              "h": 24,
-              "slice": [
-                10,
-                10,
-                10,
-                10
-              ],
-              "filter": "nearest",
-              "visible": "cardgame.hint_on == 1",
-              "text": "{cardgame.hint}",
-              "font": "f1",
-              "size": 12
-            },
-            {
-              "type": "text",
-              "id": "hint",
-              "x": 62,
-              "y": 100,
-              "w": 0,
-              "h": 14,
-              "text": "{cardgame.hint}",
-              "font": "f1",
-              "size": 12,
-              "color": "$tag",
-              "visible": "cardgame.hint_on == 1"
             }
           ]
         },
@@ -2460,62 +2427,54 @@
         },
         {
           "type": "nine",
-          "id": "w_mh_bg",
-          "src": "frames/cg_chip.png",
-          "x": 372,
-          "y": 159,
-          "w": 48,
-          "h": 32,
+          "id": "w_bar",
+          "src": "frames/g2_list_techs.png",
+          "x": 0,
+          "y": 150,
+          "w": 24,
+          "h": 24,
+          "anchor": "tc",
           "slice": [
-            3,
-            3,
-            3,
-            3
+            10,
+            10,
+            10,
+            10
           ],
           "filter": "nearest",
-          "visible": "cardgame.menu_hint == 1"
+          "visible": "cardgame.bar_on == 1",
+          "text": "{cardgame.bar}{img:cardgame.start_img}{cardgame.bar_tail}",
+          "font": "f1",
+          "size": 12,
+          "states": [
+            {
+              "when": "cardgame.top == 2 && cardgame.msg_y == 138",
+              "set": {
+                "y": 66
+              }
+            }
+          ]
         },
         {
-          "type": "image",
-          "id": "w_mh_ic",
-          "x": 389,
-          "y": 163,
-          "w": 14,
+          "type": "text",
+          "id": "w_bar_text",
+          "x": 0,
+          "y": 155,
+          "w": 426,
           "h": 14,
-          "filter": "linear",
-          "bind": "cardgame.start_img",
-          "fit": "contain",
-          "visible": "cardgame.menu_hint == 1 && cardgame.has_start_img == 1"
-        },
-        {
-          "type": "text",
-          "id": "w_mh_key",
-          "x": 372,
-          "y": 166,
-          "w": 48,
-          "h": 9,
-          "text": "Start",
+          "text": "{cardgame.bar}{img:cardgame.start_img}{cardgame.bar_tail}",
           "font": "f1",
           "size": 12,
-          "color": "#ffd060",
+          "color": "$tag",
           "align": "center",
-          "overflow": "visible",
-          "visible": "cardgame.menu_hint == 1 && cardgame.has_start_img == 0"
-        },
-        {
-          "type": "text",
-          "id": "w_mh_word",
-          "x": 372,
-          "y": 178,
-          "w": 48,
-          "h": 9,
-          "text": "{cardgame.menu_word}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "center",
-          "overflow": "visible",
-          "visible": "cardgame.menu_hint == 1"
+          "visible": "cardgame.bar_on == 1",
+          "states": [
+            {
+              "when": "cardgame.top == 2 && cardgame.msg_y == 138",
+              "set": {
+                "y": 71
+              }
+            }
+          ]
         }
       ]
     },
@@ -2914,19 +2873,6 @@
             },
             {
               "type": "text",
-              "id": "hint",
-              "x": 179,
-              "y": 8,
-              "w": 125,
-              "h": 14,
-              "text": "{cardgame.hint}",
-              "font": "f1",
-              "size": 12,
-              "color": "$tag",
-              "align": "right"
-            },
-            {
-              "type": "text",
               "id": "name",
               "x": 16,
               "y": 22,
@@ -3117,62 +3063,54 @@
         },
         {
           "type": "nine",
-          "id": "n_mh_bg",
-          "src": "frames/cg_chip.png",
-          "x": 270,
-          "y": 154,
-          "w": 48,
-          "h": 32,
+          "id": "n_bar",
+          "src": "frames/g2_list_techs.png",
+          "x": 0,
+          "y": 112,
+          "w": 24,
+          "h": 24,
+          "anchor": "tc",
           "slice": [
-            3,
-            3,
-            3,
-            3
+            10,
+            10,
+            10,
+            10
           ],
           "filter": "nearest",
-          "visible": "cardgame.menu_hint == 1"
+          "visible": "cardgame.bar_on == 1",
+          "text": "{cardgame.bar}{img:cardgame.start_img}{cardgame.bar_tail}",
+          "font": "f1",
+          "size": 12,
+          "states": [
+            {
+              "when": "cardgame.top == 3",
+              "set": {
+                "y": 68
+              }
+            }
+          ]
         },
         {
-          "type": "image",
-          "id": "n_mh_ic",
-          "x": 287,
-          "y": 158,
-          "w": 14,
+          "type": "text",
+          "id": "n_bar_text",
+          "x": 0,
+          "y": 117,
+          "w": 320,
           "h": 14,
-          "filter": "linear",
-          "bind": "cardgame.start_img",
-          "fit": "contain",
-          "visible": "cardgame.menu_hint == 1 && cardgame.has_start_img == 1"
-        },
-        {
-          "type": "text",
-          "id": "n_mh_key",
-          "x": 270,
-          "y": 161,
-          "w": 48,
-          "h": 9,
-          "text": "Start",
+          "text": "{cardgame.bar}{img:cardgame.start_img}{cardgame.bar_tail}",
           "font": "f1",
           "size": 12,
-          "color": "#ffd060",
+          "color": "$tag",
           "align": "center",
-          "overflow": "visible",
-          "visible": "cardgame.menu_hint == 1 && cardgame.has_start_img == 0"
-        },
-        {
-          "type": "text",
-          "id": "n_mh_word",
-          "x": 270,
-          "y": 173,
-          "w": 48,
-          "h": 9,
-          "text": "{cardgame.menu_word}",
-          "font": "f1",
-          "size": 12,
-          "color": "#ffffff",
-          "align": "center",
-          "overflow": "visible",
-          "visible": "cardgame.menu_hint == 1"
+          "visible": "cardgame.bar_on == 1",
+          "states": [
+            {
+              "when": "cardgame.top == 3",
+              "set": {
+                "y": 73
+              }
+            }
+          ]
         }
       ]
     }

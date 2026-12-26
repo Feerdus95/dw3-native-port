@@ -179,7 +179,7 @@ static void size_of(Fr *f, UiNode *n, float pw, float ph, float *w, float *h) {
         float px = p->size * f->t->k;
 
         node_text(f, n, buf, sizeof buf, im, at, &ni);
-        *w += ui_text_width(f->t, p->font, px, buf, p->tracking * f->t->k) / f->t->k;
+        *w += ui_text_width(f->t, p->font, px, buf, p->tracking * f->t->k) / f->t->k + ni * ui_text_line_h(f->t, p->font, px) / f->t->k * p->line_sp; /* its inline images too */
         if (p->maxw > 0 && *w > p->maxw) *w = p->maxw;
     } else if ((*w <= 0 || *h <= 0) && n->type == N_IMAGE) {
         UiTex *tx = node_img(f, n);
