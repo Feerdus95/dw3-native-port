@@ -172,6 +172,7 @@ extern int g_field_event;
 /* a character of the field editor's, past the game's table (CHARACTERS):
    1 with its animation file entry and width (data/mods/characters.json) */
 int native_character(int id, int *file, int *width);
+int native_sprite_skin_changed(int key);
 void native_sprite_skin(int key, unsigned int frame, int ix, int iy, int cx, int cy); /* sprite_skins.c */
 
 /* The port's own options (native.ini, the options menu), mods of the game

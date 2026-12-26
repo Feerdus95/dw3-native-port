@@ -339,7 +339,18 @@
      set = actor->animSet;
      file = actor->animFile & 0xFFFF0000;
      if (actor->loadedSet != set) {
-@@ -953,6 +1246,9 @@
+@@ -947,12 +1240,20 @@
+         actor->frame[2] = frames[actor->animPos - 2];
+         actor->frame[3] = frames[actor->animPos - 1];
+     }
++#ifdef NATIVE
++    if (native_sprite_skin_changed(actor->key1)) {
++        actor->frame[1] = -1;
++    }
++#endif
+     if (actor->reloadImage || actor->frame[1] != actor->frame[0]) {
+         image = actor->image;
+         initTimLoader(&loader);
          loader.setImagePos(image->imageX, image->imageY);
          loader.setClutPos(image->clutX, image->clutY);
          loader.load(FILE_CACHE.getEntry(actor->frame[0]));
@@ -349,7 +360,7 @@
          actor->frame[1] = actor->frame[0];
          actor->frameWidth = (s16)loader.w * 4;
          actor->frameHeight = loader.h;
-@@ -1299,6 +1595,65 @@
+@@ -1299,6 +1600,65 @@
      }
  }
  
@@ -415,7 +426,7 @@
  /* ACTOR_TALK: the character's first talk whose conditions hold, then the
     player's control back and the talk's flag actions */
  static inline void runTalk(Actor *actor, ActorChildren *children) {
-@@ -1332,6 +1687,10 @@
+@@ -1332,6 +1692,10 @@
          } else {
              children->speech = FIELDSTG_createTalk(actor->talkPartner, talk->entry);
          }
@@ -426,7 +437,7 @@
          if (isTreasure) {
              FIELDSTG_setActorAnim(actor, ACTOR_ANIM_OPEN);
              SOUND.playSound(SOUND_TRESUREB);
-@@ -1405,6 +1764,43 @@
+@@ -1405,6 +1769,43 @@
      }
  }
  
@@ -470,7 +481,7 @@
  /*
   * Runs an actor's action, its substate (ACTOR_STAND...): the walks, the
   * climbs and the drop from ACTOR_GET_OVER_EDGE to ACTOR_DROP (which shift it
-@@ -1421,6 +1817,9 @@
+@@ -1421,6 +1822,9 @@
      Vec2 move3;
      Vec2 move4;
      Vec2 move5;
@@ -480,7 +491,7 @@
  
      switch (actor->substate) {
      case ACTOR_STAND:
-@@ -1437,6 +1836,11 @@
+@@ -1437,6 +1841,11 @@
          break;
      case ACTOR_RUN:
          beginActorAnim(actor, ACTOR_ANIM_RUN);
@@ -492,7 +503,7 @@
          if (!(actor->key2 & 0xE)) {
              FIELDSTG_map.getWalkStep(&actor->tile, actor->speed, actor->dir, &move3);
              actor->pos.x += move3.x;
-@@ -1446,6 +1850,9 @@
+@@ -1446,6 +1855,9 @@
          if (GAME.funcs.getMode() != FIELD_MODE_WSTAG415 && actor->key2 == 0) {
              FIELDSTG_checkFlightProbes(actor);
          }

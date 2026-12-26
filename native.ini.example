@@ -255,7 +255,7 @@ battle_form_name = 0
 ff_menu_speed = 0
 
 ; junior_skin = N draws Junior from the Nth PNG (by name) of data/mods/sprites/junior.
-; "dw2003.exe --export-sprites" writes every character's sheet into data/sprite_sheets.
+; (junior/scene/ has its namesake for the scenes' Junior). "dw2003.exe --export-sprites" writes every character's sheet into data/sprite_sheets.
 junior_skin = 0
 
 # 1: the title screen shows New game / Continue at once, without waiting for

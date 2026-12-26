@@ -1,0 +1,37 @@
+--- a/src/field/stages/asuka_city/wstag220.c	2026-12-26 18:22:26.473528400 -0300
++++ b/src/field/stages/asuka_city/wstag220.c	2026-12-26 18:22:27.959920500 -0300
+@@ -3,6 +3,7 @@
+  */
+ 
+ #include "common.h"
++#include "native_wide.h"
+ #define STAGE_TWEEN /* stageFuncs is a StageFuncs (stage.h) */
+ #include "field/stage.h"
+ 
+@@ -111,7 +112,7 @@
+                 drawer.setScale(task->tween.level, 0x1000, 0x1000);
+                 drawer.setPivot(0, 0xC3);
+             }
+-            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), 0x45, 0, 0xAC);
++            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), 0x45, WIDE_STAGE_BAR(drawer, task->tween.level), 0xAC);
+         }
+         break;
+     case TASK_DONE:
+@@ -226,7 +227,7 @@
+                 drawer.setScale(task->tween.level, 0x1000, 0x1000);
+                 drawer.setPivot(0, 0xC3);
+             }
+-            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), 0x45, 0, 0xAC);
++            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), 0x45, WIDE_STAGE_BAR(drawer, task->tween.level), 0xAC);
+         }
+         break;
+     case TASK_DONE:
+@@ -341,7 +342,7 @@
+                 drawer.setScale(task->tween.level, 0x1000, 0x1000);
+                 drawer.setPivot(0, 0xC3);
+             }
+-            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), 0x45, 0, 0xAC);
++            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), 0x45, WIDE_STAGE_BAR(drawer, task->tween.level), 0xAC);
+         }
+         break;
+     case TASK_DONE:

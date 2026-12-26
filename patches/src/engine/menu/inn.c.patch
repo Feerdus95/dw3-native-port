@@ -1,5 +1,5 @@
---- a/src/engine/menu/inn.c
-+++ b/src/engine/menu/inn.c
+--- a/src/engine/menu/inn.c	2026-12-26 18:23:06.946761600 -0300
++++ b/src/engine/menu/inn.c	2026-12-26 18:23:08.437458600 -0300
 @@ -63,8 +63,8 @@
          index = GAME.funcs.getPartyMember(i);
          if (index >= 0) {
@@ -27,7 +27,15 @@
  /* INN_CHOOSE: moves the cursor between yes and no; on yes pays if the party can,
     else shows the "not enough money" message; no or a cancel closes the question */
  static inline void chooseInnAnswer(Inn *task, InnChildren *data) {
-@@ -124,7 +133,7 @@
+@@ -117,14 +126,14 @@
+     }
+     if (prev != task->choice) {
+         SOUND.playSound(SOUND_CURSOR);
+-        data->cursor->setPos(data->cursor, 0xB8, task->choice * 16 + 0x5F);
++        data->cursor->setPos(data->cursor, 0xB8 + native_field_margin(), task->choice * 16 + 0x5F);
+         return;
+     }
+     if (PAD_PRESSED(PAD_CROSS)) {
          SOUND.playSound(SOUND_SELECT);
          if (task->choice != 0) {
              task->substate = INN_CLOSE_QUESTION;
@@ -110,6 +118,27 @@
  /* The inn task: creates its windows, then runs the menu and draws the panels at their levels */
  void updateInn(Inn *task, InnChildren *data) {
      SpriteDrawer obj;
+@@ -285,13 +343,13 @@
+                 task->count++;
+             }
+         }
+-        data->windows[0] = createTextWindow(task->layerId, 1, 0x1D, 0x14);
+-        data->windows[1] = createTextWindow(task->layerId, 3, 0x117, 0x17);
+-        data->windows[2] = createTextWindow(task->layerId, 3, 0x11A, 0x17);
+-        data->windows[3] = createTextWindow(task->layerId, 1, 0x79, 0x34);
+-        data->windows[4] = createTextWindow(task->layerId, 1, 0xC5, 0x5F);
+-        data->windows[5] = createTextWindow(task->layerId, 1, 0xC5, 0x6F);
+-        data->cursor = createCursor(task->layerId, 0, 0xB8, 0x5F);
++        data->windows[0] = createTextWindow(task->layerId, 1, 0x1D - native_field_margin(), 0x14);
++        data->windows[1] = createTextWindow(task->layerId, 3, 0x117 + native_field_margin(), 0x17);
++        data->windows[2] = createTextWindow(task->layerId, 3, 0x11A + native_field_margin(), 0x17);
++        data->windows[3] = createTextWindow(task->layerId, 1, 0x79 + native_field_margin(), 0x34);
++        data->windows[4] = createTextWindow(task->layerId, 1, 0xC5 + native_field_margin(), 0x5F);
++        data->windows[5] = createTextWindow(task->layerId, 1, 0xC5 + native_field_margin(), 0x6F);
++        data->cursor = createCursor(task->layerId, 0, 0xB8 + native_field_margin(), 0x5F);
+         data->cursor->setVisible(data->cursor, 0);
+         task->panels[0].duration = 10;
+         task->panels[1].duration = 10;
 @@ -299,6 +357,11 @@
          break;
      case TASK_RUN:
@@ -122,3 +151,45 @@
          initSpriteDrawer(&obj);
          obj.setTexture(0x140, 0);
          obj.setLayerId(task->layerId, task->depth);
+@@ -306,31 +369,31 @@
+         if (task->panels[0].level != 0) {
+             if (task->panels[0].level != ONE) {
+                 obj.setScale(task->panels[0].level, ONE, ONE);
+-                obj.setPivot(0x57, 0x19);
++                obj.setPivot(0x57 - native_field_margin(), 0x19);
+             }
+-            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x41, 0x16, 0x12);
++            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x41, 0x16 - native_field_margin(), 0x12);
+             if (task->panels[0].level != ONE) {
+-                obj.setPivot(0x140, 0x18);
++                obj.setPivot(0x140 + native_field_margin(), 0x18);
+             }
+-            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x42, 0xD6, 0xF);
++            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x42, 0xD6 + native_field_margin(), 0xF);
+         }
+         if (task->panels[1].level != 0) {
+             if (task->panels[1].level != ONE) {
+                 obj.setScale(task->panels[1].level, ONE, ONE);
+-                obj.setPivot(0x140, 0x41);
++                obj.setPivot(0x140 + native_field_margin(), 0x41);
+             }
+-            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x43, 0x4C, 0x2E);
++            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x43, 0x4C + native_field_margin(), 0x2E);
+             if (task->panels[1].level != ONE) {
+-                obj.setPivot(0x140, 0x6D);
++                obj.setPivot(0x140 + native_field_margin(), 0x6D);
+             }
+-            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x44, 0xAF, 0x59);
++            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x44, 0xAF + native_field_margin(), 0x59);
+         }
+         if (task->panels[2].level != 0) {
+             if (task->panels[2].level != ONE) {
+                 obj.setScale(task->panels[2].level, ONE, ONE);
+-                obj.setPivot(0x140, 0x41);
++                obj.setPivot(0x140 + native_field_margin(), 0x41);
+             }
+-            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x43, 0x4C, 0x2E);
++            obj.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x43, 0x4C + native_field_margin(), 0x2E);
+         }
+         break;
+     case TASK_DONE:

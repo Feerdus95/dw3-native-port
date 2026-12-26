@@ -1,0 +1,15 @@
+--- a/src/field/stages/common/list_menu.inc.c	2026-12-26 18:22:09.537920600 -0300
++++ b/src/field/stages/common/list_menu.inc.c	2026-12-26 18:22:11.031690400 -0300
+@@ -14,10 +14,10 @@
+     task->tweens[0].duration = 10;
+     task->tweens[1].duration = 10;
+     for (i = 0; i < 8; i++) {
+-        children->options[i] = createTextWindow(FIELD_LAYER_MAP, 1, 0xBD, 0x21 + i * 14);
++        children->options[i] = createTextWindow(FIELD_LAYER_MAP, 1, 0xBD + native_field_margin(), 0x21 + i * 14);
+         children->options[i]->setDepth(children->options[i], 1);
+     }
+-    children->cursor = createCursor(FIELD_LAYER_MAP, 1, 0xAF, 0x21);
++    children->cursor = createCursor(FIELD_LAYER_MAP, 1, 0xAF + native_field_margin(), 0x21);
+     children->cursor->setVisible(children->cursor, 0);
+     children->message = createTextWindow(FIELD_LAYER_MAP, 1, 0x12, 0xB0);
+     children->message->setLines(children->message, 3);

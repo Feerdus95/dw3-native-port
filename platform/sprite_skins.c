@@ -2,11 +2,12 @@
    The sheet has every picture the character's animations use, in the order of its files and their entries, 16 a row,
    each in a cell of the largest's size plus a pixel around it (the faint guide shows its box). --export-sprites writes
    the game's own into data/sprite_sheets/; the user's go in data/mods/sprites/: <ID>.png (hex), and Junior's in
-   junior/ (junior_skin picks the Nth by name). A frame keeps its size; 15 colors and clear, as the game's. */
+   junior/ (junior_skin picks the Nth by name, and junior/scene/ has its namesake for the scenes' Junior). A frame keeps its size; 15 colors and clear, as the game's. */
 #include <SDL3/SDL.h>
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
+#include "junior_skins.h"
 #define STB_IMAGE_STATIC
 #define STB_IMAGE_IMPLEMENTATION
 #define STBI_ONLY_PNG
@@ -22,6 +23,7 @@
 
 #define CHARACTERS 406
 #define JUNIOR 2
+#define JUNIOR_SCENE 1 /* the Junior the scenes move about */
 #define COLS 16
 #define MAX_FRAMES 256
 #define MAX_W 64 /* a frame's: the game's largest are far under */
@@ -154,43 +156,17 @@ static int sheet_h(const Frames *f) {
 
 /* --- the user's sheets --- */
 
-/* The Nth (from 1) of Junior's by name into name; how many there are */
-static int junior_sheet(int n, char *name, size_t size) {
-    char dir[1200];
-    char **list;
-    int count = 0;
-
-    SDL_snprintf(dir, sizeof dir, "%s/mods/sprites/junior", data_dir());
-    list = SDL_GlobDirectory(dir, "*.png", SDL_GLOB_CASEINSENSITIVE, &count);
-    if (list != NULL && n >= 1 && n <= count) {
-        int i, j;
-
-        for (i = 0; i < count; i++) { /* the one with n - 1 before it */
-            int before = 0;
-
-            for (j = 0; j < count; j++) {
-                before += SDL_strcasecmp(list[j], list[i]) < 0;
-            }
-            if (before == n - 1) {
-                SDL_strlcpy(name, list[i], size);
-            }
-        }
-    }
-    SDL_free(list);
-    return count;
-}
-
 int native_junior_skins(void) {
     char name[256];
 
-    return junior_sheet(0, name, sizeof name);
+    return junior_skin(data_dir(), 0, name, sizeof name);
 }
 
 void native_junior_skin_name(int n, char *out, size_t size) {
     char name[256] = "";
     char *dot;
 
-    junior_sheet(n, name, sizeof name);
+    junior_skin(data_dir(), n, name, sizeof name);
     if ((dot = SDL_strrchr(name, '.')) != NULL) {
         *dot = 0;
     }
@@ -207,7 +183,7 @@ typedef struct {
 static Skin *skin_of(int key) {
     static Skin *skins[CHARACTERS];
     char path[1200], name[256] = "";
-    int want = key == JUNIOR ? g_junior_skin : 0, w = 0, h = 0, n;
+    int want = key == JUNIOR || key == JUNIOR_SCENE ? g_junior_skin : 0, w = 0, h = 0, n;
     Skin *s;
 
     if (key < 0 || key >= CHARACTERS || (skins[key] == NULL && (skins[key] = calloc(1, sizeof *s)) == NULL)) {
@@ -223,14 +199,15 @@ static Skin *skin_of(int key) {
     s->sheet = NULL;
     free(s->frames.f);
     s->frames.f = NULL;
-    if (key != JUNIOR) {
+    if (want != 0) {
+        junior_skin(data_dir(), want, name, sizeof name);
+    }
+    /* the chosen skin's sheet: Junior's, or in scene/ the one for the scenes' Junior */
+    SDL_snprintf(path, sizeof path, "%s/mods/sprites/junior/%s%s", data_dir(), key == JUNIOR ? "" : "scene/", name);
+    if (key != JUNIOR && (name[0] == 0 || !SDL_GetPathInfo(path, NULL))) {
         SDL_snprintf(path, sizeof path, "%s/mods/sprites/%02X.png", data_dir(), key);
-    } else {
-        junior_sheet(want, name, sizeof name);
-        if (name[0] == 0) {
-            return NULL;
-        }
-        SDL_snprintf(path, sizeof path, "%s/mods/sprites/junior/%s", data_dir(), name);
+    } else if (name[0] == 0) {
+        return NULL;
     }
     if (!SDL_GetPathInfo(path, NULL) || !frames_of(key, &s->frames)) {
         return NULL;
@@ -242,6 +219,17 @@ static Skin *skin_of(int key) {
         return NULL;
     }
     return s;
+}
+
+/* Once after junior_skin changes: the picture a standing Junior already has is to be loaded again */
+int native_sprite_skin_changed(int key) {
+    static int seen[3] = {-1, -1, -1};
+
+    if ((key != JUNIOR && key != JUNIOR_SCENE) || seen[key] == g_junior_skin) {
+        return 0;
+    }
+    seen[key] = g_junior_skin;
+    return 1;
 }
 
 /* The frame just loaded to VRAM at (ix, iy), its CLUT at (cx, cy): the skin's over it */
@@ -347,6 +335,8 @@ int native_export_sprites(const char *which) {
     SDL_CreateDirectory(path);
     SDL_snprintf(path, sizeof path, "%s/mods/sprites/junior", data_dir());
     SDL_CreateDirectory(path); /* where the user's go */
+    SDL_snprintf(path, sizeof path, "%s/mods/sprites/junior/scene", data_dir());
+    SDL_CreateDirectory(path);
     for (key = 0; key < CHARACTERS; key++) {
         if (which != NULL && key != (SDL_strcasecmp(which, "junior") == 0 ? JUNIOR : (int)SDL_strtol(which, NULL, 16))) {
             continue;

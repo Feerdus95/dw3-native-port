@@ -1,6 +1,7 @@
 /* Every option native.ini saves, read from it and written back when changed. Only what changed is written. */
 #include "launcher.h"
 #include "options.h"
+#include "../platform/junior_skins.h"
 
 static const struct { const char *key; Uint8 kind; short def, min, max, step; } DEF[O_COUNT] = {
 #define OPTION(id, key, kind, var, def, min, max, step) {key, kind, def, min, max, step},
@@ -146,13 +147,25 @@ void option_step(int o, int dir)
         s_value[o] = (short)f;
         return;
     }
-    const int v = s_value[o] + dir * DEF[o].step, max = DEF[o].max;
+    char name[256];
+    /* junior_skin: off, then each sheet there is */
+    const int v = s_value[o] + dir * DEF[o].step, max = o == O_JUNIOR_SKIN ? junior_skin(path_data(), 0, name, sizeof name) : DEF[o].max;
     s_value[o] = (short)(v > max ? DEF[o].min : v < DEF[o].min ? max : v);
 }
 
 void option_value(int o, const Lang *l, char *out, int size)
 {
     const int v = s_value[o];
+    if (o == O_JUNIOR_SKIN) { /* the file's name, without .png */
+        char name[256];
+        junior_skin(path_data(), v, name, sizeof name);
+        char *dot = SDL_strrchr(name, '.');
+        if (dot) {
+            *dot = 0;
+        }
+        SDL_snprintf(out, size, "%.20s", name[0] ? name : l->s[S_OFF]);
+        return;
+    }
     switch (DEF[o].kind) {
     case K_BOOL: SDL_snprintf(out, size, "%s", l->s[v ? S_ON : S_OFF]); break;
     case K_FPS: SDL_snprintf(out, size, "%d", v); break;

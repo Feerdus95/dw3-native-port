@@ -1,0 +1,19 @@
+--- a/src/field/stages/asuka_city/wstag280.c	2026-12-26 18:22:42.387469400 -0300
++++ b/src/field/stages/asuka_city/wstag280.c	2026-12-26 18:22:43.823530600 -0300
+@@ -3,6 +3,7 @@
+  */
+ 
+ #include "common.h"
++#include "native_wide.h"
+ #define STAGE_TWEEN /* stageFuncs is a StageFuncs (stage.h) */
+ #include "field/stage.h"
+ 
+@@ -111,7 +112,7 @@
+                 drawer.setScale(task->tween.level, 0x1000, 0x1000);
+                 drawer.setPivot(0, 0xC3);
+             }
+-            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), 0x45, 0, 0xAC);
++            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), 0x45, WIDE_STAGE_BAR(drawer, task->tween.level), 0xAC);
+         }
+         break;
+     case TASK_DONE:

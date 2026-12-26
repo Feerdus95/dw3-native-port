@@ -1,0 +1,70 @@
+--- a/src/field/stages/amaterasu_city/wstag924.c	2026-12-26 18:23:44.965041500 -0300
++++ b/src/field/stages/amaterasu_city/wstag924.c	2026-12-26 18:23:46.371654000 -0300
+@@ -5,6 +5,7 @@
+  */
+ 
+ #include "common.h"
++#include "native_wide.h"
+ #define STAGE_TWEEN /* stageFuncs is a StageFuncs (stage.h) */
+ #include "field/stage.h"
+ /* Defined below, after the code that uses them */
+@@ -83,7 +84,7 @@
+             moveListMenuCursor(task);
+             if (prev != task->cursor) {
+                 SOUND.playSound(SOUND_CURSOR);
+-                children->cursor->setPos(children->cursor, 0xAF, task->cursor * 14 + 0x21);
++                children->cursor->setPos(children->cursor, 0xAF + native_field_margin(), task->cursor * 14 + 0x21);
+                 break;
+             }
+             if (PAD_PRESSED(PAD_CROSS)) {
+@@ -152,16 +153,16 @@
+         if (task->tweens[0].level != 0) {
+             if (task->tweens[0].level != 0x1000) {
+                 drawer.setScale(task->tweens[0].level, 0x1000, 0x1000);
+-                drawer.setPivot(0x140, 0x56);
++                drawer.setPivot(0x140 + native_field_margin(), 0x56);
+             }
+-            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), event1602WindowFrames[task->count - 5], 0xA8, 0x18);
++            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), event1602WindowFrames[task->count - 5], 0xA8 + native_field_margin(), 0x18);
+         }
+         if (task->tweens[1].level != 0) {
+             if (task->tweens[1].level != 0x1000) {
+                 drawer.setScale(task->tweens[1].level, 0x1000, 0x1000);
+-                drawer.setPivot(0x140, 0x56);
++                drawer.setPivot(0x140 + native_field_margin(), 0x56);
+             }
+-            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), 0x45, 0, 0xAC);
++            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), 0x45, WIDE_STAGE_BAR_RIGHT(drawer, task->tweens[1].level), 0xAC);
+         }
+         break;
+     case TASK_DONE:
+@@ -209,7 +210,7 @@
+             moveListMenuCursor(task);
+             if (prev != task->cursor) {
+                 SOUND.playSound(SOUND_CURSOR);
+-                children->cursor->setPos(children->cursor, 0xAF, task->cursor * 14 + 0x21);
++                children->cursor->setPos(children->cursor, 0xAF + native_field_margin(), task->cursor * 14 + 0x21);
+                 break;
+             }
+             if (PAD_PRESSED(PAD_CROSS)) {
+@@ -278,16 +279,16 @@
+         if (task->tweens[0].level != 0) {
+             if (task->tweens[0].level != 0x1000) {
+                 drawer.setScale(task->tweens[0].level, 0x1000, 0x1000);
+-                drawer.setPivot(0x140, 0x56);
++                drawer.setPivot(0x140 + native_field_margin(), 0x56);
+             }
+-            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), event1604WindowFrames[task->count - 5], 0xA8, 0x18);
++            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), event1604WindowFrames[task->count - 5], 0xA8 + native_field_margin(), 0x18);
+         }
+         if (task->tweens[1].level != 0) {
+             if (task->tweens[1].level != 0x1000) {
+                 drawer.setScale(task->tweens[1].level, 0x1000, 0x1000);
+-                drawer.setPivot(0x140, 0x56);
++                drawer.setPivot(0x140 + native_field_margin(), 0x56);
+             }
+-            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), 0x45, 0, 0xAC);
++            drawer.draw(FILE_CACHE.getEntry(MENU_SPRITES), 0x45, WIDE_STAGE_BAR_RIGHT(drawer, task->tweens[1].level), 0xAC);
+         }
+         break;
+     case TASK_DONE:

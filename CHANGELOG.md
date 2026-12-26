@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- **Sprite skins**: draw your own characters for the fields, Junior included. `dw2003.exe --export-sprites` writes every character's sheet into `data/sprite_sheets`; paint over it and drop it in `data/mods/sprites` (`0B.png`), or in `data/mods/sprites/junior` for Junior and pick it in Options > Interface. Requested by Fiore, jaomentos and Netska.
+- **Sprite skins**: draw your own characters for the fields, Junior included. `dw2003.exe --export-sprites` writes every character's sheet into `data/sprite_sheets`; paint over it and drop it in `data/mods/sprites` (`0B.png`), or in `data/mods/sprites/junior` for Junior and pick it in Options > Interface (`junior/scene/` holds its sheet for the scenes' Junior). Requested by Fiore, jaomentos and Netska.
 
 ## v2.4.2
 
