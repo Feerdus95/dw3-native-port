@@ -1,6 +1,6 @@
---- a/src/menus/field_menu/map_screen.c
-+++ b/src/menus/field_menu/map_screen.c
-@@ -3,6 +3,47 @@
+--- a/src/menus/field_menu/map_screen.c	2026-12-26 19:50:04.523256100 -0300
++++ b/src/menus/field_menu/map_screen.c	2026-12-26 19:50:07.368904000 -0300
+@@ -3,6 +3,60 @@
  
  #include "menus/field_menu.h"
  
@@ -45,10 +45,23 @@
 +#define MAP_SPOTS 47
 +#endif
 +
++#ifdef NATIVE
++/* 16:9, the original interface: the map is 392 wide and the picture 320 and both margins, so it is stretched to it
++   and only scrolls vertically; MAPX is where one of its columns lands */
++#define MAP_W 392
++static s32 MAPX(s32 x) {
++    s32 m = native_field_margin();
++
++    return m != 0 ? x * (320 + 2 * m) / MAP_W - m : x;
++}
++#else
++#define MAPX(x) (x)
++#endif
++
  /* Finds the area under the cursor and shows its name */
  void STSTATUS_showMapArea(StatusMapScreen *screen, TextWindow **windows) {
      s32 wasHovering = screen->hovering;
-@@ -12,12 +53,15 @@
+@@ -12,12 +66,15 @@
      s32 x;
      s32 y;
      s32 i;
@@ -65,7 +78,7 @@
          if (screen->visited[i - 1]) {
              spotX = spots[i].x;
              spotY = spots[i].y;
-@@ -45,7 +89,12 @@
+@@ -45,7 +102,12 @@
          } else {
              windows[0]->setPos(windows[0], 0x10, 0x19);
          }
@@ -78,14 +91,14 @@
      }
  }
  
-@@ -53,6 +102,17 @@
+@@ -53,6 +115,17 @@
  void STSTATUS_moveMapCursor(StatusMapScreen *screen, s32 dx, s32 dy) {
      s32 middle;
  
 +#ifdef NATIVE
 +    /* widescreen: the whole map's width is on show (the theme's 16:9 canvas), only the vertical scroll stays; the cursor walks the map's
 +       width instead (its ends are the ones the scroll gave it: 0x16 to 0x12A + 0x48) */
-+    if (native_ui_map_wide()) {
++    if (native_ui_map_wide() || native_field_margin() != 0) {
 +        screen->scrollX = 0;
 +        screen->cursorX += dx * screen->speedX;
 +        screen->cursorX = screen->cursorX < 0x16 ? 0x16 : screen->cursorX > 0x12A + 0x48 ? 0x12A + 0x48 : screen->cursorX;
@@ -96,7 +109,7 @@
      if (dx < 0) {
          if (screen->cursorX > 0xA0) {
              screen->cursorX -= screen->speedX;
-@@ -130,8 +190,378 @@
+@@ -130,8 +203,378 @@
      }
  }
  
@@ -475,7 +488,7 @@
      if (PAD_HELD(PAD_LEFT) || PAD_HELD(PAD_RIGHT)) {
          if (PAD_PRESSED(PAD_LEFT) || PAD_PRESSED(PAD_RIGHT)) {
              screen->speedX = 2;
-@@ -169,7 +599,30 @@
+@@ -169,7 +612,30 @@
      if (PAD_PRESSED(PAD_TRIANGLE)) {
          SOUND.playSound(SOUND_MENU_CANCEL);
          screen->state = TASK_KILL;
@@ -506,7 +519,7 @@
  }
  
  /* Draws the map, the visited areas, the towns and the cursor */
-@@ -181,7 +634,33 @@
+@@ -181,7 +647,33 @@
  #endif
      s32 frame;
      s32 i;
@@ -540,7 +553,7 @@
      if (screen->hovering) {
          initSpriteDrawer(&sprite);
          sprite.setLayerId(screen->layer, screen->depth - 2);
-@@ -191,6 +670,11 @@
+@@ -191,6 +683,11 @@
          } else {
              sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x3B, 0, 0x14);
          }
@@ -552,14 +565,30 @@
      }
      initSpriteDrawer(&sprite);
      if (screen->ready) {
-@@ -231,14 +715,32 @@
+@@ -209,12 +706,12 @@
+         if (screen->hovering) {
+             sprite.setLayerId(screen->layer, screen->depth);
+             sprite.draw(FILE_CACHE.getEntry(screen->archive2), STSTATUS_cursorFrames[screen->cursorFrame] + 0x38,
+-                        STSTATUS_data.spots[screen->spot].x + 0xC + screen->scrollX,
++                        MAPX(STSTATUS_data.spots[screen->spot].x + 0xC + screen->scrollX),
+                         STSTATUS_data.spots[screen->spot].y + 0xC + screen->scrollY + screen->top);
+         } else {
+             sprite.setLayerId(screen->layer, screen->depth - 1);
+             sprite.draw(FILE_CACHE.getEntry(screen->archive2), STSTATUS_cursorFrames[screen->cursorFrame] + 0x32,
+-                        screen->cursorX, screen->cursorY + screen->top);
++                        MAPX(screen->cursorX), screen->cursorY + screen->top);
+         }
+         sprite.setLayerId(screen->layer, screen->depth - 2);
+ #if VERSION_EU || VERSION_JP
+@@ -231,16 +728,34 @@
  #else
          frame = 0x35;
  #endif
+-        sprite.draw(FILE_CACHE.getEntry(screen->archive2), frame + screen->homeFrame, screen->homeX + screen->scrollX,
 +#ifdef NATIVE
 +        if ((screen->gameHalf != 0) == fastTravelHomeLate)
 +#endif
-         sprite.draw(FILE_CACHE.getEntry(screen->archive2), frame + screen->homeFrame, screen->homeX + screen->scrollX,
++        sprite.draw(FILE_CACHE.getEntry(screen->archive2), frame + screen->homeFrame, MAPX(screen->homeX + screen->scrollX),
                      screen->homeY + screen->scrollY + screen->top);
      }
      sprite.setLayerId(screen->layer, screen->depth - 1);
@@ -578,15 +607,38 @@
 +#endif
 +#ifdef NATIVE
 +                if (i == NATIVE_SEWERS_SPOT) {
-+                    drawSewersMark(&sprite, STSTATUS_data.spots[i].x + screen->scrollX,
++                    drawSewersMark(&sprite, MAPX(STSTATUS_data.spots[i].x + screen->scrollX),
 +                                   STSTATUS_data.spots[i].y + screen->scrollY + screen->top);
 +                    continue;
 +                }
 +#endif
                  sprite.draw(FILE_CACHE.getEntry(screen->archive2), STSTATUS_data.spots[i].sprite,
-                             STSTATUS_data.spots[i].x + screen->scrollX,
+-                            STSTATUS_data.spots[i].x + screen->scrollX,
++                            MAPX(STSTATUS_data.spots[i].x + screen->scrollX),
                              STSTATUS_data.spots[i].y + screen->scrollY + screen->top);
-@@ -272,6 +774,10 @@
+             }
+         }
+@@ -261,17 +776,29 @@
+     sprite.setTexture(0x380, 0x100);
+     /* the match depends on indexing the list rather than walking a pointer */
+     for (i = 0; towns[i] != 0; i++) {
+-        sprite.draw(FILE_CACHE.getEntry(screen->archive1), towns[i] - 1, STSTATUS_data.towns[towns[i]].x + screen->scrollX,
++        sprite.draw(FILE_CACHE.getEntry(screen->archive1), towns[i] - 1, MAPX(STSTATUS_data.towns[towns[i]].x + screen->scrollX),
+                     STSTATUS_data.towns[towns[i]].y + screen->scrollY + screen->top);
+     }
+     sprite.setTexture(0x280, 0);
+     sprite.setAltClut(0x140, 0x100);
++#ifdef NATIVE
++    if (native_field_margin() != 0) {
++        s32 m = native_field_margin();
++
++        sprite.setScale(ONE * (320 + 2 * m) / MAP_W, ONE, ONE);
++        sprite.setPivot(m * MAP_W / (320 + 2 * m - MAP_W), 0); /* where its left edge lands on the picture's */
++    }
++#endif
+     sprite.draw(FILE_CACHE.getEntry(screen->archive), 0, screen->scrollX, screen->scrollY + screen->top);
+ }
+ 
  /* The map screen's update */
  void STSTATUS_updateMapScreen(StatusMapScreen *screen, TextWindow **windows) {
      s32 area;
@@ -597,7 +649,7 @@
  
      switch (screen->state) {
      case TASK_INIT:
-@@ -279,11 +785,18 @@
+@@ -279,11 +806,18 @@
          switch (screen->substate) {
          case 0:
          default:
@@ -616,7 +668,7 @@
              windows[0] = createTextWindow(screen->layer, 1, 0x14, 0x16);
              windows[0]->setLines(windows[0], 2);
              screen->fade.duration = 10;
-@@ -293,12 +806,28 @@
+@@ -293,12 +827,28 @@
              screen->homeY = STSTATUS_data.spots[area].y + 0xC;
              screen->speedX = 1;
              screen->speedY = 1;
@@ -645,7 +697,7 @@
              screen->speedX = 0;
              screen->speedY = 0;
              screen->ready = 1;
-@@ -310,6 +839,15 @@
+@@ -310,6 +860,15 @@
          STSTATUS_runMapScreen(screen, windows);
          STSTATUS_showMapArea(screen, windows);
          STSTATUS_drawMapScreen(screen);
@@ -661,7 +713,7 @@
          break;
      case TASK_DONE:
      case TASK_KILL:
-@@ -320,7 +858,21 @@
+@@ -320,7 +879,21 @@
  /* Creates the map screen (task): the map of the first half of the game or, in the
     late game, of the second (FILE_STATUS_BG + 2), and requests its area names */
  Task *STSTATUS_createMapScreen(FieldMenuScreen *menu, s32 extra) {
@@ -683,7 +735,7 @@
  
      screen->layer = SCREEN_LAYER;
      screen->depth = 5;
-@@ -340,6 +892,9 @@
+@@ -340,6 +913,9 @@
          screen->file = FILE_STATUS_BG + 2;
      }
      FILE_CACHE.request(screen->textFile);

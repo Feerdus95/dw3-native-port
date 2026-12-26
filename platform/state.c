@@ -47,6 +47,7 @@ int g_field_sets[64][2], g_field_set_count;
 int g_field_arg; /* --arg N: the mode's argument (the stage select's scene test takes 1) */
 int g_dev_party; /* --dev-party: digivolutions, items and money, so no panel comes up empty (tools/screens.py) */
 int getPartyMember(int);             /* main/game/party.c */
+void *getPartnerStats(int);          /* engine/game/partner.c */
 int addPartnerEntry(int, int);       /* main/game/partner.c */
 void setPartnerSlots(int, int16_t *);
 extern void *(*GET_DIGIMON)(int id); /* NULL for an id that is no Digimon */
@@ -202,9 +203,14 @@ void state_frame(void) {
                     }
                 }
                 setPartnerSlots(p, ids);
+                if (p >= 0) {
+                    *(int16_t *)((uint8_t *)getPartnerStats(p) + 0x1E) = 99; /* TP, for the gym */
+                }
             }
             *(int32_t *)(GAME + 0x6C) = 999999; /* money */
             memset(GAME + 0x7C + 1, 2, 0x192);  /* two of every item */
+            memset(GAME + 0x3A2, 2, 0x13D);     /* and of every card, */
+            memset(GAME + 0x4DF, 1, 0x13D);     /* seen */
         }
         for (int i = 0; i < g_field_set_count; i++) {
             applyAction(g_field_sets[i][0], g_field_sets[i][1]);

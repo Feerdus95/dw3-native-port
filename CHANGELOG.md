@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **More of the original interface in widescreen**: the map fills the picture, and the card album's panels, the folder
+  name's title, the new game's title bar and side lines, the DIGILOG's lines and the lists' page arrows are where they belong.
 - **The equipment and Digi-Lab lists' scroll bars stay at their list's edge in widescreen.**
 - **The Digi-Lab's technique card stays together in widescreen** (Original interface): its resistances, techniques and level
   no longer drift off it.

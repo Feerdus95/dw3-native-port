@@ -1,5 +1,5 @@
---- a/src/menus/gym/result.c
-+++ b/src/menus/gym/result.c
+--- a/src/menus/gym/result.c	2026-12-26 20:07:52.658859300 -0300
++++ b/src/menus/gym/result.c	2026-12-26 20:07:55.061324500 -0300
 @@ -24,9 +24,12 @@
      } else {
          gained = STGTRAIN_statGains[column].base;
@@ -45,7 +45,96 @@
      }
  #if VERSION_US
      *current += gained;
-@@ -413,14 +422,14 @@
+@@ -239,15 +248,22 @@
+     return 0;
+ }
+ 
++/* 16:9: the training's panels go to the screen's right edge, as the menu's (menu.c) */
++#ifdef NATIVE
++#define SIDE native_field_margin()
++#else
++#define SIDE 0
++#endif
++
+ /* Creates the training result's text windows and cursor */
+ void STGTRAIN_createResultWindows(TrainResult *result, TrainResultWindows *win) {
+-    win->message[0] = createTextWindow(result->layerId, 1, 0x74, 0xC0);
++    win->message[0] = createTextWindow(result->layerId, 1, 0x74 + SIDE, 0xC0);
+     win->message[0]->setLines(win->message[0], 2);
+-    win->message[1] = createTextWindow(result->layerId, 1, 0x74, 0xCE);
+-    win->question[0] = createTextWindow(0x1002, 1, 0xA2, 0x75);
+-    win->question[1] = createTextWindow(0x1002, 1, 0xA2, 0x91);
+-    win->question[2] = createTextWindow(0x1002, 1, 0xA2, 0xA1);
+-    win->cursor = createCursor(0x1002, result->depth - 1, 0x94, 0x91);
++    win->message[1] = createTextWindow(result->layerId, 1, 0x74 + SIDE, 0xCE);
++    win->question[0] = createTextWindow(0x1002, 1, 0xA2 + SIDE, 0x75);
++    win->question[1] = createTextWindow(0x1002, 1, 0xA2 + SIDE, 0x91);
++    win->question[2] = createTextWindow(0x1002, 1, 0xA2 + SIDE, 0xA1);
++    win->cursor = createCursor(0x1002, result->depth - 1, 0x94 + SIDE, 0x91);
+     win->cursor->setVisible(win->cursor, 0);
+ }
+ 
+@@ -271,7 +287,7 @@
+             }
+         }
+         sprite.setClutRow(result->arrowClut);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x124, 0xCD);
++        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x124 + SIDE, 0xCD);
+     }
+     initSpriteDrawer(&sprite);
+     sprite.setTexture(0x240, 0x100);
+@@ -288,40 +304,40 @@
+             sprite.setClutRow(3);
+         }
+         if (result->trained[i] == 1) {
+-            sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x45, i * 0x11 + 0x80, 0x58);
++            sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x45, i * 0x11 + 0x80 + SIDE, 0x58);
+         } else if (result->trained[i] == 0) {
+-            sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x46, i * 0x11 + 0x80, 0x58);
++            sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x46, i * 0x11 + 0x80 + SIDE, 0x58);
+         }
+     }
+     sprite.setClutRow(0);
+     if (result->panels[0].level != 0) {
+         if (result->panels[0].level != ONE) {
+             sprite.setScale(result->panels[0].level, result->panels[0].level, ONE);
+-            sprite.setPivot(0xCF, 0x7F);
++            sprite.setPivot(0xCF + SIDE, 0x7F);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x28, 0x72, 0x4B);
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x28, 0x72 + SIDE, 0x4B);
+     }
+     if (result->panels[1].level != 0) {
+         if (result->panels[1].level != ONE) {
+             sprite.setScale(result->panels[1].level, ONE, ONE);
+-            sprite.setPivot(0x140, 0xCD);
++            sprite.setPivot(0x140 + SIDE, 0xCD);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x23, 0x46, 0xBA);
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x23, 0x46 + SIDE, 0xBA);
+     }
+     sprite.setLayerId(0x1002, result->depth);
+     if (result->panels[2].level != 0) {
+         if (result->panels[2].level != ONE) {
+             sprite.setScale(result->panels[2].level, ONE, ONE);
+-            sprite.setPivot(0x140, 0x7B);
++            sprite.setPivot(0x140 + SIDE, 0x7B);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x26, 0x85, 0x70);
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x26, 0x85 + SIDE, 0x70);
+     }
+     if (result->panels[3].level != 0) {
+         if (result->panels[3].level != ONE) {
+             sprite.setScale(result->panels[3].level, ONE, ONE);
+-            sprite.setPivot(0x140, 0x9F);
++            sprite.setPivot(0x140 + SIDE, 0x9F);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x1D, 0x82, 0x8B);
++        sprite.draw(FILE_CACHE.getEntry(STGTRAIN_SPRITES), 0x1D, 0x82 + SIDE, 0x8B);
+     }
+ }
+ 
+@@ -413,14 +429,14 @@
          }
          if (sums[0] != 0) {
              if (entry->stat >= 1 && entry->stat <= 5) {
@@ -64,7 +153,7 @@
                  } else {
                      shown[0] = sums[0];
                  }
-@@ -435,20 +444,20 @@
+@@ -435,20 +451,20 @@
                      shown[1] = sums[1];
                  }
              } else if (other >= 8 && other <= 14) {
@@ -91,3 +180,21 @@
                  } else {
                      shown[1] = sums[1];
                  }
+@@ -503,7 +519,7 @@
+     }
+     if (last != result->before.fields.spare) {
+         SOUND.playSound(SOUND_CURSOR);
+-        win->cursor->setPos(win->cursor, 0x94, result->before.fields.spare * 16 + 0x91);
++        win->cursor->setPos(win->cursor, 0x94 + SIDE, result->before.fields.spare * 16 + 0x91);
+     } else if (PAD_PRESSED(PAD_CROSS)) {
+         SOUND.playSound(SOUND_SELECT);
+         if (result->before.fields.spare == 0) {
+@@ -658,7 +674,7 @@
+         if (STGTRAIN_state.updateFade(&result->panels[3])) {
+             win->question[1]->setString(win->question[1], FILE_CACHE.load(STGTRAIN_TEXT), 0xC);
+             win->question[2]->setString(win->question[2], FILE_CACHE.load(STGTRAIN_TEXT), 0xD);
+-            win->cursor->setPos(win->cursor, 0x94, result->before.fields.spare * 16 + 0x91);
++            win->cursor->setPos(win->cursor, 0x94 + SIDE, result->before.fields.spare * 16 + 0x91);
+             win->cursor->setVisible(win->cursor, 1);
+             result->substate++;
+         }

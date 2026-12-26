@@ -1,5 +1,5 @@
---- a/src/menus/field_menu/item_list.c
-+++ b/src/menus/field_menu/item_list.c
+--- a/src/menus/field_menu/item_list.c	2026-12-26 19:49:02.991039000 -0300
++++ b/src/menus/field_menu/item_list.c	2026-12-26 19:49:05.882863600 -0300
 @@ -142,11 +142,17 @@
          if (panel->cursor < first) {
              panel->cursor = first;
@@ -1087,13 +1087,13 @@
 +    }
 +    journalPanel(journal, LIST_X, HEAD_Y, 90, 16);
 +    journalPanel(journal, DETAIL_X + DETAIL_W - 90, HEAD_Y, 90, 16);
-+    journalLine(journal, OVER_LINES, 0, HEAD_Y + 19, 319, HEAD_Y + 19, COLOR_BORDER);
-+    journalLine(journal, OVER_LINES, 0, HEAD_Y + 20, 319, HEAD_Y + 20, COLOR_RULE);
++    journalLine(journal, OVER_LINES, -native_field_margin(), HEAD_Y + 19, 319 + native_field_margin(), HEAD_Y + 19, COLOR_BORDER);
++    journalLine(journal, OVER_LINES, -native_field_margin(), HEAD_Y + 20, 319 + native_field_margin(), HEAD_Y + 20, COLOR_RULE);
 +    journalPanel(journal, LIST_X, PANELS_Y, LIST_W, PANELS_H);
 +    journalPanel(journal, DETAIL_X, PANELS_Y, DETAIL_W, PANELS_H);
 +    journalPanel(journal, LIST_X, HELP_Y, DETAIL_X + DETAIL_W - LIST_X, HELP_H);
-+    journalBox(journal, OVER_FILL, 0, FOOT_Y, 320, 240 - FOOT_Y, COLOR_FILL);
-+    journalLine(journal, OVER_LINES, 0, FOOT_Y, 319, FOOT_Y, COLOR_BORDER);
++    journalBox(journal, OVER_FILL, -native_field_margin(), FOOT_Y, 320 + 2 * native_field_margin(), 240 - FOOT_Y, COLOR_FILL);
++    journalLine(journal, OVER_LINES, -native_field_margin(), FOOT_Y, 319 + native_field_margin(), FOOT_Y, COLOR_BORDER);
 +    if (journal->substate != 2) {
 +        return;
 +    }

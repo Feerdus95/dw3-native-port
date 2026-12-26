@@ -1,11 +1,12 @@
---- a/src/cardgame/album/album.c	2026-12-26 13:34:58.672356100 -0300
-+++ b/src/cardgame/album/album.c	2026-12-26 13:35:06.315597000 -0300
-@@ -1,5 +1,299 @@
+--- a/src/cardgame/album/album.c	2026-12-26 19:49:44.718676200 -0300
++++ b/src/cardgame/album/album.c	2026-12-26 19:49:47.051370300 -0300
+@@ -1,5 +1,300 @@
  #include "cardgame/album.h"
  
 +#ifdef NATIVE
 +/* 16:9: the title goes to the left edge and the back button to the right one */
 +#define SIDE native_field_margin()
++extern int g_wide_reach; /* sprite_drawer.c */
 +#define ITEM_BOOSTER_02A 0x169
 +#define ITEM_R_BOOSTER_01 0x186
 +
@@ -300,7 +301,7 @@
  /* The cursor's CLUT row on each frame of its blink */
  s32 STCRDABM_cursorBlink[6] = {0, 1, 2, 3, 2, 1};
  
-@@ -28,7 +322,10 @@
+@@ -28,7 +323,10 @@
      card = grid->first;
      for (row = 0; row < 2; row++) {
          for (col = 0; col < 6 && card < CARD_COUNT; col++) {
@@ -312,7 +313,7 @@
              icon.setCell(col, row);
              icon.loadImage();
          }
-@@ -37,6 +334,10 @@
+@@ -37,6 +335,10 @@
  
  /* Turns the grid to the page whose first card is `first` (grid->setPage) */
  void STCRDABM_setPage(CardAlbumGrid *grid, s32 first) {
@@ -323,7 +324,7 @@
      grid->prevFirst = grid->first;
      grid->first = first;
      grid->turned = 0;
-@@ -53,6 +354,11 @@
+@@ -53,6 +355,11 @@
      SpriteDrawer sprite;
      CardDrawer icon;
      s32 digits[5];
@@ -335,7 +336,7 @@
      s32 i;
      s32 j;
      s32 card;
-@@ -72,9 +378,9 @@
+@@ -72,9 +379,9 @@
      icon.setLayer(grid->layer, grid->depth);
      for (i = 0; i < grid->shown; i++) {
          if (previous != 0) {
@@ -347,7 +348,7 @@
          }
          if (card >= CARD_COUNT) {
              break;
-@@ -84,6 +390,12 @@
+@@ -84,6 +391,12 @@
          x = col * 42;
          y = row * 54;
          if (GAME.cardsSeen[card] != 0) {
@@ -360,7 +361,7 @@
              icon.setCard(card);
              icon.setCell(col, row);
              icon.draw(x + 0x27, y + 0x34);
-@@ -135,11 +447,16 @@
+@@ -135,11 +448,16 @@
      s32 col;
      s32 row;
  
@@ -378,7 +379,7 @@
          col = i % 6;
          row = i / 6;
          if (GAME.cardsSeen[card] != 0 || card >= CARD_COUNT) {
-@@ -157,7 +474,7 @@
+@@ -157,7 +475,7 @@
      s32 i;
  
      for (i = 0; i < ALBUM_PAGE_CARDS; i++) {
@@ -387,7 +388,7 @@
          if (GAME.cardsSeen[card] != 0 || card >= CARD_COUNT) {
              return 1;
          }
-@@ -186,6 +503,13 @@
+@@ -186,6 +504,13 @@
          switch (grid->substate) {
          case 0:
          default:
@@ -401,7 +402,7 @@
              if (++grid->turned < ALBUM_PAGE_CARDS) {
                  grid->nextSubstate(grid);
                  grid->counter = GFX.funcs.getTime();
-@@ -255,8 +579,8 @@
+@@ -255,8 +580,8 @@
      TextWindow **items;
      s32 i;
  
@@ -412,7 +413,7 @@
      win->page = createTextWindow(album->layer, 1, 0x34, 0x9E);
      win->pageSlash = createTextWindow(album->layer, 1, 0x35, 0x9E);
      win->pageCount = createTextWindow(album->layer, 1, 0x4A, 0x9E);
-@@ -272,6 +596,12 @@
+@@ -272,6 +597,12 @@
      win->stat1 = createTextWindow(album->layer, 1, 0xF0, 0xB8);
      win->stat2Label = createTextWindow(album->layer, 1, 0xCE, 0xC5);
      win->stat2 = createTextWindow(album->layer, 1, 0xF0, 0xC5);
@@ -425,7 +426,7 @@
      for (i = 0, items = album->children; i < album->childCount - 2; i++, items++) {
          (*items)->setDepth(*items, album->depth - 3);
      }
-@@ -283,6 +613,9 @@
+@@ -283,6 +614,9 @@
      if (show != 0) {
          win->title->setString(win->title, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_ALBUM)), 1);
          win->help->setString(win->help, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_ALBUM)), 2);
@@ -435,7 +436,7 @@
          win->page->setNumber(win->page, 0, album->page + 1);
          win->page->setRightAlign(win->page, 1);
          win->pageSlash->setString(win->pageSlash, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_ALBUM)), 5);
-@@ -320,7 +653,7 @@
+@@ -320,7 +654,7 @@
  void STCRDABM_showCardInfo(CardAlbum *album, CardAlbumWindows *win, s32 show) {
      CardDrawer icon;
  
@@ -444,7 +445,7 @@
      if (GAME.cardsSeen[album->card] != 0 && show != 0) {
          initCardDrawer(&icon);
          icon.setCard(album->card);
-@@ -328,6 +661,23 @@
+@@ -328,6 +662,23 @@
          win->countLabel->setString(win->countLabel, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_ALBUM)), 8);
          win->count->setNumber(win->count, 0, GAME.cards[album->card]);
          win->count->setRightAlign(win->count, 1);
@@ -468,7 +469,7 @@
          if (icon.getKind() != 0) {
              win->levelLabel->setVisible(win->levelLabel, 0);
              win->level->setVisible(win->level, 0);
-@@ -361,6 +711,10 @@
+@@ -361,6 +712,10 @@
          win->name->setVisible(win->name, 0);
          win->countLabel->setVisible(win->countLabel, 0);
          win->count->setVisible(win->count, 0);
@@ -479,7 +480,7 @@
          win->levelLabel->setVisible(win->levelLabel, 0);
          win->level->setVisible(win->level, 0);
          win->text->setVisible(win->text, 0);
-@@ -389,18 +743,29 @@
+@@ -389,18 +744,32 @@
      } else {
          album->frameToggle = 1;
      }
@@ -494,6 +495,9 @@
 +        sprite.draw(FILE_CACHE.getEntry(STCRDABM_SPRITES), 8, album->frame - 96, album->frame);
 +        sprite.draw(FILE_CACHE.getEntry(STCRDABM_SPRITES), 8, album->frame + 96, album->frame);
 +    }
++#endif
++    #ifdef NATIVE
++    g_wide_reach = 320; /* 16:9: the card's panels run off the right side */
 +#endif
      sprite.setLayerId(album->layer, album->depth - 2);
      if (album->fade.level != 0) {
@@ -513,7 +517,7 @@
          if (album->fade.level != ONE) {
              sprite.setScale(album->fade.level, album->fade.level, ONE);
              sprite.setPivot(0x3A, 0xA5);
-@@ -455,6 +820,16 @@
+@@ -455,6 +824,16 @@
              sprite.setPivot(0x140, 0xA8);
          }
          sprite.draw(FILE_CACHE.getEntry(STCRDABM_SPRITES), 0xA, 0x82, 0x9D);
@@ -530,7 +534,17 @@
          if (album->infoFade.level != ONE) {
              sprite.setPivot(0x140, 0xD0);
          }
-@@ -480,9 +855,8 @@
+@@ -472,6 +851,9 @@
+             sprite.draw(FILE_CACHE.getEntry(STCRDABM_SPRITES), 0xC, 0xC7, 0xB3);
+         }
+     }
++#ifdef NATIVE
++    g_wide_reach = 0;
++#endif
+ }
+ 
+ /* Notes which slots of the current page hold a seen card, and whether any does */
+@@ -480,9 +862,8 @@
      s32 card;
  
      album->pageHasCards = 0;
@@ -541,7 +555,7 @@
          if (card < CARD_COUNT && GAME.cardsSeen[card] != 0) {
              album->slotHasCard[i] = 1;
              album->pageHasCards = 1;
-@@ -499,6 +873,20 @@
+@@ -499,6 +880,20 @@
      album->active = 0;
      album->slot = 0;
      STCRDABM_findPageCards(album);
@@ -562,7 +576,7 @@
      STCRDABM_showPageInfo(album, win, 1);
      if (album->infoFade.level == 0) {
          if (album->pageHasCards != 0) {
-@@ -544,8 +932,12 @@
+@@ -544,8 +939,12 @@
              album->slot = ALBUM_PAGE_CARDS - 1;
          }
      }
@@ -577,7 +591,7 @@
      }
      if (slot != album->slot) {
          i = album->slot;
-@@ -574,10 +966,126 @@
+@@ -574,10 +973,126 @@
      }
  }
  
@@ -704,7 +718,7 @@
  
      prev = album->page;
      if ((!PAD_HELD(PAD_R1) && PAD_PRESSED(PAD_L1)) || (!PAD_HELD(PAD_R1) && PAD_REPEATED(PAD_L1))) {
-@@ -590,9 +1098,18 @@
+@@ -590,9 +1105,18 @@
          }
      }
      if (prev != album->page) {
@@ -723,7 +737,7 @@
      }
      if (PAD_PRESSED(PAD_TRIANGLE)) {
          SOUND.playSound(SOUND_MENU_CANCEL);
-@@ -644,8 +1161,13 @@
+@@ -644,8 +1168,13 @@
          }
          break;
      case 15:
@@ -737,7 +751,7 @@
              STCRDABM_showPageInfo(album, win, 1);
              if (album->infoFade.level != 0) {
                  while (1) {
-@@ -711,6 +1233,12 @@
+@@ -711,6 +1240,12 @@
      case TASK_RUN:
          STCRDABM_runAlbum(album, win);
          STCRDABM_drawAlbum(album);
@@ -750,7 +764,7 @@
          break;
      case TASK_DONE:
          break;
-@@ -745,6 +1273,9 @@
+@@ -745,6 +1280,9 @@
      FILE_CACHE.request(TEXT_FILE(TEXT_CARD_NAMES));
      FILE_CACHE.request(TEXT_FILE(TEXT_CARD_EFFECTS));
      FILE_CACHE.request(TEXT_FILE(TEXT_CARD_ALBUM));
@@ -760,7 +774,7 @@
  }
  
  /* Whether the card data or the strings are still loading */
-@@ -770,6 +1301,11 @@
+@@ -770,6 +1308,11 @@
      if (FILE_CACHE.isLoading(TEXT_FILE(TEXT_CARD_EFFECTS)) != 0) {
          return 1;
      }

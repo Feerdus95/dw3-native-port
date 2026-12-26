@@ -1,5 +1,5 @@
---- a/src/menus/field_menu/tech_screen.c
-+++ b/src/menus/field_menu/tech_screen.c
+--- a/src/menus/field_menu/tech_screen.c	2026-12-26 19:48:37.993117600 -0300
++++ b/src/menus/field_menu/tech_screen.c	2026-12-26 19:48:40.171058700 -0300
 @@ -69,7 +69,7 @@
      PartnerStats *stats = GAME.funcs.getPartnerStats(GAME.funcs.getPartyMember(screen->member));
      s16 tech = screen->rows[screen->member].techs[screen->cursor];
@@ -241,7 +241,7 @@
              sprite.setTexture(0x140, 0);
              sprite.setClutRow(screen->blinkFrame);
 -            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x123, 0xD6);
-+            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x123 + PANEL_SIDE, 0xD6);
++            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x123 + PANEL_SIDE * 145 / 160, 0xD6);
              sprite.setClutRow(0);
          }
 -        STRETCH_SPRITE(sprite, screen->fades[1].level, 0, 0xD3);

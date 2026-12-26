@@ -1,5 +1,5 @@
---- a/src/menus/gym/menu.c
-+++ b/src/menus/gym/menu.c
+--- a/src/menus/gym/menu.c	2026-12-26 20:07:44.503081100 -0300
++++ b/src/menus/gym/menu.c	2026-12-26 20:07:46.815858600 -0300
 @@ -2,12 +2,19 @@
  
  #include "menus/gym.h"

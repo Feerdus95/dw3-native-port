@@ -1,0 +1,20 @@
+--- a/src/shared/name_entry/draw_keyboard.inc.c	2026-12-26 19:49:52.270938500 -0300
++++ b/src/shared/name_entry/draw_keyboard.inc.c	2026-12-26 19:49:53.613127300 -0300
+@@ -55,7 +55,17 @@
+         if (task->keyboardScale.level != ONE) {
+             sprite.setPivot(0x18, 0x20);
+         }
++        #ifdef NATIVE
++        {
++            extern int g_wide_reach; /* 16:9: the title's bar runs on to the right side (sprite_drawer.c) */
++
++            g_wide_reach = 290;
++            sprite.draw(FILE_CACHE.getEntry(NAME_ENTRY_SPRITES), 0x1D, 0x18, 0x15);
++            g_wide_reach = 0;
++        }
++#else
+         sprite.draw(FILE_CACHE.getEntry(NAME_ENTRY_SPRITES), 0x1D, 0x18, 0x15);
++#endif
+         if (task->mode != 2) {
+             if (task->keyboardScale.level != ONE) {
+                 sprite.setPivot(0x20, 0x3F);

@@ -1,5 +1,5 @@
---- a/src/menus/field_menu/item_screen.c
-+++ b/src/menus/field_menu/item_screen.c
+--- a/src/menus/field_menu/item_screen.c	2026-12-26 19:48:45.838071200 -0300
++++ b/src/menus/field_menu/item_screen.c	2026-12-26 19:48:48.169399000 -0300
 @@ -10,39 +10,39 @@
      s32 j;
  
@@ -233,7 +233,7 @@
              sprite.setTexture(0x140, 0);
              sprite.setClutRow(screen->blinkFrame);
 -            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x123, 0xD6);
-+            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x123 + PANEL_SIDE, 0xD6);
++            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x123 + PANEL_SIDE * 145 / 160, 0xD6);
              sprite.setClutRow(0);
          }
 -        STRETCH_SPRITE(sprite, screen->fades[1].level, 0, 0xD3);

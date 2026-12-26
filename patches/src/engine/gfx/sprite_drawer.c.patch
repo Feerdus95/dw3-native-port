@@ -1,6 +1,6 @@
---- a/src/engine/gfx/sprite_drawer.c	2026-12-26 19:03:08.592869900 -0300
-+++ b/src/engine/gfx/sprite_drawer.c	2026-12-26 19:03:29.513805000 -0300
-@@ -5,6 +5,14 @@
+--- a/src/engine/gfx/sprite_drawer.c	2026-12-26 20:09:44.010540800 -0300
++++ b/src/engine/gfx/sprite_drawer.c	2026-12-26 20:09:50.084626800 -0300
+@@ -5,6 +5,16 @@
  
  /* Small variables, addressed through $gp (see the Makefile) */
  static SpriteDrawer *SPRITE_DRAWER;
@@ -11,11 +11,13 @@
 +#define WIDE_BY 2
 +void *g_wide_sheet;
 +int g_wide_frames[2], g_wide_moved, g_wide_shift;
++/* non-zero: what reaches this x of the frames being drawn goes on to the picture's right side (native.h) */
++int g_wide_reach;
 +#endif
  
  /* Makes `obj` the sprite drawer the methods work on */
  void bindSpriteDrawer(SpriteDrawer *obj) {
-@@ -54,6 +62,9 @@
+@@ -54,6 +64,9 @@
      SpritePart *part;
      u8 *ids;
      s16 *p;
@@ -25,7 +27,7 @@
      PrimPtr prim;
      s32 transform;
      s32 count;
-@@ -66,6 +77,11 @@
+@@ -66,6 +79,11 @@
      u8 v;
  
      transform = 0;
@@ -37,7 +39,7 @@
      /* the sheet starts with byte offsets: to its parts, its frame ids, then
         each frame's list of parts */
      ids = (u8 *)sheet + sheet[1];
-@@ -97,6 +113,9 @@
+@@ -97,6 +115,9 @@
          scroll.x = 0;
          scroll.y = 0;
      }
@@ -47,7 +49,7 @@
      p += (count - 1) * 3;
      prim.any = GFX.funcs.getPrim();
      if (!transform) {
-@@ -130,6 +149,9 @@
+@@ -130,6 +151,9 @@
              }
              prim.sprt->x0 = p[1] + x - scroll.x;
              prim.sprt->y0 = p[2] + y - scroll.y;
@@ -57,7 +59,7 @@
              if (part->mode) {
                  prim.sprt->u0 = part->u & 0x7F;
              } else {
-@@ -139,6 +161,27 @@
+@@ -139,6 +163,27 @@
              prim.sprt->w = part->w;
              prim.sprt->h = part->h;
              prim.sprt->clut = clut;
@@ -85,7 +87,7 @@
              addPrim(SPRITE_DRAWER->ot, prim.any);
              prim.sprt++;
              p -= 3;
-@@ -146,6 +189,51 @@
+@@ -146,6 +191,54 @@
          SetDrawTPage(prim.tpage, 0, 1, tpage);
          addPrim(SPRITE_DRAWER->ot, prim.any);
          prim.tpage++;
@@ -103,14 +105,15 @@
 +                left = px < left ? px : left;
 +                right = px + parts[list[i * 3]].w > right ? px + parts[list[i * 3]].w : right;
 +            }
-+            for (i = 0; left == 0 && right == 320 && i < count; i++) {
++            for (i = 0; ((left == 0 && right == 320) || g_wide_reach != 0) && i < count; i++) {
 +                s32 px, py, side;
 +
 +                part = &parts[list[i * 3]];
 +                px = list[i * 3 + 1] + x - scroll.x;
 +                py = list[i * 3 + 2] + y - scroll.y;
 +                for (side = 0; side < 2; side++) {
-+                    if (side == 0 ? px != 0 : px + part->w != 320) {
++                    if (g_wide_reach != 0 ? side == 0 || px + part->w < g_wide_reach || px + part->w >= 320 + margin
++                                          : side == 0 ? px != 0 : px + part->w != 320) {
 +                        continue;
 +                    }
 +                    u = (part->mode ? part->u & 0x7F : part->u) + (side == 0 ? 0 : part->w - 1);
@@ -120,8 +123,10 @@
 +                    if (semi) {
 +                        setSemiTrans(prim.ft4, 1);
 +                    }
-+                    setXYWH(prim.ft4, side == 0 ? -margin : 320, py, margin, part->h);
-+                    setUV4(prim.ft4, u, v, u, v, u, v + part->h - 1, u, v + part->h - 1);
++                    setXYWH(prim.ft4, side == 0 ? -margin : px + part->w, py, side == 0 ? margin : 320 + margin - px - part->w, part->h);
++                    /* the bottom is v + h, as far as a byte goes: with h - 1 the column shrinks and its lines jog */
++                    k = v + part->h > 255 ? 255 : v + part->h;
++                    setUV4(prim.ft4, u, v, u, v, u, k, u, k);
 +                    prim.ft4->tpage = getTPage(part->mode, abr,
 +                                               SPRITE_DRAWER->tpageX + (part->mode ? part->u / 2 : part->u / 4),
 +                                               SPRITE_DRAWER->tpageY);
@@ -137,7 +142,7 @@
      } else {
          u16 clut;
          u16 tpage;
-@@ -172,6 +260,9 @@
+@@ -172,6 +265,9 @@
                  ApplyMatrixSV(&SPRITE_DRAWER->matrix, &in[k], &out);
                  (&prim.ft4->x0)[k * 4] = out.vx - scroll.x + SPRITE_DRAWER->pivotX;
                  (&prim.ft4->y0)[k * 4] = out.vy - scroll.y + SPRITE_DRAWER->pivotY;

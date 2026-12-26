@@ -1,5 +1,5 @@
---- a/src/menus/field_menu/digivolve_panel.c
-+++ b/src/menus/field_menu/digivolve_panel.c
+--- a/src/menus/field_menu/digivolve_panel.c	2026-12-26 19:48:53.681737100 -0300
++++ b/src/menus/field_menu/digivolve_panel.c	2026-12-26 19:48:55.995910400 -0300
 @@ -3,6 +3,161 @@
  
  #include "menus/field_menu.h"
@@ -388,7 +388,7 @@
              sprite.setTexture(0x140, 0);
              sprite.setClutRow(panel->blinkFrame);
 -            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x123, 0xD6);
-+            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x123 + PANEL_SIDE, 0xD6);
++            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x123 + PANEL_SIDE * 145 / 160, 0xD6);
              sprite.setClutRow(0);
          }
 -        STRETCH_SPRITE(sprite, panel->fades[4].level, 0, 0xD3);

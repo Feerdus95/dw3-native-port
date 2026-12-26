@@ -54,6 +54,7 @@ SCREENS = {
     "deck_cards": (0x400, press("cross", "cross", "cross"), 3),
     "album_card": (0x1200, press("cross", "cross"), 1),
     "gym_menu": (0xA00, press("cross", "cross", "cross"), 3),
+    "gym_train": (0xA00, press("cross", "cross", "cross", "cross", ("cross", 200)), 3),
     "naming_keyboard": (0xB00, press("cross", "cross"), 1),
     "name_choice": (0x500, press(*["cross"] * 12, ("start", 60), "cross", "cross", "cross"), 3),
     "load_files": (0xC00, press("cross", "cross"), 2),
@@ -83,27 +84,41 @@ SCREENS = {
     "card_shop_buy": (0x1300, press("cross", "cross"), 2),
 }
 # no script gets there yet: listed on the sheet so they never pass as looked at
-UNCOVERED = "battle and its menus, battle report, card battle, field dialogs and stage menus, inn, battle transition"
+# the stages' own menus and questions: the mode of each stage, the event that opens it
+STAGE_MENUS = {515: (8, 9, 1510), 518: (1512, 1514, 1516), 529: (1518, 1520), 531: (1522,), 629: (1602, 1604), 640: (1616, 1618)}
+for mode, events in STAGE_MENUS.items():
+    for event in events:
+        SCREENS["event_%d" % event] = (mode, press(), 1, ["--event", str(event)])
+        SCREENS["event_%d_next" % event] = (mode, press("cross", "cross"), 1, ["--event", str(event)])
+SCREENS["map_edge"] = (0x1000, field_menu(2, *[("right", 8)] * 40, *[("up", 8)] * 30), 1)
+SCREENS["lobby_status"] = (515, press(*[("down", 30)] * 6, "cross"), 1, ["--event", "8"])
+SCREENS["card_rename"] = (0x1300, press(("down", 40), ("down", 40), "cross", "cross", ("down", 40), "cross"), 1)
+SCREENS["digilog"] = (0x1000, field_menu(6), 1)
+SCREENS["digilog_entry"] = (0x1000, field_menu(6, "cross"), 1)
+# Sewers, West Sector: Lisa calls for help, in the scene message box
+SCREENS["sewers_lisa"] = (596, press(("down", 1200), ("cross", 200), ("down", 200)), 5, ["--event", "530"])
+
+UNCOVERED = "battle and its menus, battle report, card battle, field dialogs, inn, battle transition"
 
 
 def run(name, exe, args):
-    mode, (buttons, end), shots = SCREENS[name]
+    mode, (buttons, end), shots, *extra = SCREENS[name]
     where = os.path.join(OUT, name)
     shutil.rmtree(where, ignore_errors=True)
     os.makedirs(where)
-    frames = [end + 100 - 100 * i for i in range(shots)]
+    frames = [end + 100 - args.every * i for i in range(shots * (100 // args.every) if args.every < 100 else shots)]
     env = dict(os.environ, DW3_DATA=os.path.join(ROOT, "data"), DW3_UI_THEME=args.theme, DW3_PRESS=buttons,
-               DW3_DUMP="100:%d:%d" % (min(frames) // 100 * 100, end + 100), DW3_EXIT=str(end + 101),
+               DW3_DUMP="%d:%d:%d" % (args.every, min(frames) // args.every * args.every, end + 100), DW3_EXIT=str(end + 101),
                SDL_AUDIODRIVER="dummy", SDL_AUDIO_DRIVER="dummy")
     with open(os.path.join(where, "log.txt"), "w") as log:
         try:
-            subprocess.run([exe, "--field", str(mode), "--dev-party"], cwd=where, env=env, stdout=log, stderr=log,
+            subprocess.run([exe, "--field", str(mode), "--dev-party", *(extra[0] if extra else [])], cwd=where, env=env, stdout=log, stderr=log,
                            timeout=240)
         except subprocess.TimeoutExpired:
             pass
     for vram in glob.glob(os.path.join(where, "vram_*.bmp")):
         os.remove(vram)
-    return name, sorted(glob.glob(os.path.join(where, "window_*.bmp")))[-shots:]
+    return name, sorted(glob.glob(os.path.join(where, "window_*.bmp")))[-len(frames):]
 
 
 def main():
@@ -112,7 +127,12 @@ def main():
     ap.add_argument("--theme", default="classic")
     ap.add_argument("--aspect", default="16:9", choices=["16:9", "4:3"])
     ap.add_argument("--list", action="store_true")
+    ap.add_argument("--out", help="the captures' folder, for two runs at once (build/screens)")
+    ap.add_argument("--every", type=int, default=100, help="vsyncs between a screen's captures; below 100, proportionally more of them")
+    ap.add_argument("--x64", action="store_true", help="the exe of build-x64")
     args = ap.parse_args()
+    global OUT
+    OUT = os.path.abspath(args.out) if args.out else OUT
     if args.list:
         print(" ".join(SCREENS), "\nwithout a route:", UNCOVERED)
         return 0
@@ -122,11 +142,11 @@ def main():
     # a copy of the exe with its own native.ini, so the player's is never touched
     exe_dir = os.path.join(OUT, "exe")
     os.makedirs(exe_dir, exist_ok=True)
-    for path in glob.glob(os.path.join(ROOT, "build", "*")):
+    for path in glob.glob(os.path.join(ROOT, "build-x64" if args.x64 else "build", "*")):
         if path.endswith((".exe", ".dll", ".fill")):
             shutil.copy2(path, exe_dir)
     with open(os.path.join(exe_dir, "native.ini"), "w") as ini:
-        ini.write("widescreen = %d\nfullscreen = 0\nscale = 2\n" % (args.aspect == "16:9"))
+        ini.write("widescreen = %d\nfullscreen = 0\nscale = 2\njournal = 1\n" % (args.aspect == "16:9"))
     exe = os.path.join(exe_dir, "dw2003.exe")
     with ThreadPoolExecutor(4) as pool:
         results = list(pool.map(lambda n: run(n, exe, args), names))

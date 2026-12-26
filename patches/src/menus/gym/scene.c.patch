@@ -1,0 +1,14 @@
+--- a/src/menus/gym/scene.c	2026-12-26 20:22:50.405416700 -0300
++++ b/src/menus/gym/scene.c	2026-12-26 20:22:52.807049100 -0300
+@@ -19,7 +19,11 @@
+         rect.h = 0xF0;
+         layer = GFX.funcs.createLayer(&rect, 3, SCREEN_LAYER);
+         layer->setBgColor(layer, 0, 0, 0);
++        #ifdef NATIVE
++        rect.x = 0x7B + native_field_margin(); /* the actor's window goes with its frame (session.c, result.c) */
++#else
+         rect.x = 0x7B;
++#endif
+         rect.y = 0x53;
+         rect.w = 0xA8;
+         rect.h = 0x58;

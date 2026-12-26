@@ -1,0 +1,21 @@
+--- a/src/menus/player_name/screen.c	2026-12-26 20:09:56.257926100 -0300
++++ b/src/menus/player_name/screen.c	2026-12-26 20:12:46.197901600 -0300
+@@ -124,6 +124,18 @@
+             sprite.setPivot(0x18, 0x20);
+         }
+         sprite.draw(FILE_CACHE.getEntry(PLNMET_MENU), screen->page + 12, 0x18, 0x15);
++#ifdef NATIVE
++        /* 16:9: the name page's title bar runs on to the right side (draw_keyboard.inc.c); on the other pages
++           the keyboard's title, drawn under this one, does it for them */
++        if (screen->page != 0) {
++            extern int g_wide_reach; /* sprite_drawer.c */
++
++            sprite.setTexture(0x140, 0x100);
++            g_wide_reach = 290;
++            sprite.draw(FILE_CACHE.getEntry(PLNMET_BANK), 0x1D, 0x18, 0x15);
++            g_wide_reach = 0;
++        }
++#endif
+     }
+ }
+ 
