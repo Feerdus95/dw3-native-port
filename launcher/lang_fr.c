@@ -255,6 +255,7 @@ const Lang LANG_FR = {
         [O_CARD_AUTO_WIN] = {"Gagner aux cartes", "Chaque duel de cartes est gagné dès le début, avec son prix. Pas de dossier à choisir ni de carte à jouer."},
         [O_CARD_RANDOM_HANDS] = {"Mains adverses au hasard", "Le paquet de l'adversaire est mélangé, comme le vôtre, au lieu de toujours tirer les mêmes cartes."},
         [O_CARD_FAIR_DRAW] = {"Égalités justes", "Les PV passent sous 0 (-1 bat -6). Une manche nulle n'est à personne et se rejoue, au lieu d'être perdue."},
+        [O_CARD_REBALANCE] = {"Decks de Netska", "Les six derniers duellistes de cartes (Duel Island, LV 87-92) jouent les decks rééquilibrés par Netska."},
         [O_FPS] = {"Images par seconde", "50 est l'original européen, 60 le mode 60 Hz du jeu lui-même. La vitesse de marche suit à la zone suivante."},
         [O_FULLSCREEN] = {"Plein écran", "Occupe tout l'écran où se trouve la fenêtre."},
         [O_WINDOW] = {"Taille de la fenêtre", "La taille de la fenêtre en multiples des 320x240 de la PlayStation, centrée sur son écran."},

@@ -31,6 +31,7 @@ TESTS = {
     "scriptmod": ["platform/scriptmod.c", "platform/json.c"],
     "species": ["platform/ui_digimon.c", "platform/json.c"],
     "forms": ["platform/forms.c"],
+    "card_rivals": [],  # the test includes platform/card_rivals.c
     "card_ranks": [],  # the test includes platform/card_ranks.c
     "layout": ["platform/layout.c"],
     "ui": ["platform/ui_disc.c", "platform/ui_status.c", "platform/ui_doc.c", "platform/ui_expr.c", "platform/ui_geom.c", "platform/ui_text.c", "platform/ui_frame.c", "platform/ui_battle.c", "platform/json.c", "platform/ui_cards_data.c", "platform/ui_cards_deck_disc.c", "platform/ui_cards_shop_disc.c", "platform/ui_cards_duel_disc.c", "platform/card_back.c"],

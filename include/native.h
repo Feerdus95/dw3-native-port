@@ -35,7 +35,8 @@ int native_next_real(void); /* what the game draws now will be shown (fast forwa
 int native_real_time(void); /* the vsyncs shown, as the game counts time (etc.c) */
 extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (mods.c; FIGHTSTG stats.c patch) */
 extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's battle bugs put right (mods.c; STFGTREP growth.c and FIGHTSTG events.c, rolls.c, tech_action.c, first_tech.c, action_events.c patches) */
-extern int g_encounter_rate, g_always_drop, g_gym_always_works, g_dv_exp_uncapped, g_exp_rate, g_bit_rate, g_proxy_percent, g_card_auto_win, g_card_random_hands, g_card_fair_draw; /* the Difficulty tab (mods.c) */
+extern int g_encounter_rate, g_always_drop, g_gym_always_works, g_dv_exp_uncapped, g_exp_rate, g_bit_rate, g_proxy_percent, g_card_auto_win, g_card_random_hands, g_card_fair_draw, g_card_rebalance; /* the Difficulty tab (mods.c) */
+const void *native_card_rivals(const void *opponent, int entry); /* card_rivals.c */
 extern int g_drop_more[2]; /* always_drop: the further items the report gives */
 int native_rate(int value, int rate);
 static inline int native_min(int a, int b) {

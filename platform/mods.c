@@ -47,6 +47,7 @@ int g_proxy_percent = 0; /* proxy_percent = 1: the HP and MP (Mega) Proxy cut 10
 int g_card_auto_win = 0; /* card_auto_win = 1: a card battle is won as it starts (card_battle/battle.c) */
 int g_card_random_hands = 0; /* card_random_hands = 1: the opponent's deck is shuffled (card_battle/battle.c) */
 int g_card_fair_draw = 0; /* card_fair_draw = 1: HP goes under 0 and a drawn round is nobody's (card_battle/battle.c, round.c) */
+int g_card_rebalance = 0; /* card_rebalance = 1: Netska's decks for the last card duellists (platform/card_rivals.c) */
 int g_drop_more[2]; /* always_drop: the items after BATTLE_RESULT.item, given one after the other by the report */
 static int s_step_rest; /* encounter_rate: the hundredths of a step not counted yet */
 

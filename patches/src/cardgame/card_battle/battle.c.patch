@@ -1,6 +1,16 @@
 --- a/src/cardgame/card_battle/battle.c
 +++ b/src/cardgame/card_battle/battle.c
-@@ -795,6 +795,31 @@
+@@ -10,6 +10,9 @@
+ 
+     battle->opponents = FILE_CACHE.load(FILE_CARDGAME_OPPONENTS);
+     opponent = &battle->opponents[battle->arg - 1];
++#ifdef NATIVE
++    opponent = (CardOpponent *)native_card_rivals(opponent, battle->arg - 1); /* card_rebalance */
++#endif
+     battle->opponentLevel = opponent->level;
+     battle->prize = CARDGAME_prizeItems[opponent->prize];
+     for (i = 0; i < 40; i++) {
+@@ -795,6 +798,31 @@
      items->marker->setPos(items->marker, CARDGAME_deckWindowPos[battle->deckChoice].x, CARDGAME_deckWindowPos[battle->deckChoice].y);
  }
  
@@ -32,7 +42,7 @@
  /* Loads the chosen deck (or the default one when it is empty) and the
     opponent's, fills both piles and shuffles the player's */
  static inline void loadChosenDeck(CardBattle *battle, CardBattleItems *items) {
-@@ -824,6 +849,9 @@
+@@ -824,6 +852,9 @@
      CARDGAME_showPanelValues(battle, items);
      pile = &battle->sides[0].pile;
      battle->shufflePile(battle, pile->deckTop, pile->deckCount);
@@ -42,7 +52,7 @@
  }
  
  /* Chooses the player's deck: opens the three deck windows and a marker, Up/Down/Cross pick one, then loads both decks' cards; 1 once done */
-@@ -1655,6 +1683,13 @@
+@@ -1655,6 +1686,13 @@
      CardFader *fader;
      s32 side;
  
@@ -56,7 +66,7 @@
      side = battle->roundWinner;
      if (battle->phaseTime & 1) {
          items->screen->panels[side].wins = battle->sides[side].pile.wins + 1;
-@@ -1862,6 +1897,14 @@
+@@ -1862,6 +1900,14 @@
          closeBattleResult(battle, screen);
          break;
      case 21:
@@ -71,7 +81,7 @@
          if (screen->windows[5].state == 0 && CARDGAME_stepHidePanels(battle, items)) {
              battle->phaseStep = 22;
              screen->openMessage(screen, battle->prize, 0, 0, 3);
-@@ -1908,6 +1951,12 @@
+@@ -1908,6 +1954,12 @@
      battle->shufflePile(battle, pile->deckTop, pile->deckCount);
      battle->keptCard = 0;
      battle->keptCount = 0;
@@ -84,7 +94,7 @@
      battle->sides[0].pile.apTotal = 0;
      battle->sides[0].pile.hpTotal = 0;
      battle->sides[1].pile.apTotal = 0;
-@@ -1917,6 +1966,9 @@
+@@ -1917,6 +1969,9 @@
  #if VERSION_EU || VERSION_JP
      CARDGAME_findOpponentDeckLimits(battle, items);
  #endif
@@ -94,7 +104,7 @@
  }
  
  /* Starts the step of battle message prevPhase (CARDGAME_battleMessages) */
-@@ -1978,6 +2030,15 @@
+@@ -1978,6 +2033,15 @@
              break;
          case 1:
              if (items->screen->fadeState == 2) {
@@ -110,7 +120,7 @@
                  battle->nextPhase = CARD_PHASE_MESSAGE;
              }
              break;
-@@ -2297,11 +2358,21 @@
+@@ -2297,11 +2361,21 @@
          if (cursor < 0) {
              cursor = 4;
          }
@@ -132,7 +142,7 @@
          SOUND.playSound(SOUND_CURSOR);
      }
      if (PAD_PRESSED(PAD_CROSS)) {
-@@ -2372,6 +2443,42 @@
+@@ -2372,6 +2446,42 @@
  s32 CARDGAME_runBattleMenu(CardBattle *battle, CardBattleItems *items) {
      s32 result = 0;
  

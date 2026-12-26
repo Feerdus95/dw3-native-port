@@ -415,6 +415,8 @@ card_auto_win = 0
 card_random_hands = 0
 # 1: in a card battle HP goes under 0 (-1 beats -6), and a drawn round is nobody's and is played again, instead of your loss.
 card_fair_draw = 0
+# 1: the six last card duellists (Duel Island, LV 87-92) play the decks rebalanced by Netska.
+card_rebalance = 0
 
 # 1: the EXP of all your partners levels up the Tamer, and each level gives a point for a tree of 58 skills in 6 branches (TAMER, in
 # the field menu). The badges open the tree's tiers. Stats and resistances go up to 9999 (999 in the original), HP, MP and damage to

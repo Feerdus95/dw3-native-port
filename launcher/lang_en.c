@@ -255,6 +255,7 @@ const Lang LANG_EN = {
         [O_CARD_AUTO_WIN] = {"Win card battles", "Every card battle is won as it starts, with its prize. No folder is chosen and no card is played."},
         [O_CARD_RANDOM_HANDS] = {"Random rival hands", "The opponent's card deck is shuffled, as yours is, instead of drawing the same cards every time."},
         [O_CARD_FAIR_DRAW] = {"Fair card draws", "HP goes under 0 (-1 beats -6). A drawn round is nobody's and is played again, instead of your loss."},
+        [O_CARD_REBALANCE] = {"Netska's decks", "The six last card duellists (Duel Island, LV 87-92) play the decks rebalanced by Netska."},
         [O_FPS] = {"Frame rate", "50 is the European original, 60 the game's own 60 Hz mode. Walking speed follows at the next area."},
         [O_FULLSCREEN] = {"Fullscreen", "Fills the screen the window is on."},
         [O_WINDOW] = {"Window size", "The window's size in steps of the PlayStation's 320x240, centred on its screen."},

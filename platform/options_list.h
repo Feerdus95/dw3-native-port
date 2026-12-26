@@ -133,6 +133,7 @@ OPTION(TURN_ORDER, "turn_order", K_BOOL, g_turn_order, 0, 0, 1, 1)
 OPTION(CARD_AUTO_WIN, "card_auto_win", K_BOOL, g_card_auto_win, 0, 0, 1, 1)
 OPTION(CARD_RANDOM_HANDS, "card_random_hands", K_BOOL, g_card_random_hands, 0, 0, 1, 1)
 OPTION(CARD_FAIR_DRAW, "card_fair_draw", K_BOOL, g_card_fair_draw, 0, 0, 1, 1)
+OPTION(CARD_REBALANCE, "card_rebalance", K_BOOL, g_card_rebalance, 0, 0, 1, 1)
 OPTION(TAMER_LEVEL, "tamer_level", K_BOOL, g_tamer_level, 0, 0, 1, 1)
 #undef OPTION
 #undef OPTION_OWN

@@ -255,6 +255,7 @@ const Lang LANG_DE = {
         [O_CARD_AUTO_WIN] = {"Kartenkämpfe gewinnen", "Jeder Kartenkampf ist mit dem Beginn gewonnen, samt Preis. Kein Ordner wird gewählt, keine Karte gespielt."},
         [O_CARD_RANDOM_HANDS] = {"Zufällige Gegnerhand", "Das Deck des Gegners wird gemischt wie deins, statt immer dieselben Karten zu ziehen."},
         [O_CARD_FAIR_DRAW] = {"Faires Unentschieden", "HP gehen unter 0 (-1 schlägt -6). Eine unentschiedene Runde zählt für niemanden und wird wiederholt."},
+        [O_CARD_REBALANCE] = {"Netskas Decks", "Die letzten sechs Kartenduellanten (Duel Island, LV 87-92) spielen die von Netska neu ausbalancierten Decks."},
         [O_FPS] = {"Bildrate", "50 ist das europäische Original, 60 der eigene 60-Hz-Modus des Spiels. Das Lauftempo passt sich im nächsten Gebiet an."},
         [O_FULLSCREEN] = {"Vollbild", "Füllt den Bildschirm, auf dem das Fenster ist."},
         [O_WINDOW] = {"Fenstergröße", "Die Fenstergröße in Vielfachen der 320x240 der PlayStation, mittig auf dem Bildschirm."},
