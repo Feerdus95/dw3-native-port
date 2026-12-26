@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Sprite skins**: draw your own characters for the fields, Junior included. `dw2003.exe --export-sprites` writes every character's sheet into `data/sprite_sheets`; paint over it and drop it in `data/mods/sprites` (`0B.png`), or in `data/mods/sprites/junior` for Junior and pick it in Options > Interface. Requested by Fiore, jaomentos and Netska.
+
 ## v2.4.2
 
 - **Classic-edit works again after updating from a version before 2.4.0**: a file left behind by the old version stopped the whole theme from loading, and choosing it did nothing. It also took away the minimap and the other extras of the Original interface. Reported by Netska.

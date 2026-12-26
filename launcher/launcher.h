@@ -104,6 +104,7 @@ int binds_selftest(void);
 
 /* game.c: other programs. None is ever stopped from here. */
 bool game_start(void);
+void sprites_export(void);
 bool game_running(void);
 bool game_x64(void); /* dw2003.exe is the 64-bit build: the renderer and Direct3D 12's extras are offered */
 bool game_ended(int *code); /* once, when it ends */

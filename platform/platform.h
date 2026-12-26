@@ -293,6 +293,10 @@ extern int g_battle_form_name; /* battle_form_name = 1: the battle HUD names the
 extern int g_battle_quick_messages; /* battle_quick_messages = 1: the battle's messages close by themselves (mods.c) */
 extern int g_battle_cursor_memory; /* battle_cursor_memory = 1: the command menu opens on the last turn's command (mods.c) */
 extern int g_menu_wrap;      /* menu_wrap = 1: a menu's cursor goes round at its ends (mods.c) */
+extern int g_junior_skin;    /* junior_skin = N: the Nth sheet of data/mods/sprites/junior (sprite_skins.c) */
+int native_junior_skins(void);
+void native_junior_skin_name(int n, char *out, size_t size);
+int native_export_sprites(const char *which); /* sprite_skins.c: how many */
 extern int g_ff_menu_speed;  /* ff_menu_speed = 1: menus repeat at their normal pace in fast forward (mods.c) */
 extern int g_skip_press_start; /* skip_press_start = 1: no PRESS START on the title (mods.c) */
 extern int g_skip_scenes;      /* skip_scenes = 1: square held skips the cutscenes' dialogues (mods.c) */

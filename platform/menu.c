@@ -233,6 +233,13 @@ void menu_value(int item, char *out, size_t size) {
         SDL_snprintf(out, size, "%s", g_ui_theme); /* another folder, from native.ini */
         return;
     }
+    case O_JUNIOR_SKIN:
+        if (v == 0 || v > native_junior_skins()) {
+            SDL_snprintf(out, size, "%s", l->s[S_OFF]);
+        } else {
+            native_junior_skin_name(v, out, size);
+        }
+        return;
     case O_DV_INDICATOR: SDL_snprintf(out, size, "%s", l->s[v == 2 ? S_DV_NUMBER : v == 1 ? S_DV_BAR : S_DV_BOTH]); return;
     case O_FPS: SDL_snprintf(out, size, NTSC_MODE ? "60 Hz" : "50 Hz"); return;
     case O_DISPLAY_FPS: { /* and what the screen takes of it */
@@ -401,6 +408,12 @@ static void change(int item, int dir) {
         }
         SDL_strlcpy(g_ui_theme, THEMES[i], sizeof g_ui_theme);
         ui_game_reload();
+        break;
+    }
+    case O_JUNIOR_SKIN: { /* off, then each sheet there is */
+        int n = native_junior_skins() + 1;
+
+        g_junior_skin = (SDL_min(g_junior_skin, n - 1) + (dir < 0 ? n - 1 : 1)) % n;
         break;
     }
     case O_DV_INDICATOR: g_dv_indicator = (g_dv_indicator + (dir < 0 ? 2 : 1)) % 3; break;

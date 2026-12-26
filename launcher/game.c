@@ -131,6 +131,18 @@ bool game_start(void)
     return s_game != NULL;
 }
 
+/* the game writes the field characters' sheets (sprite_skins.c) and the folder opens */
+void sprites_export(void)
+{
+    char exe[1200], dir[1200];
+    path_in_root(exe, sizeof exe, "dw2003.exe");
+    const char *args[] = {exe, "--export-sprites", NULL};
+    if (process_wait(args, SDL_GetBasePath()) == 0) {
+        SDL_snprintf(dir, sizeof dir, "%s/sprite_sheets", path_data());
+        SDL_OpenURL(dir);
+    }
+}
+
 bool game_running(void) { return s_game != NULL; }
 
 /* The machine in dw2003.exe's PE header, read once */

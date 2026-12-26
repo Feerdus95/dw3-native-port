@@ -193,6 +193,7 @@ void activate(int id)
     case S_DS_DLL: ds_dll_activate(); break;
     case S_DLSS_DLL: dlss_dll_activate(); break;
     case S_WG: wg_activate(); break;
+    case S_SPRITES: sprites_export(); break;
     case S_CHECK:
         if (tools_busy()) { /* the check would write what the download reads */
             g_app.note = L->s[S_T_BUSY];

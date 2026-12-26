@@ -281,6 +281,12 @@ int main(int argc, char **argv) {
     if (argc == 3 && SDL_strcmp(argv[1], "--check-ui") == 0) { /* a theme folder read and checked as the game would; the exit code is its error count */
         return ui_game_check(argv[2], ui_print_line) != 0;
     }
+    if ((argc == 2 || argc == 3) && SDL_strcmp(argv[1], "--export-sprites") == 0) {
+        int n = native_export_sprites(argc == 3 ? argv[2] : NULL);
+
+        printf("%d sheets in %s/sprite_sheets\n", n, data_dir());
+        return n == 0;
+    }
     native_mods_load(); /* data/mods/digimon/<name>/digimon.json, before the tables take them */
     if (argc == 2 && SDL_strcmp(argv[1], "--check-mods") == 0) {
         return check_mods_cli();
