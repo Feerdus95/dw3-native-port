@@ -227,10 +227,16 @@
  
      initSpriteDrawer(&sprite);
      sprite.setLayerId(shop->layer, 7);
-@@ -73,13 +253,31 @@
+@@ -73,13 +253,37 @@
          shop->scrollWait = 1;
      }
      sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 8, shop->scroll, shop->scroll);
++#ifdef NATIVE
++    if (native_field_margin() != 0) { /* widescreen: the pattern repeats every 96, over the sides too */
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 8, shop->scroll - 96, shop->scroll);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 8, shop->scroll + 96, shop->scroll);
++    }
++#endif
 +#ifdef NATIVE
 +    if (native_ui_hides("cards_shop")) { /* the theme draws the panels: only the background stays */
 +        pushShop(shop, win);
@@ -259,7 +265,7 @@
          if (shop->fades[0].level != ONE) {
              sprite.setPivot(0x140, 0x1D);
          }
-@@ -90,7 +288,12 @@
+@@ -90,7 +294,12 @@
              sprite.setScale(shop->fades[1].level, ONE, ONE);
              sprite.setPivot(0x140, 0x49);
          }
@@ -272,7 +278,7 @@
          if (shop->fades[1].level != ONE) {
              sprite.setPivot(0x140, 0xD2);
          }
-@@ -101,7 +304,11 @@
+@@ -101,7 +310,11 @@
              sprite.setScale(shop->fades[2].level, ONE, ONE);
              sprite.setPivot(0x140, 0x77);
          }
@@ -284,7 +290,7 @@
      }
  }
  
-@@ -116,9 +323,15 @@
+@@ -116,9 +329,15 @@
              shop->cursor = 0;
          }
      } else if (PAD_PRESSED(PAD_DOWN) || PAD_REPEATED(PAD_DOWN)) {
@@ -300,7 +306,7 @@
      }
      if (cursor != shop->cursor) {
          SOUND.playSound(SOUND_CURSOR);
-@@ -141,7 +354,23 @@
+@@ -141,7 +360,23 @@
      s32 i;
  
      shop->step = 1;
@@ -324,7 +330,7 @@
      case 0:
      default:
          win->dialog = (Task *)STCRDSHP_createBuy(shop, shop->shop);
-@@ -206,6 +435,13 @@
+@@ -206,6 +441,13 @@
      case 1:
          if (STCRDSHP_funcs.updateFade(&shop->fades[0]) != 0) {
              STCRDSHP_showTitle(shop, win, 1);
@@ -338,7 +344,7 @@
              STCRDSHP_funcs.startFade(&shop->fades[1], 1);
              shop->substate++;
          }
-@@ -225,6 +461,17 @@
+@@ -225,6 +467,17 @@
          STCRDSHP_startOption(shop, win);
          break;
      case 11:
@@ -356,7 +362,7 @@
          if (win->dialog == NULL) {
              shop->substate = 1;
          }
-@@ -238,6 +485,11 @@
+@@ -238,6 +491,11 @@
      case 21:
          if (STCRDSHP_funcs.updateFade(&shop->fades[2]) != 0) {
              win->message->setString(win->message, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 0x15);
@@ -368,7 +374,7 @@
              shop->substate++;
          }
          break;
-@@ -318,6 +570,12 @@
+@@ -318,6 +576,12 @@
      case TASK_DONE:
          break;
      case TASK_KILL:
@@ -381,7 +387,7 @@
          if (shop->toDeckEditor != 0) {
              GAME.funcs.requestMode(MODE_DECK_EDITOR, GAME.funcs.getModeArg());
          } else {
-@@ -348,9 +606,17 @@
+@@ -348,9 +612,17 @@
      if (shop->title == 0) {
          shop->title = 0x1F;
      }
@@ -399,7 +405,7 @@
      FILE_CACHE.request(FILE_CARD_DATA);
      FILE_CACHE.request(FILE_CARD_DATA + 1);
      FILE_CACHE.request(FILE_CARD_DATA + 2);
-@@ -424,12 +690,29 @@
+@@ -424,12 +696,29 @@
  
      for (i = 0; STCRDSHP_prices[i].card != 0; i++) {
          if (STCRDSHP_prices[i].card == card) {

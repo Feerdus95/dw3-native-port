@@ -161,7 +161,10 @@ int gte_widescreen(void) {
 
 /* The pixels the field shows past each side of the 320, 0 when not on the field (FIELDSTG, modes 0x2xx and 0x3xx) */
 int native_field_margin(void) {
-    return g_widescreen && ((unsigned)((getMode() >> 8) - 2) < 2 || g_card_wide) ? 54 : 0;
+    int m = getMode() >> 8;
+
+    /* the field, the item shop and the card shop: the game draws their sides itself */
+    return g_widescreen && ((unsigned)(m - 2) < 2 || m == 0xF || m == 0x13 || g_card_wide) ? 54 : 0;
 }
 
 static int s_battle;

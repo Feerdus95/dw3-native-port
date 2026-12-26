@@ -121,3 +121,16 @@
      sprite.setLayerId(shop->layer, 7);
      if (shop->bgTick != 0) {
          shop->bgScroll++;
+@@ -53,6 +143,12 @@
+     }
+     sprite.setScale(ONE, ONE, ONE);
+     sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x14, shop->bgScroll, shop->bgScroll);
++#ifdef NATIVE
++    if (native_field_margin() != 0) { /* widescreen: the pattern repeats every 96, over the sides too */
++        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x14, shop->bgScroll - 96, shop->bgScroll);
++        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x14, shop->bgScroll + 96, shop->bgScroll);
++    }
++#endif
+ }
+ 
+ /* Opens the shop's panels, then up/down and cross pick buy or sell and run that

@@ -45,66 +45,6 @@
    "children": [
     {
      "type": "group",
-     "id": "bg_left",
-     "x": 0,
-     "y": 0,
-     "w": 53,
-     "h": 240,
-     "clip": true,
-     "children": [
-      {
-       "type": "nine",
-       "id": "bg_left_tile",
-       "src": "disc:shop/bg",
-       "x": -139,
-       "y": -96,
-       "w": 576,
-       "h": 336,
-       "slice": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "filter": "nearest",
-       "tile": true,
-       "x_bind": "cardshop.scroll",
-       "y_bind": "cardshop.scroll"
-      }
-     ]
-    },
-    {
-     "type": "group",
-     "id": "bg_right",
-     "x": 373,
-     "y": 0,
-     "w": 53,
-     "h": 240,
-     "clip": true,
-     "children": [
-      {
-       "type": "nine",
-       "id": "bg_right_tile",
-       "src": "disc:shop/bg",
-       "x": -128,
-       "y": -96,
-       "w": 576,
-       "h": 336,
-       "slice": [
-        0,
-        0,
-        0,
-        0
-       ],
-       "filter": "nearest",
-       "tile": true,
-       "x_bind": "cardshop.scroll",
-       "y_bind": "cardshop.scroll"
-      }
-     ]
-    },
-    {
-     "type": "group",
      "id": "head",
      "x": 0,
      "y": 0,
