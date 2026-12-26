@@ -6,6 +6,7 @@
 #include <stdarg.h>
 #include "platform.h"
 #include "ui_game.h"
+#include "../include/native_ui_cards_duel.h"
 #include "../include/native_ui.h"
 #include "../include/native_ui_field.h"
 #include "../include/native_ui_minimap.h"
@@ -244,6 +245,8 @@ static void sync_prompts(void) {
 }
 
 /* a screen of the field menu or of the card games is up or closing (their names start with "field_" or "cards_"): the 16:9 view holds until its last animation */
+int getMode(void); /* main/game/state.c */
+
 static int field_screen_up(void) {
     int i, n = ui_screen_count(s_theme);
 
@@ -294,6 +297,7 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
         if (s_sample) native_ui_log("frame %d no theme", s_frame);
         return NULL;
     }
+    g_card_wide = getMode() >> 8 == 7 && native_ui_duel_wide(); /* MODE_CARD_GAME */
     if (s_sample) log_screens();
     sync_prompts();
     for (a = 0; a < s_nad; a++) {
@@ -302,7 +306,7 @@ const UiDrawList *ui_game_frame(int win_w, int win_h, const int vp[4]) {
     dim_screens();
     v.x = (float)vp[0], v.y = (float)vp[1], v.w = (float)vp[2], v.h = (float)vp[3];
     v.win_w = win_w, v.win_h = win_h, v.wide = gte_widescreen();
-    if (v.wide && !gte_in_battle()) { /* the field's 16:9 picture: the theme as over a 4:3 one, its middle */
+    if (v.wide && !gte_in_battle() && !g_card_wide) { /* the field's 16:9 picture: the theme as over a 4:3 one, its middle */
         v.x += v.w / 8, v.w *= 0.75f, v.wide = 0;
     }
     if (!v.wide && g_widescreen && field_screen_up()) {

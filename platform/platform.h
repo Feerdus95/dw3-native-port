@@ -171,6 +171,7 @@ extern int g_smooth_3d;     /* smooth_3d = 0: the 3D's textures by their nearest
 extern int g_sharpen, g_brightness, g_gamma, g_saturation; /* the post-process pass (gl.c): 0 to 10; -10 to 10 */
 extern int g_scanlines, g_integer_scale; /* scanlines = 0 to 10, integer_scale = 0/1 (gl.c) */
 extern int g_smaa, g_fsr, g_up_mode; /* smaa, fsr = 0/1: SMAA over the picture, FSR 1's upscaling to the window (gl.c) */
+extern int g_card_wide;      /* gte.c: the card battle shown 16:9 as the field is */
 extern int g_widescreen;     /* widescreen = 1: battles 16:9, the window too (gte.c) */
 void gte_motion_enable(void); /* FSR 3.1 asks for the motion (gte.c) */
 int gfx_scale_tied(void);   /* 1: the upscaler mode sets the render size, not Resolution (FSR 3.1, DLSS) */

@@ -4,7 +4,7 @@
 
 - **WarGreymon's attacks are kept up to date**: when a new version changes them, the launcher makes them again by itself from the disc used last time. For files made before this, *Get WarGreymon attacks* shows "Update": pick your disc once more.
 - **Widescreen covers the field too** (experimental). The option that was "Widescreen battles" is now "Widescreen": the map shows a third more at the sides, and a map narrower than the screen has black there. Asked by Dukemon1627 (#38).
-- **Card battle: Start opens the battle menu too**, where Surrender is, as Circle always did, and in the Classic-edit interface "Menu" with its button joins the hand's hint in one bar under the cards whenever it can be opened. The bar no longer covers your HP and AP. That menu now opens over the board instead of clearing it, without its Cancel row (Triangle closes it); Hand, Field and Trash take you back to where you were when you leave them.
+- **Card battle: Start opens the battle menu too**, where Surrender is, as Circle always did, and in the Classic-edit interface "Menu" with its button joins the hand's hint in one bar under the cards whenever it can be opened. The bar no longer covers your HP and AP. That menu now opens over the middle of the board instead of clearing it, with its buttons at the foot and without its Cancel row (Triangle closes it); questions show their Accept button too; Hand, Field and Trash take you back to where you were when you leave them. With widescreen on, the card battle's picture is 16:9 and its background fills it.
 
 ## v2.3.1
 

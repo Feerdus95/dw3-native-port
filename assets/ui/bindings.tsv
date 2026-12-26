@@ -815,6 +815,12 @@ cardgame.menu_item[].label	text	0	0	A row: Hand, Field, Trash, Surrender
 cardgame.bar_on	number	0	1	1: the button bar is up (the hand's hint, the battle menu's button)
 cardgame.bar	text	0	0	The bar up to Start's picture: the hand's hint, and Start's name when it has no picture
 cardgame.bar_tail	text	0	0	The bar after Start's picture: the word for Menu; empty when the menu can't be opened
+cardgame.accept_word	text	0	0	The menu's accept button's word
+cardgame.accept_img	image	0	0	Cross's prompt as a picture
+cardgame.back_word	text	0	0	The menu's close button's word
+cardgame.back_img	image	0	0	Triangle's prompt as a picture
+cardgame.q_word	text	0	0	A question: the accept word at the bar's start; empty otherwise
+cardgame.q_img	image	0	0	A question: Cross's picture; none otherwise
 cardgame.start_img	image	0	0	Start's prompt as a picture, the one of the rest of the menus
 minimap.smooth	image	0	0	The map round the player, 72 x 54 units and a unit round it for the sensor's line, smooth (222 x 168 pixels)
 minimap.pixel	image	0	0	The map round the player in the Tree Boots' radar's look, 70 x 56 units, a pixel each

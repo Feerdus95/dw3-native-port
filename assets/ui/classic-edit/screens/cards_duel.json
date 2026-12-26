@@ -2397,13 +2397,23 @@
           ],
           "children": [
             {
+              "type": "rect",
+              "id": "w_menu_dim",
+              "x": 0,
+              "y": 0,
+              "w": 426,
+              "h": 240,
+              "fill": "#000000",
+              "opacity": 0.35
+            },
+            {
               "type": "nine",
               "id": "frame",
               "src": "frames/g2_list_techs.png",
-              "x": 84,
-              "y": 56,
+              "x": 138,
+              "y": 64,
               "w": 150,
-              "h": 76,
+              "h": 104,
               "slice": [
                 10,
                 10,
@@ -2418,10 +2428,23 @@
               "list": "cardgame.menu_item",
               "component": "cg_menu_row",
               "max": 4,
-              "x": 88,
-              "y": 64,
+              "x": 146,
+              "y": 72,
               "layout": "column",
               "gap": 0
+            },
+            {
+              "type": "text",
+              "id": "w_menu_keys",
+              "x": 138,
+              "y": 145,
+              "w": 150,
+              "h": 14,
+              "text": "{img:cardgame.accept_img}{cardgame.accept_word}   {img:cardgame.back_img}{cardgame.back_word}",
+              "font": "f1",
+              "size": 12,
+              "color": "$tag",
+              "align": "center"
             }
           ]
         },
@@ -2442,14 +2465,26 @@
           ],
           "filter": "nearest",
           "visible": "cardgame.bar_on == 1",
-          "text": "{cardgame.bar}{img:cardgame.start_img}{cardgame.bar_tail}",
+          "text": "{img:cardgame.q_img}{cardgame.q_word}{cardgame.bar}{img:cardgame.start_img}{cardgame.bar_tail}",
           "font": "f1",
           "size": 12,
           "states": [
             {
               "when": "cardgame.top == 2 && cardgame.msg_y == 138",
               "set": {
-                "y": 66
+                "y": 123
+              }
+            },
+            {
+              "when": "cardgame.top == 2 && cardgame.msg_y == 96",
+              "set": {
+                "y": 81
+              }
+            },
+            {
+              "when": "cardgame.top == 2 && cardgame.msg_y == 50",
+              "set": {
+                "y": 35
               }
             }
           ]
@@ -2461,7 +2496,7 @@
           "y": 155,
           "w": 426,
           "h": 14,
-          "text": "{cardgame.bar}{img:cardgame.start_img}{cardgame.bar_tail}",
+          "text": "{img:cardgame.q_img}{cardgame.q_word}{cardgame.bar}{img:cardgame.start_img}{cardgame.bar_tail}",
           "font": "f1",
           "size": 12,
           "color": "$tag",
@@ -2471,7 +2506,19 @@
             {
               "when": "cardgame.top == 2 && cardgame.msg_y == 138",
               "set": {
-                "y": 71
+                "y": 128
+              }
+            },
+            {
+              "when": "cardgame.top == 2 && cardgame.msg_y == 96",
+              "set": {
+                "y": 86
+              }
+            },
+            {
+              "when": "cardgame.top == 2 && cardgame.msg_y == 50",
+              "set": {
+                "y": 40
               }
             }
           ]
@@ -3036,10 +3083,10 @@
               "type": "nine",
               "id": "frame",
               "src": "frames/g2_list_techs.png",
-              "x": 4,
-              "y": 56,
-              "w": 140,
-              "h": 76,
+              "x": 80,
+              "y": 64,
+              "w": 160,
+              "h": 104,
               "slice": [
                 10,
                 10,
@@ -3054,10 +3101,23 @@
               "list": "cardgame.menu_item",
               "component": "cg_menu_row_n",
               "max": 4,
-              "x": 8,
-              "y": 64,
+              "x": 88,
+              "y": 72,
               "layout": "column",
               "gap": 0
+            },
+            {
+              "type": "text",
+              "id": "n_menu_keys",
+              "x": 80,
+              "y": 145,
+              "w": 160,
+              "h": 14,
+              "text": "{img:cardgame.accept_img}{cardgame.accept_word}   {img:cardgame.back_img}{cardgame.back_word}",
+              "font": "f1",
+              "size": 12,
+              "color": "$tag",
+              "align": "center"
             }
           ]
         },
@@ -3078,7 +3138,7 @@
           ],
           "filter": "nearest",
           "visible": "cardgame.bar_on == 1",
-          "text": "{cardgame.bar}{img:cardgame.start_img}{cardgame.bar_tail}",
+          "text": "{img:cardgame.q_img}{cardgame.q_word}{cardgame.bar}{img:cardgame.start_img}{cardgame.bar_tail}",
           "font": "f1",
           "size": 12,
           "states": [
@@ -3097,7 +3157,7 @@
           "y": 117,
           "w": 320,
           "h": 14,
-          "text": "{cardgame.bar}{img:cardgame.start_img}{cardgame.bar_tail}",
+          "text": "{img:cardgame.q_img}{cardgame.q_word}{cardgame.bar}{img:cardgame.start_img}{cardgame.bar_tail}",
           "font": "f1",
           "size": 12,
           "color": "$tag",

@@ -1,6 +1,19 @@
 --- a/src/cardgame/card_battle/windows.c
 +++ b/src/cardgame/card_battle/windows.c
-@@ -52,6 +52,21 @@
+@@ -34,6 +34,12 @@
+     drawer.setClutRow(row);
+     x = (screen->time >> 1) & 0x3F;
+     drawer.draw(FILE_CACHE.getEntry(FILE_CARDGAME_TIMS << 16 | 3), 0, x, x);
++#ifdef NATIVE /* widescreen: one period of the pattern more on each side */
++    if (native_field_margin() != 0) {
++        drawer.draw(FILE_CACHE.getEntry(FILE_CARDGAME_TIMS << 16 | 3), 0, x - 0x40, x);
++        drawer.draw(FILE_CACHE.getEntry(FILE_CARDGAME_TIMS << 16 | 3), 0, x + 0x40, x);
++    }
++#endif
+ }
+ 
+ /* Draws a number with the TIM archive's digits, seven pixels apart, without
+@@ -52,6 +58,21 @@
          drawer.setScale(number->scaleX, number->scaleY, 0x1000);
      }
      value = number->value;
@@ -22,7 +35,7 @@
      for (i = 0; i < number->digits; i++) {
          digit = value % 10;
          if (i == 0 || number->leadingZeros != 0 || digit != 0 || value / 10 != 0) {
-@@ -66,12 +81,24 @@
+@@ -66,12 +87,24 @@
  void CARDGAME_drawGauge(CardScreen *screen, CardScreenItems *items, s32 index, CardGauge *p) {
      SpriteDrawer drawer;
  
@@ -47,7 +60,7 @@
  }
  
  /* Grows (state 1), holds (2) or shrinks (3) a gauge, and draws it */
-@@ -142,6 +169,9 @@
+@@ -142,6 +175,9 @@
  void CARDGAME_drawWindowFrame(CardScreen *screen, CardScreenItems *items, CardWindow *window) {
      s32 offset = 0;
  
@@ -57,7 +70,7 @@
      if (window->layout == 2 && window->numbers[2] == 1) {
          offset = 0x45;
      }
-@@ -272,6 +302,9 @@
+@@ -272,6 +308,9 @@
              if (window->value == 0x1F4) {
                  if (window->numbers[2] == 0) {
                      window->value = 0x2A;

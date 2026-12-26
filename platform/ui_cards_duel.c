@@ -12,6 +12,10 @@
 
 #define SHOW_MS 80 /* the screen outlives its last push by this */
 #define PAD_BIT_START 3
+#define PAD_BIT_TRIANGLE 12
+#define PAD_BIT_CROSS 14
+#define NATIVE_PACKS_BACK_TEXT 247
+#define NATIVE_PACKS_ACCEPT_TEXT 502
 #define NATIVE_PACKS_MENU_TEXT 563 /* "Menu", in native_packs_text */
 
 typedef struct {
@@ -32,6 +36,7 @@ static struct {
     char menu_label[5][32];
     int bar_on;
     char bar[140], bar_tail[32]; /* the button bar: what goes before Start's picture and after it */
+    char accept_word[24], back_word[24], q_word[24]; /* beside their buttons' pictures: the menu's, and a question's in the bar */
 } s;
 static int s_menu_listen;
 int g_card_menu_hidden;
@@ -146,7 +151,15 @@ void native_ui_cards_duel(const NativeUiDuel *d) {
         SDL_snprintf(s.bar, sizeof s.bar, "%s%s%s", s.hint, menu && s.hint[0] != 0 ? "  " : "",
                      menu && ui_prompt_tex(PAD_BIT_START) == NULL ? "Start" : "");
         SDL_snprintf(s.bar_tail, sizeof s.bar_tail, "%s%s", menu ? " " : "", menu ? word : "");
-        s.bar_on = !d->menu && (menu || s.hint[0] != 0);
+        s.bar_on = !d->menu && (menu || s.hint[0] != 0 || s.top == 2);
+        own_text(d->lang, NATIVE_PACKS_BACK_TEXT, word, sizeof word);
+        SDL_snprintf(s.back_word, sizeof s.back_word, " %s", word);
+        own_text(d->lang, NATIVE_PACKS_ACCEPT_TEXT, word, sizeof word);
+        SDL_snprintf(s.accept_word, sizeof s.accept_word, " %s", word);
+        SDL_snprintf(s.q_word, sizeof s.q_word, "%s%s", s.top == 2 ? s.accept_word : "", s.top == 2 && menu ? "   " : "");
+    }
+    if (d->menu) {
+        native_ui_dim(110);
     }
     s.menu = d->menu, s.menu_rows = 0;
     if (d->menu_row != 3) s.menu_row = d->menu_row > 3 ? 3 : d->menu_row; /* 3 is Cancel, left out (Triangle closes the menu) */
@@ -156,7 +169,7 @@ void native_ui_cards_duel(const NativeUiDuel *d) {
     }
 }
 
-enum { K_NUM, K_STR, K_ROWS, K_START };
+enum { K_NUM, K_STR, K_ROWS, K_START, K_ACCEPT, K_BACK, K_Q };
 
 #define O(f) offsetof(__typeof__(s), f)
 /* name, type, min, max, what it is, how it is read, offset, stride, rows */
@@ -221,6 +234,12 @@ enum { K_NUM, K_STR, K_ROWS, K_START };
     X("cardgame.bar_on", UI_T_NUM, 0, 1, "1: the button bar is up (the hand's hint, the battle menu's button)", K_NUM, O(bar_on), 0, 0) \
     X("cardgame.bar", UI_T_STR, 0, 0, "The bar up to Start's picture: the hand's hint, and Start's name when it has no picture", K_STR, O(bar), 0, 0) \
     X("cardgame.bar_tail", UI_T_STR, 0, 0, "The bar after Start's picture: the word for Menu; empty when the menu can't be opened", K_STR, O(bar_tail), 0, 0) \
+    X("cardgame.accept_word", UI_T_STR, 0, 0, "The menu's accept button's word", K_STR, O(accept_word), 0, 0) \
+    X("cardgame.accept_img", UI_T_IMG, 0, 0, "Cross's prompt as a picture", K_ACCEPT, 0, 0, 0) \
+    X("cardgame.back_word", UI_T_STR, 0, 0, "The menu's close button's word", K_STR, O(back_word), 0, 0) \
+    X("cardgame.back_img", UI_T_IMG, 0, 0, "Triangle's prompt as a picture", K_BACK, 0, 0, 0) \
+    X("cardgame.q_word", UI_T_STR, 0, 0, "A question: the accept word at the bar's start; empty otherwise", K_STR, O(q_word), 0, 0) \
+    X("cardgame.q_img", UI_T_IMG, 0, 0, "A question: Cross's picture; none otherwise", K_Q, 0, 0, 0) \
     X("cardgame.start_img", UI_T_IMG, 0, 0, "Start's prompt as a picture, the one of the rest of the menus", K_START, 0, 0, 0)
 
 #define DEF(name, type, lo, hi, desc, kind, off, stride, rows) {name, type, lo, hi, desc},
@@ -242,6 +261,9 @@ static int get(int id, const int idx[2], UiValue *o) {
     case K_STR: o->str = base + META[id].off + (size_t)r * META[id].stride; return 1;
     case K_ROWS: o->num = s.menu_rows; return 1;
     case K_START: o->img = ui_prompt_tex(PAD_BIT_START); return 1;
+    case K_ACCEPT: o->img = ui_prompt_tex(PAD_BIT_CROSS); return 1;
+    case K_BACK: o->img = ui_prompt_tex(PAD_BIT_TRIANGLE); return 1;
+    case K_Q: o->img = s.top == 2 ? ui_prompt_tex(PAD_BIT_CROSS) : NULL; return 1;
     }
     return 0;
 }

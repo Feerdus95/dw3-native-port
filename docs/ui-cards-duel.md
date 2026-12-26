@@ -40,7 +40,8 @@ Two layouts, by the view: 16:9 (`wide` group) and 4:3 (`narrow`).
 - One top window replaces the opponent's strip while it is up: a message (1-3 lines: a phase title over its text, the score, a prize, the
   challenger), a question (title + two answers, cursor ball, first answer grey for prompt 3), or a card's info (header, button hint,
   name, level, small cube + points, AP / HP or the effect / "No cards.").
-- The battle menu: a 5-row list on the left (16:9: beside the side column); the player's strip is hidden while it is up (4:3 only).
+- The battle menu: 4 rows and its buttons, in the middle of the board over a dimmed picture; the player's strip is hidden while it is up (4:3 only).
+- 16:9: the game's picture itself is 16:9 (as the field's, `native_field_margin`), its scrolling background drawn over the sides too.
 - "Choose a folder" (window 5, 0x41) is left to the folder screen (`cards_deck_folders`).
 
 ## Pictures
@@ -64,7 +65,8 @@ Two layouts, by the view: 16:9 (`wide` group) and 4:3 (`narrow`).
 | option[0-1], choice, grey1, place | a question's answers; `place` is the game's window place (L1/R1 move it between 0 and 2) |
 | header, hint, name, level, count_on, count, color, stats, ap, hp, text[0-1] | card info |
 | menu, menu_row, menu_item (list), menu_item[].label | battle menu |
-| bar_on, bar, start_img, bar_tail | the button bar ("{bar}{img:start_img}{bar_tail}"): the hand's hint, then "Menu" with Start's prompt while the game reads a button that opens the battle menu (Circle or Start) |
+| bar_on, q_img, q_word, bar, start_img, bar_tail | the button bar: "Accept" with Cross on a question (sitting on its window), the hand's hint, then "Menu" with Start's prompt while the game reads a button that opens the battle menu (Circle or Start) |
+| accept_img, accept_word, back_img, back_word | the battle menu's footer (Cross, Triangle) |
 
 ## Test (in game, theme classic-edit, 16:9 and 4:3)
 Start a card battle: both strips slide in with numbers, cubes and wins; play a round (phase titles with their text, Calumon / first turn,

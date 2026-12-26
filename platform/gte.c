@@ -146,6 +146,7 @@ enum { ST_FACED, ST_CULLED, ST_NONE, ST_VALUE, ST_STALE, ST_NEAR, ST_CLAMP };
    stretched; on the field all of it is narrowed as it is drawn (gpu_draw.c)
    and the game draws the map's sides too (native_field_margin) */
 int g_widescreen;
+int g_card_wide; /* a card battle whose theme fills the 16:9 picture: narrowed as the field's (ui_game.c) */
 static int s_wide; /* a battle's */
 static int s_wide_picture;
 int getMode(void); /* main/game/state.c */
@@ -160,7 +161,7 @@ int gte_widescreen(void) {
 
 /* The pixels the field shows past each side of the 320, 0 when not on the field (FIELDSTG, modes 0x2xx and 0x3xx) */
 int native_field_margin(void) {
-    return g_widescreen && (unsigned)((getMode() >> 8) - 2) < 2 ? 54 : 0;
+    return g_widescreen && ((unsigned)((getMode() >> 8) - 2) < 2 || g_card_wide) ? 54 : 0;
 }
 
 static int s_battle;
