@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Classic-edit works again after updating from a version before 2.4.0**: a file left behind by the old version stopped the whole theme from loading, and choosing it did nothing. It also took away the minimap and the other extras of the Original interface. Reported by Netska.
+
 - **Button icons keep their shape in widescreen** (Original interface): inside the game's own text they were a third wider than tall. Reported by Netska.
 
 ## v2.4.1
