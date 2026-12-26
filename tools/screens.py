@@ -31,8 +31,33 @@ def press(*steps):
 
 MENU = ["triangle", ("down", 30), ("down", 30), ("down", 30), ("down", 60)]  # the field menu, on STATUS
 
+def field_menu(row, *then):
+    """the field menu's row (0 ITEMS, 1 SORT, 2 MAP, 3 TECHNIQUES, 4 STATUS, 5 CARD FOLDERS, 6 QUIT) chosen"""
+    return press("triangle", *[("down", 30)] * row, "cross", *then)
+
+
 # name: mode, (DW3_PRESS, the vsync after the last one), captures before it
 SCREENS = {
+    "sort": (0x1000, field_menu(1), 1),
+    "sort_pick": (0x1000, field_menu(1, "cross"), 1),
+    "map": (0x1000, field_menu(2), 1),
+    "techs": (0x1000, field_menu(3, "cross"), 1),
+    "techs_list": (0x1000, field_menu(3, "cross", "cross"), 1),
+    "equip": (0x1000, field_menu(4, "cross", ("down", 60), "cross", "cross"), 2),
+    "card_folders": (0x1000, field_menu(5), 1),
+    "item_weapons": (0x1000, press(("down", 40), "cross"), 1),
+    "lab_type": (0xD00, press("down", "cross", "cross", "cross", "cross"), 2),
+    "lab_details": (0xD00, press("cross", "circle"), 2),
+    "shop_sell": (0xF00, press(("down", 40), "cross", "cross"), 2),
+    "card_booster": (0x1300, press(("down", 40), "cross", "cross"), 2),
+    "card_edit": (0x1300, press(("down", 40), ("down", 40), "cross", "cross"), 2),
+    "deck_cards": (0x400, press("cross", "cross", "cross"), 3),
+    "album_card": (0x1200, press("cross", "cross"), 1),
+    "gym_menu": (0xA00, press("cross", "cross", "cross"), 3),
+    "naming_keyboard": (0xB00, press("cross", "cross"), 1),
+    "name_choice": (0x500, press(*["cross"] * 12, ("start", 60), "cross", "cross", "cross"), 3),
+    "load_files": (0xC00, press("cross", "cross"), 2),
+    "title": (0xE00, press(), 1),
     "items": (0x1000, press(), 1),
     "item_list": (0x1000, press("cross"), 1),
     "menu": (0x1000, press("triangle"), 1),
