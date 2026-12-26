@@ -156,3 +156,83 @@
          if (info->panels[1].level != ONE) {
              sprite.setScale(info->panels[1].level, ONE, ONE);
              sprite.setPivot(0, 0x8C);
+@@ -746,6 +778,59 @@
+     }
+ }
+ 
++#ifdef NATIVE
++void STITSHOP_nativeText(TextWindow *win, char *out, s32 cap);
++
++static void pushInfo(ShopInfo *info, ShopInfoWindows *win) {
++    static NativeUiShopInfo s;
++    const unsigned char *sub[6] = {0};
++    int sublen[6] = {0};
++    char scratch[8];
++    s32 i;
++    s32 j;
++
++    __builtin_memset(&s, 0, sizeof s);
++    s.open = info->panels[0].level == ONE;
++    s.desc_open = info->panels[2].level == ONE;
++    s.stats_open = info->selling == 0 && info->panels[3].level == ONE;
++    s.party = info->partyCount;
++    s.icon = ITEM_FUNCS.getCategory(info->item);
++    STITSHOP_nativeText(win->name, s.name, sizeof s.name);
++    STITSHOP_nativeText(win->equippedLabel, s.eq_label, sizeof s.eq_label);
++    STITSHOP_nativeText(win->equipped, s.eq, sizeof s.eq);
++    STITSHOP_nativeText(win->ownedLabel, s.own_label, sizeof s.own_label);
++    STITSHOP_nativeText(win->owned, s.own, sizeof s.own);
++    STITSHOP_nativeText(win->priceLabel, s.price_label, sizeof s.price_label);
++    STITSHOP_nativeText(win->price, s.price, sizeof s.price);
++    STITSHOP_nativeText(win->desc, scratch, sizeof scratch); /* two lines: taken apart below */
++    if (win->desc->visible && win->desc->text[0].data != NULL) {
++        native_ui_field_lines(win->desc->text[0].data, sub, sublen, s.desc1, s.desc2, sizeof s.desc1);
++    }
++    STITSHOP_nativeText(win->kind, s.kind, sizeof s.kind);
++    if (info->selling == 0) {
++        STITSHOP_nativeText(win->pageHint, s.hint, sizeof s.hint);
++        for (i = 0; i < info->partyCount; i++) {
++            NativeUiShopPartner *p = &s.partner[i];
++            ShopInfoPartner *w = &win->partners[i];
++
++            STITSHOP_nativeText(w->name, p->name, sizeof p->name);
++            p->grey = w->name->palette == PALETTE_GREY;
++            for (j = 0; j < 2; j++) {
++                STITSHOP_nativeText(w->stats[j], p->arrow[j], sizeof p->arrow[j]);
++            }
++            for (j = 0; j < 8; j++) {
++                STITSHOP_nativeText(w->changes[j], p->value[j], sizeof p->value[j]);
++                p->color[j] = w->changes[j]->palette;
++            }
++            for (j = 0; s.stats_open && !p->grey && j < 6 && j < info->partners[i].changes; j++) {
++                p->icon[j] = info->partners[i].rows[j] > 0 ? info->partners[i].rows[j] + 0x24 : 0;
++            }
++        }
++    }
++    native_ui_itemshop_info(&s);
++}
++#endif
++
+ /* The details panel: counts the party, then runs the pages and draws the
+    item's icon and frames */
+ void STITSHOP_updateInfo(ShopInfo *info, ShopInfoWindows *win) {
+@@ -776,10 +861,19 @@
+     case TASK_RUN:
+         if (info->selling == 0) {
+             STITSHOP_runBuyInfo(info, win);
++#ifdef NATIVE
++            if (!native_ui_hides("field_shop"))
++#endif
+             STITSHOP_drawStatsPage(info, win);
+         } else {
+             STITSHOP_runSellInfo(info, win);
+         }
++#ifdef NATIVE
++        if (native_ui_hides("field_shop")) {
++            pushInfo(info, win);
++            break;
++        }
++#endif
+         offset = info->selling * 0x28;
+         initSpriteDrawer(&sprite);
+         sprite.setLayerId(info->layer, info->depth - 1);

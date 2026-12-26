@@ -1,0 +1,3923 @@
+{
+  "screen": "field_shop",
+  "elements": [
+    {
+      "type": "group",
+      "id": "wide",
+      "anchor": "tc",
+      "x": 0,
+      "y": 0,
+      "w": 426,
+      "h": 240,
+      "visible": "view.wide",
+      "anim": [
+        {
+          "on": "show",
+          "dur": 0.28,
+          "ease": "sine",
+          "keys": [
+            {
+              "t": 0,
+              "opacity": 0
+            },
+            {
+              "t": 1,
+              "opacity": 1
+            }
+          ]
+        },
+        {
+          "on": "hide",
+          "dur": 0.15,
+          "ease": "sine",
+          "keys": [
+            {
+              "t": 0,
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "opacity": 0
+            }
+          ]
+        }
+      ],
+      "children": [
+        {
+          "type": "group",
+          "id": "bg_left",
+          "x": 0,
+          "y": 0,
+          "w": 53,
+          "h": 240,
+          "clip": true,
+          "children": [
+            {
+              "type": "nine",
+              "id": "bg_left_tile",
+              "src": "disc:shop/itembg",
+              "x": -139,
+              "y": -96,
+              "w": 576,
+              "h": 336,
+              "slice": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "filter": "nearest",
+              "tile": true,
+              "x_bind": "itemshop.scroll",
+              "y_bind": "itemshop.scroll"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "bg_right",
+          "x": 373,
+          "y": 0,
+          "w": 53,
+          "h": 240,
+          "clip": true,
+          "children": [
+            {
+              "type": "nine",
+              "id": "bg_right_tile",
+              "src": "disc:shop/itembg",
+              "x": -128,
+              "y": -96,
+              "w": 576,
+              "h": 336,
+              "slice": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "filter": "nearest",
+              "tile": true,
+              "x_bind": "itemshop.scroll",
+              "y_bind": "itemshop.scroll"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "head",
+          "x": 0,
+          "y": 0,
+          "w": 426,
+          "h": 30,
+          "visible": "itemshop.title",
+          "children": [
+            {
+              "type": "nine",
+              "id": "title_band",
+              "src": "frames/band.png",
+              "x": 8,
+              "y": 4,
+              "w": 176,
+              "h": 24,
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ],
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "title",
+              "x": 19,
+              "y": 10,
+              "w": 156,
+              "h": 14,
+              "text": "{itemshop.title}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink",
+              "overflow": "marquee"
+            },
+            {
+              "type": "nine",
+              "id": "money_band",
+              "src": "frames/band.png",
+              "x": 306,
+              "y": 4,
+              "w": 112,
+              "h": 24,
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ],
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "money_label",
+              "x": 318,
+              "y": 11,
+              "w": 30,
+              "h": 9,
+              "text": "{itemshop.money_label}",
+              "font": "f3",
+              "size": 12,
+              "color": "#ffffff"
+            },
+            {
+              "type": "text",
+              "id": "money",
+              "x": 346,
+              "y": 11,
+              "w": 60,
+              "h": 9,
+              "text": "{itemshop.money}",
+              "font": "f3",
+              "size": 12,
+              "color": "#ffffff",
+              "align": "right"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "body",
+          "x": 53,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "children": [
+            {
+              "type": "group",
+              "id": "menu",
+              "x": 164,
+              "y": 32,
+              "w": 152,
+              "h": 48,
+              "pivot": [
+                1,
+                0.5
+              ],
+              "visible": "itemshop.buy",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.buy",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "menu_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 152,
+                  "h": 48,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel0",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 7,
+                  "w": 144,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.choice == 0"
+                },
+                {
+                  "type": "image",
+                  "id": "cur0",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 9,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.choice == 0"
+                },
+                {
+                  "type": "text",
+                  "id": "opt0",
+                  "x": 22,
+                  "y": 9,
+                  "w": 122,
+                  "h": 14,
+                  "text": "{itemshop.buy}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel1",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 23,
+                  "w": 144,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.choice == 1"
+                },
+                {
+                  "type": "image",
+                  "id": "cur1",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 25,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.choice == 1"
+                },
+                {
+                  "type": "text",
+                  "id": "opt1",
+                  "x": 22,
+                  "y": 25,
+                  "w": 122,
+                  "h": 14,
+                  "text": "{itemshop.sell}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "types",
+              "x": 164,
+              "y": 32,
+              "w": 152,
+              "h": 80,
+              "pivot": [
+                1,
+                0.5
+              ],
+              "visible": "itemshop.type0",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.type0",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "types_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 152,
+                  "h": 80,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel0",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 7,
+                  "w": 144,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.type_sel == 0"
+                },
+                {
+                  "type": "image",
+                  "id": "cur0",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 9,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.type_sel == 0"
+                },
+                {
+                  "type": "text",
+                  "id": "type0",
+                  "x": 22,
+                  "y": 9,
+                  "w": 122,
+                  "h": 14,
+                  "text": "{itemshop.type0}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel1",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 23,
+                  "w": 144,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.type_sel == 1"
+                },
+                {
+                  "type": "image",
+                  "id": "cur1",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 25,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.type_sel == 1"
+                },
+                {
+                  "type": "text",
+                  "id": "type1",
+                  "x": 22,
+                  "y": 25,
+                  "w": 122,
+                  "h": 14,
+                  "text": "{itemshop.type1}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel2",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 39,
+                  "w": 144,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.type_sel == 2"
+                },
+                {
+                  "type": "image",
+                  "id": "cur2",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 41,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.type_sel == 2"
+                },
+                {
+                  "type": "text",
+                  "id": "type2",
+                  "x": 22,
+                  "y": 41,
+                  "w": 122,
+                  "h": 14,
+                  "text": "{itemshop.type2}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel3",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 55,
+                  "w": 144,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.type_sel == 3"
+                },
+                {
+                  "type": "image",
+                  "id": "cur3",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 57,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.type_sel == 3"
+                },
+                {
+                  "type": "text",
+                  "id": "type3",
+                  "x": 22,
+                  "y": 57,
+                  "w": 122,
+                  "h": 14,
+                  "text": "{itemshop.type3}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "list_buy",
+              "x": 8,
+              "y": 30,
+              "w": 304,
+              "h": 80,
+              "pivot": [
+                0.5,
+                0
+              ],
+              "visible": "itemshop.list && itemshop.selling == 0",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.list && itemshop.selling == 0",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "list_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 304,
+                  "h": 80,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "repeat",
+                  "id": "rows",
+                  "list": "itemshop.item",
+                  "component": "is_item",
+                  "max": 14,
+                  "x": 8,
+                  "y": 6,
+                  "layout": "grid",
+                  "cols": 2,
+                  "gap": 0
+                },
+                {
+                  "type": "text",
+                  "id": "page",
+                  "x": 118,
+                  "y": 64,
+                  "w": 28,
+                  "h": 9,
+                  "text": "{itemshop.page}",
+                  "font": "f3",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "slash",
+                  "x": 147,
+                  "y": 64,
+                  "w": 10,
+                  "h": 9,
+                  "text": "{itemshop.slash}",
+                  "font": "f3",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "center"
+                },
+                {
+                  "type": "text",
+                  "id": "pages",
+                  "x": 158,
+                  "y": 64,
+                  "w": 28,
+                  "h": 9,
+                  "text": "{itemshop.pages}",
+                  "font": "f3",
+                  "size": 12,
+                  "color": "#ffffff"
+                },
+                {
+                  "type": "image",
+                  "id": "prev",
+                  "src": "disc:battle/31",
+                  "x": 20,
+                  "y": 64,
+                  "w": 8,
+                  "h": 8,
+                  "filter": "nearest",
+                  "visible": "itemshop.has_prev"
+                },
+                {
+                  "type": "image",
+                  "id": "l1_img",
+                  "x": 32,
+                  "y": 62,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "linear",
+                  "bind": "itemshop.l1_img",
+                  "fit": "contain",
+                  "visible": "itemshop.has_prev && itemshop.has_l1_img"
+                },
+                {
+                  "type": "text",
+                  "id": "l1_txt",
+                  "x": 30,
+                  "y": 64,
+                  "w": 18,
+                  "h": 9,
+                  "text": "{itemshop.l1}",
+                  "font": "f3_button",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "center",
+                  "visible": "itemshop.has_prev && !itemshop.has_l1_img"
+                },
+                {
+                  "type": "image",
+                  "id": "next",
+                  "src": "disc:battle/32",
+                  "x": 276,
+                  "y": 64,
+                  "w": 8,
+                  "h": 8,
+                  "filter": "nearest",
+                  "visible": "itemshop.has_next"
+                },
+                {
+                  "type": "image",
+                  "id": "r1_img",
+                  "x": 258,
+                  "y": 62,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "linear",
+                  "bind": "itemshop.r1_img",
+                  "fit": "contain",
+                  "visible": "itemshop.has_next && itemshop.has_r1_img"
+                },
+                {
+                  "type": "text",
+                  "id": "r1_txt",
+                  "x": 256,
+                  "y": 64,
+                  "w": 18,
+                  "h": 9,
+                  "text": "{itemshop.r1}",
+                  "font": "f3_button",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "center",
+                  "visible": "itemshop.has_next && !itemshop.has_r1_img"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "list_sell",
+              "x": 8,
+              "y": 30,
+              "w": 304,
+              "h": 120,
+              "pivot": [
+                0.5,
+                0
+              ],
+              "visible": "itemshop.list && itemshop.selling == 1",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.list && itemshop.selling == 1",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "list_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 304,
+                  "h": 120,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "repeat",
+                  "id": "rows",
+                  "list": "itemshop.item",
+                  "component": "is_item",
+                  "max": 14,
+                  "x": 8,
+                  "y": 6,
+                  "layout": "grid",
+                  "cols": 2,
+                  "gap": 0
+                },
+                {
+                  "type": "text",
+                  "id": "page",
+                  "x": 118,
+                  "y": 106,
+                  "w": 28,
+                  "h": 9,
+                  "text": "{itemshop.page}",
+                  "font": "f3",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "slash",
+                  "x": 147,
+                  "y": 106,
+                  "w": 10,
+                  "h": 9,
+                  "text": "{itemshop.slash}",
+                  "font": "f3",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "center"
+                },
+                {
+                  "type": "text",
+                  "id": "pages",
+                  "x": 158,
+                  "y": 106,
+                  "w": 28,
+                  "h": 9,
+                  "text": "{itemshop.pages}",
+                  "font": "f3",
+                  "size": 12,
+                  "color": "#ffffff"
+                },
+                {
+                  "type": "image",
+                  "id": "prev",
+                  "src": "disc:battle/31",
+                  "x": 20,
+                  "y": 106,
+                  "w": 8,
+                  "h": 8,
+                  "filter": "nearest",
+                  "visible": "itemshop.has_prev"
+                },
+                {
+                  "type": "image",
+                  "id": "l1_img",
+                  "x": 32,
+                  "y": 104,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "linear",
+                  "bind": "itemshop.l1_img",
+                  "fit": "contain",
+                  "visible": "itemshop.has_prev && itemshop.has_l1_img"
+                },
+                {
+                  "type": "text",
+                  "id": "l1_txt",
+                  "x": 30,
+                  "y": 106,
+                  "w": 18,
+                  "h": 9,
+                  "text": "{itemshop.l1}",
+                  "font": "f3_button",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "center",
+                  "visible": "itemshop.has_prev && !itemshop.has_l1_img"
+                },
+                {
+                  "type": "image",
+                  "id": "next",
+                  "src": "disc:battle/32",
+                  "x": 276,
+                  "y": 106,
+                  "w": 8,
+                  "h": 8,
+                  "filter": "nearest",
+                  "visible": "itemshop.has_next"
+                },
+                {
+                  "type": "image",
+                  "id": "r1_img",
+                  "x": 258,
+                  "y": 104,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "linear",
+                  "bind": "itemshop.r1_img",
+                  "fit": "contain",
+                  "visible": "itemshop.has_next && itemshop.has_r1_img"
+                },
+                {
+                  "type": "text",
+                  "id": "r1_txt",
+                  "x": 256,
+                  "y": 106,
+                  "w": 18,
+                  "h": 9,
+                  "text": "{itemshop.r1}",
+                  "font": "f3_button",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "center",
+                  "visible": "itemshop.has_next && !itemshop.has_r1_img"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "info_buy",
+              "x": 8,
+              "y": 112,
+              "w": 304,
+              "h": 48,
+              "pivot": [
+                0.5,
+                0.5
+              ],
+              "visible": "itemshop.info && itemshop.selling == 0",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.info && itemshop.selling == 0",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "info_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 304,
+                  "h": 46,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "image",
+                  "id": "icon",
+                  "src": "disc:menu/72-99",
+                  "x": 12,
+                  "y": 8,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      28,
+                      1
+                    ]
+                  },
+                  "frame": "itemshop.icon - 72"
+                },
+                {
+                  "type": "text",
+                  "id": "name",
+                  "x": 28,
+                  "y": 7,
+                  "w": 118,
+                  "h": 14,
+                  "text": "{itemshop.name}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "eq_label",
+                  "x": 150,
+                  "y": 7,
+                  "w": 44,
+                  "h": 14,
+                  "text": "{itemshop.eq_label}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "text",
+                  "id": "eq",
+                  "x": 194,
+                  "y": 7,
+                  "w": 22,
+                  "h": 14,
+                  "text": "{itemshop.eq}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "own_label",
+                  "x": 226,
+                  "y": 7,
+                  "w": 44,
+                  "h": 14,
+                  "text": "{itemshop.own_label}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "text",
+                  "id": "own",
+                  "x": 270,
+                  "y": 7,
+                  "w": 22,
+                  "h": 14,
+                  "text": "{itemshop.own}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "hint",
+                  "x": 12,
+                  "y": 27,
+                  "w": 190,
+                  "h": 14,
+                  "text": "{itemshop.hint}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "price",
+                  "x": 196,
+                  "y": 29,
+                  "w": 70,
+                  "h": 9,
+                  "text": "{itemshop.price}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "price_label",
+                  "x": 270,
+                  "y": 27,
+                  "w": 28,
+                  "h": 14,
+                  "text": "{itemshop.price_label}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "desc_buy",
+              "x": 8,
+              "y": 160,
+              "w": 304,
+              "h": 40,
+              "pivot": [
+                0.5,
+                0
+              ],
+              "visible": "itemshop.desc_open && itemshop.selling == 0",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.desc_open && itemshop.selling == 0",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "desc_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 304,
+                  "h": 40,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "text",
+                  "id": "desc1",
+                  "x": 12,
+                  "y": 6,
+                  "w": 280,
+                  "h": 14,
+                  "text": "{itemshop.desc1}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "desc2",
+                  "x": 12,
+                  "y": 21,
+                  "w": 280,
+                  "h": 14,
+                  "text": "{itemshop.desc2}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "kind",
+                  "x": 150,
+                  "y": 21,
+                  "w": 142,
+                  "h": 14,
+                  "text": "{itemshop.kind}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip",
+                  "align": "right"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "info_sell",
+              "x": 8,
+              "y": 152,
+              "w": 304,
+              "h": 48,
+              "pivot": [
+                0.5,
+                0.5
+              ],
+              "visible": "itemshop.info && itemshop.selling == 1",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.info && itemshop.selling == 1",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "info_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 304,
+                  "h": 46,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "image",
+                  "id": "icon",
+                  "src": "disc:menu/72-99",
+                  "x": 12,
+                  "y": 8,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      28,
+                      1
+                    ]
+                  },
+                  "frame": "itemshop.icon - 72"
+                },
+                {
+                  "type": "text",
+                  "id": "name",
+                  "x": 28,
+                  "y": 7,
+                  "w": 118,
+                  "h": 14,
+                  "text": "{itemshop.name}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "eq_label",
+                  "x": 150,
+                  "y": 7,
+                  "w": 44,
+                  "h": 14,
+                  "text": "{itemshop.eq_label}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "text",
+                  "id": "eq",
+                  "x": 194,
+                  "y": 7,
+                  "w": 22,
+                  "h": 14,
+                  "text": "{itemshop.eq}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "own_label",
+                  "x": 226,
+                  "y": 7,
+                  "w": 44,
+                  "h": 14,
+                  "text": "{itemshop.own_label}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "text",
+                  "id": "own",
+                  "x": 270,
+                  "y": 7,
+                  "w": 22,
+                  "h": 14,
+                  "text": "{itemshop.own}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "hint",
+                  "x": 12,
+                  "y": 27,
+                  "w": 190,
+                  "h": 14,
+                  "text": "{itemshop.hint}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "price",
+                  "x": 196,
+                  "y": 29,
+                  "w": 70,
+                  "h": 9,
+                  "text": "{itemshop.price}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "price_label",
+                  "x": 270,
+                  "y": 27,
+                  "w": 28,
+                  "h": 14,
+                  "text": "{itemshop.price_label}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "desc_sell",
+              "x": 8,
+              "y": 200,
+              "w": 304,
+              "h": 36,
+              "pivot": [
+                0.5,
+                0
+              ],
+              "visible": "itemshop.desc_open && itemshop.selling == 1",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.desc_open && itemshop.selling == 1",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "desc_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 304,
+                  "h": 36,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "text",
+                  "id": "desc1",
+                  "x": 12,
+                  "y": 4,
+                  "w": 280,
+                  "h": 14,
+                  "text": "{itemshop.desc1}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "desc2",
+                  "x": 12,
+                  "y": 18,
+                  "w": 280,
+                  "h": 14,
+                  "text": "{itemshop.desc2}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "kind",
+                  "x": 150,
+                  "y": 18,
+                  "w": 142,
+                  "h": 14,
+                  "text": "{itemshop.kind}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip",
+                  "align": "right"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "stats",
+              "x": 11,
+              "y": 161,
+              "w": 298,
+              "h": 76,
+              "pivot": [
+                0,
+                0.5
+              ],
+              "visible": "itemshop.stats_open",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.stats_open",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "repeat",
+                  "id": "party",
+                  "list": "itemshop.partner",
+                  "component": "is_partner",
+                  "max": 3,
+                  "x": 0,
+                  "y": 0,
+                  "layout": "row",
+                  "gap": 1
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "qty",
+              "x": 140,
+              "y": 52,
+              "w": 172,
+              "h": 50,
+              "pivot": [
+                1,
+                0.5
+              ],
+              "visible": "itemshop.qty",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.qty",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "qty_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 172,
+                  "h": 50,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "text",
+                  "id": "qty_label",
+                  "x": 10,
+                  "y": 7,
+                  "w": 152,
+                  "h": 14,
+                  "text": "{itemshop.qty_label}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "times",
+                  "x": 106,
+                  "y": 27,
+                  "w": 12,
+                  "h": 14,
+                  "text": "{itemshop.times}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "text",
+                  "id": "qty_n",
+                  "x": 118,
+                  "y": 27,
+                  "w": 26,
+                  "h": 14,
+                  "text": "{itemshop.qty}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip",
+                  "align": "right"
+                },
+                {
+                  "type": "image",
+                  "id": "up",
+                  "src": "frames/up.png",
+                  "x": 150,
+                  "y": 26,
+                  "w": 8,
+                  "h": 6,
+                  "filter": "nearest",
+                  "visible": "itemshop.up"
+                },
+                {
+                  "type": "image",
+                  "id": "down",
+                  "src": "frames/down.png",
+                  "x": 150,
+                  "y": 35,
+                  "w": 8,
+                  "h": 6,
+                  "filter": "nearest",
+                  "visible": "itemshop.down"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "total",
+              "x": 40,
+              "y": 38,
+              "w": 272,
+              "h": 28,
+              "pivot": [
+                0.5,
+                0.5
+              ],
+              "visible": "itemshop.total",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.total",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "total_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 272,
+                  "h": 28,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "text",
+                  "id": "total_text",
+                  "x": 12,
+                  "y": 7,
+                  "w": 248,
+                  "h": 14,
+                  "text": "{itemshop.total}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "answers",
+              "x": 176,
+              "y": 68,
+              "w": 136,
+              "h": 48,
+              "pivot": [
+                1,
+                0.5
+              ],
+              "visible": "itemshop.yes",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.yes",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "answers_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 136,
+                  "h": 48,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel0",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 7,
+                  "w": 128,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.answer == 0"
+                },
+                {
+                  "type": "image",
+                  "id": "cur0",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 9,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.answer == 0"
+                },
+                {
+                  "type": "text",
+                  "id": "ans0",
+                  "x": 22,
+                  "y": 9,
+                  "w": 106,
+                  "h": 14,
+                  "text": "{itemshop.yes}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel1",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 23,
+                  "w": 128,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.answer == 1"
+                },
+                {
+                  "type": "image",
+                  "id": "cur1",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 25,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.answer == 1"
+                },
+                {
+                  "type": "text",
+                  "id": "ans1",
+                  "x": 22,
+                  "y": 25,
+                  "w": 106,
+                  "h": 14,
+                  "text": "{itemshop.no}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "message",
+              "x": 40,
+              "y": 132,
+              "w": 272,
+              "h": 28,
+              "pivot": [
+                0.5,
+                0.5
+              ],
+              "visible": "itemshop.message",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.message",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "message_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 272,
+                  "h": 28,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "text",
+                  "id": "message_text",
+                  "x": 12,
+                  "y": 7,
+                  "w": 248,
+                  "h": 14,
+                  "text": "{itemshop.message}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "foot",
+          "x": 0,
+          "y": 0,
+          "w": 426,
+          "h": 240,
+          "visible": "itemshop.help",
+          "children": [
+            {
+              "type": "nine",
+              "id": "help_band",
+              "src": "frames/band.png",
+              "x": 8,
+              "y": 212,
+              "w": 410,
+              "h": 24,
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ],
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "help",
+              "x": 19,
+              "y": 218,
+              "w": 388,
+              "h": 14,
+              "text": "{itemshop.help}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink",
+              "overflow": "clip"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "group",
+      "id": "narrow",
+      "anchor": "tc",
+      "x": 0,
+      "y": 0,
+      "w": 320,
+      "h": 240,
+      "visible": "!view.wide",
+      "anim": [
+        {
+          "on": "show",
+          "dur": 0.28,
+          "ease": "sine",
+          "keys": [
+            {
+              "t": 0,
+              "opacity": 0
+            },
+            {
+              "t": 1,
+              "opacity": 1
+            }
+          ]
+        },
+        {
+          "on": "hide",
+          "dur": 0.15,
+          "ease": "sine",
+          "keys": [
+            {
+              "t": 0,
+              "opacity": 1
+            },
+            {
+              "t": 1,
+              "opacity": 0
+            }
+          ]
+        }
+      ],
+      "children": [
+        {
+          "type": "group",
+          "id": "head",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 30,
+          "visible": "itemshop.title",
+          "children": [
+            {
+              "type": "nine",
+              "id": "title_band",
+              "src": "frames/band.png",
+              "x": 4,
+              "y": 4,
+              "w": 176,
+              "h": 24,
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ],
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "title",
+              "x": 15,
+              "y": 10,
+              "w": 156,
+              "h": 14,
+              "text": "{itemshop.title}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink",
+              "overflow": "marquee"
+            },
+            {
+              "type": "nine",
+              "id": "money_band",
+              "src": "frames/band.png",
+              "x": 204,
+              "y": 4,
+              "w": 112,
+              "h": 24,
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ],
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "money_label",
+              "x": 216,
+              "y": 11,
+              "w": 30,
+              "h": 9,
+              "text": "{itemshop.money_label}",
+              "font": "f3",
+              "size": 12,
+              "color": "#ffffff"
+            },
+            {
+              "type": "text",
+              "id": "money",
+              "x": 244,
+              "y": 11,
+              "w": 60,
+              "h": 9,
+              "text": "{itemshop.money}",
+              "font": "f3",
+              "size": 12,
+              "color": "#ffffff",
+              "align": "right"
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "body",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "children": [
+            {
+              "type": "group",
+              "id": "menu",
+              "x": 164,
+              "y": 32,
+              "w": 152,
+              "h": 48,
+              "pivot": [
+                1,
+                0.5
+              ],
+              "visible": "itemshop.buy",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.buy",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "menu_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 152,
+                  "h": 48,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel0",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 7,
+                  "w": 144,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.choice == 0"
+                },
+                {
+                  "type": "image",
+                  "id": "cur0",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 9,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.choice == 0"
+                },
+                {
+                  "type": "text",
+                  "id": "opt0",
+                  "x": 22,
+                  "y": 9,
+                  "w": 122,
+                  "h": 14,
+                  "text": "{itemshop.buy}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel1",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 23,
+                  "w": 144,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.choice == 1"
+                },
+                {
+                  "type": "image",
+                  "id": "cur1",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 25,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.choice == 1"
+                },
+                {
+                  "type": "text",
+                  "id": "opt1",
+                  "x": 22,
+                  "y": 25,
+                  "w": 122,
+                  "h": 14,
+                  "text": "{itemshop.sell}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "types",
+              "x": 164,
+              "y": 32,
+              "w": 152,
+              "h": 80,
+              "pivot": [
+                1,
+                0.5
+              ],
+              "visible": "itemshop.type0",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.type0",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "types_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 152,
+                  "h": 80,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel0",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 7,
+                  "w": 144,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.type_sel == 0"
+                },
+                {
+                  "type": "image",
+                  "id": "cur0",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 9,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.type_sel == 0"
+                },
+                {
+                  "type": "text",
+                  "id": "type0",
+                  "x": 22,
+                  "y": 9,
+                  "w": 122,
+                  "h": 14,
+                  "text": "{itemshop.type0}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel1",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 23,
+                  "w": 144,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.type_sel == 1"
+                },
+                {
+                  "type": "image",
+                  "id": "cur1",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 25,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.type_sel == 1"
+                },
+                {
+                  "type": "text",
+                  "id": "type1",
+                  "x": 22,
+                  "y": 25,
+                  "w": 122,
+                  "h": 14,
+                  "text": "{itemshop.type1}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel2",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 39,
+                  "w": 144,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.type_sel == 2"
+                },
+                {
+                  "type": "image",
+                  "id": "cur2",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 41,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.type_sel == 2"
+                },
+                {
+                  "type": "text",
+                  "id": "type2",
+                  "x": 22,
+                  "y": 41,
+                  "w": 122,
+                  "h": 14,
+                  "text": "{itemshop.type2}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel3",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 55,
+                  "w": 144,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.type_sel == 3"
+                },
+                {
+                  "type": "image",
+                  "id": "cur3",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 57,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.type_sel == 3"
+                },
+                {
+                  "type": "text",
+                  "id": "type3",
+                  "x": 22,
+                  "y": 57,
+                  "w": 122,
+                  "h": 14,
+                  "text": "{itemshop.type3}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "list_buy",
+              "x": 8,
+              "y": 30,
+              "w": 304,
+              "h": 80,
+              "pivot": [
+                0.5,
+                0
+              ],
+              "visible": "itemshop.list && itemshop.selling == 0",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.list && itemshop.selling == 0",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "list_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 304,
+                  "h": 80,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "repeat",
+                  "id": "rows",
+                  "list": "itemshop.item",
+                  "component": "is_item",
+                  "max": 14,
+                  "x": 8,
+                  "y": 6,
+                  "layout": "grid",
+                  "cols": 2,
+                  "gap": 0
+                },
+                {
+                  "type": "text",
+                  "id": "page",
+                  "x": 118,
+                  "y": 64,
+                  "w": 28,
+                  "h": 9,
+                  "text": "{itemshop.page}",
+                  "font": "f3",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "slash",
+                  "x": 147,
+                  "y": 64,
+                  "w": 10,
+                  "h": 9,
+                  "text": "{itemshop.slash}",
+                  "font": "f3",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "center"
+                },
+                {
+                  "type": "text",
+                  "id": "pages",
+                  "x": 158,
+                  "y": 64,
+                  "w": 28,
+                  "h": 9,
+                  "text": "{itemshop.pages}",
+                  "font": "f3",
+                  "size": 12,
+                  "color": "#ffffff"
+                },
+                {
+                  "type": "image",
+                  "id": "prev",
+                  "src": "disc:battle/31",
+                  "x": 20,
+                  "y": 64,
+                  "w": 8,
+                  "h": 8,
+                  "filter": "nearest",
+                  "visible": "itemshop.has_prev"
+                },
+                {
+                  "type": "image",
+                  "id": "l1_img",
+                  "x": 32,
+                  "y": 62,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "linear",
+                  "bind": "itemshop.l1_img",
+                  "fit": "contain",
+                  "visible": "itemshop.has_prev && itemshop.has_l1_img"
+                },
+                {
+                  "type": "text",
+                  "id": "l1_txt",
+                  "x": 30,
+                  "y": 64,
+                  "w": 18,
+                  "h": 9,
+                  "text": "{itemshop.l1}",
+                  "font": "f3_button",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "center",
+                  "visible": "itemshop.has_prev && !itemshop.has_l1_img"
+                },
+                {
+                  "type": "image",
+                  "id": "next",
+                  "src": "disc:battle/32",
+                  "x": 276,
+                  "y": 64,
+                  "w": 8,
+                  "h": 8,
+                  "filter": "nearest",
+                  "visible": "itemshop.has_next"
+                },
+                {
+                  "type": "image",
+                  "id": "r1_img",
+                  "x": 258,
+                  "y": 62,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "linear",
+                  "bind": "itemshop.r1_img",
+                  "fit": "contain",
+                  "visible": "itemshop.has_next && itemshop.has_r1_img"
+                },
+                {
+                  "type": "text",
+                  "id": "r1_txt",
+                  "x": 256,
+                  "y": 64,
+                  "w": 18,
+                  "h": 9,
+                  "text": "{itemshop.r1}",
+                  "font": "f3_button",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "center",
+                  "visible": "itemshop.has_next && !itemshop.has_r1_img"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "list_sell",
+              "x": 8,
+              "y": 30,
+              "w": 304,
+              "h": 120,
+              "pivot": [
+                0.5,
+                0
+              ],
+              "visible": "itemshop.list && itemshop.selling == 1",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.list && itemshop.selling == 1",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "list_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 304,
+                  "h": 120,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "repeat",
+                  "id": "rows",
+                  "list": "itemshop.item",
+                  "component": "is_item",
+                  "max": 14,
+                  "x": 8,
+                  "y": 6,
+                  "layout": "grid",
+                  "cols": 2,
+                  "gap": 0
+                },
+                {
+                  "type": "text",
+                  "id": "page",
+                  "x": 118,
+                  "y": 106,
+                  "w": 28,
+                  "h": 9,
+                  "text": "{itemshop.page}",
+                  "font": "f3",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "slash",
+                  "x": 147,
+                  "y": 106,
+                  "w": 10,
+                  "h": 9,
+                  "text": "{itemshop.slash}",
+                  "font": "f3",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "center"
+                },
+                {
+                  "type": "text",
+                  "id": "pages",
+                  "x": 158,
+                  "y": 106,
+                  "w": 28,
+                  "h": 9,
+                  "text": "{itemshop.pages}",
+                  "font": "f3",
+                  "size": 12,
+                  "color": "#ffffff"
+                },
+                {
+                  "type": "image",
+                  "id": "prev",
+                  "src": "disc:battle/31",
+                  "x": 20,
+                  "y": 106,
+                  "w": 8,
+                  "h": 8,
+                  "filter": "nearest",
+                  "visible": "itemshop.has_prev"
+                },
+                {
+                  "type": "image",
+                  "id": "l1_img",
+                  "x": 32,
+                  "y": 104,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "linear",
+                  "bind": "itemshop.l1_img",
+                  "fit": "contain",
+                  "visible": "itemshop.has_prev && itemshop.has_l1_img"
+                },
+                {
+                  "type": "text",
+                  "id": "l1_txt",
+                  "x": 30,
+                  "y": 106,
+                  "w": 18,
+                  "h": 9,
+                  "text": "{itemshop.l1}",
+                  "font": "f3_button",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "center",
+                  "visible": "itemshop.has_prev && !itemshop.has_l1_img"
+                },
+                {
+                  "type": "image",
+                  "id": "next",
+                  "src": "disc:battle/32",
+                  "x": 276,
+                  "y": 106,
+                  "w": 8,
+                  "h": 8,
+                  "filter": "nearest",
+                  "visible": "itemshop.has_next"
+                },
+                {
+                  "type": "image",
+                  "id": "r1_img",
+                  "x": 258,
+                  "y": 104,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "linear",
+                  "bind": "itemshop.r1_img",
+                  "fit": "contain",
+                  "visible": "itemshop.has_next && itemshop.has_r1_img"
+                },
+                {
+                  "type": "text",
+                  "id": "r1_txt",
+                  "x": 256,
+                  "y": 106,
+                  "w": 18,
+                  "h": 9,
+                  "text": "{itemshop.r1}",
+                  "font": "f3_button",
+                  "size": 12,
+                  "color": "#ffffff",
+                  "align": "center",
+                  "visible": "itemshop.has_next && !itemshop.has_r1_img"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "info_buy",
+              "x": 8,
+              "y": 112,
+              "w": 304,
+              "h": 48,
+              "pivot": [
+                0.5,
+                0.5
+              ],
+              "visible": "itemshop.info && itemshop.selling == 0",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.info && itemshop.selling == 0",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "info_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 304,
+                  "h": 46,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "image",
+                  "id": "icon",
+                  "src": "disc:menu/72-99",
+                  "x": 12,
+                  "y": 8,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      28,
+                      1
+                    ]
+                  },
+                  "frame": "itemshop.icon - 72"
+                },
+                {
+                  "type": "text",
+                  "id": "name",
+                  "x": 28,
+                  "y": 7,
+                  "w": 118,
+                  "h": 14,
+                  "text": "{itemshop.name}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "eq_label",
+                  "x": 150,
+                  "y": 7,
+                  "w": 44,
+                  "h": 14,
+                  "text": "{itemshop.eq_label}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "text",
+                  "id": "eq",
+                  "x": 194,
+                  "y": 7,
+                  "w": 22,
+                  "h": 14,
+                  "text": "{itemshop.eq}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "own_label",
+                  "x": 226,
+                  "y": 7,
+                  "w": 44,
+                  "h": 14,
+                  "text": "{itemshop.own_label}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "text",
+                  "id": "own",
+                  "x": 270,
+                  "y": 7,
+                  "w": 22,
+                  "h": 14,
+                  "text": "{itemshop.own}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "hint",
+                  "x": 12,
+                  "y": 27,
+                  "w": 190,
+                  "h": 14,
+                  "text": "{itemshop.hint}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "price",
+                  "x": 196,
+                  "y": 29,
+                  "w": 70,
+                  "h": 9,
+                  "text": "{itemshop.price}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "price_label",
+                  "x": 270,
+                  "y": 27,
+                  "w": 28,
+                  "h": 14,
+                  "text": "{itemshop.price_label}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "desc_buy",
+              "x": 8,
+              "y": 160,
+              "w": 304,
+              "h": 40,
+              "pivot": [
+                0.5,
+                0
+              ],
+              "visible": "itemshop.desc_open && itemshop.selling == 0",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.desc_open && itemshop.selling == 0",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "desc_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 304,
+                  "h": 40,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "text",
+                  "id": "desc1",
+                  "x": 12,
+                  "y": 6,
+                  "w": 280,
+                  "h": 14,
+                  "text": "{itemshop.desc1}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "desc2",
+                  "x": 12,
+                  "y": 21,
+                  "w": 280,
+                  "h": 14,
+                  "text": "{itemshop.desc2}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "kind",
+                  "x": 150,
+                  "y": 21,
+                  "w": 142,
+                  "h": 14,
+                  "text": "{itemshop.kind}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip",
+                  "align": "right"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "info_sell",
+              "x": 8,
+              "y": 152,
+              "w": 304,
+              "h": 48,
+              "pivot": [
+                0.5,
+                0.5
+              ],
+              "visible": "itemshop.info && itemshop.selling == 1",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.info && itemshop.selling == 1",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "info_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 304,
+                  "h": 46,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "image",
+                  "id": "icon",
+                  "src": "disc:menu/72-99",
+                  "x": 12,
+                  "y": 8,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      28,
+                      1
+                    ]
+                  },
+                  "frame": "itemshop.icon - 72"
+                },
+                {
+                  "type": "text",
+                  "id": "name",
+                  "x": 28,
+                  "y": 7,
+                  "w": 118,
+                  "h": 14,
+                  "text": "{itemshop.name}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "eq_label",
+                  "x": 150,
+                  "y": 7,
+                  "w": 44,
+                  "h": 14,
+                  "text": "{itemshop.eq_label}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "text",
+                  "id": "eq",
+                  "x": 194,
+                  "y": 7,
+                  "w": 22,
+                  "h": 14,
+                  "text": "{itemshop.eq}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "own_label",
+                  "x": 226,
+                  "y": 7,
+                  "w": 44,
+                  "h": 14,
+                  "text": "{itemshop.own_label}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "text",
+                  "id": "own",
+                  "x": 270,
+                  "y": 7,
+                  "w": 22,
+                  "h": 14,
+                  "text": "{itemshop.own}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "hint",
+                  "x": 12,
+                  "y": 27,
+                  "w": 190,
+                  "h": 14,
+                  "text": "{itemshop.hint}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "price",
+                  "x": 196,
+                  "y": 29,
+                  "w": 70,
+                  "h": 9,
+                  "text": "{itemshop.price}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "align": "right"
+                },
+                {
+                  "type": "text",
+                  "id": "price_label",
+                  "x": 270,
+                  "y": 27,
+                  "w": 28,
+                  "h": 14,
+                  "text": "{itemshop.price_label}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "desc_sell",
+              "x": 8,
+              "y": 200,
+              "w": 304,
+              "h": 36,
+              "pivot": [
+                0.5,
+                0
+              ],
+              "visible": "itemshop.desc_open && itemshop.selling == 1",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.desc_open && itemshop.selling == 1",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "desc_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 304,
+                  "h": 36,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "text",
+                  "id": "desc1",
+                  "x": 12,
+                  "y": 4,
+                  "w": 280,
+                  "h": 14,
+                  "text": "{itemshop.desc1}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "desc2",
+                  "x": 12,
+                  "y": 18,
+                  "w": 280,
+                  "h": 14,
+                  "text": "{itemshop.desc2}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "kind",
+                  "x": 150,
+                  "y": 18,
+                  "w": 142,
+                  "h": 14,
+                  "text": "{itemshop.kind}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip",
+                  "align": "right"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "stats",
+              "x": 11,
+              "y": 161,
+              "w": 298,
+              "h": 76,
+              "pivot": [
+                0,
+                0.5
+              ],
+              "visible": "itemshop.stats_open",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.stats_open",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "repeat",
+                  "id": "party",
+                  "list": "itemshop.partner",
+                  "component": "is_partner",
+                  "max": 3,
+                  "x": 0,
+                  "y": 0,
+                  "layout": "row",
+                  "gap": 1
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "qty",
+              "x": 140,
+              "y": 52,
+              "w": 172,
+              "h": 50,
+              "pivot": [
+                1,
+                0.5
+              ],
+              "visible": "itemshop.qty",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.qty",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "qty_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 172,
+                  "h": 50,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "text",
+                  "id": "qty_label",
+                  "x": 10,
+                  "y": 7,
+                  "w": 152,
+                  "h": 14,
+                  "text": "{itemshop.qty_label}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                },
+                {
+                  "type": "text",
+                  "id": "times",
+                  "x": 106,
+                  "y": 27,
+                  "w": 12,
+                  "h": 14,
+                  "text": "{itemshop.times}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "text",
+                  "id": "qty_n",
+                  "x": 118,
+                  "y": 27,
+                  "w": 26,
+                  "h": 14,
+                  "text": "{itemshop.qty}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip",
+                  "align": "right"
+                },
+                {
+                  "type": "image",
+                  "id": "up",
+                  "src": "frames/up.png",
+                  "x": 150,
+                  "y": 26,
+                  "w": 8,
+                  "h": 6,
+                  "filter": "nearest",
+                  "visible": "itemshop.up"
+                },
+                {
+                  "type": "image",
+                  "id": "down",
+                  "src": "frames/down.png",
+                  "x": 150,
+                  "y": 35,
+                  "w": 8,
+                  "h": 6,
+                  "filter": "nearest",
+                  "visible": "itemshop.down"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "total",
+              "x": 40,
+              "y": 38,
+              "w": 272,
+              "h": 28,
+              "pivot": [
+                0.5,
+                0.5
+              ],
+              "visible": "itemshop.total",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.total",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "total_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 272,
+                  "h": 28,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "text",
+                  "id": "total_text",
+                  "x": 12,
+                  "y": 7,
+                  "w": 248,
+                  "h": 14,
+                  "text": "{itemshop.total}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "answers",
+              "x": 176,
+              "y": 68,
+              "w": 136,
+              "h": 48,
+              "pivot": [
+                1,
+                0.5
+              ],
+              "visible": "itemshop.yes",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.yes",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "answers_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 136,
+                  "h": 48,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel0",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 7,
+                  "w": 128,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.answer == 0"
+                },
+                {
+                  "type": "image",
+                  "id": "cur0",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 9,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.answer == 0"
+                },
+                {
+                  "type": "text",
+                  "id": "ans0",
+                  "x": 22,
+                  "y": 9,
+                  "w": 106,
+                  "h": 14,
+                  "text": "{itemshop.yes}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                },
+                {
+                  "type": "nine",
+                  "id": "sel1",
+                  "src": "frames/sel_bar.png",
+                  "x": 4,
+                  "y": 23,
+                  "w": 128,
+                  "h": 16,
+                  "slice": [
+                    4,
+                    4,
+                    4,
+                    4
+                  ],
+                  "filter": "nearest",
+                  "visible": "itemshop.answer == 1"
+                },
+                {
+                  "type": "image",
+                  "id": "cur1",
+                  "src": "disc:cursor/ball",
+                  "x": 7,
+                  "y": 25,
+                  "w": 12,
+                  "h": 12,
+                  "filter": "nearest",
+                  "frames": {
+                    "grid": [
+                      12,
+                      1
+                    ]
+                  },
+                  "frame_anim": [
+                    12,
+                    30
+                  ],
+                  "visible": "itemshop.answer == 1"
+                },
+                {
+                  "type": "text",
+                  "id": "ans1",
+                  "x": 22,
+                  "y": 25,
+                  "w": 106,
+                  "h": 14,
+                  "text": "{itemshop.no}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "clip"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "id": "message",
+              "x": 40,
+              "y": 132,
+              "w": 272,
+              "h": 28,
+              "pivot": [
+                0.5,
+                0.5
+              ],
+              "visible": "itemshop.message",
+              "anim": [
+                {
+                  "on": "when",
+                  "when": "itemshop.message",
+                  "loop": false,
+                  "dur": 0.2,
+                  "ease": "sine",
+                  "out": 0.12,
+                  "keys": [
+                    {
+                      "t": 0,
+                      "sx": 0.02,
+                      "opacity": 0.3
+                    },
+                    {
+                      "t": 1,
+                      "sx": 1,
+                      "opacity": 1
+                    }
+                  ]
+                }
+              ],
+              "children": [
+                {
+                  "type": "nine",
+                  "id": "message_frame",
+                  "src": "frames/g2_list_techs.png",
+                  "x": 0,
+                  "y": 0,
+                  "w": 272,
+                  "h": 28,
+                  "slice": [
+                    10,
+                    10,
+                    10,
+                    10
+                  ],
+                  "filter": "nearest"
+                },
+                {
+                  "type": "text",
+                  "id": "message_text",
+                  "x": 12,
+                  "y": 7,
+                  "w": 248,
+                  "h": 14,
+                  "text": "{itemshop.message}",
+                  "font": "f1",
+                  "size": 12,
+                  "color": "$ink",
+                  "overflow": "marquee"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "id": "foot",
+          "x": 0,
+          "y": 0,
+          "w": 320,
+          "h": 240,
+          "visible": "itemshop.help",
+          "children": [
+            {
+              "type": "nine",
+              "id": "help_band",
+              "src": "frames/band.png",
+              "x": 4,
+              "y": 212,
+              "w": 312,
+              "h": 24,
+              "slice": [
+                10,
+                10,
+                10,
+                10
+              ],
+              "filter": "nearest"
+            },
+            {
+              "type": "text",
+              "id": "help",
+              "x": 15,
+              "y": 218,
+              "w": 290,
+              "h": 14,
+              "text": "{itemshop.help}",
+              "font": "f1",
+              "size": 12,
+              "color": "$ink",
+              "overflow": "clip"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

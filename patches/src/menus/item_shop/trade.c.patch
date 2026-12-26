@@ -1,6 +1,6 @@
 --- a/src/menus/item_shop/trade.c
 +++ b/src/menus/item_shop/trade.c
-@@ -3,6 +3,41 @@
+@@ -3,6 +3,43 @@
  
  #include "menus/item_shop.h"
  
@@ -32,6 +32,8 @@
 +    } while (0)
 +#define TEXT_SHOP_BUY 212
 +#define TEXT_SHOP_SELL 213
++void STITSHOP_nativeText(TextWindow *win, char *out, s32 cap);
++s32 STITSHOP_nativeCursor(Cursor *cursor);
 +#define SHOP_VERB(window, index, own) \
 +    ((window)->setString((window), LANGUAGE == LANGUAGE_SPANISH ? (void *)native_packs_text(LANGUAGE) : FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), \
 +                         LANGUAGE == LANGUAGE_SPANISH ? (own) : (index)))
@@ -42,7 +44,7 @@
  /* Creates the buying dialog's windows: the quantity, the total with its yes and
     no, and the cursor */
  void STITSHOP_createBuyWindows(ShopBuy *buy, ShopBuyWindows *win) {
-@@ -19,6 +54,9 @@
+@@ -19,6 +56,9 @@
  /* Shows the quantity to buy; or hides it */
  void STITSHOP_showQuantity(ShopBuy *buy, ShopBuyWindows *win, s32 show) {
      if (show) {
@@ -52,7 +54,7 @@
          win->quantityLabel->setString(win->quantityLabel, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x11);
          win->times->setString(win->times, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 8);
          win->quantity->setNumber(win->quantity, 0, buy->quantity);
-@@ -34,8 +72,8 @@
+@@ -34,8 +74,8 @@
  void STITSHOP_showBuyTotal(ShopBuy *buy, ShopBuyWindows *win, s32 show) {
      if (show) {
          win->total->setString(win->total, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x12);
@@ -63,7 +65,34 @@
          win->no->setString(win->no, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x14);
      } else {
          win->total->setVisible(win->total, 0);
-@@ -57,7 +95,11 @@
+@@ -49,6 +89,26 @@
+ void STITSHOP_drawBuy(ShopBuy *buy, ShopBuyWindows *win) {
+     SpriteDrawer sprite;
+ 
++#ifdef NATIVE
++    if (native_ui_hides("field_shop")) {
++        static NativeUiShopTrade t;
++
++        __builtin_memset(&t, 0, sizeof t);
++        STITSHOP_nativeText(win->quantityLabel, t.qty_label, sizeof t.qty_label);
++        STITSHOP_nativeText(win->times, t.times, sizeof t.times);
++        STITSHOP_nativeText(win->quantity, t.qty, sizeof t.qty);
++        STITSHOP_nativeText(win->total, t.total, sizeof t.total);
++        STITSHOP_nativeText(win->yes, t.yes, sizeof t.yes);
++        STITSHOP_nativeText(win->no, t.no, sizeof t.no);
++        t.up = t.qty[0] != 0 && buy->quantity < buy->max;
++        t.down = t.qty[0] != 0 && buy->quantity >= 2;
++        t.choice = STITSHOP_nativeCursor(win->cursor) ? buy->choice : -1;
++        t.type_sel = -1;
++        t.marker = buy->markerShown ? buy->partner : -1;
++        native_ui_itemshop_trade(&t);
++        return;
++    }
++#endif
+     initSpriteDrawer(&sprite);
+     sprite.setLayerId(buy->layer, buy->depth);
+     sprite.setTexture(0x280, 0x100);
+@@ -57,7 +117,11 @@
          if (buy->panels[0].level != ONE) {
              sprite.setPivot(0x140, 0x42);
          }
@@ -75,7 +104,7 @@
          if (buy->panels[0].level != ONE) {
              sprite.setPivot(0x140, 0x59);
          } else {
-@@ -137,7 +179,7 @@
+@@ -137,7 +201,7 @@
          }
      }
      if (old != buy->quantity) {
@@ -84,7 +113,7 @@
          if (GAME.money < price * buy->quantity) {
              buy->quantity = GAME.money / price;
          }
-@@ -172,7 +214,7 @@
+@@ -172,7 +236,7 @@
              win->total->setString(win->total, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x1C);
              win->total->setVisible(win->total, 0);
              buy->substate = 45;
@@ -93,7 +122,7 @@
              win->total->setString(win->total, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x1B);
              win->total->setVisible(win->total, 0);
              buy->substate = 45;
-@@ -223,7 +265,7 @@
+@@ -223,7 +287,7 @@
                  GAME.items[buy->item] += buy->quantity;
              }
              win->info->showItem(win->info, buy->item, buy->quantity);
@@ -102,7 +131,7 @@
              buy->shop->showMoney(buy->shop);
          }
      } else if (PAD_PRESSED(PAD_TRIANGLE)) {
-@@ -335,7 +377,7 @@
+@@ -335,7 +399,7 @@
      u16 price;
  
      win->list->close(win->list);
@@ -111,7 +140,42 @@
      if (price == 0) {
          price = 1;
      }
-@@ -736,7 +778,11 @@
+@@ -713,6 +777,34 @@
+ void STITSHOP_drawSell(ShopSell *sell, ShopSellWindows *win) {
+     SpriteDrawer sprite;
+ 
++#ifdef NATIVE
++    if (native_ui_hides("field_shop")) {
++        static NativeUiShopTrade t;
++        s32 cursor;
++        s32 i;
++
++        __builtin_memset(&t, 0, sizeof t);
++        for (i = 0; i < 4; i++) {
++            STITSHOP_nativeText(win->types[i], t.type[i], sizeof t.type[i]);
++        }
++        STITSHOP_nativeText(win->quantityLabel, t.qty_label, sizeof t.qty_label);
++        STITSHOP_nativeText(win->times, t.times, sizeof t.times);
++        STITSHOP_nativeText(win->quantity, t.qty, sizeof t.qty);
++        STITSHOP_nativeText(win->total, t.total, sizeof t.total);
++        STITSHOP_nativeText(win->yes, t.yes, sizeof t.yes);
++        STITSHOP_nativeText(win->no, t.no, sizeof t.no);
++        STITSHOP_nativeText(win->message, t.message, sizeof t.message);
++        cursor = STITSHOP_nativeCursor(win->cursor);
++        /* one cursor for the kinds of items and for sell / no */
++        t.type_sel = cursor && t.type[0][0] != 0 ? sell->type : -1;
++        t.choice = cursor && t.yes[0] != 0 ? sell->choice : -1;
++        t.up = t.qty[0] != 0 && sell->quantity < sell->max;
++        t.down = t.qty[0] != 0 && sell->quantity >= 2;
++        t.marker = -1;
++        native_ui_itemshop_trade(&t);
++        return;
++    }
++#endif
+     initSpriteDrawer(&sprite);
+     sprite.setTexture(0x280, 0x100);
+     if (sell->panels[3].level != 0) {
+@@ -736,7 +828,11 @@
              sprite.setScale(sell->panels[1].level, ONE, ONE);
              sprite.setPivot(0x140, 0x42);
          }
@@ -123,7 +187,7 @@
          if (sell->panels[1].level != ONE) {
              sprite.setPivot(0x140, 0x59);
          } else {
-@@ -826,6 +872,9 @@
+@@ -826,6 +922,9 @@
     the item the bag holds */
  static inline void STITSHOP_openSellQuantity(ShopSell *sell, ShopSellWindows *win) {
      if (STITSHOP_funcs.updateFade(&sell->panels[1]) != 0) {
@@ -133,7 +197,7 @@
          win->quantityLabel->setString(win->quantityLabel, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x21);
          win->times->setString(win->times, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 8);
          win->quantity->setNumber(win->quantity, 0, sell->quantity);
-@@ -902,8 +951,8 @@
+@@ -902,8 +1001,8 @@
  static inline void STITSHOP_openSellTotal(ShopSell *sell, ShopSellWindows *win) {
      if (STITSHOP_funcs.updateFade(&sell->panels[2]) != 0) {
          win->total->setString(win->total, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x12);
@@ -144,7 +208,7 @@
          win->no->setString(win->no, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 0x14);
          sell->choice = 0;
          win->cursor->setPos(win->cursor, 0xB8, 0x49);
-@@ -929,7 +978,7 @@
+@@ -929,7 +1028,7 @@
      } else if (PAD_PRESSED(PAD_CROSS)) {
          SOUND.playSound(SOUND_SELECT);
          if (sell->choice == 0) {

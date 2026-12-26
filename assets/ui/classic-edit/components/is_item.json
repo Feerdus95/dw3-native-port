@@ -1,0 +1,94 @@
+{
+  "component": "is_item",
+  "size": [
+    144,
+    14
+  ],
+  "elements": [
+    {
+      "type": "nine",
+      "id": "sel",
+      "src": "frames/sel_bar.png",
+      "x": 0,
+      "y": 0,
+      "w": 142,
+      "h": 14,
+      "slice": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "filter": "nearest",
+      "visible": "itemshop.sel == {index} && itemshop.grey == 0"
+    },
+    {
+      "type": "nine",
+      "id": "sel_off",
+      "src": "frames/sel_bar_off.png",
+      "x": 0,
+      "y": 0,
+      "w": 142,
+      "h": 14,
+      "slice": [
+        4,
+        4,
+        4,
+        4
+      ],
+      "filter": "nearest",
+      "visible": "itemshop.sel == {index} && itemshop.grey == 1"
+    },
+    {
+      "type": "image",
+      "id": "cursor",
+      "src": "disc:cursor/ball",
+      "x": 2,
+      "y": 1,
+      "w": 12,
+      "h": 12,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          12,
+          1
+        ]
+      },
+      "frame_anim": [
+        12,
+        30
+      ],
+      "visible": "itemshop.sel == {index}"
+    },
+    {
+      "type": "image",
+      "id": "icon",
+      "src": "disc:menu/72-99",
+      "x": 15,
+      "y": 1,
+      "w": 12,
+      "h": 12,
+      "filter": "nearest",
+      "frames": {
+        "grid": [
+          28,
+          1
+        ]
+      },
+      "frame": "{item}.icon - 72"
+    },
+    {
+      "type": "text",
+      "id": "name",
+      "x": 29,
+      "y": 0,
+      "w": 112,
+      "h": 14,
+      "text": "{{item}.name}",
+      "font": "f1",
+      "size": 12,
+      "color": "$ink",
+      "overflow": "marquee"
+    }
+  ]
+}

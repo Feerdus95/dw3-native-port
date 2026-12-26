@@ -28,7 +28,67 @@
                  return;
              }
              win->r1Label->setVisible(win->r1Label, 0);
-@@ -227,11 +242,17 @@
+@@ -71,6 +86,46 @@
+     }
+ }
+ 
++#ifdef NATIVE
++void STITSHOP_nativeText(TextWindow *win, char *out, s32 cap);
++s32 STITSHOP_nativeCursor(Cursor *cursor);
++
++static void pushList(ShopItemList *list) {
++    static NativeUiItemList l;
++    ShopItemListWindows *win = list->children;
++    s32 index;
++    s32 item;
++    s32 i;
++
++    __builtin_memset(&l, 0, sizeof l);
++    l.open = list->panel.level == ONE;
++    l.selling = list->selling;
++    for (i = 0; i < 14; i++) {
++        char name[40];
++
++        STITSHOP_nativeText(win->items[i], name, sizeof name);
++        index = list->page * list->pageSize + i;
++        if (i >= list->pageSize || index >= list->count || name[0] == 0) {
++            continue;
++        }
++        item = list->selling == 0 ? list->shopItems[index] : list->items[index];
++        __builtin_memcpy(l.name[i], name, sizeof name);
++        l.icon[i] = ITEM_FUNCS.getCategory(item);
++        l.count = i + 1;
++    }
++    STITSHOP_nativeText(win->page, l.page, sizeof l.page);
++    STITSHOP_nativeText(win->slash, l.slash, sizeof l.slash);
++    STITSHOP_nativeText(win->pages, l.pages, sizeof l.pages);
++    STITSHOP_nativeText(win->l1Label, (char[4]){0}, 4);
++    STITSHOP_nativeText(win->r1Label, (char[4]){0}, 4);
++    l.sel = STITSHOP_nativeCursor(win->cursor) ? list->selection - list->page * list->pageSize : -1;
++    l.grey = !list->active;
++    l.has_prev = l.open && list->page > 0;
++    l.has_next = l.open && list->page < list->pages - 1;
++    native_ui_itemshop_list(&l);
++}
++#endif
++
+ /* Draws the list's frame, the items' icons and the blinking page arrows */
+ void STITSHOP_drawItemList(ShopItemList *list) {
+     SpriteDrawer sprite;
+@@ -80,6 +135,12 @@
+     s32 y;
+     s32 i;
+ 
++#ifdef NATIVE
++    if (native_ui_hides("field_shop")) {
++        pushList(list);
++        return;
++    }
++#endif
+     initSpriteDrawer(&sprite);
+     sprite.setLayerId(list->layer, list->depth);
+     sprite.setTexture(0x280, 0x100);
+@@ -227,11 +288,17 @@
                      if (list->selection < first) {
                          list->selection = first;
                      }

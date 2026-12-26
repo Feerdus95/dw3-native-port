@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **Item shops in the Classic-edit interface**: buying and selling, the list, the item's details, what each partner's stats would become, the quantity and the questions, in the same style as the card shop; with widescreen on, the shop's background fills the sides. With the Original interface nothing changes.
 - **Netska's decks**, a new Cards option, off by default: the six last card duellists (Duel Island, LV 87-92) play decks rebalanced by Netska.
 - **WarGreymon's attacks are kept up to date**: when a new version changes them, the launcher makes them again by itself from the disc used last time. For files made before this, *Get WarGreymon attacks* shows "Update": pick your disc once more.
 - **Widescreen covers the field too** (experimental). The option that was "Widescreen battles" is now "Widescreen": the map shows a third more at the sides, and a map narrower than the screen has black there. Asked by Dukemon1627 (#38).

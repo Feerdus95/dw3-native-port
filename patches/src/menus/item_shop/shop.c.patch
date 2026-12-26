@@ -1,6 +1,6 @@
---- a/src/menus/item_shop/shop.c	2026-11-16 17:32:13.174389900 -0300
-+++ b/src/menus/item_shop/shop.c	2026-11-16 17:32:13.177326300 -0300
-@@ -3,6 +3,20 @@
+--- a/src/menus/item_shop/shop.c
++++ b/src/menus/item_shop/shop.c
+@@ -3,6 +3,75 @@
  
  #include "menus/item_shop.h"
  
@@ -18,10 +18,65 @@
 +#define TITLE_W 127 /* the title panel's own width */
 +#endif
 +
++#ifdef NATIVE
++/* The interface theme's item shop (platform/ui_itemshop.c, screen "field_shop"): while the theme has it, the game's panels, icons and text
++   windows are not drawn and what they hold is pushed every frame instead. The scrolling background stays the game's. */
++
++/* What a text window shows, as UTF-8; the window itself is not drawn */
++void STITSHOP_nativeText(TextWindow *win, char *out, s32 cap) {
++    const unsigned char *sub[6];
++    int sublen[6];
++    s32 i;
++
++    out[0] = 0;
++    if (win == NULL) {
++        return;
++    }
++    native_ui_hide_window(win);
++    if (!win->visible || win->text[0].data == NULL) {
++        return;
++    }
++    for (i = 0; i < 6; i++) {
++        sub[i] = win->text[i].data;
++        sublen[i] = win->text[i].len;
++    }
++    native_ui_text_sub(win->text[0].data + win->start, sub, sublen, out, cap);
++}
++
++/* Hides a cursor and says whether it shows */
++s32 STITSHOP_nativeCursor(Cursor *cursor) {
++    TextWindow *win;
++
++    if (cursor == NULL || (win = *(TextWindow **)cursor->children) == NULL) {
++        return 0;
++    }
++    native_ui_hide_window(win);
++    return win->visible;
++}
++
++static void pushShop(ItemShop *shop, ItemShopWindows *win) {
++    static NativeUiItemShop s;
++
++    __builtin_memset(&s, 0, sizeof s);
++    STITSHOP_nativeText(win->title, s.title, sizeof s.title);
++    STITSHOP_nativeText(win->moneyLabel, s.money_label, sizeof s.money_label);
++    STITSHOP_nativeText(win->money, s.money, sizeof s.money);
++    STITSHOP_nativeText(win->buy, s.buy, sizeof s.buy);
++    STITSHOP_nativeText(win->sell, s.sell, sizeof s.sell);
++    STITSHOP_nativeText(win->help, s.help, sizeof s.help);
++    s.choice = STITSHOP_nativeCursor(win->cursor) ? shop->choice : -1;
++    s.scroll = shop->bgScroll;
++    if (win->fade != NULL) {
++        native_ui_dim(win->fade->level >> 8);
++    }
++    native_ui_itemshop(&s);
++}
++#endif
++
  /* Creates the shop's windows: the help, the shop's name, the money, buy and sell,
     and the cursor */
  void STITSHOP_createShopWindows(ItemShop *shop, ItemShopWindows *win) {
-@@ -20,6 +34,9 @@
+@@ -20,16 +89,34 @@
     which scrolls one pixel every other frame, wrapping at 96 */
  void STITSHOP_drawShop(ItemShop *shop, ItemShopWindows *win) {
      SpriteDrawer sprite;
@@ -31,7 +86,15 @@
  
      initSpriteDrawer(&sprite);
      sprite.setLayerId(shop->layer, 1);
-@@ -29,7 +46,16 @@
+     sprite.setTexture(0x280, 0x100);
++#ifdef NATIVE
++    if (native_ui_hides("field_shop")) { /* the theme draws the panels: only the background stays */
++        pushShop(shop, win);
++        goto background;
++    }
++#endif
+     if (shop->panels[0].level != 0) {
+         if (shop->panels[0].level != ONE) {
              sprite.setScale(shop->panels[0].level, ONE, ONE);
              sprite.setPivot(0x57, 0x19);
          }
@@ -48,3 +111,13 @@
      }
      if (shop->panels[1].level != 0) {
          STRETCH_SPRITE(sprite, shop->panels[1].level, 0x140, 0x18);
+@@ -43,6 +130,9 @@
+         STRETCH_SPRITE(sprite, shop->panels[3].level, 0x140, 0xD2);
+         sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0, 0xC6, 0xC4);
+     }
++#ifdef NATIVE
++background:
++#endif
+     sprite.setLayerId(shop->layer, 7);
+     if (shop->bgTick != 0) {
+         shop->bgScroll++;

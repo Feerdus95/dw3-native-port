@@ -614,6 +614,7 @@ int native_rando_auction(int n, int item); /* the action that gives auction N's 
 #include "native_ui_minimap.h"
 #include "native_ui_cards_deck.h"
 #include "native_ui_cards_shop.h"
+#include "native_ui_itemshop.h"
 #include "native_ui_cards_duel.h"
 
 #endif /* NATIVE_H */

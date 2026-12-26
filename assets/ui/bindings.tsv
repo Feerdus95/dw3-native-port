@@ -864,3 +864,87 @@ prompt.has_r1_img	number	0	1	1: R1's prompt has a picture (else its text)
 prompt.r2	text	0	0	The key or button of R2 as text
 prompt.r2_img	image	0	0	R2's prompt as a picture
 prompt.has_r2_img	number	0	1	1: R2's prompt has a picture (else its text)
+itemshop.title	text	0	0	The shop's name
+itemshop.money_label	text	0	0	The money's word
+itemshop.money	text	0	0	The player's money
+itemshop.buy	text	0	0	The option to buy
+itemshop.sell	text	0	0	The option to sell
+itemshop.help	text	0	0	The help: the button to go back
+itemshop.choice	number	-1	1	The option under the cursor, 0 buy; -1 none
+itemshop.scroll	number	0	95	The scrolling background's offset
+itemshop.list	number	0	1	1: the item list is open
+itemshop.selling	number	0	1	1: the list is the bag's (selling)
+itemshop.item	list	0	14	The items of the page
+itemshop.item[].name	text	0	0	An item's name
+itemshop.item[].icon	number	0	255	Its category's frame of the menu sprites
+itemshop.sel	number	-1	13	The item under the cursor on the page, -1 none
+itemshop.grey	number	0	1	1: the list's cursor waits
+itemshop.page	text	0	0	The page shown
+itemshop.slash	text	0	0	The page counter's separator
+itemshop.pages	text	0	0	How many pages
+itemshop.has_prev	number	0	1	1: there is a page before
+itemshop.has_next	number	0	1	1: there is a page after
+itemshop.info	number	0	1	1: the item's details are open
+itemshop.desc_open	number	0	1	1: the description is open
+itemshop.stats_open	number	0	1	1: the partners' page is open
+itemshop.icon	number	0	255	The item's category frame
+itemshop.name	text	0	0	The item's name
+itemshop.eq_label	text	0	0	Equipped
+itemshop.eq	text	0	0	How many are equipped
+itemshop.own_label	text	0	0	In the bag
+itemshop.own	text	0	0	How many the bag holds
+itemshop.price_label	text	0	0	The price's word
+itemshop.price	text	0	0	The price
+itemshop.desc1	text	0	0	The description, first line
+itemshop.desc2	text	0	0	Second line
+itemshop.kind	text	0	0	A weapon's kind
+itemshop.hint	text	0	0	The button to turn the page
+itemshop.partner	list	0	3	The party
+itemshop.partner[].name	text	0	0	A partner's name
+itemshop.partner[].grey	number	0	1	1: cannot equip the item
+itemshop.partner[].arrow0	text	0	0	Between the first stat's values
+itemshop.partner[].arrow1	text	0	0	Between the second's
+itemshop.partner[].v0	text	0	0	Stat value 0
+itemshop.partner[].c0	number	0	7	Its palette
+itemshop.partner[].v1	text	0	0	Stat value 1
+itemshop.partner[].c1	number	0	7	Its palette
+itemshop.partner[].v2	text	0	0	Stat value 2
+itemshop.partner[].c2	number	0	7	Its palette
+itemshop.partner[].v3	text	0	0	Stat value 3
+itemshop.partner[].c3	number	0	7	Its palette
+itemshop.partner[].v4	text	0	0	Stat value 4
+itemshop.partner[].c4	number	0	7	Its palette
+itemshop.partner[].v5	text	0	0	Stat value 5
+itemshop.partner[].c5	number	0	7	Its palette
+itemshop.partner[].v6	text	0	0	Stat value 6
+itemshop.partner[].c6	number	0	7	Its palette
+itemshop.partner[].v7	text	0	0	Stat value 7
+itemshop.partner[].c7	number	0	7	Its palette
+itemshop.partner[].i0	number	0	255	Stat icon 0, 0 none
+itemshop.partner[].i1	number	0	255	Stat icon 1, 0 none
+itemshop.partner[].i2	number	0	255	Stat icon 2, 0 none
+itemshop.partner[].i3	number	0	255	Stat icon 3, 0 none
+itemshop.partner[].i4	number	0	255	Stat icon 4, 0 none
+itemshop.partner[].i5	number	0	255	Stat icon 5, 0 none
+itemshop.type0	text	0	0	Selling: kind of items 0
+itemshop.type1	text	0	0	Selling: kind of items 1
+itemshop.type2	text	0	0	Selling: kind of items 2
+itemshop.type3	text	0	0	Selling: kind of items 3
+itemshop.type_sel	number	-1	3	The kind under the cursor, -1 none
+itemshop.qty_label	text	0	0	The quantity's question
+itemshop.times	text	0	0	The count mark
+itemshop.qty	text	0	0	The quantity
+itemshop.up	number	0	1	1: the quantity can go up
+itemshop.down	number	0	1	1: it can go down
+itemshop.total	text	0	0	The total's question, or a message
+itemshop.yes	text	0	0	The answer that confirms
+itemshop.no	text	0	0	The one that does not
+itemshop.answer	number	-1	1	The answer under the cursor, -1 none
+itemshop.message	text	0	0	Selling: a message
+itemshop.marker	number	-1	2	The partner to equip on, -1 none
+itemshop.l1	text	0	0	The previous page's key
+itemshop.r1	text	0	0	The next page's key
+itemshop.l1_img	image	0	0	The prompt as a picture
+itemshop.r1_img	image	0	0	The prompt as a picture
+itemshop.has_l1_img	number	0	1	1: the prompt has a picture
+itemshop.has_r1_img	number	0	1	1: the prompt has a picture
