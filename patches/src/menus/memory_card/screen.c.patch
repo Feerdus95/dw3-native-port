@@ -1,5 +1,5 @@
---- a/src/menus/memory_card/screen.c	2026-12-26 13:39:22.161892300 -0300
-+++ b/src/menus/memory_card/screen.c	2026-12-26 13:39:30.637205100 -0300
+--- a/src/menus/memory_card/screen.c
++++ b/src/menus/memory_card/screen.c
 @@ -59,6 +59,12 @@
              screen->bgTick = 1;
          }
@@ -97,10 +97,3 @@
      return FILE_CACHE.isLoading(TEXT_FILE(TEXT_SHOP_NAMES)) != 0;
  }
  
-@@ -160,4 +209,4 @@
- #include "shared/start_fade.inc.c"
- #include "shared/update_fade.inc.c"
- #include "shared/start_lerp.inc.c"
--#include "shared/update_lerp.inc.c"
-\ No newline at end of file
-+#include "shared/update_lerp.inc.c"

@@ -186,6 +186,7 @@ def apply_patches():
         out.parent.mkdir(parents=True, exist_ok=True)
         r = run(["patch", "-s", "-o", out, DECOMP / rel, patch])
         if r.returncode != 0:
+            out.unlink(missing_ok=True) # a partial copy would look up to date next time
             sys.exit(f"patch {patch} failed:\n{r.stdout}{r.stderr}")
 
 
