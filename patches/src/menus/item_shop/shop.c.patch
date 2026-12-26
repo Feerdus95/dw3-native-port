@@ -1,9 +1,20 @@
 --- a/src/menus/item_shop/shop.c
 +++ b/src/menus/item_shop/shop.c
-@@ -3,6 +3,75 @@
+@@ -3,16 +3,96 @@
  
  #include "menus/item_shop.h"
  
++#ifdef NATIVE
++/* 16:9: left panels move WL, right ones WR; WX places what sits on a full-width panel stretched about x 160 (all nothing in 4:3) */
++#define WL (-native_field_margin())
++#define WR native_field_margin()
++#define WX(x) (160 + ((x) - 160) * (160 + WR) / 160)
++#define WSTRETCH(v) ((v) * (160 + WR) / 160)
++#else
++#define WL 0
++#define WR 0
++#endif
++
 +#ifdef NATIVE
 +/* RETRAD: the title's panel grows to its (longer) name, up to the money's panel; 0 for the game's own width */
 +static s32 titleGrow(TextWindow *title, s32 right, s32 limit) {
@@ -76,7 +87,24 @@
  /* Creates the shop's windows: the help, the shop's name, the money, buy and sell,
     and the cursor */
  void STITSHOP_createShopWindows(ItemShop *shop, ItemShopWindows *win) {
-@@ -20,16 +89,34 @@
+-    win->help = createTextWindow(shop->layer, 1, 0xD3, 0xCC);
+-    win->title = createTextWindow(shop->layer, 1, 0x1D, 0x14);
+-    win->money = createTextWindow(shop->layer, 3, 0x117, 0x17);
+-    win->moneyLabel = createTextWindow(shop->layer, 3, 0x11A, 0x17);
+-    win->buy = createTextWindow(shop->layer, 1, 0xBE, 0x2F);
+-    win->sell = createTextWindow(shop->layer, 1, 0xBE, 0x3D);
+-    win->cursor = createCursor(shop->layer, 0, 0xB0, 0x2F);
++    win->help = createTextWindow(shop->layer, 1, (0xD3) + WR, 0xCC);
++    win->title = createTextWindow(shop->layer, 1, (0x1D) + WL, 0x14);
++    win->money = createTextWindow(shop->layer, 3, (0x117) + WR, 0x17);
++    win->moneyLabel = createTextWindow(shop->layer, 3, (0x11A) + WR, 0x17);
++    win->buy = createTextWindow(shop->layer, 1, (0xBE) + WR, 0x2F);
++    win->sell = createTextWindow(shop->layer, 1, (0xBE) + WR, 0x3D);
++    win->cursor = createCursor(shop->layer, 0, 0xB0 + WR, 0x2F);
+     win->cursor->setVisible(win->cursor, 0);
+ }
+ 
+@@ -20,29 +100,50 @@
     which scrolls one pixel every other frame, wrapping at 96 */
  void STITSHOP_drawShop(ItemShop *shop, ItemShopWindows *win) {
      SpriteDrawer sprite;
@@ -96,24 +124,37 @@
      if (shop->panels[0].level != 0) {
          if (shop->panels[0].level != ONE) {
              sprite.setScale(shop->panels[0].level, ONE, ONE);
-             sprite.setPivot(0x57, 0x19);
+-            sprite.setPivot(0x57, 0x19);
++            sprite.setPivot(0x57 + WL, 0x19);
          }
 +#ifdef NATIVE
 +        titleDx = titleGrow(win->title, 0x16 + TITLE_W, 0x3B);
 +        if (titleDx != 0) {
 +            sprite.setScale(shop->panels[0].level * (TITLE_W + titleDx) / TITLE_W, ONE, ONE);
-+            sprite.setPivot(0x57 + titleDx / 2, 0x19);
++            sprite.setPivot(0x57 + titleDx / 2 + WL, 0x19);
 +        }
-+        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 1, 0x16 + titleDx / 2, 0x12);
++        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 1, 0x16 + titleDx / 2 + WL, 0x12);
 +#else
          sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 1, 0x16, 0x12);
 +#endif
      }
      if (shop->panels[1].level != 0) {
-         STRETCH_SPRITE(sprite, shop->panels[1].level, 0x140, 0x18);
-@@ -43,6 +130,9 @@
-         STRETCH_SPRITE(sprite, shop->panels[3].level, 0x140, 0xD2);
-         sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0, 0xC6, 0xC4);
+-        STRETCH_SPRITE(sprite, shop->panels[1].level, 0x140, 0x18);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 2, 0xD6, 0xF);
++        STRETCH_SPRITE(sprite, shop->panels[1].level, 0x140 + WR, 0x18);
++        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 2, 0xD6 + WR, 0xF);
+     }
+     if (shop->panels[2].level != 0) {
+-        STRETCH_SPRITE(sprite, shop->panels[2].level, 0x140, 0x3B);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 5, 0xA9, 0x26);
++        STRETCH_SPRITE(sprite, shop->panels[2].level, 0x140 + WR, 0x3B);
++        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 5, 0xA9 + WR, 0x26);
+     }
+     if (shop->panels[3].level != 0) {
+-        STRETCH_SPRITE(sprite, shop->panels[3].level, 0x140, 0xD2);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0, 0xC6, 0xC4);
++        STRETCH_SPRITE(sprite, shop->panels[3].level, 0x140 + WR, 0xD2);
++        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0, 0xC6 + WR, 0xC4);
      }
 +#ifdef NATIVE
 +background:
@@ -121,7 +162,7 @@
      sprite.setLayerId(shop->layer, 7);
      if (shop->bgTick != 0) {
          shop->bgScroll++;
-@@ -53,6 +143,12 @@
+@@ -53,6 +154,12 @@
      }
      sprite.setScale(ONE, ONE, ONE);
      sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0x14, shop->bgScroll, shop->bgScroll);
@@ -134,3 +175,12 @@
  }
  
  /* Opens the shop's panels, then up/down and cross pick buy or sell and run that
+@@ -98,7 +205,7 @@
+         }
+         if (choice != shop->choice) {
+             SOUND.playSound(SOUND_CURSOR);
+-            win->cursor->setPos(win->cursor, 0xB0, shop->choice * 0xE + 0x2F);
++            win->cursor->setPos(win->cursor, 0xB0 + WR, shop->choice * 0xE + 0x2F);
+         }
+         if (PAD_PRESSED(PAD_CROSS)) {
+             SOUND.playSound(SOUND_SELECT);

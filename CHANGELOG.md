@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Widescreen menus use the whole width** (Original interface): the field menu and its screens, the Digimon Lab, the gym, the shops, the card album and deck folders, partner naming and the memory card had their panels in the 4:3 middle, or a background cut at one side; they now sit at the edges of the screen. The interface can still be changed while playing.
+
 ## v2.4.0
 
 - **Item shops in the Classic-edit interface**: buying and selling, the list, the item's details, what each partner's stats would become, the quantity and the questions, in the same style as the card shop; with widescreen on, the shop's background fills the sides and what each partner's stats would become is always shown. With the Original interface the only change is in widescreen, where the shops' backgrounds now fill the sides.

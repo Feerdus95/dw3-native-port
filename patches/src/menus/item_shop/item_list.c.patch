@@ -1,6 +1,24 @@
 --- a/src/menus/item_shop/item_list.c
 +++ b/src/menus/item_shop/item_list.c
-@@ -49,12 +49,27 @@
+@@ -2,6 +2,17 @@
+ 
+ #include "menus/item_shop.h"
+ 
++#ifdef NATIVE
++/* 16:9: left panels move WL, right ones WR; WX places what sits on a full-width panel stretched about x 160 (all nothing in 4:3) */
++#define WL (-native_field_margin())
++#define WR native_field_margin()
++#define WX(x) (160 + ((x) - 160) * (160 + WR) / 160)
++#define WSTRETCH(v) ((v) * (160 + WR) / 160)
++#else
++#define WL 0
++#define WR 0
++#endif
++
+ /* Creates the item list's windows: 14 items in two columns, the page number, the
+    L1 and R1 labels (lower when selling) and the cursor */
+ void STITSHOP_createItemListWindows(ShopItemList *list, ShopItemListWindows *win) {
+@@ -49,12 +60,27 @@
          win->pages->setRightAlign(win->pages, 1);
          if (list->pages >= 2) {
              if (list->page != 0) {
@@ -28,7 +46,7 @@
                  return;
              }
              win->r1Label->setVisible(win->r1Label, 0);
-@@ -71,6 +86,46 @@
+@@ -71,6 +97,46 @@
      }
  }
  
@@ -75,7 +93,7 @@
  /* Draws the list's frame, the items' icons and the blinking page arrows */
  void STITSHOP_drawItemList(ShopItemList *list) {
      SpriteDrawer sprite;
-@@ -80,6 +135,12 @@
+@@ -80,6 +146,12 @@
      s32 y;
      s32 i;
  
@@ -88,7 +106,20 @@
      initSpriteDrawer(&sprite);
      sprite.setLayerId(list->layer, list->depth);
      sprite.setTexture(0x280, 0x100);
-@@ -227,11 +288,17 @@
+@@ -124,6 +196,12 @@
+             }
+         }
+         sprite.setTexture(0x280, 0x100);
++#ifdef NATIVE
++        if (WR != 0) { /* widescreen: the list's panel over the whole width */
++            sprite.setScale(WSTRETCH(ONE), list->panel.level, ONE);
++            sprite.setPivot(0xA0, 0x47);
++        }
++#endif
+         sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), list->selling + 6, 0, 0x1D);
+     }
+ }
+@@ -227,11 +305,17 @@
                      if (list->selection < first) {
                          list->selection = first;
                      }

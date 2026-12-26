@@ -1,9 +1,20 @@
 --- a/src/cardgame/card_packs/shop.c
 +++ b/src/cardgame/card_packs/shop.c
-@@ -3,6 +3,155 @@
+@@ -3,22 +3,190 @@
  
  #include "cardgame/card_packs.h"
  
++#ifdef NATIVE
++/* 16:9: left panels move WL, right ones WR; WX places what sits on a full-width panel stretched about x 160 (all nothing in 4:3) */
++#define WL (-native_field_margin())
++#define WR native_field_margin()
++#define WX(x) (160 + ((x) - 160) * (160 + WR) / 160)
++#define WSTRETCH(v) ((v) * (160 + WR) / 160)
++#else
++#define WL 0
++#define WR 0
++#endif
++
 +#ifdef NATIVE
 +/* RETRAD: the title's panel grows to its (longer) name, up to the money's panel; 0 for the game's own width */
 +static s32 titleGrow(TextWindow *title, s32 right, s32 limit) {
@@ -156,18 +167,27 @@
  /* Creates the shop's windows and its cursor */
  void STCRDSHP_createShopWindows(CardShop *shop, CardShopWindows *win) {
      TextWindow **windows;
-@@ -13,12 +162,20 @@
-     win->help = createTextWindow(shop->layer, 1, 0xD3, 0xCC);
-     win->money = createTextWindow(shop->layer, 3, 0x117, 0x1C);
-     win->moneyLabel = createTextWindow(shop->layer, 3, 0x11A, 0x1C);
+     s32 i;
+     s32 j;
+ 
+-    win->title = createTextWindow(shop->layer, 1, 0x1D, 0x16);
+-    win->help = createTextWindow(shop->layer, 1, 0xD3, 0xCC);
+-    win->money = createTextWindow(shop->layer, 3, 0x117, 0x1C);
+-    win->moneyLabel = createTextWindow(shop->layer, 3, 0x11A, 0x1C);
++    win->title = createTextWindow(shop->layer, 1, (0x1D) + WL, 0x16);
++    win->help = createTextWindow(shop->layer, 1, (0xD3) + WR, 0xCC);
++    win->money = createTextWindow(shop->layer, 3, (0x117) + WR, 0x1C);
++    win->moneyLabel = createTextWindow(shop->layer, 3, (0x11A) + WR, 0x1C);
 +#ifdef NATIVE
 +    for (i = 0; i < 4; i++) {
 +#else
      for (i = 0; i < 3; i++) {
+-        win->options[i] = createTextWindow(shop->layer, 1, 0xA7, i * 14 + 0x35);
 +#endif
-         win->options[i] = createTextWindow(shop->layer, 1, 0xA7, i * 14 + 0x35);
++        win->options[i] = createTextWindow(shop->layer, 1, (0xA7) + WR, i * 14 + 0x35);
      }
-     win->cursor = createCursor(shop->layer, shop->depth - 2, 0xA7, shop->cursor * 14 + 0x35);
+-    win->cursor = createCursor(shop->layer, shop->depth - 2, 0xA7, shop->cursor * 14 + 0x35);
++    win->cursor = createCursor(shop->layer, shop->depth - 2, 0xA7 + WR, shop->cursor * 14 + 0x35);
      win->cursor->setVisible(win->cursor, 0);
 +#ifdef NATIVE
 +    win->message = createTextWindow(shop->layer, 1, 0x9A, 0x71 + (optionCount() - 3) * 14); /* under the options' panel */
@@ -177,7 +197,7 @@
      windows = shop->children;
      /* the match depends on this loop having a counter of its own: sharing i
         swaps the registers of the options loop's counter and y */
-@@ -31,6 +188,11 @@
+@@ -31,6 +199,11 @@
  void STCRDSHP_showTitle(CardShop *shop, CardShopWindows *win, s32 show) {
      if (show) {
          win->title->setString(win->title, FILE_CACHE.load(TEXT_FILE(TEXT_SHOP_NAMES)), shop->title);
@@ -189,7 +209,7 @@
          win->moneyLabel->setString(win->moneyLabel, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 3);
          win->money->setNumber(win->money, 0, GAME.money);
          win->money->setRightAlign(win->money, 1);
-@@ -46,12 +208,26 @@
+@@ -46,12 +219,26 @@
      s32 i;
  
      if (show) {
@@ -216,7 +236,7 @@
              win->options[i]->setVisible(win->options[i], 0);
          }
          win->help->setVisible(win->help, 0);
-@@ -61,6 +237,10 @@
+@@ -61,6 +248,10 @@
  /* Draws the scrolling background and the panels as they open */
  void STCRDSHP_drawShop(CardShop *shop) {
      SpriteDrawer sprite;
@@ -227,7 +247,7 @@
  
      initSpriteDrawer(&sprite);
      sprite.setLayerId(shop->layer, 7);
-@@ -73,13 +253,37 @@
+@@ -73,35 +264,68 @@
          shop->scrollWait = 1;
      }
      sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 8, shop->scroll, shop->scroll);
@@ -247,15 +267,16 @@
      if (shop->fades[0].level != 0) {
          if (shop->fades[0].level != ONE) {
              sprite.setScale(shop->fades[0].level, ONE, ONE);
-             sprite.setPivot(0x57, 0x1B);
-         }
+-            sprite.setPivot(0x57, 0x1B);
++            sprite.setPivot(0x57 + WL, 0x1B);
++        }
 +#ifdef NATIVE
 +        titleDx = titleGrow(win->title, 0x16 + TITLE_W, 0x33);
 +        if (titleDx != 0) {
 +            sprite.setScale(shop->fades[0].level * (TITLE_W + titleDx) / TITLE_W, ONE, ONE);
-+            sprite.setPivot(0x57 + titleDx / 2, 0x1B);
-+        }
-+        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x28, 0x16 + titleDx / 2, 0x14);
++            sprite.setPivot(0x57 + titleDx / 2 + WL, 0x1B);
+         }
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x28, 0x16 + titleDx / 2 + WL, 0x14);
 +        if (titleDx != 0) { /* the money's panel is not the title's */
 +            sprite.setScale(shop->fades[0].level, ONE, ONE);
 +        }
@@ -263,22 +284,34 @@
          sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x28, 0x16, 0x14);
 +#endif
          if (shop->fades[0].level != ONE) {
-             sprite.setPivot(0x140, 0x1D);
+-            sprite.setPivot(0x140, 0x1D);
++            sprite.setPivot(0x140 + WR, 0x1D);
          }
-@@ -90,7 +294,12 @@
+-        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x29, 0xD6, 0x15);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x29, 0xD6 + WR, 0x15);
+     }
+     if (shop->fades[1].level != 0) {
+         if (shop->fades[1].level != ONE) {
              sprite.setScale(shop->fades[1].level, ONE, ONE);
-             sprite.setPivot(0x140, 0x49);
+-            sprite.setPivot(0x140, 0x49);
++            sprite.setPivot(0x140 + WR, 0x49);
          }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x2F, 0x92, 0x2E);
 +#ifdef NATIVE
 +        sprite.draw(optionCount() > 3 ? native_tall_panel(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x2F, 20, 14)
-+                                      : FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x2F, 0x92, 0x2E);
++                                      : FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x2F, 0x92 + WR, 0x2E);
 +#else
-         sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x2F, 0x92, 0x2E);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x2F, 0x92 + WR, 0x2E);
 +#endif
          if (shop->fades[1].level != ONE) {
-             sprite.setPivot(0x140, 0xD2);
+-            sprite.setPivot(0x140, 0xD2);
++            sprite.setPivot(0x140 + WR, 0xD2);
          }
-@@ -101,7 +310,11 @@
+-        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xF, 0xC6, 0xC4);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xF, 0xC6 + WR, 0xC4);
+     }
+     if (shop->fades[2].level != 0) {
+         if (shop->fades[2].level != ONE) {
              sprite.setScale(shop->fades[2].level, ONE, ONE);
              sprite.setPivot(0x140, 0x77);
          }
@@ -290,7 +323,7 @@
      }
  }
  
-@@ -116,9 +329,15 @@
+@@ -116,13 +340,19 @@
              shop->cursor = 0;
          }
      } else if (PAD_PRESSED(PAD_DOWN) || PAD_REPEATED(PAD_DOWN)) {
@@ -306,7 +339,12 @@
      }
      if (cursor != shop->cursor) {
          SOUND.playSound(SOUND_CURSOR);
-@@ -141,7 +360,23 @@
+-        win->cursor->setPos(win->cursor, 0x9A, shop->cursor * 14 + 0x35);
++        win->cursor->setPos(win->cursor, 0x9A + WR, shop->cursor * 14 + 0x35);
+     }
+     if (PAD_PRESSED(PAD_CROSS)) {
+         SOUND.playSound(SOUND_SELECT);
+@@ -141,7 +371,23 @@
      s32 i;
  
      shop->step = 1;
@@ -330,7 +368,7 @@
      case 0:
      default:
          win->dialog = (Task *)STCRDSHP_createBuy(shop, shop->shop);
-@@ -206,6 +441,13 @@
+@@ -206,6 +452,13 @@
      case 1:
          if (STCRDSHP_funcs.updateFade(&shop->fades[0]) != 0) {
              STCRDSHP_showTitle(shop, win, 1);
@@ -344,7 +382,16 @@
              STCRDSHP_funcs.startFade(&shop->fades[1], 1);
              shop->substate++;
          }
-@@ -225,6 +467,17 @@
+@@ -213,7 +466,7 @@
+     case 2:
+         if (STCRDSHP_funcs.updateFade(&shop->fades[1]) != 0) {
+             STCRDSHP_showOptions(shop, win, 1);
+-            win->cursor->setPos(win->cursor, 0x9A, shop->cursor * 14 + 0x35);
++            win->cursor->setPos(win->cursor, 0x9A + WR, shop->cursor * 14 + 0x35);
+             win->cursor->setVisible(win->cursor, 1);
+             shop->substate++;
+         }
+@@ -225,6 +478,17 @@
          STCRDSHP_startOption(shop, win);
          break;
      case 11:
@@ -362,7 +409,7 @@
          if (win->dialog == NULL) {
              shop->substate = 1;
          }
-@@ -238,6 +491,11 @@
+@@ -238,6 +502,11 @@
      case 21:
          if (STCRDSHP_funcs.updateFade(&shop->fades[2]) != 0) {
              win->message->setString(win->message, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 0x15);
@@ -374,7 +421,7 @@
              shop->substate++;
          }
          break;
-@@ -318,6 +576,12 @@
+@@ -318,6 +587,12 @@
      case TASK_DONE:
          break;
      case TASK_KILL:
@@ -387,7 +434,7 @@
          if (shop->toDeckEditor != 0) {
              GAME.funcs.requestMode(MODE_DECK_EDITOR, GAME.funcs.getModeArg());
          } else {
-@@ -348,9 +612,17 @@
+@@ -348,9 +623,17 @@
      if (shop->title == 0) {
          shop->title = 0x1F;
      }
@@ -405,7 +452,7 @@
      FILE_CACHE.request(FILE_CARD_DATA);
      FILE_CACHE.request(FILE_CARD_DATA + 1);
      FILE_CACHE.request(FILE_CARD_DATA + 2);
-@@ -424,12 +696,29 @@
+@@ -424,12 +707,29 @@
  
      for (i = 0; STCRDSHP_prices[i].card != 0; i++) {
          if (STCRDSHP_prices[i].card == card) {

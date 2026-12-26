@@ -1,9 +1,20 @@
 --- a/src/cardgame/card_packs/pack_open.c
 +++ b/src/cardgame/card_packs/pack_open.c
-@@ -2,6 +2,74 @@
+@@ -2,6 +2,85 @@
  
  #include "cardgame/card_packs.h"
  
++#ifdef NATIVE
++/* 16:9: left panels move WL, right ones WR; WX places what sits on a full-width panel stretched about x 160 (all nothing in 4:3) */
++#define WL (-native_field_margin())
++#define WR native_field_margin()
++#define WX(x) (160 + ((x) - 160) * (160 + WR) / 160)
++#define WSTRETCH(v) ((v) * (160 + WR) / 160)
++#else
++#define WL 0
++#define WR 0
++#endif
++
 +#ifdef NATIVE
 +/* The pack screen's part for the interface theme's "cards_shop_packs" (shop.c, STCRDSHP_nativeCard): the page of packs, the pack under the
 +   cursor, the help and the opened pack's card under the cursor, as STCRDSHP_runPackOpen shows them */
@@ -75,7 +86,44 @@
  /* Creates the screen's windows and cursor */
  void STCRDSHP_createPackOpenWindows(CardPackOpen *open, CardPackOpenWindows *win) {
      s32 i;
-@@ -169,6 +237,13 @@
+@@ -16,21 +95,21 @@
+     win->pages = createTextWindow(open->layer, 1, 0xA6, 0x75);
+     win->prev = createTextWindow(open->layer, 1, 0x2D, 0x71);
+     win->next = createTextWindow(open->layer, 1, 0x102, 0x71);
+-    win->name = createTextWindow(open->layer, 1, 0x8F, 0x8A);
+-    win->countLabel = createTextWindow(open->layer, 1, 0x10B, 0x8A);
+-    win->count = createTextWindow(open->layer, 1, 0x121, 0x8A);
+-    win->help[0] = createTextWindow(open->layer, 1, 0x14, 0xC2);
+-    win->help[1] = createTextWindow(open->layer, 1, 0x14, 0xD0);
+-    win->cardName = createTextWindow(open->layer, 1, 0x88, 0x80);
+-    win->pointsLabel = createTextWindow(open->layer, 1, 0x115, 0x80);
+-    win->points = createTextWindow(open->layer, 1, 0x126, 0x80);
+-    win->cardCountLabel = createTextWindow(open->layer, 1, 0x115, 0xA6);
+-    win->cardCount = createTextWindow(open->layer, 1, 0x12C, 0xA6);
+-    win->cardText = createTextWindow(open->layer, 1, 0x50, 0x97);
+-    win->apLabel = createTextWindow(open->layer, 1, 0xCE, 0x97);
+-    win->ap = createTextWindow(open->layer, 1, 0xF0, 0x97);
+-    win->hpLabel = createTextWindow(open->layer, 1, 0xCE, 0xA4);
+-    win->hp = createTextWindow(open->layer, 1, 0xF0, 0xA4);
++    win->name = createTextWindow(open->layer, 1, 0x8F + WR, 0x8A);
++    win->countLabel = createTextWindow(open->layer, 1, 0x10B + WR, 0x8A);
++    win->count = createTextWindow(open->layer, 1, 0x121 + WR, 0x8A);
++    win->help[0] = createTextWindow(open->layer, 1, WX(0x14), 0xC2);
++    win->help[1] = createTextWindow(open->layer, 1, WX(0x14), 0xD0);
++    win->cardName = createTextWindow(open->layer, 1, 0x88 + WR, 0x80);
++    win->pointsLabel = createTextWindow(open->layer, 1, 0x115 + WR, 0x80);
++    win->points = createTextWindow(open->layer, 1, 0x126 + WR, 0x80);
++    win->cardCountLabel = createTextWindow(open->layer, 1, 0x115 + WR, 0xA6);
++    win->cardCount = createTextWindow(open->layer, 1, 0x12C + WR, 0xA6);
++    win->cardText = createTextWindow(open->layer, 1, 0x50 + WR, 0x97);
++    win->apLabel = createTextWindow(open->layer, 1, 0xCE + WR, 0x97);
++    win->ap = createTextWindow(open->layer, 1, 0xF0 + WR, 0x97);
++    win->hpLabel = createTextWindow(open->layer, 1, 0xCE + WR, 0xA4);
++    win->hp = createTextWindow(open->layer, 1, 0xF0 + WR, 0xA4);
+ }
+ 
+ /* Shows the page's packs, the page number and the arrows' labels, or hides
+@@ -169,6 +248,13 @@
      s32 kind;
      s32 frame;
  
@@ -89,19 +137,98 @@
      initSpriteDrawer(&sprite);
      sprite.setTexture(0x280, 0);
      sprite.setLayerId(open->layer, open->depth);
-@@ -263,6 +338,11 @@
+@@ -205,23 +291,32 @@
+                 sprite.setClutRow(0);
+             }
+         }
++#ifdef NATIVE
++        if (WR != 0) { /* widescreen: the list's panel over the whole width */
++            sprite.setScale(WSTRETCH(ONE), open->fades[0].level, ONE);
++            sprite.setPivot(0xA0, 0x5C);
++        }
++#endif
+         sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x2B, 0, 0x32);
++#ifdef NATIVE
++        sprite.setScale(ONE, ONE, ONE);
++#endif
+     }
+     if (open->fades[1].level != 0) {
+         if (open->fades[1].level != ONE) {
+             sprite.setScale(open->fades[1].level, ONE, ONE);
+-            sprite.setPivot(0x140, 0x8F);
++            sprite.setPivot(0x140 + WR, 0x8F);
          } else {
-             sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xC, 0xC7, 0x92);
+             sprite.setTexture(0x140, 0);
+             pack = open->packs[open->cursor];
+-            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), ITEM_FUNCS.getCategory(pack), 0x80, 0x8A);
++            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), ITEM_FUNCS.getCategory(pack), 0x80 + WR, 0x8A);
+         }
+         sprite.setTexture(0x280, 0);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x2E, 0x79, 0x83);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x2E, 0x79 + WR, 0x83);
+     }
+     if (open->fades[2].level != 0) {
+-        sprite.setScale(ONE, open->fades[2].level, ONE);
+-        if (open->fades[2].level != ONE) {
++        sprite.setScale(WSTRETCH(ONE), open->fades[2].level, ONE);
++        if (open->fades[2].level != ONE || WR != 0) {
+             sprite.setPivot(0xA0, 0xCF);
+         }
+         sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x2A, 0, 0xBD);
+@@ -232,7 +327,7 @@
+         drawer.setCard(card);
+         sprite.setScale(open->fades[3].level, ONE, ONE);
+         if (open->fades[3].level != ONE) {
+-            sprite.setPivot(0x140, 0x87);
++            sprite.setPivot(0x140 + WR, 0x87);
+         }
+         kind = drawer.getKind();
+         if (kind == 1) {
+@@ -242,27 +337,32 @@
+         } else {
+             frame = drawer.card->color + 0x13;
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), frame, 0x103, 0x7E);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xD, 0xFC, 0x7C);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), frame, 0x103 + WR, 0x7E);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xD, 0xFC + WR, 0x7C);
+         if (open->fades[3].level != ONE) {
+-            sprite.setPivot(0x140, 0x87);
++            sprite.setPivot(0x140 + WR, 0x87);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xA, 0x82, 0x7C);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xA, 0x82 + WR, 0x7C);
+         if (open->fades[3].level != ONE) {
+-            sprite.setPivot(0x140, 0xAF);
++            sprite.setPivot(0x140 + WR, 0xAF);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x10, 0x103, 0xA4);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xD, 0xFC, 0xA2);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x10, 0x103 + WR, 0xA4);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xD, 0xFC + WR, 0xA2);
+         if (open->fades[3].level != ONE) {
+-            sprite.setPivot(0x140, 0xA5);
++            sprite.setPivot(0x140 + WR, 0xA5);
+         }
+         if (kind != 0) {
+-            sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xB, 0x4A, 0x92);
++            sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xB, 0x4A + WR, 0x92);
+         } else if (card == 0x45 || card == 0x70 || card == 0x9B || card == 0xC6 || card == 0xF1) {
+-            sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xB, 0x4A, 0x92);
++            sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xB, 0x4A + WR, 0x92);
+         } else {
+-            sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xC, 0xC7, 0x92);
++            sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xC, 0xC7 + WR, 0x92);
          }
 +#ifdef NATIVE
 +        if (open->fades[3].level == ONE && open->substate == 13) {
-+            native_card_draw(open->layer, open->depth - 1, NATIVE_CARD_FX(NCF_BADGE, native_card_rank(card), 0, 0), 0x62, 0x81, ONE, ONE);
++            native_card_draw(open->layer, open->depth - 1, NATIVE_CARD_FX(NCF_BADGE, native_card_rank(card), 0, 0), 0x62 + WR, 0x81, ONE, ONE);
 +        }
 +#endif
          if (open->glowShown != 0) {
              if (GFX.funcs.getTime() - open->glowTime >= 5) {
                  open->glowTime = GFX.funcs.getTime();
-@@ -384,6 +464,9 @@
+@@ -384,6 +484,9 @@
      s32 index;
      s32 i;
      s32 slot;
@@ -111,7 +238,7 @@
  
      STCRDSHP_funcs.updateFade(&open->fades[0]);
      if (STCRDSHP_funcs.updateFade(&open->fades[1])) {
-@@ -402,9 +485,22 @@
+@@ -402,9 +505,22 @@
              slot = RANDOM.next() % 16;
              open->cards[i] = STCRDSHP_packs[index].slots[i][slot];
              GAME.funcs.addCards(open->cards[i], 1);
@@ -134,7 +261,7 @@
          open->card = 0;
          STCRDSHP_funcs.startFade(&open->fades[3], 1);
          open->substate++;
-@@ -496,6 +592,11 @@
+@@ -496,6 +612,11 @@
          break;
      case 12:
          if (STCRDSHP_funcs.updateFade(&open->fades[3])) {

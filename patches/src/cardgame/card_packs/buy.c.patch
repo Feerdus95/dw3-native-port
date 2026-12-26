@@ -1,9 +1,20 @@
 --- a/src/cardgame/card_packs/buy.c
 +++ b/src/cardgame/card_packs/buy.c
-@@ -2,6 +2,189 @@
+@@ -2,20 +2,214 @@
  
  #include "cardgame/card_packs.h"
  
++#ifdef NATIVE
++/* 16:9: left panels move WL, right ones WR; WX places what sits on a full-width panel stretched about x 160 (all nothing in 4:3) */
++#define WL (-native_field_margin())
++#define WR native_field_margin()
++#define WX(x) (160 + ((x) - 160) * (160 + WR) / 160)
++#define WSTRETCH(v) ((v) * (160 + WR) / 160)
++#else
++#define WL 0
++#define WR 0
++#endif
++
 +#ifdef NATIVE
 +/* sell_cards: the same screen with the player's spare cards. X asks how many of the card (left and right) at the shop's price */
 +static s32 selling;
@@ -189,8 +200,34 @@
 +
  /* Creates the screen's windows and its cursor */
  void STCRDSHP_createBuyWindows(CardShopBuy *buy, CardShopBuyWindows *win) {
-     win->name = createTextWindow(buy->layer, 1, 0x88, 0x80);
-@@ -38,7 +221,11 @@
+-    win->name = createTextWindow(buy->layer, 1, 0x88, 0x80);
+-    win->pointsLabel = createTextWindow(buy->layer, 1, 0x115, 0x80);
+-    win->points = createTextWindow(buy->layer, 1, 0x126, 0x80);
+-    win->countLabel = createTextWindow(buy->layer, 1, 0x115, 0xA6);
+-    win->count = createTextWindow(buy->layer, 1, 0x12C, 0xA6);
+-    win->text = createTextWindow(buy->layer, 1, 0x50, 0x97);
+-    win->apLabel = createTextWindow(buy->layer, 1, 0xCE, 0x97);
+-    win->ap = createTextWindow(buy->layer, 1, 0xF0, 0x97);
+-    win->hpLabel = createTextWindow(buy->layer, 1, 0xCE, 0xA4);
+-    win->hp = createTextWindow(buy->layer, 1, 0xF0, 0xA4);
+-    win->price = createTextWindow(buy->layer, 3, 0x117, 0xC7);
+-    win->priceLabel = createTextWindow(buy->layer, 3, 0x11A, 0xC7);
++    win->name = createTextWindow(buy->layer, 1, (0x88) + WR, 0x80);
++    win->pointsLabel = createTextWindow(buy->layer, 1, (0x115) + WR, 0x80);
++    win->points = createTextWindow(buy->layer, 1, (0x126) + WR, 0x80);
++    win->countLabel = createTextWindow(buy->layer, 1, (0x115) + WR, 0xA6);
++    win->count = createTextWindow(buy->layer, 1, (0x12C) + WR, 0xA6);
++    win->text = createTextWindow(buy->layer, 1, (0x50) + WR, 0x97);
++    win->apLabel = createTextWindow(buy->layer, 1, (0xCE) + WR, 0x97);
++    win->ap = createTextWindow(buy->layer, 1, (0xF0) + WR, 0x97);
++    win->hpLabel = createTextWindow(buy->layer, 1, (0xCE) + WR, 0xA4);
++    win->hp = createTextWindow(buy->layer, 1, (0xF0) + WR, 0xA4);
++    win->price = createTextWindow(buy->layer, 3, (0x117) + WR, 0xC7);
++    win->priceLabel = createTextWindow(buy->layer, 3, (0x11A) + WR, 0xC7);
+     win->prev = createTextWindow(buy->layer, 1, 0x12, 0x67);
+     win->next = createTextWindow(buy->layer, 1, 0x121, 0x67);
+     win->next->setDepth(win->next, buy->depth);
+@@ -38,7 +232,11 @@
          drawer.setCard(card);
          win->name->setString(win->name, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_NAMES)), card);
          win->priceLabel->setString(win->priceLabel, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 3);
@@ -202,7 +239,7 @@
          win->price->setRightAlign(win->price, 1);
          win->countLabel->setString(win->countLabel, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 8);
          win->count->setNumber(win->count, 0, GAME.cards[card]);
-@@ -96,6 +283,13 @@
+@@ -96,6 +294,13 @@
      s32 kind;
      s32 frame;
  
@@ -216,7 +253,61 @@
      initSpriteDrawer(&sprite);
      sprite.setTexture(0x280, 0);
      sprite.setLayerId(buy->layer, buy->depth);
-@@ -276,9 +470,18 @@
+@@ -105,7 +310,7 @@
+         drawer.setCard(card);
+         if (buy->fades[0].level != ONE) {
+             sprite.setScale(buy->fades[0].level, ONE, ONE);
+-            sprite.setPivot(0x140, 0x87);
++            sprite.setPivot(0x140 + WR, 0x87);
+         }
+         kind = drawer.getKind();
+         if (kind == 1) {
+@@ -115,31 +320,31 @@
+         } else {
+             frame = drawer.card->color + 0x13;
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), frame, 0x103, 0x7E);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xD, 0xFC, 0x7C);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), frame, 0x103 + WR, 0x7E);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xD, 0xFC + WR, 0x7C);
+         if (buy->fades[0].level != ONE) {
+-            sprite.setPivot(0x140, 0x87);
++            sprite.setPivot(0x140 + WR, 0x87);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xA, 0x82, 0x7C);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xA, 0x82 + WR, 0x7C);
+         if (buy->fades[0].level != ONE) {
+-            sprite.setPivot(0x140, 0xAF);
++            sprite.setPivot(0x140 + WR, 0xAF);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x10, 0x103, 0xA4);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xD, 0xFC, 0xA2);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x10, 0x103 + WR, 0xA4);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xD, 0xFC + WR, 0xA2);
+         if (buy->fades[0].level != ONE) {
+-            sprite.setPivot(0x140, 0xA5);
++            sprite.setPivot(0x140 + WR, 0xA5);
+         }
+         if (kind != 0) {
+-            sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xB, 0x4A, 0x92);
++            sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xB, 0x4A + WR, 0x92);
+         } else if (card == 0x45 || card == 0x70 || card == 0x9B || card == 0xC6 || card == 0xF1) {
+-            sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xB, 0x4A, 0x92);
++            sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xB, 0x4A + WR, 0x92);
+         } else {
+-            sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xC, 0xC7, 0x92);
++            sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0xC, 0xC7 + WR, 0x92);
+         }
+         if (buy->fades[1].level != ONE) {
+-            sprite.setPivot(0x140, 0xC8);
++            sprite.setPivot(0x140 + WR, 0xC8);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x29, 0xD6, 0xBF);
++        sprite.draw(FILE_CACHE.getEntry(FILE_CARDSHOP_SPRITES << 16), 0x29, 0xD6 + WR, 0xBF);
+     }
+     if (buy->cursorShown != 0) {
+         if (GFX.funcs.getTime() - buy->cursorTime >= 4) {
+@@ -276,9 +481,18 @@
          initCardDrawer(&drawer);
          buy->chosen = buy->stock->cards[buy->page * 6 + buy->column];
          drawer.setCard(buy->chosen);
@@ -235,7 +326,7 @@
              buy->substate = 10;
              buy->step = 0x13;
          } else if (GAME.cards[buy->chosen] == 9) {
-@@ -302,6 +505,11 @@
+@@ -302,6 +516,11 @@
          win->message->setNumber(win->message, 1, buy->price);
          win->yes->setString(win->yes, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 0xD);
          win->no->setString(win->no, FILE_CACHE.load(TEXT_FILE(TEXT_CARD_SHOP)), 0xE);
@@ -247,7 +338,7 @@
          win->cursor->setPos(win->cursor, 0xB8, buy->choice * 0x10 + 0x56);
          win->cursor->setVisible(win->cursor, 1);
          buy->substate++;
-@@ -322,8 +530,18 @@
+@@ -322,8 +541,18 @@
          SOUND.playSound(SOUND_CURSOR);
          win->cursor->setPos(win->cursor, 0xB8, buy->choice * 0x10 + 0x56);
      }
@@ -266,7 +357,7 @@
          if (buy->choice == 0) {
              GAME.funcs.addCards(buy->chosen, 1);
              GAME.money -= buy->price;
-@@ -414,6 +632,11 @@
+@@ -414,6 +643,11 @@
      case 13:
          if (STCRDSHP_funcs.updateFade(&buy->fades[1])) {
              buy->substate = 1;
@@ -278,7 +369,7 @@
          }
          break;
      case 50:
-@@ -441,6 +664,12 @@
+@@ -441,6 +675,12 @@
      default:
          buy->nextState(buy);
          buy->stock = STCRDSHP_funcs.getStock(buy->shopId);
@@ -291,7 +382,7 @@
          for (i = 0; i < 6; i++) {
              buy->cards[i] = buy->stock->cards[i];
          }
-@@ -450,6 +679,13 @@
+@@ -450,6 +690,13 @@
          pages = buy->count / 6 + extra;
          buy->pages = pages;
          win->grid = STCRDSHP_createGrid(buy->shop, buy->cards);
@@ -305,7 +396,7 @@
          STCRDSHP_createBuyWindows(buy, win);
          buy->fades[0].duration = 10;
          buy->fades[1].duration = 10;
-@@ -477,8 +713,21 @@
+@@ -477,8 +724,21 @@
      buy->depth = 6;
      buy->shop = shop;
      buy->shopId = shopId;

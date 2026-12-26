@@ -1,6 +1,24 @@
 --- a/src/menus/item_shop/info.c
 +++ b/src/menus/item_shop/info.c
-@@ -31,8 +31,8 @@
+@@ -3,6 +3,17 @@
+ 
+ #include "menus/item_shop.h"
+ 
++#ifdef NATIVE
++/* 16:9: left panels move WL, right ones WR; WX places what sits on a full-width panel stretched about x 160 (all nothing in 4:3) */
++#define WL (-native_field_margin())
++#define WR native_field_margin()
++#define WX(x) (160 + ((x) - 160) * (160 + WR) / 160)
++#define WSTRETCH(v) ((v) * (160 + WR) / 160)
++#else
++#define WL 0
++#define WR 0
++#endif
++
+ /* A partner's stats with its equipment, as main's computeStats gives them: the
+    weapons' attack (STAT_STRENGTH), the armor's defense (STAT_DEFENSE) and the
+    items' bonuses added, up to 999, less the penalties on STAT_STRENGTH,
+@@ -31,8 +42,8 @@
              data = info->data.record;
              if (IS_WEAPON_TYPE(type)) {
                  out->stats[STAT_STRENGTH] += data->weapon.atk;
@@ -11,7 +29,7 @@
                  }
                  for (j = 0; j < 2; j++) {
                      stat = *(j + data->weapon.stats);
-@@ -43,8 +43,8 @@
+@@ -43,8 +54,8 @@
                  }
              } else if (IS_ARMOR_TYPE(type)) {
                  out->stats[STAT_DEFENSE] += data->armor.def;
@@ -22,7 +40,7 @@
                  }
                  for (j = 0; j < 2; j++) {
                      stat = *(j + data->armor.stats);
-@@ -63,8 +63,8 @@
+@@ -63,8 +74,8 @@
                  continue;
              }
              out->stats[STAT_CHARISMA] += data->weapon.charisma;
@@ -33,7 +51,7 @@
              }
          }
      }
-@@ -80,6 +80,9 @@
+@@ -80,6 +91,9 @@
      if (out->stats[STAT_SPEED] < 0) {
          out->stats[STAT_SPEED] = 0;
      }
@@ -43,7 +61,7 @@
  }
  
  /* Adds an item's bonus to a stat, up to 999: 1 to 6 one of the six battle stats,
-@@ -92,21 +95,21 @@
+@@ -92,21 +106,21 @@
          for (i = 0; i < 6; i++) {
              value = p[STAT_STRENGTH + i] + delta;
              p[STAT_STRENGTH + i] = value;
@@ -71,7 +89,7 @@
          }
      }
  }
-@@ -122,7 +125,7 @@
+@@ -122,7 +136,7 @@
      } else {
          value = *(STITSHOP_stats[row->stat] + p->withItem.stats);
      }
@@ -80,7 +98,7 @@
      win->setRightAlign(win, 1);
  }
  
-@@ -180,7 +183,7 @@
+@@ -180,7 +194,7 @@
              v[1] = *(STITSHOP_stats[i] + p->withItem.stats);
              if (v[0] != v[1]) {
                  p->rows[n + 2] = i + 1;
@@ -89,19 +107,45 @@
                  win[n]->setRightAlign(win[n], 1);
                  if (v[0] < v[1]) {
                      win[n]->setPalette(win[n], PALETTE_BLUE);
-@@ -389,7 +392,11 @@
+@@ -357,16 +371,16 @@
+     s32 j;
+     s32 column;
+ 
+-    win->name = createTextWindow(info->layer, 1, 0x25, offset + STITSHOP_lineY(info, 0x73));
+-    win->equippedLabel = createTextWindow(info->layer, 1, 0xA1, offset + STITSHOP_lineY(info, 0x75));
+-    win->equipped = createTextWindow(info->layer, 1, 0xE1, offset + STITSHOP_lineY(info, 0x75));
+-    win->ownedLabel = createTextWindow(info->layer, 1, 0xEA, offset + STITSHOP_lineY(info, 0x75));
+-    win->owned = createTextWindow(info->layer, 1, 0x12A, offset + STITSHOP_lineY(info, 0x75));
+-    win->priceLabel = createTextWindow(info->layer, 3, 0x11A, offset + STITSHOP_lineY(info, 0x8B));
+-    win->price = createTextWindow(info->layer, 3, 0x117, offset + STITSHOP_lineY(info, 0x8B));
+-    win->desc = createTextWindow(info->layer, 1, 0x14, offset + 0xA1);
++    win->name = createTextWindow(info->layer, 1, WX(0x16) + 0xF, offset + STITSHOP_lineY(info, 0x73));
++    win->equippedLabel = createTextWindow(info->layer, 1, WX(0xA1), offset + STITSHOP_lineY(info, 0x75));
++    win->equipped = createTextWindow(info->layer, 1, WX(0xE1), offset + STITSHOP_lineY(info, 0x75));
++    win->ownedLabel = createTextWindow(info->layer, 1, WX(0xEA), offset + STITSHOP_lineY(info, 0x75));
++    win->owned = createTextWindow(info->layer, 1, 0x12A + WR, offset + STITSHOP_lineY(info, 0x75));
++    win->priceLabel = createTextWindow(info->layer, 3, 0x11A + WR, offset + STITSHOP_lineY(info, 0x8B));
++    win->price = createTextWindow(info->layer, 3, 0x117 + WR, offset + STITSHOP_lineY(info, 0x8B));
++    win->desc = createTextWindow(info->layer, 1, WX(0x14), offset + 0xA1);
+     win->desc->setLines(win->desc, 2);
+-    win->kind = createTextWindow(info->layer, 1, 0x14, offset + 0xAF);
++    win->kind = createTextWindow(info->layer, 1, WX(0x14), offset + 0xAF);
+     if (info->selling == 0) {
+         /* the match depends on the column counter of its own, apart from i, and
+            on x set from it in the stats loop */
+@@ -389,7 +403,11 @@
              win->partners[i].changes[7] = createTextWindow(info->layer, 1, x + 0x63, 0xD6);
              column++;
          }
 +        #ifdef NATIVE
-+        win->pageHint = createTextWindow(info->layer, 1, native_retrad() ? 0xE : 0x13, 0x87);
++        win->pageHint = createTextWindow(info->layer, 1, (native_retrad() ? 0xE : 0x13) + WL, 0x87);
 +#else
          win->pageHint = createTextWindow(info->layer, 1, 0x13, 0x87);
 +#endif
      }
  }
  
-@@ -406,9 +413,9 @@
+@@ -406,9 +424,9 @@
          win->owned->setRightAlign(win->owned, 1);
          win->priceLabel->setString(win->priceLabel, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 2);
          if (info->selling == 0) {
@@ -113,7 +157,7 @@
          }
          win->price->setRightAlign(win->price, 1);
      } else {
-@@ -478,17 +485,42 @@
+@@ -478,22 +496,47 @@
      }
  }
  
@@ -150,13 +194,20 @@
 +#ifdef NATIVE
 +        if (hintDx != 0) {
 +            sprite.setScale(info->panels[1].level * (HINT_W + hintDx) / HINT_W, ONE, ONE);
-+            sprite.setPivot(0, 0x8C);
++            sprite.setPivot(WL, 0x8C);
 +        } else
 +#endif
          if (info->panels[1].level != ONE) {
              sprite.setScale(info->panels[1].level, ONE, ONE);
-             sprite.setPivot(0, 0x8C);
-@@ -746,6 +778,75 @@
+-            sprite.setPivot(0, 0x8C);
++            sprite.setPivot(WL, 0x8C);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 9, 0, 0x81);
++        sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 9, 0 + WL, 0x81);
+     }
+     if (info->panels[3].level != 0) {
+         sprite.setScale(ONE, info->panels[3].level, ONE);
+@@ -746,6 +789,75 @@
      }
  }
  
@@ -232,7 +283,7 @@
  /* The details panel: counts the party, then runs the pages and draws the
     item's icon and frames */
  void STITSHOP_updateInfo(ShopInfo *info, ShopInfoWindows *win) {
-@@ -776,10 +877,19 @@
+@@ -776,10 +888,19 @@
      case TASK_RUN:
          if (info->selling == 0) {
              STITSHOP_runBuyInfo(info, win);
@@ -252,3 +303,31 @@
          offset = info->selling * 0x28;
          initSpriteDrawer(&sprite);
          sprite.setLayerId(info->layer, info->depth - 1);
+@@ -790,14 +911,26 @@
+                 sprite.setPivot(0x140, offset + 0x81);
+             } else {
+                 sprite.setTexture(0x140, 0);
+-                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), ITEM_FUNCS.getCategory(info->item), 0x16,
++                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), ITEM_FUNCS.getCategory(info->item), WX(0x16),
+                             offset + STITSHOP_lineY(info, 0x73));
+             }
+             sprite.setTexture(0x280, 0x100);
++#ifdef NATIVE
++            if (WR != 0) { /* widescreen: the item's rows over the whole width */
++                sprite.setScale(WSTRETCH(info->panels[0].level), ONE, ONE);
++                sprite.setPivot(0xA0, offset + 0x81);
++            }
++#endif
+             sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 0xE, 0xF, offset + STITSHOP_lineY(info, 0x6C));
+         }
+         if (info->panels[2].level != 0) {
+             STRETCH_SPRITE_V(sprite, info->panels[2].level, 0xA0, offset + 0xAE);
++#ifdef NATIVE
++            if (WR != 0) {
++                sprite.setScale(WSTRETCH(ONE), info->panels[2].level, ONE);
++                sprite.setPivot(0xA0, offset + 0xAE);
++            }
++#endif
+             sprite.draw(FILE_CACHE.getEntry(FILE_SHOP_SPRITES << 16), 3, 0, offset + 0x9C);
+         }
+         break;
