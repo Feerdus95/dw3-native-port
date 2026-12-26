@@ -31,6 +31,13 @@ void perf_gpu(int s, double ms) { (void)s, (void)ms; }
 int perf_on(void) { return 0; }
 const StageFx *stagefx_current(float *b) { *b = 1; return NULL; }
 void stagefx_frame(void) {}
+static const struct Gfx *s_now; /* the one drawing: field_tiles.c draws through gfx_* */
+int gfx_props_pixel(const SDL_Surface *img, unsigned *tex, int dirty, const PropVtx *v, int n, int x1, int y1, int x2, int y2) {
+    return s_now->props_pixel(img, tex, dirty, v, n, x1, y1, x2, y2);
+}
+void native_field_tile_load(int slot, const unsigned short *clut, const unsigned char *pix, int w, int h);
+void field_tile_draw(unsigned rgb, int slot, float x0, float y0, float x1, float y1, int u, int v, float w, float h, int cx1,
+                     int cy1, int cx2, int cy2);
 int stagefx_uses_depth(void) { return 1; }
 int g_vrr;
 int tween_on(void) { return 0; }
@@ -103,8 +110,8 @@ static const UiDrawList *ui_list(void) {
     return &l;
 }
 
-enum { SC_TRI, SC_INST, SC_FIXED, SC_MODEL, SC_PART, SC_LEAF, SC_HIDDEN, SC_TRODDEN, SC_FOG, SC_FIELD, SC_FREED, SC_KEPT, SC_UI, SC_N };
-static const char *const NAMES[SC_N] = {"triangles", "billboards", "flat", "model", "particles", "leaves", "hidden", "trodden", "fog", "field", "freed", "kept", "interface"};
+enum { SC_TRI, SC_INST, SC_FIXED, SC_MODEL, SC_PART, SC_LEAF, SC_HIDDEN, SC_TRODDEN, SC_FOG, SC_FIELD, SC_FREED, SC_KEPT, SC_UI, SC_TILE, SC_N };
+static const char *const NAMES[SC_N] = {"triangles", "billboards", "flat", "model", "particles", "leaves", "hidden", "trodden", "fog", "field", "freed", "kept", "interface", "tile"};
 
 static void scene(const struct Gfx *g, int sc) {
     static const float FOG[5] = {200, 40, 40, 1, -0.5f};
@@ -118,6 +125,18 @@ static void scene(const struct Gfx *g, int sc) {
     g->depth_clear();
     if (sc == SC_HIDDEN || sc == SC_FIELD) {
         poly(g, 60, 0, 150, 239, 1500, 200); /* a wall of the stage's before half of them */
+    }
+    if (sc == SC_TILE) { /* the widescreen field's own tiles (field_tiles.c), over a flat 2D ground as the game's */
+        static unsigned char pix[128 * 128];
+        unsigned short clut[256] = {0, 0x001F, 0x03E0};
+
+        poly(g, 0, 0, 319, 239, 0, 40);
+        SDL_memset(pix, 1, sizeof pix / 2), SDL_memset(pix + sizeof pix / 2, 2, sizeof pix / 2);
+        for (i = 0; i < 3; i++) { /* the three slots */
+            native_field_tile_load(i, clut, pix, 64, 128);
+            field_tile_draw(0x808080, i, 10 + i * 100.0f, 40, 100 + i * 100.0f, 200, 0, 0, 128, 128, 0, 0, 319, 239);
+        }
+        return;
     }
     poly(g, 0, 0, 319, 239, 20000, 40);
     g->depth_save();
@@ -199,9 +218,10 @@ static void scene(const struct Gfx *g, int sc) {
 static SDL_Surface *s_shot[2][SC_N];
 
 static int draw_all(const struct Gfx *g, int which) {
-    SDL_Window *w = SDL_CreateWindow(g->name, 640, 480, g->window_flags() | SDL_WINDOW_BORDERLESS);
+    SDL_Window *w = SDL_CreateWindow(g->name, 640, 480, g->window_flags() | SDL_WINDOW_BORDERLESS | SDL_WINDOW_HIDDEN);
     int sc, i;
 
+    s_now = g;
     if (w == NULL || !g->init(w)) {
         printf("%s: not here: %s\n", g->name, SDL_GetError());
         return 0;
@@ -248,7 +268,7 @@ int main(int argc, char **argv) {
         }
         for (y = 0; y < a->h; y++) {
             for (x = 0; x < a->w; x++) {
-                const Uint8 *p = (Uint8 *)a->pixels + y * a->pitch + x * 4, *q = (Uint8 *)b->pixels + y * b->pitch + x * 4, *o = (Uint8 *)a->pixels + (a->h - 2) * a->pitch + 4;
+                const Uint8 *p = (Uint8 *)a->pixels + y * a->pitch + x * 4, *q = (Uint8 *)b->pixels + y * b->pitch + x * 4, *o = (Uint8 *)a->pixels + a->pitch + 4;
                 int d = 0, e = 0;
 
                 for (c = 0; c < 3; c++) {
@@ -257,7 +277,13 @@ int main(int argc, char **argv) {
                 off += d > 24, drawn += e > 24;
             }
         }
-        ok = off * 200 < a->w * a->h && drawn * 100 > a->w * a->h; /* edges may fall a pixel apart: under 0.5%, and something there */
+        /* edges may fall a pixel apart: under 0.5%; and something over the ground (the pixel at 1, 1), the same in both renderers or not */
+        ok = off * 200 < a->w * a->h && drawn * 100 > a->w * a->h;
+        for (c = 0; sc == SC_TILE && c < 6; c++) { /* each slot's tile there, its top red and its bottom green */
+            const Uint8 *p = (Uint8 *)a->pixels + (c < 3 ? 80 : 160) * a->h / 240 * a->pitch + (55 + c % 3 * 100) * a->w / 320 * 4;
+
+            ok &= p[c < 3 ? 0 : 1] > 200 && p[c < 3 ? 1 : 0] < 60;
+        }
         printf("%s %s: %.2f%% of the pixels differ, %.1f%% drawn\n", ok ? "ok  " : "FAIL", NAMES[sc], off * 100.0 / (a->w * a->h), drawn * 100.0 / (a->w * a->h));
         bad += !ok;
         if (!ok || dir != NULL) {

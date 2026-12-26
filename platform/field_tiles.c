@@ -47,7 +47,8 @@ void field_tile_draw(unsigned rgb, int slot, float x0, float y0, float x1, float
         return;
     }
     for (i = 0; i < 6; i++) {
-        q[i].x = CX[i] ? x1 : x0, q[i].y = CY[i] ? y1 : y0, q[i].z = 0;
+        q[i].x = CX[i] ? x1 : x0, q[i].y = CY[i] ? y1 : y0;
+        q[i].z = 1e6f; /* the props' shader multiplies by it: 0 draws nothing; far, so that the field's 3D models go over */
         q[i].u = (u + CX[i] * w) / W, q[i].v = (slot * H + v + CY[i] * h) / (SLOTS * H);
         q[i].r = (uint8_t)rgb, q[i].g = (uint8_t)(rgb >> 8), q[i].b = (uint8_t)(rgb >> 16), q[i].a = 255;
     }

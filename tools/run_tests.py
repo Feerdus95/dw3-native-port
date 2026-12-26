@@ -6,7 +6,8 @@ Each test is compiled with llvm-mingw (build.toolchain) and SDL (third_party), i
 run there, so nothing of the tree or of the player's is touched. The exit code is the number of tests that failed (CI runs this).
 "sources" is no program: the platform layer (and --x64's Direct3D 12 renderer) goes through the compiler, warnings as errors,
 as the whole build needs dw3_decomp. The tests that read the disc or the exe (test_movies, test_extract) and the ones that need the game's code
-are run by hand, as their own headers say; "renderers" (OpenGL against Direct3D 12) runs when named, with --x64."""
+are run by hand, as their own headers say; "renderers" (OpenGL against Direct3D 12) runs with --x64, except in CI."""
+import os
 import re
 import shutil
 import subprocess
@@ -51,14 +52,15 @@ TESTS = {
     "rando_economy": [],
     "rando_chests": [],
     "sources": None,
-    "renderers": ["platform/ui_gl.c"] + [f"platform/{d}/{p.name}" for d in ("gl", "d3d12") for p in sorted((NATIVE / "platform" / d).glob("*.c"))],
+    "renderers": ["platform/ui_gl.c", "platform/field_tiles.c"] + [f"platform/{d}/{p.name}" for d in ("gl", "d3d12") for p in sorted((NATIVE / "platform" / d).glob("*.c"))],
     "turns": ["platform/turns.c"],
     "hits": ["platform/hits.c"],
     "tamer": [],
     "tamer_screen": [],  # the test includes platform/ui_field_tamer.c, on a clock of its own
     "launch_slots": [],  # the test includes platform/launch_slots.c, to reach its static editor
 }
-BY_HAND = {"renderers"}  # needs a graphics card, and --x64
+# "renderers" is the one test that draws: needs a graphics card and --x64, so CI (which has none) leaves it out
+BY_HAND = set() if build.X64 and not os.environ.get("CI") else {"renderers"}
 
 
 def check_sources(work):
