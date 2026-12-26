@@ -1201,7 +1201,7 @@ void gpu_gp0(const uint32_t *p, int n) {
                       (float)(p[2] >> 16 & 0x1FF), CLIP);
     } else if (cmd == 0x1A) { /* a card's rank (native_cards.h): the card alone */
         card_fx_draw(p[0] & 0xFFFFFF, s_map_a + (sx(p[1]) + g.ox - s_map_a) * s_map_s + s_map_d, (float)(sy(p[1]) + g.oy),
-                     (int16_t)p[2] / 4096.0f * s_map_s, (int16_t)(p[2] >> 16) / 4096.0f, CLIP);
+                     (int16_t)p[2] / 4096.0f * s_map_s, (int16_t)(p[2] >> 16) / 4096.0f, s_map_s, CLIP);
     } else if (cmd == 0x1D) { /* an effect's own image (native.h): the card alone */
         native_effect_draw(p[0] & 0xFFFFFF, s_map_a + (sx(p[1]) + g.ox - s_map_a) * s_map_s, (float)(sy(p[1]) + g.oy), s_map_s,
                            CLIP);

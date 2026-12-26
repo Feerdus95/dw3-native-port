@@ -1,6 +1,24 @@
 --- a/src/engine/text/message_box.c
 +++ b/src/engine/text/message_box.c
-@@ -116,7 +116,11 @@
+@@ -20,6 +20,17 @@
+         } else if (task->substate == 2) {
+             obj.setClutRow(task->fadeRow);
+         }
++#ifdef NATIVE
++        if (native_field_margin() != 0) { /* widescreen: the panel reaches the picture's sides (the 2D is narrowed, gpu_draw.c) */
++            s32 wide = ONE * (320 + 2 * native_field_margin()) / 320;
++            s32 pivot = 0x140 - x, d = (pivot - 160) * native_field_margin() / 160;
++            s32 grow = task->substate == 0 ? task->scale : ONE;
++
++            obj.setScale(grow * wide / ONE, ONE, ONE);
++            obj.setPivot(pivot + d, 0xC4);
++            obj.draw(cache->getEntry(FILE_MENU_SPRITES << 16), i + 8, d, 0xA6);
++        } else
++#endif
+         obj.draw(cache->getEntry(FILE_MENU_SPRITES << 16), i + 8, 0, 0xA6);
+         x += 0x140;
+     }
+@@ -116,7 +127,11 @@
                  SOUND.playSound(SOUND_MENU_CLOSE);
                  break;
              }

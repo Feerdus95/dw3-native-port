@@ -55,7 +55,23 @@
              children->event = FIELDSTG_startEvent(task->selection == 0 ? FIELDSTG_choices[task->type].events[0] : FIELDSTG_choices[task->type].events[1]);
              task->substate++;
              break;
-@@ -133,3 +169,206 @@
+@@ -99,6 +135,15 @@
+                 drawer.setScale(task->tween.level, 0x1000, 0x1000);
+                 drawer.setPivot(0, 0xC3);
+             }
++#ifdef NATIVE
++            if (native_field_margin() != 0) { /* widescreen: the panel reaches the picture's sides (message_box.c) */
++                s32 margin = native_field_margin();
++
++                drawer.setScale(task->tween.level * (320 + 2 * margin) / 320, 0x1000, 0x1000);
++                drawer.setPivot(-margin, 0xC3);
++                drawer.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x45, -margin, 0xAC);
++            } else
++#endif
+             drawer.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x45, 0, 0xAC);
+         }
+         break;
+@@ -133,3 +178,206 @@
  ASK_CHOICE(13)
  ASK_CHOICE(14)
  ASK_CHOICE(15)

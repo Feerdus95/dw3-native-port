@@ -61,7 +61,10 @@ void f3d_add(int tp, int clut, int nv, const float *x, const float *y, const flo
 void f3d_add16(int id, int nv, const float *x, const float *y, const float *z, const uint16_t (*uv)[2], const uint8_t (*c)[3], const int *clip) {
     s_hi_n++, s_hi_slot = id, s_hi_u = uv[0][0], s_hi_v = uv[2][1], s_hi_x = x[0];
 }
-void card_fx_draw(int fx, float x, float y, float sx, float sy, int cx1, int cy1, int cx2, int cy2) {}
+static float s_fx_x, s_fx_narrow; /* test_field's: a card's rank */
+void card_fx_draw(int fx, float x, float y, float sx, float sy, float narrow, int cx1, int cy1, int cx2, int cy2) {
+    s_fx_x = x, s_fx_narrow = narrow;
+}
 void postcard_draw(int mode, float x, float y, float w, float h, int cx1, int cy1, int cx2, int cy2) {}
 static int s_fight; /* test_shadows' */
 int gte_precise(const uint32_t *word, float *x, float *y, float *z) {
@@ -331,6 +334,12 @@ static void test_field(void) {
     s_lo = 1e9f, s_hi = -1e9f;
     DrawOTag(part);
     assert(s_lo == 40 && s_hi == 115);
+    { /* a card's rank is told how narrow the card is, to turn about its middle */
+        static uint32_t rank[4] = {3u << 24 | 0xFFFFFF, 0x1A000000u, 100, 0x10001000u};
+
+        DrawOTag(rank);
+        assert(s_fx_x == 115 && s_fx_narrow == 0.75f);
+    }
     s_margin = 0;
 }
 

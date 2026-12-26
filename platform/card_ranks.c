@@ -367,7 +367,7 @@ int card_fx_step(void) {
 
 /* The picture of FX as it is now, on the card, over the drawing area: X, Y the card's own corner, scaled about its middle as the game's
    card sprites are */
-void card_fx_draw(int fx, float x, float y, float sx, float sy, int cx1, int cy1, int cx2, int cy2) {
+void card_fx_draw(int fx, float x, float y, float sx, float sy, float narrow, int cx1, int cy1, int cx2, int cy2) {
     static struct {
         int fx, step;
         unsigned tex;
@@ -377,7 +377,7 @@ void card_fx_draw(int fx, float x, float y, float sx, float sy, int cx1, int cy1
     static Uint64 clock;
     int step = card_fx_step(), i, at = 0, w, h, margin;
     int whole = NATIVE_CARD_FX_KIND(fx) != NCF_BADGE && NATIVE_CARD_FX_KIND(fx) != NCF_CHIP;
-    float px = whole ? 20 : 0, py = whole ? 23 : 0;
+    float px = whole ? 20 * narrow : 0, py = whole ? 23 : 0;
 
     if (slots == NULL && (slots = SDL_calloc(SLOTS, sizeof *slots)) == NULL) {
         return;
@@ -411,6 +411,6 @@ void card_fx_draw(int fx, float x, float y, float sx, float sy, int cx1, int cy1
         }
         slots[at].step = step;
     }
-    x += px - (px + margin) * sx, y += py - (py + margin) * sy;
+    x += px - ((whole ? 20 : 0) + margin) * sx, y += py - (py + margin) * sy;
     gfx_image(slots[at].img, &slots[at].tex, x, y, x + w * sx, y + h * sy, 0, cx1, cy1, cx2, cy2);
 }

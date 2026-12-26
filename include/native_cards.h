@@ -52,6 +52,7 @@ void native_card_show(int layer, int depth, int rank, int had, int variant, int 
 void card_fx_size(int fx, int *w, int *h, int *margin);                    /* the picture's size, and how far out of the card it begins */
 int card_fx_step(void);                                                    /* 20 a second */
 void card_fx_pixels(int fx, int step, unsigned char *rgba, int pitch);     /* premultiplied; alpha 0: added */
-void card_fx_draw(int fx, float x, float y, float sx, float sy, int cx1, int cy1, int cx2, int cy2);
+/* NARROW: how much the picture is narrowed (the 16:9 one: 0.75), which sx already carries */
+void card_fx_draw(int fx, float x, float y, float sx, float sy, float narrow, int cx1, int cy1, int cx2, int cy2);
 
 #endif
