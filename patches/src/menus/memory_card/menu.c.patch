@@ -1,0 +1,40 @@
+--- a/src/menus/memory_card/menu.c	2026-12-26 13:55:42.028128700 -0300
++++ b/src/menus/memory_card/menu.c	2026-12-26 13:58:08.926941200 -0300
+@@ -67,6 +67,7 @@
+     SpriteDrawer sprite;
+     s32 prev;
+     s32 i;
++    s32 slide;
+ 
+     switch (menu->state) {
+     case TASK_INIT:
+@@ -171,14 +172,27 @@
+         sprite.setClutRow(menu->blinkFrame);
+         sprite.draw(FILE_CACHE.getEntry(FILE_GMCARD_SHEET << 16), 0x23, menu->lerps[2].value + 0x30 + menu->lerps[3].value, menu->lerps[1].value + 0x12);
+         sprite.setClutRow(0);
++#ifdef NATIVE
++        if (native_field_margin() != 0) { /* 16:9: the header's bar reaches both edges */
++            sprite.setScale((160 + native_field_margin()) * ONE / 160, ONE, ONE);
++            sprite.setPivot(160, menu->lerps[1].value + 0x10);
++        }
++#endif
+         sprite.draw(FILE_CACHE.getEntry(FILE_GMCARD_SHEET << 16), 0x20, 0, menu->lerps[1].value + 0x10);
++#ifdef NATIVE
++        sprite.setScale(ONE, ONE, ONE);
++        /* the slots wait past the right edge: 16:9's is further out (margin 0 in 4:3) */
++        slide = menu->lerps[0].value + menu->lerps[0].value * native_field_margin() / 0xDE;
++#else
++        slide = menu->lerps[0].value;
++#endif
+         (*windows)->setPos(*windows, 0x15, menu->lerps[1].value + 0x18);
+         for (i = 0; i < 3; i++) {
+             if (menu->saves->file.saves[i].name[0] != 0) {
+-                sprite.draw(FILE_CACHE.getEntry(FILE_GMCARD_SHEET << 16), STGMCARD_partnerIcons[menu->saves->file.saves[i].partners[0] - 3], STGMCARD_slotIconX[i] + menu->lerps[0].value, 0x23);
++                sprite.draw(FILE_CACHE.getEntry(FILE_GMCARD_SHEET << 16), STGMCARD_partnerIcons[menu->saves->file.saves[i].partners[0] - 3], STGMCARD_slotIconX[i] + slide, 0x23);
+             }
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_GMCARD_SHEET << 16), 0x22, menu->lerps[0].value + 0x62, 0x20);
++        sprite.draw(FILE_CACHE.getEntry(FILE_GMCARD_SHEET << 16), 0x22, slide + 0x62, 0x20);
+         break;
+     }
+ }
