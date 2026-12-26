@@ -79,6 +79,51 @@
              for (i = 0; i < screen->count; i++) {
                  STSTATUS_showTechPage(screen, windows, i, 1);
              }
+@@ -178,33 +199,33 @@
+     WindowPos *layout;
+ 
+     pos = &STSTATUS_data.layout[11];
+-    windows->title = createTextWindow(screen->layer, 1, pos->x, pos->y);
++    windows->title = createTextWindow(screen->layer, 1, pos->x + PANEL_SIDE, pos->y);
+     for (j = 0; j < 3; j++) {
+         pos = &STSTATUS_data.layout[0];
+-        windows->pages[j].name = createTextWindow(screen->layer, 1, pos->x, pos->y + j * 46);
++        windows->pages[j].name = createTextWindow(screen->layer, 1, pos->x - PANEL_SIDE, pos->y + j * 46);
+         pos = &STSTATUS_data.layout[1];
+         for (i = 0; i < 5; i++, pos++) {
+-            windows->pages[j].labels[i] = createTextWindow(screen->layer, 3, pos->x, pos->y + j * 46);
++            windows->pages[j].labels[i] = createTextWindow(screen->layer, 3, pos->x - PANEL_SIDE, pos->y + j * 46);
+         }
+         pos = &STSTATUS_data.layout[6];
+         for (i = 0; i < 5; i++, pos++) {
+-            windows->pages[j].values[i] = createTextWindow(screen->layer, 3, pos->x, pos->y + j * 46);
++            windows->pages[j].values[i] = createTextWindow(screen->layer, 3, pos->x - PANEL_SIDE, pos->y + j * 46);
+         }
+     }
+     layout = STSTATUS_data.layout;
+     pos = &layout[12];
+-    windows->help = createTextWindow(screen->layer, 1, pos->x, pos->y);
++    windows->help = createTextWindow(screen->layer, 1, WIDE_X(pos->x), pos->y);
+     windows->help->setLines(windows->help, 2);
+-    windows->help2 = createTextWindow(screen->layer, 1, pos->x, pos->y + 14);
++    windows->help2 = createTextWindow(screen->layer, 1, WIDE_X(pos->x), pos->y + 14);
+     pos = &layout[13];
+-    windows->mpLabel = createTextWindow(screen->layer, 1, pos->x, pos->y);
++    windows->mpLabel = createTextWindow(screen->layer, 1, WIDE_X(pos->x), pos->y);
+     pos = &layout[14];
+-    windows->mp = createTextWindow(screen->layer, 1, pos->x, pos->y);
+-    windows->listTitle = createTextWindow(screen->layer, 1, 0x9C, 0x31);
++    windows->mp = createTextWindow(screen->layer, 1, WIDE_X(pos->x), pos->y);
++    windows->listTitle = createTextWindow(screen->layer, 1, 0x9C + PANEL_SIDE, 0x31);
+     for (i = 0; i < 5; i++) {
+-        windows->techs[i] = createTextWindow(screen->layer, 1, 0xB1, 0x41 + i * 14);
++        windows->techs[i] = createTextWindow(screen->layer, 1, 0xB1 + PANEL_SIDE, 0x41 + i * 14);
+     }
+-    windows->cursor = createCursor(screen->layer, screen->depth - 1, 0xA6, screen->cursor * 14 + 0x41);
++    windows->cursor = createCursor(screen->layer, screen->depth - 1, 0xA6 + PANEL_SIDE, screen->cursor * 14 + 0x41);
+     windows->cursor->setVisible(windows->cursor, 0);
+ }
+ 
 @@ -225,7 +246,7 @@
                                                          FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), layout->string);
          }
@@ -97,7 +142,7 @@
          windows->mp->setRightAlign(windows->mp, 1);
      } else {
          windows->help->setVisible(windows->help, 0);
-@@ -303,12 +324,71 @@
+@@ -303,30 +324,89 @@
      }
  }
  
@@ -169,7 +214,77 @@
      initSpriteDrawer(&sprite);
      sprite.setLayerId(screen->layer, screen->depth);
      STSTATUS_animateTechPortraits(screen);
-@@ -477,11 +557,17 @@
+     for (i = 0; i < screen->count; i++) {
+         if (screen->pageFades[i].level != 0) {
+-            ZOOM_SPRITE(sprite, screen->pageFades[i].level, 0x7C, i * 0x2E + 0x27);
++            ZOOM_SPRITE(sprite, screen->pageFades[i].level, 0x7C - PANEL_SIDE, i * 0x2E + 0x27);
+             id = GAME.funcs.getPartyMember(i);
+             sprite.setTexture(0x280, 0x100);
+             sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16),
+-                        STSTATUS_data.partnerAnims[id].frames[screen->frames[i]], 0x6B,
++                        STSTATUS_data.partnerAnims[id].frames[screen->frames[i]], 0x6B - PANEL_SIDE,
+                         i * 0x2E + 0x13);
+         }
+     }
+     sprite.setTexture(0x140, 0);
+     DRAW_PAGE_PANELS(sprite, screen, i);
+     if (screen->fades[0].level != 0) {
+-        STRETCH_SPRITE(sprite, screen->fades[0].level, 0x140, 0x19);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x18, 0x22, 0xD);
++        STRETCH_SPRITE(sprite, screen->fades[0].level, 0x140 + PANEL_SIDE, 0x19);
++        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x18, 0x22 + PANEL_SIDE, 0xD);
+     }
+     if (screen->fades[1].level != 0) {
+         if (screen->blink) {
+@@ -339,12 +419,14 @@
+             }
+             sprite.setTexture(0x140, 0);
+             sprite.setClutRow(screen->blinkFrame);
+-            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x123, 0xD6);
++            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x123 + PANEL_SIDE, 0xD6);
+             sprite.setClutRow(0);
+         }
+-        STRETCH_SPRITE(sprite, screen->fades[1].level, 0, 0xD3);
++        STRETCH_SPRITE(sprite, screen->fades[1].level, -PANEL_SIDE, 0xD3);
+         sprite.setTexture(0x280, 0x100);
++        WIDE_BAR(sprite, screen->fades[1].level, 0xD3);
+         sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x20, 0, 0xC2);
++        sprite.setScale(ONE, ONE, ONE);
+     }
+     STSTATUS_stepTechCursor(screen);
+     if (screen->targetShown) {
+@@ -352,7 +434,7 @@
+         sprite.setLayerId(screen->layer, screen->depth - 1);
+         sprite.setTexture(0x280, 0x100);
+         sprite.setClutRow(screen->cursorFrame);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, 0, screen->target * 0x2E + 0x11);
++        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, -PANEL_SIDE, screen->target * 0x2E + 0x11);
+     }
+     if (screen->memberShown) {
+         initSpriteDrawer(&sprite);
+@@ -364,7 +446,7 @@
+         } else {
+             sprite.setClutRow(screen->cursorFrame);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, 0, screen->member * 0x2E + 0x11);
++        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, -PANEL_SIDE, screen->member * 0x2E + 0x11);
+     }
+     if (screen->fade.level != 0) {
+         initSpriteDrawer(&sprite);
+@@ -372,10 +454,10 @@
+         sprite.setTexture(0x280, 0x100);
+         if (screen->fade.level != ONE) {
+             sprite.setScale(screen->fade.level, ONE, ONE);
+-            sprite.setPivot(0x140, 0x63);
++            sprite.setPivot(0x140 + PANEL_SIDE, 0x63);
+         }
+         sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), STSTATUS_techSprites[screen->rows[screen->member].techCount - 1],
+-                    0x94, 0x2F);
++                    0x94 + PANEL_SIDE, 0x2F);
+     }
+ }
+ 
+@@ -477,11 +559,17 @@
          if (screen->member < 0) {
              screen->member = 0;
          }
@@ -187,7 +302,16 @@
      }
      if (member != screen->member) {
          SOUND.playSound(SOUND_MENU_MOVE);
-@@ -555,11 +641,17 @@
+@@ -536,7 +624,7 @@
+         screen->cursor = 0;
+         STSTATUS_showTechList(screen, windows, 1);
+         STSTATUS_showChosenTech(screen, windows, 1);
+-        windows->cursor->setPos(windows->cursor, 0xA6, screen->cursor * 0xE + 0x41);
++        windows->cursor->setPos(windows->cursor, 0xA6 + PANEL_SIDE, screen->cursor * 0xE + 0x41);
+         windows->cursor->setVisible(windows->cursor, 1);
+         screen->substate++;
+     }
+@@ -555,14 +643,20 @@
          if (screen->cursor < 0) {
              screen->cursor = 0;
          }
@@ -204,8 +328,12 @@
 +#endif
      }
      if (old != screen->cursor) {
-         windows->cursor->setPos(windows->cursor, 0xA6, screen->cursor * 0xE + 0x41);
-@@ -615,11 +707,17 @@
+-        windows->cursor->setPos(windows->cursor, 0xA6, screen->cursor * 0xE + 0x41);
++        windows->cursor->setPos(windows->cursor, 0xA6 + PANEL_SIDE, screen->cursor * 0xE + 0x41);
+         STSTATUS_showChosenTech(screen, windows, 1);
+         SOUND.playSound(SOUND_CURSOR);
+     } else if (PAD_PRESSED(PAD_CROSS)) {
+@@ -615,11 +709,17 @@
          if (screen->target < 0) {
              screen->target = 0;
          }
