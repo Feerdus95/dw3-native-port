@@ -83,6 +83,9 @@ def extract(image, tmp):
                 f.write(data)
 
 
+VERSION = 2     # wg_install.c's WG_VERSION: raise both when the files made here change
+
+
 def install(image, data):
     source = os.path.join(data, 'files', '0506.bin')
     if not os.path.isfile(source):
@@ -95,6 +98,8 @@ def install(image, data):
         for name, folder in OUTPUT.items():      # only once all four are made
             os.makedirs(os.path.join(data, folder), exist_ok=True)
             os.replace(os.path.join(tmp, 'out', name), os.path.join(data, folder, name))
+        with open(os.path.join(data, 'wargreymon.ver'), 'w') as f:
+            f.write(str(VERSION))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     return 0

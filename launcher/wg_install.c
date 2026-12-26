@@ -11,6 +11,9 @@ static const struct { const char *url, *sha256; } PYTHON[2] = {
     {"https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip", "4acbed6dd1c744b0376e3b1cf57ce906f9dc9e95e68824584c8099a63025a3c3"},
 };
 
+/* install.py's VERSION: files made by an older converter lack it and are offered again */
+#define WG_VERSION 2
+
 static SDL_Thread *s_thread;
 static SDL_AtomicInt s_done;
 static char s_image[1200];
@@ -19,6 +22,18 @@ static char s_image[1200];
 bool wg_have(void)
 {
     return data_has_file("custom/0506.bin") && data_has_file("mods/7130.bin") && data_has_file("mods/7131.bin") && data_has_file("mods/7132.bin");
+}
+
+static void path_in_data(char *out, int size, const char *name) { SDL_snprintf(out, size, "%s/%s", path_data(), name); }
+
+static bool wg_current(void)
+{
+    char path[1300];
+    path_in_data(path, sizeof path, "wargreymon.ver");
+    char *text = SDL_LoadFile(path, NULL);
+    const bool current = text && SDL_atoi(text) >= WG_VERSION;
+    SDL_free(text);
+    return current;
 }
 
 static int convert(void)
@@ -53,6 +68,11 @@ static int convert(void)
     if (code != 0) {
         native_log("%s on %s ended with %d (see wargreymon_install.log in the data folder)", script, s_image, code);
     }
+    if (code == 0) { /* kept, to make them again by itself when the converter changes */
+        char path[1300];
+        path_in_data(path, sizeof path, "wargreymon.disc");
+        SDL_SaveFile(path, s_image, SDL_strlen(s_image));
+    }
     return code == 0 ? S_WG_DONE : code == 2 ? S_WG_NOT_DISC : S_WG_FAILED;
 }
 
@@ -68,10 +88,10 @@ static int SDLCALL thread(void *unused)
 bool wg_install_now(const char *image)
 {
     SDL_strlcpy(s_image, image, sizeof s_image);
-    return convert() == S_WG_DONE;
+    return convert() == S_WG_DONE && wg_current(); /* current too: WG_VERSION and install.py's agree */
 }
 
-static void disc_chosen(const char *path)
+static void start(const char *path)
 {
     if (path[0] && !s_thread) {
         SDL_strlcpy(s_image, path, sizeof s_image);
@@ -81,6 +101,23 @@ static void disc_chosen(const char *path)
         SDL_SetAtomicInt(&s_phase, P_DOWNLOAD);
         g_app.note = NULL;
         s_thread = SDL_CreateThread(thread, "wargreymon", NULL);
+    }
+}
+
+static void disc_chosen(const char *path) { start(path); }
+
+/* once, as the launcher opens: files of an older converter are made again from the disc used last time, if it's still there.
+   Without it (or with files from before it was kept) the row says Update and asks for it */
+static void refresh(void)
+{
+    if (wg_have() && !wg_current()) {
+        char path[1300];
+        path_in_data(path, sizeof path, "wargreymon.disc");
+        char *disc = SDL_LoadFile(path, NULL);
+        if (disc && SDL_GetPathInfo(disc, NULL)) {
+            start(disc);
+        }
+        SDL_free(disc);
     }
 }
 
@@ -101,7 +138,7 @@ void wg_value(char *out, int size)
     if (s_thread && SDL_GetAtomicInt(&s_phase) == P_DOWNLOAD) {
         SDL_snprintf(out, size, L->s[S_T_DOWNLOADING], SDL_GetAtomicInt(&s_percent));
     } else {
-        SDL_strlcpy(out, L->s[s_thread ? S_T_PREPARING : wg_have() ? S_FSR_HAVE : S_T_SETUP], size);
+        SDL_strlcpy(out, L->s[s_thread ? S_T_PREPARING : !wg_have() ? S_T_SETUP : wg_current() ? S_FSR_HAVE : S_T_UPDATE], size);
     }
 }
 
@@ -109,6 +146,11 @@ bool wg_busy(void) { return s_thread != NULL; }
 
 void wg_poll(void)
 {
+    static bool checked;
+    if (!checked) {
+        checked = true;
+        refresh();
+    }
     if (s_thread && SDL_GetAtomicInt(&s_done)) {
         int result = S_T_FAILED;
         SDL_WaitThread(s_thread, &result);
