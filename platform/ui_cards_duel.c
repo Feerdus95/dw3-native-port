@@ -158,9 +158,6 @@ void native_ui_cards_duel(const NativeUiDuel *d) {
         SDL_snprintf(s.accept_word, sizeof s.accept_word, " %s", word);
         SDL_snprintf(s.q_word, sizeof s.q_word, "%s%s", s.top == 2 ? s.accept_word : "", s.top == 2 && menu ? "   " : "");
     }
-    if (d->menu) {
-        native_ui_dim(110);
-    }
     s.menu = d->menu, s.menu_rows = 0;
     if (d->menu_row != 3) s.menu_row = d->menu_row > 3 ? 3 : d->menu_row; /* 3 is Cancel, left out (Triangle closes the menu) */
     for (i = 0; i < 4; i++) {

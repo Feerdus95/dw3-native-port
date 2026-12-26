@@ -40,7 +40,7 @@ Two layouts, by the view: 16:9 (`wide` group) and 4:3 (`narrow`).
 - One top window replaces the opponent's strip while it is up: a message (1-3 lines: a phase title over its text, the score, a prize, the
   challenger), a question (title + two answers, cursor ball, first answer grey for prompt 3), or a card's info (header, button hint,
   name, level, small cube + points, AP / HP or the effect / "No cards.").
-- The battle menu: 4 rows and its buttons, in the middle of the board over a dimmed picture; the player's strip is hidden while it is up (4:3 only).
+- The battle menu: 4 rows and its buttons, in the middle of the board; the player's strip is hidden while it is up (4:3 only).
 - 16:9: the game's picture itself is 16:9 (as the field's, `native_field_margin`), its scrolling background drawn over the sides too.
 - "Choose a folder" (window 5, 0x41) is left to the folder screen (`cards_deck_folders`).
 

@@ -2397,16 +2397,6 @@
           ],
           "children": [
             {
-              "type": "rect",
-              "id": "w_menu_dim",
-              "x": 0,
-              "y": 0,
-              "w": 426,
-              "h": 240,
-              "fill": "#000000",
-              "opacity": 0.35
-            },
-            {
               "type": "nine",
               "id": "frame",
               "src": "frames/g2_list_techs.png",
@@ -2472,19 +2462,19 @@
             {
               "when": "cardgame.top == 2 && cardgame.msg_y == 138",
               "set": {
-                "y": 123
+                "y": 119
               }
             },
             {
               "when": "cardgame.top == 2 && cardgame.msg_y == 96",
               "set": {
-                "y": 81
+                "y": 77
               }
             },
             {
               "when": "cardgame.top == 2 && cardgame.msg_y == 50",
               "set": {
-                "y": 35
+                "y": 31
               }
             }
           ]
@@ -2506,19 +2496,19 @@
             {
               "when": "cardgame.top == 2 && cardgame.msg_y == 138",
               "set": {
-                "y": 128
+                "y": 124
               }
             },
             {
               "when": "cardgame.top == 2 && cardgame.msg_y == 96",
               "set": {
-                "y": 86
+                "y": 82
               }
             },
             {
               "when": "cardgame.top == 2 && cardgame.msg_y == 50",
               "set": {
-                "y": 40
+                "y": 36
               }
             }
           ]
