@@ -162,7 +162,25 @@
  /* Creates the digivolution panel's windows: the three slots, the question about
     a slot, the entry's techniques and stats, the help and the MP cost */
  void STSTATUS_createDigivolveWindows(DigivolvePanel *panel, DigivolvePanelWindows *windows) {
-@@ -24,7 +179,10 @@
+@@ -11,20 +166,23 @@
+     s32 i;
+ 
+     for (i = 0; i < 3; i++) {
+-        windows->slots[i] = createTextWindow(panel->layer, 1, 0xBD, i * 14 + 0x31);
++        windows->slots[i] = createTextWindow(panel->layer, 1, 0xBD + PANEL_SIDE, i * 14 + 0x31);
+     }
+-    windows->slotCursor = createCursor(panel->layer, panel->depth - 1, 0xB0, panel->slot * 14 + 0x31);
++    windows->slotCursor = createCursor(panel->layer, panel->depth - 1, 0xB0 + PANEL_SIDE, panel->slot * 14 + 0x31);
+     windows->slotCursor->setVisible(windows->slotCursor, 0);
+     windows->partnerName = createTextWindow(panel->layer, 1, 0x5E, 0x4D);
+-    windows->choiceTitle = createTextWindow(panel->layer, 1, 0xB2, 0x2A);
++    windows->choiceTitle = createTextWindow(panel->layer, 1, 0xB2 + PANEL_SIDE, 0x2A);
+     for (i = 0; i < 2; i++) {
+-        windows->options[i] = createTextWindow(panel->layer, 1, 0xBD, i * 14 + 0x3A);
++        windows->options[i] = createTextWindow(panel->layer, 1, 0xBD + PANEL_SIDE, i * 14 + 0x3A);
+     }
+-    windows->optionCursor = createCursor(panel->layer, panel->depth - 1, 0xB4, panel->option * 14 + 0x3A);
++    windows->optionCursor = createCursor(panel->layer, panel->depth - 1, 0xB4 + PANEL_SIDE, panel->option * 14 + 0x3A);
      windows->optionCursor->setVisible(windows->optionCursor, 0);
      windows->entryName = createTextWindow(panel->layer, 1, 0x4F, 0x68);
      windows->skillLabel = createTextWindow(panel->layer, 1, 0xEB, 0x68);
@@ -174,6 +192,25 @@
      for (i = 0; i < 6; i++) {
          windows->list[i] = createTextWindow(panel->layer, 1, 0x71, i * 14 + 0x7C);
      }
+@@ -36,14 +194,14 @@
+     }
+     windows->listCursor = createCursor(panel->layer, panel->depth - 1, 0xA9, 0x88);
+     windows->listCursor->setVisible(windows->listCursor, 0);
+-    windows->title = createTextWindow(panel->layer, 1, 0x98, 0x13);
++    windows->title = createTextWindow(panel->layer, 1, 0x98 + PANEL_SIDE, 0x13);
+     layout = STSTATUS_data.layout;
+     pos = &layout[12];
+-    windows->help = createTextWindow(panel->layer, 1, pos->x, pos->y);
++    windows->help = createTextWindow(panel->layer, 1, WIDE_X(pos->x), pos->y);
+     pos = &layout[13];
+-    windows->mpLabel = createTextWindow(panel->layer, 1, pos->x, pos->y);
++    windows->mpLabel = createTextWindow(panel->layer, 1, WIDE_X(pos->x), pos->y);
+     pos = &layout[14];
+-    windows->mp = createTextWindow(panel->layer, 1, pos->x, pos->y);
++    windows->mp = createTextWindow(panel->layer, 1, WIDE_X(pos->x), pos->y);
+ }
+ 
+ /* The Digimon in the partner's three slots, the one it is highlighted, and
 @@ -130,10 +288,10 @@
              windows->skillLevel->setRightAlign(windows->skillLevel, 1);
              for (i = 0; i < 6; i++) {
@@ -269,7 +306,76 @@
                  windows->mp->setRightAlign(windows->mp, 1);
                  return;
              }
-@@ -712,9 +878,13 @@
+@@ -301,13 +467,13 @@
+     if (panel->fades[1].level != 0) {
+         if (panel->fades[1].level != ONE) {
+             sprite.setScale(panel->fades[1].level, ONE, ONE);
+-            sprite.setPivot(0x140, 0x44);
++            sprite.setPivot(0x140 + PANEL_SIDE, 0x44);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x24, 0xA8, 0x28);
++        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x24, 0xA8 + PANEL_SIDE, 0x28);
+     }
+     if (panel->fades[2].level != 0) {
+-        STRETCH_SPRITE(sprite, panel->fades[2].level, 0x140, 0x41);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x26, 0xA8, 0x28);
++        STRETCH_SPRITE(sprite, panel->fades[2].level, 0x140 + PANEL_SIDE, 0x41);
++        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x26, 0xA8 + PANEL_SIDE, 0x28);
+     }
+     if (panel->fades[3].level != 0) {
+         STRETCH_SPRITE(sprite, panel->fades[3].level, 0x140, 0xA2);
+@@ -349,17 +515,19 @@
+             }
+             sprite.setTexture(0x140, 0);
+             sprite.setClutRow(panel->blinkFrame);
+-            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x123, 0xD6);
++            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0xA, 0x123 + PANEL_SIDE, 0xD6);
+             sprite.setClutRow(0);
+         }
+-        STRETCH_SPRITE(sprite, panel->fades[4].level, 0, 0xD3);
++        STRETCH_SPRITE(sprite, panel->fades[4].level, -PANEL_SIDE, 0xD3);
+         sprite.setTexture(0x280, 0x100);
++        WIDE_BAR(sprite, panel->fades[4].level, 0xD3);
+         sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x20, 0, 0xC2);
++        sprite.setScale(ONE, ONE, ONE);
+     }
+     if (panel->fades[0].level != 0) {
+-        STRETCH_SPRITE(sprite, panel->fades[0].level, 0x140, 0xD);
++        STRETCH_SPRITE(sprite, panel->fades[0].level, 0x140 + PANEL_SIDE, 0xD);
+         sprite.setTexture(0x140, 0);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x18, 0x22, 0xD);
++        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x18, 0x22 + PANEL_SIDE, 0xD);
+     }
+ }
+ 
+@@ -419,7 +587,7 @@
+         }
+         if (slot != panel->slot) {
+             STSTATUS_showDigivolveStats(panel, windows, 1);
+-            windows->slotCursor->setPos(windows->slotCursor, 0xB0, panel->slot * 0xE + 0x31);
++            windows->slotCursor->setPos(windows->slotCursor, 0xB0 + PANEL_SIDE, panel->slot * 0xE + 0x31);
+             SOUND.playSound(SOUND_CURSOR);
+         } else if (PAD_PRESSED(PAD_CROSS)) {
+             SOUND.playSound(SOUND_SELECT);
+@@ -431,7 +599,7 @@
+     } else if (panel->slotCount > 0 && PAD_PRESSED(PAD_RIGHT)) {
+         panel->fromEntry = 1;
+         STSTATUS_showDigivolveStats(panel, windows, 1);
+-        windows->slotCursor->setPos(windows->slotCursor, 0xB0, panel->slot * 0xE + 0x31);
++        windows->slotCursor->setPos(windows->slotCursor, 0xB0 + PANEL_SIDE, panel->slot * 0xE + 0x31);
+         SOUND.playSound(SOUND_CURSOR);
+     } else if (PAD_PRESSED(PAD_CROSS)) {
+         SOUND.playSound(SOUND_SELECT);
+@@ -483,7 +651,7 @@
+     }
+     if (option != panel->option) {
+         SOUND.playSound(SOUND_CURSOR);
+-        windows->optionCursor->setPos(windows->optionCursor, 0xB4, panel->option * 0xE + 0x3A);
++        windows->optionCursor->setPos(windows->optionCursor, 0xB4 + PANEL_SIDE, panel->option * 0xE + 0x3A);
+     }
+     if (PAD_PRESSED(PAD_CROSS)) {
+         SOUND.playSound(SOUND_SELECT);
+@@ -712,9 +880,13 @@
          panel->tech = 5;
          windows->listCursor->setPos(windows->listCursor, 0xA9, panel->scroll.value + 0xCE);
          windows->listCursor->setVisible(windows->listCursor, 1);
@@ -284,7 +390,7 @@
          windows->mp->setRightAlign(windows->mp, 1);
          panel->substate++;
      }
-@@ -963,6 +1133,11 @@
+@@ -963,6 +1135,11 @@
          break;
      case TASK_RUN:
          STSTATUS_runDigivolvePanel(panel, windows);

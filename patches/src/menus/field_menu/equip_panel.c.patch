@@ -1,6 +1,6 @@
 --- a/src/menus/field_menu/equip_panel.c
 +++ b/src/menus/field_menu/equip_panel.c
-@@ -3,6 +3,114 @@
+@@ -3,29 +3,137 @@
  
  #include "menus/field_menu.h"
  
@@ -115,8 +115,159 @@
  /* Creates the equipment panel's windows: the six slots, the list of items that
     fit the chosen one, their counts, the help and the slot's item */
  void STSTATUS_createEquipWindows(EquipPanel *panel, EquipPanelWindows *windows) {
-@@ -347,7 +455,11 @@
-         windows->listCursor->setPos(windows->listCursor, 0x89, 0x4B);
+     s32 i;
+ 
+-    windows->title = createTextWindow(panel->layer, 1, 0x98, 0x13);
+-    windows->cursor = createCursor(panel->layer, panel->depth - 1, 0xA5, 0x31);
++    windows->title = createTextWindow(panel->layer, 1, 0x98 + PANEL_SIDE, 0x13);
++    windows->cursor = createCursor(panel->layer, panel->depth - 1, 0xA5 + PANEL_SIDE, 0x31);
+     windows->cursor->setVisible(windows->cursor, 0);
+     for (i = 0; i < 6; i++) {
+-        windows->slots[i] = createTextWindow(panel->layer, 1, 0xC0, i * 14 + 0x31);
++        windows->slots[i] = createTextWindow(panel->layer, 1, 0xC0 + PANEL_SIDE, i * 14 + 0x31);
+     }
+-    windows->listTitle = createTextWindow(panel->layer, 1, 0x7F, 0x3B);
+-    windows->listCursor = createCursor(panel->layer, panel->depth - 1, 0x86, 0x4B);
++    windows->listTitle = createTextWindow(panel->layer, 1, 0x7F + PANEL_SIDE, 0x3B);
++    windows->listCursor = createCursor(panel->layer, panel->depth - 1, 0x86 + PANEL_SIDE, 0x4B);
+     windows->listCursor->setVisible(windows->listCursor, 0);
+     for (i = 0; i < 8; i++) {
+-        windows->rows[i].name = createTextWindow(panel->layer, 1, 0xA0, i * 14 + 0x4B);
+-        windows->rows[i].times = createTextWindow(panel->layer, 1, 0x10D, i * 14 + 0x4B);
+-        windows->rows[i].count = createTextWindow(panel->layer, 1, 0x120, i * 14 + 0x4B);
+-    }
+-    windows->help = createTextWindow(panel->layer, 1, 0x14, 0xC6);
+-    windows->kind = createTextWindow(panel->layer, 1, 0x14, 0xD5);
+-    windows->slotTitle = createTextWindow(panel->layer, 1, 0xA7, 0x13);
+-    windows->slotItem = createTextWindow(panel->layer, 1, 0xC0, 0x23);
++        windows->rows[i].name = createTextWindow(panel->layer, 1, 0xA0 + PANEL_SIDE, i * 14 + 0x4B);
++        windows->rows[i].times = createTextWindow(panel->layer, 1, 0x10D + PANEL_SIDE, i * 14 + 0x4B);
++        windows->rows[i].count = createTextWindow(panel->layer, 1, 0x120 + PANEL_SIDE, i * 14 + 0x4B);
++    }
++    windows->help = createTextWindow(panel->layer, 1, WIDE_X(0x14), 0xC6);
++    windows->kind = createTextWindow(panel->layer, 1, WIDE_X(0x14), 0xD5);
++    windows->slotTitle = createTextWindow(panel->layer, 1, 0xA7 + PANEL_SIDE, 0x13);
++    windows->slotItem = createTextWindow(panel->layer, 1, 0xC0 + PANEL_SIDE, 0x23);
+ }
+ 
+ /* The partner's equipment, or the slots' names where it has none */
+@@ -157,34 +265,34 @@
+         level = panel->panels[0].level;
+         if (level != ONE) {
+             sprite.setScale(level, ONE, ONE);
+-            sprite.setPivot(0x140, 0x19);
++            sprite.setPivot(0x140 + PANEL_SIDE, 0x19);
+         }
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x18, 0x22, 0xD);
++        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x18, 0x22 + PANEL_SIDE, 0xD);
+     }
+     sprite.setLayerId(panel->layer, panel->depth);
+     level = panel->panels[1].level;
+     if (level != 0) {
+         if (level != ONE) {
+             sprite.setScale(level, ONE, ONE);
+-            sprite.setPivot(0x140, 0x58);
++            sprite.setPivot(0x140 + PANEL_SIDE, 0x58);
+         } else {
+             sprite.setScale(ONE, ONE, ONE);
+             sprite.setTexture(0x140, 0);
+             for (i = 0; i < 6; i++) {
+                 item = stats->equip[i];
+                 if (item > 0) {
+-                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), ITEM_FUNCS.getCategory(item), 0xB2, i * 14 + 0x31);
++                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), ITEM_FUNCS.getCategory(item), 0xB2 + PANEL_SIDE, i * 14 + 0x31);
+                 }
+             }
+         }
+         sprite.setTexture(0x280, 0x100);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x2A, 0x9D, 0x28);
++        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x2A, 0x9D + PANEL_SIDE, 0x28);
+     }
+     level = panel->panels[2].level;
+     if (level != 0) {
+         if (level != ONE) {
+             sprite.setScale(level, ONE, ONE);
+-            sprite.setPivot(0x140, 0x89);
++            sprite.setPivot(0x140 + PANEL_SIDE, 0x89);
+         } else {
+             sprite.setScale(ONE, ONE, ONE);
+             for (i = 0; i < 8; i++) {
+@@ -193,10 +301,10 @@
+                     item = panel->items[index];
+                     if (item == -1 || item > 0) {
+                         sprite.setTexture(0x280, 0x100);
+-                        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x31, 0x91, i * 14 + 0x4B);
++                        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x31, 0x91 + PANEL_SIDE, i * 14 + 0x4B);
+                         if (item > 0) {
+                             sprite.setTexture(0x140, 0);
+-                            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), ITEM_FUNCS.getCategory(item), 0x91, i * 14 + 0x4B);
++                            sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), ITEM_FUNCS.getCategory(item), 0x91 + PANEL_SIDE, i * 14 + 0x4B);
+                         }
+                     }
+                 }
+@@ -209,38 +317,40 @@
+                 sprite.setTexture(0x280, 0x100);
+                 if (panel->arrowShown) {
+                     if (panel->scroll > 0) {
+-                        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x32, 0x126, 0x45);
++                        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x32, 0x126 + PANEL_SIDE, 0x45);
+                     }
+                     if (panel->scroll < panel->count - 8) {
+-                        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x33, 0x126, 0xB3);
++                        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x33, 0x126 + PANEL_SIDE, 0xB3);
+                     }
+                 }
+             }
+         }
+         sprite.setTexture(0x280, 0x100);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x2B, 0x77, 0x39);
++        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x2B, 0x77 + PANEL_SIDE, 0x39);
+         if (panel->panels[2].level != ONE) {
+-            sprite.setPivot(0, 0xD3);
++            sprite.setPivot(-PANEL_SIDE, 0xD3);
+         }
++        WIDE_BAR(sprite, ONE, 0xD3);
+         sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x20, 0, 0xC2);
++        sprite.setScale(ONE, ONE, ONE);
+     }
+     level = panel->panels[3].level;
+     if (level != 0) {
+         if (level != ONE) {
+             sprite.setScale(level, ONE, ONE);
+-            sprite.setPivot(0x140, 0x20);
++            sprite.setPivot(0x140 + PANEL_SIDE, 0x20);
+         } else {
+             sprite.setScale(ONE, ONE, ONE);
+             if (panel->showSlot) {
+                 item = *(stats->equip + panel->slot); /* the match depends on this form: equip[slot] adds the base to the index */
+                 if (item > 0) {
+                     sprite.setTexture(0x140, 0);
+-                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), ITEM_FUNCS.getCategory(item), 0xB2, 0x23);
++                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), ITEM_FUNCS.getCategory(item), 0xB2 + PANEL_SIDE, 0x23);
+                 }
+             }
+         }
+         sprite.setTexture(0x280, 0x100);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x2C, 0xA0, 0x11);
++        sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x2C, 0xA0 + PANEL_SIDE, 0x11);
+     }
+ }
+ 
+@@ -285,7 +395,7 @@
+     }
+     if (oldSlot != panel->slot) {
+         SOUND.playSound(SOUND_CURSOR);
+-        windows->cursor->setPos(windows->cursor, 0xA5, panel->slot * 14 + 0x31);
++        windows->cursor->setPos(windows->cursor, 0xA5 + PANEL_SIDE, panel->slot * 14 + 0x31);
+     } else if (PAD_PRESSED(PAD_CROSS)) {
+         SOUND.playSound(SOUND_SELECT);
+         n = 1;
+@@ -344,10 +454,14 @@
+ static inline void STSTATUS_enterEquipList(EquipPanel *panel, EquipPanelWindows *windows) {
+     if (STSTATUS_data.funcs.updateFade(&panel->panels[2])) {
+         STSTATUS_showEquipList(panel, windows, 1);
+-        windows->listCursor->setPos(windows->listCursor, 0x89, 0x4B);
++        windows->listCursor->setPos(windows->listCursor, 0x89 + PANEL_SIDE, 0x4B);
          windows->listCursor->setVisible(windows->listCursor, 1);
          panel->screen->previewStats(panel->screen, panel->slot, 0);
 +#ifdef NATIVE
@@ -127,7 +278,16 @@
              windows->scrollBar = STSTATUS_createScrollBar();
              windows->scrollBar->setX(windows->scrollBar, 0x125, 0xC);
              windows->scrollBar->setRange(windows->scrollBar, 0x4E, 0xB3);
-@@ -567,6 +679,11 @@
+@@ -408,7 +522,7 @@
+     }
+     if (oldCursor != panel->cursor) {
+         SOUND.playSound(SOUND_CURSOR);
+-        windows->listCursor->setPos(windows->listCursor, 0x86, panel->cursor * 14 + 0x4B);
++        windows->listCursor->setPos(windows->listCursor, 0x86 + PANEL_SIDE, panel->cursor * 14 + 0x4B);
+ #if VERSION_US
+         if (windows->scrollBar != NULL) {
+             windows->scrollBar->setPos(windows->scrollBar, panel->cursor + panel->scroll);
+@@ -567,6 +681,11 @@
          break;
      case TASK_RUN:
          STSTATUS_runEquipPanel(panel, windows);
