@@ -1,5 +1,30 @@
 --- a/src/menus/field_menu/sort_screen.c
 +++ b/src/menus/field_menu/sort_screen.c
+@@ -11,19 +11,19 @@
+     WindowPos *pos;
+ 
+     pos = &STSTATUS_data.layout[11];
+-    windows->title = createTextWindow(screen->layer, 1, pos->x, pos->y);
++    windows->title = createTextWindow(screen->layer, 1, pos->x + PANEL_SIDE, pos->y);
+     pos = &STSTATUS_data.layout[12];
+-    windows->help = createTextWindow(screen->layer, 1, pos->x, pos->y);
++    windows->help = createTextWindow(screen->layer, 1, WIDE_X(pos->x), pos->y);
+     for (j = 0; j < 3; j++) {
+         pos = &STSTATUS_data.layout[0];
+-        windows->pages[j].name = createTextWindow(screen->layer, 1, pos->x, pos->y + j * 46);
++        windows->pages[j].name = createTextWindow(screen->layer, 1, pos->x - PANEL_SIDE, pos->y + j * 46);
+         pos = &STSTATUS_data.layout[1];
+         for (i = 0; i < 5; i++, pos++) {
+-            windows->pages[j].labels[i] = createTextWindow(screen->layer, 3, pos->x, pos->y + j * 46);
++            windows->pages[j].labels[i] = createTextWindow(screen->layer, 3, pos->x - PANEL_SIDE, pos->y + j * 46);
+         }
+         pos = &STSTATUS_data.layout[6];
+         for (i = 0; i < 5; i++, pos++) {
+-            windows->pages[j].values[i] = createTextWindow(screen->layer, 3, pos->x, pos->y + j * 46);
++            windows->pages[j].values[i] = createTextWindow(screen->layer, 3, pos->x - PANEL_SIDE, pos->y + j * 46);
+         }
+     }
+ }
 @@ -45,7 +45,7 @@
                                                          FILE_CACHE.load(TEXT_FILE(TEXT_STATUS)), layout->string);
          }
@@ -61,3 +86,151 @@
      initSpriteDrawer(&sprite);
      sprite.setLayerId(screen->layer, screen->depth);
      STSTATUS_stepSortCursor(screen);
+@@ -112,19 +150,19 @@
+     if (screen->cursorShown) {
+         if (screen->substate == 6) {
+             sprite.setClutRow(screen->cursorFrame);
+-            sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, 0, screen->cursor * 0x2E + 0x11);
++            sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, -PANEL_SIDE, screen->cursor * 0x2E + 0x11);
+         } else if (screen->substate == 7) {
+             sprite.setClutRow(screen->cursorFrame);
+-            sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, 0, screen->second * 0x2E + 0x11);
++            sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, -PANEL_SIDE, screen->second * 0x2E + 0x11);
+             sprite.setClutRow(8);
+-            sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, 0, screen->first * 0x2E + 0x11);
++            sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, -PANEL_SIDE, screen->first * 0x2E + 0x11);
+         } else if (screen->substate == 8) {
+             sprite.setScale(ONE, screen->fade.level, ONE);
+-            sprite.setPivot(0, screen->first * 0x2E + 0x25);
++            sprite.setPivot(-PANEL_SIDE, screen->first * 0x2E + 0x25);
+             sprite.setClutRow(8);
+-            sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, 0, screen->first * 0x2E + 0x11);
+-            sprite.setPivot(0, screen->second * 0x2E + 0x25);
+-            sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, 0, screen->second * 0x2E + 0x11);
++            sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, -PANEL_SIDE, screen->first * 0x2E + 0x11);
++            sprite.setPivot(-PANEL_SIDE, screen->second * 0x2E + 0x25);
++            sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x1E, -PANEL_SIDE, screen->second * 0x2E + 0x11);
+         }
+         sprite.setClutRow(0);
+     }
+@@ -133,10 +171,10 @@
+         if (screen->pageFades[i].level != 0) {
+             if (screen->pageFades[i].level != ONE) {
+                 sprite.setScale(screen->pageFades[i].level, screen->pageFades[i].level, ONE);
+-                sprite.setPivot(0x7C, i * 0x2E + 0x27);
++                sprite.setPivot(0x7C - PANEL_SIDE, i * 0x2E + 0x27);
+             } else if ((screen->substate == 8 || screen->substate == 9) && (i == screen->first || i == screen->second)) {
+                 sprite.setScale(ONE, screen->fade.level, ONE);
+-                sprite.setPivot(0x7C, i * 0x2E + 0x27);
++                sprite.setPivot(0x7C - PANEL_SIDE, i * 0x2E + 0x27);
+             } else {
+                 sprite.setScale(ONE, ONE, ONE);
+             }
+@@ -144,7 +182,7 @@
+             /* the match depends on (*&...): FILE_CACHE.getEntry would keep the
+                cache's address in a register through the loop */
+             sprite.draw((*&FILE_CACHE.getEntry)(FILE_STATUS_SPRITES << 16),
+-                        STSTATUS_data.partnerAnims[id].frames[screen->frames[i]], 0x6B, i * 0x2E + 0x13);
++                        STSTATUS_data.partnerAnims[id].frames[screen->frames[i]], 0x6B - PANEL_SIDE, i * 0x2E + 0x13);
+         }
+     }
+     sprite.setTexture(0x140, 0);
+@@ -154,45 +192,47 @@
+         if (screen->pageFades[i].level != 0) {
+             if (screen->pageFades[i].level != ONE) {
+                 sprite.setScale(screen->pageFades[i].level, ONE, ONE);
+-                sprite.setPivot(0, i * 0x2E + 0x25);
+-                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x15, 0, i * 0x2E + 0x11);
++                sprite.setPivot(-PANEL_SIDE, i * 0x2E + 0x25);
++                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x15, -PANEL_SIDE, i * 0x2E + 0x11);
+                 sprite.setScale(screen->pageFades[i].level, screen->pageFades[i].level, ONE);
+-                sprite.setPivot(0x7C, i * 0x2E + 0x27);
+-                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x16, 0x67, i * 0x2E + 0x13);
++                sprite.setPivot(0x7C - PANEL_SIDE, i * 0x2E + 0x27);
++                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x16, 0x67 - PANEL_SIDE, i * 0x2E + 0x13);
+                 sprite.setScale(screen->pageFades[i].level, ONE, ONE);
+-                sprite.setPivot(0, i * 0x2E + 0x25);
+-                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x17, 0, i * 0x2E + 0x11);
++                sprite.setPivot(-PANEL_SIDE, i * 0x2E + 0x25);
++                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x17, -PANEL_SIDE, i * 0x2E + 0x11);
+             } else if (screen->substate == 8 || screen->substate == 9) {
+                 if (i == screen->first || i == screen->second) {
+                     sprite.setScale(ONE, screen->fade.level, ONE);
+-                    sprite.setPivot(0, i * 0x2E + 0x25);
+-                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x15, 0, i * 0x2E + 0x11);
+-                    sprite.setPivot(0x7C, i * 0x2E + 0x27);
+-                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x16, 0x67, i * 0x2E + 0x13);
+-                    sprite.setPivot(0, i * 0x2E + 0x25);
+-                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x17, 0, i * 0x2E + 0x11);
++                    sprite.setPivot(-PANEL_SIDE, i * 0x2E + 0x25);
++                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x15, -PANEL_SIDE, i * 0x2E + 0x11);
++                    sprite.setPivot(0x7C - PANEL_SIDE, i * 0x2E + 0x27);
++                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x16, 0x67 - PANEL_SIDE, i * 0x2E + 0x13);
++                    sprite.setPivot(-PANEL_SIDE, i * 0x2E + 0x25);
++                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x17, -PANEL_SIDE, i * 0x2E + 0x11);
+                 } else {
+                     sprite.setScale(ONE, ONE, ONE);
+-                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x15, 0, i * 0x2E + 0x11);
+-                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x16, 0x67, i * 0x2E + 0x13);
+-                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x17, 0, i * 0x2E + 0x11);
++                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x15, -PANEL_SIDE, i * 0x2E + 0x11);
++                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x16, 0x67 - PANEL_SIDE, i * 0x2E + 0x13);
++                    sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x17, -PANEL_SIDE, i * 0x2E + 0x11);
+                 }
+             } else {
+                 sprite.setScale(ONE, ONE, ONE);
+-                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x15, 0, i * 0x2E + 0x11);
+-                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x16, 0x67, i * 0x2E + 0x13);
+-                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x17, 0, i * 0x2E + 0x11);
++                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x15, -PANEL_SIDE, i * 0x2E + 0x11);
++                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x16, 0x67 - PANEL_SIDE, i * 0x2E + 0x13);
++                sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x17, -PANEL_SIDE, i * 0x2E + 0x11);
+             }
+         }
+     }
+     if (screen->fades[0].level != 0) {
+-        STRETCH_SPRITE(sprite, screen->fades[0].level, 0x140, 0x19);
+-        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x18, 0x22, 0xD);
++        STRETCH_SPRITE(sprite, screen->fades[0].level, 0x140 + PANEL_SIDE, 0x19);
++        sprite.draw(FILE_CACHE.getEntry(FILE_MENU_SPRITES << 16), 0x18, 0x22 + PANEL_SIDE, 0xD);
+     }
+     if (screen->fades[1].level != 0) {
+-        STRETCH_SPRITE(sprite, screen->fades[1].level, 0, 0xD3);
++        STRETCH_SPRITE(sprite, screen->fades[1].level, -PANEL_SIDE, 0xD3);
+         sprite.setTexture(0x280, 0x100);
++        WIDE_BAR(sprite, screen->fades[1].level, 0xD3);
+         sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x20, 0, 0xC2);
++        sprite.setScale(ONE, ONE, ONE);
+     }
+     if (screen->arrowShown) {
+         STSTATUS_stepSortArrow(screen);
+@@ -202,23 +242,23 @@
+         case 0:
+         default:
+             if (screen->second == 1) {
+-                sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x29, 0x93, 0x22);
++                sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x29, 0x93 - PANEL_SIDE, 0x22);
+             } else {
+-                sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x28, 0x93, 0x22);
++                sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x28, 0x93 - PANEL_SIDE, 0x22);
+             }
+             break;
+         case 1:
+             if (screen->second == 0) {
+-                sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x29, 0x93, 0x22);
++                sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x29, 0x93 - PANEL_SIDE, 0x22);
+             } else {
+-                sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x29, 0x93, 0x4F);
++                sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x29, 0x93 - PANEL_SIDE, 0x4F);
+             }
+             break;
+         case 2:
+             if (screen->second == 0) {
+-                sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x28, 0x93, 0x22);
++                sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x28, 0x93 - PANEL_SIDE, 0x22);
+             } else {
+-                sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x29, 0x93, 0x4F);
++                sprite.draw(FILE_CACHE.getEntry(FILE_STATUS_SPRITES << 16), 0x29, 0x93 - PANEL_SIDE, 0x4F);
+             }
+             break;
+         }
