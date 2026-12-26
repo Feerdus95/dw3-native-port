@@ -95,7 +95,23 @@
  /* Stretches a box toward from-to along one axis. The match depends on each
     case having its own variables. */
  void FIELDSTG_stretchBannerBox(AreaBanner *task, BannerBox *box) {
-@@ -136,6 +217,13 @@
+@@ -113,6 +194,15 @@
+     poly->x1 = pos.vx + size.vx;
+     poly->x2 = pos.vx;
+     poly->x3 = pos.vx + size.vx;
++#ifdef NATIVE
++    /* widescreen: a box that reaches a side of the 320 goes on to the picture's edge */
++    if (poly->x0 <= 0) {
++        poly->x0 = poly->x2 -= native_field_margin();
++    }
++    if (poly->x1 >= 320) {
++        poly->x1 = poly->x3 += native_field_margin();
++    }
++#endif
+     poly->y0 = pos.vy;
+     poly->y1 = pos.vy;
+     poly->y2 = pos.vy + size.vy;
+@@ -136,6 +226,13 @@
      switch (task->state) {
      default:
      case TASK_INIT:
@@ -109,7 +125,7 @@
          if (task->key1 != 0) {
              s32 j;
  
-@@ -143,6 +231,16 @@
+@@ -143,6 +240,16 @@
                  task->boxes[j] = FIELDSTG_bannerBoxes[j];
              }
              FIELDSTG_showAreaName(task, windows);
@@ -126,7 +142,7 @@
              task->nextState(task);
          } else {
              task->setState(task, TASK_DONE);
-@@ -190,6 +288,23 @@
+@@ -190,6 +297,23 @@
          break;
      case TASK_DONE:
          layer = GFX.funcs.getLayer(FIELD_LAYER_BANNER);
@@ -150,7 +166,7 @@
          /* the match depends on the empty case 0 */
          switch (task->substate) {
          case 0:
-@@ -214,16 +329,41 @@
+@@ -214,16 +338,41 @@
              layer->setClipPos(layer, task->clip.x, task->clip.y);
              layer->setClipSize(layer, task->clip.w, task->clip.h);
              if (task->clip.h == 0) {
@@ -163,15 +179,15 @@
 +                    break;
 +                }
 +#endif
-+                task->setState(task, TASK_KILL);
-+            }
-+            break;
-+#ifdef NATIVE
-+        case 4:
-+            if (auctionAlertDone(task, (void **)windows)) {
                  task->setState(task, TASK_KILL);
              }
              break;
++#ifdef NATIVE
++        case 4:
++            if (auctionAlertDone(task, (void **)windows)) {
++                task->setState(task, TASK_KILL);
++            }
++            break;
 +#endif
          }
          break;
@@ -192,33 +208,7 @@
          Layer *top = GFX.funcs.getLayer(FIELD_LAYER_BANNER);
  
          ot = top->getOtEntry(top, 1);
-@@ -233,13 +373,38 @@
-                 FIELDSTG_drawBannerBox(task, ot, task->boxes[i].pos, task->boxes[i].size, task->boxes[i].color);
-             }
-         }
-+#ifdef NATIVE
-+        {
-+            static const s32 BANDS[3] = { 1, 6, 9 };
-+            NativeUiBanner b;
-+            s32 closing = task->state == TASK_DONE && task->substate >= 3;
-+            s32 clipTop = closing ? task->clip.y : 0;
-+            s32 clipBottom = closing ? task->clip.y + task->clip.h : 240;
-+
-+            for (i = 0; i < 3; i++) {
-+                BannerBox *box = &task->boxes[BANDS[i]];
-+                s32 boxTop = box->pos.vy > clipTop ? box->pos.vy : clipTop;
-+                s32 boxBottom = box->pos.vy + box->size.vy < clipBottom ? box->pos.vy + box->size.vy : clipBottom;
-+
-+                b.up[i] = box->visible && boxTop < 87 ? 87 - boxTop : 0;
-+                b.down[i] = box->visible && boxBottom > 87 && clipTop <= 87 ? boxBottom - 87 : 0;
-+            }
-+            b.thin = task->boxes[5].visible && clipTop <= 40;
-+            native_ui_banner(&b);
-+        }
-+#endif
-     }
- }
- 
+@@ -239,7 +388,12 @@
  /* Creates the area name banner, which closes at once unless show; the
     player is frozen until it ends */
  Task *FIELDSTG_createBanner(s32 show) {

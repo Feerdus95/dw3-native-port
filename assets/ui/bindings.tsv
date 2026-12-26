@@ -849,12 +849,6 @@ minimap.has_drop	number	0	1	1: the map has ledges to jump down from
 minimap.drop_label	text	0	0	The legend's word for a ledge to jump down from
 minimap.cardmon_pack	text	0	0	The booster Cardmon gives in this map, by its number: 9b
 minimap.cardmon_w	number	0	120	The width in units of minimap.cardmon_label and a space: where the booster goes after it
-field.banner.dark_up	number	0	21	The area name banner's wide band, the darkest: its height now over y 87, where it opens from
-field.banner.dark_down	number	0	10	Its height under y 87
-field.banner.light_up	number	0	6	The lighter band in it: its height over y 87
-field.banner.light_down	number	0	6	Its height under y 87
-field.banner.line	number	0	1	1: the bright line in the middle (y 86 to 88) is on
-field.banner.thin	number	0	1	1: the thin line under the area's name (y 40 to 43, from x 124 to the right edge) is on
 prompt.l1	text	0	0	The key or button of L1 as text, for when it has no picture
 prompt.r1	text	0	0	The key or button of R1 as text
 prompt.l1_img	image	0	0	L1's prompt as a picture, as the keys or pad in use show it

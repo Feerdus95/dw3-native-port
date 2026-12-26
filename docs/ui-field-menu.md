@@ -81,12 +81,6 @@ theme runtime got two small things for it: `x_bind` / `y_bind` (an expression ad
 | `field.map.can_switch`, `.digilog` | square shows the other map; opened from the Digilog |
 | `field.map.hint_back`, `.hint_travel`, `.hint_switch` | the top strip's texts with their button glyphs (switch empty when it can't be shown) |
 
-## Area name banner (screen "field_banner", platform/ui_banner.c)
-
-The game draws the banner on its 4:3 picture; in 16:9 the screen carries its bands on over the window's sides. `FIELDSTG_updateBanner`
-pushes `NativeUiBanner` (include/native_ui.h) every frame: `field.banner.dark_up`, `.dark_down`, `.light_up`, `.light_down` (how far each band
-reaches over and under y 87), `.line` and `.thin` (the two bright lines are on). Both shipped themes have it.
-
 ## Field menu screens (screens "field_menu" and "field_list", platform/ui_field_menu.c)
 
 The game's own menus are replaced when the theme has the screen: `patches/src/engine/menu/field_menu.c` (the menu and the quit question)
