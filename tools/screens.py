@@ -58,6 +58,8 @@ SCREENS = {
     "naming_keyboard": (0xB00, press("cross", "cross"), 1),
     "name_choice": (0x500, press(*["cross"] * 12, ("start", 60), "cross", "cross", "cross"), 3),
     "load_files": (0xC00, press("cross", "cross"), 2),
+    "load_move": (0xC00, press("cross", ("left", 60), ("left", 60), ("right", 60), ("right", 60)), 3),
+    "save_move": (0xC00, press("cross", ("left", 60), ("left", 60)), 3, ["--arg", "-2147483648"]),
     "title": (0xE00, press(), 1),
     "items": (0x1000, press(), 1),
     "item_list": (0x1000, press("cross"), 1),
