@@ -60,6 +60,10 @@ SCREENS = {
     "load_files": (0xC00, press("cross", "cross"), 2),
     "load_move": (0xC00, press("cross", ("left", 60), ("left", 60), ("right", 60), ("right", 60)), 3),
     "save_move": (0xC00, press("cross", ("left", 60), ("left", 60)), 3, ["--arg", "-2147483648"]),
+    # the save screen's pages; the card's last save is in the first page's third slot
+    "save_next": (0xC00, press("cross", ("right", 60)), 1, ["--arg", "-2147483648"]),
+    "save_wrap": (0xC00, press("cross", ("left", 60), ("left", 60), ("left", 60)), 1, ["--arg", "-2147483648"]),
+    "save_slot2": (0xC00, press(("down", 60), "cross"), 1, ["--arg", "-2147483648"]),
     "title": (0xE00, press(), 1),
     "items": (0x1000, press(), 1),
     "item_list": (0x1000, press("cross"), 1),

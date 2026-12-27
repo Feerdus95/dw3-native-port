@@ -1,12 +1,14 @@
 /* libmcrd over a raw 128 KB card image (saves/card1.mcd, next to data/, the
    same .mcd format as emulators). Commands finish at once: the one result
-   waits for MemCardSync. Only slot 1 (chan 0x00) has a card. */
+   waits for MemCardSync. Two slots (chan 0x00 and 0x10) of NATIVE_CARD_PAGES cards each, the
+   save screen's pages (card_name). */
 #include <stdlib.h>
 #include <string.h>
 #include <SDL3/SDL.h>
 #include "platform.h"
 #include "../include/native_forms.h"
 #include "../include/native_dw3x.h"
+#include "../include/native.h"
 
 #define CARD_SIZE 0x20000
 #define BLOCK 0x2000
@@ -25,6 +27,9 @@ typedef struct DirEntry {
 
 static uint8_t s_card[CARD_SIZE];
 static char s_path[1100], s_side[1100]; /* the card, and the extra forms' side file (forms.c) */
+static char s_name[64] = "card1";        /* the loaded card's, in saves/, without .mcd */
+static int s_page[2];                    /* each slot's card among its NATIVE_CARD_PAGES */
+int g_card_step;                         /* native.h */
 SAVED static long s_cmd, s_result;
 SAVED static int s_pending;
 
@@ -204,7 +209,7 @@ const char *g_card_base = "card1"; /* platform.h */
 static void backup_once(const char *what, int keep) {
     char base[1110];
 
-    snprintf(base, sizeof base, "%s/../saves/%s.pre-%s", data_dir(), g_card_base, what);
+    snprintf(base, sizeof base, "%s/../saves/%s.pre-%s", data_dir(), s_name, what);
     keep_copy(base, ".mcd", s_card, CARD_SIZE, NULL, keep);
 }
 
@@ -344,7 +349,7 @@ static void forms_written(const char *file, int slot) {
         } else if (dw3x_slot_state(side, size, slot, s_old_crc[slot], NULL) == DW3X_SLOT_STALE) {
             /* the slot's sections are another save's (saved since by something else, or a write of this file failed): the file
                as it was, before they step aside */
-            snprintf(base, sizeof base, "%s/../saves/%s.pre-stale", data_dir(), g_card_base);
+            snprintf(base, sizeof base, "%s/../saves/%s.pre-stale", data_dir(), s_name);
             keep_copy(base, ".dw3x", side, size, s_side, 3);
         }
         if (!side_save(out, out_size)) {
@@ -366,32 +371,125 @@ static void forms_written(const char *file, int slot) {
 static long finish(long cmd, long chan, long result) {
     LOGC(LOG_MC, "mc: command %ld on port %ld: %ld", cmd, chan, result);
     s_cmd = cmd;
-    s_result = chan == 0 ? result : ERR_NO_CARD;
+    s_result = chan == 0 || chan == 0x10 ? result : ERR_NO_CARD;
     s_pending = 1;
     return 1;
 }
 
 long MemCardFormat(long chan);
+static void format_image(void);
+static int create_in_image(const char *file, long blocks);
+
+/* slot PORT's card PAGE: card1, card1-2, ... and card2, card2-2, ... (the randomizer run's name in card1's place) */
+static void card_name(char *name, size_t n, int port, int page) {
+    const char *slot2 = SDL_strcmp(g_card_base, "card1") ? "-slot2" : "";
+    char base[48];
+
+    SDL_strlcpy(base, port != 0 && !*slot2 ? "card2" : g_card_base, sizeof base);
+    if (port != 0) {
+        SDL_strlcat(base, slot2, sizeof base);
+    }
+    if (page == 0) {
+        SDL_strlcpy(name, base, n);
+    } else {
+        snprintf(name, n, "%s-%d", base, page + 1);
+    }
+}
+
+static int read_image(const char *path) {
+    FILE *f = fopen(path, "rb");
+
+    if (f == NULL) {
+        return 0;
+    }
+    if (fread(s_card, CARD_SIZE, 1, f) != 1) { /* left as it is: it may be the player's */
+        LOG("memcard: %s isn't a card image, a blank one is used", path);
+        memset(s_card, 0, CARD_SIZE);
+    }
+    fclose(f);
+    return 1;
+}
+
+/* A card nobody has saved to, in memory only until the first write: the game's file as the first card has it (its name, title and
+   icons) with no saves, so the game doesn't ask to make one; formatted and empty when the first card has none */
+static void new_page(void) {
+    uint8_t head[0x200];
+    char first[1100], file[21] = "";
+    int b, found = 0;
+
+    snprintf(first, sizeof first, "%s/../saves/%s.mcd", data_dir(), g_card_base);
+    if (read_image(first) && formatted()) {
+        for (b = 1; b < 16 && !found; b++) {
+            if (dir(b)[0] == 0x51 && memcmp(&s_card[b * BLOCK + 0x204], "DMW3", 4) == 0) {
+                memcpy(file, dir(b) + 10, 20);
+                memcpy(head, &s_card[b * BLOCK], sizeof head);
+                found = 1;
+            }
+        }
+    }
+    format_image();
+    if (found && create_in_image(file, 4) == ERR_NONE) {
+        memcpy(&s_card[find_file(file) * BLOCK], head, sizeof head);
+    }
+}
+
+/* loads slot CHAN's card when it isn't the loaded one; 0 when CHAN is no slot */
+static int use_card(long chan) {
+    char path[1100];
+    int port = chan == 0x10;
+
+    if (chan != 0 && chan != 0x10) {
+        return 0;
+    }
+    card_name(s_name, sizeof s_name, port, s_page[port]);
+    snprintf(path, sizeof path, "%s/../saves/%s.mcd", data_dir(), s_name);
+    if (strcmp(path, s_path) != 0) {
+        SDL_strlcpy(s_path, path, sizeof s_path);
+        snprintf(s_side, sizeof s_side, "%s/../saves/%s.dw3x", data_dir(), s_name);
+        if (!read_image(s_path)) {
+            new_page();
+        }
+    }
+    return 1;
+}
+
+/* native.h: the page whose card was written last, where the screen opens */
+void native_card_open(int port) {
+    SDL_Time newest = 0;
+    int page;
+
+    s_page[port] = 0;
+    for (page = 0; page < NATIVE_CARD_PAGES; page++) {
+        char name[64], path[1100];
+        SDL_PathInfo info;
+
+        card_name(name, sizeof name, port, page);
+        snprintf(path, sizeof path, "%s/../saves/%s.mcd", data_dir(), name);
+        if (SDL_GetPathInfo(path, &info) && info.modify_time > newest) {
+            newest = info.modify_time;
+            s_page[port] = page;
+        }
+    }
+}
+
+void native_card_step(int port, int dir) { s_page[port] = (s_page[port] + dir + NATIVE_CARD_PAGES) % NATIVE_CARD_PAGES; }
+
+int native_card_page(int port) { return s_page[port]; }
 
 void MemCardInit(long val) {
-    FILE *f;
+    char path[1100];
 
     (void)val;
-    snprintf(s_path, sizeof s_path, "%s/../saves", data_dir());
-    SDL_CreateDirectory(s_path); /* a first run has none */
-    snprintf(s_side, sizeof s_side, "%s/../saves/%s.dw3x", data_dir(), g_card_base);
-    snprintf(s_path, sizeof s_path, "%s/../saves/%s.mcd", data_dir(), g_card_base);
-    f = fopen(s_path, "rb");
-    if (f == NULL) {
+    snprintf(path, sizeof path, "%s/../saves", data_dir());
+    SDL_CreateDirectory(path); /* a first run has none */
+    s_page[0] = s_page[1] = 0;
+    card_name(s_name, sizeof s_name, 0, 0);
+    snprintf(s_side, sizeof s_side, "%s/../saves/%s.dw3x", data_dir(), s_name);
+    snprintf(s_path, sizeof s_path, "%s/../saves/%s.mcd", data_dir(), s_name);
+    if (!read_image(s_path)) {
         /* a new player: a formatted card, so the first save doesn't ask to format */
         LOG("memcard: a new card at %s", s_path);
         MemCardFormat(0);
-    } else {
-        if (fread(s_card, CARD_SIZE, 1, f) != 1) { /* left as it is: it may be the player's */
-            LOG("memcard: %s isn't a card image, a blank one is used", s_path);
-            memset(s_card, 0, CARD_SIZE);
-        }
-        fclose(f);
     }
 }
 
@@ -414,11 +512,12 @@ long MemCardExist(long chan) {
 }
 
 long MemCardAccept(long chan) {
+    use_card(chan);
     return finish(2, chan, formatted() ? ERR_NONE : ERR_UNFORMATTED);
 }
 
 long MemCardReadFile(long chan, const char *file, void *adrs, long ofs, long bytes) {
-    long r = chan == 0 ? file_io(file, adrs, ofs, bytes, 0) : ERR_NO_CARD;
+    long r = use_card(chan) ? file_io(file, adrs, ofs, bytes, 0) : ERR_NO_CARD;
 
     if (r == ERR_NONE && slot_at(ofs) >= 0) {
         forms_reading(file, slot_at(ofs));
@@ -430,10 +529,12 @@ long MemCardWriteFile(long chan, const char *file, void *adrs, long ofs, long by
     long r;
     int k;
 
-    if (chan == 0 && slot_at(ofs) >= 0) {
+    int card = use_card(chan);
+
+    if (card && slot_at(ofs) >= 0) {
         forms_writing(file, slot_at(ofs));
     }
-    r = chan == 0 ? file_copy(file, adrs, ofs, bytes, 1) : ERR_NO_CARD;
+    r = card ? file_copy(file, adrs, ofs, bytes, 1) : ERR_NO_CARD;
     if (r == ERR_NONE && (k = slot_save_end(ofs, bytes)) >= 0) {
         forms_written(file, k); /* the write that reaches the end of the slot's save: its last sector, or the whole section at once */
     }
@@ -450,7 +551,7 @@ long MemCardGetDirentry(long chan, char *name, DirEntry *d, long *files, long of
 
     (void)name; /* the game only lists "*" */
     *files = 0;
-    if (chan != 0) {
+    if (!use_card(chan)) {
         return ERR_NO_CARD;
     }
     if (!formatted()) {
@@ -475,12 +576,9 @@ long MemCardGetDirentry(long chan, char *name, DirEntry *d, long *files, long of
     return ERR_NONE;
 }
 
-long MemCardCreateFile(long chan, const char *file, long blocks) {
+static int create_in_image(const char *file, long blocks) {
     int free[15], nfree = 0, b, i;
 
-    if (chan != 0) {
-        return ERR_NO_CARD;
-    }
     if (!formatted()) {
         return ERR_UNFORMATTED;
     }
@@ -512,16 +610,21 @@ long MemCardCreateFile(long chan, const char *file, long blocks) {
         dir_checksum(d);
         memset(&s_card[free[i] * BLOCK], 0, BLOCK);
     }
-    save_card();
     return ERR_NONE;
 }
 
-long MemCardFormat(long chan) {
+long MemCardCreateFile(long chan, const char *file, long blocks) {
+    int r = use_card(chan) ? create_in_image(file, blocks) : ERR_NO_CARD;
+
+    if (r == ERR_NONE) {
+        save_card();
+    }
+    return r;
+}
+
+static void format_image(void) {
     int f;
 
-    if (chan != 0) {
-        return ERR_NO_CARD;
-    }
     memset(s_card, 0, CARD_SIZE);
     s_card[0] = 'M';
     s_card[1] = 'C';
@@ -537,12 +640,19 @@ long MemCardFormat(long chan) {
         dir_checksum(dir(f));
     }
     memcpy(dir(63), dir(0), FRAME);
+}
+
+long MemCardFormat(long chan) {
+    if (!use_card(chan)) {
+        return ERR_NO_CARD;
+    }
+    format_image();
     save_card();
     return ERR_NONE;
 }
 
 long MemCardUnformat(long chan) {
-    if (chan != 0) {
+    if (!use_card(chan)) {
         return ERR_NO_CARD;
     }
     memset(s_card, 0, BLOCK);

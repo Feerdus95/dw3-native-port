@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **More save files**: each memory card slot has five pages of three saves. Leaving the three slots by either side turns the
+  page, around from the last to the first; arrows and a page indicator show it, and the screen opens on the page saved to last.
+  Each page is its own card in `saves/` (`card1.mcd`, `card1-2.mcd`, ...), in the original's format.
+- **Memory card slot 2 works** (`saves/card2.mcd` and its pages).
+
 ## v2.6.0
 
 - **Remastered title screen pictures**: PNGs of your own in `data/title_hd` stand for the title screen's background, logo and

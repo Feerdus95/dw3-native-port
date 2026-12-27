@@ -1,6 +1,74 @@
---- a/src/menus/memory_card/menu.c	2026-12-26 13:55:42.028128700 -0300
-+++ b/src/menus/memory_card/menu.c	2026-12-26 13:58:08.926941200 -0300
-@@ -67,6 +67,7 @@
+--- a/src/menus/memory_card/menu.c	2026-12-27 18:01:15.324208000 -0300
++++ b/src/menus/memory_card/menu.c	2026-12-27 18:01:27.862528400 -0300
+@@ -3,6 +3,67 @@
+ 
+ #include "menus/memory_card.h"
+ 
++#ifdef NATIVE
++/* a triangle pointing DIR (-1 left, 1 right) with its tip at X, Y, H high each way */
++static void pageArrow(u_long *ot, s32 x, s32 y, s32 h, s32 dir, u8 r, u8 g, u8 b) {
++    POLY_F3 *p = GFX.funcs.getPrim();
++
++    setlen(p, 4);
++    p->code = 0x20;
++    p->r0 = r;
++    p->g0 = g;
++    p->b0 = b;
++    p->x0 = x;
++    p->y0 = y;
++    p->x1 = p->x2 = x - dir * h;
++    p->y1 = y - h;
++    p->y2 = y + h;
++    addPrim(ot, p);
++    GFX.funcs.setPrim(p + 1);
++}
++
++static void pageDot(u_long *ot, s32 x, s32 y, s32 w, u8 r, u8 g, u8 b) {
++    TILE *p = GFX.funcs.getPrim();
++
++    setlen(p, 3);
++    p->code = 0x60;
++    p->r0 = r;
++    p->g0 = g;
++    p->b0 = b;
++    p->x0 = x;
++    p->y0 = y;
++    p->w = w;
++    p->h = w;
++    addPrim(ot, p);
++    GFX.funcs.setPrim(p + 1);
++}
++
++/* The pages (native.h): arrows at both sides of the slots, nudging outwards, and a dot for each page with the shown one lit.
++   What is added first is drawn last: each shape goes before its dark edge */
++static void drawPages(MemCardMenu *menu) {
++    Layer *layer = GFX.funcs.getLayer(menu->layer);
++    u_long *ot = layer->getOtEntry(layer, menu->depth - 1);
++    s32 nudge = (GFX.funcs.getTime() / 16) & 1;
++    s32 page = native_card_page(menu->saves->port);
++    s32 i, x, dir;
++
++    for (dir = -1; dir <= 1; dir += 2) {
++        x = (dir < 0 ? 0x56 : 0x138) + dir * nudge;
++        pageArrow(ot, x, 0x3C, 7, dir, 0xF8, 0xF8, 0xF8);
++        pageArrow(ot, x + dir * 2, 0x3C, 10, dir, 0x10, 0x10, 0x40);
++    }
++    for (i = 0; i < NATIVE_CARD_PAGES; i++) {
++        x = 0xCA - NATIVE_CARD_PAGES * 5 + i * 10;
++        if (i == page) {
++            pageDot(ot, x, 7, 6, 0xF8, 0xC8, 0x20);
++        } else {
++            pageDot(ot, x + 1, 8, 4, 0x90, 0x90, 0xC0);
++        }
++        pageDot(ot, x - 1, 6, 8, 0x10, 0x10, 0x40);
++    }
++}
++#endif
++
+ /* Slides the slot picker's header down into view */
+ void STGMCARD_slideInHeader(MemCardMenu *menu) {
+     TextWindow **windows = menu->children;
+@@ -67,6 +128,7 @@
      SpriteDrawer sprite;
      s32 prev;
      s32 i;
@@ -8,7 +76,46 @@
  
      switch (menu->state) {
      case TASK_INIT:
-@@ -171,14 +172,27 @@
+@@ -124,6 +186,11 @@
+                 STGMCARD_funcs.slot = prev - 1;
+                 if (STGMCARD_funcs.slot < 0) {
+                     STGMCARD_funcs.slot = 0;
++#ifdef NATIVE
++                    g_card_step = -1; /* the page before: saves.c reads it */
++                    menu->substate = 8;
++                    SOUND.playSound(SOUND_MENU_MOVE);
++#endif
+                 }
+                 if (STGMCARD_funcs.slot != prev) {
+                     menu->saves->refresh(menu->saves);
+@@ -136,6 +203,11 @@
+                 STGMCARD_funcs.prevSlot = prev;
+                 if (STGMCARD_funcs.slot >= 3) {
+                     STGMCARD_funcs.slot = 2;
++#ifdef NATIVE
++                    g_card_step = 1;
++                    menu->substate = 8;
++                    SOUND.playSound(SOUND_MENU_MOVE);
++#endif
+                 }
+                 if (STGMCARD_funcs.slot != prev) {
+                     menu->saves->refresh(menu->saves);
+@@ -149,6 +221,14 @@
+                 menu->substate = 6;
+             }
+             break;
++#ifdef NATIVE
++        case 9: /* another page's slots slide in, the cursor crossing to their near end */
++            i = STGMCARD_funcs.updateLerp(&menu->lerps[0]) != 0;
++            if (STGMCARD_funcs.updateLerp(&menu->lerps[3]) != 0 && i) {
++                menu->substate = 6;
++            }
++            break;
++#endif
+         }
+         initSpriteDrawer(&sprite);
+         sprite.setLayerId(menu->layer, menu->depth);
+@@ -171,14 +251,30 @@
          sprite.setClutRow(menu->blinkFrame);
          sprite.draw(FILE_CACHE.getEntry(FILE_GMCARD_SHEET << 16), 0x23, menu->lerps[2].value + 0x30 + menu->lerps[3].value, menu->lerps[1].value + 0x12);
          sprite.setClutRow(0);
@@ -35,6 +142,9 @@
          }
 -        sprite.draw(FILE_CACHE.getEntry(FILE_GMCARD_SHEET << 16), 0x22, menu->lerps[0].value + 0x62, 0x20);
 +        sprite.draw(FILE_CACHE.getEntry(FILE_GMCARD_SHEET << 16), 0x22, slide + 0x62, 0x20);
++        if (menu->slid == 2) {
++            drawPages(menu);
++        }
          break;
      }
  }

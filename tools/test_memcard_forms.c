@@ -9,6 +9,7 @@
 #include "platform.h"
 #include "../include/native_forms.h"
 #include "../include/native_dw3x.h"
+#include "../include/native.h"
 
 int g_log;
 static char s_dir[600];
@@ -474,6 +475,39 @@ int main(void) {
             native_forms_commit();
             assert(native_form_get(1, 0x80000005u, &g) && g.level == 5);
         }
+    }
+
+    /* the save screen's pages: a page nobody has saved to has the game's file with no saves and is not on disk until a write,
+       what is saved there stays off card1, the screen opens on the page written last, and slot 2 is card2 */
+    {
+        static uint8_t one[0x20000], two[0x20000];
+        uint8_t summary[128] = {0}, empty[128] = {0};
+        long cmd;
+        unsigned long res;
+
+        side_remove("card1-5.mcd"); /* an earlier run's */
+        side_remove("card1-5.dw3x");
+        side_remove("card2.mcd");
+        memcpy(summary + 4, "DMW3", 4);
+        MemCardWriteFile(0, FILE_NAME, summary, 0x200, 128);
+        assert(MemCardSync(0, &cmd, &res) == 1 && res == 0);
+        card_bytes(one);
+        native_card_step(0, -1);
+        assert(native_card_page(0) == NATIVE_CARD_PAGES - 1);
+        MemCardReadFile(0, FILE_NAME, summary, 0x200, 128);
+        assert(MemCardSync(0, &cmd, &res) == 1 && res == 0 && memcmp(summary, empty, 128) == 0);
+        assert(!exists("card1-5.mcd"));
+        SDL_Delay(20); /* a later time than card1's */
+        io(1, 0, data[0]);
+        assert(exists("card1-5.mcd"));
+        card_bytes(two);
+        assert(memcmp(one, two, sizeof one) == 0);
+        native_card_step(0, 1);
+        assert(native_card_page(0) == 0);
+        native_card_open(0);
+        assert(native_card_page(0) == NATIVE_CARD_PAGES - 1);
+        MemCardReadFile(0x10, FILE_NAME, summary, 0x200, 128);
+        assert(MemCardSync(0, &cmd, &res) == 1 && res == 0 && !exists("card2.mcd"));
     }
 
     printf("test_memcard_forms: ok\n");

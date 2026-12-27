@@ -1,6 +1,72 @@
---- a/src/menus/memory_card/saves.c
-+++ b/src/menus/memory_card/saves.c
-@@ -403,6 +403,9 @@
+--- a/src/menus/memory_card/saves.c	2026-12-27 18:01:18.357690000 -0300
++++ b/src/menus/memory_card/saves.c	2026-12-27 18:01:33.530759300 -0300
+@@ -148,6 +148,9 @@
+         win->panel->setTopColor(win->panel, 0x7F, 0x32, 0xF2);
+         win->panel->setBottomColor(win->panel, 0xD1, 0x2F, 0xDE);
+         saves->substate = 10;
++#ifdef NATIVE
++        native_card_open(saves->port); /* the page saved to last */
++#endif
+         SOUND.playSound(SOUND_SELECT);
+         saves->choosing = 0;
+     } else if (PAD_PRESSED(PAD_TRIANGLE)) {
+@@ -301,6 +304,13 @@
+ static inline void STGMCARD_pickSlot(MemCardSaves *saves, MemCardSavesWindows *win) {
+     s32 status;
+ 
++#ifdef NATIVE
++    if (win->menu->substate == 8) { /* menu.c: the slots were left by a side */
++        native_card_step(saves->port, g_card_step);
++        saves->substate = 34;
++        return;
++    }
++#endif
+     if (win->menu->substate == 6) {
+         if (PAD_PRESSED(PAD_CROSS)) {
+             SOUND.playSound(SOUND_MENU_CONFIRM);
+@@ -339,6 +349,41 @@
+     }
+ }
+ 
++#ifdef NATIVE
++/* Reads the new page's summaries and slides its slots in from the side the player went to (34) */
++static void STGMCARD_readPage(MemCardSaves *saves, MemCardSavesWindows *win) {
++    MemCardMenu *menu = win->menu;
++    s32 status;
++
++    status = saves->result = MEMCARD_SYSTEM.funcs.read(saves->port, STGMCARD_funcs.infoBuf, sizeof(MemCardFile), SAVE_SECTION_INFO);
++    if (status == 0) {
++        return;
++    }
++    if (status != 1) {
++        saves->result = status - 1;
++        STGMCARD_closeMenuForError(saves, win);
++        return;
++    }
++    if (STGMCARD_funcs.infoBuf->magic != MEMCARD_FILE_MAGIC) {
++        HEAP.zero(STGMCARD_funcs.infoBuf, sizeof(MemCardFile));
++        STGMCARD_funcs.infoBuf->magic = MEMCARD_FILE_MAGIC;
++        STGMCARD_funcs.infoBuf->version = MEMCARD_SAVE_VERSION;
++    } else if (MEMCARD_SYSTEM.funcs.computeChecksum(&STGMCARD_funcs.infoBuf->magic, sizeof(MemCardFile) - 4) & ~STGMCARD_funcs.infoBuf->checksum) {
++        saves->result = 8;
++        STGMCARD_closeMenuForError(saves, win);
++        return;
++    }
++    saves->file = *STGMCARD_funcs.infoBuf;
++    STGMCARD_funcs.prevSlot = g_card_step > 0 ? 2 : 0;
++    STGMCARD_funcs.slot = 2 - STGMCARD_funcs.prevSlot;
++    STGMCARD_funcs.startLerp(&menu->lerps[3], STGMCARD_funcs.prevSlot * 0x44, STGMCARD_funcs.slot * 0x44, 10);
++    STGMCARD_funcs.startLerp(&menu->lerps[0], g_card_step > 0 ? 0xDE : -0xDE, 0, 10);
++    win->info->refresh(win->info);
++    menu->substate = 9;
++    saves->substate = 33;
++}
++#endif
++
+ /* Slides the slots and header out, then goes on to saves->step */
+ static inline void STGMCARD_closeSlots(MemCardSaves *saves, MemCardSavesWindows *win) {
+     if (win->menu->substate == 0) {
+@@ -403,6 +448,9 @@
                  STGMCARD_closeMenuForError(saves, win);
              } else {
                  GAME_SAVE = STGMCARD_funcs.dataBuf->save;
@@ -10,7 +76,7 @@
                  win->panel->start(win->panel, 2, 0x14);
                  saves->substate = 500;
                  win->menu->substate = 0;
-@@ -490,6 +493,9 @@
+@@ -490,6 +538,9 @@
  
      save = &STGMCARD_funcs.infoBuf->saves[STGMCARD_funcs.slot];
      STGMCARD_funcs.dataBuf->save = GAME_SAVE;
@@ -20,3 +86,15 @@
      STGMCARD_funcs.dataBuf->game.checksum =
          MEMCARD_SYSTEM.funcs.computeChecksum(&STGMCARD_funcs.dataBuf->bytes[SAVE_CHECKED], sizeof(GameSave) - SAVE_CHECKED);
      STGMCARD_funcs.dataBuf->game.version = MEMCARD_SAVE_VERSION;
+@@ -904,6 +955,11 @@
+     case 33:
+         STGMCARD_pickSlot(saves, win);
+         break;
++#ifdef NATIVE
++    case 34:
++        STGMCARD_readPage(saves, win);
++        break;
++#endif
+     case 90:
+         STGMCARD_closeSlots(saves, win);
+         break;

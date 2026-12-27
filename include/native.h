@@ -110,6 +110,14 @@ int native_field_margin(void);
 #define NATIVE_PRIM_TILE 0x18
 /* the title screen's remastered pictures (platform/title_hd.c): the picture that stands for a sheet's frame, -1
    none; drawn by the packet {3 words: NATIVE_PRIM_TITLE << 24 | id, x | y << 16, w | h << 16} */
+/* the save screen's pages (platform/memcard.c): each memory card slot has NATIVE_CARD_PAGES card files of three saves each.
+   g_card_step is the side the player left the three slots by (-1, 1) */
+#define NATIVE_CARD_PAGES 5
+extern int g_card_step;
+void native_card_open(int port);
+void native_card_step(int port, int dir);
+int native_card_page(int port);
+
 #define NATIVE_PRIM_TITLE 0x17
 #define NATIVE_TITLE_BG_FILE 0x887
 int native_title_hd(int file, int frame, int row);
