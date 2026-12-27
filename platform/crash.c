@@ -6,6 +6,9 @@
 #include <windows.h>
 #include <dbghelp.h>
 
+extern uint16_t *g_vram; /* gpu.c: the game's VRAM, 1024 x 512 */
+void soft_all(void);     /* gpu_draw.c: what is queued, drawn into it */
+
 /* A report is crash.txt (appended): the version, the faulting address and its callers (`llvm-addr2line -fe dw2003.exe <addr>...` names them), plus crash.dmp or hang.dmp. A crash is the
    unhandled exception; a hang is the window Windows calls hung for HANG_SECONDS in a row */
 #define HANG_SECONDS 8 /* on top of the 5 Windows waits before it calls a window hung */
@@ -122,6 +125,19 @@ static void write_report(const char *what, const Trace *t) {
     }
 }
 
+/* The game's VRAM to vram.bin (1 MB, 16 bits a pixel): it is on the heap, so the dumps leave it out, and it tells broken
+   graphics in the game's memory from broken ones on the card */
+static void write_vram(void) {
+    wchar_t path[MAX_PATH + 16];
+    FILE *f;
+
+    beside_exe(path, L"vram.bin");
+    if (g_vram != NULL && (f = _wfopen(path, L"wb")) != NULL) {
+        fwrite(g_vram, 2, 1024 * 512, f);
+        fclose(f);
+    }
+}
+
 /* A small dump: the stacks, the game's variables and what they point at. dbghelp is Windows' own, loaded when needed */
 static void write_dump(const wchar_t *name, EXCEPTION_POINTERS *e) {
     typedef BOOL(WINAPI * Dump)(HANDLE, DWORD, HANDLE, MINIDUMP_TYPE, PMINIDUMP_EXCEPTION_INFORMATION,
@@ -183,8 +199,9 @@ static LONG WINAPI on_crash(EXCEPTION_POINTERS *e) {
              (unsigned long long)e->ExceptionRecord->ExceptionInformation[1]);
     write_report(what, &t);
     write_dump(L"crash.dmp", e);
+    write_vram();
     if (shown) {
-        tell(L"The game stopped working.", L"crash.txt and crash.dmp");
+        tell(L"The game stopped working.", L"crash.txt, crash.dmp and vram.bin");
     }
     return EXCEPTION_EXECUTE_HANDLER;
 }
@@ -219,9 +236,23 @@ static DWORD WINAPI watch(void *unused) {
         CloseHandle(thread);
         write_report("HANG", &t);
         write_dump(L"hang.dmp", NULL);
-        tell(L"The game is not responding. You can close it after this message.", L"crash.txt and hang.dmp");
+        write_vram();
+        tell(L"The game is not responding. You can close it after this message.", L"crash.txt, hang.dmp and vram.bin");
         return 0;
     }
+}
+
+/* F8: the same report asked for by the player, of a game that still runs (broken graphics) */
+void native_report(void) {
+    CONTEXT c;
+    Trace t;
+
+    RtlCaptureContext(&c);
+    trace(&t, &c);
+    soft_all();
+    write_report("REPORT", &t);
+    write_dump(L"report.dmp", NULL);
+    write_vram();
 }
 
 void install_crash_handler(void) {

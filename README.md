@@ -419,10 +419,12 @@ ticks each (30 a second).
   `.cue`/`.bin`.
 - **The window doesn't open**: the graphics card needs OpenGL 3.3; update its driver.
 - **It crashed or froze**: the game says so and leaves a report next to `dw2003.exe`: `crash.txt` (where, and which
-  version) with `crash.dmp` or `hang.dmp`; a freeze is reported after about 15 seconds. Please open an issue with those
+  version) with `crash.dmp` or `hang.dmp`, and `vram.bin` (the game's graphics memory); a freeze is reported after about 15 seconds. Please open an issue with those
   files (zipped) and `log.txt` (written when the launcher starts the game), and a memory card from just before if you can.
   Nothing is sent by itself. A `.dmp` holds part of the game's memory and the paths of its folder, which can include your
   Windows user name. Never attach the game's files.
+- **Broken graphics**: press **F8** while they are on screen, without closing the game. It saves `report.dmp`, `vram.bin` and a
+  line in `crash.txt` next to `dw2003.exe`, and the picture in `screenshots/`; attach them all, zipped.
 
 For scripts: `dw2003.exe --extract "path/to/image.cue"` reads the disc without the window, and the `DW3_DATA`
 environment variable points the port at a `data/` elsewhere. `dw2003.exe --check-mods` lists what the loader makes of each

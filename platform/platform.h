@@ -39,6 +39,7 @@ extern int g_disp_on;  /* SetDispMask */
 const char *data_dir(void);
 void native_log(const char *fmt, ...);
 void present_frame(void); /* platform/video.c */
+void native_report(void); /* platform/crash.c: F8 */
 int pump_events(void);    /* 0 once the user closed the window */
 struct SDL_Window *video_window(void);
 struct SDL_Surface *video_boot_picture(void); /* the boot image as drawn on the window (RGBA), NULL once the renderer is up */

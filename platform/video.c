@@ -173,6 +173,11 @@ int pump_events(void) {
         if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat && e.key.key == SDLK_F12) {
             s_screenshot = 1;
         }
+        /* F8: a report of the game as it is, for broken graphics: the picture, the VRAM and a dump (crash.c) */
+        if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat && e.key.key == SDLK_F8) {
+            native_report();
+            s_screenshot = 1;
+        }
         /* F10: the battle's performance meter on and off */
         if (e.type == SDL_EVENT_KEY_DOWN && !e.key.repeat && e.key.key == SDLK_F10) {
             g_perf = !g_perf;

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **F8 reports broken graphics**: a dump, the game's graphics memory (`vram.bin`) and the picture, without closing the game.
+  Crash and freeze reports save `vram.bin` too.
 - **More save files**: each memory card slot has five pages of three saves. Leaving the three slots by either side turns the
   page, around from the last to the first; arrows and a page indicator show it, and the screen opens on the page saved to last.
   Each page is its own card in `saves/` (`card1.mcd`, `card1-2.mcd`, ...), in the original's format.
