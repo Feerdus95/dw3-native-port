@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- WarGreymon's Dramon Cutter and Great Tornado no longer vanish from the battle menu when the techniques loaded from other forms
+  filled it (learning Terra Force, for one). Nothing was lost: the save is the same.
 - Digilog: the card duelists' Charisma entries read clearer; items and places now carry the game's own names in every
   language, and a few grammar slips are fixed.
 

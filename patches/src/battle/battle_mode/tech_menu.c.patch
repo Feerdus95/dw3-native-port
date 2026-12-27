@@ -52,7 +52,7 @@
 +                continue;
 +            }
 +            for (j = 0; j < NATIVE_WARGREYMON_TECHS; j++) {
-+                if (task->entries[i].level >= 50 + 20 * j && task->count < 12) {
++                if (task->entries[i].level >= 50 + 20 * j) {
 +                    task->techs[task->count++] = (native_wargreymon_tech() + j) | 0x8000;
 +                }
 +            }
