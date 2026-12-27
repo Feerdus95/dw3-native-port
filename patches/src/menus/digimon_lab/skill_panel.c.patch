@@ -1,19 +1,19 @@
---- a/src/menus/digimon_lab/skill_panel.c
-+++ b/src/menus/digimon_lab/skill_panel.c
+--- a/src/menus/digimon_lab/skill_panel.c	2026-12-27 16:51:37.058034500 -0300
++++ b/src/menus/digimon_lab/skill_panel.c	2026-12-27 16:51:39.219418700 -0300
 @@ -2,25 +2,95 @@
  
  #include "menus/digimon_lab.h"
  
 +#ifdef NATIVE
-+/* 16:9 (native.h): the panel over the lab stays centred; what hangs from the right edge goes to it, the help bar spans
-+   the picture (0 at 4:3) */
++/* 16:9 (native.h): the skill list and its title hang from the right edge, as at 4:3; the help text goes to the left one
++   and its bar spans the picture (0 at 4:3) */
 +#define SIDE native_field_margin()
 +int strcmp(const char *, const char *);
 +static s32 sideX(const char *id, s32 x) {
-+    if (strcmp(id, "sk.message") == 0 || strcmp(id, "sk.yes") == 0 || strcmp(id, "sk.no") == 0 || strcmp(id, "sk.title.bg") == 0 || strcmp(id, "sk.yesno.bg") == 0 || strcmp(id, "sk.mplabel") == 0 || strcmp(id, "sk.mpnum") == 0) {
-+        return x + SIDE;
++    if (strcmp(id, "sk.help.bg") == 0) {
++        return x;
 +    }
-+    return strcmp(id, "sk.help") == 0 ? x - SIDE : x;
++    return strcmp(id, "sk.help") == 0 ? x - SIDE : x + SIDE;
 +}
 +#else
 +#define SIDE 0
@@ -107,15 +107,18 @@
      for (i = 0, items = panel->children; i < panel->childCount - 2; i++, items++) {
          if (*items != NULL) {
              (*items)->setDepth(*items, panel->depth - 1);
-@@ -28,7 +98,7 @@
+@@ -28,9 +98,9 @@
      }
      windows->yes->setDepth(windows->yes, 0);
      windows->no->setDepth(windows->no, 0);
 -    windows->optionCursor = createCursor(panel->layer, 0, 0xB8, 0x38);
 +    windows->optionCursor = createCursor(panel->layer, 0, 0xB8 + SIDE, 0x38);
      windows->optionCursor->setVisible(windows->optionCursor, 0);
-     windows->cursor = createCursor(panel->layer, panel->depth - 1, 0x4C, 0x58);
+-    windows->cursor = createCursor(panel->layer, panel->depth - 1, 0x4C, 0x58);
++    windows->cursor = createCursor(panel->layer, panel->depth - 1, 0x4C + SIDE, 0x58);
      windows->cursor->setVisible(windows->cursor, 0);
+ }
+ 
 @@ -81,9 +151,13 @@
              windows->learned->setRightAlign(windows->learned, 1);
              id = panel->entry.skills[panel->cursor] & SKILL_ID;
@@ -131,7 +134,14 @@
                  windows->mp->setRightAlign(windows->mp, 1);
              } else {
                  windows->help->setVisible(windows->help, 0);
-@@ -116,25 +190,32 @@
+@@ -110,31 +184,38 @@
+     sprite.setLayerId(panel->layer, panel->depth);
+     if (panel->fade.level != ONE) {
+         sprite.setScale(panel->fade.level, ONE, ONE);
+-        sprite.setPivot(0x140, 0x7D);
++        sprite.setPivot(0x140 + SIDE, 0x7D);
+     } else {
+         sprite.setTexture(0x140, 0);
          for (i = 0; i < 6; i++) {
              if (panel->entry.skills[i] != 0) {
                  id = panel->entry.skills[i] & SKILL_ID;
@@ -190,6 +200,24 @@
      }
      if (PAD_PRESSED(PAD_CROSS)) {
          SOUND.playSound(SOUND_SELECT);
+@@ -209,7 +290,7 @@
+     if (old != panel->cursor) {
+         SOUND.playSound(SOUND_CURSOR);
+         STGDGLAB_showSkillPanel(panel, windows, 1);
+-        windows->cursor->setPos(windows->cursor, 0x4C, panel->cursor * 0x11 + 0x58);
++        windows->cursor->setPos(windows->cursor, 0x4C + SIDE, panel->cursor * 0x11 + 0x58);
+     } else {
+         skill = panel->entry.skills[old];
+         if (PAD_PRESSED(PAD_CROSS)) {
+@@ -275,7 +356,7 @@
+             if (STGDGLAB_data.funcs.updateFade(&panel->fade)) {
+                 STGDGLAB_showSkillPanel(panel, windows, 1);
+                 windows->message->setString(windows->message, FILE_CACHE.load(TEXT_FILE(TEXT_DIGI_LAB)), 0x26);
+-                windows->cursor->setPos(windows->cursor, 0x4C, panel->cursor * 0x11 + 0x58);
++                windows->cursor->setPos(windows->cursor, 0x4C + SIDE, panel->cursor * 0x11 + 0x58);
+                 windows->cursor->setVisible(windows->cursor, 1);
+                 windows->cursor->setPalette(windows->cursor, PALETTE_WHITE);
+                 windows->optionCursor->setVisible(windows->optionCursor, 0);
 @@ -326,6 +407,7 @@
              }
              break;

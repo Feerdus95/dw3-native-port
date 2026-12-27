@@ -50,6 +50,8 @@ int getPartyMember(int);             /* main/game/party.c */
 void *getPartnerStats(int);          /* engine/game/partner.c */
 int addPartnerEntry(int, int);       /* main/game/partner.c */
 void setPartnerSlots(int, int16_t *);
+int getPartnerEntry(int, int, int16_t *); /* a PartnerEntry: id, level, ..., skills[6] from +8 */
+int setPartnerEntry(int, int, int16_t *);
 extern void *(*GET_DIGIMON)(int id); /* NULL for an id that is no Digimon */
 int g_field_party; /* --party N: the starter set (0-2) given when there is no party */
 void applyAction(int code, int value); /* main/game/events.c */
@@ -203,6 +205,16 @@ void state_frame(void) {
                     }
                 }
                 setPartnerSlots(p, ids);
+                /* six techniques each, known, two marked and the sixth the last one, so the lists aren't empty */
+                for (int k = 0; k < n; k++) {
+                    int16_t entry[16];
+
+                    getPartnerEntry(p, ids[k], entry);
+                    for (int t = 0; t < 6; t++) {
+                        entry[4 + t] = (int16_t)((100 + m * 6 + t) | 0x2000 | (t == 1 || t == 3 ? 0x4000 : 0) | (t == 5 ? 0x8000 : 0));
+                    }
+                    setPartnerEntry(p, ids[k], entry);
+                }
                 if (p >= 0) {
                     *(int16_t *)((uint8_t *)getPartnerStats(p) + 0x1E) = 99; /* TP, for the gym */
                 }

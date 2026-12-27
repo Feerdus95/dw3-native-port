@@ -4,6 +4,7 @@
 
 - **Remastered title screen pictures**: PNGs of your own in `data/title_hd` stand for the title screen's background, logo and
   texts, keeping its animations. None ship: they are the game's art.
+- **The Digi-Lab's technique list reaches the right edge in widescreen** (Original interface), like its title.
 
 ## v2.5.1
 
