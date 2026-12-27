@@ -1,6 +1,8 @@
 /* A memory card image (128 KB): this game's file in it, its three slots, and whether each slot's extra Digimon (the port's DW3X
    area and its side file card1.dw3x, platform/forms.c) still belong to the save they sit beside. Read only. */
+#define NATIVE_CARD_NAMES
 #include "launcher.h"
+#include "../include/native_cardname.h"
 #include "../include/native_dw3x.h"
 
 enum {
@@ -95,6 +97,28 @@ static void side_of(const Uint8 *side, size_t side_size, const Uint8 *a, const U
     }
     s->forms = F_READY;
     s->count = count;
+}
+
+void card_file(int at, char *name, int size)
+{
+    native_card_name(name, (size_t)size, rando_card(), at / NATIVE_CARD_PAGES, at % NATIVE_CARD_PAGES);
+}
+
+int card_newest(const char *dir)
+{
+    SDL_Time newest = 0;
+    int best = 0;
+    for (int at = 0; at < CARD_COUNT; at++) {
+        char name[64], path[1300];
+        SDL_PathInfo info;
+        card_file(at, name, sizeof name);
+        SDL_snprintf(path, sizeof path, "%s/%s.mcd", dir, name);
+        if (SDL_GetPathInfo(path, &info) && info.modify_time > newest) {
+            newest = info.modify_time;
+            best = at;
+        }
+    }
+    return best;
 }
 
 /* a memory card image with this game's file: its slots; false when it is anything else. SIDE is its side file, NULL if none */

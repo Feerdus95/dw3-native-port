@@ -9,7 +9,7 @@ enum { DESC_Y = 176, DESC_H = 58, HINT_Y = 240, BOTTOM_Y = 256, ROW_H = ROW_H_PI
 #define BIND(b) {R_BIND, b}
 static const Row HOME[] = {ACT(S_PLAY), ACT(S_SETTINGS), ACT(S_SAVES), ACT(S_TOOLS), ACT(S_RANDO), ACT(S_QUIT), {R_LANGUAGE}, {R_END}};
 static const Row HOME_NEWS[] = {ACT(S_PLAY), ACT(S_SETTINGS), ACT(S_SAVES), ACT(S_TOOLS), ACT(S_RANDO), ACT(S_RELEASE), ACT(S_QUIT), {R_LANGUAGE}, {R_END}};
-static const Row SAVES[] = {ACT(S_EXPORT), ACT(S_IMPORT), ACT(S_UNDO), ACT(S_SV_FOLDER), ACT(S_BACK), {R_END}};
+static const Row SAVES[] = {ACT(S_SV_CARD), ACT(S_EXPORT), ACT(S_IMPORT), ACT(S_UNDO), ACT(S_SV_FOLDER), ACT(S_BACK), {R_END}};
 static const Row FIRST_RUN[] = {ACT(S_BROWSE), {R_LANGUAGE}, {R_END}};
 static const Row TOOLS[] = {ACT(S_VIEWER), ACT(S_EDITOR), ACT(S_STUDIO), ACT(S_FOLDER), ACT(S_LOG), ACT(S_CHECK), ACT(S_FSR_DLL), ACT(S_DS_DLL), ACT(S_DLSS_DLL), ACT(S_CREDITS), ACT(S_BACK), {R_END}};
 /* the tabs, from options_menu.h as the game's menu; its Controls ends with the buttons, in the order of the game's page */
@@ -273,8 +273,20 @@ static void draw_list(void)
         if (r[i].kind == R_ACTION && r[i].id == S_SWAP) { /* on or off, so it shows it took */
             text_right(a.x + a.w - 12 - list_inset(), y, binds_swapped() ? C_GOLD : C_SOFT, L->s[binds_swapped() ? S_ON : S_OFF]);
         }
-        if (r[i].kind == R_ACTION && r[i].id == S_EXPORT) { /* which card the page is of */
-            text_right(a.x + a.w - 12, y, C_SOFT, rando_card());
+        if (r[i].kind == R_ACTION && r[i].id == S_EXPORT) { /* which file the page is of */
+            char name[64];
+            card_file(saves_at(), name, sizeof name);
+            text_right(a.x + a.w - 12, y, C_SOFT, name);
+        }
+        if (r[i].kind == R_ACTION && r[i].id == S_SV_CARD) {
+            char value[64];
+            const int right = a.x + a.w - (sel ? 13 : 8), at = saves_at();
+            SDL_snprintf(value, sizeof value, L->s[S_SV_CARD_AT], at / (CARD_COUNT / 2) + 1, at % (CARD_COUNT / 2) + 1, CARD_COUNT / 2);
+            text_right(right, y, C_TEXT, value);
+            if (sel) {
+                triangle(right - text_width(value, 1) - 8, y + 7, 3, -1, C_GOLD);
+                triangle(right + 3, y + 7, 3, 1, C_GOLD);
+            }
         }
         if (r[i].kind == R_OPTION && option_changed(r[i].id)) { /* not as it comes */
             fill(a.x + 8, y + 6, 3, 3, C_GOLD);

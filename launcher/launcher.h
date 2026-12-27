@@ -252,6 +252,10 @@ enum { SL_EMPTY, SL_OK, SL_DAMAGED };
 enum { F_NONE, F_READY, F_STALE, F_NEWER, F_BAD };
 typedef struct { int state, forms, count, hours, minutes, side; } SlotInfo; /* side: the side file's state for the slot (F_*) */
 typedef struct { SlotInfo slot[SAVE_SLOTS]; } Card;
+/* the card files the save screen's pages are (native_cardname.h): 0..4 slot 1's, 5..9 slot 2's */
+enum { CARD_COUNT = 10 };
+void card_file(int at, char *name, int size); /* without .mcd */
+int card_newest(const char *dir);             /* the one written last, 0 when there is none */
 /* false when it isn't a card with this game's save in it; SIDE is its side file (card1.dw3x), NULL when there's none */
 bool card_parse(const Uint8 *d, size_t size, const Uint8 *side, size_t side_size, Card *c);
 void card_make(Uint8 *d);                              /* for the checks: a card with a save in its second slot */
@@ -259,7 +263,10 @@ void card_side_make(const Uint8 *d, Uint8 *out, size_t *size, int n); /* ...and 
 int card_selftest(void);
 
 /* saves.c: the memory card as a page: what its slots hold, export, import and the copies kept */
-void saves_open(void);       /* the page is entered: the card is read again */
+void saves_open(void);       /* the page is entered, on the card written last: it is read again */
+void saves_turn(int dir);    /* the next or previous card */
+int saves_at(void);          /* the card shown: 0..CARD_COUNT-1 */
+const Card *saves_card(void); /* what it holds, read again when it changes; NULL without a card of the game's */
 void saves_draw(void);
 void saves_activate(int id); /* S_EXPORT, S_IMPORT, S_UNDO or S_SV_FOLDER */
 void saves_poll(void);       /* the main thread hears a dialog's answer */

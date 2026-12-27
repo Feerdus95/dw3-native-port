@@ -5,8 +5,6 @@
    never while the game runs. */
 #include "launcher.h"
 
-enum { PAD = 16, PANEL_Y = 32, LINE = 14 };
-
 /* ---- the files ---- */
 
 static const char *s_root; /* the folder, when the check makes its own */
@@ -20,11 +18,14 @@ static void saves_dir(char *out, int size)
     }
 }
 
+static int s_at; /* the card shown (card_file) */
+
 static void card_path(char *out, int size)
 {
-    char dir[1200];
+    char dir[1200], name[64];
     saves_dir(dir, sizeof dir);
-    SDL_snprintf(out, size, "%s/%s.mcd", dir, rando_card());
+    card_file(s_at, name, sizeof name);
+    SDL_snprintf(out, size, "%s/%s.mcd", dir, name);
 }
 
 /* PATH's side file: the same name with .dw3x for its extension */
@@ -84,7 +85,21 @@ static void refresh(bool force)
     }
 }
 
-void saves_open(void) { refresh(true); }
+void saves_open(void)
+{
+    char dir[1200];
+    saves_dir(dir, sizeof dir);
+    s_at = card_newest(dir);
+    refresh(true);
+}
+
+int saves_at(void) { return s_at; }
+
+const Card *saves_card(void)
+{
+    refresh(false);
+    return s_has ? &s_card : NULL;
+}
 
 static void timestamp(char *out, int size)
 {
@@ -98,7 +113,8 @@ static void timestamp(char *out, int size)
 /* the card as it is, kept in saves/backups under a name no copy has; true when there was none to keep, or it is kept */
 static bool keep_current(void)
 {
-    char card[1200], dir[1200], name[1300], stamp[24];
+    char card[1200], dir[1200], name[1300], stamp[24], stem[64];
+    card_file(s_at, stem, sizeof stem);
     card_path(card, sizeof card);
     if (!SDL_GetPathInfo(card, NULL)) {
         return true;
@@ -112,7 +128,7 @@ static bool keep_current(void)
         if (n) {
             SDL_snprintf(suffix, sizeof suffix, "-%d", n);
         }
-        SDL_snprintf(name, sizeof name, "%s/backups/%s-%s%s.mcd", dir, rando_card(), stamp, suffix);
+        SDL_snprintf(name, sizeof name, "%s/backups/%s-%s%s.mcd", dir, stem, stamp, suffix);
         if (!SDL_GetPathInfo(name, NULL)) {
             return SDL_CopyFile(card, name) && copy_side(card, name);
         }
@@ -144,9 +160,14 @@ static SDL_EnumerationResult newest(void *ctx, const char *dir, const char *name
     char *best = ctx; /* names are dates: the greatest is the newest */
     (void)dir;
     const size_t n = SDL_strlen(name); /* the cards, not their side files */
-    const char *card = rando_card(); /* its own copies alone */
+    char card[64];                   /* its own copies alone: the date follows the name, so card1 takes none of card1-2's */
+    card_file(s_at, card, sizeof card);
     const size_t c = SDL_strlen(card);
-    if (!SDL_strncmp(name, card, c) && name[c] == '-' && n > 4 && !SDL_strcmp(name + n - 4, ".mcd") && SDL_strcmp(name, best) > 0) {
+    int digits = 0; /* yyyymmdd */
+    while (n > c + 9 && digits < 8 && SDL_isdigit(name[c + 1 + digits])) {
+        digits++;
+    }
+    if (!SDL_strncmp(name, card, c) && name[c] == '-' && digits == 8 && !SDL_strcmp(name + n - 4, ".mcd") && SDL_strcmp(name, best) > 0) {
         SDL_strlcpy(best, name, 128);
     }
     return SDL_ENUM_CONTINUE;
@@ -254,59 +275,13 @@ void saves_poll(void)
 
 bool saves_busy(void) { return SDL_GetAtomicInt(&s_dialog) != 0; }
 
-/* ---- the page ---- */
-
-static void slot_line(const Lang *l, int k, const SlotInfo *s, char *out, int size, Uint32 *colour)
+void saves_turn(int dir)
 {
-    char forms[96];
-    int text = S_SV_NONE;
-    *colour = C_TEXT;
-    if (s->state != SL_OK) {
-        SDL_snprintf(out, size, "%s %d   %s", l->s[S_SV_SLOT], k + 1, l->s[s->state == SL_EMPTY ? S_SV_EMPTY : S_SV_DAMAGED]);
-        *colour = s->state == SL_EMPTY ? C_SOFT : C_RED;
-        return;
-    }
-    if (s->forms == F_READY) {
-        SDL_snprintf(forms, sizeof forms, l->s[S_SV_OK], s->count);
-    } else {
-        text = s->forms == F_STALE ? S_SV_STALE : s->forms == F_NEWER ? S_SV_NEWER : s->forms == F_BAD ? S_SV_BAD : S_SV_NONE;
-        SDL_snprintf(forms, sizeof forms, "%s", l->s[text]);
-    }
-    *colour = s->forms == F_STALE || s->forms == F_BAD ? C_GOLD : s->forms == F_READY ? C_TEXT : C_SOFT;
-    SDL_snprintf(out, size, "%s %d   %d:%02d   %s", l->s[S_SV_SLOT], k + 1, s->hours, s->minutes, forms);
-}
-
-bool saves_fits(const Lang *l, int width)
-{
-    static const int FORMS[] = {F_NONE, F_READY, F_STALE, F_NEWER, F_BAD};
-    char line[200];
-    Uint32 colour;
-    for (int i = 0; i < 5; i++) {
-        const SlotInfo worst = {SL_OK, FORMS[i], 66, 999, 59};
-        slot_line(l, 2, &worst, line, sizeof line, &colour);
-        if (text_width(line, 1) > width) {
-            return false;
-        }
-    }
-    return text_width(l->s[S_SV_NOCARD], 1) <= width;
-}
-
-void saves_draw(void)
-{
-    refresh(false);
-    panel(PAD, PANEL_Y, SCREEN_W - 2 * PAD, SAVE_SLOTS * LINE + 8);
-    if (!s_has) {
-        text(PAD + 8, PANEL_Y + 4 + LINE, 1, C_SOFT, L->s[S_SV_NOCARD]);
-        return;
-    }
-    for (int k = 0; k < SAVE_SLOTS; k++) {
-        char line[200];
-        Uint32 colour;
-        slot_line(L, k, &s_card.slot[k], line, sizeof line, &colour);
-        text(PAD + 8, PANEL_Y + 4 + k * LINE, 1, colour, line);
+    if (!saves_busy()) { /* the dialog open is of the card shown */
+        s_at = (s_at + dir + CARD_COUNT) % CARD_COUNT;
+        refresh(true);
     }
 }
-
 
 /* ---- the check: a folder of its own, a card imported over another and the last copy gone back to ---- */
 
@@ -369,6 +344,17 @@ int saves_selftest(void)
     SDL_SaveFile(second, one, 100); /* a file that isn't a card changes nothing */
     import_card(second);
     bad += !same_file(card, first);
+    /* another page is another card, and card1 goes back to none of its copies */
+    saves_turn(1);
+    bad += !SDL_SaveFile(second, two, sizeof two); /* a card again */
+    import_card(first);
+    import_card(second); /* a copy of card1-2's is kept */
+    card_path(kept, sizeof kept);
+    bad += !same_file(kept, second) || !same_file(card, first);
+    saves_turn(-1);
+    name[0] = 0;
+    SDL_EnumerateDirectory(dir, newest, name);
+    bad += SDL_strncmp(name, "card1-2-", 8) == 0;
     /* exported: the side file goes beside it */
     SDL_snprintf(other, sizeof other, "%s/export.mcd", root);
     bad += !SDL_CopyFile(card, other) || !copy_side(card, other);

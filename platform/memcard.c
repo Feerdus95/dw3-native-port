@@ -1,7 +1,8 @@
 /* libmcrd over a raw 128 KB card image (saves/card1.mcd, next to data/, the
    same .mcd format as emulators). Commands finish at once: the one result
    waits for MemCardSync. Two slots (chan 0x00 and 0x10) of NATIVE_CARD_PAGES cards each, the
-   save screen's pages (card_name). */
+   save screen's pages (native_cardname.h). */
+#define NATIVE_CARD_NAMES
 #include <stdlib.h>
 #include <string.h>
 #include <SDL3/SDL.h>
@@ -380,22 +381,6 @@ long MemCardFormat(long chan);
 static void format_image(void);
 static int create_in_image(const char *file, long blocks);
 
-/* slot PORT's card PAGE: card1, card1-2, ... and card2, card2-2, ... (the randomizer run's name in card1's place) */
-static void card_name(char *name, size_t n, int port, int page) {
-    const char *slot2 = SDL_strcmp(g_card_base, "card1") ? "-slot2" : "";
-    char base[48];
-
-    SDL_strlcpy(base, port != 0 && !*slot2 ? "card2" : g_card_base, sizeof base);
-    if (port != 0) {
-        SDL_strlcat(base, slot2, sizeof base);
-    }
-    if (page == 0) {
-        SDL_strlcpy(name, base, n);
-    } else {
-        snprintf(name, n, "%s-%d", base, page + 1);
-    }
-}
-
 static int read_image(const char *path) {
     FILE *f = fopen(path, "rb");
 
@@ -441,7 +426,7 @@ static int use_card(long chan) {
     if (chan != 0 && chan != 0x10) {
         return 0;
     }
-    card_name(s_name, sizeof s_name, port, s_page[port]);
+    native_card_name(s_name, sizeof s_name, g_card_base, port, s_page[port]);
     snprintf(path, sizeof path, "%s/../saves/%s.mcd", data_dir(), s_name);
     if (strcmp(path, s_path) != 0) {
         SDL_strlcpy(s_path, path, sizeof s_path);
@@ -463,7 +448,7 @@ void native_card_open(int port) {
         char name[64], path[1100];
         SDL_PathInfo info;
 
-        card_name(name, sizeof name, port, page);
+        native_card_name(name, sizeof name, g_card_base, port, page);
         snprintf(path, sizeof path, "%s/../saves/%s.mcd", data_dir(), name);
         if (SDL_GetPathInfo(path, &info) && info.modify_time > newest) {
             newest = info.modify_time;
@@ -483,7 +468,7 @@ void MemCardInit(long val) {
     snprintf(path, sizeof path, "%s/../saves", data_dir());
     SDL_CreateDirectory(path); /* a first run has none */
     s_page[0] = s_page[1] = 0;
-    card_name(s_name, sizeof s_name, 0, 0);
+    native_card_name(s_name, sizeof s_name, g_card_base, 0, 0);
     snprintf(s_side, sizeof s_side, "%s/../saves/%s.dw3x", data_dir(), s_name);
     snprintf(s_path, sizeof s_path, "%s/../saves/%s.mcd", data_dir(), s_name);
     if (!read_image(s_path)) {

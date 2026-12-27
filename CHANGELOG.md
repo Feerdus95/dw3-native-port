@@ -6,6 +6,8 @@
   page, around from the last to the first; arrows and a page indicator show it, and the screen opens on the page saved to last.
   Each page is its own card in `saves/` (`card1.mcd`, `card1-2.mcd`, ...), in the original's format.
 - **Memory card slot 2 works** (`saves/card2.mcd` and its pages).
+- **The launcher's Saves page reaches every page and slot 2**: a row picks the card that export, import and restore act on, and
+  the home screen's team is of the save made last.
 
 ## v2.6.0
 

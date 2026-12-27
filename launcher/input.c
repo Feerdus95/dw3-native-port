@@ -175,6 +175,7 @@ void activate(int id)
     case S_IMPORT:
     case S_UNDO:
     case S_SV_FOLDER: saves_activate(id); break;
+    case S_SV_CARD: saves_turn(1); break;
     case S_BACK: go_home(); break;
     case S_QUIT: g_app.quit = true; break;
     case S_RESET: options_reset(); break;
@@ -273,6 +274,8 @@ void screens_action(int a)
             } else {
                 language_set((g_app.lang + dir + LANGS) % LANGS);
             }
+        } else if (a != A_OK && r->kind == R_ACTION && r->id == S_SV_CARD) {
+            saves_turn(dir);
         } else if (a != A_OK && row_tool(r) >= 0) { /* between the tool's two buttons */
             g_app.btn = dir > 0 && tool_update_has(row_tool(r));
         } else if (a == A_OK) {

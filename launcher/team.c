@@ -62,13 +62,15 @@ const Team *team_get(void)
     static SDL_Time mtime;
     static bool has;
     static Uint64 checked;
-    char path[1200];
+    char path[1300], dir[1200], name[64];
     SDL_PathInfo info;
     if (checked && SDL_GetTicks() - checked < 1000) {
         return has ? &team : NULL;
     }
     checked = SDL_GetTicks() | 1;
-    SDL_snprintf(path, sizeof path, "%s/../saves/%s.mcd", path_data(), rando_card()); /* as the game finds it */
+    SDL_snprintf(dir, sizeof dir, "%s/../saves", path_data());
+    card_file(card_newest(dir), name, sizeof name); /* the page saved to last */
+    SDL_snprintf(path, sizeof path, "%s/%s.mcd", dir, name);
     if (!SDL_GetPathInfo(path, &info) || info.size != 131072) {
         has = false;
         mtime = 0;
