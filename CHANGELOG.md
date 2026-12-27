@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.7.0
+
 - **F8 reports broken graphics**: a dump, the game's graphics memory (`vram.bin`) and the picture, without closing the game.
   Crash and freeze reports save `vram.bin` too.
 - **More save files**: each memory card slot has five pages of three saves. Leaving the three slots by either side turns the
