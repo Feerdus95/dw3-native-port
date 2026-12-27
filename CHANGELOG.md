@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **The launcher's "New version" keeps the 64-bit version**: it downloaded the 32-bit zip over it, which lost Direct3D 12, FSR 3.1, DLSS and DirectStorage. If it happened to you, extract the x64 zip over your folder.
+
 ## v2.5.0
 
 - **More of the original interface in widescreen**: the map fills the picture, and the card album's panels, the folder

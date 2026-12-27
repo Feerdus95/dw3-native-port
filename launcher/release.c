@@ -97,7 +97,8 @@ void release_url(char *out, int size) { SDL_snprintf(out, size, "https://github.
 
 void release_zip_url(char *out, int size)
 {
-    SDL_snprintf(out, size, "https://github.com/" REPO "/releases/download/%s/dw2003-native-%s.zip", s_tag, s_tag);
+    /* the zip of the installed game's bits: a 64-bit folder was updated to the 32-bit one */
+    SDL_snprintf(out, size, "https://github.com/" REPO "/releases/download/%s/dw2003-native%s-%s.zip", s_tag, game_x64() ? "-x64" : "", s_tag);
 }
 
 int release_finished_manual(void)
