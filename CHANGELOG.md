@@ -2,7 +2,8 @@
 
 ## Unreleased
 
-- Digilog: the card duelists' Charisma entries read clearer.
+- Digilog: the card duelists' Charisma entries read clearer; items and places now carry the game's own names in every
+  language, and a few grammar slips are fixed.
 
 ## v2.7.0
 
