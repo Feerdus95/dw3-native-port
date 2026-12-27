@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Digilog: the card duelists' Charisma entries read clearer.
+
 ## v2.7.0
 
 - **F8 reports broken graphics**: a dump, the game's graphics memory (`vram.bin`) and the picture, without closing the game.
