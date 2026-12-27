@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Remastered title screen pictures**: PNGs of your own in `data/title_hd` stand for the title screen's background, logo and
+  texts, keeping its animations. None ship: they are the game's art.
+
 ## v2.5.1
 
 - **The launcher's "New version" keeps the 64-bit version**: it downloaded the 32-bit zip over it, which lost Direct3D 12, FSR 3.1, DLSS and DirectStorage. If it happened to you, extract the x64 zip over your folder.

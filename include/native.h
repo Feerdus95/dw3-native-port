@@ -108,6 +108,11 @@ int native_field_margin(void);
 /* a map tile past the VRAM's 12 (platform/field_tiles.c): its image kept by the port, its sprites drawn by the packet
    {4 words: NATIVE_PRIM_TILE << 24 | rgb, x | y << 16, u | v << 8 | slot << 16, w | h << 16} */
 #define NATIVE_PRIM_TILE 0x18
+/* the title screen's remastered pictures (platform/title_hd.c): the picture that stands for a sheet's frame, -1
+   none; drawn by the packet {3 words: NATIVE_PRIM_TITLE << 24 | id, x | y << 16, w | h << 16} */
+#define NATIVE_PRIM_TITLE 0x17
+#define NATIVE_TITLE_BG_FILE 0x887
+int native_title_hd(int file, int frame, int row);
 void native_field_tile_load(int slot, const unsigned short *clut, const unsigned char *pix, int w, int h);
 void field_tile_draw(unsigned rgb, int slot, float x0, float y0, float x1, float y1, int u, int v, float w, float h, int cx1,
                      int cy1, int cx2, int cy2);

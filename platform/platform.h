@@ -84,6 +84,7 @@ void perf_draw(struct SDL_Renderer *r);
 /* GP0 1D (native.h): images KEY >> 12 at tick KEY & 0xFFF around (x, y),
    their widths times xs (effects.c) */
 void native_effects_warm(void); /* once a frame from the start: the mod's effects read and put on the card, one picture a frame */
+void title_hd_draw(int id, float x0, float y0, float x1, float y1, int cx1, int cy1, int cx2, int cy2); /* title_hd.c */
 void postcard_draw(int mode, float x, float y, float w, float h, int cx1, int cy1, int cx2, int cy2); /* postcards.c */
 struct SDL_Surface;
 struct SDL_Surface *postcard_surface(int mode); /* the field's picture (624 x 200 RGBA), NULL: none yet */

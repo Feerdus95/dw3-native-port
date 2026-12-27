@@ -1182,6 +1182,10 @@ void gpu_gp0(const uint32_t *p, int n) {
         float x = (float)(sx(p[1]) + g.ox), y = (float)(sy(p[1]) + g.oy), w = (float)(p[3] & 0x3FF), h = (float)(p[3] >> 16 & 0x1FF);
 
         field_tile_draw(p[0] & 0xFFFFFF, p[2] >> 16, map_x(x), y, map_x(x + w), y + h, p[2] & 0xFF, p[2] >> 8 & 0xFF, w, h, CLIP);
+    } else if (cmd == NATIVE_PRIM_TITLE) { /* a remastered picture of the title (title_hd.c): the card alone */
+        float x = (float)(sx(p[1]) + g.ox), y = (float)(sy(p[1]) + g.oy);
+
+        title_hd_draw(p[0] & 0xFFFFFF, map_x(x), y, map_x(x + (float)(p[2] & 0x3FF)), y + (float)(p[2] >> 16 & 0x1FF), CLIP);
     } else if (cmd == 0x1C) {
         /* a battle shadow's triangle (native.h): the card alone, by the depth
            buffer, where every point has its depth */
@@ -1363,6 +1367,7 @@ static int cmd_words(const uint32_t *p) {
     }
     if (cmd >= 0x60 && cmd < 0x80) return 2 + ((cmd & 4) ? 1 : 0) + (((cmd >> 3 & 3) == 0) ? 1 : 0);
     if (cmd == 0x02) return 3;
+    if (cmd == NATIVE_PRIM_TITLE) return 3; /* the title's remastered picture (native.h) */
     if (cmd == 0x1C) return 4; /* a battle shadow's triangle (native.h) */
     if (cmd == NATIVE_PRIM_TILE) return 4; /* a field tile (native.h) */
     if (cmd == 0x1B) return 3; /* the journal's picture of a field (native.h) */

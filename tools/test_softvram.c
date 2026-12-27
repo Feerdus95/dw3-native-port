@@ -65,6 +65,7 @@ static float s_fx_x, s_fx_narrow; /* test_field's: a card's rank */
 void card_fx_draw(int fx, float x, float y, float sx, float sy, float narrow, int cx1, int cy1, int cx2, int cy2) {
     s_fx_x = x, s_fx_narrow = narrow;
 }
+void title_hd_draw(int id, float x0, float y0, float x1, float y1, int cx1, int cy1, int cx2, int cy2) {}
 void postcard_draw(int mode, float x, float y, float w, float h, int cx1, int cy1, int cx2, int cy2) {}
 static int s_fight; /* test_shadows' */
 int gte_precise(const uint32_t *word, float *x, float *y, float *z) {
