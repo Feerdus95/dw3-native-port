@@ -191,13 +191,13 @@
 +    roulette.steps = i < 7 + ROULETTE_CELLS ? i : 7;
 +}
 +
-+/* The X key at the bottom panel's right, in one of the question's windows (put back after) */
++/* The X key at the screen's bottom left (the strip takes the panel), in one of the question windows */
 +static void rouletteKey(TrainResultWindows *win, s32 show) {
 +    TextWindow *key = win->question[2];
 +
 +    roulette.asked = show;
 +    if (show) {
-+        key->setPos(key, 0x108 + SIDE, 0xCE);
++        key->setPos(key, 0x13 - SIDE, 0xD8);
 +        key->setString(key, (void *)native_packs_text(LANGUAGE), NATIVE_ROULETTE_TEXT);
 +        key->setPalette(key, PALETTE_WHITE);
 +    } else {
@@ -346,13 +346,13 @@
 +        dx = t * 24;
 +    }
 +    if (!roulette.bonus) {
-+        rouletteStrip(cx - 98 + dx, 92, 0, marker, 0, now);
++        rouletteStrip(cx - 98 + dx, 190, 0, marker, 0, now);
 +        return;
 +    }
-+    rouletteSign(cx, 44 + dy, now, win, roulette.state == ROULETTE_WIN ? t : ROULETTE_WIN_TIME);
-+    rouletteStrip(cx - 98 + dx, 100, 16, marker, win, now);
++    rouletteSign(cx, 37 + dy, now, win, roulette.state == ROULETTE_WIN ? t : ROULETTE_WIN_TIME);
++    rouletteStrip(cx - 98 + dx, 192, 16, marker, win, now);
 +    if (roulette.state == ROULETTE_WIN && t < 45) {
-+        rouletteStars(cx, 105, t);
++        rouletteStars(cx, 55, t);
 +    }
 +}
 +#endif
