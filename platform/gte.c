@@ -181,6 +181,11 @@ int gte_in_battle(void) {
     return s_battle;
 }
 
+/* A fight and the memory card screen (STGMCARD) draw every layer again each frame: nothing is lost by not drawing an unseen one */
+int gte_redraws_all(void) {
+    return s_battle || getMode() >> 8 == 0xC;
+}
+
 void gte_motion_enable(void) {
     s_mv_on = 1;
 }

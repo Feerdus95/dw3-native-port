@@ -77,6 +77,7 @@ int gte_motion_on(void) { return 0; }
 int gte_widescreen(void) { return s_widescreen; }
 static int s_unseen; /* a fight's tick in fast forward that no vsync will show */
 int gte_in_battle(void) { return s_unseen || s_fight; }
+int gte_redraws_all(void) { return gte_in_battle(); }
 int g_ff_speed = 1;
 int native_next_real(void) { return !s_unseen; }
 void perf_begin(int s) {}

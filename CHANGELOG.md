@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The load and save screens keep their pace in fast forward: from x3 on they stuttered, as the frames no one sees were still
+  drawn.
+- 16:9: the save slots' rail reaches the right edge on the load and save screens.
 - Widescreen in the Digi-Lab: the forms list reaches the right edge, and in the digivolve chart the description's bar spans
   the picture instead of half covering the arrows and their keys, which hide under it.
 - The battle report now says when WarGreymon learns Dramon Cutter (level 50) and Great Tornado (70), with its Digital Card

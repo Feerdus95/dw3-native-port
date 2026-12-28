@@ -100,7 +100,7 @@ static void vblank(void) {
     tween_wait(); /* display_fps: the pictures up to this vsync */
     now = SDL_GetTicksNS();
     s_real = speed <= 1 || movie_playing() || ++s_ff_tick >= speed;
-    if (s_real || !gte_in_battle()) { /* a battle queues nothing in fast forward's unseen vsyncs (DrawOTag): what is queued only ages in those shown */
+    if (s_real || !gte_redraws_all()) { /* those screens queue nothing in fast forward's unseen vsyncs (DrawOTag): what is queued only ages in those shown */
         soft_age();
     }
     if (s_real) { /* the meter counts the shown frames: in fast forward the time between two of them */

@@ -23,6 +23,7 @@ void movie_vblank(int hz) {}
 void audio_vblank(int hz) {}
 int native_skip_blank(void) { return 0; }
 int gte_in_battle(void) { return 1; }
+int gte_redraws_all(void) { return 1; }
 void gte_precise_frame(void) {}
 void f3d_frame(void) {}
 void soft_age(void) {}

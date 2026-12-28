@@ -185,6 +185,7 @@ int gfx_fsr3_status(void); /* FSR 3.1: -1 not here, 0 after a restart, 1 on, 2 t
 int gte_proj_h(void);       /* the projection plane's distance, the 3D's field of view (gte.c) */
 int gte_widescreen(void);    /* this frame is (gte.c) */
 int gte_in_battle(void);     /* this frame is a battle's (gte.c) */
+int gte_redraws_all(void);   /* this screen redraws everything each frame: fast forward's unseen ones are skipped (gte.c) */
 int video_window_width(int scale); /* 320 * scale, or 16:9 with widescreen (video.c) */
 void video_resize(int scale);      /* the window, windowed, fitting the screen (video.c) */
 extern int g_display_fps, g_vrr;   /* display_fps, vrr (tween.c) */
