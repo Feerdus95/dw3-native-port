@@ -83,5 +83,5 @@ static_assert(SL_TAG_DEPTH == sl::kBufferTypeDepth && SL_TAG_MVEC == sl::kBuffer
               SL_TAG_COLOR_OUT == sl::kBufferTypeScalingOutputColor, "tags");
 static_assert(SL_MANUAL_HOOKING == (int)sl::PreferenceFlags::eUseManualHooking && SL_NO_CL_TRACKING == (int)sl::PreferenceFlags::eDisableCLStateTracking &&
               SL_NO_DEBUG_TEXT == (int)sl::PreferenceFlags::eDisableDebugText && SL_FRAME_TAGGING == (int)sl::PreferenceFlags::eUseFrameBasedResourceTagging, "flags");
-static_assert(SL_LIFE_NOW == (int)sl::eOnlyValidNow, "life");
+static_assert(SL_LIFE_NOW == (int)sl::eOnlyValidNow && SL_LIFE_PRESENT == (int)sl::eValidUntilPresent, "life");
 int main() { return 0; }

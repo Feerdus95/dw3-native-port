@@ -20,6 +20,9 @@ static SlOptimalFn s_sl_optimal;
 static SlFeatureFnFn s_sl_feature;
 static int s_sl_state; /* 0 not tried, 1 initialised, -1 not there or refused */
 static int s_sl_rw, s_sl_rh, s_sl_uw, s_sl_uh, s_sl_mode = -1;
+/* How long the frame's four textures stay as they are tagged: until the frame is shown (none is written again before), so Streamline copies none.
+   Tagged as valid only now, it cloned them (its "cloneResource" warning in the log): a copy of each a frame */
+static int s_sl_life = SL_LIFE_PRESENT;
 
 static SlBase sl_base(const SlGuid *g, size_t ver) {
     SlBase b = {NULL, *g, ver};
@@ -195,6 +198,22 @@ static SlRes sl_res(ID3D12Resource *r, uint32_t state) {
     return x;
 }
 
+/* The frame's four textures tagged; refused as valid until the frame is shown, they are tagged as valid now from then on */
+static uint32_t sl_tags(const void *frame, const SlViewport *vp, SlTag tags[4], void *cl) {
+    uint32_t r = s_sl_tag(frame, vp, tags, 4, cl);
+    int i;
+
+    if (r != 0 && s_sl_life != SL_LIFE_NOW) {
+        SDL_Log("dlss: the textures weren't taken as valid until the frame is shown (%u): as valid now", r);
+        s_sl_life = SL_LIFE_NOW;
+        for (i = 0; i < 4; i++) {
+            tags[i].lifecycle = SL_LIFE_NOW;
+        }
+        r = s_sl_tag(frame, vp, tags, 4, cl);
+    }
+    return r;
+}
+
 /* One frame: color, depth and motion (all the render size, in the state of a pixel shader's view) into out (the output size, a UAV). The command
    list's heaps and bindings are the caller's to set again after it. 1 when it ran */
 int sl_run(ID3D12GraphicsCommandList *cl, ID3D12Resource *color, ID3D12Resource *depth, ID3D12Resource *mv, ID3D12Resource *out, int rw, int rh, int uw, int uh,
@@ -203,8 +222,8 @@ int sl_run(ID3D12GraphicsCommandList *cl, ID3D12Resource *color, ID3D12Resource 
     SlDlssOptions o = {0};
     SlConstants c = {0};
     SlRes rc = sl_res(color, SL_ST_PIXEL), rd = sl_res(depth, SL_ST_PIXEL), rm = sl_res(mv, SL_ST_PIXEL), ro = sl_res(out, SL_ST_UAV);
-    SlTag tags[4] = {{sl_base(&SL_G_TAG, 1), &rc, SL_TAG_COLOR_IN, SL_LIFE_NOW, {0}}, {sl_base(&SL_G_TAG, 1), &ro, SL_TAG_COLOR_OUT, SL_LIFE_NOW, {0}},
-                     {sl_base(&SL_G_TAG, 1), &rd, SL_TAG_DEPTH, SL_LIFE_NOW, {0}}, {sl_base(&SL_G_TAG, 1), &rm, SL_TAG_MVEC, SL_LIFE_NOW, {0}}};
+    SlTag tags[4] = {{sl_base(&SL_G_TAG, 1), &rc, SL_TAG_COLOR_IN, s_sl_life, {0}}, {sl_base(&SL_G_TAG, 1), &ro, SL_TAG_COLOR_OUT, s_sl_life, {0}},
+                     {sl_base(&SL_G_TAG, 1), &rd, SL_TAG_DEPTH, s_sl_life, {0}}, {sl_base(&SL_G_TAG, 1), &rm, SL_TAG_MVEC, s_sl_life, {0}}};
     const SlBase *inputs[1] = {&vp.b};
     void *frame = NULL;
     uint32_t r;
@@ -243,7 +262,7 @@ int sl_run(ID3D12GraphicsCommandList *cl, ID3D12Resource *color, ID3D12Resource 
     c.mv_invalid = 3.40282347e38f;
     c.depth_inverted = 0, c.cam_motion = 1, c.mv_3d = 0, c.reset = reset != 0, c.ortho = 0, c.mv_dilated = 0, c.mv_jittered = 0;
     c.min_separation = 40.0f;
-    if ((r = s_sl_token(&frame, NULL)) != 0 || (r = s_sl_constants(&c, frame, &vp)) != 0 || (r = s_sl_tag(frame, &vp, tags, 4, cl)) != 0 ||
+    if ((r = s_sl_token(&frame, NULL)) != 0 || (r = s_sl_constants(&c, frame, &vp)) != 0 || (r = sl_tags(frame, &vp, tags, cl)) != 0 ||
         (r = s_sl_evaluate(SL_FEATURE_DLSS, frame, inputs, 1, cl)) != 0) {
         SDL_Log("dlss: a frame failed (%u), DLSS stays off", r);
         s_sl_state = -1;
