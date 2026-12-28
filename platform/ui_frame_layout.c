@@ -131,10 +131,9 @@ void fr_size_of(Fr *f, UiNode *n, float pw, float ph, float *w, float *h) {
     } else if ((*w <= 0 || *h <= 0) && (n->type == N_TEXT || n->type == N_NUMBER) && f->t->nfont > 0) {
         char buf[512];
         UiTex *im[4];
-        int at[4], ni, k100 = f->t->k > 0 ? 1 : 0;
+        int at[4], ni;
         float px = p->size * f->t->k;
 
-        (void)k100;
         fr_node_text(f, n, buf, sizeof buf, im, at, &ni);
         if (*w <= 0) *w = ui_text_width(f->t, p->font, px, buf, p->tracking * f->t->k) / f->t->k + ni * p->size;
         if (*h <= 0) *h = ui_text_line_h(f->t, p->font, px) / f->t->k * p->line_sp;
