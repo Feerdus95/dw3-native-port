@@ -4,6 +4,7 @@ DW3's limit of effect models at once doesn't bite; their textures share its one 
 Everything is read from the player's own disc."""
 import math, os, random, struct, sys
 import dcb2dw3 as D, todcbm, dcbfx, fxrun, pak      # (DCB's light is not carried over)
+import fxsheet, fxflock
 
 CLIP_AT = 10 - 1        # script tick = DCB tick + the motion's blend - the script's own wait before its clip
 FLIGHT = 33             # ticks a thrown effect takes to the enemy (DCB's own to its 5000 units at 150)
@@ -145,16 +146,17 @@ def textured_ring(r, pak_path, page, k):
                        [[u + wide * i // n, v], [u + wide * (i + 1) // n, v], [u + wide * i // n, v + tall], [u + wide * (i + 1) // n, v + tall]], p, tint, r.get('abr', 1)) for i in range(n)])
 
 
-def sprite_sheet(pak_path, page):
-    """the pak's sprite (chunk 3, its TIM of the same number) -> [(ticks, width, height, (faces, verts) builder)] per frame"""
-    b = open(pak_path, 'rb').read(); c = next(c for c in pak.chunks(b) if c[0] == 3); a = b[c[2]:c[2] + c[3]]
+def sprite_sheet(pak_path, page, sub=None, small=0):
+    """the pak's sprite SUB, else its first (chunk 3, its TIM of the same number) -> [(ticks, width, height, (faces, verts) builder)] per frame;
+    SMALL: with every other row of its texture"""
+    b = open(pak_path, 'rb').read(); c = fxsheet.chunk(b, sub); a = b[c[2]:c[2] + c[3]]
     count = struct.unpack_from('<i', a, 0x14)[0]; sheet_y = struct.unpack_from('<H', a, 0x22)[0]
     pals, rows, _ = tim(pak_path, c[1]); frames = []
     for n in range(count):
         dur, u0, u1, v0, v1, w, h, attr, _, row = struct.unpack_from('<i4B2hh2B', a, 0x24 + 20 * n)
-        bw = (w + 1) // 2; x = (u0 // 2)
-        u, v = put(page, [line[x:x + bw] for line in rows[v0 - sheet_y:v0 - sheet_y + h]]); p = page.palette(pals[min(row, len(pals) - 1)])
-        frames.append((dur, w, h, attr, [[u, v], [u + w - 1, v], [u, v + h - 1], [u + w - 1, v + h - 1]], p))
+        bw = (w + 1) // 2; x = (min(u0, u1) // 2); top = min(v0, v1) - sheet_y
+        u, v = put(page, [line[x:x + bw] for line in rows[top:top + h][::1 + small]]); p = page.palette(pals[min(row, len(pals) - 1)])
+        frames.append((dur, w, h, attr, fxsheet.corners(u, v, w, h >> small, u1 < u0, v1 < v0), p))
     return frames
 
 
@@ -240,9 +242,11 @@ def frame_of(x, z):
     return todcbm.euler_zyx([[x[i], y[i], z[i]] for i in range(3)])
 
 
-def build(script_pak, sub, epak, out, k, shift, enemy, body):
+def build(script_pak, sub, epak, out, k, shift, enemy, body, small=None):
     """-> dict(flashes [(tick, frames)], thrown (tick it leaves, tick it lands), ...) and writes OUT. K, SHIFT: the body's (wg_dcb.py); ENEMY: where a
-    thrown effect lands, in the fighter's own space; BODY(bone, tick) -> the fighter's DCB bone as a 4x4 in DCB's space"""
+    thrown effect lands, in the fighter's own space; BODY(bone, tick) -> the fighter's DCB bone as a 4x4 in DCB's space. SMALL: 1 for sprites of
+    half the rows, None for that only when the page is full otherwise"""
+    if small is None: return fxsheet.fit(lambda small: build(script_pak, sub, epak, out, k, shift, enemy, body, small))
     phases, end = instances(fxrun.run(script_pak, sub)); ticks = end + CLIP_AT
     if sub == 1105: tune(phases, k)
     page = Page(); shapes = {}; flashes = []; thrown = []; bones = []      # a bone: (parent, [(pos, rot, scale) a tick], shape bone, faces)
@@ -300,6 +304,12 @@ def build(script_pak, sub, epak, out, k, shift, enemy, body):
             up = bodies[par[1]]
         return add(up, [state(slots[key], t, par is None)[0] for t in range(ticks + 1)])
 
+    def under(par):
+        """the bone what hangs from PAR goes under (as make_anchor's own)"""
+        if par and par[0] == 'slot': return anchor(par[1])
+        if par and par[1] not in bodies: bodies[par[1]] = add(0, body_keys(par[1]))
+        return bodies[par[1]] if par else 0
+
     # one effect set for those that look alike and never show at once (a string of rings, the sparks of a later wave)
     hung = {par[1] for _, par in slots if par and par[0] == 'slot'}
     def window(ps): return ps[0]['start'], max(min(p['end'], p['start'] + lasts(p['regs'])) for p in ps)
@@ -309,6 +319,7 @@ def build(script_pak, sub, epak, out, k, shift, enemy, body):
         free = next((other for l, other in pool if l == look and window(slots[other])[1] <= slots[key][0]['start']), None)
         if free: slots[free] += slots.pop(key)
         else: pool.append((look, key))
+    flock = {}; many = sum(ps[0]['kind'] == 'sprite' for ps in slots.values()) > fxflock.MANY
     for key, ps in slots.items():
         if key[0] in DROP.get(sub, ()): continue
         ident, par = key; kind = ps[0]['kind']; r = ps[0]['made']
@@ -316,6 +327,9 @@ def build(script_pak, sub, epak, out, k, shift, enemy, body):
         states = [state(ps, t, par is None) for t in range(ticks + 1)]
         if kind == 'trail':
             trails.append((r, par, states)); continue
+        if kind == 'sprite' and many:      # too many for a bone a frame each: fxflock draws them
+            frames = get(('sheet', r.get('id')), lambda: sprite_sheet(epak, page, r.get('id'), small))
+            flock.setdefault(par, []).append((r, states, frames, get(('loop', r.get('id')), lambda: fxsheet.loop(epak, r.get('id'))))); continue
         if kind not in ('model', 'ring', 'sprite', 'streaks'): continue
         a = make_anchor(key); anchors.setdefault(ident, a)
         vis = [s[1] is not None for s in states]
@@ -329,13 +343,14 @@ def build(script_pak, sub, epak, out, k, shift, enemy, body):
                 add(a, [(clamp([m[i][2] * speed * ((t + n) % period) * 3 * k for i in range(3)]), way, one if vis[t] else zero) for t in range(ticks + 1)], line[0][0], line[1])
             continue
         if kind == 'sprite':
-            frames = get(('sheet', 0), lambda: sprite_sheet(epak, page)); at = 0
+            frames = get(('sheet', r.get('id')), lambda: sprite_sheet(epak, page, r.get('id'), small)); at = 0
+            again = get(('loop', r.get('id')), lambda: fxsheet.loop(epak, r.get('id'))); runs = [f[0] for f in frames]
             for n, f in enumerate(frames):
-                bo, faces, _ = get(('sprite', n), lambda: sprite_frame(f, k))
+                bo, faces, _ = get(('sprite', r.get('id'), n), lambda: sprite_frame(f, k))
                 keys = []
                 for t in range(ticks + 1):
                     _, p, age = states[t]; g = glow(r, age) if p else 0
-                    on = p is not None and at <= age < at + f[0]
+                    on = p is not None and at <= fxsheet.wrap(age, runs, again) < at + f[0]
                     keys.append((zero, zero, tuple(int(4096 * g) for _ in range(3)) if on else zero))
                 add(a, keys, bo[0], faces); at += f[0]
             continue
@@ -356,6 +371,7 @@ def build(script_pak, sub, epak, out, k, shift, enemy, body):
             add(a if bo['parent'] < 0 else base + bo['parent'] + 1, keys, bo, [(f, pal) for f, pal in faces if f['bone'] == n])
 
     ribbons(trails, ticks, k, shift, body, add, page)
+    fxflock.build(flock, ticks, add, under, glow, lambda f: sprite_frame(f, k))
     image, rows = page.image()
     entries = [D.archive([struct.pack('<4h', 0, ticks, 0, ticks) + struct.pack('<4h', 1, 0, -1, 0) + struct.pack('<4h', 0x7FFF, 0, 0, 0)])]
     keys_at = []; meshes_at = []

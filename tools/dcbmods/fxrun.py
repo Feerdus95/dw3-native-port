@@ -37,6 +37,7 @@ def run(path, sub, limit=20000):
             elif name == 'startFx': i = val(args[0]); live[i] = dict(regs); out.append((tick, 'start', i, kinds.get(i), dict(regs)))
             elif name == 'uploadTim': regs['uploaded'] = regs.get('texAnimId')      # the TIM the next textured rings read
             elif name == 'sound': out.append((tick, 'sound', val(args[0]), None, None))
+            elif name == 'soundVoice': out.append((tick, 'sound', val(args[1]), None, None))      # on a voice of its own (args[0])
             elif name == 'playAnim': out.append((tick, 'anim', val(args[0]), None, None))
             elif name == 'loadSprite': out.append((tick, 'sprite', [val(a) for a in args], None, None))
             continue
