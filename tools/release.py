@@ -97,7 +97,9 @@ def zip_faults(data, exes, machine, version):
 
 
 def check_tree(version, dry):
-    running = [e for e in EXES if e in out("tasklist", "/fo", "csv", "/nh").lower()]
+    # tasklist is refused to a session without WMI (one over SSH); PowerShell's names have no .exe
+    names = out("tasklist", "/fo", "csv", "/nh", ok=True) or out("powershell", "-NoProfile", "-Command", "(Get-Process).Name")
+    running = [e for e in EXES if e[:-4] in names.lower()]
     if running:
         stop(f"{', '.join(running)} open: close it and run this again")
     dirty = in_release(out("git", "status", "--porcelain"))
