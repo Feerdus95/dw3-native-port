@@ -207,7 +207,7 @@ def framing(sprite, face=None, mirrored=False):
 
 
 def pack():
-    """the pages composed from portraits.json and local/sprites (the UI Studio writes them as .uit: platform/ui_doc.c)"""
+    """the pages composed from portraits.json and local/sprites (the UI Studio writes them as .uit: platform/ui_doc_tex.c)"""
     editor = NATIVE / "build-uiedit/dw3uiedit.exe"
     if not editor.exists():
         sys.exit("build the UI Studio (tools/build_uiedit.py) to make the portraits' pages")

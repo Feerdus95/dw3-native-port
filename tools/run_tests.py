@@ -34,7 +34,7 @@ TESTS = {
     "card_rivals": [],  # the test includes platform/card_rivals.c
     "card_ranks": [],  # the test includes platform/card_ranks.c
     "layout": ["platform/layout.c"],
-    "ui": ["platform/ui_disc.c", "platform/ui_status.c", "platform/ui_doc.c", "platform/ui_expr.c", "platform/ui_geom.c", "platform/ui_text.c", "platform/ui_frame.c", "platform/ui_battle.c", "platform/json.c", "platform/ui_cards_data.c", "platform/ui_cards_deck_disc.c", "platform/ui_cards_shop_disc.c", "platform/ui_cards_duel_disc.c", "platform/card_back.c"],
+    "ui": ["platform/ui_disc.c", "platform/ui_status.c", "platform/ui_doc.c", "platform/ui_doc_node.c", "platform/ui_doc_props.c", "platform/ui_doc_state.c", "platform/ui_doc_tex.c", "platform/ui_doc_value.c", "platform/ui_expr.c", "platform/ui_geom.c", "platform/ui_text.c", "platform/ui_frame.c", "platform/ui_battle.c", "platform/json.c", "platform/ui_cards_data.c", "platform/ui_cards_deck_disc.c", "platform/ui_cards_shop_disc.c", "platform/ui_cards_duel_disc.c", "platform/card_back.c"],
     "menuedit": [],  # the test includes platform/menuedit.c, to reach its static snap
     "memcard_forms": ["platform/memcard.c", "platform/forms.c"],
     "dw3x": ["platform/forms.c"],

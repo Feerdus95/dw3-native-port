@@ -39,14 +39,14 @@ typedef struct {
     uint32_t c;
 } UiShadow;
 
-/* Everything a state can change: plain values, compared byte by byte at load (ui_doc.c's states), so always memset first */
+/* Everything a state can change: plain values, compared byte by byte at load (ui_doc_state.c), so always memset first */
 typedef struct UiProps {
     float x, y, w, h;
     uint8_t xpct, ypct, wpct, hpct; /* the value is a percent of the parent's size */
     uint8_t anchor;                 /* 0..8: tl tc tr cl c cr bl bc br */
     uint8_t stretch_x, stretch_y;   /* x/y = the near margin, w/h = the far one */
     uint8_t visible, clip;
-    uint8_t preset, corners, nearest, trail_on; /* preset: 0 none, 1 cut-corner... (ui_doc.c); corners: bit per round corner */
+    uint8_t preset, corners, nearest, trail_on; /* preset: 0 none, 1 cut-corner... (ui_doc_props.c); corners: bit per round corner */
     float cut;
     float pivot[2], rot, scale[2], opacity;
     int z;
@@ -279,8 +279,7 @@ uint8_t *ui_status_image(const char *spec, int *w, int *h); /* ui_status.c: SDL_
 int ui_disc_font_ok(void);
 int ui_disc_glyph(int style, int pal, unsigned cp, UiDiscGlyph *g);
 
-/* ui_doc.c */
-void ui_err(UiErrors *e, int warning, const char *fmt, ...);
-UiTex *ui_tex_new(int w, int h);
+void ui_err(UiErrors *e, int warning, const char *fmt, ...); /* ui_doc.c */
+UiTex *ui_tex_new(int w, int h); /* ui_doc_tex.c */
 
 #endif

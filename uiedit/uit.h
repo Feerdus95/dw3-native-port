@@ -1,4 +1,4 @@
-/* .uit pictures (the format: platform/ui_doc.c) to and from RGBA, straight alpha */
+/* .uit pictures (the format: platform/ui_doc_tex.c) to and from RGBA, straight alpha */
 #ifndef DW3_UIT_H
 #define DW3_UIT_H
 #include <array>

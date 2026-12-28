@@ -1,4 +1,4 @@
-/* .uit pictures (the format: platform/ui_doc.c): 256 colours and a byte a pixel, made from RGBA here. */
+/* .uit pictures (the format: platform/ui_doc_tex.c): 256 colours and a byte a pixel, made from RGBA here. */
 #include <SDL3/SDL.h>
 #include <algorithm>
 #include <cmath>
