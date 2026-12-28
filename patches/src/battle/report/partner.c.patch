@@ -1,10 +1,19 @@
 --- a/src/battle/report/partner.c
 +++ b/src/battle/report/partner.c
-@@ -66,6 +66,198 @@
+@@ -66,6 +66,207 @@
      }
  }
  
 +#ifdef NATIVE
++/* WarGreymon's two attacks (platform/wargreymon.c) come with its level, nothing gives them: each panel's, to announce, a bit each */
++static s32 wgLearned[3];
++
++static s32 wgLevel(s32 member) {
++    PartnerEntry entry;
++
++    return GAME.funcs.getPartnerEntry(member, NATIVE_WARGREYMON, &entry) < 0 ? 0 : entry.level;
++}
++
 +static void windowText(TextWindow *window, char *out, int cap) {
 +    out[0] = 0;
 +    if (window != NULL && window->text[0].data != NULL) {
@@ -199,7 +208,7 @@
  /* Draws a partner's panel: the level and slot blinks, the cursor, the
     partner's animation and its frames */
  void STFGTREP_drawPartner(ReportPartner *partner) {
-@@ -73,6 +265,9 @@
+@@ -73,6 +274,9 @@
      s32 digimon;
      s32 y;
      s32 i;
@@ -209,7 +218,7 @@
  
      initSpriteDrawer(&sprite);
      sprite.setLayerId(partner->layer, partner->depth);
-@@ -87,6 +282,9 @@
+@@ -87,6 +291,9 @@
              }
              sprite.setClutRow(partner->levelBlink.frame);
              y = partner->index * 50;
@@ -219,7 +228,7 @@
              sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x22, 0x63, y + 0x2B);
              sprite.setClutRow(0);
          }
-@@ -100,6 +298,9 @@
+@@ -100,6 +307,9 @@
                  }
                  sprite.setClutRow(partner->slotBlinks[i].blink.frame);
                  y = partner->index * 50 + i * 15;
@@ -229,7 +238,7 @@
                  sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x23, 0xEF, y + 0x23);
              }
          }
-@@ -114,10 +315,16 @@
+@@ -114,10 +324,16 @@
          }
          sprite.setClutRow(partner->cursorFrame);
          y = partner->index * 50;
@@ -246,7 +255,7 @@
                  sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x25, 0x87, y + 0x26);
              }
          }
-@@ -138,11 +345,24 @@
+@@ -138,11 +354,24 @@
                  partner->frame = 0;
              }
          }
@@ -271,7 +280,7 @@
          if (partner->levelBlink.on != 0) {
              sprite.setClutRow(0);
          }
-@@ -156,6 +376,9 @@
+@@ -156,6 +385,9 @@
              } else {
                  sprite.setClutRow(0);
              }
@@ -281,7 +290,7 @@
              sprite.draw(FILE_CACHE.getEntry((FILE_FGTREP_SPRITES - 1) << 16), 0x20, 0x87, y + 0x26);
          }
      }
-@@ -196,15 +419,26 @@
+@@ -196,15 +428,36 @@
     in the battle, and blinks the slot when its level goes up */
  static inline void giveDigimonExp(ReportPartner *partner) {
      s32 member;
@@ -294,8 +303,18 @@
 +#ifdef NATIVE
 +    share = slotShare(partner, member, partner->slot);
 +    dvGiven[partner->index][partner->slot] = 1;
++    wgLearned[partner->index] = 0;
 +    if (share != 0) {
++        s32 wg = partner->slots[partner->slot] == NATIVE_WARGREYMON && native_wargreymon_on();
++        s32 before = wg ? wgLevel(member) : 0;
++        s32 j;
++
 +        partner->slotBlinks[partner->slot].blink.on = STFGTREP_funcs.addDigimonExp(member, partner->slots[partner->slot], share);
++        for (j = 0; wg && j < NATIVE_WARGREYMON_TECHS; j++) {
++            if (before < 50 + 20 * j && wgLevel(member) >= 50 + 20 * j) {
++                wgLearned[partner->index] |= 1 << j;
++            }
++        }
 +    }
 +#else
      if (BATTLE_RESULT.partners[partner->index].used[partner->slot] != 0 && partner->slots[partner->slot] >= 4) {
@@ -308,7 +327,22 @@
      partner->substate++;
  }
  
-@@ -461,9 +695,16 @@
+@@ -236,6 +489,14 @@
+     member = GAME.funcs.getPartyMember(partner->index);
+     GAME.funcs.getPartnerSlots(member, partner->slots);
+     id = STFGTREP_funcs.addSkill(member, partner->slots[partner->slot]);
++#ifdef NATIVE
++    if (id == 0 && wgLearned[partner->index] != 0) { /* step 1 comes back here for the next */
++        s32 j = wgLearned[partner->index] & 1 ? 0 : 1;
++
++        wgLearned[partner->index] &= ~(1 << j);
++        id = native_wargreymon_tech() + j;
++    }
++#endif
+     if (id != 0) {
+         windows->message->setString(windows->message, FILE_CACHE.load(TEXT_FILE(TEXT_FIGHT_REPORT)), 5);
+         windows->message->setSubString(windows->message, FILE_CACHE.load(TEXT_FILE(TEXT_SKILL_NAMES)), id, 1);
+@@ -461,9 +722,16 @@
          if (partner->targetExp > 999999) {
              partner->targetExp = 999999;
          }
@@ -325,7 +359,7 @@
          STFGTREP_drawPartner(partner);
          break;
      case TASK_DONE:
-@@ -521,6 +762,10 @@
+@@ -521,6 +789,10 @@
      partner->report = report;
      partner->voice = -1;
      partner->index = index;
