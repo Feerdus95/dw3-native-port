@@ -308,6 +308,12 @@ uint64_t dx_window_flags(void) {
     return 0; /* no GL: the window is plain */
 }
 
+void dx_early(void) {
+    if (g_fsr == 3) {
+        sl_early();
+    }
+}
+
 int dx_init(SDL_Window *window) {
     HWND hwnd = (HWND)SDL_GetPointerProperty(SDL_GetWindowProperties(window), SDL_PROP_WINDOW_WIN32_HWND_POINTER, NULL);
     D3D12_COMMAND_QUEUE_DESC qd = {D3D12_COMMAND_LIST_TYPE_DIRECT, 0, 0, 0};
@@ -320,7 +326,7 @@ int dx_init(SDL_Window *window) {
     D3D12_DESCRIPTOR_RANGE range = {D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 0, 0, 0};
     D3D12_ROOT_PARAMETER rp[2] = {0};
     D3D12_STATIC_SAMPLER_DESC ss[2] = {0};
-    Uint64 t_init = SDL_GetTicksNS();
+    Uint64 t_init = SDL_GetTicksNS(), t_sl, t_dev, t_sldev, t_swap;
     D3D12_ROOT_SIGNATURE_DESC rsd = {0};
     ID3DBlob *bvs = NULL, *bps = NULL, *bpsn = NULL, *bpsb = NULL;
     static const struct { const char *name; UINT idx; DXGI_FORMAT fmt; UINT off; } L[9] = {
@@ -336,13 +342,16 @@ int dx_init(SDL_Window *window) {
         goto fail;
     }
     DXS.dlss = g_fsr == 3 && sl_start(); /* (before the device and the swap chain) */
-    SDL_PumpEvents(); /* Streamline's start and the device with it take seconds each: Windows is answered in between,
+    t_sl = SDL_GetTicksNS();
+    SDL_PumpEvents(); /* the device with Streamline can take seconds too: Windows is answered in between,
                          so that the window is never "not responding" (5 s without its messages) */
     if (hwnd == NULL || !OK(p_D3D12CreateDevice(NULL, D3D_FEATURE_LEVEL_11_0, &IID_ID3D12Device, (void **)&DXS.dev))) {
         SDL_Log("d3d12: no device");
         goto fail;
     }
+    t_dev = SDL_GetTicksNS();
     DXS.dlss = DXS.dlss && sl_device(&DXS.dev);
+    t_sldev = SDL_GetTicksNS();
     SDL_PumpEvents();
     if (!OK(ID3D12Device_CreateCommandQueue(DXS.dev, &qd, &IID_ID3D12CommandQueue, (void **)&s_queue)) ||
         !OK(p_CreateDXGIFactory1(&IID_IDXGIFactory4, (void **)&fac))) {
@@ -367,6 +376,7 @@ int dx_init(SDL_Window *window) {
         SDL_Log("d3d12: no swap chain");
         goto fail;
     }
+    t_swap = SDL_GetTicksNS();
     IDXGIFactory4_MakeWindowAssociation(fac, hwnd, DXGI_MWA_NO_ALT_ENTER);
     if (!OK(ID3D12Device_CreateDescriptorHeap(DXS.dev, &rd, &IID_ID3D12DescriptorHeap, (void **)&DXS.rtv_heap)) ||
         !OK(ID3D12Device_CreateDescriptorHeap(DXS.dev, &sd, &IID_ID3D12DescriptorHeap, (void **)&DXS.srv_heap)) ||
@@ -476,7 +486,8 @@ int dx_init(SDL_Window *window) {
     }
     rel(&bvs), rel(&bps), rel(&bpsn), rel(&bpsb), rel(&sc), rel(&fac); /* (the PSOs and DXS.swap hold what they need) */
     DXS.ready = 1;
-    SDL_Log("d3d12: ready, %dx%d, in %.0f ms (shaders compiled in %.0f)", DXS.w, DXS.h, (SDL_GetTicksNS() - t_init) / 1e6, DXS.compile_ns / 1e6);
+    SDL_Log("d3d12: ready, %dx%d, in %.0f ms (DLSS waited for %.0f, the device %.0f, DLSS on it %.0f, the swap chain %.0f, shaders compiled in %.0f)",
+            DXS.w, DXS.h, (SDL_GetTicksNS() - t_init) / 1e6, (t_sl - t_init) / 1e6, (t_dev - t_sl) / 1e6, (t_sldev - t_dev) / 1e6, (t_swap - t_sldev) / 1e6, DXS.compile_ns / 1e6);
     return 1;
 fail: /* what was made let go, Streamline first (sc and fac may be its proxies): OpenGL takes over (video.c) */
     SDL_Log("d3d12: the start failed, its resources released");

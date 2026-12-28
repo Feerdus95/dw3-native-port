@@ -96,6 +96,7 @@ struct Gfx {
 
 extern const struct Gfx GFX_GL, GFX_D3D12;
 const struct Gfx *gfx_now(void); /* the one running (tween.c draws with it: gfx_* would write it down again) */
+void dx_early(void); /* what takes long of its start, begun on a thread (platform/d3d12/) */
 int dx_available(void); /* a Direct3D 12 device can be made (platform/d3d12/) */
 
 #endif

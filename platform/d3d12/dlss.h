@@ -3,6 +3,7 @@
 #define DX_DLSS_H
 
 int sl_files_here(void);
+void sl_early(void);
 int sl_start(void);
 int sl_device(ID3D12Device **dev);
 int sl_factory(IDXGIFactory4 **fac);

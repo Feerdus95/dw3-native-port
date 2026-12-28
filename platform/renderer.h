@@ -76,6 +76,7 @@ typedef struct {
 } GMesh;
 void gfx_mesh_make(GMesh *g, const float *v, int n); /* g->n stays 0 when it can't */
 void gfx_props_model(const struct SDL_Surface *img, unsigned *tex, const GMesh *g, float miny, float h, unsigned inst, int first, int n, const PCam *cam, int x1, int y1, int x2, int y2, const float *fogo);
+void gfx_early(void); /* once the options are read: the renderer's slow start begun, if it has one */
 unsigned gfx_inst_make(const PInst *v, int n);
 unsigned gfx_buf_make(const void *p, unsigned long bytes);
 void gfx_inst_free(unsigned b);

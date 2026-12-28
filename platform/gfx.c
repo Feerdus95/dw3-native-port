@@ -21,6 +21,14 @@ uint16_t g_vram_dirty[8]; /* 64x64 blocks of VRAM written since they were upload
 static const struct Gfx *s_gfx = &GFX_GL;
 static int s_picked;
 
+void gfx_early(void) {
+#ifdef _WIN64
+    if (g_renderer != 2) {
+        dx_early();
+    }
+#endif
+}
+
 /* The first call (video.c, before the window): the renderer native.ini asks for, if this machine has it; after a
    gfx_fallback, OpenGL */
 uint64_t gfx_window_flags(void) {

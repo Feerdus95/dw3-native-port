@@ -336,6 +336,7 @@ int main(int argc, char **argv) {
     }
     perf_log_start();
     perf_mark("the options, the mods and the game's tables read");
+    gfx_early();
     native_bladegarurumon_prepare(); /* its model now, not in the first battle's transition */
     postcards_start();
     for (int i = 1; i < argc; i++) {

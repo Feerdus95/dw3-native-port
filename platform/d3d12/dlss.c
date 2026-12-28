@@ -48,8 +48,8 @@ int sl_files_here(void) {
     return 1;
 }
 
-/* Streamline up, before the device: 1 when it is. Without the DLLs, or on a GPU that is not NVIDIA's, it stays off and the game goes on */
-int sl_start(void) {
+/* Without the DLLs, or on a GPU that is not NVIDIA's, it stays off and the game goes on */
+static int start(void) {
     static const uint32_t FEATURES[1] = {SL_FEATURE_DLSS};
     wchar_t dir[600];
     const wchar_t *paths[1] = {dir};
@@ -57,6 +57,7 @@ int sl_start(void) {
     SDL_SharedObject *so;
     SlPrefs p = {0};
     uint32_t r;
+    Uint64 t0 = SDL_GetTicksNS();
 
     if (s_sl_state != 0) {
         return s_sl_state > 0;
@@ -100,7 +101,36 @@ int sl_start(void) {
         return 0;
     }
     s_sl_state = 1;
+    SDL_Log("dlss: Streamline started in %.0f ms", (SDL_GetTicksNS() - t0) / 1e6);
     return 1;
+}
+
+static SDL_Thread *s_sl_thread;
+
+static int SDLCALL start_thread(void *unused) {
+    (void)unused;
+    return start();
+}
+
+/* Its start takes seconds, most of them NVIDIA's own checks: begun on a thread while the game reads its files. Nothing else of
+   Streamline is called until sl_start has waited for it */
+void sl_early(void) {
+    if (s_sl_thread == NULL && s_sl_state == 0) {
+        s_sl_thread = SDL_CreateThread(start_thread, "dlss start", NULL);
+    }
+}
+
+/* Streamline up, before the device: 1 when it is */
+int sl_start(void) {
+    if (s_sl_thread != NULL) {
+        while (SDL_GetThreadState(s_sl_thread) == SDL_THREAD_ALIVE) {
+            SDL_PumpEvents(); /* the window answers Windows meanwhile */
+            SDL_Delay(5);
+        }
+        SDL_WaitThread(s_sl_thread, NULL);
+        s_sl_thread = NULL;
+    }
+    return start();
 }
 
 /* The device made (the native one): the adapter must be one DLSS runs on; then Streamline is told of it and the device becomes its proxy.

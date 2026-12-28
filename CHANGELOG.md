@@ -8,6 +8,7 @@
   by default (`gym_roulette`). The moment before the outcome plays in slow motion, more so on the bonus try; while
   it waits for your X the partner keeps hitting, and once you press it the picture zooms in on them.
 - The field's map no longer shows blue tiles while it loads: each map is read whole as you enter it.
+- With DLSS the game starts sooner: NVIDIA's start-up checks run while the game reads its files.
 
 ## v2.8.0
 
