@@ -912,7 +912,9 @@ static void soft_queue(Soft *e, int x1, int y1, int x2, int y2, int textured, in
 
 /* Queues E, its box and reads set, with the drawing state; OPAQUE: it covers its box */
 static void soft_push(Soft *e, int opaque) {
-    if (opaque && !g.check_mask && s_nsoft > 0 && meets(&s_soft_w, e->box[0], e->box[1], e->box[2], e->box[3])) {
+    /* a big cover only (a background): it walks the whole queue, so hundreds of small boxes (gym_roulette's) took
+       most of a frame; skipped, the covered ones are only drawn for nothing */
+    if (opaque && !g.check_mask && s_nsoft > 0 && (e->box[2] - e->box[0] + 1) * (e->box[3] - e->box[1] + 1) >= 64 * 64 && meets(&s_soft_w, e->box[0], e->box[1], e->box[2], e->box[3])) {
         soft_resolve(e->box[0], e->box[1], e->box[2], e->box[3], RESOLVE_COVER);
     }
     if (s_soft == NULL && (s_soft = SDL_malloc(SOFT_MAX * sizeof(Soft))) == NULL) {
