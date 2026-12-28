@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- **Phoenixmon's Digital Card Battle attacks** (Digimon tab; `phoenixmon_attacks`, on by default, shown only with their files):
+  Crimson Flame (level 50), Crimson Flare (70) and Life Force (85) join the signature it has in the game, which stays as it is, so
+  it has four. The launcher's row that made WarGreymon's attacks is now *Get Card Battle attacks* and makes both Digimon's from
+  the one disc; with WarGreymon's already made, it makes Phoenixmon's by itself from the disc used last time, or says "Update".
+
 ## v2.9.0
 
 - Fast forward keeps its pace in the gym: from x3 on it slowed down, as the frames no one sees were still drawn.

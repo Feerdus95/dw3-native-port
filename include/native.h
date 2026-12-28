@@ -426,19 +426,21 @@ int native_effect_texture_x(int id);
 void native_effect_scroll_begin(int id);
 void native_effect_scroll(int id, int x, int y);
 void native_vram_roll(int x, int y, int w, int h, int dx, int dy);
-/* WarGreymon's Digital Card Battle attacks (platform/wargreymon.c): their files are there, and on (wargreymon_attacks); the effects 460-462
-   and their scrolling textures. Dramon Cutter and Great Tornado are techniques past the mods' */
-#define NATIVE_WARGREYMON 0xD5
-#define NATIVE_WARGREYMON_TECHS 2
-extern int g_wargreymon_attacks;
-int native_wargreymon_ready(void);
-int native_wargreymon_on(void);
-int native_wargreymon_effect(int id, int *fid);
-int native_wargreymon_scroll_begin(int id);
-int native_wargreymon_scroll(int id, int x, int y);
-int native_wargreymon_tech(void); /* Dramon Cutter's id, Great Tornado's the next (main/game/digimon.c, patched) */
-void native_wargreymon_setup(void);
-int native_wargreymon_dramon(int name_id); /* a -dramon the game gives another family than the dragons' */
+/* Digital Card Battle attacks on the game's own Digimon (platform/dcb_attacks.c), a row of native_dcb.h's table each (K: 0 WarGreymon,
+   1 Phoenixmon): its files are there, and on (wargreymon_attacks, phoenixmon_attacks); its effect models (460-462, 463-465) and their
+   scrolling textures. The new techniques are past the mods', a row's after the row before it */
+extern int g_wargreymon_attacks, g_phoenixmon_attacks;
+int native_dcb_ready(int k);
+int native_dcb_on(int k);
+int native_dcb_form(int id);   /* the row of Digimon ID while it is on, else -1 */
+int native_dcb_model(int fid); /* FID is the battle model of a row that is on */
+int native_dcb_effect(int id, int *fid);
+int native_dcb_scroll_begin(int id);
+int native_dcb_scroll(int id, int x, int y);
+int native_dcb_tech(int k); /* row K's first technique, the others the next ones (digimon_mods_lookup.c) */
+void native_dcb_setup(void); /* their TECHS entries (engine/game/digimon.c, patched) */
+int native_wargreymon_tech(void); /* native_dcb_tech(0): Dramon Cutter's id */
+int native_wargreymon_dramon(int name_id); /* a -dramon the game gives another family than the dragons' (platform/wargreymon.c) */
 extern const char *g_give_tamer; /* --tamer SKILL=RANK,... (native_tamer_given) */
 extern int g_give_form; /* --give ID: the form is given to every partner on a load (a development aid) */
 /* listPartnerEntries into room for max ids, BladeGarurumon included when there is */

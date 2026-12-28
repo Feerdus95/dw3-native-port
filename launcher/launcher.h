@@ -154,9 +154,10 @@ bool dlss_dll_busy(void);
 bool dlss_dll_have(void);                        /* all four are next to the game: DLSS can be chosen */
 void dlss_dll_poll(void);
 void dlss_dll_shutdown(void);
-void wg_activate(void);                          /* make WarGreymon's attacks from the player's Digital Card Battle disc (wg_install.c) */
+void wg_activate(void);                          /* make the Digital Card Battle attacks from the player's disc of it (wg_install.c) */
 void wg_value(char *out, int size);
 bool wg_have(void);
+bool wg_have_of(int k);                          /* 0 WarGreymon's files, 1 Phoenixmon's (native_dcb.h's rows) */
 bool wg_busy(void);
 bool wg_install_now(const char *image);          /* --wg-install */
 void wg_poll(void);

@@ -12,6 +12,7 @@
 #include "tween.h"
 #include "../include/native_ui_minimap.h"
 #include "../include/native.h"
+#include "../include/native_dcb.h"
 #include "options.h"
 
 extern int NTSC_MODE; /* the game's: 60 Hz (its NTSC mode) rather than 50 */
@@ -72,8 +73,8 @@ static int shown(int item) {
     if (item == O_FIELD_MODEL3D || item == O_FIELD_NPC3D) {
         return custom_have(item == O_FIELD_MODEL3D ? NATIVE_F3D_FID : 0);
     }
-    if (item == O_WARGREYMON) {
-        return native_wargreymon_ready();
+    if (item == O_WARGREYMON || item == O_PHOENIXMON) {
+        return native_dcb_ready(item == O_WARGREYMON ? NATIVE_DCB_WARGREYMON : NATIVE_DCB_PHOENIXMON);
     }
     return item != O_UP_MODE || g_fsr >= 2;
 }
@@ -432,7 +433,8 @@ static void change(int item, int dir) {
     case O_CUSTOM_DIGIMONS:
     case O_CUSTOM_AGUMON:
     case O_CUSTOM_VEEMON:
-    case O_WARGREYMON: native_files_changed(); break;
+    case O_WARGREYMON:
+    case O_PHOENIXMON: native_files_changed(); break;
     case O_SHARPEN: g_sharpen = SDL_clamp(g_sharpen + (dir < 0 ? -1 : 1), 0, 10); break;
     case G_PRESET: { /* from Custom: right to the first, left to the last */
         int p = preset(), i;

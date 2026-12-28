@@ -1,16 +1,30 @@
 /* What the game asks of the loaded Digimon mods at run time: by place, id, identity, technique and effect */
 #include "platform.h"
 #include "digimon_mods_int.h"
+#include "../include/native_dcb.h"
+
+/* The Digital Card Battle techniques (native_dcb.h) are past the mods': never in a save, their Digimon's level gives them.
+   WarGreymon's first, then each row's after the row before it */
+int native_wargreymon_tech(void) {
+    return NATIVE_MOD_TECH + 7 * native_mods_count();
+}
+
+int native_dcb_tech(int k) {
+    int id = native_wargreymon_tech();
+
+    for (int i = 0; i < k && i < NATIVE_DCB_COUNT; i++) {
+        id += NATIVE_DCB[i].techs;
+    }
+    return id;
+}
 
 /* The technique of the game's a mod's ID was copied from (its 'from'), else ID: what a technique does besides hitting, the
    game picks by its id */
-int native_wargreymon_tech(void) {
-    return NATIVE_MOD_TECH + 7 * native_mods_count(); /* past the mods': never in a save, WarGreymon's level gives them */
-}
-
 int native_tech_base(int id) {
-    if (id >= native_wargreymon_tech() && id < native_wargreymon_tech() + NATIVE_WARGREYMON_TECHS) {
-        return 88; /* Terra Force */
+    for (int k = 0; k < NATIVE_DCB_COUNT; k++) {
+        if (id >= native_dcb_tech(k) && id < native_dcb_tech(k) + NATIVE_DCB[k].techs) {
+            return NATIVE_DCB[k].tech[id - native_dcb_tech(k)].from; /* WarGreymon's: Terra Force */
+        }
     }
     for (int k = 0; id >= NATIVE_MOD_TECH && k < native_mods_count(); k++) {
         const NativeMod *m = native_mod_at(k);

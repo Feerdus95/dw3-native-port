@@ -1,8 +1,10 @@
-/* WarGreymon's Digital Card Battle attacks, made from the player's own discs: the port carries the converter (tools/dcbmods,
-   shipped as converter/) and fetches Python's embeddable package once to run it. Nothing of either game is shipped or downloaded. */
+/* The Digital Card Battle attacks (WarGreymon's, Phoenixmon's: include/native_dcb.h's rows), made from the player's own discs, all
+   of them from the one disc in one go: the port carries the converter (tools/dcbmods, shipped as converter/) and fetches Python's
+   embeddable package once to run it. Nothing of either game is shipped or downloaded. */
 #include <windows.h> /* before launcher.h, whose L and enums its headers would trip on */
 #include "launcher.h"
 #include "tools.h"
+#include "../include/native_dcb.h"
 
 /* the 64-bit Python wherever Windows runs it: its maths rounds as on the machine the attacks were made and tried on. The 32-bit one
    (a few of the model's values off by a hair) is for the Windows that can't */
@@ -12,16 +14,43 @@ static const struct { const char *url, *sha256; } PYTHON[2] = {
 };
 
 /* install.py's VERSION: files made by an older converter lack it and are offered again */
-#define WG_VERSION 2
+#define WG_VERSION 3
 
 static SDL_Thread *s_thread;
 static SDL_AtomicInt s_done;
 static char s_image[1200];
 
-/* the game's native_wargreymon_ready */
+/* the game's native_dcb_ready: the files of row K of NATIVE_DCB are all there */
+bool wg_have_of(int k)
+{
+    char name[32];
+    SDL_snprintf(name, sizeof name, "custom/%04d.bin", NATIVE_DCB[k].model);
+    bool have = data_has_file(name);
+    for (int i = 0; i < NATIVE_DCB[k].effects; i++) {
+        SDL_snprintf(name, sizeof name, "mods/%d.bin", NATIVE_DCB[k].effect_file + i);
+        have = have && data_has_file(name);
+    }
+    return have;
+}
+
+/* some Digimon's are there */
 bool wg_have(void)
 {
-    return data_has_file("custom/0506.bin") && data_has_file("mods/7130.bin") && data_has_file("mods/7131.bin") && data_has_file("mods/7132.bin");
+    bool have = false;
+    for (int k = 0; k < NATIVE_DCB_COUNT; k++) {
+        have = have || wg_have_of(k);
+    }
+    return have;
+}
+
+/* every Digimon's are: a converter that makes more of them than the one used last leaves some to make */
+static bool have_all(void)
+{
+    bool have = true;
+    for (int k = 0; k < NATIVE_DCB_COUNT; k++) {
+        have = have && wg_have_of(k);
+    }
+    return have;
 }
 
 static void path_in_data(char *out, int size, const char *name) { SDL_snprintf(out, size, "%s/%s", path_data(), name); }
@@ -138,7 +167,7 @@ void wg_value(char *out, int size)
     if (s_thread && SDL_GetAtomicInt(&s_phase) == P_DOWNLOAD) {
         SDL_snprintf(out, size, L->s[S_T_DOWNLOADING], SDL_GetAtomicInt(&s_percent));
     } else {
-        SDL_strlcpy(out, L->s[s_thread ? S_T_PREPARING : !wg_have() ? S_T_SETUP : wg_current() ? S_FSR_HAVE : S_T_UPDATE], size);
+        SDL_strlcpy(out, L->s[s_thread ? S_T_PREPARING : !wg_have() ? S_T_SETUP : wg_current() && have_all() ? S_FSR_HAVE : S_T_UPDATE], size);
     }
 }
 
