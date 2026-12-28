@@ -298,7 +298,7 @@ int dx_props_pixel(const SDL_Surface *img, unsigned *tex, int dirty, const PropV
     D3D12_RECT sc = {x1 * s, y1 * s, (x2 + 1) * s, (y2 + 1) * s};
     D3D12_CPU_DESCRIPTOR_HANDLE rtv, dsv;
     D3D12_GPU_DESCRIPTOR_HANDLE g;
-    float k[10];
+    float k[10], jit = v->z >= PROP_FLAT_Z ? 0.0f : 2.0f; /* a 2D tile that moved with the 3D would part from the ones beside it */
 
     if (s == 0 || img == NULL || n <= 0 || !pixel_psos()) {
         return 0;
@@ -313,7 +313,7 @@ int dx_props_pixel(const SDL_Surface *img, unsigned *tex, int dirty, const PropV
     SDL_memcpy(p, v, bytes);
     vb.BufferLocation = ID3D12Resource_GetGPUVirtualAddress(DXS.ring_res) + off, vb.SizeInBytes = bytes, vb.StrideInBytes = sizeof *v;
     k[0] = VRAM_W, k[1] = VRAM_H;
-    k[2] = DXS.jit_px[0] * 2.0f / (VRAM_W * s), k[3] = -DXS.jit_px[1] * 2.0f / (VRAM_H * s);
+    k[2] = DXS.jit_px[0] * jit / (VRAM_W * s), k[3] = -DXS.jit_px[1] * jit / (VRAM_H * s);
     k[4] = DXS.fog[0], k[5] = DXS.fog[1], k[6] = DXS.fog[2], k[7] = DXS.fog_shown && DXS.zfar > 0 ? DXS.fog_amount : 0.0f;
     k[8] = DXS.zfar * DXS.fog_from, k[9] = DXS.zfar;
     rtv = dx_rtv_at(R_RT);

@@ -5,6 +5,7 @@
    Each scene's two pictures are written beside the exe when the two differ (DW3_SHOTS=folder: always, there) */
 #include <SDL3/SDL.h>
 #include <stdio.h>
+#include "d3d12/dx.h" /* (before platform.h: Windows has a RECT too) */
 #include "platform.h"
 #include "gfx.h"
 #include "ui_game.h"
@@ -110,8 +111,8 @@ static const UiDrawList *ui_list(void) {
     return &l;
 }
 
-enum { SC_TRI, SC_INST, SC_FIXED, SC_MODEL, SC_PART, SC_LEAF, SC_HIDDEN, SC_TRODDEN, SC_FOG, SC_FIELD, SC_FREED, SC_KEPT, SC_UI, SC_TILE, SC_N };
-static const char *const NAMES[SC_N] = {"triangles", "billboards", "flat", "model", "particles", "leaves", "hidden", "trodden", "fog", "field", "freed", "kept", "interface", "tile"};
+enum { SC_TRI, SC_INST, SC_FIXED, SC_MODEL, SC_PART, SC_LEAF, SC_HIDDEN, SC_TRODDEN, SC_FOG, SC_FIELD, SC_FREED, SC_KEPT, SC_UI, SC_TILE, SC_SEAM, SC_N };
+static const char *const NAMES[SC_N] = {"triangles", "billboards", "flat", "model", "particles", "leaves", "hidden", "trodden", "fog", "field", "freed", "kept", "interface", "tile", "seam"};
 
 static void scene(const struct Gfx *g, int sc) {
     static const float FOG[5] = {200, 40, 40, 1, -0.5f};
@@ -136,6 +137,19 @@ static void scene(const struct Gfx *g, int sc) {
             native_field_tile_load(i, clut, pix, 64, 128);
             field_tile_draw(0x808080, i, 10 + i * 100.0f, 40, 100 + i * 100.0f, 200, 0, 0, 128, 128, 0, 0, 319, 239);
         }
+        return;
+    }
+    if (sc == SC_SEAM) { /* such a tile beside one of the game's own, their edge inside a pixel, under an upscaler's jitter: no gap between */
+        static unsigned char pix[128 * 128];
+        unsigned short clut[256] = {0, 0x001F};
+
+        DXS.jit_px[0] = 0.45f, DXS.jit_px[1] = 0;
+        SDL_memset(pix, 1, sizeof pix);
+        native_field_tile_load(0, clut, pix, 64, 128);
+        poly(g, 0, 0, 319, 239, 0, 40);
+        poly(g, 10, 40, 100.2f, 200, 0, 220);
+        field_tile_draw(0x808080, 0, 100.2f, 40, 200, 200, 0, 0, 128, 128, 0, 0, 319, 239);
+        DXS.jit_px[0] = 0;
         return;
     }
     poly(g, 0, 0, 319, 239, 20000, 40);
@@ -283,6 +297,9 @@ int main(int argc, char **argv) {
             const Uint8 *p = (Uint8 *)a->pixels + (c < 3 ? 80 : 160) * a->h / 240 * a->pitch + (55 + c % 3 * 100) * a->w / 320 * 4;
 
             ok &= p[c < 3 ? 0 : 1] > 200 && p[c < 3 ? 1 : 0] < 60;
+        }
+        for (x = a->w * 90 / 320; sc == SC_SEAM && x < a->w * 110 / 320; x++) {
+            ok &= ((Uint8 *)a->pixels)[a->h / 2 * a->pitch + x * 4] > 150 && ((Uint8 *)b->pixels)[b->h / 2 * b->pitch + x * 4] > 150;
         }
         printf("%s %s: %.2f%% of the pixels differ, %.1f%% drawn\n", ok ? "ok  " : "FAIL", NAMES[sc], off * 100.0 / (a->w * a->h), drawn * 100.0 / (a->w * a->h));
         bad += !ok;

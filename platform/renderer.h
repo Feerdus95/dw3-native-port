@@ -47,6 +47,7 @@ typedef struct {
     float x, y, z, u, v; /* VRAM pixels, view depth, texels 0-1 */
     uint8_t r, g, b, a;
 } PropVtx;
+#define PROP_FLAT_Z 1e6f /* the depth of a 2D sprite among them (field_tiles.c): behind any 3D, and still under an upscaler's jitter, as the game's own */
 /* The props drawn from tables (gl.c's PINST_VS): the camera as gte_camera_project has it, the clock and wind */
 typedef struct {
     float row[3][4];         /* view = row . (x, y, z, 1) */
