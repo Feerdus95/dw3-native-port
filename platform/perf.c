@@ -1,11 +1,13 @@
 /* The battle's performance meter (F10, or perf = 1 in native.ini): only while a
    fight runs. A corner graph of the last frames, stacked by where the time
-   went, and every frame of the fight in perf/battle_<time>.csv, so a drop can
-   be found afterwards by its frame. Times are CPU (the game's code, the
+   went, and every frame of the fight in battle_<time>.csv, so a drop can
+   be found afterwards by its frame. Each run of the game has its own folder,
+   perf/<date>-<time>/, with its disc reads and its log too. Times are CPU (the game's code, the
    drawing of the frame, the swap, the wait for the next vsync) and, from the
    card's own timer queries (gl.c), the GPU's (the scene's batches, the props).
    The GPU's come a few frames late and are put with the frame they arrive in. */
 #include <SDL3/SDL.h>
+#include <io.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,6 +31,73 @@ static FILE *s_csv;
 static int s_hist[BINS], s_late;
 static double s_max, s_sum;
 static int s_notes; /* perf_note's lines in this fight's csv */
+
+/* This run's folder, named and made by the first file asked for; the last run's stay */
+FILE *perf_open(const char *name) {
+    static char dir[1100];
+    char path[1200];
+
+    if (!g_perf) {
+        return NULL;
+    }
+    if (dir[0] == 0) {
+        SDL_Time now = 0;
+        SDL_DateTime d = {0};
+
+        SDL_GetCurrentTime(&now);
+        SDL_TimeToDateTime(now, &d, true);
+        SDL_snprintf(dir, sizeof dir, "%sperf/%04d%02d%02d-%02d%02d%02d", SDL_GetBasePath(), d.year, d.month, d.day, d.hour, d.minute, d.second);
+        SDL_CreateDirectory(dir);
+    }
+    SDL_snprintf(path, sizeof path, "%s/%s", dir, name);
+    return fopen(path, "w");
+}
+
+/* SDL's lines (SDL_Log) go to the console, not to stderr: to the log like LOG's, with their time */
+static void SDLCALL log_line(void *user, int category, SDL_LogPriority priority, const char *msg) {
+    (void)user, (void)category, (void)priority;
+    LOG("[%llu ms] %s", (unsigned long long)SDL_GetTicks(), msg);
+}
+
+void perf_log_start(void) {
+    FILE *f = perf_open("log.txt");
+
+    if (f == NULL) {
+        return;
+    }
+    LOG("perf: the log goes on in perf/, in this run's log.txt");
+    fflush(stderr);
+    if (_fileno(stderr) < 0) {
+        freopen("NUL", "w", stderr); /* started without a console: stderr has no descriptor until it is opened */
+    }
+    if (_dup2(_fileno(f), _fileno(stderr)) == 0) {
+        setvbuf(stderr, NULL, _IONBF, 0); /* a crash loses nothing */
+        SDL_SetLogOutputFunction(log_line, NULL);
+    }
+    fclose(f);
+}
+
+void perf_mark(const char *what) {
+    if (g_perf) {
+        LOG("[%llu ms] start: %s", (unsigned long long)SDL_GetTicks(), what);
+    }
+}
+
+void perf_read(int fid, int sectors, const char *mode, double open_ms, double read_ms, double done_ms) {
+    static FILE *f;
+    static int tried;
+
+    if (!tried) {
+        tried = 1;
+        if ((f = perf_open("reads.csv")) != NULL) {
+            fprintf(f, "ticks_ms,file,sectors,mode,open_ms,read_ms,done_after_ms\n");
+        }
+    }
+    if (f != NULL) {
+        fprintf(f, "%llu,%d,%d,%s,%.2f,%.2f,%.2f\n", (unsigned long long)SDL_GetTicks(), fid, sectors, mode, open_ms, read_ms, done_ms);
+        fflush(f);
+    }
+}
 
 /* A line about the frame being made, into the csv as a comment: "# <frame>: ..." */
 void perf_note(const char *fmt, ...) {
@@ -101,24 +170,27 @@ void perf_reset(void) {
 }
 
 static void open_csv(void) {
-    char path[1200];
+    char name[64];
 
-    SDL_snprintf(path, sizeof path, "%sperf", SDL_GetBasePath());
-    SDL_CreateDirectory(path);
-    SDL_snprintf(path, sizeof path, "%sperf/battle_%llu.csv", SDL_GetBasePath(), (unsigned long long)SDL_GetTicks());
-    s_csv = fopen(path, "w");
+    SDL_snprintf(name, sizeof name, "battle_%llu.csv", (unsigned long long)SDL_GetTicks());
+    s_csv = perf_open(name);
     if (s_csv != NULL) {
         fprintf(s_csv, "# budget %.2f ms; late: the frame took over 1.2 budgets; gpu times arrive ~3 frames late\n", s_budget);
         fprintf(s_csv, "frame,interval_ms,game_ms,draw_ms,props_cpu_ms,present_ms,wait_ms,gpu_scene_ms,gpu_props_ms,late,props_load_ms,props_gl_ms,props_flush_ms,props_tex_ms,stage_polys,stage_bright,props_drawn,soft_ms,soft_prims\n");
         s_notes = 0;
-        LOG("perf: %s", path);
+        LOG("perf: %s", name);
     }
 }
 
 /* At each vsync, before it waits: the frame that just ended is closed. BUDGET is the vsync's period in ms */
 void perf_enter(double budget) {
+    static int first = 1;
     double t = now_ms();
 
+    if (first) {
+        first = 0;
+        perf_mark("the game's first vsync");
+    }
     s_budget = budget;
     if (!perf_on()) {
         stop();

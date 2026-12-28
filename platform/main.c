@@ -232,6 +232,7 @@ int main(int argc, char **argv) {
     char exe[1100];
 
     install_crash_handler();
+    SDL_GetTicks(); /* SDL's clock starts at its first call: perf_mark's times count from here */
     read_ini(1);
     if (env != NULL) {
         snprintf(s_data, sizeof s_data, "%s", env);
@@ -333,6 +334,8 @@ int main(int argc, char **argv) {
     if (argc == 3 && SDL_strcmp(argv[1], "--menu-shot") == 0) {
         return menu_shot(argv[2]);
     }
+    perf_log_start();
+    perf_mark("the options, the mods and the game's tables read");
     native_bladegarurumon_prepare(); /* its model now, not in the first battle's transition */
     postcards_start();
     for (int i = 1; i < argc; i++) {
@@ -388,8 +391,10 @@ int main(int argc, char **argv) {
             g_res_scale = SDL_min(s_scale, 4);
         }
     }
+    perf_mark("the custom models and the postcards");
     if (!load_boot_image() || !video_init(s_scale, s_fullscreen)) {
         return 1;
     }
+    perf_mark("the window and the renderer");
     return psx_main();
 }

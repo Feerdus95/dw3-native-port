@@ -83,6 +83,10 @@ void perf_end(int section);
 void perf_gpu(int section, double ms);
 void perf_note(const char *fmt, ...); /* a comment line in the fight's csv, with the frame */
 void perf_enter(double budget_ms); /* at each vsync */
+FILE *perf_open(const char *name); /* a new file of this run's folder in perf/; NULL with the meter off */
+void perf_log_start(void); /* perf = 1: the log goes to the run's log.txt */
+void perf_mark(const char *what); /* a step of the start done: a line in the log, with the time since the exe's */
+void perf_read(int fid, int sectors, const char *mode, double open_ms, double read_ms, double done_ms); /* a disc read done: a row of reads.csv */
 void perf_reset(void);
 void perf_draw(struct SDL_Renderer *r);
 /* GP0 1D (native.h): images KEY >> 12 at tick KEY & 0xFFF around (x, y),

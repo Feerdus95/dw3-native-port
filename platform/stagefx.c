@@ -253,7 +253,7 @@ static unsigned s_ivbo;
 static int s_ibeg[MAX_IMG], s_icnt[MAX_IMG];
 static Emitter s_em[MAX_EM];
 static int s_nbb, s_nem, s_props_stage = -2;
-static double s_ms_img, s_ms_up; /* props_load's parts, for perf/props_load.txt */
+static double s_ms_img, s_ms_mesh, s_ms_up; /* props_load's parts, for the meter's log */
 
 static double ms_since(uint64_t t) {
     return (double)(SDL_GetPerformanceCounter() - t) * 1000.0 / (double)SDL_GetPerformanceFrequency();
@@ -301,6 +301,7 @@ static int image_named(const char *dir, const char *name) {
     }
     SDL_strlcpy(s_img[s_nimg].path, path, sizeof s_img[s_nimg].path);
     {
+        uint64_t t = SDL_GetPerformanceCounter();
         SDL_Surface *png = SDL_LoadPNG(path);
 
         if (png != NULL) {
@@ -309,11 +310,12 @@ static int image_named(const char *dir, const char *name) {
         } else {
             LOG("props: %s: %s", path, SDL_GetError());
         }
+        s_ms_img += ms_since(t);
     }
     return s_img[s_nimg++].surf != NULL ? s_nimg - 1 : -1;
 }
 
-static int image_of_untimed(const char *dir, Json *o) {
+static int image_of(const char *dir, Json *o) {
     Json *v = json_get(o, "image");
 
     return v != NULL && v->type == 's' ? image_named(dir, v->str) : -1;
@@ -505,6 +507,7 @@ static int mesh_named(const char *dir, const char *name) {
     int i;
     Mesh *m;
     char *text;
+    uint64_t t;
 
     if (name == NULL || SDL_strchr(name, '/') || SDL_strchr(name, '\\') || SDL_strstr(name, "..")) {
         return -1;
@@ -518,7 +521,7 @@ static int mesh_named(const char *dir, const char *name) {
     if (s_nmesh == MAX_MESH) {
         return -1;
     }
-    m = &s_mesh[s_nmesh];
+    m = &s_mesh[s_nmesh], t = SDL_GetPerformanceCounter();
     SDL_strlcpy(m->path, path, sizeof m->path);
     if ((text = SDL_LoadFile(path, NULL)) != NULL) {
         m->v = obj_parse(text, &m->n);
@@ -535,6 +538,7 @@ static int mesh_named(const char *dir, const char *name) {
         m->miny = lo, m->h = SDL_max(hi - lo, 1e-3f);
     }
     s_nmesh++;
+    s_ms_mesh += ms_since(t);
     return m->v != NULL ? s_nmesh - 1 : -1;
 }
 
@@ -563,6 +567,7 @@ static void models_free(void) {
 
 /* After the stage's models are read: grouped by mesh and image, and uploaded */
 static void models_upload(void) {
+    uint64_t t = SDL_GetPerformanceCounter();
     PModel *tab;
     char done[MAX_MD];
     int i, j, at = 0;
@@ -594,6 +599,7 @@ static void models_upload(void) {
         }
     }
     s_mvbo = gfx_buf_make(tab, (unsigned long)s_nmd * sizeof *tab);
+    s_ms_up += ms_since(t);
     SDL_free(tab);
 }
 
@@ -616,14 +622,6 @@ static void models_draw(float bright, int ox, int oy, int x1, int y1, int x2, in
         }
         gfx_props_model(s_img[g->img].surf, &s_img[g->img].tex, &m->g, m->miny, m->h, s_mvbo, g->first, g->count, &cam, x1, y1, x2, y2, s_pfog_on ? s_pfog : NULL);
     }
-}
-
-static int image_of(const char *dir, Json *o) {
-    uint64_t t = SDL_GetPerformanceCounter();
-    int r = image_of_untimed(dir, o);
-
-    s_ms_img += ms_since(t);
-    return r;
 }
 
 
@@ -918,21 +916,18 @@ static int cache_load(int id, const char *dir, const char *json_path) {
         return 0; /* the caller starts over from the JSON */
     }
     if (s_inst != NULL && s_nbb > 0) {
+        uint64_t t = SDL_GetPerformanceCounter();
+
         s_ivbo = gfx_inst_make(s_inst, s_nbb);
+        s_ms_up += ms_since(t);
     }
     models_upload();
     return 1;
 }
 
 static void props_load_log(int id, uint64_t t0, const char *from) {
-    char line[1200];
-    FILE *f;
-
-    SDL_snprintf(line, sizeof line, "%sperf/props_load.txt", SDL_GetBasePath());
-    f = perf_on() ? fopen(line, "a") : NULL;
-    if (f != NULL) {
-        fprintf(f, "stage %d from %s: %d billboards, %d emitters, %d models: %.1f ms (images %.1f, card upload %.1f)\n", id, from, s_nbb, s_nem, s_nmd, ms_since(t0), s_ms_img, s_ms_up);
-        fclose(f);
+    if (perf_on()) {
+        LOG("props: stage %d from %s: %d billboards, %d emitters, %d models: %.1f ms (images %.1f, models %.1f, card upload %.1f)", id, from, s_nbb, s_nem, s_nmd, ms_since(t0), s_ms_img, s_ms_mesh, s_ms_up);
     }
 }
 
@@ -943,7 +938,7 @@ static void props_load(int id) {
     int i;
     uint64_t t0 = SDL_GetPerformanceCounter();
 
-    s_ms_img = s_ms_up = 0;
+    s_ms_img = s_ms_mesh = s_ms_up = 0;
     {
         uint64_t tu = SDL_GetPerformanceCounter();
 

@@ -128,7 +128,7 @@ don't see them either: copy your `saves/` folder before updating.
 | Enter | Start |
 | Backspace | Select |
 | F11 or Alt+Enter | Fullscreen |
-| F10 | Performance meter in fights (`perf = 1` starts it on); writes `perf/battle_<time>.csv` |
+| F10 | Performance meter in fights (`perf = 1` starts it on); writes `battle_<time>.csv` in `perf/`, in a folder per run, with `reads.csv` (the disc reads) and, with `perf = 1`, `log.txt` |
 | Tab (gamepad: R3) | Fast forward: x2, x3, x5, off |
 | Esc (gamepad: Back) | Options menu |
 

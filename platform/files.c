@@ -243,7 +243,6 @@ void native_read_file(int fid, int sector, int count, void *dst) {
    One at a time, as the game's reader is: a thread reads, the game's thread opens the file and finishes the request.
    With dstorage.dll beside the exe, DirectStorage reads (dstorage.c); without it, or if it fails, the thread reads with plain file reads. */
 static struct { FILE *f; char path[1200]; int ds, fid, sector, count; void *dst; Uint64 t0, t1; double open_ms, read_ms; } s_req;
-static FILE *s_log; /* perf = 1: perf/reads.csv, a row per disc read */
 static SDL_Semaphore *s_wake;
 static SDL_AtomicInt s_rstate; /* 0 nothing asked, 1 reading, 2 read */
 
@@ -339,19 +338,7 @@ int native_read_done(void) {
         return 0;
     }
     if (SDL_GetAtomicInt(&s_rstate) == 2 && g_perf) {
-        if (s_log == NULL) {
-            char path[1200];
-
-            SDL_snprintf(path, sizeof path, "%sperf/reads.csv", SDL_GetBasePath());
-            s_log = fopen(path, "w");
-        }
-        if (s_log != NULL && ftell(s_log) == 0) {
-            fprintf(s_log, "ticks_ms,file,sectors,mode,open_ms,read_ms,done_after_ms\n");
-        }
-        if (s_log != NULL) {
-            fprintf(s_log, "%llu,%d,%d,%s,%.2f,%.2f,%.2f\n", (unsigned long long)SDL_GetTicks(), s_req.fid, s_req.count, s_req.ds ? "ds" : "async", s_req.open_ms, s_req.read_ms, ms_since(s_req.t0));
-            fflush(s_log);
-        }
+        perf_read(s_req.fid, s_req.count, s_req.ds ? "ds" : "async", s_req.open_ms, s_req.read_ms, ms_since(s_req.t0));
     }
     SDL_SetAtomicInt(&s_rstate, 0);
     return 1;
