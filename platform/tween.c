@@ -870,6 +870,32 @@ static double s_slot;            /* when the next picture is drawn (ns) */
 static double s_last_at;         /* and the last one */
 static int s_left;               /* how many pictures this tick may still show */
 
+/* Fast forward leaves the screen's queue full, and it stays so: as many pictures go in as come out, each waiting for a vsync, with no time
+   to spare for a tick that draws more. When over WINDOW pictures the game waited for less than a quarter of the time, one is left out and
+   its place in the queue stays free. TRIES times at most, until there is time again: a slow machine would only lose pictures */
+#define WINDOW 12
+#define TRIES 3
+static uint64_t s_window; /* since when these are counted */
+static double s_spare;    /* the time waited in it (ns) */
+static int s_seen, s_tries;
+
+void tween_spare(uint64_t ns) {
+    s_spare += (double)ns;
+}
+
+static int leave_out(void) {
+    uint64_t now = SDL_GetTicksNS();
+    int full;
+
+    if (++s_seen < WINDOW) {
+        return 0;
+    }
+    full = s_spare < (double)(now - s_window) * 0.25;
+    s_seen = 0, s_spare = 0, s_window = now;
+    s_tries = full ? s_tries : 0;
+    return full && s_tries < TRIES && ++s_tries;
+}
+
 double tween_screen_hz(void) {
     static double hz = 60;
     static uint64_t asked;
@@ -1008,9 +1034,12 @@ static void run(int due) {
         if (s_slot > now) {
             perf_begin(PF_WAIT);
             SDL_DelayPrecise((uint64_t)(s_slot - now));
+            tween_spare((uint64_t)(s_slot - now));
             perf_end(PF_WAIT);
         }
-        picture(s_slot);
+        if (!leave_out()) {
+            picture(s_slot);
+        }
         s_slot += each, s_left--;
         if (due) {
             return;
@@ -1054,6 +1083,7 @@ void tween_vsync(uint64_t from, uint64_t until, int plain, int late) {
     if (s_on != (g_display_fps != 0 && !plain && !s_dead)) {
         s_on = !s_on;
         s_nnext = 0;
+        s_window = from, s_spare = 0, s_seen = s_tries = 0;
         tween_reset();
         if (s_on) {
             gte_motion_enable();

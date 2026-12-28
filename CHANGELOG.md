@@ -14,7 +14,8 @@
 - The first fight no longer stutters while it loads: with the game on a hard disk, its small files are read ahead in the background, and
   DLSS is made ready on the first screens instead of in the fight.
 - 16:9 with DLSS or FSR 3.1: no more thin black vertical lines on the field as you walk.
-- With `display_fps` on, the game no longer runs at half its speed for a while after fast forward.
+- With `display_fps` on, the game no longer runs at half its speed for a while after fast forward, nor keeps late frames where
+  there are many characters.
 
 ## v2.8.0
 

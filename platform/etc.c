@@ -115,6 +115,7 @@ static void vblank(void) {
         } else if (now < s_next_ns) {
             perf_begin(PF_WAIT);
             SDL_DelayPrecise(s_next_ns - now);
+            tween_spare(s_next_ns - now);
             perf_end(PF_WAIT);
         }
         s_next_ns += period_ns();
