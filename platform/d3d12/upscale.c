@@ -20,6 +20,7 @@ static void depth_keep(Tex *to, int rtv, int *valid, int org[2]) {
     const float k[12] = {0, 0, 1, 1};
 
     *valid = 0;
+    DXS.fight_3d = 1;
     if ((!DXS.data_depth && !stagefx_uses_depth()) || s == 0 || to->r == NULL || !g_depth || DXS.pso_dkeep == NULL || box[2] <= 0 || box[3] <= 0) {
         return;
     }

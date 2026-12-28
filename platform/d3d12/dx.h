@@ -86,6 +86,7 @@ struct DxState {
     Tex f3; /* FSR 3.1's output at the size of the window's picture (a UAV) */
     int f3_w, f3_h, do_f3, f3_prev, f3_state, f3_warm; /* f3_warm: 1 while DLSS runs on a picture it isn't for, only to be made before a fight needs it, 2 once done */
     int p_w, p_h, fsr_w, fsr_h, smaa_tried, frame_3d; /* DXS.frame_3d: this frame has 3D in it */
+    int fight_3d; /* a fight's stage or fighters' table was drawn since the last frame shown: 3D, whatever depths the GTE gave its points */
     ID3D12GraphicsCommandList *list;
     ID3D12RootSignature *main_root, *blit_root;
     ID3D12PipelineState *pso_present, *pso_copy, *pso_copyn, *pso_over, *pso_blur, *pso_dark, *pso_img, *pso_imgn, *pso_add, *pso_mask[2]; /* the mask's: without and with the depth test */

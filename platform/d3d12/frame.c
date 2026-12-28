@@ -21,7 +21,7 @@ static void movie_rgba(const PSX_RECT *d) {
 /* The frame: the display area of the copy (or the 1x VRAM's 24-bit movie) letterboxed to 4:3, then the menu (a 1280x960 RGBA surface, or NULL) */
 void dx_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
     PSX_RECT d = g_disp.disp;
-    int w, h, vp[4], menu_vp[4], game, movie, i, slot = S_RT;
+    int w, h, vp[4], menu_vp[4], game, movie, i, slot = S_RT, by_z, fight;
     float puv[4] = {0, 0, 1, 1};
     int aw = gte_widescreen() ? 16 : 4, ah = gte_widescreen() ? 9 : 3;
     UINT bi;
@@ -49,7 +49,19 @@ void dx_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
             stagefx_frame(); /* (with display_fps, once a tick: tween.c) */
         }
     }
-    DXS.frame_3d = DXS.zframe > 0;
+    /* 3D by the depths the GTE gave, or a fight's tables drawn: the upscaler and its data are for every frame of a fight, also one whose points
+       had no depth (the picture went from DLSS to SMAA and back within a fight) */
+    by_z = DXS.zframe > 0, fight = DXS.fight_3d;
+    DXS.frame_3d = by_z || fight;
+    if (fight) { /* which of the two a fight's frames are 3D by, when it changes */
+        static int was = -1, said;
+
+        if (by_z != was && said < 16) {
+            said++;
+            SDL_Log("d3d12: a fight's frame: depths from the GTE %d", by_z);
+        }
+        was = by_z;
+    }
     DXS.mv_clear = 1; /* (the motion of the next frame starts from nothing) */
     if (DXS.data_mshow) {
         static int shown_org[4] = {-1, -1, -1, -1};
@@ -69,7 +81,7 @@ void dx_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
         DXS.mv_org_set = 0, DXS.mv_area = 0;
     }
     DXS.zfar = !DXS.fog_on || DXS.zframe <= 0 ? 0 : DXS.zfar > 0 ? DXS.zfar + (DXS.zframe - DXS.zfar) * (1 - SDL_powf(0.8f, tween_step())) : DXS.zframe;
-    DXS.fog_on = 0, DXS.zframe = 0;
+    DXS.fog_on = 0, DXS.zframe = 0, DXS.fight_3d = 0;
     DXS.jit_used[0] = DXS.jit_px[0], DXS.jit_used[1] = DXS.jit_px[1];
     if (DXS.data_jitter && DXS.fsr3 && !DXS.dlss && fx_loaded()) { /* FSR 3.1's own sequence */
         fx_jitter_now(++DXS.jit_n, &DXS.jit_px[0], &DXS.jit_px[1]);
