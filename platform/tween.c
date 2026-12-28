@@ -1005,7 +1005,9 @@ static void run(int due) {
             return;
         }
         if (s_slot > now) {
+            perf_begin(PF_WAIT);
             SDL_DelayPrecise((uint64_t)(s_slot - now));
+            perf_end(PF_WAIT);
         }
         picture(s_slot);
         s_slot += each;
@@ -1024,7 +1026,9 @@ void native_tween_end(void) {
     s_ready = s_b->ok && s_b->ncmd > 0 && s_a->ok && s_a->tick + 1 == s_b->tick && s_a->area.w == s_b->area.w && s_a->area.h == s_b->area.h &&
               s_a->area.x == s_front.disp.x && s_a->area.y == s_front.disp.y;
     if (s_ready) {
+        perf_begin(PF_TWEEN);
         match();
+        perf_end(PF_TWEEN);
     }
     run(1);
 }

@@ -1,6 +1,6 @@
-/* The battle's performance meter (F10, or perf = 1 in native.ini): only while a
-   fight runs. A corner graph of the last frames, stacked by where the time
-   went, and every frame of the fight in battle_<time>.csv, so a drop can
+/* The performance meter (F10, or perf = 1 in native.ini): only in a fight or on
+   the field. A corner graph of the last frames, stacked by where the time
+   went, and every frame in battle_<time>.csv or field_<time>.csv, so a drop can
    be found afterwards by its frame. Each run of the game has its own folder,
    perf/<date>-<time>/, with its disc reads and its log too. Times are CPU (the game's code, the
    drawing of the frame, the swap, the wait for the next vsync) and, from the
@@ -18,7 +18,7 @@
 #define BINS 400 /* the histogram of the fight's frames: 0.5 ms each */
 
 typedef struct {
-    float interval, game, draw, props, present, wait, gpu, gpu_props, pload, pgl, pflush, ptex, spoly, bright, pdraw, soft, soft_n;
+    float interval, game, draw, props, present, wait, gpu, gpu_props, pload, pgl, pflush, ptex, spoly, bright, pdraw, soft, soft_n, tween;
     int late;
 } PerfRec;
 
@@ -118,8 +118,16 @@ static double now_ms(void) {
     return (double)SDL_GetPerformanceCounter() * 1000.0 / (double)SDL_GetPerformanceFrequency();
 }
 
+int getMode(void); /* main/game/state.c */
+
+static const char *place(void) {
+    int m = getMode() >> 8;
+
+    return gte_in_battle() ? "battle" : m == 2 || m == 3 ? "field" : NULL;
+}
+
 int perf_on(void) {
-    return g_perf && gte_in_battle();
+    return g_perf && place() != NULL;
 }
 
 void perf_begin(int s) {
@@ -139,7 +147,9 @@ void perf_gpu(int s, double ms) {
     s_acc[s] += ms;
 }
 
-/* The fight is over (or the meter off): the csv closed with what the fight came to */
+static const char *s_place; /* the csv being written: a fight's or the field's */
+
+/* The fight is over, the field left (or the meter off): the csv closed with what it came to */
 static void stop(void) {
     if (s_count > 0) {
         int i, seen = 0, p99 = 0;
@@ -150,7 +160,7 @@ static void stop(void) {
                 p99 = i + 1;
             }
         }
-        LOG("perf: fight of %d frames: average %.1f ms, 99%% under %.1f ms, worst %.1f ms, %d late", s_count, s_sum / s_count, p99 * 0.5, s_max, s_late);
+        LOG("perf: %s of %d frames: average %.1f ms, 99%% under %.1f ms, worst %.1f ms, %d late", s_place, s_count, s_sum / s_count, p99 * 0.5, s_max, s_late);
         if (s_csv != NULL) {
             fprintf(s_csv, "# frames %d, average %.2f ms, 99%% under %.1f ms, worst %.2f ms, late %d\n", s_count, s_sum / s_count, p99 * 0.5, s_max, s_late);
         }
@@ -172,11 +182,11 @@ void perf_reset(void) {
 static void open_csv(void) {
     char name[64];
 
-    SDL_snprintf(name, sizeof name, "battle_%llu.csv", (unsigned long long)SDL_GetTicks());
+    SDL_snprintf(name, sizeof name, "%s_%llu.csv", s_place, (unsigned long long)SDL_GetTicks());
     s_csv = perf_open(name);
     if (s_csv != NULL) {
         fprintf(s_csv, "# budget %.2f ms; late: the frame took over 1.2 budgets; gpu times arrive ~3 frames late\n", s_budget);
-        fprintf(s_csv, "frame,interval_ms,game_ms,draw_ms,props_cpu_ms,present_ms,wait_ms,gpu_scene_ms,gpu_props_ms,late,props_load_ms,props_gl_ms,props_flush_ms,props_tex_ms,stage_polys,stage_bright,props_drawn,soft_ms,soft_prims\n");
+        fprintf(s_csv, "frame,interval_ms,game_ms,draw_ms,props_cpu_ms,present_ms,wait_ms,gpu_scene_ms,gpu_props_ms,late,props_load_ms,props_gl_ms,props_flush_ms,props_tex_ms,stage_polys,stage_bright,props_drawn,soft_ms,soft_prims,tween_ms,speed,display_fps,fsr\n");
         s_notes = 0;
         LOG("perf: %s", name);
     }
@@ -192,10 +202,13 @@ void perf_enter(double budget) {
         perf_mark("the game's first vsync");
     }
     s_budget = budget;
-    if (!perf_on()) {
+    if (!perf_on() || s_place != place()) {
         stop();
         perf_reset();
-        return;
+        s_place = place();
+        if (!perf_on()) {
+            return;
+        }
     }
     if (s_prev_enter > 0) {
         PerfRec r;
@@ -206,7 +219,7 @@ void perf_enter(double budget) {
         r.gpu = (float)s_acc[PF_GPU], r.gpu_props = (float)s_acc[PF_GPU_PROPS];
         r.pload = (float)s_acc[PF_PLOAD], r.pgl = (float)s_acc[PF_PGL], r.pflush = (float)s_acc[PF_PFLUSH], r.ptex = (float)s_acc[PF_PTEX];
         r.spoly = (float)s_acc[PF_SPOLY], r.bright = (float)s_acc[PF_BRIGHT], r.pdraw = (float)s_acc[PF_PDRAW];
-        r.soft = (float)s_acc[PF_SOFT], r.soft_n = (float)s_acc[PF_SOFT_N];
+        r.soft = (float)s_acc[PF_SOFT], r.soft_n = (float)s_acc[PF_SOFT_N], r.tween = (float)s_acc[PF_TWEEN];
         r.game = (float)SDL_max(r.interval - r.draw - r.present - r.wait, 0.0);
         r.late = r.interval > budget * 1.2;
         s_ring[s_count % RING] = r;
@@ -214,7 +227,8 @@ void perf_enter(double budget) {
             open_csv();
         }
         if (s_csv != NULL) {
-            fprintf(s_csv, "%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%.2f,%.2f,%.2f,%.2f,%.0f,%.0f,%.0f,%.2f,%.0f\n", s_count, r.interval, r.game, r.draw, r.props, r.present, r.wait, r.gpu, r.gpu_props, r.late, r.pload, r.pgl, r.pflush, r.ptex, r.spoly, r.bright, r.pdraw, r.soft, r.soft_n);
+            fprintf(s_csv, "%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%.2f,%.2f,%.2f,%.2f,%.0f,%.0f,%.0f,%.2f,%.0f,%.2f,%d,%d,%d\n", s_count, r.interval, r.game, r.draw, r.props, r.present, r.wait, r.gpu, r.gpu_props, r.late, r.pload, r.pgl, r.pflush, r.ptex, r.spoly, r.bright, r.pdraw, r.soft, r.soft_n,
+                    r.tween, g_ff_speed, g_display_fps, g_fsr);
         }
         ms = r.interval;
         s_hist[SDL_clamp((int)(ms * 2), 0, BINS - 1)]++;
