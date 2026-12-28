@@ -216,7 +216,7 @@ static void open_csv(void) {
     SDL_snprintf(name, sizeof name, "%s_%llu.csv", s_place, (unsigned long long)SDL_GetTicks());
     s_csv = perf_open(name);
     if (s_csv != NULL) {
-        fprintf(s_csv, "# budget %.2f ms; late: the frame took over 1.2 budgets; gpu times arrive ~3 frames late\n", s_budget);
+        fprintf(s_csv, "# budget %.2f ms; late: the frame's work took over a budget (1.2 if it had no time to wait); gpu times arrive ~3 frames late\n", s_budget);
         fprintf(s_csv, "frame,interval_ms,game_ms,draw_ms,props_cpu_ms,present_ms,wait_ms,gpu_scene_ms,gpu_props_ms,late,props_load_ms,props_gl_ms,props_flush_ms,props_tex_ms,stage_polys,stage_bright,props_drawn,soft_ms,soft_prims,tween_ms,speed,display_fps,fsr,gpu_post_ms,gpu_mhz,gpu_load\n");
         s_notes = 0;
         LOG("perf: %s", name);
@@ -252,7 +252,9 @@ void perf_enter(double budget) {
         r.spoly = (float)s_acc[PF_SPOLY], r.bright = (float)s_acc[PF_BRIGHT], r.pdraw = (float)s_acc[PF_PDRAW];
         r.soft = (float)s_acc[PF_SOFT], r.soft_n = (float)s_acc[PF_SOFT_N], r.tween = (float)s_acc[PF_TWEEN];
         r.game = (float)SDL_max(r.interval - r.draw - r.present - r.wait, 0.0);
-        r.late = r.interval > budget * 1.2;
+        /* one that waited for its vsync began on time, and is late if its work didn't fit before the next: the interval alone also grows
+           when a frame has only more to do than the one before */
+        r.late = r.wait > 0 ? r.interval - r.wait > budget : r.interval > budget * 1.2;
         s_ring[s_count % RING] = r;
         if (s_csv == NULL && s_count == 0) {
             open_csv();
