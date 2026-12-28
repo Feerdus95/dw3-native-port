@@ -119,7 +119,7 @@
 +    roulette.pending = g_gym_roulette;
 +}
 +
-+/* what the partner does on the frame before the outcome: 0 goes on, 1 waits there, 2 begins again (X not pressed yet), */
++/* what the partner does on the frame before the outcome: 0 goes on, 1 waits there, 2 hits again (X not pressed yet), */
 +s32 native_gym_roulette_holds(void) {
 +    if (!roulette.pending && roulette.state == ROULETTE_OFF) {
 +        return 0;
@@ -187,12 +187,12 @@
 +    return delta;
 +}
 +
-+/* While the try waits on the roulette: a zoom on the partner, in and out as a heartbeat (the bonus one deeper and
++/* While the strip falls, X pressed: a zoom on the partner, in and out as a heartbeat (the bonus one deeper and
 +   faster). Returns their scale, ONE to put them back, 0 to leave them */
 +s32 native_gym_roulette_zoom(void) {
 +    s32 t, amp, period;
 +
-+    if (roulette.state == ROULETTE_SPIN || roulette.state == ROULETTE_SLOW || roulette.state == ROULETTE_LANDED) {
++    if (roulette.state == ROULETTE_SLOW) {
 +        if (roulette.zoomed == 0) {
 +            roulette.zoomed = GFX.funcs.getTime();
 +        }
