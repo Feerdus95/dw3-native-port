@@ -194,6 +194,10 @@ void gfx_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
     s_gfx->present(menu, fresh, shot);
 }
 
+void gfx_frame_wait(void) {
+    s_gfx->frame_wait();
+}
+
 void gfx_battle_fog(int r, int g, int b) {
     tween_rec_fog(r, g, b);
     s_gfx->battle_fog(r, g, b);

@@ -1,6 +1,8 @@
 /* The Direct3D 12 renderer's device: the queue, the frames in flight, resources and their states, the GPU's timestamps, set up */
 #include "dx.h"
 
+/* the swap chain's, the same at its creation and at every resize */
+#define SWAP_FLAGS (DXGI_SWAP_CHAIN_FLAG_FRAME_LATENCY_WAITABLE_OBJECT | (DXS.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0))
 #define DXS_INIT {.semi = -1, .clip = {0, 0, 1023, 511}, .mask_box = {VRAM_W, VRAM_H, -1, -1}, .depth_used = 1}
 SDL_COMPILE_TIME_ASSERT(dx_release_lists, FRAMES == 2 && FIF == 2); /* (dx_release names back[0..1] and s_alloc[0..1]) */
 
@@ -11,6 +13,29 @@ static ID3D12Fence *s_fence;
 static HANDLE s_event;
 
 static UINT64 s_fence_value;
+
+/* The swap chain keeps one picture waiting for the screen, no more (its frame latency is 1, with a handle signalled when there is room):
+   with the default three, a hitch or fast forward left the queue full for good, each present blocked until a vsync, and the game ran
+   with no time to spare and three pictures behind. A picture's turn is waited for once, before the tick's work (etc.c) or else before
+   its present. A window no one sees is never given its turn: after a wait that ends by itself, the next ones aren't tried for a while */
+static HANDLE s_turn;
+static int s_waited, s_deaf;
+
+void dx_frame_wait(void) {
+    if (s_turn == NULL || s_waited || !g_vsync || (g_vrr && DXS.tearing)) { /* (without vsync a present never waits) */
+        return;
+    }
+    s_waited = 1;
+    if (s_deaf > 0) {
+        s_deaf--;
+    } else if (WaitForSingleObject(s_turn, 100) != WAIT_OBJECT_0) {
+        s_deaf = 30;
+    }
+}
+
+void dx_presented(void) {
+    s_waited = 0;
+}
 
 static void wait_idle(void) {
     if (s_queue == NULL || s_fence == NULL) {
@@ -294,6 +319,10 @@ static void dx_release(void) {
     if (s_event != NULL) {
         CloseHandle(s_event);
     }
+    if (s_turn != NULL) {
+        CloseHandle(s_turn);
+    }
+    s_turn = NULL, s_waited = s_deaf = 0;
     s_event = NULL, s_fence_value = 0, s_qptr = NULL;
     SDL_memset(s_slot_fence, 0, sizeof s_slot_fence);
     SDL_free(DXS.batch);
@@ -397,12 +426,17 @@ int dx_init(SDL_Window *window) {
             DXS.tearing = OK(IDXGIFactory5_CheckFeatureSupport(f5, DXGI_FEATURE_PRESENT_ALLOW_TEARING, &can, sizeof can)) && can;
             IDXGIFactory5_Release(f5);
         }
-        scd.Flags = DXS.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0;
+        scd.Flags = SWAP_FLAGS;
     }
     if (!OK(IDXGIFactory4_CreateSwapChainForHwnd(fac, (IUnknown *)s_queue, hwnd, &scd, NULL, NULL, &sc)) ||
         !OK(IDXGISwapChain1_QueryInterface(sc, &IID_IDXGISwapChain3, (void **)&DXS.swap))) {
         SDL_Log("d3d12: no swap chain");
         goto fail;
+    }
+    IDXGISwapChain3_SetMaximumFrameLatency(DXS.swap, 1);
+    s_turn = IDXGISwapChain3_GetFrameLatencyWaitableObject(DXS.swap);
+    if (s_turn == NULL) {
+        SDL_Log("d3d12: the swap chain has no handle to wait for");
     }
     t_swap = SDL_GetTicksNS();
     IDXGIFactory4_MakeWindowAssociation(fac, hwnd, DXGI_MWA_NO_ALT_ENTER);
@@ -536,7 +570,7 @@ void dx_resize(int w, int h) {
         ID3D12Resource_Release(DXS.back[i]);
     }
     DXS.w = w, DXS.h = h;
-    IDXGISwapChain3_ResizeBuffers(DXS.swap, FRAMES, (UINT)w, (UINT)h, DXGI_FORMAT_R8G8B8A8_UNORM, DXS.tearing ? DXGI_SWAP_CHAIN_FLAG_ALLOW_TEARING : 0);
+    IDXGISwapChain3_ResizeBuffers(DXS.swap, FRAMES, (UINT)w, (UINT)h, DXGI_FORMAT_R8G8B8A8_UNORM, SWAP_FLAGS);
     backbuffers();
 }
 

@@ -50,16 +50,15 @@ static void (*s_scene)(float x); /* the 3D drawn instead of the two polygons */
 static void (*s_look)(void);     /* and what its pictures between ticks must be */
 static float s_place[2]; /* where the moving one is, in each buffer */
 
-/* a 60 Hz screen with vsync: two pictures wait in its queue, one more holds the game until one of them is shown */
+/* a 60 Hz screen with vsync: one picture waits for its vsync (the swap chain's frame latency, d3d12/device.c), another holds the game
+   until that one is shown */
 #define VSYNC 16666667ull
-static int s_queue;           /* the screen has it */
-static Uint64 s_out[2];       /* when the last two are shown */
+static int s_queue;   /* the screen has it */
+static Uint64 s_out;  /* when the last one is shown */
 
 static void queue_picture(void) {
-    Uint64 at = SDL_max((s_clock / VSYNC + 1) * VSYNC, s_out[1] + VSYNC);
-
-    s_clock = SDL_max(s_clock, s_out[0]);
-    s_out[0] = s_out[1], s_out[1] = at;
+    s_clock = SDL_max(s_clock, s_out);
+    s_out = (s_clock / VSYNC + 1) * VSYNC;
 }
 
 void present_frame(void) {
@@ -254,42 +253,29 @@ static void band_look(void) {
     }
 }
 
-/* back from fast forward, the screen's queue full: how long 60 ticks at 60 a second take, by etc.c's clock, from the 30th on.
-   PHASE: where in the screen's vsync the pictures fall. SKIP: a picture may be left out to make room in the queue. *shown: the pictures
-   in them; s_free: how much of the last 30 ticks the game had to spare, 0 to 1 */
-static double s_free;
-
-static double after_ff(double phase, int late, int skip, int *shown) {
+/* back from fast forward, a picture waiting in the screen and the game BEHIND ms: how long 60 ticks at 60 a second take, by etc.c's
+   clock, from the 30th on. PHASE: where in the screen's vsync the pictures fall. *shown: the pictures in them */
+static double after_ff(double phase, int late, int behind, int *shown) {
     DISPENV d[2] = {{{0, 0, 320, 240}}, {{0, 256, 320, 240}}};
-    Uint64 next = 0, t0 = 0, t1 = 0;
-    double spare = 0;
+    Uint64 next = 0, t0 = 0;
     int i;
 
     s_clock = (s_clock / VSYNC + 100) * VSYNC;
-    s_out[0] = s_clock + VSYNC, s_out[1] = s_out[0] + VSYNC;
+    s_out = s_clock + VSYNC;
     s_slot = (double)s_clock + phase * VSYNC;
-    s_window = s_clock, s_spare = 0, s_seen = 0, s_tries = skip ? 0 : TRIES;
     for (i = 0; i < 90; i++) {
         uint32_t pk[2] = {0, 0};
-
-        double had = s_spare;
-        int seen = s_seen;
 
         if (i > 0) {
             tween_wait();
         }
-        if (next > s_clock) {
-            tween_spare(next - s_clock);
-        }
-        spare = i <= 60 ? 0 : spare + (s_seen < seen ? s_spare : s_spare - had); /* (a new window began: what it has) */
         if (next == 0 || s_clock > next + 100000000) {
-            next = s_clock;
+            next = s_clock - (next == 0 ? (Uint64)behind * 1000000 : 0);
         }
         s_clock = SDL_max(s_clock, next), next += VSYNC;
         if (i == 30) {
             t0 = s_clock, s_shown = 0;
         }
-        t1 = i == 60 ? s_clock : t1;
         s_front_buf = !s_front_buf, g_disp = d[s_front_buf];
         tween_vsync(s_clock, next > s_clock ? next : s_clock + VSYNC, 0, late && next <= s_clock);
         s_clock += 1000000;
@@ -299,62 +285,26 @@ static double after_ff(double phase, int late, int skip, int *shown) {
         tween_packet(&pk[1]), poly(200, s_b->area.y + 90.0f, 64);
         native_tween_end();
     }
-    *shown = s_shown, s_free = spare / (double)(s_clock - t1);
+    *shown = s_shown;
     return (double)(s_clock - t0) / 1e6 / 60;
-}
-
-/* the same without display_fps, one picture a tick (etc.c's vblank), the queue filled by a hitch: how much of its time the game has to
-   spare a second later */
-static double plain(int skip) {
-    Uint64 next, t0 = 0;
-    double spare = 0;
-    int i;
-
-    s_clock = (s_clock / VSYNC + 100) * VSYNC;
-    s_out[0] = s_clock + VSYNC, s_out[1] = s_out[0] + VSYNC, next = s_clock;
-    s_window = s_clock, s_spare = 0, s_seen = 0, s_tries = skip ? 0 : TRIES;
-    for (i = 0; i < 90; i++) {
-        if (s_clock < next) {
-            tween_spare(next - s_clock), spare += i > 60 ? (double)(next - s_clock) : 0;
-            s_clock = next;
-        }
-        t0 = i == 60 ? s_clock : t0;
-        next += VSYNC;
-        if (!tween_leave_out()) {
-            queue_picture();
-        }
-        s_clock += 3000000; /* the game's tick */
-    }
-    return spare / (double)(s_clock - t0);
 }
 
 static void full_queue(void) {
     int i, shown;
-    double slow = 0, least = 1;
 
     s_scene = NULL, s_look = NULL, s_queue = 1;
     g_vsync = 1, g_vrr = 0, g_display_fps = 1, s_mode.refresh_rate = 60;
     s_clock += 2000000000; /* the rate is asked again */
     for (i = 0; i < 20; i++) {
-        double ms, was = after_ff(i / 20.0, 0, 0, &(int){0});
+        double ms = after_ff(i / 20.0, 1, 0, &shown);
 
-        slow = SDL_max(slow, was);
-        after_ff(i / 20.0, 1, 0, &shown), least = SDL_min(least, s_free);
-        ms = after_ff(i / 20.0, 1, 1, &shown);
-        check(s_free > 0.2, "of its time the game has to spare a second after fast forward", s_free);
         check(ms < 17.5, "a tick after fast forward, in ms", ms);
         check(shown >= 50, "pictures in 60 ticks after fast forward", shown);
+        /* 90 ms behind: the late ticks show a picture every other one and the game is back at its clock by the 30th tick */
+        ms = after_ff(i / 20.0, 1, 90, &shown);
+        check(ms < 17.0, "a tick once the game caught up, in ms", ms);
+        check(shown >= 55, "pictures in 60 ticks once the game caught up", shown);
     }
-    check(slow > 25, "the full queue doesn't slow the game without the skip: it isn't tested", slow);
-    check(least < 0.1, "the queue empties by itself: leaving one out isn't tested", least);
-    check(plain(0) < 0.1, "without display_fps the queue empties by itself", plain(0));
-    check(plain(1) > 0.5, "of its time the game has to spare after a hitch without display_fps", plain(1));
-    /* a machine with never a moment to spare loses no more than TRIES */
-    s_tries = s_seen = 0, s_spare = 0, s_window = s_clock;
-    for (i = shown = 0; i < 1000; i++) {
-        s_clock += VSYNC, shown += tween_leave_out();
-    }
-    check(shown == TRIES, "pictures left out on a slow machine", shown);
     s_queue = 0;
 }
 

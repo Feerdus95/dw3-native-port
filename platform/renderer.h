@@ -96,6 +96,9 @@ int gfx_image_update(const struct SDL_Surface *img, unsigned *tex);
 int gfx_props_pixel(const struct SDL_Surface *img, unsigned *tex, int dirty, const PropVtx *v, int n, int x1, int y1, int x2, int y2);
 void gfx_image_free(unsigned *tex); /* the texture of an image that goes, let go; *tex back to 0 */
 void gfx_present(const struct SDL_Surface *menu, int fresh, struct SDL_Surface **shot); /* FRESH 0: MENU as it was the last time given */
+/* Waits until the screen can take the next picture, where the renderer knows (Direct3D 12 with vsync: one picture waits at most, so the
+   game is never a queue of them behind). etc.c asks before a tick's work; a present not asked for waits by itself */
+void gfx_frame_wait(void);
 void gfx_battle_fog(int r, int g, int b); /* a battle's sky drawn, its horizon's colour (gl.c) */
 
 #endif

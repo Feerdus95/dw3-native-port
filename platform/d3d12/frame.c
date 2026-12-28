@@ -218,13 +218,16 @@ void dx_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
         }
     }
     {
-        Uint64 t0 = SDL_GetTicksNS(), pr;
+        Uint64 t0, pr;
 
+        dx_frame_wait(); /* (not waited for yet: display_fps's pictures, a menu's, a screenshot's second one) */
+        t0 = SDL_GetTicksNS();
         if (g_vsync && !(g_vrr && DXS.tearing)) {
             IDXGISwapChain3_Present(DXS.swap, 1, 0);
         } else {
             IDXGISwapChain3_Present(DXS.swap, 0, DXS.tearing ? DXGI_PRESENT_ALLOW_TEARING : 0);
         }
+        dx_presented();
         pr = SDL_GetTicksNS() - t0;
         /* (the effects' warm-up makes one image a frame, ~4.5 ms for a 1280x960 one: not a long frame) */
         if (DXS.wait_ns > 14000000 || DXS.img_ns > 8000000 || pr > 25000000) {

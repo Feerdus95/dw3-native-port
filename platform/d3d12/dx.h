@@ -119,6 +119,7 @@ void dx_list(void);
 int dx_mark(int cat);
 void dx_submit(void);
 void dx_submit_frame(void);
+void dx_presented(void); /* a picture went to the swap chain: the next one waits for its turn again (dx_frame_wait) */
 void dx_release_later(ID3D12Resource *r); /* once the GPU is done with it, without waiting */
 void dx_props_warm(void); /* their pipelines, made at start */
 void dx_ui_warm(void);

@@ -115,8 +115,21 @@ static void vblank(void) {
         } else if (now < s_next_ns) {
             perf_begin(PF_WAIT);
             SDL_DelayPrecise(s_next_ns - now);
-            tween_spare(s_next_ns - now);
             perf_end(PF_WAIT);
+        }
+        if (!tween_on()) { /* (display_fps shows its pictures at their own times) */
+            uint64_t t = SDL_GetTicksNS(), held;
+
+            /* the screen's turn: it still has the last picture when its vsyncs come later than these (59.94 Hz), or after a hitch.
+               Time it holds the game for is not behind, to be caught up: the ticks would come in a burst, each one held in turn,
+               and this clock would never be waited for again */
+            perf_begin(PF_WAIT);
+            gfx_frame_wait();
+            perf_end(PF_WAIT);
+            held = SDL_GetTicksNS() - t;
+            if (held > 1000000) {
+                s_next_ns = t + held;
+            }
         }
         s_next_ns += period_ns();
     }
@@ -137,7 +150,7 @@ static void vblank(void) {
         perf_reset();
     }
     if (s_real) {
-        if (!tween_on() && !tween_leave_out()) {
+        if (!tween_on()) {
             perf_begin(PF_PRESENT);
             present_frame();
             perf_end(PF_PRESENT);

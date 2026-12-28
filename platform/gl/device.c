@@ -78,6 +78,9 @@ int gl_dlss_status(void) {
     return -1;
 }
 
+void gl_frame_wait(void) { /* (the driver's swap holds the game at its own queue) */
+}
+
 int gl_scale(void) {
     return SDL_max(GLS.scale, 1);
 }
