@@ -32,7 +32,10 @@ void model_free_keys(Keys k[4]);
 void model_keep_keys(const int *value, uint8_t *keep, int lo, int hi);
 /* a skeleton's node: {parent + 1, geometry entry, track entry} */
 int model_skeleton(Blob b, uint32_t node, int what);
+/* round(a + d * f) as the Python that made the PSX mod */
+int model_round(int a, int d, double f);
 /* the fighters' file */
+#define MODEL_RECORD 196    /* a partner's FighterInfo, in bytes */
 long model_find_key(const uint8_t *f, long size, int model, uint32_t *end);
 uint8_t *model_insert_record(const uint8_t *f, long size, long *out_size, int model, const uint8_t *rec, int kind);
 
