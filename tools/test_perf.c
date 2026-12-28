@@ -1,6 +1,7 @@
-/* The meter's account of a slow frame (platform/perf.c, with crash.c's look at a thread): the named stretches written under the frame's
+/* The meter's account of a slow frame (platform/perf_spans.c over perf.c, with crash.c's look at a thread): the named stretches written under the frame's
    row, and the watch that says where the game's thread is when a tick of it runs long, but not while it waits. Run by run_tests.py */
 #include "../platform/perf.c"
+#include "../platform/perf_spans.c"
 #include <assert.h>
 
 int g_ff_speed = 1, g_display_fps, g_fsr;

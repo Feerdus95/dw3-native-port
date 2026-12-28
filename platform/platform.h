@@ -90,6 +90,11 @@ void perf_mark(const char *what); /* a step of the start done: a line in the log
 void perf_read(int fid, int sectors, const char *mode, double open_ms, double read_ms, double done_ms); /* a disc read done: a row of reads.csv */
 void perf_reset(void);
 void perf_draw(struct SDL_Renderer *r);
+double perf_now(void); /* perf.c's, for perf_spans.c */
+int perf_waiting(void);
+const char *perf_frames(int *count);
+int perf_slow(int f, double *game);
+void perf_under(int f, const char *text);
 void perf_in(const char *name); /* a named stretch of the game's thread begins, and ends: a slow frame's are written under its row */
 void perf_out(const char *name);
 void native_stall_thread(void); /* crash.c, for the meter: the thread that calls is the one native_stall_where looks at */
