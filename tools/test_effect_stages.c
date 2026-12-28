@@ -19,6 +19,8 @@ const char *data_dir(void) { return s_root; }
 int g_log;
 int g_render_sounds;
 void native_log(const char *fmt, ...) {}
+void perf_in(const char *name) {}
+void perf_out(const char *name) {}
 int gte_widescreen(void) { return 0; }
 int gfx_image_update(const struct SDL_Surface *s, unsigned *tex) { return 0; }
 unsigned native_frame(void) { return 0; }

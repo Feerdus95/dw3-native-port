@@ -179,19 +179,14 @@ static int read_recipe(Json *j, Json *palettes, Recipe *r) {
     return r->effects > 0;
 }
 
-/* The pieces and the recipes, the first time one is asked for with the option on; what is wrong is logged and the game's effects play */
-static void load(void) {
-    static int s_tried;
+/* The pieces and the recipes; what is wrong is logged and the game's effects play */
+static void read_pieces(void) {
     char dir[1024], path[1100];
     JsonInfo ji;
     Json *root, *list;
     Recipe *recipes;
     int i, k, x, y;
 
-    if (s_tried) {
-        return;
-    }
-    s_tried = 1;
     SDL_snprintf(dir, sizeof dir, "%seffects", SDL_GetBasePath());
     if (!SDL_GetPathInfo(dir, NULL)) {
         SDL_snprintf(dir, sizeof dir, "%s../assets/effects", SDL_GetBasePath());
@@ -251,6 +246,18 @@ static void load(void) {
         }
     }
     json_free(root);
+}
+
+/* Once, the first time one is asked for with the option on */
+static void load(void) {
+    static int s_tried;
+
+    if (!s_tried) {
+        s_tried = 1;
+        perf_in("recipes");
+        read_pieces();
+        perf_out("recipes");
+    }
 }
 
 static Uint32 s_rng;

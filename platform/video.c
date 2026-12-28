@@ -137,7 +137,7 @@ SDL_Window *video_window(void) {
     return s_window;
 }
 
-int pump_events(void) {
+static int pump(void) {
     SDL_Event e;
 
     while (SDL_PollEvent(&e)) {
@@ -417,4 +417,14 @@ void present_frame(void) {
     if (n) {
         dump_vram(n, shot);
     }
+}
+
+/* Each vsync (etc.c): the meter's "events", which is also where its watch of the game's tick ends and begins (perf.c) */
+int pump_events(void) {
+    int on;
+
+    perf_in("events");
+    on = pump();
+    perf_out("events");
+    return on;
 }

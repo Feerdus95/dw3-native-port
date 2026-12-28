@@ -80,7 +80,7 @@ void native_vram_keep_reset(void) {
     s_over.w = 0;
 }
 
-int native_vram_keep(char *note, int size) {
+static int vram_keep(char *note, int size) {
     int x, y, n = 0, x1 = VRAM_W, y1 = VRAM_H, x2 = 0, y2 = 0;
 
     if (g_vram == NULL) {
@@ -375,4 +375,13 @@ void DrawOTag(uint32_t *p);
 int ContinueDraw(uint32_t *insaddr, uint32_t *contaddr) {
     DrawOTag(insaddr);
     return 0;
+}
+
+int native_vram_keep(char *note, int size) {
+    int kept;
+
+    perf_in("vram");
+    kept = vram_keep(note, size);
+    perf_out("vram");
+    return kept;
 }

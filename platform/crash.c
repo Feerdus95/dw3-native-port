@@ -75,6 +75,9 @@ static void trace(Trace *t, const CONTEXT *c) {
     }
 }
 
+void perf_in(const char *name); /* perf.c */
+void perf_out(const char *name);
+
 /* The path of name, next to the exe */
 static void beside_exe(wchar_t *path, const wchar_t *name) {
     DWORD n = GetModuleFileNameW(NULL, path, MAX_PATH);
@@ -131,12 +134,14 @@ void native_note(const char *line) {
     char ver[32];
     FILE *f;
 
+    perf_in("note");
     version(ver, sizeof ver);
     beside_exe(path, L"crash.txt");
     if ((f = _wfopen(path, L"a")) != NULL) {
         fprintf(f, "NOTE version %s: %s\n", ver, line);
         fclose(f);
     }
+    perf_out("note");
 }
 
 /* The game's VRAM to vram.bin (1 MB, 16 bits a pixel): it is on the heap, so the dumps leave it out, and it tells broken
@@ -275,4 +280,57 @@ void install_crash_handler(void) {
     SetThreadStackGuarantee(&stack);
     SetUnhandledExceptionFilter(on_crash);
     CloseHandle(CreateThread(NULL, 0, watch, NULL, 0, NULL));
+}
+
+/* The meter's (perf.c): where the game's thread is while a tick of it runs long. The thread is stopped only while its registers
+   and the words of its stack that point into the exe are copied (its callers, the nearest first, among what older calls left
+   there): nothing in between takes a lock, so it can be stopped anywhere, in the middle of a DLL's load too, which the unwind
+   tables of trace() can't. `llvm-addr2line -fipe dw2003.exe <addresses>` names them */
+static HANDLE s_game_thread;
+
+void native_stall_thread(void) {
+    if (s_game_thread == NULL) {
+        DuplicateHandle(GetCurrentProcess(), GetCurrentThread(), GetCurrentProcess(), &s_game_thread, THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT, FALSE, 0);
+    }
+}
+
+int native_stall_where(char *out, int size) {
+    const BYTE *base = (const BYTE *)GetModuleHandleW(NULL);
+    const IMAGE_NT_HEADERS *nt = (const IMAGE_NT_HEADERS *)(base + ((const IMAGE_DOS_HEADER *)base)->e_lfanew);
+    uintptr_t lo = (uintptr_t)base + nt->OptionalHeader.BaseOfCode, hi = lo + nt->OptionalHeader.SizeOfCode;
+    uintptr_t ip, words[14], *p;
+    HMODULE mod = NULL;
+    CONTEXT c;
+    int i, n = 0, len;
+
+    if (s_game_thread == NULL || SuspendThread(s_game_thread) == (DWORD)-1) {
+        return 0;
+    }
+    memset(&c, 0, sizeof c);
+    c.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
+    if (!GetThreadContext(s_game_thread, &c)) {
+        ResumeThread(s_game_thread);
+        return 0;
+    }
+    ip = c.CRASH_IP;
+    p = (uintptr_t *)c.CRASH_SP;
+    for (i = 0; i < 768 && n < 14 && p != NULL && !IsBadReadPtr(p, sizeof *p); i++, p++) {
+        if (*p >= lo && *p < hi) {
+            words[n++] = *p;
+        }
+    }
+    ResumeThread(s_game_thread);
+    len = snprintf(out, (size_t)size, "at %llx", (unsigned long long)ip);
+    if ((ip < lo || ip >= hi) && GetModuleHandleExW(GET_MODULE_HANDLE_EX_FLAG_FROM_ADDRESS | GET_MODULE_HANDLE_EX_FLAG_UNCHANGED_REFCOUNT, (LPCWSTR)ip, &mod)) {
+        char path[MAX_PATH] = "";
+        const char *name;
+
+        GetModuleFileNameA(mod, path, sizeof path - 1);
+        name = strrchr(path, '\\') != NULL ? strrchr(path, '\\') + 1 : path;
+        len += snprintf(out + len, (size_t)(size - len), " (%s+0x%llx)", name, (unsigned long long)(ip - (uintptr_t)mod));
+    }
+    for (i = 0; i < n && len < size - 20; i++) {
+        len += snprintf(out + len, (size_t)(size - len), "%s%llx", i == 0 ? ", stack: " : " ", (unsigned long long)words[i]);
+    }
+    return 1;
 }

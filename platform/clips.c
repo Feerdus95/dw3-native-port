@@ -25,18 +25,12 @@ void native_clip_clear(NativeClip *c) {
 }
 
 /* C, read and converted the first time: 1 when it can play. One that can't be read stops counting as a sound */
-int native_clip_ready(NativeClip *c) {
+static int read_clip(NativeClip *c) {
     SDL_AudioSpec src, dst = {SDL_AUDIO_S16, 2, AUDIO_RATE};
     Uint8 *raw = NULL, *out = NULL;
     Uint32 raw_len = 0;
     int out_len = 0;
 
-    if (c->data != NULL) {
-        return 1;
-    }
-    if (c->path == NULL) {
-        return 0;
-    }
     if (!SDL_LoadWAV(c->path, &src, &raw, &raw_len)) {
         LOG("sounds: %s: %s", c->path, SDL_GetError());
     } else if (SDL_ConvertAudioSamples(&src, raw, (int)raw_len, &dst, &out, &out_len) && out_len >= 4) {
@@ -51,6 +45,21 @@ int native_clip_ready(NativeClip *c) {
     SDL_free(out);
     native_clip_clear(c);
     return 0;
+}
+
+int native_clip_ready(NativeClip *c) {
+    int ok;
+
+    if (c->data != NULL) {
+        return 1;
+    }
+    if (c->path == NULL) {
+        return 0;
+    }
+    perf_in("clip");
+    ok = read_clip(c);
+    perf_out("clip");
+    return ok;
 }
 
 /* Starts C, when it is ready and a voice is free (the sound isn't kept: it plays to its end) */

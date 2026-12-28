@@ -89,6 +89,10 @@ void perf_mark(const char *what); /* a step of the start done: a line in the log
 void perf_read(int fid, int sectors, const char *mode, double open_ms, double read_ms, double done_ms); /* a disc read done: a row of reads.csv */
 void perf_reset(void);
 void perf_draw(struct SDL_Renderer *r);
+void perf_in(const char *name); /* a named stretch of the game's thread begins, and ends: a slow frame's are written under its row */
+void perf_out(const char *name);
+void native_stall_thread(void); /* crash.c, for the meter: the thread that calls is the one native_stall_where looks at */
+int native_stall_where(char *out, int size); /* where that thread is now, as addresses for llvm-addr2line; 0 when it can't be asked */
 /* GP0 1D (native.h): images KEY >> 12 at tick KEY & 0xFFF around (x, y),
    their widths times xs (effects.c) */
 void native_effects_warm(void); /* once a frame from the start: the mod's effects read and put on the card, one picture a frame */

@@ -81,6 +81,8 @@ int gte_redraws_all(void) { return gte_in_battle(); }
 int g_ff_speed = 1;
 int native_next_real(void) { return !s_unseen; }
 void perf_begin(int s) {}
+void perf_in(const char *name) {}
+void perf_out(const char *name) {}
 void perf_end(int s) {}
 int perf_on(void) { return 0; }
 void perf_note(const char *fmt, ...) {}

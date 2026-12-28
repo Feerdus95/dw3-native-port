@@ -288,7 +288,7 @@ int native_effect_images(int effect, int critical, int stage, int *ticks) {
    logos) and its pictures put on the card one a frame. Decoding a big PNG, premultiplying it and uploading it take
    milliseconds, and were done in the frame an effect first showed: a hitch in each of the first frames of a signature
    move. An effect that plays before it is warm is made on the spot, as before. */
-void native_effects_warm(void) {
+static void warm(void) {
     static int s_set, s_img, s_snd;
 
     scan_mods();
@@ -332,4 +332,10 @@ void native_effect_draw(unsigned key, float x, float y, float xs, int cx1, int c
     y += s_sets[set].y;
     gfx_image(img, &s_sets[set].tex[s_sets[set].image[f]], x - w / 2, y - h / 2, x + w / 2, y + h / 2, s_sets[set].add, cx1, cy1, cx2,
              cy2);
+}
+
+void native_effects_warm(void) {
+    perf_in("warm");
+    warm();
+    perf_out("warm");
 }

@@ -9,6 +9,8 @@
 
 int native_effect_recipe(int effect, int with, int fighter, int critical, int edge, int *ticks);
 void native_effect_ground(int set, int below, int above);
+void perf_in(const char *name) {}
+void perf_out(const char *name) {}
 static const SDL_Surface *s_drawn;
 static unsigned s_frame = 1000;
 static int s_updates;

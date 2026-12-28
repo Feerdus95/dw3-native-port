@@ -49,7 +49,7 @@ static void SDLCALL fill(void *user, SDL_AudioStream *stream, int need, int tota
     }
 }
 
-void audio_vblank(int rate) {
+static void mix_vblank(int rate) {
     static int16_t buf[AUDIO_RATE / 25 * 2];
     static int frac;
     int base, frames, queued, target;
@@ -126,4 +126,10 @@ void audio_vblank(int rate) {
         fwrite(buf, 4, frames, s_dump);
         fflush(s_dump);
     }
+}
+
+void audio_vblank(int rate) {
+    perf_in("audio");
+    mix_vblank(rate);
+    perf_out("audio");
 }
