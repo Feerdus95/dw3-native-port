@@ -324,7 +324,7 @@ const Lang LANG_IT = {
         [O_AGUNIMON] = {"Agunimon", "Ogni partner lo impara da Dinohumon e Kyubimon, o Hookmon e Greymon, al livello 40. Modello dal tuo disco, firma Pyro Tornado."},
         [O_ANCIENTGREYMON] = {"AncientGreymon", "Ogni partner lo impara da Agunimon e MetalGreymon al livello 40. Modello dal tuo disco, firma Omega Burst."},
         [O_WARGREYMON] = {"Attacchi di WarGreymon", "WarGreymon impara Dramon Cutter (liv. 50) e Great Tornado (70); con Terra Force, animate come in Digital Card Battle."},
-        [
+        [O_PHOENIXMON] = {"Attacchi di Phoenixmon", "Phoenixmon impara Crimson Flame (Lv 50), Crimson Flare (70) e Life Force (85), come in Digital Card Battle; la sua firma resta."},
         [O_FULL_EXP_SHARE] = {"EXP completa per tutti", "Ogni partner ancora in piedi a fine battaglia riceve tutta l'EXP, anche senza aver combattuto, e le sue digievoluzioni scelte o usate tutta l'EXP Digimon. I partner K.O. non ricevono nulla."},
         [O_SCAN_ENEMY] = {"Comando Analisi", "Aggiunge Analisi ai comandi di battaglia: statistiche, resistenze agli elementi e oggetto lasciato dal nemico, senza usare il turno. Richiede l'interfaccia Classic-edit."},
         [O_DV_EXP_SHARE] = {"EXP DV per la panchina", "Un partner ancora in piedi che non ha combattuto riceve l'EXP Digimon della digievoluzione scelta, ma nessuna EXP propria. EXP completa per tutti la include già."},

@@ -5,7 +5,7 @@ motions archive three entries (62, 63, 64) and the scripts archive three signatu
 11, technique 100) stays as it is. The two rigs have the same 29 parts but not the same axes nor sizes: dcbattacks.py and rigfit.py take the pose across.
 build() also has the effect models (7133-7135.bin) made beside OUT when it is given their makers."""
 import sys
-import dcbattacks
+import dcbattacks, wg_fx
 
 SOURCE, DCB = 682, '059'     # DW3's model file (the fighters' file, 460, gives it to Digimon 59 alone: no enemy uses it) and DCB's F entry
 BONES, SCRIPTS = 60, 61      # the file's entries: the bone list (FighterInfo's model_entry) and the action scripts
@@ -24,7 +24,7 @@ SOUNDS = {89: (35, 90), 98: (11, 0)}      # DCB's effect sounds -> DW3's battle 
 EFFECTS = {18: (506, 463, 7133), 19: (507, 464, 7134), 20: (508, 465, 7135)}
 
 
-def build(src, pak, out, fx=None):
+def build(src, pak, out, fx=wg_fx.build):
     """SRC: DW3's 0682.bin; PAK: DCB's F/059, with E/506-508 in ../E; OUT: the model file to write. FX: the effect models' maker, a function as
-    wg_fx.build or {506: one, 507: one, 508: one}; without it the attacks play with no effect model (dcbattacks.build)"""
+    wg_fx.build (the one used unless told) or {506: one, 507: one, 508: one}; with None the attacks play with no effect model (dcbattacks.build)"""
     return dcbattacks.build(sys.modules[__name__], src, pak, out, fx)
