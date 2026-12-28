@@ -13,6 +13,7 @@ def state(s, t):
     for a in range(3):
         v = s['scale'][a] + s['step'][a] * t
         lo, hi = sorted((s['scale'][a], s['scale2'][a])); scale.append(min(max(v, lo), hi))
+        if s['scale'][a] != s['scale2'][a] and (s['scale'][a] > s['scale2'][a]) == (s['step'][a] >= 0): scale[a] = s['scale2'][a]      # a step that leads away: there at once
     rot = [s['rot'][a] + s['rot2'][a] * t + s.get('rotacc', (0, 0, 0))[a] * t * t // 64 for a in range(3)]
     pos = list(s['pos'])
     if s['mode'] == 70:
