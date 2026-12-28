@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
+#include "bytes.h"
 #include "../include/native.h"
 
 static NativeMod *s_mods; /* the loaded ones, in their folders' order: mod k is s_mods[k] */
@@ -323,8 +324,6 @@ static void check_effects(Check *c, Json *fx) {
         m->fx_n++;
     }
 }
-
-static uint32_t rd32(const uint8_t *p);
 
 /* Script K of the model F of SIZE bytes (entry 41 is the scripts' archive: a table of offsets, the scripts after it; a script runs to the next one's
    start, the last to the end). check_files() and finale() both read it here, so what the loader accepted is what the runtime reads, on a file that
@@ -1010,10 +1009,6 @@ int native_pair_tech(int active, int partner) {
         }
     }
     return 0;
-}
-
-static uint32_t rd32(const uint8_t *p) {
-    return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24;
 }
 
 /* the finale of the fusion: the mod's attack K (a script of its file: dw2-extractor/flame_dcb.py dna_body) without its end, or NULL */

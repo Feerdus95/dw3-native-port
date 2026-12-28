@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
+#include "bytes.h"
 #include "../include/native.h"
 #include "packs_text.h"
 #include "rando.h"
@@ -23,14 +24,6 @@ const void *native_packs_text(int language) {
 
     if (language == 6 && native_retrad()) return PACKS_TEXT_LAT;
     return BY_LANGUAGE[language >= 0 && language < 7 ? language : 2];
-}
-
-static uint32_t rd32(const uint8_t *p) {
-    return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24;
-}
-
-static void wr32(uint8_t *p, uint32_t v) {
-    p[0] = (uint8_t)v, p[1] = (uint8_t)(v >> 8), p[2] = (uint8_t)(v >> 16), p[3] = (uint8_t)(v >> 24);
 }
 
 /* The lobby's NPC Veemon (P159NVMO) with animation 64, the celebration the

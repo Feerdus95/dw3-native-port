@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
+#include "bytes.h"
 #include "../include/native.h"
 
 #define EFFECT 460
@@ -61,10 +62,6 @@ int native_wargreymon_effect(int id, int *fid) {
 /* the running effect's table: x, y, w, h (halfwords and rows of its image), dx, dy, period, and the ticks it starts and stops at */
 static int16_t s_rows[ROWS][9];
 static int s_count, s_age;
-
-static uint32_t rd32(const uint8_t *p) {
-    return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24;
-}
 
 int native_wargreymon_scroll_begin(int id) {
     uint8_t *f;

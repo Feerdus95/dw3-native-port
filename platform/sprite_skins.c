@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
+#include "bytes.h"
 #include "junior_skins.h"
 #define STB_IMAGE_STATIC
 #define STB_IMAGE_IMPLEMENTATION
@@ -46,18 +47,14 @@ typedef struct {
     int n, cw, ch;
 } Frames;
 
-static uint32_t u32(const uint8_t *p) {
-    return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24;
-}
-
 /* Entry i of an archive (u32 offsets from its start), with at least need bytes */
 static const uint8_t *entry(const uint8_t *a, long size, uint32_t i, long need) {
     uint32_t off;
 
-    if (size < 4 || i >= u32(a) / 4 || (long)(i + 1) * 4 > size) {
+    if (size < 4 || i >= rd32(a) / 4 || (long)(i + 1) * 4 > size) {
         return NULL;
     }
-    off = u32(a + i * 4);
+    off = rd32(a + i * 4);
     return off != 0 && (long)off + need <= size ? a + off : NULL;
 }
 
@@ -66,10 +63,10 @@ static int read_frame(const uint8_t *tim, long left, Frame *f) {
     uint32_t clut_len, x, y;
     const uint8_t *block, *px;
 
-    if (left < 20 + 32 || u32(tim) != 0x10 || u32(tim + 4) != 8) {
+    if (left < 20 + 32 || rd32(tim) != 0x10 || rd32(tim + 4) != 8) {
         return 0;
     }
-    clut_len = u32(tim + 8);
+    clut_len = rd32(tim + 8);
     if (clut_len < 44 || (long)clut_len + 20 > left) {
         return 0;
     }
@@ -103,11 +100,11 @@ static void add_file(Frames *out, uint32_t spec) {
     for (set = entry(a, size, spec & 0xFFFF, 12); set != NULL && set + 12 <= a + size && (set[0] | set[1]) != 0; set += 12) {
         for (d = 1; d <= 5; d++) {
             for (rec = entry(a, size, set[d * 2] | set[d * 2 + 1] << 8, 4); rec != NULL && rec + 16 <= a + size; rec += 16) {
-                if ((int32_t)u32(rec) <= 0) {
+                if ((int32_t)rd32(rec) <= 0) {
                     break;
                 }
-                if (u32(rec + 4) < sizeof used) {
-                    used[u32(rec + 4)] = 1;
+                if (rd32(rec + 4) < sizeof used) {
+                    used[rd32(rec + 4)] = 1;
                 }
             }
         }

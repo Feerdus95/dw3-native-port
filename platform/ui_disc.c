@@ -5,6 +5,7 @@
 #include <SDL3/SDL.h>
 #include <string.h>
 #include "ui_int.h"
+#include "bytes.h"
 #include "ui_cards.h"
 #include "card_back.h"
 
@@ -23,7 +24,6 @@ static int s_state; /* 0 not tried, 1 loaded, -1 no disc data */
 
 static uint16_t u16le(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
 static int16_t s16le(const uint8_t *p) { return (int16_t)u16le(p); }
-static uint32_t u32le(const uint8_t *p) { return u16le(p) | (uint32_t)u16le(p + 2) << 16; }
 
 static uint8_t *slurp(const char *dir, const char *name, size_t *n) {
     char path[1024];
@@ -47,11 +47,11 @@ static void tim(const uint8_t *p, const uint8_t *end, int x, int y, int cx, int 
     uint32_t flag;
 
     if (p + 8 > end) return;
-    flag = u32le(p + 4), p += 8;
+    flag = rd32(p + 4), p += 8;
     if (flag & 8) {
         if (p + 12 > end) return;
         if ((flag & 7) < 2) upload(cx, cy, u16le(p + 8), u16le(p + 10), p + 12, end);
-        p += u32le(p);
+        p += rd32(p);
     }
     if (p + 12 <= end) {
         upload(x, y, u16le(p + 8), u16le(p + 10), p + 12, end);
@@ -65,11 +65,11 @@ static void tim_archive(const uint8_t *a, const uint8_t *end, int x, int y, int 
     int i;
 
     for (i = 0; a + i * 4 + 4 <= end; i++, x += 0x40) {
-        uint32_t off = u32le(a + i * 4);
+        uint32_t off = rd32(a + i * 4);
         const uint8_t *s = a + off;
 
         if (off == 0 || s + 8 > end) break;
-        if (u32le(s) == 0x4E454C52u) {
+        if (rd32(s) == 0x4E454C52u) {
             uint8_t *d = buf;
             int c;
 
@@ -102,12 +102,12 @@ static int load_from(const char *dir) {
 #undef FILE_N
     s_exe = slurp(dir, "SLES_039.36", &s_exe_n);
     s_vram = (uint16_t *)SDL_calloc(VW * VH, 2);
-    if (s_vram && font && font_n > 4) tim_archive(font + u32le(font), font + font_n, 0x140, 0, 0, 0);
+    if (s_vram && font && font_n > 4) tim_archive(font + rd32(font), font + font_n, 0x140, 0, 0, 0);
     if (s_vram && img && img_n > 8) { /* WFIGHTMN_loadFiles' first step */
-        tim_archive(img + u32le(img + 4), img + img_n, 0x200, 0, 0, 0);
-        tim(img + u32le(img), img + img_n, 0, 0xF4, 0, 0);
+        tim_archive(img + rd32(img + 4), img + img_n, 0x200, 0, 0, 0);
+        tim(img + rd32(img), img + img_n, 0, 0xF4, 0, 0);
     }
-    if (s_vram && rep && rep_n > 4) tim_archive(rep + u32le(rep), rep + rep_n, 0x280, 0, 0, 0); /* STFGTREP_loadFiles */
+    if (s_vram && rep && rep_n > 4) tim_archive(rep + rd32(rep), rep + rep_n, 0x280, 0, 0, 0); /* STFGTREP_loadFiles */
     SDL_free(font), SDL_free(img), SDL_free(rep);
     return s_vram != NULL;
 }
@@ -174,10 +174,10 @@ int ui_disc_frame(const uint8_t *sh, const uint8_t *end, int frame, int tpx, int
     int i, count, frame_row, abr;
 
     if (sh + 8 > end) return 0;
-    parts = sh + u32le(sh), ids = sh + u32le(sh + 4);
+    parts = sh + rd32(sh), ids = sh + rd32(sh + 4);
     for (i = 0; ids + i < end && ids[i] != frame && ids[i] != 0xFF; i++) {} /* 0xFF ends the list */
     if (ids + i >= end || ids[i] != frame || sh + (i + 3) * 4 > end) return 0;
-    p = sh + u32le(sh + (i + 2) * 4);
+    p = sh + rd32(sh + (i + 2) * 4);
     if (p + 6 > end) return 0;
     count = s16le(p), frame_row = s16le(p + 2), abr = s16le(p + 4);
     p += 6;
@@ -251,7 +251,7 @@ uint8_t *ui_disc_image(const char *spec, int *w, int *h) {
     tpx = kind == 0 ? 0x140 : kind == 1 ? 0x200 : 0x280;
     if (!file || last < first || last - first >= 64 || rows < 1 || rows > 16) return NULL;
     end = file + file_n;
-    sh = file + u32le(file);
+    sh = file + rd32(file);
     for (f = first; f <= last; f++) found += ui_disc_frame(sh, end, f, tpx, 0, row, box, NULL, 0, 0, 0, 0, 0, -1, 0); /* a gap in a range stays blank */
     cw = box[2] - box[0], ch = box[3] - box[1], n = (last - first + 1) * rows; /* a range: a strip of equal cells */
     if (!found || cw <= 0 || ch <= 0 || cw > 1024 || ch > 512 || cw * n > 8192) return NULL;
@@ -306,7 +306,7 @@ int ui_disc_glyph(int style, int pal, unsigned cp, UiDiscGlyph *g) {
 
     if (i < 0 || style < 1 || style > 3 || !ui_disc_font_ok()) return 0;
     /* each style's glyphs (230 of 11 bytes, padded to 4) then its icons (114) */
-    at = GLYPH_ADDR - u32le(s_exe + 0x18) + 0x800 + (size_t)(style - 1) * (0x9E4 + 0x4E8);
+    at = GLYPH_ADDR - rd32(s_exe + 0x18) + 0x800 + (size_t)(style - 1) * (0x9E4 + 0x4E8);
     at += i < 230 ? (size_t)i * 11 : 0x9E4 + (size_t)(i - 230) * 11;
     if (at + 11 > s_exe_n) return 0;
     e = s_exe + at; /* page u v clutX clutY w h dx dy advance unused */

@@ -3,6 +3,7 @@
 #include <SDL3/SDL.h>
 #include <string.h>
 #include "ui_int.h"
+#include "bytes.h"
 #include "../include/native_sewers_icon.h"
 
 #define VW 1024
@@ -19,11 +20,10 @@ static int idle_frame(int p, int step) {
     return PARTNER_FRAMES[p][step % (PARTNER_FRAMES[p][4] ? 6 : 4)];
 }
 
-static uint32_t u32le(const uint8_t *p) { return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24; }
 
 /* A file's entry (its offset table's n-th) */
 static const uint8_t *entry(const uint8_t *f, size_t n, int i) {
-    uint32_t off = (size_t)i * 4 + 4 <= n ? u32le(f + i * 4) : 0;
+    uint32_t off = (size_t)i * 4 + 4 <= n ? rd32(f + i * 4) : 0;
 
     return off && off < n ? f + off : NULL;
 }

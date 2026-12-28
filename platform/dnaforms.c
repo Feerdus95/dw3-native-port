@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
+#include "bytes.h"
 #include "../include/native.h"
 #include "model_file.h"
 
@@ -64,14 +65,6 @@ static struct {
     long size;
     int kind;
 } s_made[ALL_FORMS];
-
-static uint32_t rd32(const uint8_t *p) {
-    return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24;
-}
-
-static void wr32(uint8_t *p, uint32_t v) {
-    p[0] = (uint8_t)v, p[1] = (uint8_t)(v >> 8), p[2] = (uint8_t)(v >> 16), p[3] = (uint8_t)(v >> 24);
-}
 
 static int s16(const uint8_t *p) {
     return (int16_t)(p[0] | p[1] << 8);

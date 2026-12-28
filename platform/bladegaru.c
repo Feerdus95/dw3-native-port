@@ -15,6 +15,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
+#include "bytes.h"
 #include "../include/native.h"
 #include "model_file.h"
 
@@ -81,14 +82,6 @@ static const int16_t SOLAR_LASER[] = {
     3, 0, 65, 0, 0, 32767, 3, 0, 17, 0, 0, 32767, 10, 64, 0, 11, 60,
     5, 0, 0, 0, 10, 91, 0, 2, 1, 0, 2, 7, 0, 0, 2, 0, 0, 1, 4, 0, 0, 15, 15, 11, 60, 255, /* the common end */
 };
-
-static uint32_t rd32(const uint8_t *p) {
-    return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24;
-}
-
-static void wr32(uint8_t *p, uint32_t v) {
-    p[0] = (uint8_t)v, p[1] = (uint8_t)(v >> 8), p[2] = (uint8_t)(v >> 16), p[3] = (uint8_t)(v >> 24);
-}
 
 /* --- a file of subs: u32 offsets, then the subs one after another --- */
 

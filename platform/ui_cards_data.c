@@ -2,6 +2,7 @@
 #include <SDL3/SDL.h>
 #include <string.h>
 #include "ui_int.h"
+#include "bytes.h"
 #include "ui_cards.h"
 
 #define REC 1580   /* sizeof CardImage: a 12-byte header and the card's TIM */
@@ -9,7 +10,6 @@
 
 static const int8_t KIND[17] = {0, 1, 1, 1, 2, 1, 1, 2, 2, 1, 1, 2, 1, 1, 2, 0, 0}; /* CARD_KINDS */
 
-static uint32_t le32(const uint8_t *p) { return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24; }
 static unsigned le16(const uint8_t *p) { return (unsigned)(p[0] | p[1] << 8); }
 
 /* A card's record in its file (the files stay loaded) */
@@ -37,10 +37,10 @@ static int decode(const uint8_t *r, uint32_t *px) {
     const uint8_t *t = r + 12, *end = r + REC, *pal, *q;
     unsigned cn, iw, ih, x, y;
 
-    if (!(le32(t + 4) & 8)) return 0; /* a TIM with a CLUT */
+    if (!(rd32(t + 4) & 8)) return 0; /* a TIM with a CLUT */
     q = t + 8;
     cn = le16(q + 8) * le16(q + 10), pal = q + 12;
-    q += le32(q);
+    q += rd32(q);
     iw = le16(q + 8) * 2, ih = le16(q + 10);
     if (iw != 32 || ih != 32 || q + 12 + iw * ih > end || pal + cn * 2 > end) return 0;
     for (y = 0; y < ih; y++) {

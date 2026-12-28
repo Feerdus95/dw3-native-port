@@ -9,6 +9,7 @@
 #include <string.h>
 #include <SDL3/SDL.h>
 #include "platform.h"
+#include "bytes.h"
 #include "stage_tables.h"
 /* JPEG, which SDL has not: a field's picture is a quarter of its PNG */
 #define STB_IMAGE_STATIC
@@ -85,10 +86,6 @@ void postcard_draw(int mode, float x, float y, float w, float h, int cx1, int cy
 
 static uint16_t s_vram[1024 * 512]; /* the stage's images, where the game loads them */
 #define VRAM(x, y) s_vram[((y) & 511) * 1024 + ((x) & 1023)]
-
-static uint32_t rd32(const uint8_t *p) {
-    return p[0] | p[1] << 8 | p[2] << 16 | (uint32_t)p[3] << 24;
-}
 
 static int rd16(const uint8_t *p) {
     return (int16_t)(p[0] | p[1] << 8);
