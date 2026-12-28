@@ -4,6 +4,7 @@ DW3's limit of effect models at once doesn't bite; their textures share its one 
 Everything is read from the player's own disc."""
 import math, os, random, struct, sys
 import dcb2dw3 as D, todcbm, dcbfx, fxrun, pak      # (DCB's light is not carried over)
+import fxflip
 
 CLIP_AT = 10 - 1        # script tick = DCB tick + the motion's blend - the script's own wait before its clip
 FLIGHT = 33             # ticks a thrown effect takes to the enemy (DCB's own to its 5000 units at 150)
@@ -343,6 +344,7 @@ def build(script_pak, sub, epak, out, k, shift, enemy, body):
             look = tuple(r.get(n, 0) for n in ('primKind', 'count', 'innerR', 'outerR', 'innerZ', 'outerZ', 'r0', 'g0', 'b0', 'r1', 'g1', 'b1', 'r2', 'g2', 'b2'))
             model, faces, clip = get(('ring', look), lambda: (textured_ring if r.get('primKind') == 13 else ring_of)(*((r, epak) if r.get('primKind') == 13 else (r,)), page, k))
         else: model, faces, clip = get(('model', r['id'], r.get('brightness', 255)), lambda: model_of(epak, r['id'], page, k, textures, r.get('brightness', 255)))
+        if kind == 'model' and r.get('mTexAnim', -1) >= 0: fxflip.strip(epak, r['id'], page, faces, textures, tim)      # its texture plays frames
         base = len(bones)
         for n, bo in enumerate(model):
             keys = []
@@ -422,4 +424,5 @@ def scrolls(events, ticks, at):
             dx, dy = (0, int(speed / half) or (1 if speed > 0 else -1)) if mode & 1 else (speed, 0)
             key = (x + r.get('texX', 0) % 64, y + max(r.get('texY', 128) % 256 - iy, 0) // half, w, h)
             rows.setdefault(key, key + (dx, dy, max(mode // 2 * 2, 1), t + CLIP_AT, ticks))
+    fxflip.rolls(events, ticks, at, rows, CLIP_AT)
     return b'SCRL' + struct.pack('<I', len(rows)) + b''.join(struct.pack('<9h', *row) for row in rows.values())
