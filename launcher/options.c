@@ -185,7 +185,7 @@ void option_value(int o, const Lang *l, char *out, int size)
             SDL_snprintf(out, size, "%d%%", v);
         }
         break;
-    case K_REWARD: SDL_snprintf(out, size, v % 100 ? "x%d.%d" : "x%d", v / 100, v % 100 / 10); break;
+    case K_REWARD: SDL_snprintf(out, size, v % 10 ? "x%d.%02d" : v % 100 ? "x%d.%d" : "x%d", v / 100, v % 10 ? v % 100 : v % 100 / 10); break;
     case K_DVSTYLE: SDL_snprintf(out, size, "%s", l->s[v == 2 ? S_DV_NUMBER : v == 1 ? S_DV_BAR : S_DV_BOTH]); break;
     case K_UPMODE: SDL_snprintf(out, size, "%s", v == 0 ? "DLAA" : v == 1 ? "Quality" : v == 2 ? "Balanced" : "Performance"); break;
     case K_THEME: SDL_snprintf(out, size, "%s", v == 1 ? "Classic-edit" : "Original"); break;

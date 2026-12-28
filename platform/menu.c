@@ -269,7 +269,7 @@ void menu_value(int item, char *out, size_t size) {
         SDL_snprintf(out, size, "%d%%", v);
         return;
     case O_EXP_RATE:
-    case O_BIT_RATE: SDL_snprintf(out, size, v % 100 ? "x%d.%d" : "x%d", v / 100, v % 100 / 10); return;
+    case O_BIT_RATE: SDL_snprintf(out, size, v % 10 ? "x%d.%02d" : v % 100 ? "x%d.%d" : "x%d", v / 100, v % 10 ? v % 100 : v % 100 / 10); return;
     case O_DV_UNCAPPED:
         if (!v && g_exp_rate > 100) {
             SDL_snprintf(out, size, "%s (EXP)", l->s[S_ON]); /* the multiplier lifts it */

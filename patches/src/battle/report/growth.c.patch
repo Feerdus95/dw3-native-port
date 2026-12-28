@@ -148,7 +148,7 @@
  
      /* computed apart: the match depends on it, since the original multiplies
         before it compares the level */
-@@ -303,16 +373,23 @@
+@@ -303,16 +373,26 @@
          share = n / used;
          break;
      }
@@ -160,6 +160,9 @@
      if (share <= 0) {
          share = 1;
 +#ifdef NATIVE
++        if (g_exp_rate == 0) {
++            share = 0; /* exp_rate x0: none, not the game's least 1 */
++        }
 +    } else if (NATIVE_DV_UNCAPPED) {
 +        /* dv_exp_uncapped (or exp_rate above x1): the whole share, the levels it makes all at once (addDigimonExp) */
 +#endif

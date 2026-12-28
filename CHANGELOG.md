@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **EXP and BIT multipliers from x0 to x100** (#39, asked by mdshot10): the menus step through them, finer near x1, and
+  `native.ini` takes any value. x0 gives none, DV EXP included.
 - Broken message boxes and menu icons in long sessions: whatever writes over their part of the game's graphics memory is now
   undone on the spot, and noted in `crash.txt` (where the game was), so the cause can be found.
 - WarGreymon's Dramon Cutter and Great Tornado no longer vanish from the battle menu when the techniques loaded from other forms

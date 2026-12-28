@@ -11,17 +11,25 @@ enum { K_BOOL, K_FPS, K_TIMES, K_ICONS, K_PERCENT, K_FOCUS, K_NUMBER, K_FSR, K_U
 #define DISPFPS_KEY_LIST "original", "screen", "90", "120", "144"
 #define GAME_LANG_KEY_LIST "unset", "en", "fr", "de", "it", "es", "ja", "retrad"
 
-/* The kinds that are a percentage out of a short list: the random battles' rate, and a reward's multiplier (x1 to x20) */
-/* The value after v in its kind's list, dir -1 or 1, round (a value off the list goes to the next one up) */
+/* The random battles' rate (a short list) and a reward's multiplier (x0 to x100, in steps that grow with it) */
+#define REWARD_MAX 10000
+/* The value after v, dir -1 or 1, round (a value off the list or the steps goes to the next one) */
 static inline int option_rate_step(int kind, int v, int dir) {
-    static const int ENCOUNTER_RATES[] = {0, 50, 100, 250, 500}, REWARD_RATES[] = {100, 120, 200, 500, 2000};
-    const int *list = kind == K_ENCOUNTER ? ENCOUNTER_RATES : REWARD_RATES;
-    int i = 0;
+    static const int ENCOUNTER_RATES[] = {0, 50, 100, 250, 500};
+    int i = 0, at, step;
 
-    while (i < 4 && list[i] < v) {
+    if (kind == K_REWARD) {
+        at = dir < 0 ? v - 1 : v; /* the step of the stretch it moves through */
+        step = at < 200 ? 10 : at < 1000 ? 50 : at < 2000 ? 100 : 500;
+        if (dir < 0) {
+            return v <= 0 ? REWARD_MAX : (v - 1) / step * step;
+        }
+        return v >= REWARD_MAX ? 0 : (v / step + 1) * step;
+    }
+    while (i < 4 && ENCOUNTER_RATES[i] < v) {
         i++;
     }
-    return list[(i + (dir < 0 ? 4 : 1)) % 5];
+    return ENCOUNTER_RATES[(i + (dir < 0 ? 4 : 1)) % 5];
 }
 
 /* The variable of an option by its O_ id (launcher/lang.h), its kind and default; NULL for one without (options.c) */

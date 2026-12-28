@@ -70,6 +70,8 @@ int main(void) {
     }
     /* the Difficulty tab's lists (options.h): round both ways, a value off the list to the next one up */
     check(option_rate_step(K_ENCOUNTER, 100, 1) == 250 && option_rate_step(K_ENCOUNTER, 0, -1) == 500 && option_rate_step(K_ENCOUNTER, 500, 1) == 0, "rate list", "encounter_rate");
-    check(option_rate_step(K_REWARD, 100, 1) == 120 && option_rate_step(K_REWARD, 100, -1) == 2000 && option_rate_step(K_REWARD, 150, 1) == 500, "rate list", "exp_rate");
+    check(option_rate_step(K_REWARD, 100, 1) == 110 && option_rate_step(K_REWARD, 100, -1) == 90 && option_rate_step(K_REWARD, 200, 1) == 250 &&
+              option_rate_step(K_REWARD, 200, -1) == 190 && option_rate_step(K_REWARD, 125, 1) == 130 && option_rate_step(K_REWARD, 0, -1) == REWARD_MAX &&
+              option_rate_step(K_REWARD, REWARD_MAX, 1) == 0 && option_rate_step(K_REWARD, REWARD_MAX, -1) == 9500, "rate steps", "exp_rate");
     return s_bad;
 }
