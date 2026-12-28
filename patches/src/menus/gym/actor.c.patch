@@ -24,13 +24,26 @@
      if (!STGTRAIN_actorAnimDone(sprites)) {
          return;
      }
-@@ -107,9 +124,17 @@
+@@ -107,9 +124,30 @@
          STGTRAIN_stopActor(actor, sprites);
          return;
      }
 +#ifdef NATIVE
-+    if (actor->anim == 1 && native_gym_roulette_holds()) {
-+        return; /* gym_roulette: the last frame before the outcome, until the roulette is done */
++    if (actor->anim == 1) {
++        s32 wait = native_gym_roulette_holds();
++
++        if (wait == 2) { /* gym_roulette: again from the start until X is pressed */
++            actor->anim = 0;
++            if (sprites->sprite != NULL) {
++                sprites->sprite->setAnim(sprites->sprite, STGTRAIN_state.getAnim(actor->set, 0));
++            }
++            if (sprites->effect != NULL) {
++                sprites->effect->setAnim(sprites->effect, STGTRAIN_state.getAnim(8, 0));
++            }
++        }
++        if (wait) {
++            return; /* or on the last frame before the outcome, until the roulette is done */
++        }
 +    }
 +#endif
      actor->anim++;
@@ -42,7 +55,7 @@
          if (worked == 1) {
              if (sprites->sprite != NULL) {
                  sprites->sprite->setAnim(sprites->sprite, STGTRAIN_state.getAnim(actor->set, 2));
-@@ -242,6 +267,9 @@
+@@ -242,6 +280,9 @@
      if (sprites->effect != NULL) {
          sprites->effect->setPaused(sprites->effect, 0);
      }
@@ -52,7 +65,7 @@
      actor->mode = 4;
  }
  
-@@ -261,6 +289,16 @@
+@@ -261,6 +302,16 @@
  
  /* Sets the chance that the training works */
  void STGTRAIN_setActorChance(TrainActor *actor, s32 chance) {
