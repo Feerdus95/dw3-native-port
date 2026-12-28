@@ -4,6 +4,7 @@ DW3's limit of effect models at once doesn't bite; their textures share its one 
 Everything is read from the player's own disc."""
 import math, os, random, struct, sys
 import dcb2dw3 as D, todcbm, dcbfx, fxrun, pak      # (DCB's light is not carried over)
+import fxparts
 
 CLIP_AT = 10 - 1        # script tick = DCB tick + the motion's blend - the script's own wait before its clip
 FLIGHT = 33             # ticks a thrown effect takes to the enemy (DCB's own to its 5000 units at 150)
@@ -14,6 +15,8 @@ BALL, RING, SWIRLS = 0, 10, (20, 21)      # its effects
 HOLD, RISE, THROW, LIFT = 1.3, 10, 2.0, 1500      # held size over DCB's, ticks to fill, times it grows as it flies, raised (ours) off the head
 DIM = {(1106, 'model'): 0.55, (1106, 'ring'): 0.3}      # the tornado's layers add up to solid white seen from below (DCB never looks from there)
 DROP = {1106: (100,)}   # effects left out: Great Tornado's burst of lines only ever peeks into a corner of DW3's framing
+BURSTS = {507: 36}      # scripts whose streaks follow DCB's own law (fxparts.streaks): the most lines one of their effects draws
+FACING = (507,)         # scripts whose camera-facing rings (flags 1) are crossed discs (fxparts.crossed)
 
 
 def mesh_archive(bone):      # as dw2todw3.mesh_archive, unlit; a face's 'tint' is its colour (128 as drawn)
@@ -188,7 +191,8 @@ def instances(events):
     made = {}; out = []; end = 0
     for t, ev, i, kind, r in events:
         if ev == 'create': made[i] = (kind, r)
-        elif ev == 'on' and i in made: out.append(dict(id=i, kind=made[i][0], regs=made[i][1], start=t, end=None))
+        elif ev == 'on' and i in made and not any(p['id'] == i and p['end'] is None and p.get('on') for p in out):      # on again while it is on: nothing, as in DCB
+            out.append(dict(id=i, kind=made[i][0], regs=made[i][1], start=t, end=None, on=1))
         elif ev in ('start', 'off'):
             for p in out:
                 if p['id'] == i and p['end'] is None: p['end'] = t
@@ -198,7 +202,10 @@ def instances(events):
     return out, end
 
 
-def duration(script_pak, sub): return instances(fxrun.run(script_pak, sub))[1] + CLIP_AT
+def run(script_pak, sub): return fxparts.aligned(fxrun.run(script_pak, sub))      # fxrun.run's, the clip's start where CLIP_AT counts from
+
+
+def duration(script_pak, sub): return instances(run(script_pak, sub))[1] + CLIP_AT
 
 
 def tune(phases, k):
@@ -243,7 +250,7 @@ def frame_of(x, z):
 def build(script_pak, sub, epak, out, k, shift, enemy, body):
     """-> dict(flashes [(tick, frames)], thrown (tick it leaves, tick it lands), ...) and writes OUT. K, SHIFT: the body's (wg_dcb.py); ENEMY: where a
     thrown effect lands, in the fighter's own space; BODY(bone, tick) -> the fighter's DCB bone as a 4x4 in DCB's space"""
-    phases, end = instances(fxrun.run(script_pak, sub)); ticks = end + CLIP_AT
+    phases, end = instances(run(script_pak, sub)); ticks = end + CLIP_AT
     if sub == 1105: tune(phases, k)
     page = Page(); shapes = {}; flashes = []; thrown = []; bones = []      # a bone: (parent, [(pos, rot, scale) a tick], shape bone, faces)
     rng = random.Random(sub); zero = (0, 0, 0); one = (4096, 4096, 4096); none = dict(verts=[[0, 0, 0]] * 3)
@@ -319,6 +326,10 @@ def build(script_pak, sub, epak, out, k, shift, enemy, body):
         if kind not in ('model', 'ring', 'sprite', 'streaks'): continue
         a = make_anchor(key); anchors.setdefault(ident, a)
         vis = [s[1] is not None for s in states]
+        if kind == 'streaks' and sub in BURSTS:
+            on = [any(p['start'] + CLIP_AT <= t < p['end'] + CLIP_AT for p in ps) for t in range(ticks + 1)]
+            for keys, mesh, faces in fxparts.streaks(page, r, on, [s[2] for s in states], [s[0][2][0] for s in states], k, rng, BURSTS[sub]): add(a, keys, mesh, faces)
+            continue
         if kind == 'streaks':
             u, pal = white(page); tint = tinted((r.get('r1', 255), r.get('g1', 255), r.get('b1', 255)))
             thick, long = 2 * k, max(r.get('length', 20), 4) * 6 * k
@@ -342,6 +353,7 @@ def build(script_pak, sub, epak, out, k, shift, enemy, body):
         if kind == 'ring':
             look = tuple(r.get(n, 0) for n in ('primKind', 'count', 'innerR', 'outerR', 'innerZ', 'outerZ', 'r0', 'g0', 'b0', 'r1', 'g1', 'b1', 'r2', 'g2', 'b2'))
             model, faces, clip = get(('ring', look), lambda: (textured_ring if r.get('primKind') == 13 else ring_of)(*((r, epak) if r.get('primKind') == 13 else (r,)), page, k))
+            if sub in FACING and r.get('flags', 0) & 1 and r.get('primKind') != 13: model, faces, clip = get(('facing', look), lambda: fxparts.crossed(model, faces))
         else: model, faces, clip = get(('model', r['id'], r.get('brightness', 255)), lambda: model_of(epak, r['id'], page, k, textures, r.get('brightness', 255)))
         base = len(bones)
         for n, bo in enumerate(model):
@@ -369,14 +381,14 @@ def build(script_pak, sub, epak, out, k, shift, enemy, body):
         meshes_at.append(len(entries))
         entries.append(mesh_archive(dict(verts=mesh['verts'], faces=[dict(f, clut=((rows + pal // 4) << 6) | (pal % 4)) for f, pal in faces])))
     tex = len(entries); entries.append(D.tim_archive(image))
-    events = fxrun.run(script_pak, sub)
+    events = run(script_pak, sub)
     entries.append(scrolls(events, ticks, textures))
     bl = struct.pack('<II', tex, len(bones))
     for n, (parent, _, _, _) in enumerate(bones): bl += struct.pack('<III', parent, meshes_at[n], keys_at[n])
     entries.append(bl)
     data = D.archive(entries); open(out, 'wb').write(data)
     return dict(size=len(data), bones=len(bones), rows=rows, palettes=len(page.pals), flashes=flashes, thrown=thrown[0] if thrown else None, ticks=ticks,
-                sounds=[(t + CLIP_AT, i) for t, ev, i, _, _ in events if ev == 'sound'])
+                sounds=[(t + CLIP_AT, i) for t, ev, i, _, _ in events if ev == 'sound'], voices=fxparts.voices(events, CLIP_AT))
 
 
 def blade(page):
