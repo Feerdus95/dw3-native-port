@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Gym roulette** (#31, idea of justinrowe25-sudo): every training try shows on a roulette you stop with X, O or X for
+  the normal ones and a "BONUS!!" one for the bonus try. It shows the game's own roll: odds and gains are unchanged. Off
+  by default (`gym_roulette`).
+
 ## v2.8.0
 
 - The load and save screens keep their pace in fast forward: from x3 on they stuttered, as the frames no one sees were still

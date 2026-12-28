@@ -405,6 +405,9 @@ encounter_rate = 100
 always_drop = 0
 # 1: every gym training try works, the bonus one too (also when it repeats the last bonus); the other stat can still drop.
 gym_always_works = 0
+# 1: a roulette shows every gym training try (O or X; the bonus try has its "BONUS!!" sign): press X to stop it. It has as many
+# Os as the try's chance out of 12 and shows the game's own roll, so the odds and gains are unchanged.
+gym_roulette = 0
 # 1: digivolutions get the whole Digimon EXP of a battle, not 10 at most (50 past their EXP level). exp_rate above 100 does it too.
 dv_exp_uncapped = 0
 # The EXP and Digimon EXP of every battle, in %: 0 (none) to 10000 (x100); 100 is the original.

@@ -253,6 +253,7 @@ const Lang LANG_FR = {
         [O_ENCOUNTER_RATE] = {"Combats aléatoires", "La fréquence des combats aléatoires en marchant. Désactivé : aucun (ceux de l'histoire et des événements restent)."},
         [O_ALWAYS_DROP] = {"Objets toujours lâchés", "Chaque ennemi vaincu qui porte un objet le lâche, l'un après l'autre dans le bilan. Scan affiche 100%."},
         [O_GYM_ALWAYS] = {"Gym toujours réussi", "Chaque essai d'entraînement réussit, le bonus aussi, même s'il répète le dernier. L'autre stat peut toujours baisser."},
+        [O_GYM_ROULETTE] = {"Roulette du gym", "Chaque essai d'entraînement passe sur une roulette arrêtée avec X. Mêmes chances et mêmes gains."},
         [O_DV_UNCAPPED] = {"DV EXP sans limite", "Les digivolutions gardent toute l'EXP Digimon du combat, pas 10 au plus (50 après leur niveau EXP). Actif avec tout multiplicateur d'EXP."},
         [O_EXP_RATE] = {"Multiplicateur d'EXP", "Multiplie l'EXP et l'EXP Digimon de chaque combat. Au-dessus de x1, la limite de DV EXP saute aussi."},
         [O_BIT_RATE] = {"Multiplicateur de BIT", "Multiplie les BIT de chaque combat, avant que le BIT Adapter ajoute son cinquième."},

@@ -253,6 +253,7 @@ const Lang LANG_DE = {
         [O_ENCOUNTER_RATE] = {"Zufallskämpfe", "Wie oft beim Laufen Zufallskämpfe kommen. Aus: keine (Kämpfe der Geschichte und Ereignisse bleiben)."},
         [O_ALWAYS_DROP] = {"Immer Items", "Jeder besiegte Gegner mit einem Item lässt es fallen, eins nach dem anderen im Bericht. Scan zeigt 100%."},
         [O_GYM_ALWAYS] = {"Training klappt immer", "Jeder Trainingsversuch gelingt, auch der Bonus, selbst wenn er den letzten wiederholt. Der andere Wert kann weiter sinken."},
+        [O_GYM_ROULETTE] = {"Trainings-Roulette", "Jeder Trainingsversuch läuft als Roulette, mit X gestoppt. Gleiche Chancen und Zuwächse wie ohne."},
         [O_DV_UNCAPPED] = {"DV-EXP ohne Grenze", "Digitationen behalten alle Digimon-EXP eines Kampfes, nicht höchstens 10 (50 nach ihrem EXP-Level). An mit jedem EXP-Faktor."},
         [O_EXP_RATE] = {"EXP-Faktor", "Vervielfacht die EXP und die Digimon-EXP jedes Kampfes. Über x1 fällt auch die DV-EXP-Grenze."},
         [O_BIT_RATE] = {"BIT-Faktor", "Vervielfacht die BIT jedes Kampfes, bevor der BIT Adapter sein Fünftel dazugibt."},

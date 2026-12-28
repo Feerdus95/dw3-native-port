@@ -253,6 +253,7 @@ const Lang LANG_EN = {
         [O_ENCOUNTER_RATE] = {"Random battles", "How often random battles come while you walk. Off: none at all (story and event battles still happen)."},
         [O_ALWAYS_DROP] = {"Always drop items", "Every defeated enemy that holds an item drops it, one after the other in the report. Scan shows 100%."},
         [O_GYM_ALWAYS] = {"Gym always works", "Every gym training try works, the bonus one too, even when it repeats the last bonus. The other stat can still drop."},
+        [O_GYM_ROULETTE] = {"Gym roulette", "Every training try shows on a roulette you stop with X. Same odds and gains as without it."},
         [O_DV_UNCAPPED] = {"No DV EXP cap", "Digivolutions keep all the Digimon EXP a battle gives, not 10 at most (50 past their EXP level). On with any EXP multiplier."},
         [O_EXP_RATE] = {"EXP multiplier", "Multiplies the EXP and the Digimon EXP of every battle. Above x1 the DV EXP cap goes too."},
         [O_BIT_RATE] = {"BIT multiplier", "Multiplies the BIT every battle gives, before the BIT Adapter adds its fifth."},

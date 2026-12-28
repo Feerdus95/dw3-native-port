@@ -1,6 +1,34 @@
---- a/src/menus/gym/actor.c
-+++ b/src/menus/gym/actor.c
-@@ -261,6 +261,16 @@
+--- a/src/menus/gym/actor.c	2026-12-28 01:41:46.526840600 -0300
++++ b/src/menus/gym/actor.c	2026-12-28 01:50:23.611541300 -0300
+@@ -107,9 +107,17 @@
+         STGTRAIN_stopActor(actor, sprites);
+         return;
+     }
++#ifdef NATIVE
++    if (actor->anim == 1 && native_gym_roulette_holds()) {
++        return; /* gym_roulette: the last frame before the outcome, until the roulette is done */
++    }
++#endif
+     actor->anim++;
+     if (actor->anim >= 2) {
+         worked = actor->chance >= RANDOM.next() % 100;
++#ifdef NATIVE
++        worked = native_gym_roulette_worked(worked);
++#endif
+         if (worked == 1) {
+             if (sprites->sprite != NULL) {
+                 sprites->sprite->setAnim(sprites->sprite, STGTRAIN_state.getAnim(actor->set, 2));
+@@ -242,6 +250,9 @@
+     if (sprites->effect != NULL) {
+         sprites->effect->setPaused(sprites->effect, 0);
+     }
++#ifdef NATIVE
++    native_gym_roulette_play();
++#endif
+     actor->mode = 4;
+ }
+ 
+@@ -261,6 +272,16 @@
  
  /* Sets the chance that the training works */
  void STGTRAIN_setActorChance(TrainActor *actor, s32 chance) {

@@ -253,6 +253,7 @@ const Lang LANG_IT = {
         [O_ENCOUNTER_RATE] = {"Lotte casuali", "Quanto spesso arrivano le lotte casuali camminando. Disattivato: nessuna (restano quelle della storia e degli eventi)."},
         [O_ALWAYS_DROP] = {"Oggetti sempre lasciati", "Ogni nemico sconfitto che porta un oggetto lo lascia, uno dopo l'altro nel resoconto. Scan mostra 100%."},
         [O_GYM_ALWAYS] = {"Palestra sempre riuscita", "Ogni tentativo di allenamento riesce, anche il bonus, pure se ripete l'ultimo. L'altra statistica può ancora calare."},
+        [O_GYM_ROULETTE] = {"Roulette in palestra", "Ogni tentativo di allenamento esce su una roulette fermata con X. Stesse probabilità e guadagni."},
         [O_DV_UNCAPPED] = {"DV EXP senza limite", "Le digievoluzioni tengono tutta l'EXP Digimon della lotta, non 10 al massimo (50 oltre il loro livello EXP). Attivo con ogni moltiplicatore di EXP."},
         [O_EXP_RATE] = {"Moltiplicatore EXP", "Moltiplica l'EXP e l'EXP Digimon di ogni lotta. Sopra x1 toglie anche il limite di DV EXP."},
         [O_BIT_RATE] = {"Moltiplicatore BIT", "Moltiplica i BIT di ogni lotta, prima che il BIT Adapter aggiunga il suo quinto."},
