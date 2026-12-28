@@ -49,16 +49,20 @@ int native_retrad(void) {
     return s_retrad;
 }
 
+static void keep_drop(void);
+
 void native_set_retrad(int on) {
     if (on != s_retrad) {
         s_retrad = on;
         memset(s_size, 0, sizeof s_size); /* the sizes found may be the other copy's */
+        keep_drop();
     }
 }
 
 /* A custom model switched on or off: the sizes found may be the other file's */
 void native_files_changed(void) {
     memset(s_size, 0, sizeof s_size);
+    keep_drop();
 }
 
 /* Check the same priority used by open_file. A known file ID alone does not
@@ -242,15 +246,51 @@ void native_read_file(int fid, int sector, int count, void *dst) {
 /* The game's reads, as the console's drive did them: asked now, done a few frames later (the game polls isCdReading / its done flag).
    One at a time, as the game's reader is: a thread reads, the game's thread opens the file and finishes the request.
    With dstorage.dll beside the exe, DirectStorage reads (dstorage.c); without it, or if it fails, the thread reads with plain file reads. */
-static struct { FILE *f; char path[1200]; int ds, fid, sector, count; void *dst; Uint64 t0, t1; double open_ms, read_ms; } s_req;
+static struct { FILE *f; char path[1200]; int ds, whole, fid, sector, count; void *dst; Uint64 t0, t1; double open_ms, read_ms; } s_req;
 static SDL_Semaphore *s_wake;
 static SDL_AtomicInt s_rstate; /* 0 nothing asked, 1 reading, 2 read */
+
+/* The file kept whole in memory (native_file_keep): read with the first read asked of it, by the reader thread, which alone
+   touches it while s_rstate is 1. One at a time: the next one kept takes its place */
+static struct { int fid, sectors; uint8_t *data; } s_keep = {-1, 0, NULL};
+
+static void keep_drop(void) {
+    native_read_wait(); /* the thread may be filling it */
+    SDL_free(s_keep.data);
+    s_keep.data = NULL, s_keep.sectors = 0, s_keep.fid = -1;
+}
+
+/* From now on FID's reads are served from memory, at once, after the first: the map streamer's tiles, asked a few at a time as
+   the view moves, would come from the disk frames late */
+void native_file_keep(int fid) {
+    if (fid != s_keep.fid) {
+        keep_drop();
+        s_keep.fid = fid;
+    }
+}
+
+static void keep_copy(int sector, int count, void *dst) {
+    int n = SDL_clamp(s_keep.sectors - sector, 0, count);
+
+    memcpy(dst, s_keep.data + (size_t)sector * SECTOR, (size_t)n * SECTOR);
+    memset((char *)dst + (size_t)n * SECTOR, 0, (size_t)(count - n) * SECTOR);
+}
 
 int ds_ready(int buffered); /* dstorage.c */
 int ds_start(const char *path, long long offset, unsigned bytes, void *dst);
 int ds_wait(void);
 
 static void do_read(void) {
+    if (s_req.whole) { /* all of the file kept, then the part asked for; no memory for it: only that part */
+        uint8_t *data = SDL_malloc((size_t)s_req.whole * SECTOR);
+
+        if (data != NULL) {
+            read_from(s_req.f, 0, s_req.whole, data);
+            s_keep.data = data, s_keep.sectors = s_req.whole;
+            keep_copy(s_req.sector, s_req.count, s_req.dst);
+            return;
+        }
+    }
     if (s_req.ds) { /* DirectStorage reads it; if it can't, the plain read */
         if (!ds_wait()) {
             read_from(fopen(s_req.path, "rb"), s_req.sector, s_req.count, s_req.dst);
@@ -300,6 +340,11 @@ void native_read_start(int fid, int sector, int count, void *dst) {
         native_read_file(fid, sector, count, dst); /* a made file is in memory; no thread: at once */
         return;
     }
+    if (fid == s_keep.fid && s_keep.data != NULL) {
+        native_read_wait();
+        keep_copy(sector, count, dst);
+        return;
+    }
     LOGC(LOG_CD, "cd: file %d, %d sectors from %d (async)", fid, count, sector);
     s_req.t0 = SDL_GetPerformanceCounter();
     s_req.f = open_file(fid);
@@ -308,8 +353,9 @@ void native_read_start(int fid, int sector, int count, void *dst) {
         LOG("files: no file %d", fid);
     }
     s_req.fid = fid, s_req.sector = sector, s_req.count = count, s_req.dst = dst;
+    s_req.whole = fid == s_keep.fid && s_req.f != NULL ? native_file_sectors(fid) : 0;
     /* DW3_DS_BUFFERED: DirectStorage with the OS file cache on, to try on a hard disk */
-    s_req.ds = s_req.f != NULL && ds_ready(SDL_getenv("DW3_DS_BUFFERED") != NULL);
+    s_req.ds = s_req.f != NULL && s_req.whole == 0 && ds_ready(SDL_getenv("DW3_DS_BUFFERED") != NULL);
     if (s_req.ds) {
         long long at = (long long)sector * SECTOR, have = disk_size(fid) - at, want = (long long)count * SECTOR, bytes = have < want ? (have > 0 ? have : 0) : want;
 
@@ -338,7 +384,7 @@ int native_read_done(void) {
         return 0;
     }
     if (SDL_GetAtomicInt(&s_rstate) == 2 && g_perf) {
-        perf_read(s_req.fid, s_req.count, s_req.ds ? "ds" : "async", s_req.open_ms, s_req.read_ms, ms_since(s_req.t0));
+        perf_read(s_req.fid, s_req.whole != 0 ? s_req.whole : s_req.count, s_req.whole != 0 ? "whole" : s_req.ds ? "ds" : "async", s_req.open_ms, s_req.read_ms, ms_since(s_req.t0));
     }
     SDL_SetAtomicInt(&s_rstate, 0);
     return 1;

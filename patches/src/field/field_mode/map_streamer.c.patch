@@ -114,7 +114,18 @@
              }
          }
      }
-@@ -330,6 +359,12 @@
+@@ -305,6 +334,10 @@
+         default:
+             if (CD_READER.isBusy() == 0) {
+                 task->header = HEAP.alloc(0x800, 2);
++#ifdef NATIVE
++                /* native: the header's read brings the whole map, so that no tile comes into view before it is read */
++                native_file_keep(task->file);
++#endif
+                 CD_READER.read(task->file, 0, 1, task->header, NULL);
+                 task->nextSubstate(task);
+             }
+@@ -330,6 +363,12 @@
                      task->images[i].frame = -1;
                      task->images[i].time = 0;
                  }
@@ -127,7 +138,7 @@
                  pool->decompressor = createDecompressor();
                  task->nextState(task);
              }
-@@ -380,7 +415,11 @@
+@@ -380,7 +419,11 @@
  
      if (layer != NULL) {
          for (y = 0; y < SCREEN_HEIGHT; y += 0x80) {
