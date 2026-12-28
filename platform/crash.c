@@ -2,6 +2,7 @@
    exe: nothing is sent anywhere */
 #include <stdint.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <windows.h>
 #include <dbghelp.h>
@@ -75,9 +76,6 @@ static void trace(Trace *t, const CONTEXT *c) {
     }
 }
 
-void perf_in(const char *name); /* perf.c */
-void perf_out(const char *name);
-
 /* The path of name, next to the exe */
 static void beside_exe(wchar_t *path, const wchar_t *name) {
     DWORD n = GetModuleFileNameW(NULL, path, MAX_PATH);
@@ -128,20 +126,36 @@ static void write_report(const char *what, const Trace *t) {
     }
 }
 
-/* A line appended to crash.txt: what went wrong without stopping the game */
-void native_note(const char *line) {
+/* native_note's line, written and freed */
+static DWORD WINAPI note_write(LPVOID arg) {
     wchar_t path[MAX_PATH + 16];
     char ver[32];
     FILE *f;
 
-    perf_in("note");
     version(ver, sizeof ver);
     beside_exe(path, L"crash.txt");
     if ((f = _wfopen(path, L"a")) != NULL) {
-        fprintf(f, "NOTE version %s: %s\n", ver, line);
+        fprintf(f, "NOTE version %s: %s\n", ver, (char *)arg);
         fclose(f);
     }
-    perf_out("note");
+    free(arg);
+    return 0;
+}
+
+/* A line appended to crash.txt: what went wrong without stopping the game. A thread of its own writes it: opening the
+   file on a hard disk held the game's thread for 22 ms, a late frame */
+void native_note(const char *line) {
+    char *copy = _strdup(line);
+    HANDLE h;
+
+    if (copy == NULL) {
+        return;
+    }
+    if ((h = CreateThread(NULL, 0, note_write, copy, 0, NULL)) == NULL) {
+        note_write(copy);
+        return;
+    }
+    CloseHandle(h);
 }
 
 /* The game's VRAM to vram.bin (1 MB, 16 bits a pixel): it is on the heap, so the dumps leave it out, and it tells broken
