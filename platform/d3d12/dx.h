@@ -119,6 +119,9 @@ void dx_list(void);
 int dx_mark(int cat);
 void dx_submit(void);
 void dx_submit_frame(void);
+void dx_release_later(ID3D12Resource *r); /* once the GPU is done with it, without waiting */
+void dx_props_warm(void); /* their pipelines, made at start */
+void dx_ui_warm(void);
 void dx_trans(Tex *t, D3D12_RESOURCE_STATES to);
 void dx_barrier(ID3D12Resource *r, D3D12_RESOURCE_STATES from, D3D12_RESOURCE_STATES to);
 UINT8 *dx_ring_alloc(UINT size, UINT *off);

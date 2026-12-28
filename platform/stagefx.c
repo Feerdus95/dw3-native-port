@@ -140,7 +140,7 @@ static int stage_drawn_now(void) {
 void stagefx_frame(void) {
     s_now++;
     if (!gte_in_battle()) {
-        s_fight_over = 1, s_stage_peak = 0; /* the next fight reads its props again */
+        s_fight_over = 1, s_stage_peak = 0; /* the next fight looks whether its props changed */
     }
     if (s_now % 60 == 0) {
         stagefx_log();
@@ -253,6 +253,7 @@ static unsigned s_ivbo;
 static int s_ibeg[MAX_IMG], s_icnt[MAX_IMG];
 static Emitter s_em[MAX_EM];
 static int s_nbb, s_nem, s_props_stage = -2;
+static SDL_PathInfo s_props_info; /* the JSON it was read from */
 static double s_ms_img, s_ms_mesh, s_ms_up; /* props_load's parts, for the meter's log */
 
 static double ms_since(uint64_t t) {
@@ -952,6 +953,9 @@ static void props_load(int id) {
     s_nbb = s_nem = s_nmd = 0, s_props_stage = id, s_pwind = 1, s_pfog_on = 0, s_pleaves = -1;
     SDL_snprintf(dir, sizeof dir, "%s/mods/fightstages/%d", data_dir(), id);
     SDL_snprintf(path, sizeof path, "%s/props.json", dir);
+    if (!SDL_GetPathInfo(path, &s_props_info)) {
+        SDL_zero(s_props_info);
+    }
     if (cache_load(id, dir, path)) {
         props_load_log(id, t0, "cache");
         return;
@@ -1096,13 +1100,25 @@ static void props_gpu(float bright, int ox, int oy, int x1, int y1, int x2, int 
     }
 }
 
+/* 1 while the JSON the loaded list came from is the same on the disk */
+static int props_current(void) {
+    char path[1100];
+    SDL_PathInfo info;
+
+    SDL_snprintf(path, sizeof path, "%s/mods/fightstages/%d/props.json", data_dir(), s_props_stage);
+    return SDL_GetPathInfo(path, &info) && info.size == s_props_info.size && info.modify_time == s_props_info.modify_time;
+}
+
 /* Once a frame, after the fighters: the stage's list, if the mod has one */
 static void props_draw(int ox, int oy, int x1, int y1, int x2, int y2) {
     if (!gte_in_battle()) {
         return;
     }
     if (s_fight_over) {
-        s_fight_over = 0, s_props_stage = -2; /* a new fight: its list is read again */
+        s_fight_over = 0;
+        if (s_props_stage >= 0 && !props_current()) {
+            s_props_stage = -2; /* a new fight, and the list was edited since: read again */
+        }
     }
     if (!stage_drawn_now() || s_shown < 0 || s_shown >= STAGES) {
         return; /* the stage is hidden (a signature move's dark scene): the list stays loaded for when it comes back */

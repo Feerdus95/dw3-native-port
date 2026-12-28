@@ -9,6 +9,8 @@
   it waits for your X the partner keeps hitting, and once you press it the picture zooms in on them.
 - The field's map no longer shows blue tiles while it loads: each map is read whole as you enter it.
 - With DLSS the game starts sooner: NVIDIA's start-up checks run while the game reads its files.
+- Shorter hitches as a fight begins on a stage with props: what they need is made at start, and a second fight on the same
+  stage doesn't load them again.
 
 ## v2.8.0
 

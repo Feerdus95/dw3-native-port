@@ -88,6 +88,32 @@ static void harvest(int slot) {
     }
 }
 
+/* Resources let go while the GPU may still read them: each released once a fence after the list being recorded is passed */
+static struct { ID3D12Resource *r; UINT64 fence; } s_gone[64];
+static int s_ngone;
+
+static void release_gone(void) {
+    UINT64 done = s_ngone > 0 ? ID3D12Fence_GetCompletedValue(s_fence) : 0;
+    int i, n = 0;
+
+    for (i = 0; i < s_ngone; i++) {
+        if (s_gone[i].fence <= done) {
+            ID3D12Resource_Release(s_gone[i].r);
+        } else {
+            s_gone[n++] = s_gone[i];
+        }
+    }
+    s_ngone = n;
+}
+
+void dx_release_later(ID3D12Resource *r) {
+    if (s_ngone == (int)SDL_arraysize(s_gone)) {
+        dx_submit(); /* waited for: all of them can go */
+        release_gone();
+    }
+    s_gone[s_ngone].r = r, s_gone[s_ngone++].fence = s_fence_value + 1; /* the next signal comes after the open list, if there is one */
+}
+
 void dx_list(void) {
     ID3D12DescriptorHeap *heaps[1] = {DXS.srv_heap};
 
@@ -96,6 +122,7 @@ void dx_list(void) {
     }
     dx_wait_slot(DXS.slot);
     harvest(DXS.slot);
+    release_gone();
     ID3D12CommandAllocator_Reset(s_alloc[DXS.slot]);
     ID3D12GraphicsCommandList_Reset(DXS.list, s_alloc[DXS.slot], NULL);
     ID3D12GraphicsCommandList_SetDescriptorHeaps(DXS.list, 1, heaps);
@@ -481,6 +508,7 @@ int dx_init(SDL_Window *window) {
     dx_srv(&DXS.pic, S_PIC, DXGI_FORMAT_R8G8B8A8_UNORM);
     dx_srv(&DXS.menu, S_MENU, DXGI_FORMAT_R8G8B8A8_UNORM);
     dx_srv(&DXS.vram, S_VRAM, DXGI_FORMAT_R16_UINT);
+    dx_props_warm(), dx_ui_warm(); /* theirs too: compiled at their first use they were a hitch as the first fight begins */
     if (DXS.fsr3) {
         gte_motion_enable(); /* (here, once nothing can fail: OpenGL taking over doesn't make the motion) */
     }

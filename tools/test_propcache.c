@@ -99,14 +99,19 @@ int main(void) {
     }
     assert(!memcmp(&ea[0], &s_em[0], sizeof(Emitter)) && !memcmp(&ma[0], &s_md[0], sizeof(ModelProp)));
 
+    /* the next fight there keeps the list while its JSON is the same */
+    assert(s_props_stage == 7 && props_current());
+
     /* the JSON changes: the cache is not its */
     SDL_Delay(1100);
     SDL_snprintf(path, sizeof path, "%s/props.json", dir);
     f = fopen(path, "w");
     fputs("{\"props\": [{\"type\":\"billboard\",\"image\":\"grass.png\",\"pos\":[1,2,3]}]}\n", f);
     fclose(f);
+    assert(!props_current());
     s_props_stage = -2;
     props_load(7);
+    assert(props_current());
     assert(s_nbb == 1 && s_nem == 0 && s_nmd == 0 && s_pleaves == -1);
     puts("propcache ok");
     return 0;

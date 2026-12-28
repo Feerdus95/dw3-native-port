@@ -89,6 +89,10 @@ static int init(void) {
     return s_ok = 1;
 }
 
+void dx_ui_warm(void) {
+    init();
+}
+
 /* a free place, with a texture of its own; its slot in the heap is S_COUNT + MAX_IMG + id - 1. 0: none left */
 static unsigned tex_make(int w, int h, DXGI_FORMAT format) {
     int i;

@@ -184,7 +184,7 @@ static int s_tried;
 static ID3D12Resource *s_buf[1024]; /* the tables and meshes kept on the card: a handle is its place here + 1 */
 static UINT s_bufsize[1024];
 
-/* The pipelines, all made the first time any is wanted (a stage's list is loaded then, not in the middle of a fight) */
+/* The pipelines, all made at start (dx_props_warm) */
 static int props_psos(void) {
 #define E(name, i, fmt, slot, off, per) {name, i, fmt, slot, off, per ? D3D12_INPUT_CLASSIFICATION_PER_INSTANCE_DATA : D3D12_INPUT_CLASSIFICATION_PER_VERTEX_DATA, per}
     static const D3D12_INPUT_ELEMENT_DESC TRI[3] = {
@@ -255,6 +255,10 @@ static int props_psos(void) {
     }
     dx_unblob(&ps);
     return 1;
+}
+
+void dx_props_warm(void) {
+    props_psos();
 }
 
 /* What every kind of prop sets: the targets, the image, the depths, the fog, K's common part. The vertex buffers and the draw
@@ -390,8 +394,7 @@ unsigned dx_inst_make(const PInst *v, int n) {
 
 void dx_inst_free(unsigned b) {
     if (b != 0 && s_buf[b - 1] != NULL) {
-        dx_submit(); /* nothing in flight reads it any more */
-        ID3D12Resource_Release(s_buf[b - 1]);
+        dx_release_later(s_buf[b - 1]);
         s_buf[b - 1] = NULL;
     }
 }
