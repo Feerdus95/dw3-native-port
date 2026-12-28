@@ -34,7 +34,7 @@ void options_load(void)
         case K_BOOL: s_value[o] = SDL_atoi(v) != 0; break;
         case K_FPS: s_value[o] = SDL_atoi(v) == 60 ? 60 : 50; break;
         case K_TIMES: s_value[o] = (short)SDL_clamp(SDL_atoi(v), 0, 8); break;
-        case K_FOCUS: case K_DVSTYLE: s_value[o] = (short)SDL_clamp(SDL_atoi(v), 0, 2); break;
+        case K_FOCUS: case K_DVSTYLE: case K_ROULETTE: s_value[o] = (short)SDL_clamp(SDL_atoi(v), 0, 2); break;
         case K_UPMODE: case K_FSR: s_value[o] = (short)SDL_clamp(SDL_atoi(v), 0, 3); break;
         case K_THEME: s_value[o] = !SDL_strcasecmp(v, "classic-edit"); break;
         case K_RENDERER: s_value[o] = !SDL_strcasecmp(v, "d3d12") ? 1 : !SDL_strcasecmp(v, "gl") ? 2 : 0; break;
@@ -187,6 +187,7 @@ void option_value(int o, const Lang *l, char *out, int size)
         break;
     case K_REWARD: SDL_snprintf(out, size, v % 10 ? "x%d.%02d" : v % 100 ? "x%d.%d" : "x%d", v / 100, v % 10 ? v % 100 : v % 100 / 10); break;
     case K_DVSTYLE: SDL_snprintf(out, size, "%s", l->s[v == 2 ? S_DV_NUMBER : v == 1 ? S_DV_BAR : S_DV_BOTH]); break;
+    case K_ROULETTE: SDL_snprintf(out, size, "%s", l->s[v == 2 ? S_GYM_TIMING : v == 1 ? S_GYM_ROLL : S_OFF]); break;
     case K_UPMODE: SDL_snprintf(out, size, "%s", v == 0 ? "DLAA" : v == 1 ? "Quality" : v == 2 ? "Balanced" : "Performance"); break;
     case K_THEME: SDL_snprintf(out, size, "%s", v == 1 ? "Classic-edit" : "Original"); break;
     case K_RENDERER: SDL_snprintf(out, size, "%s", v == 1 ? "Direct3D 12" : v == 2 ? "OpenGL" : l->s[S_AUTO]); break;

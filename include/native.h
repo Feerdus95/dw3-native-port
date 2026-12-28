@@ -36,7 +36,7 @@ int native_next_real(void); /* what the game draws now will be shown (fast forwa
 int native_real_time(void); /* the vsyncs shown, as the game counts time (etc.c) */
 extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (mods.c; FIGHTSTG stats.c patch) */
 extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's battle bugs put right (mods.c; STFGTREP growth.c and FIGHTSTG events.c, rolls.c, tech_action.c, first_tech.c, action_events.c patches) */
-extern int g_gym_roulette; /* 1: the gym's "BONUS!!" roulette (menus/gym/result.c) */
+extern int g_gym_roulette; /* the gym's roulette: 1 shows the game's roll, 2 decides by where it is stopped (menus/gym/result.c) */
 void native_gym_roulette_play(void); /* actor.c's: a try begins... */
 int native_gym_roulette_holds(void); /* ...whether it still waits for the roulette... */
 int native_gym_roulette_worked(int worked); /* ...and its result */
