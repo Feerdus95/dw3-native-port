@@ -6,7 +6,7 @@
 - **Gym roulette** (#31, idea of justinrowe25-sudo): every training try shows on a roulette of O and X cells that you
   stop with the X button, the bonus try on a "BONUS!!" one. Off by default (`gym_roulette`), with two ways to play: *Game's
   roll* shows the game's own roll, odds unchanged; *Your timing* has no roll, and the try works if the marker stops on an O,
-  seven cells past where you pressed. The cells follow the game's odds and the gains are its own either way. The moment before the outcome plays in slow motion, more so on the bonus try; while
+  seven cells past where you pressed. The cells follow the game's odds, in other places each try, and the gains are its own either way. The moment before the outcome plays in slow motion, more so on the bonus try; while
   it waits for your X the partner keeps hitting, and once you press it the picture zooms in on them.
 - The field's map no longer shows blue tiles while it loads: each map is read whole as you enter it.
 - With DLSS the game starts sooner: NVIDIA's start-up checks run while the game reads its files.
