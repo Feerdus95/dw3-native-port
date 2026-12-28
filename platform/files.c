@@ -354,8 +354,8 @@ void native_read_start(int fid, int sector, int count, void *dst) {
     }
     s_req.fid = fid, s_req.sector = sector, s_req.count = count, s_req.dst = dst;
     s_req.whole = fid == s_keep.fid && s_req.f != NULL ? native_file_sectors(fid) : 0;
-    /* DW3_DS_BUFFERED: DirectStorage with the OS file cache on, to try on a hard disk */
-    s_req.ds = s_req.f != NULL && s_req.whole == 0 && ds_ready(SDL_getenv("DW3_DS_BUFFERED") != NULL);
+    /* on a hard disk the plain read: DirectStorage goes past Windows' file cache, where readahead.c left the file */
+    s_req.ds = s_req.f != NULL && s_req.whole == 0 && !disk_seeks(data_dir()) && ds_ready(0);
     if (s_req.ds) {
         long long at = (long long)sector * SECTOR, have = disk_size(fid) - at, want = (long long)count * SECTOR, bytes = have < want ? (have > 0 ? have : 0) : want;
 

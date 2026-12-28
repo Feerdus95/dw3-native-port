@@ -21,6 +21,7 @@ int native_launch_archives_ready(void) { return 0; }
 int native_launch_archive_listed(int fid) { return 0; }
 int native_launch_archive_matches(int archive) { return 0; }
 int native_bladegarurumon_launch_ready(void) { return 0; }
+int disk_seeks(const char *dir) { return 0; }
 int ds_ready(int buffered) { return 0; }
 int ds_start(const char *path, long long offset, unsigned bytes, void *dst) { return 0; }
 int ds_wait(void) { return 0; }

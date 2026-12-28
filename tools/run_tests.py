@@ -39,6 +39,7 @@ TESTS = {
     "memcard_forms": ["platform/memcard.c", "platform/forms.c"],
     "dw3x": ["platform/forms.c"],
     "filekeep": [],  # the test includes platform/files.c
+    "readahead": [],  # and this one platform/readahead.c
     "gte": [],
     "ff": [],  # the test includes platform/etc.c
     "tween": [],  # the test includes platform/tween.c, on a clock of its own

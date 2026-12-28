@@ -397,5 +397,6 @@ int main(int argc, char **argv) {
         return 1;
     }
     perf_mark("the window and the renderer");
+    readahead_start(data_dir()); /* (not before: the renderer's own files come first) */
     return psx_main();
 }

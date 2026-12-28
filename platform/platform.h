@@ -339,6 +339,9 @@ extern int g_dv_share[3];
 extern int g_full_exp_report; /* the option captured for the current report (mods.c) */
 /* a file an option makes anew, whole, or NULL for the game's (mods.c; packs.c, bladegaru.c) */
 const uint8_t *made_file(int fid, long *size);
+/* 1 when DIR is on a hard disk, whose small reads are slow; there, the game's small files read in the background (readahead.c) */
+int disk_seeks(const char *dir);
+void readahead_start(const char *data);
 void native_bladegarurumon_setup(void);
 int native_bladegarurumon_launch_ready(void); /* model 471 copied marked scripts 9/13 */
 int native_launch_generated_source(int fid); /* exact generated source selected for a disc fighter */
