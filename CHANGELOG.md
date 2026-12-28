@@ -15,8 +15,10 @@
   DLSS is made ready on the first screens instead of in the fight.
 - 16:9 with DLSS or FSR 3.1: no more thin black vertical lines on the field as you walk.
 - With `display_fps` on, the game no longer runs at half its speed for a while after fast forward.
-- After fast forward or a hitch the game gets its time to spare back: it went on at the limit, with late frames where there are
-  many characters or as a fight begins.
+- Direct3D 12 keeps one picture waiting for the screen instead of three: after the start, fast forward or a hitch the game went on
+  at the limit, held by the screen in every frame, with late frames and more input lag.
+- DLSS and FSR 3.1 run on every frame of a fight: after its first moments the picture went back to SMAA.
+- The first impact of the first fight no longer hitches: the effect recipes are read at the start.
 
 ## v2.8.0
 
