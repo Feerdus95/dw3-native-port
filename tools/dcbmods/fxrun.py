@@ -37,12 +37,20 @@ def run(path, sub, limit=20000):
             elif name == 'startFx': i = val(args[0]); live[i] = dict(regs); out.append((tick, 'start', i, kinds.get(i), dict(regs)))
             elif name == 'uploadTim': regs['uploaded'] = regs.get('texAnimId')      # the TIM the next textured rings read
             elif name == 'sound': out.append((tick, 'sound', val(args[0]), None, None))
-            elif name == 'soundVoice': out.append((tick, 'sound', val(args[1]), None, None))      # on a voice of its own (args[0])
+            elif name == 'soundVoice': out.append((tick, 'voice', val(args[1]), val(args[0]), None))      # a sound held on a voice (the kind) until stopVoice
+            elif name == 'stopVoice': out.append((tick, 'unvoice', val(args[0]), None, None))
             elif name == 'playAnim': out.append((tick, 'anim', val(args[0]), None, None))
             elif name == 'loadSprite': out.append((tick, 'sprite', [val(a) for a in args], None, None))
-            elif name == 'soundVoice': out.append((tick, 'voice', val(args[1]), val(args[0]), None))      # the sound, on a voice the script stops itself
-            elif name == 'stopVoice': out.append((tick, 'unvoice', val(args[0]), None, None))
             continue
         m = re.match(r'(\S+) (=|\+=|-=|\*=|/=|%=|= rand%) (\S+)$', s)
         if m: a, op, v = m.groups(); regs[a] = OPS[op](regs.get(a, 0), val(v))
+    return out
+
+
+def voices(events, end=None):
+    """-> [(tick it starts, sound, tick it stops)] of the sounds RUN's events hold on a voice; one never stopped ends at END"""
+    out = []; held = {}
+    for t, ev, i, kind, _ in events:
+        if ev == 'voice': held[kind] = len(out); out.append((t, i, end))
+        elif ev == 'unvoice' and i in held: n = held.pop(i); out[n] = out[n][:2] + (t,)
     return out
