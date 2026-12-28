@@ -93,6 +93,7 @@ void perf_in(const char *name); /* a named stretch of the game's thread begins, 
 void perf_out(const char *name);
 void native_stall_thread(void); /* crash.c, for the meter: the thread that calls is the one native_stall_where looks at */
 int native_stall_where(char *out, int size); /* where that thread is now, as addresses for llvm-addr2line; 0 when it can't be asked */
+int native_recipe_warm(void); /* fxrecipe.c, each vsync from the start: the recipes read ahead of the first impact, 1 once they are */
 /* GP0 1D (native.h): images KEY >> 12 at tick KEY & 0xFFF around (x, y),
    their widths times xs (effects.c) */
 void native_effects_warm(void); /* once a frame from the start: the mod's effects read and put on the card, one picture a frame */

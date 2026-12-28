@@ -62,7 +62,12 @@ int main(int argc, char **argv) {
     Uint64 t0, worst[TESTED] = {0};
 
     assert(native_effect_recipe(5, 0, 5, 0, 0, &ticks) == -1); /* off */
+    assert(native_recipe_warm() == 1);                         /* and nothing to read ahead */
     g_effect_recipes = 1;
+    assert(native_recipe_warm() == 0); /* read ahead of the first impact: the files, then a run's picture a vsync */
+    for (i = 0; i < 8 && !native_recipe_warm(); i++) {
+    }
+    assert(i < 8 && native_recipe_warm() == 1);
     assert(native_effect_recipe(12, 0, 5, 0, 0, &ticks) == -1 && native_effect_recipe(-1, 0, 5, 0, 0, &ticks) == -1); /* no recipe: the game's */
     assert(!native_recipe_draw(3, 0, 0, 0, 1, 0, 0, 1, 1)); /* a set of PNGs isn't one */
     for (j = 0; j < 4 * TESTED; j++) { /* the fire, the hit alone, the hit under the fire, the pillars, the other elements': their four stages */

@@ -260,6 +260,25 @@ static void load(void) {
     }
 }
 
+/* Each vsync from the start (effects.c), behind the logos with the option on: the nine files are read and the runs' pictures made, one
+   thing a vsync, where they were in the frame of a fight's first impacts, a hitch in the first fight of each run of the game. 1 once
+   there is nothing left to do */
+int native_recipe_warm(void) {
+    int i;
+
+    if (!g_effect_recipes) {
+        return 1;
+    }
+    load();
+    for (i = 0; s_count > 0 && i < RUNS; i++) {
+        if (s_run[i].img == NULL) {
+            s_run[i].img = SDL_CreateSurface(W, H, SDL_PIXELFORMAT_RGBA32);
+            return 0;
+        }
+    }
+    return 1;
+}
+
 static Uint32 s_rng;
 
 static float rnd(void) {

@@ -336,6 +336,8 @@ void native_effect_draw(unsigned key, float x, float y, float xs, int cx1, int c
 
 void native_effects_warm(void) {
     perf_in("warm");
-    warm();
+    if (native_recipe_warm()) { /* the recipes' first: one thing a frame */
+        warm();
+    }
     perf_out("warm");
 }
