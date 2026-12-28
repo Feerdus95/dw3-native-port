@@ -303,6 +303,31 @@ static double after_ff(double phase, int late, int skip, int *shown) {
     return (double)(s_clock - t0) / 1e6 / 60;
 }
 
+/* the same without display_fps, one picture a tick (etc.c's vblank), the queue filled by a hitch: how much of its time the game has to
+   spare a second later */
+static double plain(int skip) {
+    Uint64 next, t0 = 0;
+    double spare = 0;
+    int i;
+
+    s_clock = (s_clock / VSYNC + 100) * VSYNC;
+    s_out[0] = s_clock + VSYNC, s_out[1] = s_out[0] + VSYNC, next = s_clock;
+    s_window = s_clock, s_spare = 0, s_seen = 0, s_tries = skip ? 0 : TRIES;
+    for (i = 0; i < 90; i++) {
+        if (s_clock < next) {
+            tween_spare(next - s_clock), spare += i > 60 ? (double)(next - s_clock) : 0;
+            s_clock = next;
+        }
+        t0 = i == 60 ? s_clock : t0;
+        next += VSYNC;
+        if (!tween_leave_out()) {
+            queue_picture();
+        }
+        s_clock += 3000000; /* the game's tick */
+    }
+    return spare / (double)(s_clock - t0);
+}
+
 static void full_queue(void) {
     int i, shown;
     double slow = 0, least = 1;
@@ -322,10 +347,12 @@ static void full_queue(void) {
     }
     check(slow > 25, "the full queue doesn't slow the game without the skip: it isn't tested", slow);
     check(least < 0.1, "the queue empties by itself: leaving one out isn't tested", least);
+    check(plain(0) < 0.1, "without display_fps the queue empties by itself", plain(0));
+    check(plain(1) > 0.5, "of its time the game has to spare after a hitch without display_fps", plain(1));
     /* a machine with never a moment to spare loses no more than TRIES */
     s_tries = s_seen = 0, s_spare = 0, s_window = s_clock;
     for (i = shown = 0; i < 1000; i++) {
-        s_clock += VSYNC, shown += leave_out();
+        s_clock += VSYNC, shown += tween_leave_out();
     }
     check(shown == TRIES, "pictures left out on a slow machine", shown);
     s_queue = 0;

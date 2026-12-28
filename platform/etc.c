@@ -137,7 +137,7 @@ static void vblank(void) {
         perf_reset();
     }
     if (s_real) {
-        if (!tween_on()) {
+        if (!tween_on() && !tween_leave_out()) {
             perf_begin(PF_PRESENT);
             present_frame();
             perf_end(PF_PRESENT);

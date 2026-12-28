@@ -41,6 +41,7 @@ uint64_t ui_ticks(void); /* etc.c */
 void tween_wait(void) {}
 void tween_vsync(uint64_t from, uint64_t until, int plain, int late) {}
 void tween_spare(uint64_t ns) {}
+int tween_leave_out(void) { return 0; }
 int tween_on(void) { return 0; }
 
 static void flip(void) { s_disp = !s_disp; }

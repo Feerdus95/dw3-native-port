@@ -11,6 +11,7 @@ int tween_asked(void); /* display_fps as pictures a second, 0 for Original and S
 double tween_rate(double hz, int *locked); /* what is made of it on a screen of HZ */
 void tween_wait(void);
 void tween_vsync(uint64_t from, uint64_t until, int plain, int late);
+int tween_leave_out(void); /* asked before each picture: 1 when this one is to be skipped, so that the screen's queue empties */
 void tween_spare(uint64_t ns); /* the time etc.c waited for a vsync with nothing to do */
 void tween_packet(const void *p);
 void tween_reset(void);

@@ -870,7 +870,7 @@ static double s_slot;            /* when the next picture is drawn (ns) */
 static double s_last_at;         /* and the last one */
 static int s_left;               /* how many pictures this tick may still show */
 
-/* Fast forward leaves the screen's queue full, and it stays so: as many pictures go in as come out, each waiting for a vsync, with no time
+/* Fast forward, or a hitch, leaves the screen's queue full, and it stays so, with display_fps or without: as many pictures go in as come out, each waiting for a vsync, with no time
    to spare for a tick that draws more. When over WINDOW pictures the game waited for less than a quarter of the time, one is left out and
    its place in the queue stays free. TRIES times at most, until there is time again: a slow machine would only lose pictures */
 #define WINDOW 12
@@ -883,7 +883,7 @@ void tween_spare(uint64_t ns) {
     s_spare += (double)ns;
 }
 
-static int leave_out(void) {
+int tween_leave_out(void) {
     uint64_t now = SDL_GetTicksNS();
     int full;
 
@@ -1037,7 +1037,7 @@ static void run(int due) {
             tween_spare((uint64_t)(s_slot - now));
             perf_end(PF_WAIT);
         }
-        if (!leave_out()) {
+        if (!tween_leave_out()) {
             picture(s_slot);
         }
         s_slot += each, s_left--;
