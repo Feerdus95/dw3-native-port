@@ -22,7 +22,7 @@
 +#ifdef NATIVE
 +/* RETRAD: the level number sits at the edge of its cell and the label is condensed to end before it, so a
 +   2-digit level does not run over the label; the title starts where its panel's slant ends */
-+#define LEVEL_X (native_retrad() ? 0x13D : 0x12D)
++#define LEVEL_X (native_retrad() ? 0x13D : 0x133) /* 6 right of the game's: "Skill LV" ran into two digits */
 +#define LEVEL_LABEL_RIGHT 0x12A
 +#define TITLE_X (native_retrad() ? 0xA0 : 0xAE)
 +/* each text window has an id (data/retrad/layout.txt, platform/layout.c); the numbers here are its place without one */

@@ -215,6 +215,7 @@ void state_frame(void) {
                     int16_t entry[16];
 
                     getPartnerEntry(p, ids[k], entry);
+                    entry[1] = 33; /* level: two digits, the widest */
                     for (int t = 0; t < 6; t++) {
                         entry[4 + t] = (int16_t)((100 + m * 6 + t) | 0x2000 | (t == 1 || t == 3 ? 0x4000 : 0) | (t == 5 ? 0x8000 : 0));
                     }
