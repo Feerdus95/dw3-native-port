@@ -217,7 +217,9 @@ static void open_csv(void) {
     s_csv = perf_open(name);
     if (s_csv != NULL) {
         fprintf(s_csv, "# budget %.2f ms; late: the frame's work took over a budget (1.2 if it had no time to wait); gpu times arrive ~3 frames late\n", s_budget);
-        fprintf(s_csv, "frame,interval_ms,game_ms,draw_ms,props_cpu_ms,present_ms,wait_ms,gpu_scene_ms,gpu_props_ms,late,props_load_ms,props_gl_ms,props_flush_ms,props_tex_ms,stage_polys,stage_bright,props_drawn,soft_ms,soft_prims,tween_ms,speed,display_fps,fsr,gpu_post_ms,gpu_mhz,gpu_load\n");
+        fprintf(s_csv, "# post (of the frame made, not of the gpu times beside it): 1 the upscaler (DLSS, FSR 3.1), 2 SMAA, 4 FSR 1, 8 depths from the GTE, 16 a fight's tables drawn, "
+                       "32 the stage's depth, 64 the fighters', 128 motion; gpu_post_ms is the four after it together (the upscaler, its depth and motion, SMAA and FSR 1, the picture onto the window)\n");
+        fprintf(s_csv, "frame,interval_ms,game_ms,draw_ms,props_cpu_ms,present_ms,wait_ms,gpu_scene_ms,gpu_props_ms,late,props_load_ms,props_gl_ms,props_flush_ms,props_tex_ms,stage_polys,stage_bright,props_drawn,soft_ms,soft_prims,tween_ms,speed,display_fps,fsr,gpu_post_ms,gpu_mhz,gpu_load,post,gpu_upscale_ms,gpu_data_ms,gpu_smaa_ms,gpu_present_ms\n");
         s_notes = 0;
         LOG("perf: %s", name);
     }
@@ -260,8 +262,9 @@ void perf_enter(double budget) {
             open_csv();
         }
         if (s_csv != NULL) {
-            fprintf(s_csv, "%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%.2f,%.2f,%.2f,%.2f,%.0f,%.0f,%.0f,%.2f,%.0f,%.2f,%d,%d,%d,%.2f,%d,%d\n", s_count, r.interval, r.game, r.draw, r.props, r.present, r.wait, r.gpu, r.gpu_props, r.late, r.pload, r.pgl, r.pflush, r.ptex, r.spoly, r.bright, r.pdraw, r.soft, r.soft_n,
-                    r.tween, g_ff_speed, g_display_fps, g_fsr, s_acc[PF_GPU_POST], SDL_GetAtomicInt(&s_mhz), SDL_GetAtomicInt(&s_load));
+            fprintf(s_csv, "%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%.2f,%.2f,%.2f,%.2f,%.0f,%.0f,%.0f,%.2f,%.0f,%.2f,%d,%d,%d,%.2f,%d,%d,%d,%.2f,%.2f,%.2f,%.2f\n", s_count, r.interval, r.game, r.draw, r.props, r.present, r.wait, r.gpu, r.gpu_props, r.late, r.pload, r.pgl, r.pflush, r.ptex, r.spoly, r.bright, r.pdraw, r.soft, r.soft_n,
+                    r.tween, g_ff_speed, g_display_fps, g_fsr, s_acc[PF_GPU_POST], SDL_GetAtomicInt(&s_mhz), SDL_GetAtomicInt(&s_load),
+                    (int)s_acc[PF_POST_STATE], s_acc[PF_GPU_UPSCALE], s_acc[PF_GPU_DATA], s_acc[PF_GPU_SMAA], s_acc[PF_GPU_SHOW]);
         }
         ms = r.interval;
         s_hist[SDL_clamp((int)(ms * 2), 0, BINS - 1)]++;

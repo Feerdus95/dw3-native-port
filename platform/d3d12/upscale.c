@@ -55,7 +55,7 @@ void dx_post_depth(void) {
         shown = now;
         SDL_Log("d3d12: upscale data: 3D frame, stage depth %d, fighters' depth %d (picture %dx%d)", DXS.sd_valid, DXS.fd_valid, DXS.dout_w, DXS.dout_h);
     }
-    dx_mark(C_POST);
+    dx_mark(C_DATA);
     dx_rt_pass(&DXS.dout, R_DOUT, 0);
     dx_draw_k(DXS.smaa_root, DXS.pso_dout, S_TD, full, k);
     dx_trans(&DXS.dout, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
@@ -67,7 +67,7 @@ void dx_post_motion(void) {
     int s = DXS.scale, full[4] = {0, 0, DXS.mout_w, DXS.mout_h};
     float k[12] = {0, 0, 1, 1, 1, 1, (float)(DXS.mv_org[0] * s), (float)(DXS.mv_org[1] * s), 0, 0};
 
-    dx_mark(C_POST);
+    dx_mark(C_DATA);
     dx_trans(&DXS.mv, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     dx_rt_pass(&DXS.mout, R_MOUT, 0);
     dx_draw_k(DXS.blit_root, DXS.pso_mcopy, S_MV, full, k);
@@ -86,7 +86,7 @@ int dx_post_f3(const PSX_RECT *d, const int vp[4]) {
     float ms = last != 0 ? SDL_clamp((now - last) / 1e6f, 1.0f, 100.0f) : 16.6f, fov = gte_proj_h() > 0 ? 2.0f * SDL_atanf(d->h * 0.5f / gte_proj_h()) : 0.5f;
 
     last = now;
-    dx_mark(C_POST);
+    dx_mark(C_UPSCALE);
     dx_trans(&DXS.rt, D3D12_RESOURCE_STATE_COPY_SOURCE);
     dx_trans(&DXS.p[0], D3D12_RESOURCE_STATE_COPY_DEST);
     dst.pResource = DXS.p[0].r, dst.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX;

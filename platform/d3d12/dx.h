@@ -49,7 +49,7 @@ enum { S_PIC, S_MENU, S_VRAM, S_RT, S_TMP, S_MASK, S_BLUR, S_P0, S_P1, S_P2, S_F
 enum { R_RT = FRAMES, R_MASK, R_BLUR, R_P0, R_P1, R_P2, R_FSR, R_SD, R_FD, R_DOUT, R_MV, R_MOUT, R_COUNT }; /* the RTV heap's, after the back buffers */
 #define OK(x) ((x) >= 0)
 /* GPU time by what the frame spends it on: a timestamp at each change of region, the span after it counted to its region */
-enum { C_OTHER, C_3D, C_2D, C_MASK, C_RESOLVE, C_REFRESH, C_COPY, C_DEPTH, C_IMAGE, C_PRESENT, C_POST, C_N };
+enum { C_OTHER, C_3D, C_2D, C_MASK, C_RESOLVE, C_REFRESH, C_COPY, C_DEPTH, C_IMAGE, C_PRESENT, C_POST, C_UPSCALE, C_DATA, C_N }; /* C_POST: SMAA and FSR 1 */
 #define QMAX 2048
 #define blit_pso(vs, ps, wa, fmt) dx_blit_pso_on(DXS.blit_root, vs, ps, wa, fmt)
 /* --- the batch --- */
@@ -153,5 +153,6 @@ void dx_post_depth(void);
 void dx_post_motion(void);
 int dx_post_f3(const PSX_RECT *d, const int vp[4]);
 int dx_post_chain(const PSX_RECT *d, const int vp[4], float uv[4]);
+int dx_post_state(void);
 
 #endif

@@ -454,6 +454,13 @@ void dx_post_prepare(const PSX_RECT *d, const int vp[4]) {
     }
 }
 
+/* What this frame's picture goes through, for the meter's csv: 1 the upscaler (FSR 3.1, DLSS), 2 SMAA, 4 FSR 1, 32 the stage's depth kept,
+   64 the fighters', 128 the motion given (8 and 16 are dx_present's) */
+int dx_post_state(void) {
+    return (DXS.do_f3 != 0) | (s_do_smaa != 0) << 1 | (s_do_fsr != 0) << 2 | (DXS.do_depth && DXS.sd_valid) << 5 | (DXS.do_depth && DXS.fd_valid) << 6 |
+           (DXS.do_mout != 0) << 7;
+}
+
 /* target t (index rtv in the RTV heap) set to be drawn into, cleared when asked */
 void dx_rt_pass(Tex *t, int rtv, int clear) {
     D3D12_CPU_DESCRIPTOR_HANDLE h = dx_rtv_at(rtv);

@@ -107,10 +107,11 @@ static void harvest(int slot) {
 
         ms[s_qc[slot][i]] += d, total += d;
     }
-    perf_gpu(PF_GPU, total), perf_gpu(PF_GPU_POST, ms[C_POST] + ms[C_PRESENT]);
+    perf_gpu(PF_GPU, total), perf_gpu(PF_GPU_POST, ms[C_POST] + ms[C_PRESENT] + ms[C_UPSCALE] + ms[C_DATA]);
+    perf_gpu(PF_GPU_UPSCALE, ms[C_UPSCALE]), perf_gpu(PF_GPU_DATA, ms[C_DATA]), perf_gpu(PF_GPU_SMAA, ms[C_POST]), perf_gpu(PF_GPU_SHOW, ms[C_PRESENT]);
     if (total > 10.0) {
-        SDL_Log("d3d12: gpu %.1f ms: 3d %.1f, 2d %.1f, shadow mask %.1f, shadow blur %.1f, vram refresh %.1f, copies %.1f, depth clear %.1f, images %.1f, present %.1f, post %.1f, other %.1f",
-                total, ms[C_3D], ms[C_2D], ms[C_MASK], ms[C_RESOLVE], ms[C_REFRESH], ms[C_COPY], ms[C_DEPTH], ms[C_IMAGE], ms[C_PRESENT], ms[C_POST], ms[C_OTHER]);
+        SDL_Log("d3d12: gpu %.1f ms: 3d %.1f, 2d %.1f, shadow mask %.1f, shadow blur %.1f, vram refresh %.1f, copies %.1f, depth clear %.1f, images %.1f, present %.1f, post %.1f, upscaler %.1f, its data %.1f, other %.1f",
+                total, ms[C_3D], ms[C_2D], ms[C_MASK], ms[C_RESOLVE], ms[C_REFRESH], ms[C_COPY], ms[C_DEPTH], ms[C_IMAGE], ms[C_PRESENT], ms[C_POST], ms[C_UPSCALE], ms[C_DATA], ms[C_OTHER]);
     }
 }
 

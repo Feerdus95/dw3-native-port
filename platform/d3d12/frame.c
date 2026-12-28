@@ -123,6 +123,7 @@ void dx_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
 
     if (game) {
         dx_post_prepare(&d, vp);
+        perf_gpu(PF_POST_STATE, dx_post_state() | by_z << 3 | fight << 4);
     }
     dx_list();
     if (movie || (menu != NULL && fresh)) { /* their upload buffers are written now: the last frame's copy from them must be done */

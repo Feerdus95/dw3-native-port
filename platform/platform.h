@@ -74,7 +74,8 @@ void soft_write(int x, int y, int w, int h);  /* this rect is about to be overwr
 #include "json.h" /* the JSON reader (json.c) */
 int gte_camera_get(PCam *c); /* the battle camera (gte.c); 0 when no stage was drawn lately */
 /* The battle's performance meter (perf.c): CPU sections timed with perf_begin / perf_end, the card's times from gl.c's queries */
-enum { PF_DRAW, PF_PROPS, PF_PRESENT, PF_WAIT, PF_GPU, PF_GPU_PROPS, PF_GPU_POST, PF_PLOAD, PF_PGL, PF_PFLUSH, PF_PTEX, PF_SPOLY, PF_BRIGHT, PF_PDRAW, PF_SOFT, PF_SOFT_N, PF_TWEEN, PF_N };
+enum { PF_DRAW, PF_PROPS, PF_PRESENT, PF_WAIT, PF_GPU, PF_GPU_PROPS, PF_GPU_POST, PF_PLOAD, PF_PGL, PF_PFLUSH, PF_PTEX, PF_SPOLY, PF_BRIGHT, PF_PDRAW, PF_SOFT, PF_SOFT_N, PF_TWEEN,
+       PF_GPU_UPSCALE, PF_GPU_DATA, PF_GPU_SMAA, PF_GPU_SHOW, PF_POST_STATE, PF_N }; /* the card's post, split (Direct3D 12), and what the picture went through */
 extern int g_perf; /* F10, perf in native.ini */
 int native_next_real(void); /* etc.c */
 int perf_on(void); /* the meter is on, in a fight or on the field */
