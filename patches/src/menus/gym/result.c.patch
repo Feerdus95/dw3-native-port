@@ -300,7 +300,7 @@
 +        rouletteSlant(4, cellX, cellY, 14, 24, dy != 0, sel ? 0xF078DC : 0x041014);
 +        if (roulette.symbols >> i & 1) {
 +            rouletteGlyph(3, cellX + 2, cellY + 5, rouletteO, 5, 2, sel ? 0xFFFFFF : 0x82F5FF);
-+        } else if (!roulette.bonus) {
++        } else {
 +            rouletteGlyph(3, cellX + 2, cellY + 5, rouletteCross, 5, 2, sel ? 0xFFFFFF : 0xFF6464);
 +        }
 +    }
