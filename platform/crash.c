@@ -125,6 +125,20 @@ static void write_report(const char *what, const Trace *t) {
     }
 }
 
+/* A line appended to crash.txt: what went wrong without stopping the game */
+void native_note(const char *line) {
+    wchar_t path[MAX_PATH + 16];
+    char ver[32];
+    FILE *f;
+
+    version(ver, sizeof ver);
+    beside_exe(path, L"crash.txt");
+    if ((f = _wfopen(path, L"a")) != NULL) {
+        fprintf(f, "NOTE version %s: %s\n", ver, line);
+        fclose(f);
+    }
+}
+
 /* The game's VRAM to vram.bin (1 MB, 16 bits a pixel): it is on the heap, so the dumps leave it out, and it tells broken
    graphics in the game's memory from broken ones on the card */
 static void write_vram(void) {

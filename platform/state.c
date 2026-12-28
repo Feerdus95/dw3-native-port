@@ -153,6 +153,7 @@ static void load_state(void) {
     fclose(f);
     spu_cd_clear();
     soft_discard();
+    native_vram_keep_reset();
     gfx_sync(1);
     LOG("state: loaded %s", path);
 }

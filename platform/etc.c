@@ -7,6 +7,8 @@
 #include "platform.h"
 #include "tween.h"
 
+int getMode(void); /* main/game/state.c */
+
 extern int NTSC_MODE; /* the game's, src/main/data/eu_settings.c */
 void pad_update(void);
 
@@ -78,6 +80,19 @@ static void ff_stats(int speed) {
 }
 
 /* One vsync: wait for its time, run the callback, show the frame */
+/* once a vsync: the page of the boxes' frames put back if something wrote over it, and where the game was noted */
+static void keep_vram(void) {
+    static int noted;
+    char what[96], line[160];
+
+    if (native_vram_keep(what, sizeof what) && noted < 20) {
+        noted++;
+        snprintf(line, sizeof line, "vram page: %s, mode %04X, vsync %d", what, getMode(), s_vsyncs);
+        native_log("%s", line);
+        native_note(line);
+    }
+}
+
 static void vblank(void) {
     uint64_t now;
     int speed = native_skip_blank() == 255 ? 8 : g_ff_speed; /* a skip runs unseen at x8 (mods.c) */
@@ -105,6 +120,7 @@ static void vblank(void) {
         s_next_ns += period_ns();
     }
     s_vsyncs++;
+    keep_vram();
     gte_precise_frame();
     f3d_frame();
     if (!pump_events()) {

@@ -403,6 +403,29 @@ static void test_card_back(void) {
     assert(n > 400);
 }
 
+/* The boxes' page (gpu.c's native_vram_keep): a load is kept, a MoveImage or a drawn primitive over it is put back */
+static void test_keep(void) {
+    static uint16_t px[64 * 2], junk[4];
+    static const uint32_t env[] = {0xE3000000, 0xE4000000 | 511 << 10 | 1023, 0xE5000000, 0x02FFFFFF, 40 << 16 | 320, 16 << 16 | 16};
+    extern uint16_t *g_vram;
+    char note[96];
+    RECT page = {320, 100, 64, 2}, src = {600, 0, 1, 4};
+    int i;
+
+    for (i = 0; i < 64 * 2; i++) px[i] = 0x1234;
+    for (i = 0; i < 4; i++) junk[i] = 0x7FFF;
+    LoadImage(&page, (uint32_t *)px);
+    LoadImage(&src, (uint32_t *)junk);
+    assert(!native_vram_keep(note, sizeof note));
+    MoveImage(&src, 327, 100);
+    assert(g_vram[100 * VRAM_W + 327] == 0x7FFF);
+    assert(native_vram_keep(note, sizeof note));
+    assert(g_vram[100 * VRAM_W + 327] == 0x1234 && g_vram[102 * VRAM_W + 327] == 0);
+    gpu_gp0(env, 1), gpu_gp0(env + 1, 1), gpu_gp0(env + 2, 1), gpu_gp0(env + 3, 3); /* a fill, a draw's */
+    assert(native_vram_keep(note, sizeof note) && g_vram[40 * VRAM_W + 320] == 0);
+    assert(!native_vram_keep(note, sizeof note));
+}
+
 int main(int argc, char **argv) {
     static uint16_t eager[VRAM_W * VRAM_H], queued[VRAM_W * VRAM_H];
     int i, diff = 0;
@@ -417,6 +440,8 @@ int main(int argc, char **argv) {
     test_field();
     test_shadows();
     ResetGraph(0);
+    test_keep();
+    ClearImage(&(RECT){0, 0, VRAM_W, VRAM_H}, 0, 0, 0);
     s_eager = 1, run(eager);
     printf("drawn at once: %.0f primitives\n", s_drawn);
     all = s_drawn, s_drawn = 0;

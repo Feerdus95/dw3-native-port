@@ -32,6 +32,9 @@ void perf_enter(double ms) {}
 void perf_reset(void) {}
 void native_effects_warm(void) {}
 void state_frame(void) {}
+int getMode(void) { return 0; }
+int native_vram_keep(char *note, int size) { return 0; }
+void native_note(const char *line) {}
 void native_log(const char *fmt, ...) {}
 uint64_t ui_ticks(void); /* etc.c */
 void tween_wait(void) {}

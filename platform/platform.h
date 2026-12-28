@@ -40,6 +40,9 @@ const char *data_dir(void);
 void native_log(const char *fmt, ...);
 void present_frame(void); /* platform/video.c */
 void native_report(void); /* platform/crash.c: F8 */
+void native_note(const char *line); /* a line into crash.txt */
+int native_vram_keep(char *note, int size); /* gpu.c: the boxes' page as it was loaded; 1 and a note when it was not */
+void native_vram_keep_reset(void);          /* VRAM was replaced (a loaded state) */
 int pump_events(void);    /* 0 once the user closed the window */
 struct SDL_Window *video_window(void);
 struct SDL_Surface *video_boot_picture(void); /* the boot image as drawn on the window (RGBA), NULL once the renderer is up */

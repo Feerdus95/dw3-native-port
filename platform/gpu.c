@@ -1,7 +1,9 @@
 /* libgpu/libgs, the part milestone 1 needs: VRAM, transfers and the display
    area. Drawing (DrawOTag and the primitives) is milestone 2. */
+#include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <SDL3/SDL.h>
 #include "platform.h"
 #include "card_back.h"
 
@@ -45,6 +47,73 @@ int DrawSync(int mode) {
 }
 
 
+/* The page of the message boxes' frames and the icons: only a load or ClearImage writes it. What a draw or a copy leaves
+   there stays for the whole session (broken boxes and menus), so it is put back from the copy taken at each load */
+#define KEEP_X 320
+#define KEEP_W 48
+#define KEEP_H 200
+static uint16_t s_keep[KEEP_H][KEEP_W];
+static RECT s_over; /* a partial load that replaced something there, to report */
+
+static void keep_take(const RECT *r) {
+    int x, y, over = 0;
+
+    for (y = SDL_max(r->y, 0); y < SDL_min(r->y + r->h, KEEP_H); y++) {
+        for (x = SDL_max(r->x, KEEP_X); x < SDL_min(r->x + r->w, KEEP_X + KEEP_W); x++) {
+            uint16_t *k = &s_keep[y][x - KEEP_X];
+
+            over |= *k != 0 && *k != g_vram[y * VRAM_W + x];
+            *k = g_vram[y * VRAM_W + x];
+        }
+    }
+    if (over && r->w < 640) {
+        s_over = *r;
+    }
+}
+
+void native_vram_keep_reset(void) {
+    int y;
+
+    for (y = 0; y < KEEP_H; y++) {
+        memcpy(s_keep[y], &g_vram[y * VRAM_W + KEEP_X], sizeof s_keep[y]);
+    }
+    s_over.w = 0;
+}
+
+int native_vram_keep(char *note, int size) {
+    int x, y, n = 0, x1 = VRAM_W, y1 = VRAM_H, x2 = 0, y2 = 0;
+
+    if (g_vram == NULL) {
+        return 0;
+    }
+    soft_read(KEEP_X, 0, KEEP_W, KEEP_H); /* what is queued there, drawn: it is what gets checked */
+    for (y = 0; y < KEEP_H; y++) {
+        uint16_t *p = &g_vram[y * VRAM_W + KEEP_X];
+
+        if (memcmp(p, s_keep[y], sizeof s_keep[y]) == 0) {
+            continue;
+        }
+        for (x = 0; x < KEEP_W; x++) {
+            if (p[x] != s_keep[y][x]) {
+                n++;
+                x1 = SDL_min(x1, KEEP_X + x), x2 = SDL_max(x2, KEEP_X + x), y1 = SDL_min(y1, y), y2 = y;
+            }
+        }
+        memcpy(p, s_keep[y], sizeof s_keep[y]);
+    }
+    if (n > 0) {
+        gfx_vram_dirty(x1, y1, x2 - x1 + 1, y2 - y1 + 1);
+        gfx_refresh(x1, y1, x2 - x1 + 1, y2 - y1 + 1);
+        snprintf(note, (size_t)size, "restored %d pixels in %d,%d-%d,%d", n, x1, y1, x2, y2);
+    } else if (s_over.w != 0) {
+        snprintf(note, (size_t)size, "a load replaced part of it: %d,%d %dx%d", s_over.x, s_over.y, s_over.w, s_over.h);
+    } else {
+        return 0;
+    }
+    s_over.w = 0;
+    return 1;
+}
+
 /* A rect of VRAM, clipped */
 static void fill(const RECT *r, uint16_t c) {
     int x, y;
@@ -57,6 +126,7 @@ static void fill(const RECT *r, uint16_t c) {
     }
     gfx_vram_dirty(r->x, r->y, r->w, r->h);
     gfx_refresh(r->x, r->y, r->w, r->h);
+    keep_take(r);
 }
 
 int ClearImage(RECT *r, uint8_t red, uint8_t green, uint8_t blue) {
@@ -81,6 +151,7 @@ int LoadImage(RECT *r, uint32_t *p) {
         memcpy(&g_vram[(r->y + y) * VRAM_W + r->x], src + y * r->w, (size_t)r->w * 2);
     }
     card_back_load(g_vram, r->x, r->y, r->w, r->h);
+    keep_take(r);
     gfx_vram_dirty(r->x, r->y, r->w, r->h);
     gfx_refresh(r->x, r->y, r->w, r->h);
     return 0;

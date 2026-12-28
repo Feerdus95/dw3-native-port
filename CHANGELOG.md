@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Broken message boxes and menu icons in long sessions: whatever writes over their part of the game's graphics memory is now
+  undone on the spot, and noted in `crash.txt` (where the game was), so the cause can be found.
 - WarGreymon's Dramon Cutter and Great Tornado no longer vanish from the battle menu when the techniques loaded from other forms
   filled it (learning Terra Force, for one). Nothing was lost: the save is the same.
 - Digilog: the card duelists' Charisma entries read clearer; items and places now carry the game's own names in every
