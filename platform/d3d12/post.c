@@ -375,7 +375,7 @@ static Tex pass_target(int w, int h, int rtv, int slot, DXGI_FORMAT fmt) {
 
 /* Before the frame's list is opened: which of the passes run, and their targets the size of the picture (pw x ph) and of where it is shown */
 void dx_post_prepare(const PSX_RECT *d, const int vp[4]) {
-    int pw = d->w * DXS.scale, ph = d->h * DXS.scale, i, f3, fw, fh;
+    int pw = d->w * DXS.scale, ph = d->h * DXS.scale, i, f3, fw, fh, deep;
 
     if (g_smaa && !DXS.smaa_tried) {
         DXS.smaa_tried = 1;
@@ -383,7 +383,11 @@ void dx_post_prepare(const PSX_RECT *d, const int vp[4]) {
     }
     s_do_smaa = g_smaa && DXS.pso_smaa[2] != NULL;
     dx_f3_size(pw, ph, vp, &fw, &fh);
-    f3 = ((g_fsr == 2 && DXS.fsr3 && fx_loaded()) || (g_fsr == 3 && DXS.dlss && sl_state() > 0)) && DXS.frame_3d && fw >= pw && fh >= ph;
+    if (DXS.f3_warm != 2) { /* its first run takes 70 ms: on the first picture of a fight's size (a menu, the field), not in the fight's transition */
+        DXS.f3_warm = g_fsr == 3 && DXS.dlss && sl_state() > 0 && !DXS.frame_3d && d->w == 320 && d->h == 240;
+    }
+    deep = DXS.frame_3d || DXS.f3_warm == 1;
+    f3 = ((g_fsr == 2 && DXS.fsr3 && fx_loaded()) || (g_fsr == 3 && DXS.dlss && sl_state() > 0)) && deep && fw >= pw && fh >= ph;
     s_do_fsr = g_fsr && DXS.pso_easu != NULL && vp[3] > ph && DXS.frame_3d;
     if ((s_do_smaa || f3) && (pw != DXS.p_w || ph != DXS.p_h)) {
         dx_submit(); /* the last frames' passes are done before their targets go */
@@ -408,7 +412,7 @@ void dx_post_prepare(const PSX_RECT *d, const int vp[4]) {
         DXS.fsr_w = vp[2], DXS.fsr_h = vp[3];
     }
     s_do_fsr = s_do_fsr && DXS.fsr.r != NULL;
-    DXS.do_depth = DXS.data_depth && DXS.frame_3d && DXS.pso_dout != NULL && (DXS.sd_valid || DXS.fd_valid);
+    DXS.do_depth = DXS.data_depth && deep && DXS.pso_dout != NULL && (DXS.sd_valid || DXS.fd_valid || DXS.f3_warm == 1);
     if (DXS.do_depth && (pw != DXS.dout_w || ph != DXS.dout_h)) {
         dx_submit();
         if (DXS.dout.r != NULL) ID3D12Resource_Release(DXS.dout.r);
@@ -416,7 +420,7 @@ void dx_post_prepare(const PSX_RECT *d, const int vp[4]) {
         DXS.dout_w = pw, DXS.dout_h = ph;
     }
     DXS.do_depth = DXS.do_depth && DXS.dout.r != NULL;
-    DXS.do_mout = DXS.data_motion && DXS.frame_3d && DXS.pso_mcopy != NULL && DXS.mv.r != NULL;
+    DXS.do_mout = DXS.data_motion && deep && DXS.pso_mcopy != NULL && DXS.mv.r != NULL;
     if (DXS.do_mout && (pw != DXS.mout_w || ph != DXS.mout_h)) {
         dx_submit();
         if (DXS.mout.r != NULL) ID3D12Resource_Release(DXS.mout.r);

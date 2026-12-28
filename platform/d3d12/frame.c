@@ -136,11 +136,12 @@ void dx_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
         if (DXS.do_mout) {
             dx_post_motion();
         }
-        if (DXS.do_f3 && dx_post_f3(&d, vp)) {
+        if (DXS.do_f3 && dx_post_f3(&d, vp) && DXS.f3_warm != 1) {
             slot = S_F3;
             puv[0] = puv[1] = 0, puv[2] = puv[3] = 1;
         }
-        DXS.f3_prev = DXS.do_f3;
+        DXS.f3_prev = DXS.do_f3 && DXS.f3_warm != 1;
+        DXS.f3_warm = DXS.do_f3 ? 2 : DXS.f3_warm;
     }
     bi = IDXGISwapChain3_GetCurrentBackBufferIndex(DXS.swap);
     dx_barrier(DXS.back[bi], D3D12_RESOURCE_STATE_PRESENT, D3D12_RESOURCE_STATE_RENDER_TARGET);

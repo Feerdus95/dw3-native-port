@@ -84,7 +84,7 @@ struct DxState {
     float jit_px[2], jit_used[2]; /* DXS.jit_used: the jitter the frame being shown was drawn with */
     unsigned jit_n;
     Tex f3; /* FSR 3.1's output at the size of the window's picture (a UAV) */
-    int f3_w, f3_h, do_f3, f3_prev, f3_state;
+    int f3_w, f3_h, do_f3, f3_prev, f3_state, f3_warm; /* f3_warm: 1 while DLSS runs on a picture it isn't for, only to be made before a fight needs it, 2 once done */
     int p_w, p_h, fsr_w, fsr_h, smaa_tried, frame_3d; /* DXS.frame_3d: this frame has 3D in it */
     ID3D12GraphicsCommandList *list;
     ID3D12RootSignature *main_root, *blit_root;
