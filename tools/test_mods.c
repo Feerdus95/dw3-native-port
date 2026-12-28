@@ -1,6 +1,6 @@
 /* The Digimon mods' loader (platform/digimon_mods.c): what it makes of every kind of folder, on a data tree it makes beside the exe.
    Run from native/ (with SDL3.dll beside the exe):
-   i686-w64-mingw32-clang -Iplatform -Iinclude -I<SDL>/include tools/test_mods.c platform/digimon_mods.c platform/json.c -L<SDL>/lib -lSDL3 -o build/test_mods.exe
+   i686-w64-mingw32-clang -Iplatform -Iinclude -I<SDL>/include tools/test_mods.c platform/digimon_mods*.c platform/json.c -L<SDL>/lib -lSDL3 -o build/test_mods.exe
    build/test_mods.exe */
 #include <assert.h>
 #include <stdio.h>

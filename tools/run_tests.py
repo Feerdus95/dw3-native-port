@@ -25,7 +25,7 @@ import build  # noqa: E402
 # name: (the sources, with -lSDL3 when it needs it). Each is a tools/test_<name>.c
 TESTS = {
     "json": ["platform/json.c"],
-    "mods": ["platform/digimon_mods.c", "platform/json.c"],
+    "mods": ["platform/digimon_mods.c", "platform/digimon_mods_check.c", "platform/digimon_mods_fields.c", "platform/digimon_mods_fusion.c", "platform/digimon_mods_lookup.c", "platform/json.c"],
     "effect_stages": ["platform/effects.c", "platform/fxrecipe.c", "platform/clips.c", "platform/soundlib.c", "platform/scriptmod.c", "platform/json.c"],
     "fxrecipe": ["platform/fxrecipe.c", "platform/json.c"],
     "scriptmod": ["platform/scriptmod.c", "platform/json.c"],
