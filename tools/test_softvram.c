@@ -425,6 +425,11 @@ static void test_keep(void) {
     gpu_gp0(env, 1), gpu_gp0(env + 1, 1), gpu_gp0(env + 2, 1), gpu_gp0(env + 3, 3); /* a fill, a draw's */
     assert(native_vram_keep(note, sizeof note) && g_vram[40 * VRAM_W + 320] == 0);
     assert(!native_vram_keep(note, sizeof note));
+    src = (RECT){327, 100, 1, 4}; /* a partial load there is noted once, however often the game repeats it */
+    LoadImage(&src, (uint32_t *)junk);
+    assert(native_vram_keep(note, sizeof note));
+    LoadImage(&src, (uint32_t *)px);
+    assert(!native_vram_keep(note, sizeof note));
 }
 
 int main(int argc, char **argv) {

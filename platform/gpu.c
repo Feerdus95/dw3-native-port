@@ -53,7 +53,7 @@ int DrawSync(int mode) {
 #define KEEP_W 48
 #define KEEP_H 200
 static uint16_t s_keep[KEEP_H][KEEP_W];
-static RECT s_over; /* a partial load that replaced something there, to report */
+static RECT s_over, s_told; /* a partial load that replaced something there, to report once: the title repeats one */
 
 static void keep_take(const RECT *r) {
     int x, y, over = 0;
@@ -105,7 +105,8 @@ int native_vram_keep(char *note, int size) {
         gfx_vram_dirty(x1, y1, x2 - x1 + 1, y2 - y1 + 1);
         gfx_refresh(x1, y1, x2 - x1 + 1, y2 - y1 + 1);
         snprintf(note, (size_t)size, "restored %d pixels in %d,%d-%d,%d", n, x1, y1, x2, y2);
-    } else if (s_over.w != 0) {
+    } else if (s_over.w != 0 && SDL_memcmp(&s_over, &s_told, sizeof s_over) != 0) {
+        s_told = s_over;
         snprintf(note, (size_t)size, "a load replaced part of it: %d,%d %dx%d", s_over.x, s_over.y, s_over.w, s_over.h);
     } else {
         return 0;
