@@ -39,6 +39,8 @@ extern int g_gym_roulette; /* 1: the gym's "BONUS!!" roulette (menus/gym/result.
 void native_gym_roulette_play(void); /* actor.c's: a try begins... */
 int native_gym_roulette_holds(void); /* ...whether it still waits for the roulette... */
 int native_gym_roulette_worked(int worked); /* ...and its result */
+int native_gym_roulette_slow(void);         /* sprite.c's: how much longer the frames last */
+int native_gym_roulette_act(int approach, int left, int layerId, int depth); /* actor.c's: each frame, the partner's move */
 #define NATIVE_ROULETTE_TEXT 564 /* in native_packs_text: its stop key */
 extern int g_encounter_rate, g_always_drop, g_gym_always_works, g_dv_exp_uncapped, g_exp_rate, g_bit_rate, g_proxy_percent, g_card_auto_win, g_card_random_hands, g_card_fair_draw, g_card_rebalance; /* the Difficulty tab (mods.c) */
 const void *native_card_rivals(const void *opponent, int entry); /* card_rivals.c */

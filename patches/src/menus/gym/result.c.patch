@@ -1,6 +1,6 @@
 --- a/src/menus/gym/result.c	2026-12-28 01:41:44.741190000 -0300
 +++ b/src/menus/gym/result.c	2026-12-28 01:54:38.294153800 -0300
-@@ -4,6 +4,366 @@
+@@ -4,6 +4,420 @@
  
  #include "menus/gym.h"
  
@@ -40,6 +40,9 @@
 +    s32 held;    /* the partner waits for it */
 +    s32 asked;   /* the X key's text is up */
 +    s32 worked;  /* the roll, -1 before X */
++    s32 slow;    /* how much longer the partner's frames last, up to the outcome */
++    s32 nudge;   /* the partner's tremble, 1 pixel, while the strip falls */
++    s32 ticked;  /* the cells the falling strip has ticked by */
 +} roulette;
 +
 +/* 5x7 glyphs ('!' and '.' 3 wide), a row a byte, the left pixel the high bit */
@@ -130,6 +133,52 @@
 +        roulette.worked = -1;
 +    }
 +    return worked;
++}
++
++/* the slow motion's factor (sprite.c), */
++s32 native_gym_roulette_slow(void) {
++    return roulette.slow > 1 ? roulette.slow : 1;
++}
++
++/* and each frame of a try (actor.c): on the approach, LEFT frames from the decisive one, the partner slows down (the bonus
++   one more, and sooner) with the window behind them darkened; while the strip falls they tremble. Returns how much to move them */
++s32 native_gym_roulette_act(s32 approach, s32 left, s32 layerId, s32 depth) {
++    Layer *layer;
++    TILE *tile;
++    DR_TPAGE *mode;
++    s32 active = roulette.pending || roulette.state != ROULETTE_OFF;
++    s32 nudge = 0, delta;
++
++    roulette.slow = 1;
++    if (active && approach) {
++        if (!roulette.bonus) {
++            roulette.slow = left <= 3 ? 2 : 1;
++        } else {
++            roulette.slow = left <= 3 ? 3 : left <= 7 ? 2 : 1;
++        }
++    }
++    if (active && roulette.bonus && roulette.state != ROULETTE_WIN && roulette.state != ROULETTE_EXIT) {
++        layer = GFX.funcs.getLayer(layerId);
++        tile = GFX.funcs.getPrim();
++        setTile(tile);
++        setSemiTrans(tile, 1); /* half the picture's brightness, behind the partner */
++        setRGB0(tile, 0, 0, 0);
++        tile->x0 = 0x7B + SIDE;
++        tile->y0 = 0x53;
++        tile->w = 0xA8;
++        tile->h = 0x58;
++        addPrim(layer->getOtEntry(layer, depth + 1), tile);
++        mode = (DR_TPAGE *)(tile + 1);
++        SetDrawTPage(mode, 0, 1, getTPage(0, 0, 0, 0)); /* drawn before the tile: its blending */
++        addPrim(layer->getOtEntry(layer, depth + 1), mode);
++        GFX.funcs.setPrim(mode + 1);
++    }
++    if (roulette.state == ROULETTE_SLOW && roulette.held) {
++        nudge = GFX.funcs.getTime() / 3 & 1 ? 1 : -1;
++    }
++    delta = nudge - roulette.nudge;
++    roulette.nudge = nudge;
++    return delta;
 +}
 +
 +static void rouletteNext(s32 state) {
@@ -227,10 +276,15 @@
 +            rouletteKey(win, 0);
 +            roulette.cell = t / ROULETTE_STEP % ROULETTE_CELLS;
 +            rouletteRoll(win->actor->chance);
++            roulette.ticked = 0;
 +            rouletteNext(ROULETTE_SLOW);
 +        }
 +        break;
 +    case ROULETTE_SLOW:
++        if (rouletteSteps(t) != roulette.ticked && rouletteSteps(t) != roulette.steps) {
++            SOUND.playSound(SOUND_CURSOR); /* a tick a cell, further apart as it slows */
++        }
++        roulette.ticked = rouletteSteps(t);
 +        if (rouletteSteps(t) == roulette.steps) {
 +            roulette.cell = (roulette.cell + roulette.steps) % ROULETTE_CELLS;
 +            SOUND.playSound(SOUND_MENU_CONFIRM);
@@ -367,7 +421,7 @@
  /* Raises a battle stat (1-5) by the training's gain, up to 999 */
  s32 STGTRAIN_raiseStat(TrainResult *result, s32 stat) {
      PartnerStats *stats = GAME.funcs.getPartnerStats(result->partner);
-@@ -24,9 +384,12 @@
+@@ -24,9 +438,12 @@
      } else {
          gained = STGTRAIN_statGains[column].base;
      }
@@ -382,7 +436,7 @@
      }
      return gained;
  }
-@@ -96,9 +459,12 @@
+@@ -96,9 +513,12 @@
      } else {
          gained = gains[column].base;
      }
@@ -397,7 +451,7 @@
      }
      return gained;
  }
-@@ -145,9 +511,12 @@
+@@ -145,9 +565,12 @@
      } else {
          gained = STGTRAIN_maxHpMpGains[column].base;
      }
@@ -412,7 +466,7 @@
      }
  #if VERSION_US
      *current += gained;
-@@ -241,13 +610,13 @@
+@@ -241,13 +664,13 @@
  
  /* Creates the training result's text windows and cursor */
  void STGTRAIN_createResultWindows(TrainResult *result, TrainResultWindows *win) {
@@ -432,7 +486,7 @@
      win->cursor->setVisible(win->cursor, 0);
  }
  
-@@ -271,7 +640,7 @@
+@@ -271,7 +694,7 @@
              }
          }
          sprite.setClutRow(result->arrowClut);
@@ -441,7 +495,7 @@
      }
      initSpriteDrawer(&sprite);
      sprite.setTexture(0x240, 0x100);
-@@ -288,40 +657,40 @@
+@@ -288,40 +711,40 @@
              sprite.setClutRow(3);
          }
          if (result->trained[i] == 1) {
@@ -492,7 +546,7 @@
      }
  }
  
-@@ -413,14 +782,14 @@
+@@ -413,14 +836,14 @@
          }
          if (sums[0] != 0) {
              if (entry->stat >= 1 && entry->stat <= 5) {
@@ -511,7 +565,7 @@
                  } else {
                      shown[0] = sums[0];
                  }
-@@ -435,20 +804,20 @@
+@@ -435,20 +858,20 @@
                      shown[1] = sums[1];
                  }
              } else if (other >= 8 && other <= 14) {
@@ -538,7 +592,7 @@
                  } else {
                      shown[1] = sums[1];
                  }
-@@ -503,7 +872,7 @@
+@@ -503,7 +926,7 @@
      }
      if (last != result->before.fields.spare) {
          SOUND.playSound(SOUND_CURSOR);
@@ -547,7 +601,7 @@
      } else if (PAD_PRESSED(PAD_CROSS)) {
          SOUND.playSound(SOUND_SELECT);
          if (result->before.fields.spare == 0) {
-@@ -658,7 +1027,7 @@
+@@ -658,7 +1081,7 @@
          if (STGTRAIN_state.updateFade(&result->panels[3])) {
              win->question[1]->setString(win->question[1], FILE_CACHE.load(STGTRAIN_TEXT), 0xC);
              win->question[2]->setString(win->question[2], FILE_CACHE.load(STGTRAIN_TEXT), 0xD);
@@ -556,7 +610,7 @@
              win->cursor->setVisible(win->cursor, 1);
              result->substate++;
          }
-@@ -695,6 +1064,10 @@
+@@ -695,6 +1118,10 @@
      case TASK_INIT:
      default:
          result->nextState(result);
@@ -567,7 +621,7 @@
          STGTRAIN_createResultWindows(result, win);
          result->panels[0].duration = 10;
          result->panels[1].duration = 10;
-@@ -713,6 +1086,10 @@
+@@ -713,6 +1140,10 @@
      case TASK_RUN:
          STGTRAIN_runTraining(result, win);
          STGTRAIN_drawResult(result);

@@ -4,7 +4,7 @@
 
 - **Gym roulette** (#31, idea of justinrowe25-sudo): every training try shows on a roulette you stop with X, O or X for
   the normal ones and a "BONUS!!" one for the bonus try. It shows the game's own roll: odds and gains are unchanged. Off
-  by default (`gym_roulette`).
+  by default (`gym_roulette`). The moment before the outcome plays in slow motion, more so on the bonus try.
 
 ## v2.8.0
 

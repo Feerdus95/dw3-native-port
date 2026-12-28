@@ -32,3 +32,16 @@
          (&ft4->y0)[k * 4] = out.vy + sprite->pivotY;
      }
      ft4->u0 = ft4->u2 = u;
+@@ -200,7 +207,12 @@
+         cur.anim = sprite->anim;
+         cur.frame = cur.anim->frames;
+         cur.frame += sprite->frame;
++#ifdef NATIVE
++        /* gym_roulette: slow motion up to the decisive frame, by holding each longer (none is skipped) */
++        if (sprite->flags >= 0 && GFX.funcs.getTime() - sprite->frameTime >= (cur.frame->duration + 1) * native_gym_roulette_slow()) {
++#else
+         if (sprite->flags >= 0 && GFX.funcs.getTime() - sprite->frameTime > cur.frame->duration) {
++#endif
+             sprite->frameTime = GFX.funcs.getTime();
+             if (++sprite->frame >= sprite->frameCount - 1) {
+                 sprite->frame = sprite->frameCount - 1;
