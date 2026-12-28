@@ -5,6 +5,7 @@ static Uint64 s_clock = 1000000000;
 #define SDL_GetTicksNS() s_clock
 #define SDL_DelayPrecise(ns) (s_clock += (ns))
 #define SDL_GetCurrentDisplayMode(d) (&s_mode)
+#define SDL_LoadObject(name) NULL /* the real screen's vsyncs are not this clock's */
 static SDL_DisplayMode s_mode;
 #include "../platform/tween.c"
 #include <stdio.h>
@@ -49,6 +50,18 @@ static void (*s_scene)(float x); /* the 3D drawn instead of the two polygons */
 static void (*s_look)(void);     /* and what its pictures between ticks must be */
 static float s_place[2]; /* where the moving one is, in each buffer */
 
+/* a 60 Hz screen with vsync: two pictures wait in its queue, one more holds the game until one of them is shown */
+#define VSYNC 16666667ull
+static int s_queue;           /* the screen has it */
+static Uint64 s_out[2];       /* when the last two are shown */
+
+static void queue_picture(void) {
+    Uint64 at = SDL_max((s_clock / VSYNC + 1) * VSYNC, s_out[1] + VSYNC);
+
+    s_clock = SDL_max(s_clock, s_out[0]);
+    s_out[0] = s_out[1], s_out[1] = at;
+}
+
 void present_frame(void) {
     float x = s_replayed ? s_last[0][0].x : s_place[g_disp.disp.y / 256];
 
@@ -61,6 +74,9 @@ void present_frame(void) {
         s_x[s_shown++] = x;
     }
     s_replayed = 0;
+    if (s_queue) {
+        queue_picture();
+    }
 }
 
 static void poly(float x, float y, int u) {
@@ -95,7 +111,7 @@ static void tick(float x) {
         s_front_buf = !s_front_buf;
     }
     g_disp = d[s_front_buf];
-    tween_vsync(s_clock, next, 0);
+    tween_vsync(s_clock, next, 0, 0);
     if (x < 0) {
         return;
     }
@@ -238,6 +254,60 @@ static void band_look(void) {
     }
 }
 
+/* back from fast forward, the screen's queue full: how long 60 ticks at 60 a second take, by etc.c's clock, from the 30th on.
+   PHASE: where in the screen's vsync the pictures fall. *shown: the pictures in them */
+static double after_ff(double phase, int late, int *shown) {
+    DISPENV d[2] = {{{0, 0, 320, 240}}, {{0, 256, 320, 240}}};
+    Uint64 next = 0, t0 = 0;
+    int i;
+
+    s_clock = (s_clock / VSYNC + 100) * VSYNC;
+    s_out[0] = s_clock + VSYNC, s_out[1] = s_out[0] + VSYNC;
+    s_slot = (double)s_clock + phase * VSYNC;
+    for (i = 0; i < 90; i++) {
+        uint32_t pk[2] = {0, 0};
+
+        if (i > 0) {
+            tween_wait();
+        }
+        if (next == 0 || s_clock > next + 100000000) {
+            next = s_clock;
+        }
+        s_clock = SDL_max(s_clock, next), next += VSYNC;
+        if (i == 30) {
+            t0 = s_clock, s_shown = 0;
+        }
+        s_front_buf = !s_front_buf, g_disp = d[s_front_buf];
+        tween_vsync(s_clock, next > s_clock ? next : s_clock + VSYNC, 0, late && next <= s_clock);
+        s_clock += 1000000;
+        native_tween_begin(&d[s_front_buf], &d[!s_front_buf]);
+        native_tween_layer(0, 0, 0);
+        tween_packet(&pk[0]), poly((float)i, s_b->area.y + 50.0f, 0);
+        tween_packet(&pk[1]), poly(200, s_b->area.y + 90.0f, 64);
+        native_tween_end();
+    }
+    *shown = s_shown;
+    return (double)(s_clock - t0) / 1e6 / 60;
+}
+
+static void full_queue(void) {
+    int i, shown;
+    double slow = 0;
+
+    s_scene = NULL, s_look = NULL, s_queue = 1;
+    g_vsync = 1, g_vrr = 0, g_display_fps = 1, s_mode.refresh_rate = 60;
+    s_clock += 2000000000; /* the rate is asked again */
+    for (i = 0; i < 20; i++) {
+        double ms = after_ff(i / 20.0, 1, &shown), was = after_ff(i / 20.0, 0, &(int){0});
+
+        slow = SDL_max(slow, was);
+        check(ms < 17.5, "a tick after fast forward, in ms", ms);
+        check(shown >= 50, "pictures in 60 ticks after fast forward", shown);
+    }
+    check(slow > 25, "the full queue doesn't slow the game without the skip: it isn't tested", slow);
+    s_queue = 0;
+}
+
 int main(void) {
     int locked, i;
 
@@ -292,6 +362,7 @@ int main(void) {
     for (i = 2; i < 9; i++) {
         tick((float)i);
     }
+    full_queue();
     if (s_bad == 0) {
         puts("tween ok");
     }

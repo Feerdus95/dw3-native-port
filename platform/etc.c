@@ -151,9 +151,9 @@ static void vblank(void) {
     }
     if (s_real) {
         now = SDL_GetTicksNS();
-        tween_vsync(now, s_next_ns > now ? s_next_ns : now + period_ns(), speed > 1 || movie_playing() || menu_active());
+        tween_vsync(now, s_next_ns > now ? s_next_ns : now + period_ns(), speed > 1 || movie_playing() || menu_active(), s_next_ns <= now);
     } else {
-        tween_vsync(now, now + period_ns(), 1);
+        tween_vsync(now, now + period_ns(), 1, 0);
     }
     movie_vblank(NTSC_MODE ? 60 : 50);
     if (s_real) {

@@ -11,6 +11,7 @@
 - With DLSS the game starts sooner: NVIDIA's start-up checks run while the game reads its files.
 - Shorter hitches as a fight begins on a stage with props: what they need is made at start, and a second fight on the same
   stage doesn't load them again.
+- With `display_fps` on, the game no longer runs at half its speed for a while after fast forward.
 
 ## v2.8.0
 

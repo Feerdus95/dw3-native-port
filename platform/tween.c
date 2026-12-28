@@ -868,6 +868,7 @@ static void replay(float k) {
 static uint64_t s_from, s_until; /* this tick's vsync and the next one's */
 static double s_slot;            /* when the next picture is drawn (ns) */
 static double s_last_at;         /* and the last one */
+static int s_left;               /* how many pictures this tick may still show */
 
 double tween_screen_hz(void) {
     static double hz = 60;
@@ -993,7 +994,7 @@ static void run(int due) {
     if (s_slot < now - 1e8 || s_slot > now + 1e8) {
         s_slot = now;
     }
-    for (;;) {
+    while (s_left > 0) {
         if (locked) {
             follow_screen(each);
         }
@@ -1010,7 +1011,7 @@ static void run(int due) {
             perf_end(PF_WAIT);
         }
         picture(s_slot);
-        s_slot += each;
+        s_slot += each, s_left--;
         if (due) {
             return;
         }
@@ -1040,8 +1041,14 @@ void tween_wait(void) {
     }
 }
 
-/* etc.c, the vsync's work done: the next one is due at UNTIL. PLAIN: nothing to fill there (fast forward, a movie, the options menu) */
-void tween_vsync(uint64_t from, uint64_t until, int plain) {
+/* etc.c, the vsync's work done: the next one is due at UNTIL. PLAIN: nothing to fill there (fast forward, a movie, the options menu).
+   LATE: the game is a whole tick behind. With the screen's queue full (as fast forward leaves it) each picture waits for a vsync, and two
+   in a tick kept the game at half its speed for seconds: a late tick shows none, or one if the last tick had none */
+void tween_vsync(uint64_t from, uint64_t until, int plain, int late) {
+    static int skipped;
+
+    skipped = late && !skipped;
+    s_left = !late ? SDL_MAX_SINT32 : !skipped;
     s_from = from, s_until = until;
     s_ready = s_drawn = 0; /* (a tick that draws nothing shows the last picture) */
     if (s_on != (g_display_fps != 0 && !plain && !s_dead)) {
