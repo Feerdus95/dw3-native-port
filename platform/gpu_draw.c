@@ -999,6 +999,38 @@ static void gpu_soft_rect(int x, int y, int w, int h, int col, int textured, int
     soft_queue(&e, x, y, x + w - 1, y + h - 1, textured, clut, !textured && !semi);
 }
 
+/* A copy within VRAM, done now where nothing queued depends on it, else queued */
+static void gpu_soft_copy(int sx0, int sy0, int dx, int dy, int w, int h) {
+    int drawn = s_nsoft > 0 && (gpu_meets(&s_soft_w, sx0, sy0, sx0 + w - 1, sy0 + h - 1) || gpu_meets(&s_soft_w, dx, dy, dx + w - 1, dy + h - 1));
+
+    /* the faces' parts (page to page, nothing drawn there): at once, with what they replace kept for the queue (Early);
+       the cursor's bar (onto the screen the queue draws): queued after it */
+    if (sx0 + w > VRAM_W || sy0 + h > VRAM_H || dx + w > VRAM_W || dy + h > VRAM_H) {
+        gpu_why("a wrapping copy", dx, dy, w, h), soft_all(); /* wraps */
+        gpu_copy_px(sx0, sy0, dx, dy, w, h);
+    } else if (s_nsoft == 0 || (!drawn && !gpu_meets(&s_soft_r, dx, dy, dx + w - 1, dy + h - 1))) {
+        gpu_copy_px(sx0, sy0, dx, dy, w, h);
+    } else if (!drawn && w * h <= EARLY_PX && s_nearly < EARLY_MAX && (s_early != NULL || (s_early = SDL_malloc(EARLY_MAX * sizeof *s_early)) != NULL)) {
+        Early *c = &s_early[s_nearly++];
+        int j;
+
+        c->seq = s_soft_seq, c->x = dx, c->y = dy, c->w = w, c->h = h;
+        for (j = 0; j < h; j++) {
+            SDL_memcpy(&c->old[j * w], &g_vram[(dy + j) * VRAM_W + dx], (size_t)w * 2);
+        }
+        gpu_copy_px(sx0, sy0, dx, dy, w, h);
+    } else {
+        Soft e;
+
+        e.kind = SOFT_COPY;
+        e.u.copy.sx = sx0, e.u.copy.sy = sy0, e.u.copy.dx = dx, e.u.copy.dy = dy, e.u.copy.w = w, e.u.copy.h = h;
+        e.box[0] = dx, e.box[1] = dy, e.box[2] = dx + w - 1, e.box[3] = dy + h - 1;
+        e.read[0][0] = sx0, e.read[0][1] = sy0, e.read[0][2] = sx0 + w - 1, e.read[0][3] = sy0 + h - 1;
+        e.read[1][0] = 1, e.read[1][2] = 0;
+        soft_push(&e, 0);
+    }
+}
+
 static void rect(int x, int y, int w, int h, int col, int textured, int raw, int semi, int u0, int v0, int clut, int soft) {
     int bit;
     struct SDL_Surface *img;
@@ -1072,6 +1104,292 @@ static void gpu_soft_line(int x0, int y0, int c0, int x1, int y1, int c1, int go
 
 /* --- packets --- */
 
+/* A polygon (GP0 20-3F); HI_SLOT, HI_UV: a hi-res skin's and its texels, slot -1 for any other */
+static void gpu_prim_polygon(const uint32_t *p, int hi_slot, const uint16_t *hi_uv) {
+    uint32_t cmd = p[0] >> 24;
+    int gouraud = cmd & 0x10, quad = cmd & 8, tex = cmd & 4, semi = cmd & 2, raw = cmd & 1;
+    int nv = quad ? 4 : 3, i, k = 0, clut = 0, tpg = 0;
+    Vtx v[4];
+    float fx[4], fy[4], fz[4], fmx[4] = {0, 0, 0, 0}, fmy[4] = {0, 0, 0, 0};
+    uint32_t color = p[k++] & 0xFFFFFF;
+
+    g_gpu_far = 0;
+    for (i = 0; i < nv; i++) {
+        if (i > 0 && gouraud) {
+            color = p[k++] & 0xFFFFFF;
+        }
+        v[i].r = color & 255;
+        v[i].g = color >> 8 & 255;
+        v[i].b = color >> 16 & 255;
+        v[i].x = gpu_sx(p[k]) + g_gpu.ox;
+        v[i].y = gpu_sy(p[k]) + g_gpu.oy;
+        if (gpu_precise(&p[k], &fx[i], &fy[i], &fz[i])) {
+            gte_precise_motion(&p[k], &fmx[i], &fmy[i]);
+        }
+        k++;
+        if (tex) {
+            v[i].u = p[k] & 255;
+            v[i].v = p[k] >> 8 & 255;
+            if (i == 0) {
+                clut = p[k] >> 16;
+            } else if (i == 1) {
+                tpg = p[k] >> 16;
+                gpu_set_tpage(tpg & 0x7FFF);
+            }
+            k++;
+        } else {
+            v[i].u = v[i].v = 0;
+        }
+    }
+    if (g_gpu_map.field && !tex) { /* a fade or a flash over the whole screen: over the sides too */
+        float lo = fx[0], hi = fx[0];
+
+        for (i = 1; i < nv; i++) {
+            lo = SDL_min(lo, fx[i]), hi = SDL_max(hi, fx[i]);
+        }
+        for (i = 0; lo <= 0 && hi >= 319 && i < nv; i++) {
+            fx[i] += fx[i] <= 0 ? -FIELD_SIDE : fx[i] >= 319 ? FIELD_SIDE : 0;
+        }
+    }
+    if (tex && (tpg & 0x8000)) { /* field_model3d's (model_mesh.c): the card alone, from the port's own texture (f3d.c) */
+        uint8_t uv[4][2], col[4][3];
+        int clip[4] = { GPU_CLIP };
+
+        for (i = 0; i < nv; i++) {
+            uv[i][0] = v[i].u, uv[i][1] = v[i].v;
+            col[i][0] = v[i].r, col[i][1] = v[i].g, col[i][2] = v[i].b;
+            fx[i] = gpu_map_x(fx[i]);
+        }
+        f3d_add(tpg & 0x7FFF, clut, nv, fx, fy, fz, uv, col, clip);
+        return;
+    }
+    if (hi_slot >= 0) { /* a hi-res skin's poly (DWSK v2): the game's projection above, the port's 16-bit
+                           texels in place of the packet's; drawn once, by f3d, never into the 1x VRAM */
+        uint16_t uv16[4][2];
+        uint8_t col[4][3];
+        int clip[4] = { GPU_CLIP };
+
+        for (i = 0; i < nv; i++) {
+            uv16[i][0] = hi_uv[2 * i];
+            uv16[i][1] = hi_uv[2 * i + 1];
+            col[i][0] = v[i].r, col[i][1] = v[i].g, col[i][2] = v[i].b;
+            fx[i] = gpu_map_x(fx[i]); /* widescreen, as gpu_gvtx */
+        }
+        f3d_add16(hi_slot, nv, fx, fy, fz, uv16, col, clip);
+        return;
+    }
+    i = (gouraud ? 1 : 0) | (tex ? 2 : 0) | (raw ? 4 : 0) | (semi ? 8 : 0);
+    if (!tex && semi) {
+        i |= 8;
+    }
+    if (!g_gpu_soft_off) {
+        gpu_soft_tri(v[0], v[1], v[2], i, clut);
+        if (quad) {
+            gpu_soft_tri(v[1], v[2], v[3], i, clut);
+        }
+    }
+    {
+        int dither = g_gpu.dither && g_dither_on && (gouraud || (tex && !raw));
+        GVtx gv[4];
+
+        /* by the depth buffer when the GTE gave every point its depth */
+        int known = fz[0] > 0 && fz[1] > 0 && fz[2] > 0 && (!quad || fz[3] > 0), deep = g_depth && known;
+
+        for (k = 0; k < nv; k++) {
+            gv[k] = gpu_gvtx(fx[k], fy[k], v[k].r, v[k].g, v[k].b, v[k].u, v[k].v, clut, i | (g_gpu_far == nv ? 2048 : 0), dither);
+            gv[k].z = deep ? fz[k] : 0;
+            gv[k].w = known ? fz[k] : 0;
+            gv[k].mx = fmx[k] * g_gpu_map.s, gv[k].my = fmy[k];
+        }
+        if (!gpu_too_big(&v[0], &v[1], &v[2])) {
+            gpu_gl_tri(gv[0], gv[1], gv[2]);
+        }
+        if (quad && !gpu_too_big(&v[1], &v[2], &v[3])) {
+            gpu_gl_tri(gv[1], gv[2], gv[3]);
+        }
+    }
+}
+
+/* A field tile the VRAM has no room for (field_tiles.c): the card alone */
+static void gpu_prim_tile(const uint32_t *p) {
+    float x = (float)(gpu_sx(p[1]) + g_gpu.ox), y = (float)(gpu_sy(p[1]) + g_gpu.oy), w = (float)(p[3] & 0x3FF), h = (float)(p[3] >> 16 & 0x1FF);
+
+    field_tile_draw(p[0] & 0xFFFFFF, p[2] >> 16, gpu_map_x(x), y, gpu_map_x(x + w), y + h, p[2] & 0xFF, p[2] >> 8 & 0xFF, w, h, GPU_CLIP);
+}
+
+/* A remastered picture of the title (title_hd.c): the card alone */
+static void gpu_prim_title(const uint32_t *p) {
+    float x = (float)(gpu_sx(p[1]) + g_gpu.ox), y = (float)(gpu_sy(p[1]) + g_gpu.oy);
+
+    title_hd_draw(p[0] & 0xFFFFFF, gpu_map_x(x), y, gpu_map_x(x + (float)(p[2] & 0x3FF)), y + (float)(p[2] >> 16 & 0x1FF), GPU_CLIP);
+}
+
+/* A battle shadow's triangle (native.h): the card alone, by the depth
+   buffer, where every point has its depth */
+static void gpu_prim_shadow(const uint32_t *p) {
+    GVtx gv[3];
+    int k;
+    float fx, fy, fz;
+
+    for (k = 0; k < 3; k++) {
+        gpu_precise(&p[1 + k], &fx, &fy, &fz);
+        if (fz <= 0 || !g_depth) {
+            return;
+        }
+        gv[k] = gpu_gvtx(fx, fy, 0, 0, 0, 0, 0, 0, 8 | 1024, 0);
+        gv[k].z = gv[k].w = fz;
+    }
+    gfx_triangles(gv, 3, GPU_CLIP, 5);
+}
+
+/* The journal's picture of a field (native.h): the card alone */
+static void gpu_prim_postcard(const uint32_t *p) {
+    postcard_draw(p[0] & 0xFFFF, gpu_map_x((float)(gpu_sx(p[1]) + g_gpu.ox)), (float)(gpu_sy(p[1]) + g_gpu.oy), (float)(p[2] & 0x3FF) * g_gpu_map.s,
+                  (float)(p[2] >> 16 & 0x1FF), GPU_CLIP);
+}
+
+/* A card's rank (native_cards.h): the card alone */
+static void gpu_prim_rank(const uint32_t *p) {
+    card_fx_draw(p[0] & 0xFFFFFF, g_gpu_map.a + (gpu_sx(p[1]) + g_gpu.ox - g_gpu_map.a) * g_gpu_map.s + g_gpu_map.d, (float)(gpu_sy(p[1]) + g_gpu.oy),
+                 (int16_t)p[2] / 4096.0f * g_gpu_map.s, (int16_t)(p[2] >> 16) / 4096.0f, g_gpu_map.s, GPU_CLIP);
+}
+
+/* An effect's own image (native.h): the card alone */
+static void gpu_prim_effect(const uint32_t *p) {
+    native_effect_draw(p[0] & 0xFFFFFF, g_gpu_map.a + (gpu_sx(p[1]) + g_gpu.ox - g_gpu_map.a) * g_gpu_map.s, (float)(gpu_sy(p[1]) + g_gpu.oy), g_gpu_map.s,
+                       GPU_CLIP);
+}
+
+/* A battle's damage or healing (numbers.c): the card alone */
+static void gpu_prim_number(const uint32_t *p) {
+    native_number_draw(p[0] & 0xFFFFFF, g_gpu_map.a + (gpu_sx(p[1]) + g_gpu.ox - g_gpu_map.a) * g_gpu_map.s, (float)(gpu_sy(p[1]) + g_gpu.oy), g_gpu_map.s,
+                       GPU_CLIP);
+}
+
+/* A drawing area's background (gpu.c's SetDrawEnv), a TILE; in a
+   battle, the screen's, by the stage's profile (stagefx.c), also a
+   sky on the card: darker toward the top (or its sky_top), the
+   stage's colour at the horizon */
+static void gpu_prim_background(const uint32_t *p) {
+    int x = gpu_sx(p[1]) + g_gpu.ox, y = gpu_sy(p[1]) + g_gpu.oy, w = p[2] & 0x3FF, h = p[2] >> 16 & 0x1FF, k;
+    int c[3] = {p[0] & 255, p[0] >> 8 & 255, p[0] >> 16 & 255};
+    float bright;
+    const StageFx *fx = w >= 256 && h >= 200 ? stagefx_current(&bright) : NULL;
+
+    if (g_gpu_map.field && w >= 320) { /* the field's: the sides are cleared too (the 1x VRAM's drawing area cuts them) */
+        rect(x - FIELD_SIDE, y, w + 2 * FIELD_SIDE, h, p[0] & 0xFFFFFF, 0, 0, 0, 0, 0, 0, 0);
+    } else {
+        rect(x, y, w, h, p[0] & 0xFFFFFF, 0, 0, 0, 0, 0, 0, 0);
+    }
+    if (fx != NULL && fx->sky) {
+        static const int CX[6] = {0, 1, 0, 1, 1, 0}, CY[6] = {0, 0, 1, 0, 1, 1};
+        GVtx q[6];
+        int top[3], i;
+
+        for (i = 0; i < 3; i++) {
+            top[i] = fx->sky_top[i] >= 0 ? (int)(fx->sky_top[i] * bright) : c[i] * 45 / 100;
+        }
+        for (k = 0; k < 6; k++) {
+            const int *t = CY[k] ? c : top;
+
+            q[k] = gpu_gvtx((float)(x + CX[k] * w), (float)(y + CY[k] * h), t[0], t[1], t[2], 0, 0, 0, 0, g_dither_on);
+        }
+        gfx_triangles(q, 6, GPU_CLIP, g_gpu.semi);
+    }
+    if (fx != NULL) {
+        gfx_battle_fog(c[0], c[1], c[2]);
+    }
+}
+
+/* A rectangle (GP0 60-7F) */
+static void gpu_prim_rect(const uint32_t *p) {
+    uint32_t cmd = p[0] >> 24;
+    int size = cmd >> 3 & 3, tex = cmd & 4, semi = cmd & 2, raw = cmd & 1;
+    int k = 1, x = gpu_sx(p[1]) + g_gpu.ox, y = gpu_sy(p[1]) + g_gpu.oy, u = 0, vv = 0, clut = 0, w, h, soft = 0;
+
+    k++;
+    if (tex) {
+        u = p[k] & 255;
+        vv = p[k] >> 8 & 255;
+        clut = p[k] >> 16;
+        k++;
+    }
+    if (size == 0) {
+        w = p[k] & 0x3FF;
+        h = p[k] >> 16 & 0x1FF;
+        soft = tex && semi && p[k] >> 31; /* NATIVE_SOFT_SHADOW (native.h), for the card */
+    } else {
+        w = h = size == 1 ? 1 : size == 2 ? 8 : 16;
+    }
+    rect(x, y, w, h, p[0] & 0xFFFFFF, tex, raw, semi, u, vv, clut, soft);
+}
+
+/* A line or a polyline (GP0 40-5F), n words at most */
+static void gpu_prim_line(const uint32_t *p, int n) {
+    uint32_t cmd = p[0] >> 24;
+    int gouraud = cmd & 0x10, poly = cmd & 8, semi = cmd & 2, k = 0;
+    int c0 = p[k++] & 0xFFFFFF, x0 = gpu_sx(p[k]) + g_gpu.ox, y0 = gpu_sy(p[k]) + g_gpu.oy, c1, x1, y1, known0, known1;
+    float fx0, fy0, fx1, fy1, fz;
+
+    known0 = gpu_precise(&p[k], &fx0, &fy0, &fz);
+    k++;
+    for (;;) {
+        if (k >= n || (poly && (p[k] & 0xF000F000) == 0x50005000)) {
+            break;
+        }
+        c1 = gouraud ? (int)(p[k++] & 0xFFFFFF) : c0;
+        if (k >= n) {
+            break;
+        }
+        x1 = gpu_sx(p[k]) + g_gpu.ox;
+        y1 = gpu_sy(p[k]) + g_gpu.oy;
+        known1 = gpu_precise(&p[k], &fx1, &fy1, &fz);
+        k++;
+        if (known0 && known1) { /* projected by the GTE: 3D, thin at the render scale */
+            gpu_line_3d(fx0, fy0, c0, fx1, fy1, c1, semi);
+        } else { /* 2D (a menu's): its VRAM pixels, as drawn */
+            gpu_line_walk(x0, y0, c0, x1, y1, c1, gouraud, semi, 0);
+        }
+        gpu_soft_line(x0, y0, c0, x1, y1, c1, gouraud, semi);
+        x0 = x1; y0 = y1; c0 = c1;
+        fx0 = fx1; fy0 = fy1; known0 = known1;
+        if (!poly) {
+            break;
+        }
+    }
+}
+
+/* Fill, no clip or offset; x in steps of 16 */
+static void gpu_prim_fill(const uint32_t *p) {
+    int x = p[1] & 0x3F0, y = p[1] >> 16 & 0x1FF, w = ((p[2] & 0x3FF) + 15) & ~15, h = p[2] >> 16 & 0x1FF, i, j;
+    int c = gpu_rgb15(p[0] & 255, p[0] >> 8 & 255, p[0] >> 16 & 255, 0);
+
+    if (x + w > VRAM_W || y + h > VRAM_H) {
+        gpu_why("a wrapping fill", x, y, w, h), soft_all(); /* wraps: it covers what it covers */
+    } else {
+        soft_write(x, y, w, h);
+    }
+    for (j = 0; j < h; j++) {
+        for (i = 0; i < w; i++) {
+            g_vram[((y + j) & 511) * VRAM_W + ((x + i) & 1023)] = (uint16_t)c;
+        }
+    }
+    gfx_vram_dirty(x, y, w, h);
+    gfx_refresh(x, y, w, h);
+}
+
+/* VRAM to VRAM (GP0 80-9F) */
+static void gpu_prim_copy(const uint32_t *p) {
+    int sx0 = p[1] & 1023, sy0 = p[1] >> 16 & 511, dx = p[2] & 1023, dy = p[2] >> 16 & 511;
+    int w = p[3] & 0xFFFF, h = p[3] >> 16;
+
+    if (w == 0) w = 0x400;
+    if (h == 0) h = 0x200;
+    gpu_soft_copy(sx0, sy0, dx, dy, w, h);
+    /* a menu's highlight, placed with it; not a copy from texture to texture */
+    gfx_copy_to(sx0, sy0, w, h, dx < 320 ? gpu_map_x((float)dx) : (float)dx, dy, dx < 320 ? w * g_gpu_map.s : (float)w);
+}
+
 /* One GP0 packet of n words; returns how many it used */
 void gpu_gp0(const uint32_t *p, int n) {
     uint32_t cmd = p[0] >> 24;
@@ -1086,278 +1404,31 @@ void gpu_gp0(const uint32_t *p, int n) {
     }
 
     if (cmd >= 0x20 && cmd < 0x40) {
-        int gouraud = cmd & 0x10, quad = cmd & 8, tex = cmd & 4, semi = cmd & 2, raw = cmd & 1;
-        int nv = quad ? 4 : 3, i, k = 0, clut = 0, tpg = 0;
-        Vtx v[4];
-        float fx[4], fy[4], fz[4], fmx[4] = {0, 0, 0, 0}, fmy[4] = {0, 0, 0, 0};
-        uint32_t color = p[k++] & 0xFFFFFF;
-
-        g_gpu_far = 0;
-        for (i = 0; i < nv; i++) {
-            if (i > 0 && gouraud) {
-                color = p[k++] & 0xFFFFFF;
-            }
-            v[i].r = color & 255;
-            v[i].g = color >> 8 & 255;
-            v[i].b = color >> 16 & 255;
-            v[i].x = gpu_sx(p[k]) + g_gpu.ox;
-            v[i].y = gpu_sy(p[k]) + g_gpu.oy;
-            if (gpu_precise(&p[k], &fx[i], &fy[i], &fz[i])) {
-                gte_precise_motion(&p[k], &fmx[i], &fmy[i]);
-            }
-            k++;
-            if (tex) {
-                v[i].u = p[k] & 255;
-                v[i].v = p[k] >> 8 & 255;
-                if (i == 0) {
-                    clut = p[k] >> 16;
-                } else if (i == 1) {
-                    tpg = p[k] >> 16;
-                    gpu_set_tpage(tpg & 0x7FFF);
-                }
-                k++;
-            } else {
-                v[i].u = v[i].v = 0;
-            }
-        }
-        if (g_gpu_map.field && !tex) { /* a fade or a flash over the whole screen: over the sides too */
-            float lo = fx[0], hi = fx[0];
-
-            for (i = 1; i < nv; i++) {
-                lo = SDL_min(lo, fx[i]), hi = SDL_max(hi, fx[i]);
-            }
-            for (i = 0; lo <= 0 && hi >= 319 && i < nv; i++) {
-                fx[i] += fx[i] <= 0 ? -FIELD_SIDE : fx[i] >= 319 ? FIELD_SIDE : 0;
-            }
-        }
-        if (tex && (tpg & 0x8000)) { /* field_model3d's (model_mesh.c): the card alone, from the port's own texture (f3d.c) */
-            uint8_t uv[4][2], col[4][3];
-            int clip[4] = { GPU_CLIP };
-
-            for (i = 0; i < nv; i++) {
-                uv[i][0] = v[i].u, uv[i][1] = v[i].v;
-                col[i][0] = v[i].r, col[i][1] = v[i].g, col[i][2] = v[i].b;
-                fx[i] = gpu_map_x(fx[i]);
-            }
-            f3d_add(tpg & 0x7FFF, clut, nv, fx, fy, fz, uv, col, clip);
-            return;
-        }
-        if (hi_slot >= 0) { /* a hi-res skin's poly (DWSK v2): the game's projection above, the port's 16-bit
-                               texels in place of the packet's; drawn once, by f3d, never into the 1x VRAM */
-            uint16_t uv16[4][2];
-            uint8_t col[4][3];
-            int clip[4] = { GPU_CLIP };
-
-            for (i = 0; i < nv; i++) {
-                uv16[i][0] = hi_uv[2 * i];
-                uv16[i][1] = hi_uv[2 * i + 1];
-                col[i][0] = v[i].r, col[i][1] = v[i].g, col[i][2] = v[i].b;
-                fx[i] = gpu_map_x(fx[i]); /* widescreen, as gpu_gvtx */
-            }
-            f3d_add16(hi_slot, nv, fx, fy, fz, uv16, col, clip);
-            return;
-        }
-        i = (gouraud ? 1 : 0) | (tex ? 2 : 0) | (raw ? 4 : 0) | (semi ? 8 : 0);
-        if (!tex && semi) {
-            i |= 8;
-        }
-        if (!g_gpu_soft_off) {
-            gpu_soft_tri(v[0], v[1], v[2], i, clut);
-            if (quad) {
-                gpu_soft_tri(v[1], v[2], v[3], i, clut);
-            }
-        }
-        {
-            int dither = g_gpu.dither && g_dither_on && (gouraud || (tex && !raw));
-            GVtx gv[4];
-
-            /* by the depth buffer when the GTE gave every point its depth */
-            int known = fz[0] > 0 && fz[1] > 0 && fz[2] > 0 && (!quad || fz[3] > 0), deep = g_depth && known;
-
-            for (k = 0; k < nv; k++) {
-                gv[k] = gpu_gvtx(fx[k], fy[k], v[k].r, v[k].g, v[k].b, v[k].u, v[k].v, clut, i | (g_gpu_far == nv ? 2048 : 0), dither);
-                gv[k].z = deep ? fz[k] : 0;
-                gv[k].w = known ? fz[k] : 0;
-                gv[k].mx = fmx[k] * g_gpu_map.s, gv[k].my = fmy[k];
-            }
-            if (!gpu_too_big(&v[0], &v[1], &v[2])) {
-                gpu_gl_tri(gv[0], gv[1], gv[2]);
-            }
-            if (quad && !gpu_too_big(&v[1], &v[2], &v[3])) {
-                gpu_gl_tri(gv[1], gv[2], gv[3]);
-            }
-        }
-    } else if (cmd == NATIVE_PRIM_TILE) { /* a field tile the VRAM has no room for (field_tiles.c): the card alone */
-        float x = (float)(gpu_sx(p[1]) + g_gpu.ox), y = (float)(gpu_sy(p[1]) + g_gpu.oy), w = (float)(p[3] & 0x3FF), h = (float)(p[3] >> 16 & 0x1FF);
-
-        field_tile_draw(p[0] & 0xFFFFFF, p[2] >> 16, gpu_map_x(x), y, gpu_map_x(x + w), y + h, p[2] & 0xFF, p[2] >> 8 & 0xFF, w, h, GPU_CLIP);
-    } else if (cmd == NATIVE_PRIM_TITLE) { /* a remastered picture of the title (title_hd.c): the card alone */
-        float x = (float)(gpu_sx(p[1]) + g_gpu.ox), y = (float)(gpu_sy(p[1]) + g_gpu.oy);
-
-        title_hd_draw(p[0] & 0xFFFFFF, gpu_map_x(x), y, gpu_map_x(x + (float)(p[2] & 0x3FF)), y + (float)(p[2] >> 16 & 0x1FF), GPU_CLIP);
+        gpu_prim_polygon(p, hi_slot, hi_uv);
+    } else if (cmd == NATIVE_PRIM_TILE) {
+        gpu_prim_tile(p);
+    } else if (cmd == NATIVE_PRIM_TITLE) {
+        gpu_prim_title(p);
     } else if (cmd == 0x1C) {
-        /* a battle shadow's triangle (native.h): the card alone, by the depth
-           buffer, where every point has its depth */
-        GVtx gv[3];
-        int k;
-        float fx, fy, fz;
-
-        for (k = 0; k < 3; k++) {
-            gpu_precise(&p[1 + k], &fx, &fy, &fz);
-            if (fz <= 0 || !g_depth) {
-                return;
-            }
-            gv[k] = gpu_gvtx(fx, fy, 0, 0, 0, 0, 0, 0, 8 | 1024, 0);
-            gv[k].z = gv[k].w = fz;
-        }
-        gfx_triangles(gv, 3, GPU_CLIP, 5);
-    } else if (cmd == 0x1B) { /* the journal's picture of a field (native.h): the card alone */
-        postcard_draw(p[0] & 0xFFFF, gpu_map_x((float)(gpu_sx(p[1]) + g_gpu.ox)), (float)(gpu_sy(p[1]) + g_gpu.oy), (float)(p[2] & 0x3FF) * g_gpu_map.s,
-                      (float)(p[2] >> 16 & 0x1FF), GPU_CLIP);
-    } else if (cmd == 0x1A) { /* a card's rank (native_cards.h): the card alone */
-        card_fx_draw(p[0] & 0xFFFFFF, g_gpu_map.a + (gpu_sx(p[1]) + g_gpu.ox - g_gpu_map.a) * g_gpu_map.s + g_gpu_map.d, (float)(gpu_sy(p[1]) + g_gpu.oy),
-                     (int16_t)p[2] / 4096.0f * g_gpu_map.s, (int16_t)(p[2] >> 16) / 4096.0f, g_gpu_map.s, GPU_CLIP);
-    } else if (cmd == 0x1D) { /* an effect's own image (native.h): the card alone */
-        native_effect_draw(p[0] & 0xFFFFFF, g_gpu_map.a + (gpu_sx(p[1]) + g_gpu.ox - g_gpu_map.a) * g_gpu_map.s, (float)(gpu_sy(p[1]) + g_gpu.oy), g_gpu_map.s,
-                           GPU_CLIP);
-    } else if (cmd == NATIVE_PRIM_NUMBER) { /* a battle's damage or healing (numbers.c): the card alone */
-        native_number_draw(p[0] & 0xFFFFFF, g_gpu_map.a + (gpu_sx(p[1]) + g_gpu.ox - g_gpu_map.a) * g_gpu_map.s, (float)(gpu_sy(p[1]) + g_gpu.oy), g_gpu_map.s,
-                           GPU_CLIP);
+        gpu_prim_shadow(p);
+    } else if (cmd == 0x1B) {
+        gpu_prim_postcard(p);
+    } else if (cmd == 0x1A) {
+        gpu_prim_rank(p);
+    } else if (cmd == 0x1D) {
+        gpu_prim_effect(p);
+    } else if (cmd == NATIVE_PRIM_NUMBER) {
+        gpu_prim_number(p);
     } else if (cmd == 0x1E) {
-        /* a drawing area's background (gpu.c's SetDrawEnv), a TILE; in a
-           battle, the screen's, by the stage's profile (stagefx.c), also a
-           sky on the card: darker toward the top (or its sky_top), the
-           stage's colour at the horizon */
-        int x = gpu_sx(p[1]) + g_gpu.ox, y = gpu_sy(p[1]) + g_gpu.oy, w = p[2] & 0x3FF, h = p[2] >> 16 & 0x1FF, k;
-        int c[3] = {p[0] & 255, p[0] >> 8 & 255, p[0] >> 16 & 255};
-        float bright;
-        const StageFx *fx = w >= 256 && h >= 200 ? stagefx_current(&bright) : NULL;
-
-        if (g_gpu_map.field && w >= 320) { /* the field's: the sides are cleared too (the 1x VRAM's drawing area cuts them) */
-            rect(x - FIELD_SIDE, y, w + 2 * FIELD_SIDE, h, p[0] & 0xFFFFFF, 0, 0, 0, 0, 0, 0, 0);
-        } else {
-            rect(x, y, w, h, p[0] & 0xFFFFFF, 0, 0, 0, 0, 0, 0, 0);
-        }
-        if (fx != NULL && fx->sky) {
-            static const int CX[6] = {0, 1, 0, 1, 1, 0}, CY[6] = {0, 0, 1, 0, 1, 1};
-            GVtx q[6];
-            int top[3], i;
-
-            for (i = 0; i < 3; i++) {
-                top[i] = fx->sky_top[i] >= 0 ? (int)(fx->sky_top[i] * bright) : c[i] * 45 / 100;
-            }
-            for (k = 0; k < 6; k++) {
-                const int *t = CY[k] ? c : top;
-
-                q[k] = gpu_gvtx((float)(x + CX[k] * w), (float)(y + CY[k] * h), t[0], t[1], t[2], 0, 0, 0, 0, g_dither_on);
-            }
-            gfx_triangles(q, 6, GPU_CLIP, g_gpu.semi);
-        }
-        if (fx != NULL) {
-            gfx_battle_fog(c[0], c[1], c[2]);
-        }
+        gpu_prim_background(p);
     } else if (cmd >= 0x60 && cmd < 0x80) {
-        int size = cmd >> 3 & 3, tex = cmd & 4, semi = cmd & 2, raw = cmd & 1;
-        int k = 1, x = gpu_sx(p[1]) + g_gpu.ox, y = gpu_sy(p[1]) + g_gpu.oy, u = 0, vv = 0, clut = 0, w, h, soft = 0;
-
-        k++;
-        if (tex) {
-            u = p[k] & 255;
-            vv = p[k] >> 8 & 255;
-            clut = p[k] >> 16;
-            k++;
-        }
-        if (size == 0) {
-            w = p[k] & 0x3FF;
-            h = p[k] >> 16 & 0x1FF;
-            soft = tex && semi && p[k] >> 31; /* NATIVE_SOFT_SHADOW (native.h), for the card */
-        } else {
-            w = h = size == 1 ? 1 : size == 2 ? 8 : 16;
-        }
-        rect(x, y, w, h, p[0] & 0xFFFFFF, tex, raw, semi, u, vv, clut, soft);
+        gpu_prim_rect(p);
     } else if (cmd >= 0x40 && cmd < 0x60) {
-        int gouraud = cmd & 0x10, poly = cmd & 8, semi = cmd & 2, k = 0;
-        int c0 = p[k++] & 0xFFFFFF, x0 = gpu_sx(p[k]) + g_gpu.ox, y0 = gpu_sy(p[k]) + g_gpu.oy, c1, x1, y1, known0, known1;
-        float fx0, fy0, fx1, fy1, fz;
-
-        known0 = gpu_precise(&p[k], &fx0, &fy0, &fz);
-        k++;
-        for (;;) {
-            if (k >= n || (poly && (p[k] & 0xF000F000) == 0x50005000)) {
-                break;
-            }
-            c1 = gouraud ? (int)(p[k++] & 0xFFFFFF) : c0;
-            if (k >= n) {
-                break;
-            }
-            x1 = gpu_sx(p[k]) + g_gpu.ox;
-            y1 = gpu_sy(p[k]) + g_gpu.oy;
-            known1 = gpu_precise(&p[k], &fx1, &fy1, &fz);
-            k++;
-            if (known0 && known1) { /* projected by the GTE: 3D, thin at the render scale */
-                gpu_line_3d(fx0, fy0, c0, fx1, fy1, c1, semi);
-            } else { /* 2D (a menu's): its VRAM pixels, as drawn */
-                gpu_line_walk(x0, y0, c0, x1, y1, c1, gouraud, semi, 0);
-            }
-            gpu_soft_line(x0, y0, c0, x1, y1, c1, gouraud, semi);
-            x0 = x1; y0 = y1; c0 = c1;
-            fx0 = fx1; fy0 = fy1; known0 = known1;
-            if (!poly) {
-                break;
-            }
-        }
-    } else if (cmd == 0x02) { /* fill, no clip or offset; x in steps of 16 */
-        int x = p[1] & 0x3F0, y = p[1] >> 16 & 0x1FF, w = ((p[2] & 0x3FF) + 15) & ~15, h = p[2] >> 16 & 0x1FF, i, j;
-        int c = gpu_rgb15(p[0] & 255, p[0] >> 8 & 255, p[0] >> 16 & 255, 0);
-
-        if (x + w > VRAM_W || y + h > VRAM_H) {
-            gpu_why("a wrapping fill", x, y, w, h), soft_all(); /* wraps: it covers what it covers */
-        } else {
-            soft_write(x, y, w, h);
-        }
-        for (j = 0; j < h; j++) {
-            for (i = 0; i < w; i++) {
-                g_vram[((y + j) & 511) * VRAM_W + ((x + i) & 1023)] = (uint16_t)c;
-            }
-        }
-        gfx_vram_dirty(x, y, w, h);
-        gfx_refresh(x, y, w, h);
-    } else if (cmd >= 0x80 && cmd < 0xA0) { /* VRAM to VRAM */
-        int sx0 = p[1] & 1023, sy0 = p[1] >> 16 & 511, dx = p[2] & 1023, dy = p[2] >> 16 & 511;
-        int w = p[3] & 0xFFFF, h = p[3] >> 16, drawn;
-
-        if (w == 0) w = 0x400;
-        if (h == 0) h = 0x200;
-        drawn = s_nsoft > 0 && (gpu_meets(&s_soft_w, sx0, sy0, sx0 + w - 1, sy0 + h - 1) || gpu_meets(&s_soft_w, dx, dy, dx + w - 1, dy + h - 1));
-
-        /* the faces' parts (page to page, nothing drawn there): at once, with what they replace kept for the queue (Early);
-           the cursor's bar (onto the screen the queue draws): queued after it */
-        if (sx0 + w > VRAM_W || sy0 + h > VRAM_H || dx + w > VRAM_W || dy + h > VRAM_H) {
-            gpu_why("a wrapping copy", dx, dy, w, h), soft_all(); /* wraps */
-            gpu_copy_px(sx0, sy0, dx, dy, w, h);
-        } else if (s_nsoft == 0 || (!drawn && !gpu_meets(&s_soft_r, dx, dy, dx + w - 1, dy + h - 1))) {
-            gpu_copy_px(sx0, sy0, dx, dy, w, h);
-        } else if (!drawn && w * h <= EARLY_PX && s_nearly < EARLY_MAX && (s_early != NULL || (s_early = SDL_malloc(EARLY_MAX * sizeof *s_early)) != NULL)) {
-            Early *c = &s_early[s_nearly++];
-            int j;
-
-            c->seq = s_soft_seq, c->x = dx, c->y = dy, c->w = w, c->h = h;
-            for (j = 0; j < h; j++) {
-                SDL_memcpy(&c->old[j * w], &g_vram[(dy + j) * VRAM_W + dx], (size_t)w * 2);
-            }
-            gpu_copy_px(sx0, sy0, dx, dy, w, h);
-        } else {
-            Soft e;
-
-            e.kind = SOFT_COPY;
-            e.u.copy.sx = sx0, e.u.copy.sy = sy0, e.u.copy.dx = dx, e.u.copy.dy = dy, e.u.copy.w = w, e.u.copy.h = h;
-            e.box[0] = dx, e.box[1] = dy, e.box[2] = dx + w - 1, e.box[3] = dy + h - 1;
-            e.read[0][0] = sx0, e.read[0][1] = sy0, e.read[0][2] = sx0 + w - 1, e.read[0][3] = sy0 + h - 1;
-            e.read[1][0] = 1, e.read[1][2] = 0;
-            soft_push(&e, 0);
-        }
-        /* a menu's highlight, placed with it; not a copy from texture to texture */
-        gfx_copy_to(sx0, sy0, w, h, dx < 320 ? gpu_map_x((float)dx) : (float)dx, dy, dx < 320 ? w * g_gpu_map.s : (float)w);
+        gpu_prim_line(p, n);
+    } else if (cmd == 0x02) {
+        gpu_prim_fill(p);
+    } else if (cmd >= 0x80 && cmd < 0xA0) {
+        gpu_prim_copy(p);
     } else if (cmd >= 0xE1 && cmd <= 0xE6) {
         gp0_env(p[0]);
     } else if (cmd > 0x02) {
