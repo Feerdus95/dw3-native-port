@@ -1,15 +1,18 @@
-"""Makes WarGreymon's Digital Card Battle attacks from the player's own discs: usage python install.py DCB_IMAGE DATA_DIR
+"""Makes the Digital Card Battle attacks (WarGreymon's, Phoenixmon's) from the player's own discs: usage python install.py DCB_IMAGE DATA_DIR
 
 DCB_IMAGE is Digimon Digital Card Battle (USA, SLUS-01328) as .bin, .cue or .iso; DATA_DIR the port's data folder, with files/0506.bin from the DW3
-disc. Writes custom/0506.bin and mods/7130-7132.bin there. Standard library only: the launcher runs it on Python's embeddable package.
+disc. Writes custom/0506.bin and mods/7130-7132.bin there, and Phoenixmon's custom/0682.bin and mods/7133-7135.bin. Standard library only: the
+launcher runs it on Python's embeddable package.
 Exit codes: 0 done, 2 not that disc, 3 no files/0506.bin, 1 anything else (DATA_DIR/wargreymon_install.log says what)."""
-import os, shutil, struct, sys, traceback
+import importlib, os, shutil, struct, sys, traceback
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))      # the embeddable package doesn't add the script's folder
-import wargreymon
 
-WANTED = {'F': ('173',), 'E': ('1105', '1106', '1107')}
-OUTPUT = {'0506.bin': 'custom', '7130.bin': 'mods', '7131.bin': 'mods', '7132.bin': 'mods'}
+# A Digimon a row, WarGreymon first: its converter (a module beside this file), its model file on the DW3 disc and its pak in DCB's F.DRV.
+# A converter has build(SRC, PAK, OUT), as wargreymon.py's, and EFFECTS, {script: (pak of E.DRV, effect id, file)}: its effect files are made
+# beside OUT. One that needs other things says so: DISC, {drive: names} for what it reads of the disc, and FILES, {name: folder of DATA_DIR}
+# for what it makes in OUT's folder
+DIGIMON = (('wargreymon', '0506.bin', '173'), ('phoenixmon', '0682.bin', '059'))
 
 
 class WrongDisc(Exception):
@@ -69,11 +72,8 @@ def drv_entries(data, names):
     return out
 
 
-def extract(image, tmp):
-    disc = Disc(image_of(image))
-    if 'SLUS_013.28' not in disc.files:
-        raise WrongDisc('not Digimon Digital Card Battle (USA)')
-    for drive, names in WANTED.items():
+def extract(disc, wanted, tmp):
+    for drive, names in wanted.items():
         found = drv_entries(disc.read(*disc.files[drive + '.DRV']), names)
         if len(found) != len(names):
             raise WrongDisc('%s.DRV lacks %s' % (drive, sorted(set(names) - set(found))))
@@ -83,21 +83,49 @@ def extract(image, tmp):
                 f.write(data)
 
 
-VERSION = 2     # wg_install.c's WG_VERSION: raise both when the files made here change
+VERSION = 3     # wg_install.c's WG_VERSION: raise both when the files made here change
+
+
+def make(disc, data, tmp, name, model, pak):
+    """one Digimon's files into DATA"""
+    here = os.path.dirname(os.path.abspath(__file__))
+    for known, module in list(sys.modules.items()):      # a build leaves its mark in the converter's modules (a second one in the same run
+        if known not in ('__main__', __name__) and os.path.dirname(os.path.abspath(getattr(module, '__file__', None) or '')) == here:
+            del sys.modules[known]                       # makes other bytes): each Digimon's is made on modules read anew, as if alone
+    module = importlib.import_module(name)
+    source = os.path.join(data, 'files', model)
+    if not os.path.isfile(source):
+        raise FileNotFoundError(source)
+    effects = getattr(module, 'EFFECTS', {}).values()
+    extract(disc, getattr(module, 'DISC', None) or {'F': (pak,), 'E': tuple(dict.fromkeys(str(e[0]) for e in effects))}, tmp)
+    module.build(source, os.path.join(tmp, 'F', pak), os.path.join(tmp, 'out', model))
+    output = getattr(module, 'FILES', None) or {model: 'custom', **{'%04d.bin' % e[2]: 'mods' for e in effects}}
+    for file, folder in output.items():      # only once all of them are made
+        os.makedirs(os.path.join(data, folder), exist_ok=True)
+        os.replace(os.path.join(tmp, 'out', file), os.path.join(data, folder, file))
 
 
 def install(image, data):
-    source = os.path.join(data, 'files', '0506.bin')
-    if not os.path.isfile(source):
+    if not os.path.isfile(os.path.join(data, 'files', DIGIMON[0][1])):
         return 3
     tmp = os.path.join(data, '.wargreymon-tmp')
     shutil.rmtree(tmp, ignore_errors=True)
+    failed = []
     try:
-        extract(image, tmp)
-        wargreymon.build(source, os.path.join(tmp, 'F', '173'), os.path.join(tmp, 'out', '0506.bin'))
-        for name, folder in OUTPUT.items():      # only once all four are made
-            os.makedirs(os.path.join(data, folder), exist_ok=True)
-            os.replace(os.path.join(tmp, 'out', name), os.path.join(data, folder, name))
+        disc = Disc(image_of(image))
+        if 'SLUS_013.28' not in disc.files:
+            raise WrongDisc('not Digimon Digital Card Battle (USA)')
+        for n, (name, model, pak) in enumerate(DIGIMON):
+            try:
+                make(disc, data, tmp, name, model, pak)
+            except Exception as e:
+                if n == 0:      # WarGreymon's failing ends it, as ever
+                    raise
+                if isinstance(e, ModuleNotFoundError) and e.name == name:
+                    continue      # this copy of the converter doesn't have that Digimon: the others are made without it
+                failed.append('%s\n%s' % (name, traceback.format_exc()))
+        if failed:      # the others are in place; without the version, the launcher offers to make them again
+            raise RuntimeError('not made: ' + '\n'.join(failed))
         with open(os.path.join(data, 'wargreymon.ver'), 'w') as f:
             f.write(str(VERSION))
     finally:

@@ -133,7 +133,7 @@ const Lang LANG_FR = {
         [S_SPRITES_D] = "La planche de chaque personnage dans data/sprite_sheets. La vôtre va dans data/mods/sprites.",
         [S_WG] = "Obtenir les attaques",
         [S_WG_D] = "Les crée depuis votre disque de Digital Card Battle (USA, SLUS-01328) : choisissez son .cue, .bin ou .iso. La première fois, télécharge Python de python.org (11 Mo).",
-        [S_WG_DONE] = "Attaques de WarGreymon installées.",
+        [S_WG_DONE] = "Attaques installées.",
         [S_WG_NOT_DISC] = "Ce n'est pas Digimon Digital Card Battle (USA, SLUS-01328).",
         [S_WG_FAILED] = "Échec de la création : voir wargreymon_install.log dans le dossier data.",
         [S_CREDITS] = "Crédits",
@@ -324,6 +324,7 @@ const Lang LANG_FR = {
         [O_AGUNIMON] = {"Agunimon", "Chaque partenaire l'apprend dès Dinohumon et Kyubimon, ou Hookmon et Greymon, au niveau 40. Modèle de votre disque, signature Pyro Tornado."},
         [O_ANCIENTGREYMON] = {"AncientGreymon", "Chaque partenaire l'apprend dès Agunimon et MetalGreymon au niveau 40. Modèle de votre disque, signature Omega Burst."},
         [O_WARGREYMON] = {"Attaques de WarGreymon", "WarGreymon gagne Dramon Cutter (niv. 50) et Great Tornado (70); avec Terra Force, animées comme dans Digital Card Battle."},
+        [
         [O_FULL_EXP_SHARE] = {"EXP complète pour tous", "Chaque partenaire encore debout à la fin d'un combat reçoit toute l'EXP, même sans avoir combattu, et ses digivolutions choisies ou utilisées toute l'EXP Digimon. Les partenaires K.O. ne reçoivent rien."},
         [O_SCAN_ENEMY] = {"Commande Analyse", "Ajoute Analyse aux commandes de combat : stats, résistances aux éléments et objet lâché par l'ennemi, sans utiliser le tour. Requiert l'interface Classic-edit."},
         [O_DV_EXP_SHARE] = {"EXP DV pour le banc", "Un partenaire encore debout qui n'a pas combattu reçoit l'EXP Digimon de sa digivolution choisie, sans EXP propre. EXP complète pour tous l'inclut déjà."},

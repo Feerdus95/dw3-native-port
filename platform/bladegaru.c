@@ -11,6 +11,7 @@
 #include "platform.h"
 #include "../include/native.h"
 #include "bladegaru_int.h"
+#include "../include/native_dcb.h"
 
 #define FIGHTERS_FILE NATIVE_FIGHTERS_FILE
 
@@ -45,8 +46,9 @@ const uint8_t *bladegaru_file(int fid, long *size) {
     if (t >= 0) {
         if (!made[t]) {
             int mods = native_mods_count(), i, k, n = 0;
-            Add *add = native_must(calloc(2 + 6 * mods + NATIVE_WARGREYMON_TECHS, sizeof *add), "the mods' texts");
-            uint8_t (*buf)[220] = native_must(calloc(2 + 6 * mods + NATIVE_WARGREYMON_TECHS, sizeof *buf), "the mods' texts"); /* two bytes a glyph, a space or a stop three */
+            /* a row's own signature, Solar Laser, the mods' six each, the Digital Card Battle techniques */
+            Add *add = native_must(calloc(NATIVE_DCB_COUNT + 1 + 6 * mods + NATIVE_DCB_TECHS, sizeof *add), "the mods' texts");
+            uint8_t (*buf)[220] = native_must(calloc(NATIVE_DCB_COUNT + 1 + 6 * mods + NATIVE_DCB_TECHS, sizeof *buf), "the mods' texts"); /* two bytes a glyph, a space or a stop three */
 
             made[t] = 1;
             if (t >= 10) { /* the Digimon mods' names */
@@ -57,13 +59,13 @@ const uint8_t *bladegaru_file(int fid, long *size) {
                     }
                 }
             } else {
-                if (t >= 5 && native_wargreymon_on()) { /* Terra Force's help, over the game's: fire now (first: its index is low) */
-                    static const char *const TF[5] = {"Hurl a huge sphere of fire.", "Lance une énorme boule de feu.",
-                                                      "Lancia un'enorme sfera di fuoco.", "Wirft eine riesige Feuerkugel.",
-                                                      "Lanza una enorme esfera de fuego."};
-
-                    add[n].index = 88, add[n].over = 1, add[n].text = bladegaru_glyphs(TF[t - 5], buf[n]);
-                    n++;
+                /* the help of a signature of the game's that a row of native_dcb.h plays its way, over the game's: Terra Force,
+                   fire now (first: their indexes are low, and must rise with the rows) */
+                for (k = 0; t >= 5 && k < NATIVE_DCB_COUNT; k++) {
+                    if (NATIVE_DCB[k].own != 0 && native_dcb_on(k)) {
+                        add[n].index = NATIVE_DCB[k].own, add[n].over = 1, add[n].text = bladegaru_glyphs(NATIVE_DCB[k].own_help[t - 5], buf[n]);
+                        n++;
+                    }
                 }
                 add[n].index = SOLAR_LASER_TECH, add[n++].text = t < 5 ? BLADEGARU_LASER_NAME : BLADEGARU_LASER_HELP[t - 5];
                 for (k = 0; k < mods; k++) { /* and their techniques': names, then helps in the languages' order */
@@ -74,17 +76,13 @@ const uint8_t *bladegaru_file(int fid, long *size) {
                         add[n].text = bladegaru_glyphs(t < 5 ? x->name : x->help[t - 5], buf[n]);
                     }
                 }
-                for (k = 0; native_wargreymon_ready() && k < NATIVE_WARGREYMON_TECHS; k++, n++) {
-                    static const char *const WG[NATIVE_WARGREYMON_TECHS][6] = {
-                        /* name, then help: English, French, Italian, German, Spanish */
-                        {"Dramon Cutter", "Claws that tear dragons apart.", "Des griffes tueuses de dragons.", "Artigli che squarciano i draghi.",
-                         "Klauen, die Drachen zerfetzen.", "Garras que destrozan dragones."},
-                        {"Great Tornado", "Charge as a whirling tornado.", "Charge en tornade tournoyante.", "Carica roteando come un tornado.",
-                         "Rast als Wirbelsturm ins Ziel.", "Embiste girando como un tornado."},
-                    };
+                for (k = 0; k < NATIVE_DCB_COUNT; k++) { /* and the Digital Card Battle techniques' of the rows whose files are there */
+                    for (i = 0; native_dcb_ready(k) && i < NATIVE_DCB[k].techs; i++, n++) {
+                        const NativeDcbTech *x = &NATIVE_DCB[k].tech[i];
 
-                    add[n].index = native_wargreymon_tech() + k;
-                    add[n].text = bladegaru_glyphs(WG[k][t < 5 ? 0 : t - 4], buf[n]);
+                        add[n].index = native_dcb_tech(k) + i;
+                        add[n].text = bladegaru_glyphs(t < 5 ? x->name : x->help[t - 5], buf[n]);
+                    }
                 }
             }
             texts[t] = bladegaru_with_strings(fid, add, n, &texts_size[t]);

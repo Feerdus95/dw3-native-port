@@ -73,8 +73,8 @@ const char *custom_model_path(int fid, char *buf, size_t size) {
         SDL_snprintf(buf, size, "%s/custom/%04d-field.bin", data_dir(), NATIVE_F3D_BATTLE_FID);
         return buf;
     }
-    if (fid == 506 && native_wargreymon_on()) { /* wargreymon.c */
-        SDL_snprintf(buf, size, "%s/custom/0506.bin", data_dir());
+    if (native_dcb_model(fid)) { /* a Digimon with Digital Card Battle attacks, while they are on (dcb_attacks.c) */
+        SDL_snprintf(buf, size, "%s/custom/%04d.bin", data_dir(), fid);
         return buf;
     }
     for (i = 0; g_custom_digimons && i < SDL_arraysize(MODELS); i++) {

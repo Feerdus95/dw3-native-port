@@ -1,4 +1,4 @@
-/* The techniques' effect models of the Digimon mods and WarGreymon's: their files, and their scrolling textures */
+/* The techniques' effect models of the Digimon mods and of the Digital Card Battle attacks: their files, and their scrolling textures */
 #include <stdlib.h>
 #include "platform.h"
 #include "bytes.h"
@@ -14,7 +14,7 @@ int native_effect_model(int id, int *file, int *motionFile) {
     static int n;
     int fid, i;
 
-    if (!native_wargreymon_effect(id, &fid) && native_mod_for_effect(id, &fid) == NULL) {
+    if (!native_dcb_effect(id, &fid) && native_mod_for_effect(id, &fid) == NULL) {
         return 0;
     }
     for (i = 0; i < n && cache[i].fid != fid; i++) {
@@ -68,7 +68,7 @@ int native_effect_texture_x(int id) {
 void native_effect_scroll_begin(int id) {
     int i = scroll_of(id);
 
-    if (native_wargreymon_scroll_begin(id)) {
+    if (native_dcb_scroll_begin(id)) {
         return;
     }
 
@@ -81,7 +81,7 @@ void native_effect_scroll_begin(int id) {
 void native_effect_scroll(int id, int x, int y) {
     int i = scroll_of(id), a;
 
-    if (native_wargreymon_scroll(id, x, y)) {
+    if (native_dcb_scroll(id, x, y)) {
         return;
     }
     if (i < 0 || SCROLLS[i].step == 0) {
