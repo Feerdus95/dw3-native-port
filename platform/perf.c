@@ -5,7 +5,8 @@
    perf/<date>-<time>/, with its disc reads and its log too. Times are CPU (the game's code, the
    drawing of the frame, the swap, the wait for the next vsync) and, from the
    card's own timer queries (gl.c), the GPU's (the scene's batches, the props).
-   The GPU's come a few frames late and are put with the frame they arrive in. */
+   The GPU's come a few frames late and are put with the frame they arrive in; on an NVIDIA card, with its clock: with
+   little to do it runs slow, and the same work takes several times longer. */
 #include <SDL3/SDL.h>
 #include <io.h>
 #include <stdarg.h>
@@ -31,6 +32,32 @@ static FILE *s_csv;
 static int s_hist[BINS], s_late;
 static double s_max, s_sum;
 static int s_notes; /* perf_note's lines in this fight's csv */
+
+/* The card's clock (MHz) and load (%), asked four times a second on a thread, as the driver may take its time; 0 without NVIDIA's nvml.dll */
+static SDL_AtomicInt s_mhz, s_load;
+
+static int SDLCALL watch_card(void *unused) {
+    SDL_SharedObject *so = SDL_LoadObject("nvml.dll");
+    int (*init)(void) = so ? (int (*)(void))SDL_LoadFunction(so, "nvmlInit_v2") : NULL;
+    int (*card)(unsigned, void **) = so ? (int (*)(unsigned, void **))SDL_LoadFunction(so, "nvmlDeviceGetHandleByIndex_v2") : NULL;
+    int (*clock)(void *, int, unsigned *) = so ? (int (*)(void *, int, unsigned *))SDL_LoadFunction(so, "nvmlDeviceGetClockInfo") : NULL;
+    int (*load)(void *, unsigned *) = so ? (int (*)(void *, unsigned *))SDL_LoadFunction(so, "nvmlDeviceGetUtilizationRates") : NULL;
+    void *dev = NULL;
+
+    (void)unused;
+    if (init == NULL || card == NULL || clock == NULL || load == NULL || init() != 0 || card(0, &dev) != 0) {
+        return 0;
+    }
+    for (;;) {
+        unsigned mhz = 0, use[2] = {0}; /* use: the card's, its memory's */
+
+        if (g_perf) {
+            SDL_SetAtomicInt(&s_mhz, clock(dev, 0, &mhz) == 0 ? (int)mhz : 0); /* 0: the graphics clock */
+            SDL_SetAtomicInt(&s_load, load(dev, use) == 0 ? (int)use[0] : 0);
+        }
+        SDL_Delay(250);
+    }
+}
 
 /* This run's folder, named and made by the first file asked for; the last run's stay */
 FILE *perf_open(const char *name) {
@@ -180,13 +207,17 @@ void perf_reset(void) {
 }
 
 static void open_csv(void) {
+    static SDL_Thread *watch;
     char name[64];
 
+    if (watch == NULL) {
+        watch = SDL_CreateThread(watch_card, "card clock", NULL);
+    }
     SDL_snprintf(name, sizeof name, "%s_%llu.csv", s_place, (unsigned long long)SDL_GetTicks());
     s_csv = perf_open(name);
     if (s_csv != NULL) {
         fprintf(s_csv, "# budget %.2f ms; late: the frame took over 1.2 budgets; gpu times arrive ~3 frames late\n", s_budget);
-        fprintf(s_csv, "frame,interval_ms,game_ms,draw_ms,props_cpu_ms,present_ms,wait_ms,gpu_scene_ms,gpu_props_ms,late,props_load_ms,props_gl_ms,props_flush_ms,props_tex_ms,stage_polys,stage_bright,props_drawn,soft_ms,soft_prims,tween_ms,speed,display_fps,fsr\n");
+        fprintf(s_csv, "frame,interval_ms,game_ms,draw_ms,props_cpu_ms,present_ms,wait_ms,gpu_scene_ms,gpu_props_ms,late,props_load_ms,props_gl_ms,props_flush_ms,props_tex_ms,stage_polys,stage_bright,props_drawn,soft_ms,soft_prims,tween_ms,speed,display_fps,fsr,gpu_post_ms,gpu_mhz,gpu_load\n");
         s_notes = 0;
         LOG("perf: %s", name);
     }
@@ -227,8 +258,8 @@ void perf_enter(double budget) {
             open_csv();
         }
         if (s_csv != NULL) {
-            fprintf(s_csv, "%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%.2f,%.2f,%.2f,%.2f,%.0f,%.0f,%.0f,%.2f,%.0f,%.2f,%d,%d,%d\n", s_count, r.interval, r.game, r.draw, r.props, r.present, r.wait, r.gpu, r.gpu_props, r.late, r.pload, r.pgl, r.pflush, r.ptex, r.spoly, r.bright, r.pdraw, r.soft, r.soft_n,
-                    r.tween, g_ff_speed, g_display_fps, g_fsr);
+            fprintf(s_csv, "%d,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%.2f,%d,%.2f,%.2f,%.2f,%.2f,%.0f,%.0f,%.0f,%.2f,%.0f,%.2f,%d,%d,%d,%.2f,%d,%d\n", s_count, r.interval, r.game, r.draw, r.props, r.present, r.wait, r.gpu, r.gpu_props, r.late, r.pload, r.pgl, r.pflush, r.ptex, r.spoly, r.bright, r.pdraw, r.soft, r.soft_n,
+                    r.tween, g_ff_speed, g_display_fps, g_fsr, s_acc[PF_GPU_POST], SDL_GetAtomicInt(&s_mhz), SDL_GetAtomicInt(&s_load));
         }
         ms = r.interval;
         s_hist[SDL_clamp((int)(ms * 2), 0, BINS - 1)]++;
@@ -245,7 +276,7 @@ void perf_enter(double budget) {
 /* The corner graph over the picture, in the menu's 320x240 units: a column a frame, stacked game / drawing /
    swap from the bottom, the vsync's budget as a line, a late frame with a red cap */
 void perf_draw(SDL_Renderer *r) {
-    enum { W = 160, GH = 36, TEXT = 5 };
+    enum { W = 160, GH = 36, TEXT = 6 };
     float x = 4, h = GH + TEXT * 10 + 8, y = 240 - 4 - h, base = y + 4 + GH, k = GH / (2.0f * (float)s_budget);
     int n = SDL_min(s_count, W), i, j;
     double sum = 0, worst = 0, g = 0, d = 0, p = 0, gp = 0, gs = 0, w = 0;
@@ -296,4 +327,6 @@ void perf_draw(SDL_Renderer *r) {
     SDL_RenderDebugText(r, x + 4, base + 33, text);
     SDL_snprintf(text, sizeof text, "late %d of %d", s_late, s_count);
     SDL_RenderDebugText(r, x + 4, base + 43, text);
+    SDL_snprintf(text, sizeof text, "card %d MHz %d%%", SDL_GetAtomicInt(&s_mhz), SDL_GetAtomicInt(&s_load));
+    SDL_RenderDebugText(r, x + 4, base + 53, text);
 }
