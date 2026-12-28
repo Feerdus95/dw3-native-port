@@ -1,19 +1,19 @@
---- a/src/menus/digimon_lab/entry_panel.c	2026-12-26 19:35:51.329414300 -0300
-+++ b/src/menus/digimon_lab/entry_panel.c	2026-12-26 19:35:53.811179000 -0300
-@@ -3,25 +3,109 @@
+--- a/src/menus/digimon_lab/entry_panel.c	2026-12-28 00:13:02.559993600 -0300
++++ b/src/menus/digimon_lab/entry_panel.c	2026-12-28 00:12:49.767819000 -0300
+@@ -3,39 +3,123 @@
  
  #include "menus/digimon_lab.h"
  
 +#ifdef NATIVE
-+/* 16:9 (native.h): the panel over the lab stays centred; what hangs from the right edge goes to it, the help bar spans
-+   the picture (0 at 4:3) */
++/* 16:9 (native.h): the panel's right side is open, so all of it hangs from the right edge; the help text goes to the
++   left one and its bar spans the picture (0 at 4:3) */
 +#define SIDE native_field_margin()
 +int strcmp(const char *, const char *);
 +static s32 sideX(const char *id, s32 x) {
-+    if (strcmp(id, "ep.options.bg") == 0 || strcmp(id, "ep.slot") == 0 || strcmp(id, "ep.none") == 0) {
-+        return x + SIDE;
++    if (strcmp(id, "ep.help.bg") == 0) {
++        return x;
 +    }
-+    return strcmp(id, "ep.help") == 0 ? x - SIDE : x;
++    return strcmp(id, "ep.help") == 0 ? x - SIDE : x + SIDE;
 +}
 +#else
 +#define SIDE 0
@@ -101,7 +101,7 @@
 +    windows->levelLabel = mk(panel->layer, "ep.levellabel", -1, 0xF5, 0x6A);
 +    windows->values[13] = mk(panel->layer, "ep.levelnum", -1, LEVEL_X, 0x6A);
 +#ifdef NATIVE
-+    windows->levelLabel->fitRight = LEVEL_LABEL_RIGHT;
++    windows->levelLabel->fitRight = LEVEL_LABEL_RIGHT + SIDE;
 +#endif
      for (i = 0; i < 6; i++) {
 -        windows->skills[i] = createTextWindow(panel->layer, 1, 0xC2, i * 0xE + 0x8B);
@@ -117,9 +117,11 @@
      }
      for (i = 0, items = panel->children; i < panel->childCount - 3; i++, items++) {
          if (*items != NULL) {
-@@ -30,12 +114,12 @@
+             (*items)->setDepth(*items, panel->depth - 1);
+         }
      }
-     windows->cursor = createCursor(panel->layer, panel->depth - 1, 0x1A, 0x16);
+-    windows->cursor = createCursor(panel->layer, panel->depth - 1, 0x1A, 0x16);
++    windows->cursor = createCursor(panel->layer, panel->depth - 1, 0x1A + SIDE, 0x16);
      windows->cursor->setVisible(windows->cursor, 0);
 -    windows->optionCursor = createCursor(panel->layer, panel->depth - 3, 0x9A, 0x83);
 +    windows->optionCursor = createCursor(panel->layer, panel->depth - 3, 0x9A + SIDE, 0x83);
@@ -170,7 +172,12 @@
      }
      partner = &GAME.partners[panel->partner];
      if (PAD_PRESSED(PAD_CROSS)) {
-@@ -339,8 +423,7 @@
+@@ -335,12 +419,11 @@
+     sprite.setTexture(0x280, 0x100);
+     if (panel->fades[0].level != ONE) {
+         sprite.setScale(panel->fades[0].level, ONE, ONE);
+-        sprite.setPivot(0x140, 0x37);
++        sprite.setPivot(0x140 + SIDE, 0x37);
      } else {
          for (j = 0; j < 10; j++) {
              if (panel->entries[panel->scroll * 2 + j] >= 3) {
@@ -255,6 +262,15 @@
                          windows->scrollBar->setRange(windows->scrollBar, 0x1B, 0x55);
                          windows->scrollBar->setCount(windows->scrollBar, 10, panel->entryCount / 2);
                          windows->scrollBar->setPos(windows->scrollBar, 0);
+@@ -426,7 +519,7 @@
+         case 1:
+             if (moveEntryCursor(panel)) {
+                 SOUND.playSound(SOUND_CURSOR);
+-                windows->cursor->setPos(windows->cursor, panel->col * 0x85 + 0x1A, panel->row * 0xE + 0x16);
++                windows->cursor->setPos(windows->cursor, panel->col * 0x85 + 0x1A + SIDE, panel->row * 0xE + 0x16);
+                 STGDGLAB_showEntryPanel(panel, windows, 1);
+ #if VERSION_US
+                 if (windows->scrollBar != NULL) {
 @@ -459,7 +552,7 @@
              if (STGDGLAB_data.funcs.updateFade(&panel->fades[1])) {
                  STGDGLAB_showEntryPanelOptions(panel, windows, 1);

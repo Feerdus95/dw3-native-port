@@ -77,6 +77,8 @@ SCREENS = {
     "lab_digivolve": (0xD00, press("down", "cross", "cross"), 1),
     "lab_load": (0xD00, press("down", "cross", "cross", "down", "cross", "cross"), 3),
     "lab_chart": (0xD00, press("down", ("down", 60), "cross", "cross"), 1),
+    "lab_entries": (0xD00, press("down", "cross", "cross", "cross", "cross"), 2),
+    "lab_chart_pick": (0xD00, press("down", ("down", 60), "cross", "cross", ("r1", 60), ("r1", 60), ("left", 60), "cross"), 1),
     "shop": (0xF00, press(), 1),
     "shop_buy": (0xF00, press("cross", "cross"), 2),
     "name": (0x500, press(), 1),

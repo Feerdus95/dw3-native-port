@@ -200,9 +200,13 @@ void state_frame(void) {
                 int p = getPartyMember(m), n = 0;
                 int16_t ids[3] = {0, 0, 0};
 
-                for (int id = 9; p >= 0 && id < 600 && n < 3; id++) {
+                /* twelve forms, so the lab's list is full and scrolls; the first three in the slots */
+                for (int id = 9, got = 0; p >= 0 && id < 600 && got < 12; id++) {
                     if (GET_DIGIMON(id) != NULL && addPartnerEntry(p, id)) {
-                        ids[n++] = (int16_t)id;
+                        if (n < 3) {
+                            ids[n++] = (int16_t)id;
+                        }
+                        got++;
                     }
                 }
                 setPartnerSlots(p, ids);

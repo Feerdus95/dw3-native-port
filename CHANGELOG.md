@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Widescreen in the Digi-Lab: the forms list reaches the right edge, and in the digivolve chart the description's bar spans
+  the picture instead of half covering the arrows and their keys, which hide under it.
 - **EXP and BIT multipliers from x0 to x100** (#39, asked by mdshot10): the menus step through them, finer near x1, and
   `native.ini` takes any value. x0 gives none, DV EXP included.
 - Broken message boxes and menu icons in long sessions: whatever writes over their part of the game's graphics memory is now

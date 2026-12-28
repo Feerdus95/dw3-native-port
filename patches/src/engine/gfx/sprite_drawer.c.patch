@@ -11,7 +11,7 @@
 +#define WIDE_BY 2
 +void *g_wide_sheet;
 +int g_wide_frames[2], g_wide_moved, g_wide_shift;
-+/* non-zero: what reaches this x of the frames being drawn goes on to the picture's right side (native.h) */
++/* non-zero: what reaches this x of the frames drawn goes on to the right side; negative, what starts at 0 to the left too */
 +int g_wide_reach;
 +#endif
  
@@ -182,7 +182,7 @@
 +                px = list[i * 3 + 1] + x - scroll.x;
 +                py = list[i * 3 + 2] + y - scroll.y;
 +                for (side = 0; side < 2; side++) {
-+                    if (g_wide_reach != 0 ? side == 0 || px + part->w < g_wide_reach || px + part->w >= 320 + margin
++                    if (g_wide_reach != 0 ? (side == 0 ? g_wide_reach > 0 || px != 0 : px + part->w < abs(g_wide_reach) || px + part->w >= 320 + margin)
 +                                          : side == 0 ? px != 0 : px + part->w != 320) {
 +                        continue;
 +                    }
