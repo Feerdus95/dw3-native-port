@@ -181,9 +181,9 @@ int gte_in_battle(void) {
     return s_battle;
 }
 
-/* A fight and the memory card screen (STGMCARD) draw every layer again each frame: nothing is lost by not drawing an unseen one */
+/* A fight, the memory card screen (STGMCARD) and the gym (STGTRAIN) draw every layer again each frame: nothing is lost by not drawing an unseen one */
 int gte_redraws_all(void) {
-    return s_battle || getMode() >> 8 == 0xC;
+    return s_battle || getMode() >> 8 == 0xC || getMode() >> 8 == 0xA;
 }
 
 void gte_motion_enable(void) {
