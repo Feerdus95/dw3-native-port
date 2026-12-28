@@ -1,10 +1,20 @@
 --- a/src/menus/gym/actor.c	2026-12-28 01:41:46.526840600 -0300
 +++ b/src/menus/gym/actor.c	2026-12-28 01:50:23.611541300 -0300
-@@ -100,6 +100,13 @@
+@@ -100,6 +100,23 @@
  static inline void STGTRAIN_playTraining(TrainActor *actor, TrainActorSprites *sprites) {
      s32 worked;
  
 +#ifdef NATIVE
++    s32 zoom = native_gym_roulette_zoom();
++
++    if (zoom != 0 && sprites->sprite != NULL) { /* gym_roulette: the zoom while frozen, the equipment with them */
++        sprites->sprite->setScale(sprites->sprite, zoom, zoom, ONE);
++        sprites->sprite->setPivot(sprites->sprite, 0xCF, 0x7F);
++        if (sprites->effect != NULL) {
++            sprites->effect->setScale(sprites->effect, zoom, zoom, ONE);
++            sprites->effect->setPivot(sprites->effect, 0xCF, 0x7F);
++        }
++    }
 +    if (sprites->sprite != NULL) { /* gym_roulette: slow motion, the darkened window and the tremble */
 +        sprites->sprite->x += native_gym_roulette_act(actor->substate == 0 && actor->anim == 1,
 +                                                      sprites->sprite->frameCount - 1 - sprites->sprite->frame, actor->layerId,
@@ -14,7 +24,7 @@
      if (!STGTRAIN_actorAnimDone(sprites)) {
          return;
      }
-@@ -107,9 +114,17 @@
+@@ -107,9 +124,17 @@
          STGTRAIN_stopActor(actor, sprites);
          return;
      }
@@ -32,7 +42,7 @@
          if (worked == 1) {
              if (sprites->sprite != NULL) {
                  sprites->sprite->setAnim(sprites->sprite, STGTRAIN_state.getAnim(actor->set, 2));
-@@ -242,6 +257,9 @@
+@@ -242,6 +267,9 @@
      if (sprites->effect != NULL) {
          sprites->effect->setPaused(sprites->effect, 0);
      }
@@ -42,7 +52,7 @@
      actor->mode = 4;
  }
  
-@@ -261,6 +279,16 @@
+@@ -261,6 +289,16 @@
  
  /* Sets the chance that the training works */
  void STGTRAIN_setActorChance(TrainActor *actor, s32 chance) {

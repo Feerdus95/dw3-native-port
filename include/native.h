@@ -39,6 +39,7 @@ extern int g_gym_roulette; /* 1: the gym's "BONUS!!" roulette (menus/gym/result.
 void native_gym_roulette_play(void); /* actor.c's: a try begins... */
 int native_gym_roulette_holds(void); /* ...whether it still waits for the roulette... */
 int native_gym_roulette_worked(int worked); /* ...and its result */
+int native_gym_roulette_zoom(void);         /* actor.c's: the frozen partner's scale, 0 if unchanged */
 int native_gym_roulette_slow(void);         /* sprite.c's: how much longer the frames last */
 int native_gym_roulette_act(int approach, int left, int layerId, int depth); /* actor.c's: each frame, the partner's move */
 #define NATIVE_ROULETTE_TEXT 564 /* in native_packs_text: its stop key */
