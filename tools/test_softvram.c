@@ -1,10 +1,10 @@
-/* The 1x VRAM drawn when read (platform/gpu_draw.c's queue) has to come out
+/* The 1x VRAM drawn when read (platform/gpu_queue.c's queue) has to come out
    as drawing every primitive at once did: the same random frames (double
    buffered, covered by fills and opaque rectangles, drawing into a page that
    is then sampled, LoadImage and MoveImage over the queue, the mask bits)
    are drawn once with everything drawn after each packet and once queued,
    and the VRAM compared. Run from build/:
-   i686-w64-mingw32-clang -I<SDL>/include -I../platform ../tools/test_softvram.c ../platform/gpu_draw.c ../platform/gpu.c -L<SDL>/lib -lSDL3 -o test_softvram.exe
+   i686-w64-mingw32-clang -I<SDL>/include -I../platform ../tools/test_softvram.c ../platform/gpu_draw.c ../platform/gpu_raster.c ../platform/gpu_cells.c ../platform/gpu_queue.c ../platform/gpu.c -L<SDL>/lib -lSDL3 -o test_softvram.exe
    ./test_softvram.exe */
 #include <assert.h>
 #include <stdio.h>
