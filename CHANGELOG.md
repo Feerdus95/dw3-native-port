@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.8.0
+
 - The load and save screens keep their pace in fast forward: from x3 on they stuttered, as the frames no one sees were still
   drawn.
 - 16:9: the save slots' rail reaches the right edge on the load and save screens.
