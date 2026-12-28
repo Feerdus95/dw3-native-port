@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.9.0
+
 - Fast forward keeps its pace in the gym: from x3 on it slowed down, as the frames no one sees were still drawn.
 - **Gym roulette** (#31, idea of justinrowe25-sudo): every training try shows on a roulette of O and X cells that you
   stop with the X button, the bonus try on a "BONUS!!" one. Off by default (`gym_roulette`), with two ways to play: *Game's
