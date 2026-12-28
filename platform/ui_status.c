@@ -3,7 +3,6 @@
 #include <SDL3/SDL.h>
 #include <string.h>
 #include "ui_int.h"
-#include "bytes.h"
 #include "../include/native_sewers_icon.h"
 
 #define VW 1024
@@ -20,13 +19,6 @@ static int idle_frame(int p, int step) {
     return PARTNER_FRAMES[p][step % (PARTNER_FRAMES[p][4] ? 6 : 4)];
 }
 
-
-/* A file's entry (its offset table's n-th) */
-static const uint8_t *entry(const uint8_t *f, size_t n, int i) {
-    uint32_t off = (size_t)i * 4 + 4 <= n ? rd32(f + i * 4) : 0;
-
-    return off && off < n ? f + off : NULL;
-}
 
 typedef struct {
     uint8_t *status, *bg_sheet, *bg_tex, *menu; /* the files (SDL_malloc'd) */
@@ -56,20 +48,20 @@ static int disc_open(Disc *d, int half, int map) {
     d->vram = (uint16_t *)SDL_calloc(VW * VH, 2);
     if (!d->vram || !d->status || !d->menu || (map && (!d->bg_sheet || !d->bg_tex))) return disc_close(d), 0;
     d->saved = ui_disc_swap_vram(d->vram), d->swapped = 1;
-    if ((a = entry(d->menu, d->menu_n, 0)) != NULL) ui_disc_tims(a, d->menu + d->menu_n, 0x140, 0, 0, 0);
+    if ((a = ui_disc_entry(d->menu, d->menu_n, 0)) != NULL) ui_disc_tims(a, d->menu + d->menu_n, 0x140, 0, 0, 0);
     /* STSTATUS_loadFiles loads FILE_STATUS_SPRITES + 1; the sheet is entry 0 of FILE_STATUS_SPRITES */
     {
         size_t n;
         uint8_t *tex = ui_disc_file(F_STATUS_SPRITES + 1, &n);
 
         if (tex == NULL) return disc_close(d), 0;
-        if ((a = entry(tex, n, 0)) != NULL) ui_disc_tims(a, tex + n, 0x280, 0x100, 0, 0);
+        if ((a = ui_disc_entry(tex, n, 0)) != NULL) ui_disc_tims(a, tex + n, 0x280, 0x100, 0, 0);
         SDL_free(tex);
     }
     if (map) {
-        if ((a = entry(d->bg_tex, d->tex_n, 1)) != NULL) ui_disc_tims(a, d->bg_tex + d->tex_n, 0x380, 0x100, 0, 0);
-        if ((a = entry(d->bg_tex, d->tex_n, 2)) != NULL) ui_disc_tims(a, d->bg_tex + d->tex_n, 0x300, 0x100, 0, 0);
-        if ((a = entry(d->bg_tex, d->tex_n, 0)) != NULL) ui_disc_tims(a, d->bg_tex + d->tex_n, 0x280, 0, 0x140, 0x100);
+        if ((a = ui_disc_entry(d->bg_tex, d->tex_n, 1)) != NULL) ui_disc_tims(a, d->bg_tex + d->tex_n, 0x380, 0x100, 0, 0);
+        if ((a = ui_disc_entry(d->bg_tex, d->tex_n, 2)) != NULL) ui_disc_tims(a, d->bg_tex + d->tex_n, 0x300, 0x100, 0, 0);
+        if ((a = ui_disc_entry(d->bg_tex, d->tex_n, 0)) != NULL) ui_disc_tims(a, d->bg_tex + d->tex_n, 0x280, 0, 0x140, 0x100);
     }
     return 1;
 }
@@ -80,9 +72,9 @@ static int draw(Disc *d, int sheet, int frame, int box[4], uint32_t *out, int st
     int tpx = 0x280, tpy = 0x100, altx = -1;
     int local[4] = {32767, 32767, -32768, -32768};
 
-    if (sheet == SHEET_STATUS) sh = entry(d->status, d->status_n, 0), end = d->status + d->status_n;
+    if (sheet == SHEET_STATUS) sh = ui_disc_entry(d->status, d->status_n, 0), end = d->status + d->status_n;
     else {
-        sh = entry(d->bg_sheet, d->sheet_n, sheet == SHEET_MAP ? 0 : sheet == SHEET_TOWNS ? 1 : 2), end = d->bg_sheet + d->sheet_n;
+        sh = ui_disc_entry(d->bg_sheet, d->sheet_n, sheet == SHEET_MAP ? 0 : sheet == SHEET_TOWNS ? 1 : 2), end = d->bg_sheet + d->sheet_n;
         tpx = sheet == SHEET_MAP ? 0x280 : sheet == SHEET_TOWNS ? 0x380 : 0x300;
         tpy = sheet == SHEET_MAP ? 0 : 0x100;
         altx = sheet == SHEET_MAP ? 0x140 : -1;
@@ -90,13 +82,9 @@ static int draw(Disc *d, int sheet, int frame, int box[4], uint32_t *out, int st
     return sh != NULL && ui_disc_frame(sh, end, frame, tpx, tpy, 0, box ? box : local, out, stride, rows, ox, oy, sheet != SHEET_SPOTS, altx, 0); /* the spots' picture part is the last of its frame: it ends on top; the alt CLUT's row is the part's own (256..258) */
 }
 
-static uint32_t *new_px(int w, int h) {
-    return w > 0 && h > 0 && w <= 4096 && h <= 4096 ? (uint32_t *)SDL_calloc((size_t)w * h, 4) : NULL;
-}
-
 /* count frames from first, each in a cell of cw x ch, side by side; a frame's drawn origin sits at (-bx, -by) of its cell */
 static uint8_t *strip(Disc *d, int sheet, int first, int count, int bx, int by, int cw, int ch, int *w, int *h) {
-    uint32_t *px = new_px(cw * count, ch);
+    uint32_t *px = ui_disc_px(cw * count, ch);
     int i;
 
     for (i = 0; px && i < count; i++) draw(d, sheet, first + i, NULL, px, cw * count, ch, i * cw - bx, -by);
@@ -109,7 +97,7 @@ static uint8_t *from_origin(Disc *d, int sheet, int frame, int *w, int *h) {
     int box[4] = {32767, 32767, -32768, -32768};
     uint32_t *px;
 
-    if (!draw(d, sheet, frame, box, NULL, 0, 0, 0, 0) || box[2] <= 0 || box[3] <= 0 || !(px = new_px(box[2], box[3]))) return NULL;
+    if (!draw(d, sheet, frame, box, NULL, 0, 0, 0, 0) || box[2] <= 0 || box[3] <= 0 || !(px = ui_disc_px(box[2], box[3]))) return NULL;
     draw(d, sheet, frame, NULL, px, box[2], box[3], 0, 0);
     *w = box[2], *h = box[3];
     return (uint8_t *)px;
@@ -120,7 +108,7 @@ static uint8_t *cropped(Disc *d, int sheet, int frame, int *w, int *h) {
     int box[4] = {32767, 32767, -32768, -32768};
     uint32_t *px;
 
-    if (!draw(d, sheet, frame, box, NULL, 0, 0, 0, 0) || box[2] <= box[0] || box[3] <= box[1] || !(px = new_px(box[2] - box[0], box[3] - box[1]))) return NULL;
+    if (!draw(d, sheet, frame, box, NULL, 0, 0, 0, 0) || box[2] <= box[0] || box[3] <= box[1] || !(px = ui_disc_px(box[2] - box[0], box[3] - box[1]))) return NULL;
     draw(d, sheet, frame, NULL, px, box[2] - box[0], box[3] - box[1], -box[0], -box[1]);
     *w = box[2] - box[0], *h = box[3] - box[1];
     return (uint8_t *)px;
@@ -155,7 +143,7 @@ static void portrait(Disc *d, int p, int step, uint32_t *cell, int stride) {
 
 /* the backdrop's tile: status sprite 0x1D over black, from its (0, 0) one period (96) each way */
 static uint32_t *bg_tile(Disc *d) {
-    uint32_t *big = new_px(432, 336), *t = new_px(96, 96);
+    uint32_t *big = ui_disc_px(432, 336), *t = ui_disc_px(96, 96);
     int i, y;
 
     if (!big || !t) return SDL_free(big), SDL_free(t), NULL;
@@ -168,7 +156,7 @@ static uint32_t *bg_tile(Disc *d) {
 
 /* "spot/38": the Sewers' mark, the port's own */
 static uint8_t *sewers_mark(int *w, int *h) {
-    uint32_t *px = new_px(25, NATIVE_SEWERS_H);
+    uint32_t *px = ui_disc_px(25, NATIVE_SEWERS_H);
     int i;
 
     for (i = 0; px && i < 25 * NATIVE_SEWERS_H; i++) {
@@ -196,17 +184,17 @@ uint8_t *ui_status_image(const char *spec, int *w, int *h) {
     if (strcmp(name, "spot") == 0 && n == NATIVE_SEWERS_SPRITE) return sewers_mark(w, h);
     if (!disc_open(&d, half, map)) return NULL;
     if (strcmp(name, "portraits") == 0 && !arg) {
-        uint32_t *px = new_px(34 * 8, 38);
+        uint32_t *px = ui_disc_px(34 * 8, 38);
 
         for (i = 0; px && i < 8; i++) portrait(&d, i, 0, px + i * 34, 34 * 8);
         *w = 34 * 8, *h = 38, out = (uint8_t *)px;
     } else if (strcmp(name, "portraits_idle") == 0 && !arg) {
-        uint32_t *px = new_px(34 * IDLE_STEPS, 38 * 8);
+        uint32_t *px = ui_disc_px(34 * IDLE_STEPS, 38 * 8);
 
         for (i = 0; px && i < 8 * IDLE_STEPS; i++) portrait(&d, i / IDLE_STEPS, i % IDLE_STEPS, px + i / IDLE_STEPS * 38 * 34 * IDLE_STEPS + i % IDLE_STEPS * 34, 34 * IDLE_STEPS);
         *w = 34 * IDLE_STEPS, *h = 38 * 8, out = (uint8_t *)px;
     } else if (strcmp(name, "portrait") == 0 && arg && n >= 0 && n < 8) {
-        uint32_t *px = new_px(34, 38);
+        uint32_t *px = ui_disc_px(34, 38);
 
         if (px) portrait(&d, n, 0, px, 34);
         *w = 34, *h = 38, out = (uint8_t *)px;
@@ -216,7 +204,7 @@ uint8_t *ui_status_image(const char *spec, int *w, int *h) {
 
         if (arg && SDL_sscanf(arg + 1, "%dx%d", &bw, &bh) != 2) bw = 0;
         if (t && bw >= 1 && bh >= 1 && bw <= 1024 && bh <= 1024) {
-            uint32_t *px = bw == 96 && bh == 96 ? t : new_px(bw, bh);
+            uint32_t *px = bw == 96 && bh == 96 ? t : ui_disc_px(bw, bh);
             int x, y;
 
             for (y = 0; px && px != t && y < bh; y++) {
@@ -229,7 +217,7 @@ uint8_t *ui_status_image(const char *spec, int *w, int *h) {
         int box[4] = {32767, 32767, -32768, -32768};
 
         if (draw(&d, SHEET_MAP, 0, box, NULL, 0, 0, 0, 0) && box[2] > box[0] && box[3] > box[1]) {
-            uint32_t *px = new_px(box[2] - box[0], box[3] - box[1]);
+            uint32_t *px = ui_disc_px(box[2] - box[0], box[3] - box[1]);
 
             if (px) draw(&d, SHEET_MAP, 0, NULL, px, box[2] - box[0], box[3] - box[1], -box[0], -box[1]);
             *w = box[2] - box[0], *h = box[3] - box[1], out = (uint8_t *)px;

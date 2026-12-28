@@ -5,7 +5,6 @@
 #include <SDL3/SDL.h>
 #include <string.h>
 #include "ui_int.h"
-#include "bytes.h"
 #include "ui_cards.h"
 
 #define VW 1024
@@ -13,12 +12,6 @@
 #define F_CARDGAME_TIMS 0x25D /* PAL (screen.h FILE_CARDGAME_TIMS) */
 #define MAX_CELLS 16
 
-
-static const uint8_t *entry(const uint8_t *f, size_t n, int i) {
-    uint32_t off = (size_t)i * 4 + 4 <= n ? rd32(f + i * 4) : 0;
-
-    return off && off < n ? f + off : NULL;
-}
 
 uint8_t *ui_duel_image(const char *spec, int *w, int *h) {
     int frames[MAX_CELLS], n = 0, i, cw, ch, found = 0, box[4] = {32767, 32767, -32768, -32768};
@@ -46,9 +39,9 @@ uint8_t *ui_duel_image(const char *spec, int *w, int *h) {
     if ((vram = (uint16_t *)SDL_calloc(VW * VH, 2)) == NULL) return SDL_free(file), NULL;
     saved = ui_disc_swap_vram(vram);
     /* CARDGAME_loadTims: entry 0's TIMs at 0x280,0 and entry 1's at 0x340,0; entry 2 is the sheet the panels draw with */
-    if ((a = entry(file, file_n, 0)) != NULL) ui_disc_tims(a, file + file_n, 0x280, 0, 0, 0);
-    if ((a = entry(file, file_n, 1)) != NULL) ui_disc_tims(a, file + file_n, 0x340, 0, 0, 0);
-    if ((sh = entry(file, file_n, 2)) != NULL) {
+    if ((a = ui_disc_entry(file, file_n, 0)) != NULL) ui_disc_tims(a, file + file_n, 0x280, 0, 0, 0);
+    if ((a = ui_disc_entry(file, file_n, 1)) != NULL) ui_disc_tims(a, file + file_n, 0x340, 0, 0, 0);
+    if ((sh = ui_disc_entry(file, file_n, 2)) != NULL) {
         end = file + file_n;
         for (i = 0; i < n; i++) found += ui_disc_frame(sh, end, frames[i], 0x280, 0, 0, box, NULL, 0, 0, 0, 0, 0, -1, 0);
         cw = box[2] - box[0], ch = box[3] - box[1];

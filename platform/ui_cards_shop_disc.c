@@ -9,7 +9,6 @@
 #include <SDL3/SDL.h>
 #include <string.h>
 #include "ui_int.h"
-#include "bytes.h"
 #include "ui_cards.h"
 
 #define VW 1024
@@ -18,13 +17,6 @@ enum { F_SHEET = 0x63E, F_TEXTURES = 0x642, F_ITEM_SHEET = 0x402 }; /* the PAL d
 #define TPX 0x280
 #define TPY 0 /* the card shop's textures; the item shop's are at 0x100 */
 
-
-/* A file's entry (its offset table's n-th) */
-static const uint8_t *entry(const uint8_t *f, size_t n, int i) {
-    uint32_t off = (size_t)i * 4 + 4 <= n ? rd32(f + i * 4) : 0;
-
-    return off && off < n ? f + off : NULL;
-}
 
 typedef struct {
     uint8_t *sheet;
@@ -52,13 +44,13 @@ static int sheet_open(Sheet *s, int sheet, int textures, int ty) {
     tex = ui_disc_file(textures, &tex_n);
     s->ty = ty;
     s->vram = (uint16_t *)SDL_calloc(VW * VH, 2);
-    if (s->sheet == NULL || tex == NULL || s->vram == NULL || (s->sh = entry(s->sheet, s->sheet_n, 0)) == NULL) {
+    if (s->sheet == NULL || tex == NULL || s->vram == NULL || (s->sh = ui_disc_entry(s->sheet, s->sheet_n, 0)) == NULL) {
         SDL_free(tex), SDL_free(s->vram), SDL_free(s->sheet);
         SDL_memset(s, 0, sizeof *s);
         return 0;
     }
     s->saved = ui_disc_swap_vram(s->vram);
-    if ((a = entry(tex, tex_n, 0)) != NULL) ui_disc_tims(a, tex + tex_n, TPX, ty, 0, 0);
+    if ((a = ui_disc_entry(tex, tex_n, 0)) != NULL) ui_disc_tims(a, tex + tex_n, TPX, ty, 0, 0);
     SDL_free(tex);
     return 1;
 }
@@ -70,13 +62,9 @@ static int draw(Sheet *s, int frame, int box[4], uint32_t *out, int stride, int 
     return ui_disc_frame(s->sh, s->sheet + s->sheet_n, frame, TPX, s->ty, 0, box ? box : local, out, stride, rows, ox, oy, 1, -1, 0);
 }
 
-static uint32_t *new_px(int w, int h) {
-    return w > 0 && h > 0 && w <= 4096 && h <= 4096 ? (uint32_t *)SDL_calloc((size_t)w * h, 4) : NULL;
-}
-
 /* count frames from first, each with its origin at the corner of a cell of cw x ch, side by side */
 static uint8_t *strip(Sheet *s, int first, int count, int cw, int ch, int *w, int *h) {
-    uint32_t *px = new_px(cw * count, ch);
+    uint32_t *px = ui_disc_px(cw * count, ch);
     int i;
 
     for (i = 0; px && i < count; i++) draw(s, first + i, NULL, px, cw * count, ch, i * cw, 0);
@@ -89,7 +77,7 @@ static uint8_t *cropped(Sheet *s, int frame, int *w, int *h) {
     int box[4] = {32767, 32767, -32768, -32768};
     uint32_t *px;
 
-    if (!draw(s, frame, box, NULL, 0, 0, 0, 0) || box[2] <= box[0] || box[3] <= box[1] || !(px = new_px(box[2] - box[0], box[3] - box[1]))) return NULL;
+    if (!draw(s, frame, box, NULL, 0, 0, 0, 0) || box[2] <= box[0] || box[3] <= box[1] || !(px = ui_disc_px(box[2] - box[0], box[3] - box[1]))) return NULL;
     draw(s, frame, NULL, px, box[2] - box[0], box[3] - box[1], -box[0], -box[1]);
     *w = box[2] - box[0], *h = box[3] - box[1];
     return (uint8_t *)px;
@@ -97,7 +85,7 @@ static uint8_t *cropped(Sheet *s, int frame, int *w, int *h) {
 
 /* the background's tile: frame 8 (it spans -96..336 x -96..240 from its origin) over black, one period from its origin */
 static uint8_t *bg_tile(Sheet *s, int frame, int *w, int *h) {
-    uint32_t *big = new_px(432, 336), *t = new_px(96, 96);
+    uint32_t *big = ui_disc_px(432, 336), *t = ui_disc_px(96, 96);
     int i, y;
 
     if (!big || !t) return SDL_free(big), SDL_free(t), NULL;

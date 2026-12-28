@@ -270,6 +270,8 @@ uint8_t *ui_disc_image(const char *spec, int *w, int *h); /* "battle/12": SDL_fr
    top; altx >= 0: the 8-bit parts' own palette), and a VRAM of its own swapped in while composing */
 int ui_disc_ready(void);
 uint8_t *ui_disc_file(int id, size_t *n); /* SDL_free it */
+const uint8_t *ui_disc_entry(const uint8_t *f, size_t n, int i); /* a file's entry (its offset table's i-th), NULL: none */
+uint32_t *ui_disc_px(int w, int h); /* a clear picture, SDL_free it; NULL: no such size */
 void ui_disc_tims(const uint8_t *a, const uint8_t *end, int x, int y, int cx, int cy);
 int ui_disc_frame(const uint8_t *sh, const uint8_t *end, int frame, int tpx, int tpy, int row, int box[4], uint32_t *out, int stride, int rows, int ox, int oy, int rev, int altx, int alty);
 uint16_t *ui_disc_swap_vram(uint16_t *v);

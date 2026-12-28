@@ -25,6 +25,16 @@ static int s_state; /* 0 not tried, 1 loaded, -1 no disc data */
 static uint16_t u16le(const uint8_t *p) { return (uint16_t)(p[0] | p[1] << 8); }
 static int16_t s16le(const uint8_t *p) { return (int16_t)u16le(p); }
 
+const uint8_t *ui_disc_entry(const uint8_t *f, size_t n, int i) {
+    uint32_t off = (size_t)i * 4 + 4 <= n ? rd32(f + i * 4) : 0;
+
+    return off && off < n ? f + off : NULL;
+}
+
+uint32_t *ui_disc_px(int w, int h) {
+    return w > 0 && h > 0 && w <= 4096 && h <= 4096 ? (uint32_t *)SDL_calloc((size_t)w * h, 4) : NULL;
+}
+
 static uint8_t *slurp(const char *dir, const char *name, size_t *n) {
     char path[1024];
 

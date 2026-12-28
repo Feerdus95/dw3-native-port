@@ -10,19 +10,12 @@
 #include <SDL3/SDL.h>
 #include <string.h>
 #include "ui_int.h"
-#include "bytes.h"
 #include "ui_cards.h"
 
 #define VW 1024
 #define VH 512
 enum { F_SPRITES = 0x63E, F_IMAGES = 0x642, F_KEY_SPRITES = 0x770, F_KEYBOARD = 0x771 }; /* STCRDDEK_FILE_* (the PAL disc) */
 
-
-static const uint8_t *entry(const uint8_t *f, size_t n, int i) {
-    uint32_t off = (size_t)i * 4 + 4 <= n ? rd32(f + i * 4) : 0;
-
-    return off && off < n ? f + off : NULL;
-}
 
 typedef struct {
     uint8_t *sheet, *keys; /* the two sprite sheets' files */
@@ -52,7 +45,7 @@ static int disc_open(Disc *d) {
     for (i = 0; i < 2; i++) {
         size_t n;
         uint8_t *f = ui_disc_file(TIMS[i][0], &n);
-        const uint8_t *a = f ? entry(f, n, 0) : NULL;
+        const uint8_t *a = f ? ui_disc_entry(f, n, 0) : NULL;
 
         if (a != NULL) ui_disc_tims(a, f + n, TIMS[i][1], TIMS[i][2], 0, 0);
         SDL_free(f);
@@ -62,22 +55,18 @@ static int disc_open(Disc *d) {
 
 /* Draws a frame of the sheet (keys: the keyboard's) with its origin at (ox, oy) of out; box (when not NULL) grows by its parts' extent */
 static int draw(Disc *d, int keys, int frame, int row, int box[4], uint32_t *out, int stride, int rows, int ox, int oy) {
-    const uint8_t *f = keys ? d->keys : d->sheet, *sh = entry(f, keys ? d->keys_n : d->sheet_n, 0);
+    const uint8_t *f = keys ? d->keys : d->sheet, *sh = ui_disc_entry(f, keys ? d->keys_n : d->sheet_n, 0);
     int local[4] = {32767, 32767, -32768, -32768};
 
     /* the first part ends on top, as the sprite drawer's ordering table leaves it */
     return sh != NULL && ui_disc_frame(sh, f + (keys ? d->keys_n : d->sheet_n), frame, 0x280, keys ? 0x100 : 0, row, box ? box : local, out, stride, rows, ox, oy, 1, -1, 0);
 }
 
-static uint32_t *new_px(int w, int h) {
-    return w > 0 && h > 0 && w <= 4096 && h <= 4096 ? (uint32_t *)SDL_calloc((size_t)w * h, 4) : NULL;
-}
-
 static uint8_t *cropped(Disc *d, int frame, int row, int *w, int *h) {
     int box[4] = {32767, 32767, -32768, -32768};
     uint32_t *px;
 
-    if (!draw(d, 0, frame, row, box, NULL, 0, 0, 0, 0) || box[2] <= box[0] || box[3] <= box[1] || !(px = new_px(box[2] - box[0], box[3] - box[1]))) return NULL;
+    if (!draw(d, 0, frame, row, box, NULL, 0, 0, 0, 0) || box[2] <= box[0] || box[3] <= box[1] || !(px = ui_disc_px(box[2] - box[0], box[3] - box[1]))) return NULL;
     draw(d, 0, frame, row, NULL, px, box[2] - box[0], box[3] - box[1], -box[0], -box[1]);
     *w = box[2] - box[0], *h = box[3] - box[1];
     return (uint8_t *)px;
@@ -91,7 +80,7 @@ static uint8_t *strip(Disc *d, int keys, int a, int b, int r0, int r1, int *w, i
     if (b < a || b - a >= 64 || r1 < r0 || r1 - r0 >= 16) return NULL;
     for (f = a; f <= b; f++) found += draw(d, keys, f, r0, box, NULL, 0, 0, 0, 0);
     cw = box[2] - box[0], ch = box[3] - box[1], n = (b - a + 1) * (r1 - r0 + 1);
-    if (!found || cw <= 0 || ch <= 0 || cw * n > 8192 || !(px = new_px(cw * n, ch))) return NULL;
+    if (!found || cw <= 0 || ch <= 0 || cw * n > 8192 || !(px = ui_disc_px(cw * n, ch))) return NULL;
     for (r = r0; r <= r1; r++) {
         for (f = a; f <= b; f++) draw(d, keys, f, r, NULL, px, cw * n, ch, ((r - r0) * (b - a + 1) + f - a) * cw - box[0], -box[1]);
     }
@@ -101,7 +90,7 @@ static uint8_t *strip(Disc *d, int keys, int a, int b, int r0, int r1, int *w, i
 
 /* the backdrop: frame 8 over black, one period (96) each way from its (0, 0), as STCRDDEK_drawScreen scrolls it */
 static uint8_t *backdrop(Disc *d, int *w, int *h) {
-    uint32_t *big = new_px(432, 336), *t = new_px(96, 96);
+    uint32_t *big = ui_disc_px(432, 336), *t = ui_disc_px(96, 96);
     int i, y;
 
     if (!big || !t) return SDL_free(big), SDL_free(t), NULL;
@@ -138,7 +127,7 @@ static void art(int id, uint32_t *out, int stride, int x, int y) {
    program sign 0x1D) */
 static uint8_t *cards(Disc *d, int k, int album, int *w, int *h) {
     int cw = album ? 40 : 32, ch = album ? 46 : 32, i;
-    uint32_t *px = new_px(cw * 8, ch * 8);
+    uint32_t *px = ui_disc_px(cw * 8, ch * 8);
 
     for (i = 0; px && i < 64; i++) {
         int id = k * 64 + i + 1, x = i % 8 * cw, y = i / 8 * ch;
