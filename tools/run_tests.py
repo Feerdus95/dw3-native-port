@@ -41,7 +41,7 @@ TESTS = {
     "gte": [],
     "ff": [],  # the test includes platform/etc.c
     "tween": [],  # the test includes platform/tween.c, on a clock of its own
-    "softvram": ["platform/gpu_draw.c", "platform/gpu_raster.c", "platform/gpu_cells.c", "platform/gpu_queue.c", "platform/gpu.c", "platform/card_back.c"],
+    "softvram": ["platform/gpu_draw.c", "platform/gpu_raster.c", "platform/gpu_cells.c", "platform/gpu_queue.c", "platform/gpu_card.c", "platform/gpu_hires.c", "platform/gpu_prims.c", "platform/gpu_packets.c", "platform/gpu_wide.c", "platform/gpu.c", "platform/card_back.c"],
     "technique_visuals": ["platform/technique_visuals.c"],
     "stagefx": ["platform/stagefx.c", "platform/json.c"],
     "propcache": ["platform/json.c"],  # the test includes platform/stagefx.c

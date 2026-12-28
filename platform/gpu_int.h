@@ -58,7 +58,7 @@ typedef struct {
     float clip_a, clip_s; /* and the drawing area's x to a + (x - a) * s */
     int field;            /* the field on the 16:9 picture: the game's 2D narrowed, its drawing area as it is (the whole picture) */
 } GpuMap;
-extern GpuMap g_gpu_map; /* gpu_draw.c */
+extern GpuMap g_gpu_map; /* gpu_card.c */
 
 /* The drawing area for the card, as g_gpu_map places it */
 #define GPU_CLIPX(x) ((int)(g_gpu_map.clip_a + ((x) - g_gpu_map.clip_a) * g_gpu_map.clip_s + 0.5f))
@@ -111,5 +111,40 @@ static inline void gpu_gl_rect(int x, int y, int w, int h, int r, int gg, int b,
     }
     gfx_triangles(q, 6, GPU_CLIP, flags & 512 ? 4 : g_gpu.semi); /* a soft shadow darkens by multiplying */
 }
+
+/* gpu_card.c */
+extern int g_gpu_far;
+int gpu_too_big(const Vtx *a, const Vtx *b, const Vtx *c);
+void gpu_gl_tri(GVtx a, GVtx b, GVtx c);
+int gpu_precise(const uint32_t *w, float *x, float *y, float *z);
+void gpu_line_3d(float x0, float y0, int c0, float x1, float y1, int c1, int semi);
+
+/* gpu_hires.c */
+int gpu_hires_find(const uint32_t *p, const uint16_t **uv);
+
+/* gpu_prims.c: a packet each */
+void gpu_prim_polygon(const uint32_t *p, int hi_slot, const uint16_t *hi_uv);
+void gpu_prim_tile(const uint32_t *p);
+void gpu_prim_title(const uint32_t *p);
+void gpu_prim_shadow(const uint32_t *p);
+void gpu_prim_postcard(const uint32_t *p);
+void gpu_prim_rank(const uint32_t *p);
+void gpu_prim_effect(const uint32_t *p);
+void gpu_prim_number(const uint32_t *p);
+void gpu_prim_background(const uint32_t *p);
+void gpu_prim_rect(const uint32_t *p);
+void gpu_prim_line(const uint32_t *p, int n);
+void gpu_prim_fill(const uint32_t *p);
+void gpu_prim_copy(const uint32_t *p);
+
+/* gpu_packets.c */
+extern int g_gpu_soft_off; /* the packet is one only the card draws (gpu_soft_skip) */
+void gpu_set_tpage(uint32_t w);
+int gpu_cmd_words(const uint32_t *p);
+void gpu_packet(const uint32_t *p, int n);
+
+/* gpu_wide.c */
+void gpu_wide_plan(uint32_t *p);
+int gpu_wide_place(int k);
 
 #endif

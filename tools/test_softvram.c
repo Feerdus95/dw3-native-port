@@ -4,7 +4,7 @@
    is then sampled, LoadImage and MoveImage over the queue, the mask bits)
    are drawn once with everything drawn after each packet and once queued,
    and the VRAM compared. Run from build/:
-   i686-w64-mingw32-clang -I<SDL>/include -I../platform ../tools/test_softvram.c ../platform/gpu_draw.c ../platform/gpu_raster.c ../platform/gpu_cells.c ../platform/gpu_queue.c ../platform/gpu.c -L<SDL>/lib -lSDL3 -o test_softvram.exe
+   i686-w64-mingw32-clang -I<SDL>/include -I../platform ../tools/test_softvram.c ../platform/gpu_draw.c ../platform/gpu_raster.c ../platform/gpu_cells.c ../platform/gpu_queue.c ../platform/gpu_card.c ../platform/gpu_hires.c ../platform/gpu_prims.c ../platform/gpu_packets.c ../platform/gpu_wide.c ../platform/gpu.c -L<SDL>/lib -lSDL3 -o test_softvram.exe
    ./test_softvram.exe */
 #include <assert.h>
 #include <stdio.h>
