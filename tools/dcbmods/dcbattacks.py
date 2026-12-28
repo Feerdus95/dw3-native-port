@@ -1,0 +1,110 @@
+"""A Digimon's Digital Card Battle attacks on Digimon World 2003's own model of it, for the rigs that are not DCB's bone for bone.
+
+wargreymon.py's way (the disc's model file kept and added to: the attacks' frames on each bone's key tracks, a motion and a signature script with
+DCB's camera an attack), with the pose taken across two rigs whose bones are turned differently (rigfit.py). The Digimon's own module is the RIG
+build() is given: BONES and SCRIPTS (the file's entries: the bone list and the action scripts), TWIN (DW3 bone -> DCB bone), FLOOR (the height
+DCB's floor goes to), MOTIONS, SIGNATURES, BLAST, SOUNDS and EFFECTS as wargreymon.py's. See phoenixmon.py."""
+import os, struct
+import dcb2dw3 as D, todcbm, dcbcamera, dcbscript, fxrun, rigfit
+from wargreymon import BLEND, extend_motions, lead, rows
+from wg_fx import CLIP_AT, duration
+
+ENEMY_Z = -11500.0      # the enemy, that far ahead in the fighter's own space (wargreymon.py's)
+EYE = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
+
+
+def load(src, rig):
+    """-> the file's entries, its bones (parent, verts), the idle's first pose, each bone's keys entry (wargreymon.load, the entries being RIG's)"""
+    ents = D.split_archive(open(src, 'rb').read()); bl = ents[rig.BONES]; n = struct.unpack_from('<I', bl, 4)[0]
+    frame = D.motions_of(ents[0])[0][0][2]
+    bones = []; idle = []; keys = []
+    for b in range(n):
+        par, me, ke = struct.unpack_from('<3I', bl, 8 + 12 * b); mv = D.split_archive(ents[me])[0]; cnt = struct.unpack_from('<h', mv, 0)[0]
+        bones.append(dict(parent=par - 1, verts=[struct.unpack_from('<3h', mv, 6 + 6 * i) for i in range(cnt)]))
+        tr = [rows(t, 0) for t in D.split_archive(ents[ke])[:3]]; keys.append(ke)
+        idle.append(tuple(tuple(D.sample([(k[3], k[:3]) for k in t], frame)) for t in tr))
+    return ents, dict(bones=bones), idle, keys
+
+
+def transfer(model, idle, dcb, A, twin, frame, k, shift):
+    """a DCB pose on DW3's bones. Each bone takes its twin's rotation between the two binds: A(parent) * R * A(bone)^T, which leaves the part where
+    DCB has it in the world. The root goes where DCB's does (K times, plus SHIFT); the others keep DW3's own offsets (the two skeletons' differ: DW3's
+    Phoenixmon has a smaller head, other legs) plus what DCB moves its own by. A size goes to the axes the bind turns it onto"""
+    row = []
+    for w, bone in enumerate(model['bones']):
+        d = twin[w]; par = bone['parent']; Ap = A[par] if par >= 0 else EYE
+        rot = todcbm.euler_zyx(rigfit.mul(rigfit.mul(Ap, D.mat_zyx(frame[d][1])), rigfit.tr(A[w])))
+        if par < 0: pos = tuple(int(round(k * frame[d][0][a] + shift[a])) for a in range(3))
+        else:
+            moved = [frame[d][0][a] - dcb['bones'][d]['pos'][a] for a in range(3)]
+            pos = tuple(int(round(idle[w][0][a] + k * sum(Ap[a][j] * moved[j] for j in range(3)))) for a in range(3))
+        row.append((pos, rot, tuple(int(round(sum(A[w][a][j] ** 2 * frame[d][2][j] for j in range(3)))) for a in range(3))))
+    return row
+
+
+def body_of(model, dcb, twin, clip, poses, wait, k, shift):
+    """-> body(bone, tick) for an effect's maker (wg_fx.build's BODY): the fighter's DCB bone as a 3x4 in DCB's space at a script tick, CLIP being
+    the padded clip and POSES its DW3 poses after WAIT of them. The axes are DCB's own; the joint is where DW3's twin bone has it, taken back to
+    DCB's space, so what hangs from a bone stays on the model where the two skeletons differ"""
+    back = {d: w for w, d in sorted(twin.items(), reverse=True)}; cache = {}
+
+    def body(bone, t):
+        i = min(max(t - BLEND, 0) // 2, len(clip) - 1)
+        if i not in cache: cache[i] = (D.fk(dcb, clip[i]), D.fk(model, poses[min(max(i - wait, 0), len(poses) - 1)]))
+        M, W = cache[i]
+        return [list(M[bone][r][:3]) + [(W[back[bone]][r][3] - shift[r]) / k if bone in back else M[bone][r][3]] for r in range(3)]
+    return body
+
+
+def build(rig, src, pak, out, fx=None):
+    """SRC: DW3's model file; PAK: DCB's F entry of the Digimon, with its E paks in ../E; OUT: the model file to write. FX makes the effect models:
+    a function as wg_fx.build, or {DCB effect script: one}, each writing its NNNN.bin beside OUT; an attack without one plays with no effect model,
+    DCB's sounds and the hit when DCB's attack is over. -> a report: the fits, the size, each script's ticks"""
+    ents, model, idle, keys = load(src, rig)
+    drawn = fxrun.RAND.getstate(); fxrun.RAND.seed(1)      # the effect scripts' dice: the same every build, whatever was built before
+    dcb, _, clips, loops = D.load_dcb(pak, None, {}, face=False); rest = clips[0][loops[0] or 0:]      # face=False: DCB's own turns (wargreymon.py)
+    A, fits, k = rigfit.bind(model, dcb, rig.TWIN)
+    # DCB's idle over DW3's own spot (where its loop has the root on average: a flier's sways), its floor on DW3's
+    shift = (-k * sum(f[dcb['root']][0][0] for f in rest) / len(rest), rig.FLOOR, -k * sum(f[dcb['root']][0][2] for f in rest) / len(rest))
+    timeline = {}; motions = {}; posed = {}; os.makedirs(os.path.dirname(out), exist_ok=True)
+    epak = lambda sub: os.path.join(os.path.dirname(pak), '..', 'E', str(sub))
+    raw = dict(clips); wait = {c: lead(pak, c) for c, _ in rig.MOTIONS.values()}; over = {}
+    for script, (m, clip, _) in rig.SIGNATURES.items():      # DCB's effects outlast the clip: its last pose is held until they are over
+        over[script] = duration(pak, rig.EFFECTS[script][0])
+        clips[clip] = [clips[clip][0]] * wait[clip] + clips[clip]
+        clips[clip] = clips[clip] + [clips[clip][-1]] * max((over[script] - BLEND + 1) // 2 - len(clips[clip]), 0)
+    for m, (clip, first) in rig.MOTIONS.items():
+        # the wait for DCB's ease into its first key is one long blend from the idle, not the key held still
+        poses = D.near_idle([transfer(model, idle, dcb, A, rig.TWIN, f, k, shift) for f in clips[clip][wait[clip]:]], idle); n = 2 * len(poses)
+        blend = BLEND + 2 * wait[clip]; posed[m] = poses
+        for i in range(n): timeline[first + i] = (D.lerp_pose(poses, min(i / 2, len(poses) - 1)), m)
+        motions[m] = [(0, blend, 0, 0), (blend, n, first, first + n - 1), (blend + n, 0, -32768, blend + n - 10), (32767, 0, 0, 0)]
+    frames = sorted(timeline)
+    for b, ke in enumerate(keys):
+        tracks = D.split_archive(ents[ke])
+        for t, tol in enumerate((D.TOL_POS, D.TOL_ROT, D.TOL_SCALE)):
+            old = rows(tracks[t], 0); old = old[:next((i for i, r in enumerate(old) if r[3] >= D.END), len(old))]
+            new = D.track([(f, tuple(int(round(c)) for c in timeline[f][0][b][t]), timeline[f][1]) for f in frames], tol)
+            tracks[t] = D.pack_track([(r[3], r[:3]) for r in old] + new)
+        ents[ke] = D.archive(tracks)
+    ents[0] = extend_motions(ents[0], motions)
+    parts = D.split_archive(ents[rig.SCRIPTS]); told = {}
+    for script, (m, clip, hits) in rig.SIGNATURES.items():
+        cam = dcbcamera.frames(dcb, raw, pak, clip, k, mirror_x=True, pelvis=dcb['root'], shift=shift)
+        cam = [cam[0]] * wait[clip] + cam      # the camera's channel is the clip's: it waits with it
+        sub, ident, fid = rig.EFFECTS[script]; make = fx.get(sub) if isinstance(fx, dict) else fx
+        shown = []; flashes = []; cut = over[script]      # the cut to the target: when DCB's attack is over, or when a thrown effect arrives
+        sounds = [(t + CLIP_AT, i) for t, ev, i, _, _ in fxrun.run(pak, sub) if ev == 'sound']
+        if make:
+            r = make(pak, sub, epak(sub), os.path.join(os.path.dirname(out), '%04d.bin' % fid), k, shift, (shift[0], idle[0][0][1] * 0.8, ENEMY_Z),
+                     body_of(model, dcb, rig.TWIN, clips[clip], posed[m], wait[clip], k, shift))
+            shown = [(0, ident)]; flashes = r['flashes']; sounds = r['sounds']; cut = r['thrown'][1] if r['thrown'] else r['ticks']
+        blast = rig.BLAST[script]; sounds = [(t, rig.SOUNDS[n]) for t, n in sounds if n in rig.SOUNDS]
+        parts += [b''] * (script + 1 - len(parts))
+        parts[script] = dcbscript.build(m, cam, 0, hits, blast == 5, shown, flashes=flashes, sounds=sounds, cut=cut, blast=blast)
+        told[script] = dict(motion=m, clip=clip, blend=motions[m][0][1], frames=motions[m][1][1], cut=cut, hits=[cut + 15 + 20 * n for n in range(hits)],
+                            end=cut + 15 + 20 * (hits - 1) + 120, effect=bool(make), size=len(parts[script]))
+    ents[rig.SCRIPTS] = D.archive(parts)
+    data = D.archive(ents); open(out, 'wb').write(data)
+    fxrun.RAND.setstate(drawn)      # and for what is built after (WarGreymon's effects come out the same before or after this)
+    return dict(out=out, size=len(data), k=round(k, 3), shift=shift, fits=fits, scripts=told)
