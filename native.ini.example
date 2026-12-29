@@ -318,8 +318,9 @@ fix_original_bugs = 0
 
 # 1: earth, light and nature, the three elements the species mod names
 # (data/mods/species), count in battle. Every Digimon resists them by its
-# species: its own element most, the one that beats it least (light beats dark;
-# earth beats thunder and machine; nature beats water and earth). 23 techniques
+# species: its own element most, the one that beats it least (light beats dark
+# and dark beats light; earth beats thunder and machine; nature beats water and
+# earth). 23 techniques
 # are of them (Solar Laser, Hand of Fate, Seven Heavens, Thorn Whipping, Maul
 # Attack...). Needs the species mod; nothing is added to the saves.
 extra_elements = 0

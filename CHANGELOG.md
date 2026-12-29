@@ -5,14 +5,22 @@
 - **Earth, light and nature as elements of battle** (Battle tab and the launcher; `extra_elements`, off by default). The species
   mod named them, and so far that was all. With the option, and the species mod on:
   - every Digimon resists them. An enemy takes its highest resistance of the game's seven for its own element, its lowest for one
-    it is weak to and the middle one for the rest; a partner starts at 115, 60 or 100 and grows with its level up to 40, and its
+    it is weak to and the middle one for the rest, the first and the last no more than twice what an ordinary enemy of its level
+    has (a boss with 430 to everything would shrug them off); a partner starts at 115, 60 or 100 and grows with its level up to 40, and its
     Digimon adds a Champion's, an Ultimate's or a Mega's part. Light hits dark Digimon hard, earth those of thunder and machine,
     nature those of water and earth; a weakness to one of the three in a species mod counts too.
+  - dark hits Digimon of light hard, as light hits those of dark: in battle an enemy of light resists dark by its lowest
+    resistance, and a partner of light by no more than 60 and half a point a level up to 40, without what a Digimon of light it
+    has become adds. Known limit: the panels outside battle (status, digivolution, the gym, the lab), the weaknesses beside an
+    enemy's name and Scan still show the game's number.
   - 23 techniques are of them: of light, Solar Laser (machine without the option), Hand of Fate, Celestial Arrow, Gate of Destiny,
     Golden Ripper, Seven Heavens, Final Purification, Omega Blade, KongouKaimandara and Card Battle's Rising Halo, Divine Breaker,
     Seventh Heaven, Shining Blade and Transcendent Sword; of nature, Thorn Whipping (both), Spiking Strike, Dimension Scissors, Rose
-    Spear and X-Scissor Claw; of earth, Maul Attack, Lizard Dance and Bear Fist. The physical ones that had no element have less
-    power, to hit an enemy of middling resistance as they did; against a weak one they do far more, against a strong one less.
+    Spear and X-Scissor Claw; of earth, Maul Attack, Lizard Dance and Bear Fist. The physical ones that had no element gain what it
+    adds: the common ones have some less power for it (Bear Fist 80, Lizard Dance 90, Spiking Strike 180, Omega Blade 450, Divine
+    Breaker, Shining Blade and Rose Spear 210, Transcendent Sword and X-Scissor Claw 420; Final Purification answers with 64), and
+    Golden Ripper, Seven Heavens, Dimension Scissors, both Thorn Whippings and Maul Attack keep theirs. The technique menu shows
+    the three elements' icons.
   - their hits look like thunder's, wind's and machine's for now. Nothing is saved: the card and its side file are as they were, and
     without the option the game's damage is the same to the point. The gym, the equipment and the menus don't know them yet.
 - **Agunimon, BladeGarurumon and AncientGreymon weigh what their stage does**: the stats each adds were a Mega's or more for all
