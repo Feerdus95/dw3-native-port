@@ -128,7 +128,9 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
           .element_power = 64, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
      }},
     /* Omnimon (the card's first printing: 960, 560 and no power). Garuru Cannon is made from Metal Wolf Claw (93, ice magic) and
-       Double Shot, which turns the foe's attack back in Digital Card Battle, is a plain hit as Imperialdramon's Shining Blade */
+       Double Shot, which turns the foe's attack back in Digital Card Battle, is two hits, the fire's and the ice's (the game's own
+       effect 9 with a chance and a power of 1, as its techniques of several hits: each is rolled and does the damage of the power, so
+       150 a hit for the 300 it had as one; tools/dcbmods/omnimon.py's TWICE has the first hit's tick in its script) */
     {.id = NATIVE_OMNIMON, .name_id = 49, .model = 604, .effect = 475, .effect_file = 7145, .effects = 6, .fit = NATIVE_DCB_FIT, .techs = 3,
      .tech = {
          {.name = "Garuru Cannon",
@@ -139,8 +141,8 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
          {.name = "Double Shot",
           .help = {"Fire both weapons at the foe.", "Tire avec ses deux armes.", "Spara con entrambe le armi.",
                    "Feuert aus beiden Waffen.", "Dispara con sus dos armas."},
-          .level = 70, .from = 90, .script = 20, .mp = 60, .power = 300, .icon = 2, .element = 1,
-          .element_power = DCB_K, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = 0, .effect_chance = 0, .effect_power = 0, .hits = DCB_K},
+          .level = 70, .from = 90, .script = 20, .mp = 60, .power = 150, .icon = 2, .element = 1,
+          .element_power = DCB_K, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = 9, .effect_chance = 1, .effect_power = 1, .hits = 2},
          {.name = "Transcendent Sword",
           .help = {"Cleave the foe with Grey Sword.", "Tranche l'ennemi avec son épée.", "Fende il nemico con la spada.",
                    "Ein Schwerthieb spaltet das Ziel.", "Parte al rival con su espada."},
