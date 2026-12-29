@@ -356,6 +356,7 @@ const uint8_t *made_file(int fid, long *size);
 int disk_seeks(const char *dir);
 void readahead_start(const char *data);
 void native_bladegarurumon_setup(void);
+void native_elements_setup(void); /* extra_elements: the techniques of earth, light and nature (elements.c's table) */
 int native_bladegarurumon_launch_ready(void); /* model 471 copied marked scripts 9/13 */
 int native_launch_generated_source(int fid); /* exact generated source selected for a disc fighter */
 /* An allocation the game can't go on without (the overlays' first values, BladeGarurumon's and the mods' files, built once): P, or a message box

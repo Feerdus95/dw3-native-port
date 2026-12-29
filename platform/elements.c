@@ -8,11 +8,13 @@
      a partner      115, 60 or 100 at level 1, which grow by 7, 2 or 5 quarters a level up to 40 (the game's growths of 5, 1 and 3,
                     without their dice), plus its Digimon's 45, 60 or 100 (a Champion, an Ultimate, a Mega), 0 or 30, 40 or 60
 
-   Who is weak to what is the wheel below, by the species' element: the species mod names no weakness to these three. Nothing is
-   saved, in the card or beside it: it all comes from the species and the level. Off, or without a species mod, nothing here is used
-   and the game's numbers are its own (tools/test_elements.c, tools/test_elements_damage.c). */
+   Who is weak to what is the wheel below, by the species' element, besides any weakness to them the species mod names (the
+   shipped one names none). Nothing is saved, in the card or beside it: it all comes from the species and the level. Off, or
+   without a species mod, nothing here is used and the game's numbers are its own (tools/test_elements.c,
+   tools/test_elements_damage.c). */
 #include "platform.h"
 #include "../include/native.h"
+#include "../include/native_dcb.h"
 
 enum { EARTH = 9, LIGHT, NATURE, EXTRA = 3 }; /* TechData.element */
 enum { L_FIRE = 1, L_WATER, L_ICE, L_WIND, L_THUNDER, L_MACHINE, L_DARK, L_EARTH, L_LIGHT, L_NATURE }; /* the species mod's */
@@ -25,6 +27,43 @@ static const unsigned WEAK_TO[EXTRA] = {
     1u << L_DARK,                      /* light */
     1u << L_WATER | 1u << L_EARTH,     /* nature */
 };
+
+/* The techniques that change element while it is on: this is the one table of them, and docs/simulador's ELEMENT_SWAP is its
+   twin. A physical one that had no element gets less power, so that it hits the middling enemy of its stage as it did: power /
+   (1 + 2 * element_power / resistance), as Terra Force was cut for its fire (native_dcb.h); the two that answer a hit (effect 10)
+   deal by their effect's power, so that is what is cut. A magic one keeps its power: its element leaves it about as it was. */
+#define DCB(row, slot) 0, NATIVE_DCB_##row, slot
+static const NativeElementSwap SWAPS[] = {
+    /* light */
+    {NATIVE_SOLAR_LASER, 0, 0, LIGHT, 72, 0, 0}, /* BladeGarurumon's, machine without this */
+    {68, 0, 0, LIGHT, 48, 0, 0},                 /* Hand of Fate, wind */
+    {71, 0, 0, LIGHT, 48, 0, 0},                 /* Celestial Arrow, thunder */
+    {80, 0, 0, LIGHT, 64, 0, 0},                 /* Gate of Destiny, magic; MagnaAngemon the enemy has it too */
+    {85, 0, 0, LIGHT, 64, 190, 0},               /* Golden Ripper, 400 */
+    {92, 0, 0, LIGHT, 64, 190, 0},               /* Seven Heavens, 400; BK Seraphimon has it too */
+    {90, 0, 0, LIGHT, 64, 0, 45},                /* Final Purification, which answers with 96 */
+    {102, 0, 0, LIGHT, 64, 240, 0},              /* Omega Blade, 500 */
+    {91, 0, 0, LIGHT, 72, 0, 0},                 /* KongouKaimandara, magic */
+    {DCB(SERAPHIMON, 0), LIGHT, 48, 0, 0},       /* Rising Halo, magic */
+    {DCB(SERAPHIMON, 1), LIGHT, 48, 130, 0},     /* Divine Breaker, 240: its family stays */
+    {DCB(SERAPHIMON, 2), LIGHT, 64, 0, 0},       /* Seventh Heaven, magic */
+    {DCB(IMPERIALDRAMON, 1), LIGHT, 48, 160, 0}, /* Shining Blade, 300 */
+    {DCB(OMNIMON, 2), LIGHT, 48, 290, 0},        /* Transcendent Sword, 540 */
+    /* nature */
+    {94, 0, 0, NATURE, 64, 160, 0},              /* Thorn Whipping, 340 */
+    {70, 0, 0, NATURE, 48, 100, 0},              /* Spiking Strike, 200 */
+    {99, 0, 0, NATURE, 64, 190, 0},              /* Dimension Scissors, 400 */
+    {DCB(ROSEMON, 0), NATURE, 48, 140, 0},       /* Rose Spear, 260 */
+    {DCB(ROSEMON, 2), NATURE, 48, 220, 0},       /* Thorn Whipping, 400 */
+    {DCB(GRANKUWAGAMON, 2), NATURE, 48, 240, 0}, /* X-Scissor Claw, 440 */
+    /* earth */
+    {63, 0, 0, EARTH, 48, 0, 20},                /* Maul Attack, which answers with 40 */
+    {61, 0, 0, EARTH, 48, 50, 0},                /* Lizard Dance, 100 */
+    {55, 0, 0, EARTH, 32, 60, 0},                /* Bear Fist, 100 */
+};
+
+int native_elements_swaps(void) { return (int)(sizeof SWAPS / sizeof *SWAPS); }
+const NativeElementSwap *native_elements_swap(int i) { return &SWAPS[i]; }
 
 /* On with the option and a species mod that names some Digimon; once the mods are read (the game's main/game/digimon.c, patched) */
 void native_elements_start(void) {
@@ -42,7 +81,7 @@ int native_elements_look(int element) {
     return element == EARTH ? 7 /* machine */ : element == LIGHT ? 6 /* thunder */ : element == NATURE ? 5 /* wind */ : element;
 }
 
-/* The game's element whose boost of the field weakens ELEMENT's techniques (the game's FIGHTSTG_opposedElements, which ends at dark) */
+/* The game's element whose boost of the field weakens ELEMENT's techniques (FIGHTSTG_opposedElements ends at dark) */
 int native_elements_opposed(int element) {
     return element == EARTH ? 5 /* wind */ : element == LIGHT ? 8 /* dark */ : element == NATURE ? 2 /* fire */ : 0;
 }
@@ -70,8 +109,9 @@ static void keep(const void *stats, const int *resist) {
 static int stands(int name_id, int k) {
     int a, label, w;
 
-    native_species(name_id, &a, &label, &w);
-    return label == L_EARTH + k ? 0 : label != 0 && (WEAK_TO[k] >> label & 1) ? 1 : 2;
+    if (!native_species(name_id, &a, &label, &w)) return 2;
+    if (label == L_EARTH + k) return 0;
+    return (w >> (L_EARTH + k - 1) & 1) || (WEAK_TO[k] >> label & 1) ? 1 : 2; /* a weakness the mod names, or the wheel's */
 }
 
 /* An enemy's, from its species and the seven resistances of its row */

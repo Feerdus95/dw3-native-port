@@ -134,7 +134,7 @@
  
  /* The index in DIGIMON_DATA of Digimon `id` (the first 52 entries are searched), or -1 */
  s32 findDigimon(s32 id) {
-@@ -127,9 +246,118 @@
+@@ -127,9 +246,139 @@
              return i;
          }
      }
@@ -192,6 +192,27 @@
 +    TECHS[NATIVE_SOLAR_LASER - 1].mp = 55;
 +    TECHS[NATIVE_SOLAR_LASER - 1].power = 350;
 +    TECHS[NATIVE_SOLAR_LASER - 1].element = 7;
++}
++
++/* extra_elements (platform/elements.c): the techniques that are of earth, light or nature with it, by its table: their element, its
++   power and, for those that had none, a lower power (or effect's power). Over the other setups (platform/main.c): Solar Laser is machine without it */
++void native_elements_setup(void) {
++    s32 i;
++
++    native_elements_start();
++    for (i = 0; native_elements_active && i < native_elements_swaps(); i++) {
++        const NativeElementSwap *x = native_elements_swap(i);
++        TechData *t = &TECHS[(x->tech != 0 ? x->tech : native_dcb_tech(x->dcb) + x->slot) - 1];
++
++        t->element = x->element;
++        t->elementPower = x->element_power;
++        if (x->power != 0) {
++            t->power = x->power;
++        }
++        if (x->effect_power != 0) {
++            t->effectPower = x->effect_power;
++        }
++    }
 +}
 +
 +/* The Digimon mods as partners' Digimon (native.h, platform/digimon_mods.c): each one's DIGIMON_DATA entry made from its template's
@@ -253,7 +274,7 @@
  /* The DIGIMON_DATA entry of Digimon `id`, or NULL */
  DigimonData *getDigimon(s32 id) {
      s32 index = findDigimon(id);
-@@ -139,3 +367,39 @@
+@@ -139,3 +388,39 @@
      }
      return NULL;
  }

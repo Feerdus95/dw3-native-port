@@ -42,6 +42,14 @@ extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's battle 
 extern int g_extra_elements;
 extern int native_elements_active; /* the option, with a species mod that names elements */
 void native_elements_start(void);
+void native_elements_setup(void); /* the game's engine/game/digimon.c (patched): the techniques that are of them */
+typedef struct NativeElementSwap {
+    short tech, dcb, slot; /* the technique: the game's number, or with 0 the SLOT-th of native_dcb.h's row DCB */
+    unsigned char element, element_power;
+    short power, effect_power; /* 0: as it is */
+} NativeElementSwap;
+int native_elements_swaps(void);
+const NativeElementSwap *native_elements_swap(int i);
 int native_elements_look(int element);    /* the game's element a hit of it looks as */
 int native_elements_opposed(int element); /* the one whose boost of the field weakens it */
 void native_elements_enemy(const void *stats, int name_id, const short *resist);
