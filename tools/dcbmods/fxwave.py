@@ -51,27 +51,28 @@ def rehung(events):
     return out
 
 
-def lit(flashes, events, lead=0):
-    """-> the colour (r, g, b) of the first of the script's fades that flashes (the brighter end of a fadeRect that is turned on), or None"""
+def lit(events):
+    """-> the colour (r, g, b) of each of the script's flashes, in wg_fx.build's order (a fadeRect that is turned on): its brighter end"""
     made = {i: r for t, ev, i, kind, r in events if ev == 'create' and kind == 'fadeRect'}
-    on = [made[i] for t, ev, i, kind, r in events if ev == 'on' and i in made]
-    return max((tuple(r.get(c + n, 0) for c in 'rgb') for r in on[:1] for n in '01'), key=sum, default=None)
+    return [max((tuple(made[i].get(c + n, 0) for c in 'rgb') for n in '01'), key=sum) for t, ev, i, kind, r in events if ev == 'on' and i in made]
 
 
-def attack(bursts={}, facing=(), most=None, step=2, ribbon=2):
-    """-> wg_fx.build with these laws; BURSTS, FACING: more of wg_fx's own tables; MOST, STEP, RIBBON: fxlean.py's, for fewer bones"""
+def attack(bursts={}, facing=(), most=None, step=2, ribbon=2, colours=False):
+    """-> wg_fx.build with these laws; BURSTS, FACING: more of wg_fx's own tables; MOST, STEP, RIBBON: fxlean.py's, for fewer bones;
+    COLOURS: each flash row ends in the colour of its own fade (the report's 'colour' is the first one's either way)"""
     def build(script_pak, sub, epak, out, k, shift, enemy, body, small=None):
         run = lambda script_pak, sub: rehung(fxparts.aligned(fxrun.run(script_pak, sub)))
         with swapped(wg_fx, run=run, spec=lambda r, base=wg_fx.spec: spec(r, base), glow=lambda r, t, base=wg_fx.glow: glow(r, t, base),
                      BURSTS={**wg_fx.BURSTS, **bursts}, FACING=wg_fx.FACING + tuple(facing), ribbons=fxlean.ribbons(ribbon)), \
              swapped(dcbfx, state=lambda s, t, law=dcbfx.state: state(s, t, law)), swapped(fxflock, build=fxlean.flock(most, step)):
             r = wg_fx.build(script_pak, sub, epak, out, k, shift, enemy, body, small)
-            r['colour'] = lit(r['flashes'], run(script_pak, sub))
+            shades = lit(run(script_pak, sub)); r['colour'] = shades[0] if shades else None
+            if colours: r['flashes'] = [row + (c,) for row, c in zip(r['flashes'], shades)]
         return r
     return build
 
 
-def struck(bursts={}, facing=(), drop={}, height={}, most=None, step=2):
+def struck(bursts={}, facing=(), drop={}, height={}, most=None, step=2, colours=False):
     """-> fximpact.build with these laws; BURSTS, FACING, DROP: more of fximpact's own tables; HEIGHT: {script: the y its effects hung from
     a bone of the struck one go to}; MOST, STEP: fxlean.py's"""
     def build(script_pak, sub, epak, out, k=fximpact.SIZE):
@@ -86,6 +87,7 @@ def struck(bursts={}, facing=(), drop={}, height={}, most=None, step=2):
                      BURSTS={**fximpact.BURSTS, **bursts}, FACING=fximpact.FACING + tuple(facing), DROP={**fximpact.DROP, **drop},
                      ), swapped(wg_fx, glow=lambda r, t, base=wg_fx.glow: glow(r, t, base)), swapped(fxflock, build=fxlean.flock(most, step)):
             r = fximpact.build(script_pak, sub, epak, out, k)
-            r['colour'] = lit(r['flashes'], events(script_pak, sub))
+            shades = lit(events(script_pak, sub)); r['colour'] = shades[0] if shades else None
+            if colours: r['flashes'] = [row + (c,) for row, c in zip(r['flashes'], shades)]
         return r
     return build

@@ -1,19 +1,21 @@
 """Rosemon's Digital Card Battle attacks (Thorn Whipping, Rose Spear, Fascination) on Digimon World 2003's own Rosemon.
 
-The disc's model file (723) is kept as it is and only added to, as Phoenixmon's (phoenixmon.py): the attacks' frames on each bone's key tracks, three
-motions (62, 63, 64) and three signature scripts (18, 19, 20) with DCB's camera. The two rigs are not built alike: DW3's has two roots (the hips and
-the chest, each with its own place), toes, a jaw and a tail that DCB's doesn't have, and DCB's a cape, a collar of leaves and a vine off the head
-that DW3's doesn't. So the pose goes over by each part's turn in the world (transfer, put on dcbattacks for the build), the parts without a twin
-keep the idle's pose on their parent, and the feet are stood where DCB's are (the legs are not as long)."""
+The disc's model file (1739) is kept as it is and only added to, as Phoenixmon's (phoenixmon.py): the attacks' frames on each bone's key tracks,
+three motions (62, 63, 64) and three signature scripts (18, 19, 20) with DCB's camera. The two rigs have the same parts but for DW3's toes and
+its whips (bones of the model there, an effect in DCB), and DW3's has two roots, the hips and the chest, each with its own place. So the pose
+goes over by each part's turn in the world (transfer, put on dcbattacks for the build), the parts without a twin keep the idle's pose on their
+parent, and the feet are stood where DCB's are (the legs are not as long)."""
 import sys
 import dcb2dw3 as D, dcbattacks, fximpact, fxwave, rigfit, todcbm
 
-SOURCE, DCB = 723, '172'     # DW3's model file (the fighters' file, 460, gives it to fighter 42 alone, which enemy 105 is too) and DCB's F entry
-BONES, SCRIPTS = 44, 45      # the file's entries: the bone list (FighterInfo's model_entry) and the action scripts
-# DW3 bone -> the DCB bone that is the same part (both rigs face -z, the same side: no mirror): the hips, the legs (thigh, shin, foot), the chest,
-# the head and the arms (three each). DW3's 1-3 (the tail), 7 and 11 (the toes) and 14 (the jaw) have none
-TWIN = {0: 16, 4: 17, 5: 18, 6: 19, 8: 20, 9: 21, 10: 22, 12: 0, 13: 1, 15: 10, 16: 11, 17: 12, 18: 13, 19: 14, 20: 15}
-LEGS = (4, 5, 6, 7, 8, 9, 10, 11)      # what stands on the floor
+SOURCE, DCB = 1739, '172'    # DW3's model file (the fighters' file, 460, gives it to Digimon 144 alone: no enemy uses it) and DCB's F entry
+BONES, SCRIPTS = 66, 67      # the file's entries: the bone list (FighterInfo's model_entry) and the action scripts
+# DW3 bone -> the DCB bone that is the same part (both rigs face -z, the same side: no mirror): the hips, the legs (thigh, shin, foot; DW3's at
+# -x first), the chest, the arms (three each), the head, the vine off it (three), the cape (two) and the six leaves of the collar (by shape and
+# by their order front to back). DW3's 4 and 8 (the toes), 13 (the left hand's thorn) and 17-19 (the right hand's whip) have none
+TWIN = {0: 16, 1: 20, 2: 21, 3: 22, 5: 17, 6: 18, 7: 19, 9: 0, 10: 13, 11: 14, 12: 15, 14: 10, 15: 11, 16: 12, 20: 1, 21: 23, 22: 24, 23: 25,
+        24: 2, 25: 3, 26: 9, 27: 6, 28: 5, 29: 4, 30: 8, 31: 7}
+LEGS = (1, 2, 3, 4, 5, 6, 7, 8)        # what stands on the floor
 FLOOR = 0                    # DCB's floor is its y 0, and DW3's
 # motion -> (DCB clip, first timeline frame), and script -> (motion, DCB clip, hits): DCB plays clip 1 + the attack (circle, triangle, cross)
 MOTIONS = {62: (1, 20000), 63: (2, 21000), 64: (3, 22000)}
@@ -24,7 +26,9 @@ BLAST = {18: None, 19: None, 20: None}      # no burst of the game's own: IMPACT
 # 133), Fascination's swell (91) and rings (98), and over the Digimon that is hit the lashes (86, 133), the spear (139, 133) and the hearts (98, 102)
 SOUNDS = {72: (24, 0), 86: (57, 0), 89: (30, 0), 91: (33, 0), 98: (39, 0), 102: (29, 0), 129: (32, 0), 131: (61, 0), 133: (51, 0), 139: (45, 0)}
 LOOPS = {}                   # none of them is a loop in DCB's bank
-# script -> its flashes' colour, as DCB's fades: the warm light of the whip's and the spear's (the struck one's own, mauve, take it too)
+# script -> its flashes' colour, as DCB's fades: the warm light of the whip's and the spear's (the struck one's own, mauve, take it too
+# unless COLOURS: each flash row then ends in its own fade's colour, for a dcbscript.build that takes such rows)
+COLOURS = False
 FLASH = {18: (230, 175, 100), 19: (230, 175, 100)}
 # script -> (DCB effect script and E pak, the effect model's id in the port, its file)
 EFFECTS = {18: (1102, 493, 7163), 19: (1103, 494, 7164), 20: (1104, 495, 7165)}
@@ -35,9 +39,10 @@ EYE = dcbattacks.EYE
 
 def binder(idle):
     """-> rigfit.bind for this rig. The two games' meshes are not one shape seen two ways: rigfit.match's best fit of a part on its twin is off by
-    0.10 to 0.39 of its size (rigfit.GOOD is 0.05), so no turn can be read from them. But the two rigs rest alike (with no rotation, the limbs
-    hang along +y, the feet point to -z, chest and head rise along -y), and where the shapes do tell (hips, chest, arms) the best fit is within
-    a few degrees of no turn: every A is the identity. The size is the legs' reach, hips to sole with no rotation, DW3's over DCB's"""
+    0.05 to 0.57 of its size (rigfit.GOOD is 0.05: none passes, and rigfit.bind has no size to give), so no turn is read from them. But the two
+    rigs rest alike (with no rotation, the limbs hang along +y, the feet point to -z, chest and head rise along -y), and where the shapes do tell
+    (hips, chest, arms, head, vine, cape) the best fit is within a few degrees of no turn: every A is the identity. The size is the legs' reach,
+    hips to sole with no rotation, DW3's over DCB's"""
     def bind(model, dcb, twin):
         reach = lowest(model, [(p[0], (0, 0, 0), (4096, 4096, 4096)) for p in idle], LEGS) - idle[0][0][1]
         legs = sorted({twin[w] for w in LEGS if w in twin}); rest = [(b['pos'], (0, 0, 0), (4096, 4096, 4096)) for b in dcb['bones']]
@@ -75,13 +80,14 @@ def transfer(model, idle, dcb, A, twin, frame, k, shift):
 
 # the effects' makers (fxwave.py): the scripts whose streaks follow DCB's law and how many lines at most, those whose rings face the camera,
 # and for Rose Spear's sparks on the struck one's bone 0 the height its other effects are at
-MAKERS = {1102: fxwave.attack(ribbon=4), 1103: fxwave.attack(facing=(1103,), most=60, ribbon=6),
-          1104: fxwave.attack(bursts={1104: 36}, facing=(1104,)), 2054: fxwave.struck(bursts={2054: 3}, most=3, step=4),
-          2077: fxwave.struck(bursts={2077: 36}, facing=(2077,), height={2077: -205}), 470: fxwave.struck(facing=(470,))}
+C = dict(colours=COLOURS)
+MAKERS = {1102: fxwave.attack(ribbon=4, **C), 1103: fxwave.attack(facing=(1103,), most=60, ribbon=6, **C),
+          1104: fxwave.attack(bursts={1104: 36}, facing=(1104,), **C), 2054: fxwave.struck(bursts={2054: 3}, most=3, step=4, **C),
+          2077: fxwave.struck(bursts={2077: 36}, facing=(2077,), height={2077: -205}, **C), 470: fxwave.struck(facing=(470,), **C)}
 
 
 def build(src, pak, out, fx=MAKERS):
-    """SRC: DW3's 0723.bin; PAK: DCB's F/172, with E/1102-1104 in ../E; OUT: the model file to write. FX: the effect models' makers,
+    """SRC: DW3's 1739.bin; PAK: DCB's F/172, with E/1102-1104 in ../E; OUT: the model file to write. FX: the effect models' makers,
     {DCB effect script: a function as wg_fx.build, or as fximpact.build for those of IMPACTS (E/2054, 2077 and 470 go there too)}; with None
     the attacks play with no effect model (dcbattacks.build)"""
     rig = sys.modules[__name__]; idle = dcbattacks.load(src, rig)[2]
