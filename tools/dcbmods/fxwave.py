@@ -8,7 +8,7 @@ sugseg/effect/sug_effect_script.c (SUG_initEffectFromParams): a trail may hang f
 The struck one has no skeleton here (fximpact.py): what its script hangs from a bone of it is put at the height the script's other effects
 are at, a table a script (HEIGHT)."""
 import math
-import dcb2dw3 as D, dcbfx, fxflock, fximpact, fxlean, fxparts, fxrun, wg_fx
+import dcb2dw3 as D, dcbfx, fxflock, fximpact, fxlean, fxparts, fxring, fxrun, rigfit, todcbm, wg_fx
 from fximpact import swapped
 
 
@@ -19,11 +19,13 @@ def spec(r, base):
 
 def state(s, t, law):
     """LAW's (dcbfx.state or fximpact.state), and mode 72's own place: along pos -> pos2 without end, the sine on x being 4 x its amplitude
-    (rsin's 4096 >> 10) at the angle (phase + speed * t) * frequency"""
+    (rsin's 4096 >> 10) at the angle (phase + speed * t) * frequency. A turn about more than one axis is given as DW3's bones make it"""
     pos, rot, scale = law(s, t)
     if s.get('wavex'):
         ph, amp, f, v, acc = s['wavex']; d = [s['pos2'][a] - s['pos'][a] for a in range(3)]; n = math.sqrt(sum(c * c for c in d)) or 1.0
         pos = [s['pos'][a] + d[a] / n * (v * t + acc * t * t) for a in range(3)]; pos[0] += 4 * amp * math.sin(math.tau * (ph + v * t) * f / 4096)
+    if sum(1 for c in rot if c % 4096) > 1:      # DCB turns an effect about z, then y, then x (libgte's RotMatrix); DW3's bones about x first
+        x, y, z = (D.mat_zyx([c if a == n else 0 for a in range(3)]) for n, c in enumerate(rot)); rot = list(todcbm.euler_zyx(rigfit.mul(rigfit.mul(x, y), z)))
     return pos, rot, scale
 
 
@@ -51,28 +53,36 @@ def rehung(events):
     return out
 
 
-def lit(events):
-    """-> the colour (r, g, b) of each of the script's flashes, in wg_fx.build's order (a fadeRect that is turned on): its brighter end"""
-    made = {i: r for t, ev, i, kind, r in events if ev == 'create' and kind == 'fadeRect'}
-    return [max((tuple(made[i].get(c + n, 0) for c in 'rgb') for n in '01'), key=sum) for t, ev, i, kind, r in events if ev == 'on' and i in made]
+def flashes(events, end):
+    """-> the script's flashes [(tick, ticks it comes in, (r, g, b))], as its fade rectangles make them (effect_prims.c, stepColorToward): RATE
+    a tick from one colour to the other, the flash's being the brighter. One of variant 3 goes there and back again and again until it is
+    turned off or the script is over, at END: a flash each time, in half the way (the port's goes out three times slower than it comes)"""
+    made = {}; out = []
+    for t, ev, i, kind, r in events:
+        if ev == 'create' and kind == 'fadeRect': made[i] = r
+        elif ev == 'on' and i in made:
+            r = made[i]; ends = [tuple(r.get(c + n, 0) for c in 'rgb') for n in '01']; rate = max(r.get('rate', 16), 1)
+            way = max(-(-max(abs(a - b) for a, b in zip(*ends)) // rate), 1); again = r.get('variant', 0) & 255 == 3
+            off = next((u for u, e, j, _, _ in events if e == 'off' and j == i and u > t), end)
+            out += [(at + wg_fx.CLIP_AT, max(way // 2, 2) if again else max(4, 255 // rate // 4), max(ends, key=sum)) for at in range(t, off if again else t + 1, 2 * way)]
+    return out
 
 
-def attack(bursts={}, facing=(), most=None, step=2, ribbon=2, colours=False):
-    """-> wg_fx.build with these laws; BURSTS, FACING: more of wg_fx's own tables; MOST, STEP, RIBBON: fxlean.py's, for fewer bones;
-    COLOURS: each flash row ends in the colour of its own fade (the report's 'colour' is the first one's either way)"""
+def attack(bursts={}, facing=(), most=None, step=2, ribbon=(4, 3)):
+    """-> wg_fx.build with these laws; BURSTS, FACING: more of wg_fx's own tables; MOST, STEP, RIBBON: fxlean.py's, for fewer bones.
+    Its rings and the models that light up are fxring.py's, and each flash row ends in the colour of its own fade (flashes)"""
     def build(script_pak, sub, epak, out, k, shift, enemy, body, small=None):
         run = lambda script_pak, sub: rehung(fxparts.aligned(fxrun.run(script_pak, sub)))
-        with swapped(wg_fx, run=run, spec=lambda r, base=wg_fx.spec: spec(r, base), glow=lambda r, t, base=wg_fx.glow: glow(r, t, base),
-                     BURSTS={**wg_fx.BURSTS, **bursts}, FACING=wg_fx.FACING + tuple(facing), ribbons=fxlean.ribbons(ribbon)), \
+        with swapped(wg_fx, run=run, model_of=fxring.model_of(fxring.lit_up(run(script_pak, sub)), wg_fx.model_of), spec=lambda r, base=wg_fx.spec: spec(r, base), glow=lambda r, t, base=wg_fx.glow: glow(r, t, base),
+                     BURSTS={**wg_fx.BURSTS, **bursts}, FACING=wg_fx.FACING + tuple(facing), ribbons=fxlean.ribbons(*ribbon), ring_of=fxring.ring_of), \
              swapped(dcbfx, state=lambda s, t, law=dcbfx.state: state(s, t, law)), swapped(fxflock, build=fxlean.flock(most, step)):
             r = wg_fx.build(script_pak, sub, epak, out, k, shift, enemy, body, small)
-            shades = lit(run(script_pak, sub)); r['colour'] = shades[0] if shades else None
-            if colours: r['flashes'] = [row + (c,) for row, c in zip(r['flashes'], shades)]
+            r['flashes'] = flashes(run(script_pak, sub), r['ticks'] - wg_fx.CLIP_AT)
         return r
     return build
 
 
-def struck(bursts={}, facing=(), drop={}, height={}, most=None, step=2, colours=False):
+def struck(bursts={}, facing=(), drop={}, height={}, most=None, step=2):
     """-> fximpact.build with these laws; BURSTS, FACING, DROP: more of fximpact's own tables; HEIGHT: {script: the y its effects hung from
     a bone of the struck one go to}; MOST, STEP: fxlean.py's"""
     def build(script_pak, sub, epak, out, k=fximpact.SIZE):
@@ -85,9 +95,8 @@ def struck(bursts={}, facing=(), drop={}, height={}, most=None, step=2, colours=
             return out
         with swapped(fximpact, events=events, spec=lambda r, base=fximpact.spec: spec(r, base), state=lambda s, t, law=fximpact.state: state(s, t, law),
                      BURSTS={**fximpact.BURSTS, **bursts}, FACING=fximpact.FACING + tuple(facing), DROP={**fximpact.DROP, **drop},
-                     ), swapped(wg_fx, glow=lambda r, t, base=wg_fx.glow: glow(r, t, base)), swapped(fxflock, build=fxlean.flock(most, step)):
+                     ), swapped(wg_fx, glow=lambda r, t, base=wg_fx.glow: glow(r, t, base), ring_of=fxring.ring_of), swapped(fxflock, build=fxlean.flock(most, step)):
             r = fximpact.build(script_pak, sub, epak, out, k)
-            shades = lit(events(script_pak, sub)); r['colour'] = shades[0] if shades else None
-            if colours: r['flashes'] = [row + (c,) for row, c in zip(r['flashes'], shades)]
+            r['flashes'] = flashes(events(script_pak, sub), r['ticks'] - wg_fx.CLIP_AT)
         return r
     return build
