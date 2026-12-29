@@ -127,7 +127,24 @@
                 ]
               },
               "frame": "techs.row[0].element - 1",
-              "visible": "techs.row[0].element >= 1"
+              "visible": "techs.row[0].element >= 1 && techs.row[0].element <= 7"
+            },
+            {
+              "type": "image",
+              "id": "elem_x",
+              "src": "icons/elements_8-10.png",
+              "x": 22,
+              "y": 211,
+              "w": 12,
+              "h": 12,
+              "frames": {
+                "grid": [
+                  3,
+                  1
+                ]
+              },
+              "frame": "techs.row[0].element - 8",
+              "visible": "techs.row[0].element >= 8"
             },
             {
               "type": "text",
@@ -234,7 +251,24 @@
                 ]
               },
               "frame": "techs.row[1].element - 1",
-              "visible": "techs.row[1].element >= 1"
+              "visible": "techs.row[1].element >= 1 && techs.row[1].element <= 7"
+            },
+            {
+              "type": "image",
+              "id": "elem_x",
+              "src": "icons/elements_8-10.png",
+              "x": 22,
+              "y": 211,
+              "w": 12,
+              "h": 12,
+              "frames": {
+                "grid": [
+                  3,
+                  1
+                ]
+              },
+              "frame": "techs.row[1].element - 8",
+              "visible": "techs.row[1].element >= 8"
             },
             {
               "type": "text",
@@ -341,7 +375,24 @@
                 ]
               },
               "frame": "techs.row[2].element - 1",
-              "visible": "techs.row[2].element >= 1"
+              "visible": "techs.row[2].element >= 1 && techs.row[2].element <= 7"
+            },
+            {
+              "type": "image",
+              "id": "elem_x",
+              "src": "icons/elements_8-10.png",
+              "x": 22,
+              "y": 211,
+              "w": 12,
+              "h": 12,
+              "frames": {
+                "grid": [
+                  3,
+                  1
+                ]
+              },
+              "frame": "techs.row[2].element - 8",
+              "visible": "techs.row[2].element >= 8"
             },
             {
               "type": "text",
@@ -448,7 +499,24 @@
                 ]
               },
               "frame": "techs.row[3].element - 1",
-              "visible": "techs.row[3].element >= 1"
+              "visible": "techs.row[3].element >= 1 && techs.row[3].element <= 7"
+            },
+            {
+              "type": "image",
+              "id": "elem_x",
+              "src": "icons/elements_8-10.png",
+              "x": 22,
+              "y": 211,
+              "w": 12,
+              "h": 12,
+              "frames": {
+                "grid": [
+                  3,
+                  1
+                ]
+              },
+              "frame": "techs.row[3].element - 8",
+              "visible": "techs.row[3].element >= 8"
             },
             {
               "type": "text",
@@ -555,7 +623,24 @@
                 ]
               },
               "frame": "techs.row[4].element - 1",
-              "visible": "techs.row[4].element >= 1"
+              "visible": "techs.row[4].element >= 1 && techs.row[4].element <= 7"
+            },
+            {
+              "type": "image",
+              "id": "elem_x",
+              "src": "icons/elements_8-10.png",
+              "x": 22,
+              "y": 211,
+              "w": 12,
+              "h": 12,
+              "frames": {
+                "grid": [
+                  3,
+                  1
+                ]
+              },
+              "frame": "techs.row[4].element - 8",
+              "visible": "techs.row[4].element >= 8"
             },
             {
               "type": "text",
@@ -662,7 +747,24 @@
                 ]
               },
               "frame": "techs.row[5].element - 1",
-              "visible": "techs.row[5].element >= 1"
+              "visible": "techs.row[5].element >= 1 && techs.row[5].element <= 7"
+            },
+            {
+              "type": "image",
+              "id": "elem_x",
+              "src": "icons/elements_8-10.png",
+              "x": 22,
+              "y": 211,
+              "w": 12,
+              "h": 12,
+              "frames": {
+                "grid": [
+                  3,
+                  1
+                ]
+              },
+              "frame": "techs.row[5].element - 8",
+              "visible": "techs.row[5].element >= 8"
             },
             {
               "type": "text",

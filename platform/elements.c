@@ -3,13 +3,16 @@
    own start at 2) is resisted by three values the game has no room for, worked out here each time a fighter's stats are (FIGHTSTG's
    stats.c, patched) and kept beside them:
 
-     an enemy       its highest resistance of the game's seven to its own element, its lowest to one it is weak to, the middle one of
-                    the seven to the others
+     an enemy       its highest resistance of the game's seven to its own element and the middle one of them to the others, neither
+                    over twice what the middling enemy of its level has (93 up to level 20, 106 to 42, 112 to 56, 117 after: a boss
+                    with 430 to everything would shrug them all off); its lowest to one it is weak to
      a partner      115, 60 or 100 at level 1, which grow by 7, 2 or 5 quarters a level up to 40 (the game's growths of 5, 1 and 3,
                     without their dice), plus its Digimon's 45, 60 or 100 (a Champion, an Ultimate, a Mega), 0 or 30, 40 or 60
 
    Who is weak to what is the wheel below, by the species' element, besides any weakness to them the species mod names (the
-   shipped one names none). Nothing is saved, in the card or beside it: it all comes from the species and the level. Off, or
+   shipped one names none). And as light hits dark hard, dark hits light: in battle a Digimon of light resists dark by its lowest
+   of the seven (an enemy), or by no more than a rookie's own 60 and half a point a level up to 40, without what a Digimon of
+   light it has become adds (a partner; the panels outside battle show the game's number still). Nothing is saved, in the card or beside it: it all comes from the species and the level. Off, or
    without a species mod, nothing here is used and the game's numbers are its own (tools/test_elements.c,
    tools/test_elements_damage.c). */
 #include "platform.h"
@@ -29,9 +32,9 @@ static const unsigned WEAK_TO[EXTRA] = {
 };
 
 /* The techniques that change element while it is on: this is the one table of them, and docs/simulador's ELEMENT_SWAP is its
-   twin. A physical one that had no element gets less power, so that it hits the middling enemy of its stage as it did: power /
-   (1 + 2 * element_power / resistance), as Terra Force was cut for its fire (native_dcb.h); the two that answer a hit (effect 10)
-   deal by their effect's power, so that is what is cut. A magic one keeps its power: its element leaves it about as it was. */
+   twin, where the numbers were weighed against the enemies of each stage. A physical one that had no element gains what its
+   element adds, so the common ones lose some power for it and the signatures of 400 and less keep theirs; the two that answer a
+   hit (effect 10) deal by their effect's power. A magic one keeps its power: its element leaves it about as it was. */
 #define DCB(row, slot) 0, NATIVE_DCB_##row, slot
 static const NativeElementSwap SWAPS[] = {
     /* light */
@@ -39,27 +42,27 @@ static const NativeElementSwap SWAPS[] = {
     {68, 0, 0, LIGHT, 48, 0, 0},                 /* Hand of Fate, wind */
     {71, 0, 0, LIGHT, 48, 0, 0},                 /* Celestial Arrow, thunder */
     {80, 0, 0, LIGHT, 64, 0, 0},                 /* Gate of Destiny, magic; MagnaAngemon the enemy has it too */
-    {85, 0, 0, LIGHT, 64, 190, 0},               /* Golden Ripper, 400 */
-    {92, 0, 0, LIGHT, 64, 190, 0},               /* Seven Heavens, 400; BK Seraphimon has it too */
-    {90, 0, 0, LIGHT, 64, 0, 45},                /* Final Purification, which answers with 96 */
-    {102, 0, 0, LIGHT, 64, 240, 0},              /* Omega Blade, 500 */
+    {85, 0, 0, LIGHT, 64, 0, 0},                 /* Golden Ripper */
+    {92, 0, 0, LIGHT, 64, 0, 0},                 /* Seven Heavens; BK Seraphimon has it too */
+    {90, 0, 0, LIGHT, 64, 0, 64},                /* Final Purification, which answers with 96 */
+    {102, 0, 0, LIGHT, 64, 450, 0},              /* Omega Blade, 500 */
     {91, 0, 0, LIGHT, 72, 0, 0},                 /* KongouKaimandara, magic */
     {DCB(SERAPHIMON, 0), LIGHT, 48, 0, 0},       /* Rising Halo, magic */
-    {DCB(SERAPHIMON, 1), LIGHT, 48, 130, 0},     /* Divine Breaker, 240: its family stays */
+    {DCB(SERAPHIMON, 1), LIGHT, 48, 210, 0},     /* Divine Breaker, 240: its family stays */
     {DCB(SERAPHIMON, 2), LIGHT, 64, 0, 0},       /* Seventh Heaven, magic */
-    {DCB(IMPERIALDRAMON, 1), LIGHT, 48, 160, 0}, /* Shining Blade, 300 */
-    {DCB(OMNIMON, 2), LIGHT, 48, 290, 0},        /* Transcendent Sword, 540 */
+    {DCB(IMPERIALDRAMON, 1), LIGHT, 48, 210, 0}, /* Shining Blade, 300 */
+    {DCB(OMNIMON, 2), LIGHT, 48, 420, 0},        /* Transcendent Sword, 540 */
     /* nature */
-    {94, 0, 0, NATURE, 64, 160, 0},              /* Thorn Whipping, 340 */
-    {70, 0, 0, NATURE, 48, 100, 0},              /* Spiking Strike, 200 */
-    {99, 0, 0, NATURE, 64, 190, 0},              /* Dimension Scissors, 400 */
-    {DCB(ROSEMON, 0), NATURE, 48, 140, 0},       /* Rose Spear, 260 */
-    {DCB(ROSEMON, 2), NATURE, 48, 220, 0},       /* Thorn Whipping, 400 */
-    {DCB(GRANKUWAGAMON, 2), NATURE, 48, 240, 0}, /* X-Scissor Claw, 440 */
+    {94, 0, 0, NATURE, 64, 0, 0},                /* Thorn Whipping */
+    {70, 0, 0, NATURE, 48, 180, 0},              /* Spiking Strike, 200 */
+    {99, 0, 0, NATURE, 64, 0, 0},                /* Dimension Scissors */
+    {DCB(ROSEMON, 0), NATURE, 48, 210, 0},       /* Rose Spear, 260 */
+    {DCB(ROSEMON, 2), NATURE, 48, 0, 0},         /* Thorn Whipping */
+    {DCB(GRANKUWAGAMON, 2), NATURE, 48, 420, 0}, /* X-Scissor Claw, 440 */
     /* earth */
-    {63, 0, 0, EARTH, 48, 0, 20},                /* Maul Attack, which answers with 40 */
-    {61, 0, 0, EARTH, 48, 50, 0},                /* Lizard Dance, 100 */
-    {55, 0, 0, EARTH, 32, 60, 0},                /* Bear Fist, 100 */
+    {63, 0, 0, EARTH, 48, 0, 0},                 /* Maul Attack, which answers a hit */
+    {61, 0, 0, EARTH, 48, 90, 0},                /* Lizard Dance, 100 */
+    {55, 0, 0, EARTH, 32, 80, 0},                /* Bear Fist, 100 */
 };
 
 int native_elements_swaps(void) { return (int)(sizeof SWAPS / sizeof *SWAPS); }
@@ -114,9 +117,17 @@ static int stands(int name_id, int k) {
     return (w >> (L_EARTH + k - 1) & 1) || (WEAK_TO[k] >> label & 1) ? 1 : 2; /* a weakness the mod names, or the wheel's */
 }
 
-/* An enemy's, from its species and the seven resistances of its row */
-void native_elements_enemy(const void *stats, int name_id, const short *resist) {
-    int sorted[7], out[EXTRA], i, j, k;
+/* Whether the species of NAME_ID is of light, which dark hits hard */
+static int of_light(int name_id) {
+    int a, label, w;
+
+    return native_species(name_id, &a, &label, &w) && label == L_LIGHT;
+}
+
+/* An enemy's, from its species, its LEVEL and the seven resistances of its row. Returns what it resists dark by: its row's, or its
+   lowest if it is of light */
+int native_elements_enemy(const void *stats, int name_id, int level, const short *resist) {
+    int sorted[7], out[EXTRA], i, j, k, s, most = 2 * (level <= 20 ? 93 : level <= 42 ? 106 : level <= 56 ? 112 : 117);
 
     for (i = 0; i < 7; i++) {
         for (j = i; j > 0 && sorted[j - 1] > resist[i]; j--) sorted[j] = sorted[j - 1];
@@ -125,9 +136,23 @@ void native_elements_enemy(const void *stats, int name_id, const short *resist) 
     for (k = 0; k < EXTRA; k++) {
         static const int PICK[3] = {6, 0, 3}; /* the highest, the lowest, the middle one */
 
-        out[k] = sorted[PICK[stands(name_id, k)]];
+        s = stands(name_id, k);
+        out[k] = sorted[PICK[s]];
+        if (s != 1 && out[k] > most) out[k] = most; /* a weakness is as low as it is */
     }
     keep(stats, out);
+    return of_light(name_id) ? sorted[0] : resist[6];
+}
+
+/* What a partner of light loses of its resistance to dark in battle: what NAME_ID has of its own (TRAINED, the saved number) over
+   60 and half a point a level up to 40, and what the Digimon of light it has become adds (FORM_NAME_ID, 0 while it is itself;
+   FORM_DARK) */
+int native_elements_dark(int name_id, int level, int trained, int form_name_id, int form_dark) {
+    int most = 60 + ((level > 40 ? 40 : level < 1 ? 1 : level) - 1) / 2, cut = 0;
+
+    if (of_light(name_id) && trained > most) cut = trained - most;
+    if (form_name_id != 0 && form_dark > 0 && of_light(form_name_id)) cut += form_dark;
+    return cut;
 }
 
 /* A partner's: NAME_ID's at LEVEL, plus those of the Digimon it has become (FORM_NAME_ID, 0 while it is itself; STAGE 1 a

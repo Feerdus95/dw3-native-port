@@ -52,9 +52,10 @@ int native_elements_swaps(void);
 const NativeElementSwap *native_elements_swap(int i);
 int native_elements_look(int element);    /* the game's element a hit of it looks as */
 int native_elements_opposed(int element); /* the one whose boost of the field weakens it */
-void native_elements_enemy(const void *stats, int name_id, const short *resist);
+int native_elements_enemy(const void *stats, int name_id, int level, const short *resist); /* returns its resistance to dark */
 void native_elements_partner(const void *stats, int name_id, int level, int form_name_id, int stage, int more);
 int native_elements_stage(int entry, int name_id);
+int native_elements_dark(int name_id, int level, int trained, int form_name_id, int form_dark); /* what one of light loses to dark */
 int native_elements_resist(const void *stats, int element);
 void native_elements_hold(int restore);
 #define NATIVE_ELEMENT_NEW(e) (native_elements_active && (e) >= 9 && (e) <= 11)

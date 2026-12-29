@@ -1,7 +1,8 @@
 /* extra_elements (platform/elements.c) over the shipped species mod (assets/mods/species/00-base): what switches it on, the three
-   resistances of an enemy (its highest, lowest and middle one of the game's seven) and of a partner (by its species, its level and
-   its Digimon's stage), the wheel of who is weak to what, a weakness a mod names, the stages of the game's Digimon, the looks and
-   opposites borrowed, and the table of techniques. Run by tools/run_tests.py. */
+   resistances of an enemy (its highest, lowest and middle one of the game's seven, the first and the last no more than twice the
+   middling enemy's of its level) and of a partner (by its species, its level and its Digimon's stage), the wheel of who is weak to
+   what, a weakness a mod names, what one of light loses to dark, the stages of the game's Digimon, the looks and opposites
+   borrowed, and the table of techniques. Run by tools/run_tests.py. */
 #include <assert.h>
 #include <stdio.h>
 #include <string.h>
@@ -34,8 +35,33 @@ static void enemy(int name_id, int earth, int light, int nature) {
     static const short ROW[7] = {60, 180, 92, 180, 92, 61, 93}; /* sorted: 60 61 92 92 93 180 180 */
     char stats;
 
-    native_elements_enemy(&stats, name_id, ROW);
+    native_elements_enemy(&stats, name_id, 20, ROW);
     three(&stats, earth, light, nature);
+}
+
+/* ...of an enemy of the game's row at its level, with what it resists dark by */
+static void row(int name_id, int level, int r0, int r1, int r2, int r3, int r4, int r5, int r6, int earth, int light, int nature, int dark) {
+    const short of[7] = {(short)r0, (short)r1, (short)r2, (short)r3, (short)r4, (short)r5, (short)r6};
+    char stats;
+    int got = native_elements_enemy(&stats, name_id, level, of);
+
+    three(&stats, earth, light, nature);
+    if (got != dark) {
+        fprintf(stderr, "dark %d, wanted %d\n", got, dark);
+        abort();
+    }
+}
+
+static void swap_is(int tech, int power, int effect_power) {
+    int i;
+
+    for (i = 0; i < native_elements_swaps(); i++) {
+        if (native_elements_swap(i)->tech == tech) {
+            assert(native_elements_swap(i)->power == power && native_elements_swap(i)->effect_power == effect_power);
+            return;
+        }
+    }
+    abort();
 }
 
 static void partner(int name_id, int level, int form, int stage, int more, int earth, int light, int nature) {
@@ -84,6 +110,24 @@ int main(void) {
     enemy(AGUMON, 92, 92, 92);    /* fire: none of them */
     enemy(0, 92, 92, 92);         /* no species */
     enemy(MADE_UP, 92, 60, 92);   /* fire, with a weakness to light its mod names */
+    /* its own and the middle one no more than twice the middling enemy's of its level (93, 106, 112, 117), a weakness as it is;
+       and one of light resists dark by its lowest: the game's rows of Taomon, MagnaAngemon, VenomMyotismon, Galacticmon,
+       Minotarumon, Woodmon and Tapirmon */
+    row(RENAMON, 29, 104, 104, 104, 104, 300, 60, 60, 104, 212, 104, 60);
+    row(ANGEMON, 28, 103, 103, 103, 103, 103, 103, 295, 103, 212, 103, 103);
+    row(ANGEMON, 60, 103, 103, 103, 103, 103, 103, 295, 103, 234, 103, 103);
+    row(DEVIMON, 57, 430, 430, 430, 430, 430, 430, 430, 234, 430, 234, 430);
+    row(MONMON, 65, 480, 122, 480, 122, 122, 480, 480, 122, 234, 234, 480);
+    row(KUMAMON, 9, 60, 92, 92, 180, 92, 92, 92, 180, 92, 60, 92);
+    row(STINGMON, 12, 60, 180, 92, 180, 92, 60, 92, 92, 92, 180, 92);
+    row(RENAMON, 1, 60, 90, 90, 90, 90, 90, 160, 90, 160, 90, 60);
+    row(AGUMON, 20, 500, 500, 500, 500, 500, 500, 500, 186, 186, 186, 500);
+    row(AGUMON, 21, 500, 500, 500, 500, 500, 500, 500, 212, 212, 212, 500);
+    row(AGUMON, 42, 500, 500, 500, 500, 500, 500, 500, 212, 212, 212, 500);
+    row(AGUMON, 43, 500, 500, 500, 500, 500, 500, 500, 224, 224, 224, 500);
+    row(AGUMON, 56, 500, 500, 500, 500, 500, 500, 500, 224, 224, 224, 500);
+    row(AGUMON, 57, 500, 500, 500, 500, 500, 500, 500, 234, 234, 234, 500);
+    row(0, 30, 60, 110, 160, 210, 260, 310, 360, 210, 210, 210, 360); /* no species: its row's dark */
 
     /* a partner by its level: 115, 60 or 100, and 7, 2 or 5 quarters a level up to 40 */
     partner(AGUMON, 1, 0, 0, 0, 100, 100, 100);
@@ -101,16 +145,26 @@ int main(void) {
     partner(AGUMON, 1, DEVIMON, 3, 0, 160, 100, 160);
     partner(KUMAMON, 40, STINGMON, 1, 0, 213, 178, 124);
 
+    /* what a partner of light loses to dark: what it has of its own over 60 and half a point a level up to 40, and what a Digimon
+       of light adds */
+    assert(native_elements_dark(RENAMON, 10, 111, 0, 0) == 47);
+    assert(native_elements_dark(RENAMON, 10, 64, 0, 0) == 0 && native_elements_dark(RENAMON, 1, 61, 0, 0) == 1);
+    assert(native_elements_dark(RENAMON, 40, 80, 0, 0) == 1 && native_elements_dark(RENAMON, 99, 80, 0, 0) == 1);
+    assert(native_elements_dark(RENAMON, 60, 138, ANGEMON, 60) == 119); /* 198 in all: 79 are left */
+    assert(native_elements_dark(AGUMON, 60, 198, ANGEMON, 100) == 100); /* only its Digimon is of light */
+    assert(native_elements_dark(AGUMON, 60, 198, 0, 100) == 0 && native_elements_dark(AGUMON, 60, 198, DEVIMON, 100) == 0);
+    assert(native_elements_dark(RENAMON, 10, 60, ANGEMON, -20) == 0 && native_elements_dark(RENAMON, 10, 60, DEVIMON, 80) == 0);
+
     /* never under 1 or over the port's limit */
-    native_elements_enemy(&a, AGUMON, LOW);
+    native_elements_enemy(&a, AGUMON, 1, LOW);
     three(&a, 1, 1, 1);
-    native_elements_enemy(&a, AGUMON, HIGH);
-    three(&a, 9999, 9999, 9999);
+    native_elements_enemy(&a, DEVIMON, 99, HIGH);
+    three(&a, 234, 9999, 234);
 
     /* each set of stats its own, the game's own elements and unknown stats left alone, and the menu's hold */
-    native_elements_enemy(&a, KUMAMON, HIGH);
+    native_elements_enemy(&a, KUMAMON, 99, HIGH);
     native_elements_partner(&b, AGUMON, 1, 0, 0, 0);
-    three(&a, 9999, 9999, 9999);
+    three(&a, 234, 234, 9999);
     three(&b, 100, 100, 100);
     three(&i, 100, 100, 100);
     assert(native_elements_resist(&a, 8) == 100 && native_elements_resist(&a, 12) == 100 && native_elements_resist(&a, 0) == 100);
@@ -118,7 +172,7 @@ int main(void) {
     native_elements_partner(&a, AGUMON, 1, 0, 0, 0);
     three(&a, 100, 100, 100);
     native_elements_hold(1);
-    three(&a, 9999, 9999, 9999);
+    three(&a, 234, 234, 9999);
 
     /* the stages: Champions, Ultimates and Megas in runs, but Kabuterimon and Digitamamon; the DNA forms by name; a partner none */
     for (i = 0; i < 60; i++) {
@@ -151,6 +205,9 @@ int main(void) {
         seen[x->element - 9]++;
     }
     assert(seen[0] == 3 && seen[1] == 14 && seen[2] == 6);
+    /* the common ones lose power for their element, the signatures of 400 and less keep theirs; Final Purification answers by 64 */
+    swap_is(55, 80, 0), swap_is(61, 90, 0), swap_is(63, 0, 0), swap_is(70, 180, 0), swap_is(85, 0, 0), swap_is(92, 0, 0);
+    swap_is(94, 0, 0), swap_is(99, 0, 0), swap_is(102, 450, 0), swap_is(90, 0, 64);
     puts("elements OK");
     return 0;
 }

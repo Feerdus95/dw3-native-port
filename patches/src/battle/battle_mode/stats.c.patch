@@ -5,8 +5,8 @@
          stats->resist[j] = entry->resist[j];
      }
 +#ifdef NATIVE
-+    if (native_elements_active) { /* extra_elements: its three resistances, beside the stats */
-+        native_elements_enemy(stats, entry->nameId, entry->resist);
++    if (native_elements_active) { /* extra_elements: its three resistances, beside the stats, and one of light's lower one to dark */
++        stats->resist[6] = native_elements_enemy(stats, entry->nameId, stats->level, entry->resist);
 +    }
 +#endif
      stats->flags = fighter->flags;
@@ -22,7 +22,7 @@
      s32 i;
  
      if (which) {
-@@ -115,6 +123,16 @@
+@@ -115,6 +123,22 @@
              stats->resist[i] = values[i];
  #endif
          }
@@ -34,12 +34,18 @@
 +            native_elements_partner(stats, digimon->nameId, totals.fields.level, digimon->id != fighter->id ? other->nameId : 0,
 +                                    native_elements_stage(mod != 0 ? mod->template : (s32)(other - DIGIMON_DATA), other->nameId),
 +                                    native_tamer(NTS_ELEMENTS));
++            /* one of light is weak to dark: without what it has over a rookie's and what a Digimon of light adds */
++            i = native_elements_dark(digimon->nameId, totals.fields.level, GAME.funcs.getPartnerStats(member)->stats[18],
++                                     digimon->id != fighter->id ? other->nameId : 0, other->resistances[6]);
++            if (i > 0) {
++                stats->resist[6] = stats->resist[6] > i ? stats->resist[6] - i : 1;
++            }
 +        }
 +#endif
          stats->flags = fighter->flags;
          partner = GAME.funcs.getPartnerStats(member);
          values = &partner->equip[4];
-@@ -134,6 +152,11 @@
+@@ -134,6 +158,11 @@
                  }
              }
          }
@@ -51,7 +57,7 @@
          values = partner->equip;
          stats->family = GET_DIGIMON(fighter->id)->family;
          stats->damageBonus = fighter->charge;
-@@ -182,18 +205,40 @@
+@@ -182,18 +211,40 @@
                  } else if (values[i] == 0x96 || values[i] == 0xBF) {
                      stats->criticalBonus = data->weapon.statusPower;
                      found = 1;
