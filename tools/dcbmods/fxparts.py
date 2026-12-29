@@ -10,11 +10,13 @@ def aligned(events, at=1):
 
 
 def voices(events, lead=0):
-    """-> [(tick, sound, ticks it is held or None)]: the sounds a script plays on a voice of its own and stops itself (soundVoice, stopVoice)"""
+    """-> [(tick, sound, ticks it is held or None)]: the sounds a script plays on a voice of its own, until it stops the voice or plays another
+    sound on it (soundVoice, stopVoice)"""
     out = []
-    for t, ev, i, voice, _ in events:
+    for n, (t, ev, i, voice, _) in enumerate(events):
         if ev != 'voice': continue
-        stop = next((u for u, e, v, _, _ in events if e == 'unvoice' and v == voice and u >= t), None)
+        ends = lambda m, u, e, v, w: u >= t and (e == 'unvoice' and v == voice or e == 'voice' and w == voice and m > n)
+        stop = min((u for m, (u, e, v, w, _) in enumerate(events) if ends(m, u, e, v, w)), default=None)
         out.append((t + lead, i, None if stop is None else stop - t))
     return out
 

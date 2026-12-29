@@ -15,7 +15,7 @@ phoenixmon.py's way (dcbattacks.py): the disc's model file (604) kept and added 
   tickEffectMotion) and mode 71 is 70 with a hop (updateEffectArcMotion).
 Card 1's scripts (Omnimon I). Card 35 (Omnimon II) has the same model, clips and attacker's scripts, and other ones for the Digimon that is hit."""
 import math, os, struct, sys
-import dcb2dw3 as D, dcbattacks, dcbcamera, dcbfx, dcbscript, fximpact, fxflock, fxparts, fxrun, fxsheet, fxspin, fxvm, mscd, rigfit, rigspot, todcbm, wg_fx
+import dcb2dw3 as D, dcbattacks, dcbcamera, dcbfx, dcbscript, dcbsounds, fximpact, fxflock, fxparts, fxrun, fxsheet, fxspin, fxvm, mscd, rigfit, rigspot, todcbm, wg_fx
 from dcblib import anim, decompress
 from fximpact import swapped
 from pak import chunks
@@ -35,13 +35,11 @@ FLOOR = 0                    # DCB's floor (its y 0) on DW3's
 MOTIONS = {62: (1, 20000), 63: (2, 21000), 64: (3, 22000)}
 SIGNATURES = {18: (62, 1, 1), 19: (63, 2, 1), 20: (64, 3, 1)}      # Transcendent Sword, Garuru Cannon, Double Shot
 BLAST = {18: None, 19: None, 20: None}      # DCB's own effect over the one that is hit stands for the game's burst (IMPACTS)
-# DCB's sounds -> DW3's battle sound (id, time) nearest in length, attack and pitch (each one's samples measured: DCB's bank SE0 against the
-# port's data/sounds). The clips' own: the sword drawn (102, 103), the cannon out (136), Double Shot's stance (70). The scripts': the swells
-# (83, 97), the slash (131), the charge (72), the cannon's shot (67) and Double Shot's (89, 140), the crackle (101), and over the Digimon that
-# is hit the explosion (144), the ice breaking (146) and the last crack (133)
-SOUNDS = {102: (29, 0), 103: (44, 0), 136: (45, 0), 70: (23, 0), 83: (26, 0), 97: (38, 0), 131: (61, 0), 72: (24, 0), 67: (21, 0), 89: (30, 0),
-          140: (34, 0), 101: (42, 0), 144: (65, 0), 146: (29, 0), 133: (55, 0)}
-LOOPS = {95: 36}             # the loop DCB holds on two voices while Double Shot's flames rise over the one that is hit -> DW3's looping sound
+# DCB's sounds go by the Megas' table, cut where DCB cuts them (dcbsounds.py). The clips' own: the sword drawn (102, 103), the cannon out
+# (136), Double Shot's stance (70). The scripts': the swells (83, 97), the slash (131), the charge (72), the cannon's shot (67) and Double
+# Shot's (89, 140), the crackle (101), and over the Digimon that is hit the explosion (144), the ice breaking (146), the last crack (133) and
+# the loop DCB holds on two voices while Double Shot's flames rise (95)
+HEARD = dcbsounds.heard
 FLASH = {18: (255, 255, 150), 19: (150, 255, 255)}      # script -> its flashes' colour, as DCB's fades: yellow, light blue (Double Shot's is white)
 TINTS = {2012: (150, 255, 255)}      # and the colour of its own of a script of the Digimon that is hit: Double Shot's, light blue
 # script -> (DCB effect script and E pak, the effect model's id in the port, its file)

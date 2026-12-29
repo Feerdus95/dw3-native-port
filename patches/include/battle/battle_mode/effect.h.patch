@@ -19,7 +19,7 @@
  } SpriteEffect;
  
  /* One animation of a 2D effect (FIGHTSTG_createSpriteAnim), drawn by a layer
-@@ -164,8 +176,23 @@
+@@ -164,14 +176,33 @@
      /* 0xA4 */ s32 effectImages; /* FIGHTSTG_findEffectSheet's */
      /* 0xA8 */ s32 effectSheet;
      /* 0xAC */ Vec2 effectTexPos;
@@ -43,3 +43,33 @@
  /* FIGHTSTG_updateHitEffect's children */
  typedef struct HitEffectChildren {
      /* 0x0 */ SpriteEffect *effect;
+     /* 0x4 */ BattleScript *script;
+ } HitEffectChildren;
+ 
++#ifdef NATIVE
++#define NATIVE_HELD_SOUNDS 24 /* as many as the SPU has voices */
++#endif
++
+ /* The battle script's children */
+ typedef struct BattleScriptChildren {
+     /* 0x00 */ WhiteFlash *fade;
+@@ -181,6 +212,9 @@
+     /* 0x10 */ SpriteEffect *spriteEffects[8];
+     /* 0x30 */ EffectModel *effects[3];
+     /* 0x3C */ BattleScript *script; /* one it plays */
++#ifdef NATIVE
++    BattleSound *nativeSounds[NATIVE_HELD_SOUNDS]; /* sounds held beside `sound`, each keyed off by itself (FIGHTSTG_nativeHoldSound) */
++#endif
+ } BattleScriptChildren;
+ 
+ /* The tasks FIGHTSTG starts for WFIGHTMN and WFIGHTTS */
+@@ -222,6 +256,9 @@
+ void FIGHTSTG_updateSpriteAnim(SpriteAnim *task);
+ void FIGHTSTG_updateBattleSound(BattleSound *task);
+ BattleSound *FIGHTSTG_playBattleSound(s32 index, s32 time);
++#ifdef NATIVE
++void FIGHTSTG_nativeHoldSound(BattleScriptChildren *children, s32 sound, s32 time);
++#endif
+ s32 FIGHTSTG_findEffectSheet(s32 effect, s32 *images, s32 *sheet, Vec2 *texPos);
+ void FIGHTSTG_updateSpriteEffect(SpriteEffect *task, SpriteAnim **children);
+ SpriteAnim *FIGHTSTG_createSpriteAnim(s16 *data, SVECTOR *pos, s32 sheet, Vec2 *texPos, s32 layerId);

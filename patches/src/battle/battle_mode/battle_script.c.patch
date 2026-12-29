@@ -204,8 +204,8 @@
          script->soundsPlayed++;
      }
 +#ifdef NATIVE
-+    if (time < 0) { /* over a timed sound, which would have it dropped: the Card Battle attacks' (tools/dcbmods/dcbattacks.py) */
-+        FIGHTSTG_playBattleSound(sound, 0);
++    if (time < 0) { /* the Card Battle attacks' (tools/dcbmods): over a timed sound, which would have it dropped, and held -1 - time */
++        FIGHTSTG_nativeHoldSound(children, sound, -1 - time);
 +        return;
 +    }
 +#endif
@@ -331,7 +331,7 @@
  /* Creates a battle script, which plays a technique (FIGHTSTG_updateBattleScript) */
  BattleScript *FIGHTSTG_createBattleScript(void) {
 +#ifdef NATIVE
-+    BattleScript *script = createTask(FIGHTSTG_updateBattleScript, sizeof(BattleScript), 16 * sizeof(Task *));
++    BattleScript *script = createTask(FIGHTSTG_updateBattleScript, sizeof(BattleScript), sizeof(BattleScriptChildren));
 +
 +    script->nativeCritical = 0;
 +    script->nativeStage = -1;
