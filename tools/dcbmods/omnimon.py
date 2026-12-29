@@ -8,7 +8,7 @@ phoenixmon.py's way (dcbattacks.py): the disc's model file (604) kept and added 
   its size is the whole body's (SIZE), not the median part's;
   DCB hides the sword and the cannon (bones 6 and 12) with the bone's attribute, which its keys carry (model_anim.c): hidden ones get no size;
   DCB plays a clip's own sounds as it reaches their keys (loadNextAnimationKeyframe);
-  the effect scripts' registers 0 to 3 are not the colours mscd.py names alike (sin and cos answer in register 1), an effect of mode 91 or more
+  the effect scripts' registers 0, 1 and 3 are not the colours mscd.py names alike (sin and cos answer in register 1), an effect of mode 91 or more
   waits wavePh ticks and then runs as its mode less 100, modes 56 to 62 hide it when its period is over (effect_object.c: tickEffectStartDelay,
   tickEffectMotion) and mode 71 is 70 with a hop (updateEffectArcMotion).
 Card 1's scripts (Omnimon I). Card 35 (Omnimon II) has the same model, clips and attacker's scripts, and other ones for the Digimon that is hit."""
@@ -22,10 +22,10 @@ SOURCE, DCB = 604, '180'     # DW3's model file (the fighters' file, 460, gives 
 BONES, SCRIPTS = 50, 51      # the file's entries: the bone list (FighterInfo's model_entry) and the action scripts
 # DW3 bone -> the DCB bone that is the same part, by where each is, its size and its vertices (both rigs face -z, the same side: no mirror):
 # hips, the legs of four (+x, then -x), chest, head, the arm with the sword (+x: shoulder, upper arm, WarGreymon's head, its jaw, the sword),
-# the arm with the cannon (-x: the same five), and the cape's two pieces; DW3's collar (21) is named with the cape for the fit alone (REST)
+# the arm with the cannon (-x: the same five), and the cape's two pieces; DW3's collar (21) has no twin: it stays as the idle has it
 TWIN = {0: 13, 1: 14, 2: 15, 3: 16, 4: 17, 5: 18, 6: 19, 7: 20, 8: 21, 9: 0, 10: 1, 11: 2, 12: 3, 13: 4, 14: 5, 15: 6,
-        16: 8, 17: 9, 18: 10, 19: 11, 20: 12, 21: 22, 22: 22, 23: 23}
-CHEST, REST = 9, (21,)       # DW3's second root, and the bones that keep the idle's pose
+        16: 8, 17: 9, 18: 10, 19: 11, 20: 12, 22: 22, 23: 23}
+CHEST = 9                    # DW3's second root
 SIZE = 10.0                  # DW3's size over DCB's: the two in one pose, feet to head (9.2 to 10.2 along the three clips)
 HIP = 970                    # DCB's hip joint in DW3's hips, below their joint (DW3's is at the waist): what stands DCB's poses on the floor
 FLOOR = 0                    # DCB's floor (its y 0) on DW3's
@@ -41,6 +41,7 @@ SOUNDS = {102: (29, 0), 103: (44, 0), 136: (45, 0), 70: (23, 0), 83: (26, 0), 97
           140: (34, 0), 101: (42, 0), 144: (65, 0), 146: (29, 0), 133: (55, 0)}
 LOOPS = {95: 36}             # the loop DCB holds on two voices while Double Shot's flames rise over the one that is hit -> DW3's looping sound
 FLASH = {18: (255, 255, 150), 19: (150, 255, 255)}      # script -> its flashes' colour, as DCB's fades: yellow, light blue (Double Shot's is white)
+TINTS = {2012: (150, 255, 255)}      # and the colour of its own of a script of the Digimon that is hit: Double Shot's, light blue
 # script -> (DCB effect script and E pak, the effect model's id in the port, its file)
 EFFECTS = {18: (1126, 475, 7145), 19: (1127, 476, 7146), 20: (1128, 477, 7147)}
 # and the same for DCB's second script of each attack (skills[1] of card 1), the one of the Digimon that is hit (fximpact.py)
@@ -49,7 +50,9 @@ BURSTS = {1126: 16, 1127: 8, 1128: 1}, {2012: 2}      # wg_fx's and fximpact's, 
 FACING = (1128,), (2061,)    # and the scripts whose camera-facing rings are crossed discs
 MOST, STEPS, PAIR = 104, (2, 3, 4, 6, 8, 12), 4      # an effect file's bones at most (the most tried in the game), the ticks a mesh of sprites may stay, a trail's bone
 ORIGIN = (11280, 11282, 11283)      # the sprite sheets every sprite of these scripts draws from its origin (useOrigin 1)
-VARS = {0: 'v0', 4: 'v1', 8: 'v2', 12: 'v3'}      # mscd.RN's keys of the scripts' registers 0 to 3, which it names as the colours r0, r1 and r3
+# mscd.py names the colours at 0xA4, 0xB0 and 0xC8 as it does the scripts' registers 0, 1 and 3 (fxrun.run puts a sine in 'r1'): the names they have
+# while a script runs, and the ones an effect is made with
+VARS = {0xA4: 'c0', 0xB0: 'c1', 0xC8: 'c3'}; COLOURS = {'c0': 'r0', 'c1': 'r1', 'c3': 'r3'}
 HIDDEN = {}                  # id of a DCB pose -> the bones DCB hides in it (the build's)
 
 
@@ -80,13 +83,13 @@ def bind(model, dcb, twin, base=rigfit.bind):
 
 def transfer(model, idle, dcb, A, twin, frame, k, shift, base=dcbattacks.transfer):
     """dcbattacks.transfer, and: the hips turn about DCB's joint, HIP under DW3's; the chest, a root here, goes with them (DW3 has both at one
-    joint) turned as DCB's is in the world; the bones of REST stay as the idle has them; what DCB hides has no size"""
+    joint, not where DCB's chest is: dcbattacks.adrift's place) turned as DCB's is in the world; what DCB hides has no size"""
     row = base(model, idle, dcb, A, twin, frame, k, shift); d = twin[CHEST]; down = D.mat_zyx(row[0][1])
     row[0] = (tuple(int(round(p - down[a][1] * HIP)) for a, p in enumerate(row[0][0])),) + row[0][1:]
     turn = rigfit.mul(rigfit.mul(D.mat_zyx(frame[dcb['bones'][d]['parent']][1]), D.mat_zyx(frame[d][1])), rigfit.tr(A[CHEST]))
     row[CHEST] = (tuple(p + c - h for p, c, h in zip(row[0][0], idle[CHEST][0], idle[0][0])), todcbm.euler_zyx(turn), row[CHEST][2])
     gone = HIDDEN.get(id(frame), ())
-    return [idle[w] if w in REST else (p, r, (0, 0, 0)) if twin[w] in gone else (p, r, s) for w, (p, r, s) in enumerate(row)]
+    return [(p, r, (0, 0, 0)) if twin.get(w) in gone else (p, r, s) for w, (p, r, s) in enumerate(row)]
 
 
 def key_sounds(keys):
@@ -97,13 +100,14 @@ def key_sounds(keys):
 
 
 def run(path, sub, limit=20000, base=fxrun.run):
-    """fxrun.run with the scripts' registers 0 to 3 apart from the colours, the effects that wait started when they do (modes 91 and up, then
+    """fxrun.run with the scripts' registers 0, 1 and 3 apart from the colours, the effects that wait started when they do (modes 91 and up, then
     their mode less 100), those of modes 56 to 62 turned off when their period is over (57 moves as 70), one that grows from nothing grown
     from next to nothing (no bone hidden by its parent's size alone), one that fades in from black (fadeMode 2: updateEffectBrightness) lit
     from the start, and, in the attacker's scripts, the sounds of the clips they play"""
     with swapped(mscd, RN={**mscd.RN, **VARS}): events = base(path, sub, limit)
     out = []; wait = {}; over = {}
     for t, ev, i, kind, r in events:
+        if r: r = {COLOURS.get(n, n): v for n, v in r.items() if n not in COLOURS.values()}      # what it is made with: the colours, by their names
         if ev in ('create', 'start') and kind not in ('fadeRect', 'scrollTex', 'lightMotion'):      # an effect object: the others have no motion
             mode = r.get('mode', 0); wait[i] = r.get('wavePh', 0) if mode >= 91 else 0; mode -= 100 if mode >= 91 else 0
             over[i] = r.get('period', 0) if 56 <= mode <= 62 else 0; r = dict(r, mode=70 if mode == 57 else mode)
@@ -188,13 +192,19 @@ def fitted(make):
     return build
 
 
+def struck(script_pak, sub, epak, out, base=fximpact.build, **more):
+    """fximpact.build, its flashes in the colour of TINTS (a row's own: dcbscript.build)"""
+    r = base(script_pak, sub, epak, out, **more)
+    return dict(r, flashes=[(t, n, TINTS[sub]) for t, n in r['flashes']]) if sub in TINTS else r
+
+
 def build(src, pak, out, fx=wg_fx.build):
     """SRC: DW3's 0604.bin; PAK: DCB's F/180, with E/1126-1128 in ../E; OUT: the model file to write. FX: the effect models' maker, as
     phoenixmon.build's. E/2060, 2061 and 2012 go there too, for IMPACTS"""
     HIDDEN.clear()
     ours = swapped(wg_fx, BURSTS={**wg_fx.BURSTS, **BURSTS[0]}, FACING=wg_fx.FACING + FACING[0], MOVING=wg_fx.MOVING + (71,), put=put,
                    sprite_sheet=sprite_sheet, sprite_frame=sprite_frame, ribbons=ribbons, build=fitted(wg_fx.build))
-    theirs = swapped(fximpact, BURSTS={**fximpact.BURSTS, **BURSTS[1]}, FACING=fximpact.FACING + FACING[1], spec=spec, state=state)
+    theirs = swapped(fximpact, BURSTS={**fximpact.BURSTS, **BURSTS[1]}, FACING=fximpact.FACING + FACING[1], spec=spec, state=state, build=struck)
     whole = wg_fx.build; sprites = swapped(fxflock, build=flock)
     with swapped(D, load_dcb=load_dcb), swapped(rigfit, bind=bind), swapped(dcbattacks, transfer=transfer), swapped(fxrun, run=run), ours, theirs, sprites:
         return dcbattacks.build(sys.modules[__name__], src, pak, out, wg_fx.build if fx is whole else fx)
