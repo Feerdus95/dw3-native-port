@@ -4,7 +4,7 @@ As phoenixmon.py: the disc's model file (1104) is kept and added to, three motio
 DCB's camera, the effect models (7157-7159.bin) and the ones DCB plays over the Digimon that is hit (7160-7162.bin) beside OUT. DW3 drew its
 Seraphimon anew and hangs it another way (rigtree.py), and DCB's scripts steer their effects as they go (fxlive.py)."""
 import sys
-import dcbattacks, dcbcamera, fxlive, rigtree
+import dcbattacks, dcbcamera, fximpact, fxlive, rigtree
 from fximpact import swapped
 
 SOURCE, DCB = 1104, '184'    # DW3's model file (the fighters' file, 460, gives it to Digimon 214 alone: no enemy uses it) and DCB's F entry
@@ -46,9 +46,10 @@ BACK = 30                    # keys' own
 FREE = (1138, 1140)
 # DCB's floor for what hangs from nothing: DW3's own under what is on it, FLOOR's over what is as high as DCB's pelvis (305), and between them between
 LIFT = (-FLOOR / SIZE, 305)
-# the effects over the one that is hit are as big as the attacker's own (fximpact's size is a middle sized fighter's: this one is a Mega)
+# the effects over the one that is hit are made for the game's big enemies, and what DCB draws over everything in front of them
+STRUCK = fximpact.LARGE
 FX = {**{e[0]: fxlive.attack(THROWN, THIN, STEP, SPOT, LIFT, FREE) for e in EFFECTS.values()},
-      **{e[0]: fxlive.struck(THIN, STEP, SIZE) for e in IMPACTS.values()}}
+      **{e[0]: fxlive.struck(THIN, STEP) for e in IMPACTS.values()}}
 
 
 def frames(model, clips, pak, clip, k, mirror_x=True, shift=(0, 0, 0), base=dcbcamera.frames, **more):

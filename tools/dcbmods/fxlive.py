@@ -212,7 +212,7 @@ def attack(thrown=None, thin=None, step=None, spot=None, lift=None, free=()):
     return make
 
 
-def struck(thin=None, step=None, k=fximpact.SIZE):
+def struck(thin=None, step=None, k=None):
     """-> fximpact.build with these laws, its flashes each with its colour: a maker for the effects over the Digimon that is hit, K DCB's size.
     fximpact keeps the models it has made for the whole build, and fxsheet.fit's second try has a new page their textures are not in: when
     the first does not fit, the file is made once more, straight at the size that does"""

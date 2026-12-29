@@ -5,7 +5,7 @@ DCB's camera an attack), with the pose taken across two rigs whose bones are tur
 build() is given: BONES and SCRIPTS (the file's entries: the bone list and the action scripts), TWIN (DW3 bone -> DCB bone), FLOOR (the height
 DCB's floor goes to), MOTIONS, SIGNATURES, BLAST, SOUNDS and EFFECTS as wargreymon.py's, FLASH when its flashes have a colour and LOOPS when DCB holds
 looping sounds. See phoenixmon.py. IMPACTS, when it has them, are as EFFECTS: DCB's effect script of the Digimon that is hit (fximpact.py), played
-over the target from the cut on."""
+over the target from the cut on; STRUCK, {name: value}, is put on fximpact.py while those are made (SIZE, PLACE, FRONT)."""
 import os, struct
 import dcb2dw3 as D, todcbm, dcbcamera, dcbscript, fxparts, fxrun, rigfit
 import fximpact
@@ -128,8 +128,9 @@ def build(rig, src, pak, out, fx=None):
         hit = fximpact.HIT; struck = None
         if make and script in getattr(rig, 'IMPACTS', {}):      # DCB's other script, the struck one's: its effects over the target, started by the cut
             sub2, ident2, fid2 = rig.IMPACTS[script]; at = cut + fximpact.LATE; made = fx.get(sub2, fximpact.build) if isinstance(fx, dict) else fximpact.build
-            struck = made(pak, sub2, epak(sub2), os.path.join(os.path.dirname(out), '%04d.bin' % fid2))
-            shown = shown + [(at, ident2, fximpact.PLACE)]; blast = None      # DCB's burst stands for the game's own; its plain hit and the sound stay
+            with fximpact.swapped(fximpact, **getattr(rig, 'STRUCK', {})):      # the rig's own of fximpact's: its size, its place, FRONT
+                struck = made(pak, sub2, epak(sub2), os.path.join(os.path.dirname(out), '%04d.bin' % fid2)); place = fximpact.PLACE
+            shown = shown + [(at, ident2, place)]; blast = None      # DCB's burst stands for the game's own; its plain hit and the sound stay
             hit = max(hit, fximpact.LATE + (struck['hit'] or 0))      # the target reacts when DCB's does, no sooner after the cut than the game's own
             flashes = list(flashes) + [(t + at, *more) for t, *more in struck['flashes']]
             late = lambda rows: [(t + at, *more) for t, *more in rows]
