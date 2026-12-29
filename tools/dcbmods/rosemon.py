@@ -8,7 +8,7 @@ pose on their parent, and the feet are stood where DCB's are (DW3's legs are lon
 the world whatever the hand does, and it and the thorn leave while DCB's own whip and spear, effects in the same hands, are shown (OWN).
 The camera is DCB's the same way round as the model, which the game stands turned half round (frames, as omnimon.py's)."""
 import sys
-import dcb2dw3 as D, dcbattacks, dcbcamera, fximpact, fxrun, fxwave, rigfit, todcbm, wg_fx
+import dcb2dw3 as D, dcbattacks, dcbcamera, dcbsounds, fximpact, fxrun, fxwave, rigfit, todcbm, wg_fx
 
 SOURCE, DCB = 1739, '172'    # DW3's model file (the fighters' file, 460, gives it to Digimon 144 alone: no enemy uses it) and DCB's F entry
 BONES, SCRIPTS = 66, 67      # the file's entries: the bone list (FighterInfo's model_entry) and the action scripts
@@ -27,12 +27,11 @@ FLOOR = 0                    # DCB's floor is its y 0, and DW3's
 MOTIONS = {62: (1, 20000), 63: (2, 21000), 64: (3, 22000)}
 SIGNATURES = {18: (62, 1, 1), 19: (63, 2, 1), 20: (64, 3, 1)}      # Thorn Whipping, Rose Spear, Fascination
 BLAST = {18: None, 19: None, 20: None}      # no burst of the game's own: IMPACTS has DCB's
-# DCB's effect sounds -> DW3's battle sound (id, time) nearest in length, attack and pitch (each one's samples measured: DCB's bank SE0 against
-# the port's data/sounds): the whip drawn and the spear's glint (89), the lashes (129, 102), the spear's hum (72), its thrust (86) and burst (131,
-# 133), Fascination's swell (91) and rings (98), and over the Digimon that is hit the lashes (86, 133), the spear (139, 133) and the hearts (98, 102).
-# The clips' own keys (dcbattacks.keyed) play 86 again, six times in Thorny Whipping and once in Rose Spear, and 84 once in Rose Spear
-SOUNDS = {72: (24, 0), 84: (27, 0), 86: (57, 0), 89: (30, 0), 91: (33, 0), 98: (39, 0), 102: (29, 0), 129: (32, 0), 131: (61, 0), 133: (51, 0), 139: (45, 0)}
-LOOPS = {}                   # none of them is a loop in DCB's bank
+# DCB's sounds go by the Megas' table, cut where DCB cuts them (dcbsounds.py): the whip drawn and the spear's glint (89), the lashes (129, 102),
+# the spear's hum (72), its thrust (86) and burst (131, 133), Fascination's swell (91) and rings (98), and over the Digimon that is hit the
+# lashes (86, 133), the spear (139, 133) and the hearts (98, 102). The clips' own keys (dcbattacks.keyed) play 86 again, six times in Thorny
+# Whipping and once in Rose Spear, and 84 once in Rose Spear
+HEARD = dcbsounds.heard
 # script -> (DCB effect script and E pak, the effect model's id in the port, its file)
 EFFECTS = {18: (1102, 493, 7163), 19: (1103, 494, 7164), 20: (1104, 495, 7165)}
 # and the same for DCB's second script of each attack (skills[1]), the one of the Digimon that is hit: played over the target (fximpact.py)

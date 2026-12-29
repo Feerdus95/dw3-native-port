@@ -91,7 +91,7 @@ def extract(disc, wanted, tmp):
                 f.write(data)
 
 
-VERSION = 6     # wg_install.c's WG_VERSION: raise both when the files made here change
+VERSION = 7     # wg_install.c's WG_VERSION: raise both when the files made here change
 
 
 def make(disc, data, tmp, name, model, pak):

@@ -10,7 +10,7 @@ the ankle, is fitted with its shin each to its own part of the piece.
 build() also has the effect models made beside OUT (7169-7171.bin, and 7172-7174.bin for what DCB plays over the one that is hit) with
 fxlaws.py's laws, which these scripts need."""
 import math, sys
-import dcb2dw3 as D, dcbattacks, dcbcamera, dcbfx, fxface, fximpact, fxlaws, rigfit, todcbm, wg_fx
+import dcb2dw3 as D, dcbattacks, dcbcamera, dcbfx, dcbsounds, fxface, fximpact, fxlaws, rigfit, todcbm, wg_fx
 from wargreymon import lead
 
 SOURCE, DCB = 508, '182'     # DW3's model file (the fighters' file, 460, gives it to Digimon 230 alone: no enemy uses it) and DCB's F entry
@@ -29,14 +29,12 @@ ORIGIN = (0, 0, 0)             # DCB's own origin is the fighter's spot (dcbatta
 MOTIONS = {62: (1, 20000), 63: (2, 21000), 64: (3, 22000)}
 SIGNATURES = {18: (62, 1, 1), 19: (63, 2, 1), 20: (64, 3, 1)}      # X-Scissor Claw, Grand Darkness, Z Black Hole
 BLAST = {18: None, 19: None, 20: None}      # no burst of the game's own on the hit: DCB's second scripts stand for it (IMPACTS)
-# DCB's effect sounds -> DW3's battle sound (id, time) nearest in length, attack and pitch (each one's samples measured: DCB's bank SE0 against
-# the port's data/sounds): the swell (97), the blast (66) and its long tail (72), the two explosions (144, the same samples as DW3's 65, and
-# 141, which DCB plays with it), the slash (140), the crack (131), the pulse Z Black Hole repeats (103), its burst (105) and the hit's snap (139).
-# Of the sounds the clips' own keys play (dcbattacks.keyed), 112 (twice in Z Black Hole, 6 ticks before each slash) and 0 (once in X-Scissor Claw)
-SOUNDS = {0: (21, 0), 112: (51, 0), 97: (38, 0), 66: (20, 0), 72: (24, 0), 144: (65, 0), 141: (65, 0), 140: (30, 0), 131: (61, 0), 103: (44, 0), 105: (56, 0), 139: (60, 0)}
-# what DCB holds on a voice -> DW3's looping sound, held as long: X-Scissor Claw's rumble, Grand Darkness's swell, Z Black Hole's hum (111 is no
-# loop in DCB's bank, but 588 ticks long and stopped after 118)
-LOOPS = {95: 36, 107: 35, 111: 47}
+# DCB's sounds go by the Megas' table, cut where DCB cuts them (dcbsounds.py): the swell (97), the blast (66) and its long tail (72), the two
+# explosions (144 and 141, which DCB plays with it), the slash (140), the crack (131), the pulse Z Black Hole repeats (103), its burst (105)
+# and the hit's snap (139); the clips' own keys (dcbattacks.keyed) play 112 (twice in Z Black Hole, 6 ticks before each slash) and 0 (once in
+# X-Scissor Claw). What DCB holds on a voice is a loop here: X-Scissor Claw's rumble (95), Grand Darkness's swell (107), Z Black Hole's hum
+# (111: no loop in DCB's bank, but 588 ticks long and stopped after 118)
+HEARD = dcbsounds.heard
 # script -> its flashes' colour, as DCB's fades: the purple X-Scissor Claw's hit fades to, and for Grand Darkness one for its five (yellow, pink
 # and white over the attacker, orange twice over the one that is hit: their mean)
 FLASH = {18: (100, 10, 200), 19: (255, 168, 148)}

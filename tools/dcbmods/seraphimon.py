@@ -4,7 +4,7 @@ As phoenixmon.py: the disc's model file (1104) is kept and added to, three motio
 DCB's camera, the effect models (7157-7159.bin) and the ones DCB plays over the Digimon that is hit (7160-7162.bin) beside OUT. DW3 drew its
 Seraphimon anew and hangs it another way (rigtree.py), and DCB's scripts steer their effects as they go (fxlive.py)."""
 import sys
-import dcbattacks, dcbcamera, fximpact, fxlive, rigtree
+import dcbattacks, dcbcamera, dcbsounds, fximpact, fxlive, rigtree
 from fximpact import swapped
 
 SOURCE, DCB = 1104, '184'    # DW3's model file (the fighters' file, 460, gives it to Digimon 214 alone: no enemy uses it) and DCB's F entry
@@ -25,11 +25,10 @@ FLOOR = -515                 # the height DCB's floor goes to at the pelvis and 
 MOTIONS = {62: (1, 20000), 63: (2, 21000), 64: (3, 22000)}
 SIGNATURES = {18: (62, 1, 1), 19: (63, 2, 1), 20: (64, 3, 1)}      # Seventh Heaven, Rising Halo, Divine Breaker
 BLAST = {18: None, 19: None, 20: None}      # no burst of the game's own: DCB's effect over the one that is hit stands for it
-# DCB sound -> (DW3 sound, 0), each measured against the fight's bank (length, envelope, pitch): 144 is the same recording as DW3's 65, and
-# 82 as its 25. 82 and 0 are the clips' own, played by their keys (dcbattacks.keyed): 82 three or four times an attack, 0 once in Divine Breaker
-SOUNDS = {0: (21, 0), 72: (24, 0), 82: (25, 0), 83: (26, 0), 88: (34, 0), 89: (30, 0), 91: (33, 0), 92: (64, 0), 97: (38, 0), 102: (29, 0), 103: (44, 0), 106: (46, 0),
-          131: (61, 0), 133: (51, 0), 141: (49, 0), 142: (24, 0), 144: (65, 0)}
-LOOPS = {100: 47}            # the loop DCB holds on a voice -> DW3's looping sound, held as long: the hum of Rising Halo's pillar over the one it hits
+# DCB's sounds go by the Megas' table, cut where DCB cuts them (dcbsounds.py). 82 and 0 are the clips' own, played by their keys
+# (dcbattacks.keyed): 82 three or four times an attack, 0 once in Divine Breaker; 100 is the hum of Rising Halo's pillar over the one it hits,
+# a loop; Divine Breaker plays 88 and 103 on a voice each every 20 ticks, each cutting the last
+HEARD = dcbsounds.heard
 # script -> (DCB effect script and E pak, the effect model's id in the port, its file)
 EFFECTS = {18: (1138, 487, 7157), 19: (1139, 488, 7158), 20: (1140, 489, 7159)}
 # and the same for DCB's second script of each attack (skills[1]), the one of the Digimon that is hit: played over the target (fximpact.py)

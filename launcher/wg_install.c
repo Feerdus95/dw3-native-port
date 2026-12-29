@@ -16,7 +16,7 @@ static const struct { const char *url, *sha256; } PYTHON[2] = {
 };
 
 /* install.py's VERSION: files made by an older converter lack it and are offered again */
-#define WG_VERSION 6
+#define WG_VERSION 7
 
 static SDL_Thread *s_thread;
 static SDL_AtomicInt s_done;

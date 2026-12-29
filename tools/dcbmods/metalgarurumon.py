@@ -7,7 +7,7 @@ bones 18-23 are its own techniques' pieces (hidden in its idle): DCB's rig has n
 build() has the effect models made beside OUT (7151-7153.bin, and 7154-7156.bin for what DCB plays over the one that is hit) with the laws
 their scripts need besides Phoenixmon's (fxmodes.py)."""
 import contextlib, math, sys
-import dcb2dw3 as D, dcbattacks, dcbcamera, dcbfx, fxflock, fximpact, fxmodes, fxparts, fxrun, rigfit, todcbm, wg_fx
+import dcb2dw3 as D, dcbattacks, dcbcamera, dcbfx, dcbsounds, fxflock, fximpact, fxmodes, fxparts, fxrun, rigfit, todcbm, wg_fx
 
 SOURCE, DCB = 550, '174'     # DW3's model file (the fighters' file, 460, gives it to Digimon 196 alone: no enemy uses it) and DCB's F entry
 BONES, SCRIPTS = 51, 39      # the file's entries: the bone list (FighterInfo's model_entry) and the action scripts
@@ -22,12 +22,9 @@ FLOOR = 0                    # DCB's floor is its y 0, and the paws stand on it 
 MOTIONS = {62: (1, 20000), 63: (2, 21000), 64: (3, 22000)}
 SIGNATURES = {18: (62, 1, 1), 19: (63, 2, 1), 20: (64, 3, 1)}      # Metal Wolf Claw, Garuru Tomahawk, Giga Cross Freezer
 BLAST = {18: None, 19: None, 20: None}      # DCB's own effects over the one that is hit stand for the game's burst (IMPACTS)
-# DCB's effect sounds -> DW3's battle sound (id, time) nearest in length, attack and pitch (each one's samples measured: DCB's bank SE0 against
-# the port's data/sounds). Phoenixmon's for the five it shares (66, 70, 89, 141, 142); 144 is 65 bar for bar. The claw's charge (84), its crack
-# (89, 103) and the beam (66, 92, 105); over the one that is hit the ice forming (101) and breaking (139), the missile coming (91)
-SOUNDS = {66: (20, 0), 70: (23, 0), 84: (27, 0), 89: (30, 0), 91: (39, 0), 92: (64, 0), 101: (42, 0), 103: (44, 0), 105: (45, 0), 139: (60, 0),
-          141: (65, 0), 142: (64, 0), 144: (65, 0)}
-LOOPS = {}                   # none of these scripts holds a looping sound on a voice
+# DCB's sounds go by the Megas' table, cut where DCB cuts them (dcbsounds.py): the claw's charge (84), its crack (89, 103) and the beam (66,
+# 92, 105); over the one that is hit the ice forming (101) and breaking (139), the missile coming (91) and the explosions (141, 142, 144)
+HEARD = dcbsounds.heard
 # script -> (DCB effect script and E pak, the effect model's id in the port, its file)
 EFFECTS = {18: (1108, 481, 7151), 19: (1109, 482, 7152), 20: (1110, 483, 7153)}
 # and the same for DCB's second script of each attack (skills[1]), the one of the Digimon that is hit: played over the target (fximpact.py)

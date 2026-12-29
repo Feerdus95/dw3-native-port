@@ -68,7 +68,7 @@ def late(events, steps=1, turned=()):
     for i, r in made.items():      # a fading model: a darker copy for each later part of its fade, with all that happens to it
         fade = 256 // max(abs(r.get('speed', 0)), 1)
         if steps < 2 or i in again or not r.get('period') or not 69 <= r['mode'] <= 75 or not any(e[2] == i and e[3] == 'model' for e in out): continue
-        mine = [e for e in out if e[2] == i]; r['show'] = (0, r['period'] + fade // steps)
+        mine = [e for e in out if e[2] == i and e[1] not in ('sound', 'voice', 'unvoice', 'anim')]; r['show'] = (0, r['period'] + fade // steps)
         for n in range(1, steps):
             dark = dict(r, brightness=r.get('brightness', 255) * (steps - n) // steps, show=(r['period'] + fade * n // steps, r['period'] + fade * (n + 1) // steps))
             out += [(t, ev, i + 1000 * n, kind, dark if q is r else q) for t, ev, _, kind, q in mine]

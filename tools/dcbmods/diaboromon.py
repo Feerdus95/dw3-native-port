@@ -5,7 +5,7 @@ scripts (18, 19, 20) with DCB's camera; its own signature (script 11, technique 
 hangs the chest and the hips from nothing, side by side, where DCB hangs the chest's from the hips: transfer() gives DW3's second root its twin's
 place in the world. The effect models (7175-7177.bin, and 7178-7180.bin for what DCB plays over the one that is hit) are fxdiabo.py's."""
 import sys
-import dcbattacks, dcbcamera, fximpact
+import dcbattacks, dcbcamera, dcbsounds, fximpact
 
 SOURCE, DCB = 1057, '179'    # DW3's model file (the fighters' file, 460, gives it to Digimon 151 alone: no enemy uses it) and DCB's F entry
 BONES, SCRIPTS = 48, 49      # the file's entries: the bone list (FighterInfo's model_entry) and the action scripts
@@ -18,16 +18,12 @@ FLOOR = 0                    # DCB's floor is its y 0, where both games stand it
 MOTIONS = {62: (1, 20000), 63: (2, 21000), 64: (3, 22000)}
 SIGNATURES = {18: (62, 1, 1), 19: (63, 2, 1), 20: (64, 3, 1)}      # Inferno Missile, Tentacle Bug, Lost Paradise
 BLAST = {18: None, 19: None, 20: None}      # no burst of the game's own on the hit: IMPACTS has DCB's
-# DCB's effect sounds -> DW3's battle sound (id, time) nearest in length, attack and pitch (each one's samples measured: DCB's bank SE0 against
-# the port's data/sounds). Inferno Missile's: the shots (0), the swell (72), the crack (89) and the barrage (66, 67, 88); Tentacle Bug's crack
-# and its sting (131); Lost Paradise's waves (97, 140, 141) and its end (142); and over the Digimon that is hit Inferno Missile's whistle (91)
-# and explosions (66, 70, 141, 144, with 142 on a voice) and Tentacle Bug's thud (82), snap (133) and sting. The clips' own keys
-# (dcbattacks.keyed) play 0 and 82 again, once each, and 84 twice in Lost Paradise
-SOUNDS = {0: (21, 0), 72: (24, 0), 89: (30, 0), 66: (20, 0), 67: (21, 0), 88: (46, 0), 131: (61, 0), 97: (38, 0), 140: (30, 0), 141: (65, 0),
-          142: (64, 0), 91: (39, 0), 70: (23, 0), 144: (65, 0), 82: (25, 0), 133: (32, 0), 84: (27, 0)}
-# the loops DCB holds on a voice -> DW3's looping sound, held as long: Lost Paradise's rising roar. Its hum under it (99, Phoenixmon's 40) is
-# left out: the game plays one timed sound a script
-LOOPS = {107: 35}
+# DCB's sounds go by the Megas' table, cut where DCB cuts them (dcbsounds.py). Inferno Missile's: the shots (0), the swell (72), the crack (89)
+# and the barrage (66, 67, 88); Tentacle Bug's crack and its sting (131); Lost Paradise's waves (97, 140, 141), its end (142) and its two loops
+# at once, the rising roar (107) and the hum under it (99); and over the Digimon that is hit Inferno Missile's whistle (91) and explosions (66,
+# 70, 141, 144, with 142 on a voice that is stopped) and Tentacle Bug's thud (82), snap (133) and sting. The clips' own keys (dcbattacks.keyed)
+# play 0 and 82 again, once each, and 84 twice in Lost Paradise
+HEARD = dcbsounds.heard
 # script -> its flashes' colour where a flash has none of its own: fxdiabo.flashes gives each one DCB's (Inferno Missile's blink and red,
 # Tentacle Bug's pink and the orange over the one it hits, Lost Paradise's orange)
 FLASH = {18: (255, 0, 0), 19: (255, 128, 255), 20: (255, 150, 50)}

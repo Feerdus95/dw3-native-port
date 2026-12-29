@@ -136,7 +136,7 @@ def build(rig, src, pak, out, fx=None):
                      body_of(model, dcb, rig.TWIN, clips[clip], posed[m], wait[clip], k, shift))
             shown = [(0, ident)]; flashes = r['flashes']; sounds = r['sounds']; voices = r['voices']; cut = r['thrown'][1] if r['thrown'] else r['ticks']
         sounds = sounds + [(t, n) for t, n in keyed(pak, clip) if t < cut]      # the clip's own, while the attacker is in sight
-        blast = rig.BLAST[script]; sounds = heard(rig, sounds, voices, cut)
+        blast = rig.BLAST[script]; hear = getattr(rig, 'HEARD', heard); sounds = hear(rig, sounds, voices, cut)      # the Megas': dcbsounds.heard
         hit = fximpact.HIT; struck = None; ring = []
         if make and script in getattr(rig, 'IMPACTS', {}):      # DCB's other script, the struck one's: its effects over the target, started by the cut
             sub2, ident2, fid2 = rig.IMPACTS[script]; at = cut + fximpact.LATE; made = fx.get(sub2, fximpact.build) if isinstance(fx, dict) else fximpact.build
@@ -147,7 +147,7 @@ def build(rig, src, pak, out, fx=None):
             flashes = list(flashes) + [(t + at, *more) for t, *more in struck['flashes']]
             late = lambda rows: [(t + at, *more) for t, *more in rows]
             # a loop over the one that is hit is held as long as DCB holds it, past the hit: the hit's own sound plays over it then
-            more = heard(rig, late(struck['sounds']), late(struck['voices']), cut + hit + 20 * (hits - 1) + 120); sounds = sounds + more
+            more = hear(rig, late(struck['sounds' if hear is heard else 'plain']), late(struck['voices']), cut + hit + 20 * (hits - 1) + 120); sounds = sounds + more
             ring = [n for n in range(hits) if any(d > 0 and t <= cut + hit + 20 * n <= t + d for t, (_, d) in more)]
         parts += [b''] * (script + 1 - len(parts))
         parts[script] = dcbscript.build(m, cam, 0, hits, blast == 5, shown, flashes=flashes, sounds=sounds, cut=cut, blast=blast,

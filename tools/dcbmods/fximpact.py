@@ -151,5 +151,5 @@ def build(script_pak, sub, epak, out, k=None):
         r = wg_fx.build(script_pak, sub, epak, out, k, (0, 0, 0), (0, 0, 0), body)
     ev = run(script_pak, sub)
     r['hit'] = next((t + wg_fx.CLIP_AT for t, e, i, _, _ in ev if e == 'anim' and i == 4), None)
-    r['sounds'] = sorted(r['sounds'] + [(t, i) for t, i, _ in r['voices']])
+    r['plain'] = r['sounds']; r['sounds'] = sorted(r['sounds'] + [(t, i) for t, i, _ in r['voices']])      # plain: in the script's order (dcbsounds.heard)
     return r

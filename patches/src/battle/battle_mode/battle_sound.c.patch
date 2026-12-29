@@ -13,3 +13,35 @@
      switch (index) {
      default:
          id = FIGHTSTG_battleSounds[index];
+@@ -76,3 +82,31 @@
+     task->time = time;
+     return task;
+ }
++
++#ifdef NATIVE
++/* A held sound's end when its script ends first: keyed off, not left ringing */
++static void nativeEndHeldSound(BattleSound *task) {
++    if (task->time > 0) {
++        SOUND.keyOff(task->sound, task->voice);
++    }
++    destroyTask((Task *)task);
++}
++
++/* A Card Battle attack's sound (the script's time -1 - TIME: tools/dcbmods/dcbsounds.py): it plays beside whatever else the script
++   holds, never dropped, and with a TIME it is keyed off after it by a task of its own, as Card Battle cuts a voice that it stops or
++   plays again; up to NATIVE_HELD_SOUNDS of them at once, and one more plays to its end. The game's own scripts have no such time */
++void FIGHTSTG_nativeHoldSound(BattleScriptChildren *children, s32 sound, s32 time) {
++    s32 i;
++
++    for (i = 0; time > 0 && i < NATIVE_HELD_SOUNDS; i++) {
++        if (children->nativeSounds[i] == NULL) {
++            children->nativeSounds[i] = FIGHTSTG_playBattleSound(sound, time);
++            if (children->nativeSounds[i] != NULL) {
++                children->nativeSounds[i]->destroy = nativeEndHeldSound;
++            }
++            return;
++        }
++    }
++    FIGHTSTG_playBattleSound(sound, 0);
++}
++#endif

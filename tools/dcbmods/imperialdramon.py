@@ -6,7 +6,7 @@ DCB's Imperialdramon (F/181) is the Dragon Mode: four legs, two wings of three f
 (18, 19, 20) with DCB's camera; its own scripts (0-17) stay. build() also has the effect models made beside OUT: 7139-7141.bin, and
 7142-7144.bin for what DCB plays over the one that is hit. These scripts need more of DCB's laws than wg_fx.py has: fxlate.py."""
 import sys
-import dcbattacks, dcbcamera, fximpact, fxlate, fxrun
+import dcbattacks, dcbcamera, dcbsounds, fximpact, fxlate, fxrun
 from fximpact import swapped
 
 SOURCE, DCB = 503, '181'     # DW3's model file (the fighters' file, 460, gives it to Digimon 37 alone: no enemy uses it) and DCB's F entry
@@ -19,14 +19,11 @@ FLOOR = 0                    # DCB's floor is its y 0, and its Imperialdramon's 
 MOTIONS = {62: (1, 20000), 63: (2, 21000), 64: (3, 22000)}
 SIGNATURES = {18: (62, 1, 1), 19: (63, 2, 1), 20: (64, 3, 1)}      # Mega Fire, Eternal Zeal, Shining Blade
 BLAST = {18: None, 19: None, 20: None}      # DCB's own effect over the target stands for the game's burst (IMPACTS)
-# DCB's effect sounds -> DW3's battle sound (id, time) nearest in length, attack and pitch (each one's samples measured: DCB's bank SE0 against
-# the port's data/sounds; 83, 89, 97, 106, 141 and 142 as Phoenixmon's). Mega Fire: the breath drawn in (72, with 0), the fire lighting (83), its
-# hiss (88), its roar (92) and the blast (144); Eternal Zeal: the swell (97) and the explosions (141, 142, 144); Shining Blade: the roar (92), a
-# crack (89), the cut (131); over the one that is hit: a rising whine (91), the roar (106), a thud (82), the claws (133, 131) and Eternal Zeal's
-# rumble (94: a loop DCB holds 40 ticks after the hit, where dcbattacks.heard holds none: DW3's loop with that time)
-SOUNDS = {0: (21, 0), 72: (24, 0), 83: (26, 0), 88: (46, 0), 92: (64, 0), 144: (65, 0), 97: (38, 0), 141: (65, 0), 142: (64, 0), 89: (30, 0),
-          131: (61, 0), 91: (33, 0), 106: (64, 0), 82: (25, 0), 133: (32, 0), 94: (35, 40)}
-LOOPS = {99: 40}             # the loop DCB holds on a voice -> DW3's looping sound, held as long: Eternal Zeal's hum
+# DCB's sounds go by the Megas' table, cut where DCB cuts them (dcbsounds.py). Mega Fire: the breath drawn in (72, with 0), the fire lighting
+# (83), its hiss (88), its roar (92) and the blast (144); Eternal Zeal: the swell (97), the explosions (141, 142, 144) and its hum (99, a loop);
+# Shining Blade: the roar (92), a crack (89), the cut (131); over the one that is hit: a rising whine (91), the roar (106), a thud (82), the
+# claws (133, 131) and Eternal Zeal's rumble (94, a loop DCB holds 40 ticks after the hit)
+HEARD = dcbsounds.heard
 # script -> (DCB effect script and E pak, the effect model's id in the port, its file)
 EFFECTS = {18: (1129, 469, 7139), 19: (1130, 470, 7140), 20: (1131, 471, 7141)}
 # and the same for DCB's second script of each attack (skills[1]), the one of the Digimon that is hit: played over the target (fximpact.py)
