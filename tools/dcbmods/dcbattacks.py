@@ -43,6 +43,7 @@ def transfer(model, idle, dcb, A, twin, frame, k, shift):
     Phoenixmon has a smaller head, other legs) plus what DCB moves its own by. A size goes to the axes the bind turns it onto"""
     row = []
     for w, bone in enumerate(model['bones']):
+        if w not in twin: row.append(idle[w]); continue      # a part DCB's rig doesn't have stays as DW3's idle has it
         d = twin[w]; par = bone['parent']; Ap = A[par] if par >= 0 else EYE
         rot = todcbm.euler_zyx(rigfit.mul(rigfit.mul(Ap, D.mat_zyx(frame[d][1])), rigfit.tr(A[w])))
         if par < 0: pos = tuple(int(round(k * frame[d][0][a] + shift[a])) for a in range(3))

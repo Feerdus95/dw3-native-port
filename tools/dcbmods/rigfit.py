@@ -92,6 +92,8 @@ def bind(model, dcb, twin):
     Of the fits that tie, the smallest turn (a flat part fits turned over as well); a remade part takes its parent's A: its own rotation as it is"""
     eye = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]; A = [eye] * len(model['bones']); report = []; sizes = []
     for w, bone in enumerate(model['bones']):      # parents come first in DW3's list
+        if w not in twin:      # a part DCB's rig doesn't have (dcbattacks.transfer leaves it as its idle has it): its parent's A, for what hangs from it
+            A[w] = A[bone['parent']] if bone['parent'] >= 0 else eye; report.append((w, None, None, None, round(angle(A[w]), 1), False)); continue
         fits, size = match(dcb['bones'][twin[w]]['verts'], bone['verts']); best = fits[0][1]; own = best <= GOOD
         if own: A[w] = min((f for f in fits if f[1] <= best + TIE), key=lambda f: angle(f[0]))[0]; sizes.append(size)
         elif bone['parent'] >= 0: A[w] = A[bone['parent']]
