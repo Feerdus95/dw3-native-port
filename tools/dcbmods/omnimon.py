@@ -49,7 +49,7 @@ IMPACTS = {18: (2060, 478, 7148), 19: (2061, 479, 7149), 20: (2012, 480, 7150)}
 BURSTS = {1126: 16, 1127: 8, 1128: 1}, {2012: 2}      # wg_fx's and fximpact's, for these scripts: the lines of each of their streak effects
 FACING = (1128,), (2061,)    # and the scripts whose camera-facing rings are crossed discs
 MOST, STEPS, PAIR = 104, (2, 3, 4, 6, 8, 12), 4      # an effect file's bones at most (the most tried in the game), the ticks a mesh of sprites may stay, a trail's bone
-ORIGIN = (11280, 11282, 11283)      # the sprite sheets every sprite of these scripts draws from its origin (useOrigin 1)
+ANCHORED = (11280, 11282, 11283)      # the sprite sheets every sprite of these scripts draws from its origin (useOrigin 1)
 # mscd.py names the colours at 0xA4, 0xB0 and 0xC8 as it does the scripts' registers 0, 1 and 3 (fxrun.run puts a sine in 'r1'): the names they have
 # while a script runs, and the ones an effect is made with
 VARS = {0xA4: 'c0', 0xB0: 'c1', 0xC8: 'c3'}; COLOURS = {'c0': 'r0', 'c1': 'r1', 'c3': 'r3'}
@@ -151,7 +151,7 @@ def sprite_sheet(pak_path, page, sub=None, small=0, base=wg_fx.sprite_sheet):
         return pals, [bytes(wide)] * max(down, 0) + rows, wide
 
     with swapped(wg_fx, tim=tim): frames = base(pak_path, page, sub, small)
-    if sub not in ORIGIN: return frames
+    if sub not in ANCHORED: return frames
     return [f + struct.unpack_from('<2b', b, c[2] + 0x24 + 20 * n + 18) for n, f in enumerate(frames)]
 
 
