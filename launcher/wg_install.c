@@ -1,10 +1,12 @@
-/* The Digital Card Battle attacks (WarGreymon's, Phoenixmon's: include/native_dcb.h's rows), made from the player's own discs, all
-   of them from the one disc in one go: the port carries the converter (tools/dcbmods, shipped as converter/) and fetches Python's
-   embeddable package once to run it. Nothing of either game is shipped or downloaded. */
+/* The Digital Card Battle attacks (WarGreymon's, Phoenixmon's and the rest of include/native_dcb.h's rows), made from the player's own
+   discs, all of them from the one disc in one go: the port carries the converter (tools/dcbmods, shipped as converter/) and fetches
+   Python's embeddable package once to run it. Nothing of either game is shipped or downloaded. */
 #include <windows.h> /* before launcher.h, whose L and enums its headers would trip on */
 #include "launcher.h"
 #include "tools.h"
 #include "../include/native_dcb.h"
+
+_Static_assert(O_DIABOROMON - O_WARGREYMON == NATIVE_DCB_COUNT - 1, "an option a row of NATIVE_DCB (screens.c)");
 
 /* the 64-bit Python wherever Windows runs it: its maths rounds as on the machine the attacks were made and tried on. The 32-bit one
    (a few of the model's values off by a hair) is for the Windows that can't */
@@ -14,7 +16,7 @@ static const struct { const char *url, *sha256; } PYTHON[2] = {
 };
 
 /* install.py's VERSION: files made by an older converter lack it and are offered again */
-#define WG_VERSION 4
+#define WG_VERSION 5
 
 static SDL_Thread *s_thread;
 static SDL_AtomicInt s_done;
@@ -97,12 +99,12 @@ static int convert(void)
     if (code != 0) {
         native_log("%s on %s ended with %d (see wargreymon_install.log in the data folder)", script, s_image, code);
     }
-    if (code == 0) { /* kept, to make them again by itself when the converter changes */
+    if (code == 0 || code == 4) { /* kept, to make them again by itself when the converter changes (4: some Digimon's weren't made) */
         char path[1300];
         path_in_data(path, sizeof path, "wargreymon.disc");
         SDL_SaveFile(path, s_image, SDL_strlen(s_image));
     }
-    return code == 0 ? S_WG_DONE : code == 2 ? S_WG_NOT_DISC : S_WG_FAILED;
+    return code == 0 ? S_WG_DONE : code == 2 ? S_WG_NOT_DISC : code == 4 ? S_WG_SOME : S_WG_FAILED;
 }
 
 static int SDLCALL thread(void *unused)

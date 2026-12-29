@@ -79,8 +79,8 @@ static bool model_missing(int option)
         }
         return !npc;
     }
-    if (option == O_WARGREYMON || option == O_PHOENIXMON) {
-        return !wg_have_of(option == O_PHOENIXMON);
+    if (option >= O_WARGREYMON && option <= O_DIABOROMON) { /* options_list.h has them in the order of native_dcb.h's rows */
+        return !wg_have_of(option - O_WARGREYMON);
     }
     const bool agumon = data_has_file("custom/0499.bin"), veemon = data_has_file("custom/0526.bin");
     return (option == O_FIELD_MODEL3D && !data_has_file("custom/0499-field.bin")) || (option == O_CUSTOM_DIGIMONS && !agumon && !veemon) ||

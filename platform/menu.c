@@ -73,8 +73,9 @@ static int shown(int item) {
     if (item == O_FIELD_MODEL3D || item == O_FIELD_NPC3D) {
         return custom_have(item == O_FIELD_MODEL3D ? NATIVE_F3D_FID : 0);
     }
-    if (item == O_WARGREYMON || item == O_PHOENIXMON) {
-        return native_dcb_ready(item == O_WARGREYMON ? NATIVE_DCB_WARGREYMON : NATIVE_DCB_PHOENIXMON);
+    if (item >= O_WARGREYMON && item <= O_DIABOROMON) { /* options_list.h has them in the order of native_dcb.h's rows */
+        _Static_assert(O_DIABOROMON - O_WARGREYMON == NATIVE_DCB_COUNT - 1, "an option a row of NATIVE_DCB");
+        return native_dcb_ready(item - O_WARGREYMON);
     }
     return item != O_UP_MODE || g_fsr >= 2;
 }
@@ -434,7 +435,14 @@ static void change(int item, int dir) {
     case O_CUSTOM_AGUMON:
     case O_CUSTOM_VEEMON:
     case O_WARGREYMON:
-    case O_PHOENIXMON: native_files_changed(); break;
+    case O_PHOENIXMON:
+    case O_IMPERIALDRAMON:
+    case O_OMNIMON:
+    case O_METALGARURUMON:
+    case O_SERAPHIMON:
+    case O_ROSEMON:
+    case O_GRANKUWAGAMON:
+    case O_DIABOROMON: native_files_changed(); break;
     case O_SHARPEN: g_sharpen = SDL_clamp(g_sharpen + (dir < 0 ? -1 : 1), 0, 10); break;
     case G_PRESET: { /* from Custom: right to the first, left to the last */
         int p = preset(), i;

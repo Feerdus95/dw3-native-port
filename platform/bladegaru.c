@@ -106,7 +106,7 @@ const uint8_t *bladegaru_file(int fid, long *size) {
             int donor_prepared = native_launch_generated_source(mg_fid);
 
             bgsize = native_read_raw(bg_fid, &bg);
-            mgsize = native_read_raw(mg_fid, &mg);
+            mgsize = native_dcb_read_disc(mg_fid, &mg); /* the disc's: not MetalGarurumon's with its Digital Card Battle attacks */
             model = bladegaru_build_model(bg, bgsize, mg, mgsize, &model_size);
             s_launch_ready = model != NULL && donor_prepared;
             free(bg);
