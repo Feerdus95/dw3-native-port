@@ -3,6 +3,7 @@
 -> [(tick, event, effect id or number, kind, registers)] with event: create, on, off, start (the live effect reinitialised with the
 registers), sound, voice (a sound on a voice of its own, the event's kind), unvoice, anim. Registers persist between creations, as in the game; a creation's copy is what the effect is made with."""
 import os, random, re, struct, sys
+import math
 import mscd, pak
 
 OPS = {'=': lambda a, b: b, '+=': lambda a, b: a + b, '-=': lambda a, b: a - b, '*=': lambda a, b: a * b,
@@ -40,6 +41,8 @@ def run(path, sub, limit=20000):
             elif name == 'soundVoice': out.append((tick, 'voice', val(args[1]), val(args[0]), None))      # a sound held on a voice (the kind) until stopVoice
             elif name == 'stopVoice': out.append((tick, 'unvoice', val(args[0]), None, None))
             elif name == 'playAnim': out.append((tick, 'anim', val(args[0]), None, None))
+            elif name in ('sin', 'cos'):      # register 1 = PARAM(0) times the sine of PARAM(1), 4096 a turn (sug_effect_script.c, event 12)
+                regs['r1'] = int(int(4096 * getattr(math, name)(math.tau * val(args[1]) / 4096)) * val(args[0]) / 4096)
             elif name == 'loadSprite': out.append((tick, 'sprite', [val(a) for a in args], None, None))
             continue
         m = re.match(r'(\S+) (=|\+=|-=|\*=|/=|%=|= rand%) (\S+)$', s)
