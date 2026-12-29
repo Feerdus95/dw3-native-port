@@ -4,6 +4,7 @@
 registers), sound, voice (a sound on a voice of its own, the event's kind), unvoice, anim. Registers persist between creations, as in the game; a creation's copy is what the effect is made with."""
 import os, random, re, struct, sys
 import mscd, pak
+import math
 
 OPS = {'=': lambda a, b: b, '+=': lambda a, b: a + b, '-=': lambda a, b: a - b, '*=': lambda a, b: a * b,
        '/=': lambda a, b: int(a / b) if b else 0, '%=': lambda a, b: a - int(a / b) * b if b else 0, '= rand%': lambda a, b: RAND.randrange(abs(b)) if b else 0}
@@ -41,6 +42,8 @@ def run(path, sub, limit=20000):
             elif name == 'stopVoice': out.append((tick, 'unvoice', val(args[0]), None, None))
             elif name == 'playAnim': out.append((tick, 'anim', val(args[0]), None, None))
             elif name == 'loadSprite': out.append((tick, 'sprite', [val(a) for a in args], None, None))
+            elif name in ('sin', 'cos'):      # register 1 = the first x the sine or cosine of the second, 4096 a turn (rsin, rcos)
+                regs[mscd.reg(1)] = int(round(4096 * getattr(math, name)(val(args[1]) * math.tau / 4096)) * val(args[0]) / 4096)
             continue
         m = re.match(r'(\S+) (=|\+=|-=|\*=|/=|%=|= rand%) (\S+)$', s)
         if m: a, op, v = m.groups(); regs[a] = OPS[op](regs.get(a, 0), val(v))
