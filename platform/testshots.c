@@ -19,6 +19,7 @@
 #define GAP 12   /* vsyncs without an update of the script: it is gone */
 
 int VSync(int mode); /* etc.c */
+void testprof_frame(void); /* testprof.c */
 
 static const char *s_dir;
 static int s_read, s_want = -1, s_raw, s_every = 4, s_width = 640, s_hud = 1;
@@ -141,6 +142,7 @@ void testshots_present(void) {
     int now, tick;
 
     native_measure(); /* DW3_MEASURE's own setup, from the first frame (testmeasure.c) */
+    testprof_frame();
     if (s_phase == 0) {
         return;
     }
