@@ -36,7 +36,29 @@ int native_next_real(void); /* what the game draws now will be shown (fast forwa
 int native_real_time(void); /* the vsyncs shown, as the game counts time (etc.c) */
 extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (mods.c; FIGHTSTG stats.c patch) */
 extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's battle bugs put right (mods.c; STFGTREP growth.c and FIGHTSTG events.c, rolls.c, tech_action.c, first_tech.c, action_events.c patches) */
-/* extra_elements = 1 (mods.c; platform/elements.c): earth, light and nature, the species mod's, as elements of battle: 9, 10 and 11
+/* rules (mods.c; platform/rebalance.c): the Battle tab's one choice of battle rules, read at start. Two sets, alone or together:
+   the elements (extra_elements, below) and the rebalance, whose numbers the game's code reads here: the game's own while it is off */
+enum { NATIVE_RULES_DEFAULT, NATIVE_RULES_REBALANCE, NATIVE_RULES_DEFAULT_ELEMENTS, NATIVE_RULES_REBALANCE_ELEMENTS };
+extern int g_rules;
+extern int native_rebalance_active;
+void native_rules_start(void);
+void native_rebalance_setup(void); /* the game's engine/game/digimon.c (patched): its techniques */
+typedef struct NativeRebalanceTech {
+    short tech, dcb, slot; /* the game's technique while row DCB of native_dcb.h is on, or with 0 that row's SLOT-th */
+    const char *mod;       /* or a Digimon mod's, by its name */
+    short mp, power, element_power, effect_chance; /* -1: as it is */
+} NativeRebalanceTech;
+int native_rebalance_techs(void);
+const NativeRebalanceTech *native_rebalance_tech(int i);
+int native_rebalance_id(const NativeRebalanceTech *x);                  /* its technique, 0 while there is none */
+int native_rebalance_power(const NativeRebalanceTech *x, int elements); /* its power, less what the elements' table cuts */
+#define NATIVE_TURN_LEAST (native_rebalance_active ? 816 : 707)   /* a turn's wait: the faster side acts 1.5 times to 1 at most, not 2 */
+#define NATIVE_TURN_MOST (native_rebalance_active ? 1225 : 1414)
+#define NATIVE_HIT_SPEED (native_rebalance_active ? 16 : 8)       /* speed over the target's for a point of accuracy in 128 */
+#define NATIVE_SPIRIT_SHARE (native_rebalance_active ? 75 : 50)   /* magic: power x (SHARE x spirit / the target's + FIXED) / 100 */
+#define NATIVE_SPIRIT_FIXED (native_rebalance_active ? 25 : 50)
+#define NATIVE_TAMER_SPEED 2 /* % a rank of the Tamer's Speed skill with the rebalance: 3 without */
+/* extra_elements (rules with the elements; mods.c; platform/elements.c): earth, light and nature, the species mod's, as elements of battle: 9, 10 and 11
    as a technique has them (TechData.element). A fighter's resistances to them are kept beside its stats, which have no room: the
    game's code reads a resistance with NATIVE_RESIST and an element's look with NATIVE_LOOK, which are the game's own while it is off */
 extern int g_extra_elements;

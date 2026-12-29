@@ -134,7 +134,7 @@
  
  /* The index in DIGIMON_DATA of Digimon `id` (the first 52 entries are searched), or -1 */
  s32 findDigimon(s32 id) {
-@@ -127,9 +246,139 @@
+@@ -127,9 +246,171 @@
              return i;
          }
      }
@@ -215,6 +215,38 @@
 +    }
 +}
 +
++/* rules = rebalance (platform/rebalance.c): the costs, powers and chances of its table, for the techniques that are there. Over
++   every other setup (platform/main.c): a power the elements cut is cut by as much here */
++void native_rebalance_setup(void) {
++    s32 i;
++    s32 id;
++    s32 power;
++
++    for (i = 0; native_rebalance_active && i < native_rebalance_techs(); i++) {
++        const NativeRebalanceTech *x = native_rebalance_tech(i);
++        TechData *t;
++
++        id = native_rebalance_id(x);
++        if (id == 0) {
++            continue;
++        }
++        t = &TECHS[id - 1];
++        power = native_rebalance_power(x, native_elements_active);
++        if (x->mp >= 0) {
++            t->mp = x->mp;
++        }
++        if (power >= 0) {
++            t->power = power;
++        }
++        if (x->element_power >= 0) {
++            t->elementPower = x->element_power;
++        }
++        if (x->effect_chance >= 0) {
++            t->effectChance = x->effect_chance;
++        }
++    }
++}
++
 +/* The Digimon mods as partners' Digimon (native.h, platform/digimon_mods.c): each one's DIGIMON_DATA entry made from its template's
 +   (the growth tables of that Digimon) with the stats, resistances, status resistances and techniques of its manifest; its techniques
 +   (tech .. tech + 5) take their sprites and sounds from an existing technique, with cost, power and element of their own, and a
@@ -274,7 +306,7 @@
  /* The DIGIMON_DATA entry of Digimon `id`, or NULL */
  DigimonData *getDigimon(s32 id) {
      s32 index = findDigimon(id);
-@@ -139,3 +388,39 @@
+@@ -139,3 +420,39 @@
      }
      return NULL;
  }

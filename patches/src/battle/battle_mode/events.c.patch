@@ -1,6 +1,19 @@
 --- a/src/battle/battle_mode/events.c
 +++ b/src/battle/battle_mode/events.c
-@@ -292,6 +292,12 @@
+@@ -224,6 +224,12 @@
+ s32 FIGHTSTG_getEventDelay(u8 side, s32 kind) {
+     s32 delay;
+ 
++#ifdef NATIVE
++    /* rules = rebalance: a turn waits 816 to 1225, so the faster side acts 1.5 times to 1 at most (the game's 707 to 1414: 2) */
++    FIGHTSTG_eventDelays[0].min = NATIVE_TURN_LEAST;
++    FIGHTSTG_eventDelays[0].max = NATIVE_TURN_MOST;
++#endif
++
+     /* the match depends on each case having its own row and stats */
+     switch (kind) {
+     case 2: {
+@@ -292,6 +298,12 @@
      if (FIGHTSTG_eventDelays[kind].max != 0 && delay > FIGHTSTG_eventDelays[kind].max) {
          delay = FIGHTSTG_eventDelays[kind].max;
      }
@@ -13,7 +26,7 @@
      return delay;
  }
  
-@@ -475,6 +481,14 @@
+@@ -475,6 +487,14 @@
      entry->flags |= FIGHTER_POISONED;
  }
  
@@ -28,7 +41,7 @@
  /* Paralyzes side's active fighter (FIGHTER_PARALYZED) with a strength, and
     queues its end, which the strength puts off, or pushes back the one
     already queued */
-@@ -485,7 +499,11 @@
+@@ -485,7 +505,11 @@
      BattleFighter *entry;
  
      FIGHTSTG_events.funcs.statusStrength = strength;
@@ -40,7 +53,7 @@
      if (i >= 0) {
          FIGHTSTG_events.events[i].time = time;
      } else {
-@@ -513,7 +531,11 @@
+@@ -513,7 +537,11 @@
          time = FIGHTSTG_getEventDelay(side, 8);
      } else {
          FIGHTSTG_events.funcs.statusStrength = strength;
@@ -52,7 +65,7 @@
      }
      if (i >= 0) {
          FIGHTSTG_events.events[i].time = time;
-@@ -539,7 +561,11 @@
+@@ -539,7 +567,11 @@
      BattleFighter *entry;
  
      FIGHTSTG_events.funcs.statusStrength = strength;
@@ -64,7 +77,7 @@
      if (i >= 0) {
          FIGHTSTG_events.events[i].time = time;
      } else {
-@@ -567,7 +593,14 @@
+@@ -567,7 +599,14 @@
      s32 time;
  
      if (tech != 0) {

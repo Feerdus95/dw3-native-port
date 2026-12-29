@@ -1,4 +1,4 @@
-/* extra_elements = 1: earth, light and nature, which the species mod only names (ui_digimon.c: a Digimon's element by its nameId), as
+/* extra_elements (rules = default_elements or rebalance_elements): earth, light and nature, which the species mod only names (ui_digimon.c: a Digimon's element by its nameId), as
    elements of battle. A technique of one of them (TechData.element 9, 10 or 11: the species mod's 8, 9 and 10 plus one, as the game's
    own start at 2) is resisted by three values the game has no room for, worked out here each time a fighter's stats are (FIGHTSTG's
    stats.c, patched) and kept beside them:
@@ -74,7 +74,7 @@ void native_elements_start(void) {
 
     for (id = 1; id < 256 && !named; id++) named = native_species(id, &a, &e, &w) && e != 0;
     native_elements_active = g_extra_elements && named;
-    if (g_extra_elements && !named) native_log("extra_elements: off, no species mod names an element (data/mods/species)\n");
+    if (g_extra_elements && !named) native_log("rules: the elements are off, no species mod names an element (data/mods/species)\n");
 }
 
 /* PROVISIONAL: the game's element whose look a hit of ELEMENT takes when its technique brings none of its own (the stage of an

@@ -1,6 +1,21 @@
 --- a/src/battle/battle_mode/damage.c
 +++ b/src/battle/battle_mode/damage.c
-@@ -22,7 +22,11 @@
+@@ -2,6 +2,14 @@
+ 
+ #include "battle/battle_mode.h"
+ 
++#ifdef NATIVE
++#define SPIRIT_SHARE NATIVE_SPIRIT_SHARE /* rules = rebalance: 75 and 25, spirit weighs more */
++#define SPIRIT_FIXED NATIVE_SPIRIT_FIXED
++#else
++#define SPIRIT_SHARE 50
++#define SPIRIT_FIXED 50
++#endif
++
+ /* the element whose boost (FIGHTSTG_getElementBoost) weakens each one */
+ s32 FIGHTSTG_opposedElements[] = {
+     0, 0, 4, 2,
+@@ -22,7 +30,11 @@
      if (element == boost->element) {
          return value * boost->amount / 128;
      }
@@ -12,7 +27,7 @@
          return -(value * boost->amount / 256);
      }
      return 0;
-@@ -41,7 +45,14 @@
+@@ -41,7 +53,14 @@
  
      result += FIGHTSTG_getElementBoost(result, tech->element);
      if (tech->family >= FAMILY_FIRST) {
@@ -27,7 +42,7 @@
              result += result / 2;
          }
      } else {
-@@ -56,18 +67,39 @@
+@@ -56,18 +75,39 @@
          result += result * user->damageBonus / 64;
      }
      if (tech->element >= ELEMENT_FIRST) {
@@ -67,7 +82,7 @@
          if (result <= 0) {
              result = 0;
          }
-@@ -76,8 +108,8 @@
+@@ -76,8 +116,8 @@
          result = value * 5;
      }
  #if VERSION_EU || VERSION_JP
@@ -78,7 +93,16 @@
      }
  #endif
      return result;
-@@ -157,23 +189,46 @@
+@@ -147,7 +187,7 @@
+         enemy = FIGHTSTG_battle.state.active[1];
+         base = tech->power * BATTLE_SETUP.enemies[enemy].strength / 16;
+     }
+-    power = base * (user->stats[BATTLE_STAT_SPIRIT] * 50 / target->stats[BATTLE_STAT_SPIRIT] + 50) / 100;
++    power = base * (user->stats[BATTLE_STAT_SPIRIT] * SPIRIT_SHARE / target->stats[BATTLE_STAT_SPIRIT] + SPIRIT_FIXED) / 100;
+     if (power > base * 2) {
+         power = base * 2;
+     }
+@@ -157,23 +197,46 @@
      result = power;
      result += FIGHTSTG_getElementBoost(result, tech->element);
      if (tech->element >= ELEMENT_FIRST) {
@@ -125,7 +149,7 @@
          if (result <= 0) {
              result = 0;
          }
-@@ -182,8 +237,8 @@
+@@ -182,8 +245,8 @@
          result = power * 5;
      }
  #if VERSION_EU || VERSION_JP
@@ -136,7 +160,7 @@
      }
  #endif
      return result;
-@@ -294,8 +349,13 @@
+@@ -294,8 +357,13 @@
      return (value << 6) + stats->stats[BATTLE_STAT_WISDOM] * value / 8;
  #elif VERSION_EU || VERSION_JP
      result = (value << 6) + stats->stats[BATTLE_STAT_WISDOM] * value / 8;
@@ -152,7 +176,7 @@
      }
      return result;
  #endif
-@@ -318,8 +378,8 @@
+@@ -318,8 +386,8 @@
          value = fighter->maxHp * (RANDOM.next() % 5 + 4) / 128;
      }
  #if VERSION_EU || VERSION_JP
