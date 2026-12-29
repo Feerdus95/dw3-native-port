@@ -52,9 +52,14 @@ STRUCK = fximpact.LARGE      # they are made for the game's big enemies, and wha
 BURSTS = {1126: 16, 1127: 8, 1128: 1}, {2012: 2}      # wg_fx's and fximpact's, for these scripts: the lines of each of their streak effects
 PLAYED = (2012,)             # the scripts of the one that is hit whose models' clips are played by the machine: the ice that grows up to it and shuts it in
 GROWN = (1128,)              # and the attacker's: the ice that grows from the sword to the one that is hit
-# motion -> the ticks into the script of the one that is hit at which the first of the technique's two hits lands (the game's TECH_EFFECT_MULTI_HIT
-# with two hits: include/native_dcb.h). Double Shot's fire, when the last of its ten flames is lit; the ice's is the script's own, as DCB's
-TWICE = {64: 18}
+# Double Shot's two hits (the game's TECH_EFFECT_MULTI_HIT with two: include/native_dcb.h) land as far apart as its two shots leave Omnimon:
+# the fire is first seen 42 ticks before the ice (the game's pictures, ticks 198 and 240). That is the player's wish, NOT Card Battle's
+# times, which has the ice start for the one that is hit 28 ticks into its script, shut it in 72 later and break 40 after that, where its
+# only reaction is. Here the ice starts with the script (SOONER: a script of the one that is hit -> the ticks sooner and the model that
+# everything from its start on goes with, sounds and flash too; the flames and the loop's end stay), and TWICE is motion -> the ticks into
+# that script of the two hits: the ice's when it shuts (the flash), the fire's 42 before, the flames all lit; the ice breaks after, unhit
+SOONER = {2012: (28, 70)}
+TWICE = {64: (32, 74)}
 FACING = (1128,), (2061,)    # and the scripts whose camera-facing rings are crossed discs
 MOST, STEPS, PAIR = 104, (2, 3, 4, 6, 8, 12), 4      # an effect file's bones at most (the most tried in the game), the ticks a mesh of sprites may stay, a trail's bone
 ANCHORED = (11280, 11282, 11283)      # the sprite sheets every sprite of these scripts draws from its origin (useOrigin 1)
@@ -320,14 +325,24 @@ def struck(script_pak, sub, epak, out, base=fximpact.build, **more):
 
 def script_of(motion, *given, base=dcbscript.build, **more):
     """dcbscript.build for a technique of two hits (TWICE): the hit command for the first of them (1, 5: the one that is hit plays what its
-    first hit did), the game's hit over it and that hit's sound (98, over the loop: dcbattacks.heard) at its tick, before DCB's own. dcbscript.build has every hit 20 ticks after
-    the one before: the place is kept with a sound no script has, and the commands put there"""
+    first hit did), the game's hit over it and that hit's sound (98, over the loop: dcbattacks.heard) at its tick, and the last hit at its own. dcbscript.build
+    has every hit 20 ticks after the one before: the place is kept with a sound no script has, and the commands put there"""
     if motion not in TWICE: return base(motion, *given, **more)
-    mark = (0x7D01, 0x7D02); at = more['cut'] + fximpact.LATE + TWICE[motion]
-    raw = base(motion, *given, **dict(more, sounds=list(more.get('sounds', ())) + [(at, mark)]))
+    mark = (0x7D01, 0x7D02); first, last = (fximpact.LATE + t for t in TWICE[motion]); end = dcbscript.END
+    raw = base(motion, *given, **dict(more, hit=last, sounds=list(more.get('sounds', ())) + [(more['cut'] + first, mark)]))
     s = list(struct.unpack('<%dh' % (len(raw) // 2), raw)); i = next(i for i in range(len(s) - 2) if s[i:i + 3] == [10, *mark])
     s[i:i + 3] = [1, 5, 3, 0, 2, 0, 0, 32767, 10, 98, -1]
+    s[-len(end):] = [11, more['hit'] - last] + end      # the script as long as with the last hit where DCB has it: the ice breaks in it
     return struct.pack('<%dh' % len(s), *s)
+
+
+def sooner(script_pak, sub, still=None, base=fximpact.events):
+    """fximpact.events, a script of SOONER with its model started that many ticks sooner, and what the script does from there on with it"""
+    told = base(script_pak, sub, still)
+    if sub not in SOONER: return told
+    less, model = SOONER[sub]; t0 = next(t for t, ev, i, kind, _ in told if ev == 'on' and kind == 'model' and i == model)
+    goes = lambda t, ev, kind: ev != 'create' and (t > t0 or t == t0 and (ev in ('sound', 'voice') or kind == 'model'))
+    return sorted(((t - less if goes(t, ev, kind) else t, ev, i, kind, r) for t, ev, i, kind, r in told), key=lambda e: e[0])
 
 
 def build(src, pak, out, fx=wg_fx.build):
@@ -336,7 +351,7 @@ def build(src, pak, out, fx=wg_fx.build):
     HIDDEN.clear(); BODY.clear()
     ours = swapped(wg_fx, BURSTS={**wg_fx.BURSTS, **BURSTS[0]}, FACING=wg_fx.FACING + FACING[0], MOVING=wg_fx.MOVING + (71,), put=put, run=placed, ring_of=ring_of,
                    sprite_sheet=sprite_sheet, sprite_frame=sprite_frame, ribbons=ribbons, build=fitted(wg_fx.build))
-    theirs = swapped(fximpact, BURSTS={**fximpact.BURSTS, **BURSTS[1]}, FACING=fximpact.FACING + FACING[1], spec=spec, state=state, build=struck)
+    theirs = swapped(fximpact, BURSTS={**fximpact.BURSTS, **BURSTS[1]}, FACING=fximpact.FACING + FACING[1], spec=spec, state=state, build=struck, events=sooner)
     whole = wg_fx.build; sprites = swapped(fxflock, build=flock); lines = swapped(fxparts, streaks=fxspin.streaks); turns = swapped(dcbfx, state=law)
     rig = swapped(dcbattacks, load=load, transfer=transfer, body_of=body_of); view = swapped(dcbcamera, frames=frames)
     with swapped(D, load_dcb=load_dcb), swapped(rigfit, bind=bind), rig, view, swapped(fxrun, run=run), ours, theirs, sprites, lines, turns, swapped(dcbscript, build=script_of):
