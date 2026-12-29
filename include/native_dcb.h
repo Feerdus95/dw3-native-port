@@ -65,7 +65,8 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
           .element_power = 32, .family = DCB_K, .sound = 29, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
      }},
     /* Phoenixmon: its signature in the game (technique 100, which heals) is left as it is, and these three join it, weakest first.
-       Made from technique 78, a signature of fire magic. As in Digital Card Battle, Crimson Flame is the strong one and Life Force a
+       Made from technique 78, a signature of fire magic. As in Digital Card Battle, Crimson Flame is the strong one (here Starlight
+       Explosion, its other name: the game's own signature is called Crimson Flame already) and Life Force a
        weak hit that gives its user the HP it takes (the game's own drain: always, effect_chance 128, and all of the damage,
        effect_power 128). PROVISIONAL, the player's call: the levels (the game's signature comes at 90), the costs and the powers */
     {.id = NATIVE_PHOENIXMON, .name_id = 48, .model = 682, .effect = 463, .effect_file = 7133, .effects = 3, .techs = 3,
@@ -80,7 +81,7 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
                    "Raubt dem Gegner seine HP.", "Roba los HP del rival."},
           .level = 70, .from = 78, .script = NATIVE_PHOENIXMON_SCRIPT_LIFE, .mp = 50, .power = 240, .icon = 3, .element = 1,
           .element_power = 0, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = 8, .effect_chance = 128, .effect_power = 128, .hits = DCB_K},
-         {.name = "Crimson Flame",
+         {.name = "Starlight Explosion",
           .help = {"Scorch the foe in crimson fire.", "Embrase l'ennemi de feu pourpre.", "Avvolge il nemico nel fuoco.",
                    "Purpurrote Flammen aufs Ziel.", "Envuelve al rival en fuego rojo."},
           .level = 85, .from = 78, .script = NATIVE_PHOENIXMON_SCRIPT_FLAME, .mp = 110, .power = 600, .icon = 3, .element = 2,

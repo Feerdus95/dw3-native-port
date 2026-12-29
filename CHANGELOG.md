@@ -3,7 +3,8 @@
 ## Unreleased
 
 - **Phoenixmon's Digital Card Battle attacks** (Digimon tab; `phoenixmon_attacks`, on by default, shown only with their files):
-  Crimson Flare (level 50), Life Force (70, which gives Phoenixmon the HP it takes) and Crimson Flame (85) join the signature it
+  Crimson Flare (level 50), Life Force (70, which gives Phoenixmon the HP it takes) and Starlight Explosion (85, Digital Card Battle's
+  Crimson Flame under its other name, as the game's own signature has that one) join the signature it
   has in the game, which stays as it is, so it has four. The launcher's row that made WarGreymon's attacks is now *Get Card Battle
   attacks* and makes both Digimon's from the one disc; with WarGreymon's already made, it makes Phoenixmon's by itself from the
   disc used last time, or says "Update".
