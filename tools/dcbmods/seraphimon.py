@@ -25,8 +25,9 @@ FLOOR = -515                 # the height DCB's floor goes to at the pelvis and 
 MOTIONS = {62: (1, 20000), 63: (2, 21000), 64: (3, 22000)}
 SIGNATURES = {18: (62, 1, 1), 19: (63, 2, 1), 20: (64, 3, 1)}      # Seventh Heaven, Rising Halo, Divine Breaker
 BLAST = {18: None, 19: None, 20: None}      # no burst of the game's own: DCB's effect over the one that is hit stands for it
-# DCB sound -> (DW3 sound, 0), each measured against the fight's bank (length, envelope, pitch): 144 is the same recording as DW3's 65
-SOUNDS = {72: (24, 0), 83: (26, 0), 88: (34, 0), 89: (30, 0), 91: (33, 0), 92: (64, 0), 97: (38, 0), 102: (29, 0), 103: (44, 0), 106: (46, 0),
+# DCB sound -> (DW3 sound, 0), each measured against the fight's bank (length, envelope, pitch): 144 is the same recording as DW3's 65, and
+# 82 as its 25. 82 and 0 are the clips' own, played by their keys (dcbattacks.keyed): 82 three or four times an attack, 0 once in Divine Breaker
+SOUNDS = {0: (21, 0), 72: (24, 0), 82: (25, 0), 83: (26, 0), 88: (34, 0), 89: (30, 0), 91: (33, 0), 92: (64, 0), 97: (38, 0), 102: (29, 0), 103: (44, 0), 106: (46, 0),
           131: (61, 0), 133: (51, 0), 141: (49, 0), 142: (24, 0), 144: (65, 0)}
 LOOPS = {100: 47}            # the loop DCB holds on a voice -> DW3's looping sound, held as long: the hum of Rising Halo's pillar over the one it hits
 # script -> (DCB effect script and E pak, the effect model's id in the port, its file)

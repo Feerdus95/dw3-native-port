@@ -21,9 +21,10 @@ BLAST = {18: None, 19: None, 20: None}      # no burst of the game's own on the 
 # DCB's effect sounds -> DW3's battle sound (id, time) nearest in length, attack and pitch (each one's samples measured: DCB's bank SE0 against
 # the port's data/sounds). Inferno Missile's: the shots (0), the swell (72), the crack (89) and the barrage (66, 67, 88); Tentacle Bug's crack
 # and its sting (131); Lost Paradise's waves (97, 140, 141) and its end (142); and over the Digimon that is hit Inferno Missile's whistle (91)
-# and explosions (66, 70, 141, 144, with 142 on a voice) and Tentacle Bug's thud (82), snap (133) and sting
+# and explosions (66, 70, 141, 144, with 142 on a voice) and Tentacle Bug's thud (82), snap (133) and sting. The clips' own keys
+# (dcbattacks.keyed) play 0 and 82 again, once each, and 84 twice in Lost Paradise
 SOUNDS = {0: (21, 0), 72: (24, 0), 89: (30, 0), 66: (20, 0), 67: (21, 0), 88: (46, 0), 131: (61, 0), 97: (38, 0), 140: (30, 0), 141: (65, 0),
-          142: (64, 0), 91: (39, 0), 70: (23, 0), 144: (65, 0), 82: (25, 0), 133: (32, 0)}
+          142: (64, 0), 91: (39, 0), 70: (23, 0), 144: (65, 0), 82: (25, 0), 133: (32, 0), 84: (27, 0)}
 # the loops DCB holds on a voice -> DW3's looping sound, held as long: Lost Paradise's rising roar. Its hum under it (99, Phoenixmon's 40) is
 # left out: the game plays one timed sound a script
 LOOPS = {107: 35}
