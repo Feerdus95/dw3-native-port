@@ -1,6 +1,6 @@
 --- a/src/engine/game/stats.c
 +++ b/src/engine/game/stats.c
-@@ -1,6 +1,326 @@
+@@ -1,6 +1,329 @@
  #include "engine/game.h"
  #include "field/field_map.h"
  
@@ -13,6 +13,9 @@
 +static NativeTamerSave tamer; /* tamer_level's skills, kept with the option off */
 +
 +s32 native_tamer(s32 skill) {
++    if (skill == NTS_SPEED && native_rebalance_active) { /* rules = rebalance: 2% a rank, not the table's 3 */
++        return native_stats_wide ? tamer.ranks[skill] * NATIVE_TAMER_SPEED : 0;
++    }
 +    return native_stats_wide ? tamer.ranks[skill] * NATIVE_TAMER_SKILLS[skill].step : 0;
 +}
 +
@@ -327,7 +330,7 @@
  /* The partner id of party member `index` (its unlocked value - 3), or -1 */
  s32 getPartyPartner(u32 index) {
      if (index >= PARTY_SIZE) {
-@@ -22,15 +342,21 @@
+@@ -22,15 +345,21 @@
              return;
          }
          if (stat < STAT_HP) {
@@ -353,7 +356,7 @@
          }
      }
  }
-@@ -39,7 +365,11 @@
+@@ -39,7 +368,11 @@
  void addStat(s32 partner, u32 stat, s32 delta) {
      PartnerStats *d = &GAME.partners[partner].info;
      s16 *stats = d->stats;
@@ -365,7 +368,7 @@
  
      if (stat < STAT_COUNT) {
          stats += stat;
-@@ -48,15 +378,21 @@
+@@ -48,15 +381,21 @@
          if (value < 0) {
              *stats = 0;
          } else if (stat < STAT_HP) {
@@ -391,7 +394,7 @@
          }
      }
  }
-@@ -85,8 +421,8 @@
+@@ -85,8 +424,8 @@
              data = info->data.record;
              if (IS_WEAPON_TYPE(type)) {
                  out->fields.battle[0] += data->weapon.atk;
@@ -402,7 +405,7 @@
                  }
                  for (j = 0; j < 2; j++) {
                      stat = *(j + data->weapon.stats);
-@@ -97,8 +433,8 @@
+@@ -97,8 +436,8 @@
                  }
              } else if (IS_ARMOR_TYPE(type)) {
                  out->fields.battle[1] += data->armor.def;
@@ -413,7 +416,7 @@
                  }
                  for (j = 0; j < 2; j++) {
                      stat = *(j + data->armor.stats);
-@@ -117,8 +453,8 @@
+@@ -117,8 +456,8 @@
                  continue;
              }
              out->fields.battle[5] += data->weapon.charisma;
@@ -424,7 +427,7 @@
              }
          }
      }
-@@ -140,6 +476,9 @@
+@@ -140,6 +479,9 @@
              out->fields.battle[i] += EQUIP_SET_BONUSES[partner][i];
          }
      }
@@ -434,7 +437,7 @@
  }
  
  /* Adds an equipment bonus to a stat of computeStats' result (7 raises every battle stat) */
-@@ -151,25 +490,80 @@
+@@ -151,25 +493,80 @@
          for (i = 0; i < 6; i++) {
              value = p[i + 6] + delta;
              p[i + 6] = value;

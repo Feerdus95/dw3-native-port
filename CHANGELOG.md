@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+- **Battle rules, one choice of four** (Battle tab and the launcher; `rules`, read when the game starts): Default, Rebalance,
+  Default + elements and Rebalance + elements. It takes the place of the `extra_elements` switch, which an older `native.ini`
+  still turns into Default + elements. Card Battle's techniques, the added Digimon and the original's bug fixes keep their own
+  switches.
+- **Rebalance** (`rules = rebalance` or `rebalance_elements`), the simulator's set of that name:
+  - the faster side acts 1.5 times to the slower one's 1 at most (it was 2): a turn waits 816 to 1225, not 707 to 1414.
+  - a physical hit gains a point of accuracy in 128 for 16 of speed over the target's (it was 8).
+  - magic deals its power by 75% of the spirits' ratio and 25% fixed (it was 50 and 50): spirit weighs more.
+  - the Tamer's Speed skill adds 2% a rank (it was 3; its panel still says 3).
+  - 27 of the added techniques get new costs and powers: Card Battle's (Terra Force 320; Great Tornado 90 MP, 280; Mega Fire and
+    Starlight Explosion 560; Garuru Cannon 560; Double Shot 480; Transcendent Sword 640; Inferno Missile 180 MP, 640; Lost
+    Paradise knocks out 48 times in 128, not 80...), Agunimon's Pyro Tornado (80 MP, fire 32) and Flamedramon's Express Claw (120).
+  - with the elements too, a technique they give less power keeps the rebalance's cost and loses the same share of its power:
+    Shining Blade 280, Transcendent Sword 498, Divine Breaker 298, Rose Spear 242, X-Scissor Claw 611.
 - **Earth, light and nature as elements of battle** (Battle tab and the launcher; `extra_elements`, off by default). The species
   mod named them, and so far that was all. With the option, and the species mod on:
   - every Digimon resists them. An enemy takes its highest resistance of the game's seven for its own element, its lowest for one

@@ -316,14 +316,28 @@ fix_equip_stacking = 0
 # and steals.
 fix_original_bugs = 0
 
-# 1: earth, light and nature, the three elements the species mod names
-# (data/mods/species), count in battle. Every Digimon resists them by its
-# species: its own element most, the one that beats it least (light beats dark
-# and dark beats light; earth beats thunder and machine; nature beats water and
-# earth). 23 techniques
-# are of them (Solar Laser, Hand of Fate, Seven Heavens, Thorn Whipping, Maul
-# Attack...). Needs the species mod; nothing is added to the saves.
-extra_elements = 0
+# The battle rules, one of four sets (read when the game starts):
+#   default             the game's formulas
+#   rebalance           speed weighs less in turn order (the faster side acts
+#                       1.5 times to 1 at most, not 2) and in accuracy (16 of
+#                       speed a point, not 8), spirit more in magic (75% by the
+#                       spirits and 25% fixed, not 50 and 50), the Tamer's Speed
+#                       skill adds 2% a rank, and 27 of the added techniques
+#                       (Card Battle's, Pyro Tornado, Express Claw) get the
+#                       simulator's costs and powers
+#   default_elements    earth, light and nature, the three elements the species
+#                       mod names (data/mods/species), count in battle. Every
+#                       Digimon resists them by its species: its own element
+#                       most, the one that beats it least (light beats dark and
+#                       dark beats light; earth beats thunder and machine;
+#                       nature beats water and earth). 23 techniques are of
+#                       them (Solar Laser, Hand of Fate, Seven Heavens, Thorn
+#                       Whipping, Maul Attack...). Needs the species mod:
+#                       without it this is default
+#   rebalance_elements  both
+# Nothing is added to the saves. An older file's extra_elements = 1 is read as
+# default_elements while there is no rules line.
+rules = default
 
 # 1: every failed steal (Picking Claw, Snapping Claw) against a kind of enemy
 # adds 1% to the next try against it, until a steal works. Kept in memory only:

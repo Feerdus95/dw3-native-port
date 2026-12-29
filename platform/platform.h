@@ -304,7 +304,8 @@ extern int g_save_anywhere; /* save_anywhere = 1: a SAVE row in the field menu (
 extern int g_save_from_menu;
 extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (mods.c) */
 extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's battle bugs put right (mods.c) */
-extern int g_extra_elements; /* extra_elements = 1: earth, light and nature as elements of battle (mods.c, elements.c) */
+extern int g_rules; /* rules: the battle rules' set, 0 to 3 (native.h; mods.c, rebalance.c) */
+extern int g_extra_elements; /* rules with the elements: earth, light and nature as elements of battle (mods.c, elements.c) */
 extern int g_gym_roulette;
 extern int g_encounter_rate, g_always_drop, g_gym_always_works, g_dv_exp_uncapped, g_exp_rate, g_bit_rate, g_proxy_percent, g_card_auto_win, g_card_random_hands, g_card_fair_draw, g_card_rebalance; /* Difficulty (mods.c) */
 extern int g_tamer_level; /* tamer_level = 1 (mods.c) */
@@ -357,6 +358,7 @@ int disk_seeks(const char *dir);
 void readahead_start(const char *data);
 void native_bladegarurumon_setup(void);
 void native_elements_setup(void); /* extra_elements: the techniques of earth, light and nature (elements.c's table) */
+void native_rebalance_setup(void); /* rules = rebalance: the costs and powers of rebalance.c's table */
 int native_bladegarurumon_launch_ready(void); /* model 471 copied marked scripts 9/13 */
 int native_launch_generated_source(int fid); /* exact generated source selected for a disc fighter */
 /* An allocation the game can't go on without (the overlays' first values, BladeGarurumon's and the mods' files, built once): P, or a message box
