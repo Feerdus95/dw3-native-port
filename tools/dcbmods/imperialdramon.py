@@ -6,7 +6,8 @@ DCB's Imperialdramon (F/181) is the Dragon Mode: four legs, two wings of three f
 (18, 19, 20) with DCB's camera; its own scripts (0-17) stay. build() also has the effect models made beside OUT: 7139-7141.bin, and
 7142-7144.bin for what DCB plays over the one that is hit. These scripts need more of DCB's laws than wg_fx.py has: fxlate.py."""
 import sys
-import dcbattacks, fxlate
+import dcbattacks, dcbcamera, fxlate, fxrun
+from fximpact import swapped
 
 SOURCE, DCB = 503, '181'     # DW3's model file (the fighters' file, 460, gives it to Digimon 37 alone: no enemy uses it) and DCB's F entry
 BONES, SCRIPTS = 27, 55      # the file's entries: the bone list (FighterInfo's model_entry) and the action scripts
@@ -34,12 +35,42 @@ IMPACTS = {18: (2043, 472, 7142), 19: (416, 473, 7143), 20: (415, 474, 7144)}
 # (Eternal Zeal's model 4161, 52 bytes and no texture: what DCB's camera rides, camera(1); DW3's stays the enemy's own)
 # The sparks' meshes stay 3 and 4 ticks and Shining Blade's trail goes two stretches a bone: with DCB's 2 and 1 the files have 115, 155 and 196
 # bones, and the most tried in the game is 104
-MAKERS = {1129: fxlate.attacker(facing=True, step=3), 1130: fxlate.attacker(step=4), 1131: fxlate.attacker(bursts=12, facing=True, step=4, join=2),
-          2043: fxlate.struck(facing=True), 416: fxlate.struck(drop=(50,)), 415: fxlate.struck(bursts=24, facing=True)}
+# The models that fade go through three brightnesses; Mega Fire's white stays until the hit's own flash, three ticks after its end; Shining
+# Blade's last twelve ticks show the stage alone, the attacker gone past DCB's view; Eternal Zeal's walls of fire over the one that is hit go
+# across, behind it and before it (fxlate.model_of)
+MAKERS = {1129: fxlate.attacker(facing=True, step=3, steps=3, past=3), 1130: fxlate.attacker(step=4, steps=3), 1131: fxlate.attacker(bursts=12, facing=True, step=4, join=2, trim=12),
+          2043: fxlate.struck(facing=True, steps=3), 416: fxlate.struck(drop=(50,), steps=3, turned=(4160,)), 415: fxlate.struck(bursts=24, facing=True)}
+
+
+def frames(model, clips, pak, clip, k, mirror_x=True, shift=(0, 0, 0), base=dcbcamera.frames, **more):
+    """dcbcamera.frames for a model that is DCB's the same way round (TWIN: no mirror), as omnimon.py's: the game stands the fighter turned half
+    round, its +x at the stage's -x (models.c: rot.y 0x800), and a script's camera has the stage's x as it is"""
+    return base(model, clips, pak, clip, k, mirror_x=False, shift=(-shift[0],) + tuple(shift[1:]), **more)
+
+
+SNAP = (70, 72, 74)      # the ticks around the end of the game's aura, which has the camera until then
+
+
+def script(fr, tol=220.0, lead=10, base=dcbcamera.script):
+    """dcbcamera.script, the camera put on DCB's own at each of SNAP's ticks: after its aura the game would have it glide from the aura's
+    close-up to the next key, through the fighter and round the stage"""
+    s, ks = base(fr, tol, lead); moves = []; t = i = 0
+    while i < len(s):
+        if s[i] == 5: moves.append((t, s[i:i + 17])); i += 17
+        else: t += s[i + 1]; i += 2
+    for at in SNAP:
+        n = max((n for n, m in enumerate(moves) if m[0] <= at), default=0); t0, op = moves[n]; end = t0 + op[1]
+        if not t0 < at < end - 1: continue
+        e, a = fr[min(max((at + 1 - lead) // dcbcamera.TICKS, 0), len(fr) - 1)]; spot = [int(round(max(-32000, min(32000, c)))) for c in e + a]
+        moves[n + 1:n + 1] = [(at, [5, 1, 1] + spot + [0] * 7 + [dcbcamera.PROJ]), (at + 1, [5, end - at - 1] + op[2:])]
+    out = []; now = 0
+    for t0, op in moves: out += [11, t0 - now] * (t0 > now) + op; now = t0
+    return out + [11, t - now], ks
 
 
 def build(src, pak, out, fx=MAKERS):
     """SRC: DW3's 0503.bin; PAK: DCB's F/181, with E/1129-1131 in ../E; OUT: the model file to write. FX: the effect models' makers,
     {DCB effect script: a function as wg_fx.build, or as fximpact.build for IMPACTS' own}; with None the attacks play with no effect model
     (dcbattacks.build). E/2043, 416 and 415 go there too, for IMPACTS"""
-    return dcbattacks.build(sys.modules[__name__], src, pak, out, fx)
+    with swapped(fxrun, run=fxlate.run(fxrun.run)), swapped(dcbcamera, frames=frames, script=script):
+        return dcbattacks.build(sys.modules[__name__], src, pak, out, fx)
