@@ -17,6 +17,7 @@ void perf_read(int fid, int sectors, const char *mode, double open_ms, double re
 const char *data_dir(void) { return "kdata"; }
 const uint8_t *made_file(int fid, long *size) { return NULL; }
 const char *custom_model_path(int fid, char *path, size_t size) { return NULL; }
+int native_dcb_model(int fid) { return 0; }
 int native_launch_archives_ready(void) { return 0; }
 int native_launch_archive_listed(int fid) { return 0; }
 int native_launch_archive_matches(int archive) { return 0; }

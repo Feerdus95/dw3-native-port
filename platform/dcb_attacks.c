@@ -28,6 +28,7 @@ static int s_disc; /* native_dcb_read_disc is reading: no row's model stands for
 int native_dcb_ready(int k) {
     static signed char ready[NATIVE_DCB_COUNT]; /* 0 not looked for yet, 1 there, -1 not */
     char path[1200];
+    SDL_PathInfo made, mod;
     int i, all;
 
     if (k < 0 || k >= NATIVE_DCB_COUNT) {
@@ -35,14 +36,15 @@ int native_dcb_ready(int k) {
     }
     if (ready[k] == 0) {
         SDL_snprintf(path, sizeof path, "%s/custom/%04d.bin", data_dir(), NATIVE_DCB[k].model);
-        all = SDL_GetPathInfo(path, NULL);
+        all = SDL_GetPathInfo(path, &made);
         for (i = 0; i < NATIVE_DCB[k].effects; i++) {
             SDL_snprintf(path, sizeof path, "%s/mods/%d.bin", data_dir(), NATIVE_DCB[k].effect_file + i);
             all = all && SDL_GetPathInfo(path, NULL);
         }
-        /* a model of data/mods is read before data/custom's (files.c): the attacks' motions and scripts wouldn't be in it */
+        /* a mod of the model (data/mods): the attacks are made on it and the file of data/custom is read in its place (install.py,
+           files.c). One made before the mod was put there, or changed, has the other model: the row stays off until it is made again */
         SDL_snprintf(path, sizeof path, "%s/mods/%04d.bin", data_dir(), NATIVE_DCB[k].model);
-        all = all && !SDL_GetPathInfo(path, NULL);
+        all = all && (!SDL_GetPathInfo(path, &mod) || made.modify_time >= mod.modify_time);
         ready[k] = all ? 1 : -1;
     }
     return ready[k] > 0;

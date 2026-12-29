@@ -91,7 +91,7 @@ def extract(disc, wanted, tmp):
                 f.write(data)
 
 
-VERSION = 5     # wg_install.c's WG_VERSION: raise both when the files made here change
+VERSION = 6     # wg_install.c's WG_VERSION: raise both when the files made here change
 
 
 def make(disc, data, tmp, name, model, pak):
@@ -101,7 +101,9 @@ def make(disc, data, tmp, name, model, pak):
         if known not in ('__main__', __name__) and os.path.dirname(os.path.abspath(getattr(module, '__file__', None) or '')) == here:
             del sys.modules[known]                       # makes other bytes): each Digimon's is made on modules read anew, as if alone
     module = importlib.import_module(name)
-    source = os.path.join(data, 'files', model)
+    source = os.path.join(data, 'mods', model)      # a mod of the model is the one the attacks are made on: the game reads custom/ in its place
+    if not os.path.isfile(source):
+        source = os.path.join(data, 'files', model)
     if not os.path.isfile(source):
         raise FileNotFoundError(source)
     effects = [*getattr(module, 'EFFECTS', {}).values(), *getattr(module, 'IMPACTS', {}).values()]

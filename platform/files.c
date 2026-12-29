@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
+#include "../include/native.h"
 #include "launch_slots.h"
 
 #define SECTOR 2048
@@ -112,8 +113,8 @@ static FILE *open_file(int fid) {
         snprintf(path, sizeof s_path, "%s/retrad/%04d.bin", data_dir(), fid);
         f = fopen(path, "rb");
     }
-    if (f == NULL) {
-        snprintf(path, sizeof s_path, "%s/mods/%04d.bin", data_dir(), fid);
+    if (f == NULL) { /* a model with Card Battle attacks is made from its mod when there is one, and is read in its place (dcb_attacks.c) */
+        snprintf(path, sizeof s_path, "%s/%s/%04d.bin", data_dir(), native_dcb_model(fid) ? "custom" : "mods", fid);
         f = fopen(path, "rb");
     }
     if (f == NULL && custom_model_path(fid, path, sizeof s_path) != NULL) {

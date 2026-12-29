@@ -14,7 +14,7 @@
   Halo, Divine Breaker, Seventh Heaven), Rosemon (Rose Spear, Fascination, Thorn Whipping), GranKuwagamon (Grand Darkness, Z Black
   Hole, X-Scissor Claw) and Diaboromon (Tentacle Bug, Lost Paradise, Inferno Missile) get three each, at levels 50, 70 and 85,
   besides the signature each has in the game. *Get Card Battle attacks* makes them all from the one disc; a Digimon whose attacks
-  can't be made no longer keeps the others from being installed (`wargreymon_install.log` says which).
+  can't be made no longer keeps the others from being installed (`wargreymon_install.log` says which). A mod of one of these models (`data/mods/0604.bin` for Omnimon, say) is kept: the attacks are made on it.
 
 ## v2.9.0
 
