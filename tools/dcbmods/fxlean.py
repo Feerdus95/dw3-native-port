@@ -3,10 +3,11 @@ fxflock.py's sprites made another way, put on them for one build (fxwave.py's ma
 
 A sprite whose sheet is one frame gets a bone of its own, which carries its motion tick by tick (fxflock.py's meshes of a stretch of ticks are
 a bone a stretch whatever the sprites: more bones than sprites when these fly for long) and hides once it is farther than a halfword holds, and
-of the sprites hung from one thing only MOST are made, evenly taken. The others stay fxflock.py's, a mesh every STEP ticks. A trail's quads span STEP ticks each."""
+of the sprites hung from one thing only MOST are made, evenly taken. The others stay fxflock.py's, a mesh every STEP ticks. A trail is made as DCB draws it (ribbons)."""
+import struct
 import dcb2dw3 as D, fxflock, wg_fx
 from fximpact import swapped
-from fxpage import quad, shape, tinted
+from fxpage import put, quad, shape
 
 
 def flock(most=None, step=fxflock.STEP):
@@ -29,21 +30,33 @@ def flock(most=None, step=fxflock.STEP):
     return build
 
 
-def ribbons(step=2):
-    """-> wg_fx.ribbons with a quad every STEP ticks (its own are 2)"""
+def strip(page, r):
+    """a trail's cross section: its first colour at one edge, its second at the other, as bright as the trail is made -> (uv of a quad, palette)"""
+    level = r.get('brightness', 255) / 256; ends = [[r.get(c + n, 0) * level for c in 'rgb'] for n in '01']
+    u, v = put(page, [bytes((2 * i) | (2 * i + 1) << 4 for i in range(8))] * 2)
+    shade = lambda i: sum((max(0, min(255, int(a + (b - a) * i / 15))) >> 3) << (5 * n) for n, (a, b) in enumerate(zip(*ends)))
+    return [[u, v], [u + 15, v], [u, v], [u + 15, v]], page.palette(b''.join(struct.pack('<H', 0x8000 | shade(i)) for i in range(16)))
+
+
+def ribbons(group=4, fades=3):
+    """-> wg_fx.ribbons as DCB draws a trail (effect_prims.c, SUG_fillGradientColors with pulseMode 1): a quad a tick between the two edges,
+    the first colour along one and the second along the other, darker from the newest stretch to the oldest of the COUNT it keeps. The
+    stretches of GROUP ticks are one bone, shown once the last of them is made, and FADES bones, each darker, stand for its going out"""
     def build(trails, ticks, k, shift, body, add, page):
-        u, pal = wg_fx.blade(page); born = {}
+        born = {}; zero = (0, 0, 0); one = (4096, 4096, 4096)
         for r, par, states in trails:
             if not par or par[0] != 'body': continue
-            edge = [r.get('r90', 0), r.get('r91', 50)]; hist = []
+            edge = [r.get('r90', 0), r.get('r91', 50)]; hist = []; uv, pal = strip(page, r)
             for t in range(ticks + 1):
                 m = body(par[1], t); pos, rot, _ = states[t][0]; local = D.mat_zyx(rot)
                 hist.append([[int(round(max(-32000, min(32000, k * c + shift[i])))) for i, c in enumerate(wg_fx.apply(m, [local[i][0] * e + pos[i] / k for i in range(3)]))] for e in edge])
-            tint = tinted((r.get('r0', 255), r.get('g0', 255), r.get('b0', 255))); keep = max(r.get('count', 8), 2 * step)
-            for t in range(step, ticks + 1, step):
-                if states[t][1] is None or states[t - step][1] is None or wg_fx.glow(r, states[t][2]) <= 0 or hist[t] == hist[t - step]: continue
-                born.setdefault((t, keep), []).append(quad([hist[t - step][0], hist[t - step][1], hist[t][0], hist[t][1]], u, pal, tint))
-        for (t, keep), quads in sorted(born.items()):
-            bo, faces, _ = shape(quads)
-            add(0, [((0, 0, 0), (0, 0, 0), (4096, 4096, 4096) if t <= now < t + keep else (0, 0, 0)) for now in range(ticks + 1)], bo[0], faces)
+            for t in range(1, ticks + 1):
+                if states[t][1] is None or states[t - 1][1] is None or wg_fx.glow(r, states[t][2]) <= 0 or hist[t] == hist[t - 1]: continue
+                born.setdefault((t // group, max(r.get('count', 8), fades)), []).append((t, hist[t - 1] + hist[t], uv, pal))
+        for (_, keep), made in sorted(born.items()):
+            at = max(t for t, _, _, _ in made)
+            for f in range(fades):
+                bo, faces, _ = shape([quad(corners, uv, pal, (int(128 * (1 - f / fades)),) * 3) for _, corners, uv, pal in made])
+                shown = range(at + f * keep // fades, at + (f + 1) * keep // fades)
+                add(0, [(zero, zero, one if now in shown else zero) for now in range(ticks + 1)], bo[0], faces)
     return build
