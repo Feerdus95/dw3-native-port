@@ -155,6 +155,7 @@ def main():
         old.unlink(missing_ok=True)
     build = prepare((a.run or out / "run").resolve(), a.exe.resolve(), a.data.resolve(), a.hud)
     env = dict(os.environ, DW3_TESTFIGHT="1", DW3_FROM_LAUNCHER="1", DW3_TEST_DIGIMON=str(a.digimon), DW3_TEST_ENEMY=str(a.enemy),
+               DW3_TEST_MUTE="1", SDL_AUDIO_DRIVER="dummy", SDL_AUDIODRIVER="dummy",  # no sound device: a capture must never be heard
                DW3_TEST_HP=str(a.hp), DW3_TEST_TECH=str(a.script) if a.tech is None else f"t{a.tech}", DW3_TEST_SHOTS=str(frames),
                DW3_TEST_EVERY=str(a.every), DW3_TEST_WIDTH=str(a.width), DW3_TEST_HUD=str(int(a.hud)), DW3_EXIT=str(60 * a.timeout))
     began = time.time()

@@ -33,6 +33,8 @@ void native_wait_vblank(void);
 /* 0 for a vsync fast forward adds (the game's ticks between frames shown) */
 int native_real_vsync(void);
 int native_next_real(void); /* what the game draws now will be shown (fast forward draws only that; etc.c) */
+void native_ff_plan(void);  /* drawFrame, before the layers' callbacks: whether the frame they build will be drawn */
+int native_ff_built(void);  /* 0 in a fight's frame that fast forward won't draw: its meshes aren't made (model_mesh.c) */
 int native_real_time(void); /* the vsyncs shown, as the game counts time (etc.c) */
 extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (mods.c; FIGHTSTG stats.c patch) */
 extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's battle bugs put right (mods.c; STFGTREP growth.c and FIGHTSTG events.c, rolls.c, tech_action.c, first_tech.c, action_events.c patches) */
@@ -686,6 +688,16 @@ void *native_gain_line(const void *text, int entry, int now); /* line ENTRY of T
 void *native_rando_event(int key, void *text); /* TEXT, the events' text KEY (its file << 16, its place), or an auction's with what it sells now */
 int native_rando_auction(int n, int item); /* the action that gives auction N's item: ITEM, the game's, when it wasn't drawn */
 /* rando: economy */
+
+#ifdef DW3_TESTFIGHT /* build.py --testfight: the test battle's measurements (platform/testmeasure.c) */
+int native_measure(void);                                         /* whether DW3_MEASURE's log is open */
+int native_measure_get(const char *key, int def);                 /* DW3_M_<KEY>, or DEF */
+void native_measure_ev(const char *kind, const char *names, ...); /* a line of the log: NAMES' numbers */
+int native_measure_force(int side, int field, int value);         /* a battle stat, forced or as it is */
+int native_measure_pop(int type, int time);                       /* an event taken: 1 heal the fighters, 2 the run is over */
+int native_measure_seed(void);                                    /* where the random numbers go, or -1 */
+void native_measure_end(void);
+#endif
 
 #include "native_ui.h"
 #include "native_ui_map.h"

@@ -193,7 +193,9 @@ void native_vram_roll(int x, int y, int w, int h, int dx, int dy) {
         return;
     }
     soft_read(x, y, w, h);
-    soft_write(x, y, w, h);
+    if (!soft_keep(x, y, w, h)) { /* an effect's texture, each tick: the queued polygons that sampled it aren't drawn for it */
+        soft_write(x, y, w, h);
+    }
     for (j = 0; j < h; j++) {
         memcpy(old + j * w, &g_vram[(y + j) * VRAM_W + x], (size_t)w * 2);
     }

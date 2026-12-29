@@ -11,7 +11,17 @@
      SsSeqCalledTbyT();
      FLIP_PENDING = 0;
  }
-@@ -71,13 +75,27 @@
+@@ -52,6 +56,9 @@
+     s32 i;
+     Layer *layer;
+ 
++#ifdef NATIVE
++    native_ff_plan(); /* fast forward: whether this frame will be drawn, for what builds it */
++#endif
+     if (draw) {
+         s32 j;
+ 
+@@ -71,13 +78,27 @@
      DrawSync(0);
      FLIP_PENDING = 1;
      while (*(volatile s32 *)&FLIP_PENDING != 0) {
@@ -39,7 +49,7 @@
      }
      GFX.buffer = GFX.buffer == 0;
  #if PAL_VIDEO
-@@ -130,7 +148,12 @@
+@@ -130,7 +151,12 @@
                  i--;
              }
          }

@@ -320,11 +320,11 @@ static int SDLCALL reader(void *unused) {
 
 /* 1 when the reader thread is there: tried once, and up only with both its semaphore and its thread made */
 static int reader_up(void) {
-    static int s_reader; /* 0 not tried, 1 up, -1 not: every read at once */
+    static int s_reader; /* 0 not tried, 1 up, -1 not: every read at once (DW3_SYNC_READS too: a run whose ticks don't wait for the disk) */
 
     if (s_reader == 0) {
         s_wake = SDL_CreateSemaphore(0);
-        s_reader = s_wake != NULL && SDL_CreateThread(reader, "cd read", NULL) != NULL ? 1 : -1;
+        s_reader = s_wake != NULL && SDL_getenv("DW3_SYNC_READS") == NULL && SDL_CreateThread(reader, "cd read", NULL) != NULL ? 1 : -1;
         if (s_reader < 0) {
             LOG("files: no reader thread, disc reads at once");
             SDL_DestroySemaphore(s_wake), s_wake = NULL;

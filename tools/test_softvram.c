@@ -16,6 +16,7 @@
 int ResetGraph(int mode);
 int LoadImage(RECT *r, uint32_t *p);
 int MoveImage(RECT *r, int x, int y);
+void native_vram_roll(int x, int y, int w, int h, int dx, int dy);
 void gpu_gp0(const uint32_t *p, int n);
 
 int g_depth, g_log;
@@ -80,6 +81,7 @@ int gte_in_battle(void) { return s_unseen || s_fight; }
 int gte_redraws_all(void) { return gte_in_battle(); }
 int g_ff_speed = 1;
 int native_next_real(void) { return !s_unseen; }
+int native_ff_unbuilt(void) { return 0; }
 void perf_begin(int s) {}
 void perf_in(const char *name) {}
 void perf_out(const char *name) {}
@@ -222,6 +224,9 @@ static void run(uint16_t *out) {
             gp0(m, 4);
             prim(320, 240), prim(320, 240);
         }
+        native_vram_roll(640, 200, 64, 56, 3 + f % 5, 0); /* an effect's texture rolled in that page, under the parts and over them */
+        if (s_eager) soft_all();
+        prim(320, 240);
         /* each case on frames of its own, the last ones left uncovered at the end */
         if (f % 6 == 1) { /* a move out of this buffer, to where nothing reads */
             r = (RECT){x0 + 10, 20, 64, 64}, MoveImage(&r, 896, 64);

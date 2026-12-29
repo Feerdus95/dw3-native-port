@@ -108,14 +108,46 @@ int main(void) {
         g_ff_speed = SPEEDS[i];
         s_shown = 0;
         for (k = 0; k < 12 * SPEEDS[i]; k++) {
+            int built;
+
             s_menu_on |= k == 7; /* the menu opened in any vsync waits for a shown one */
+            native_ff_plan(); /* drawFrame's, before the callbacks that build the frame */
+            built = native_ff_built();
             native_wait_vblank();
+            /* a fight's meshes are built for the frames drawn and no others: one in g_ff_speed */
+            assert(built == (g_ff_speed <= 1 || native_next_real()) && native_ff_unbuilt() == !built);
             if (g_ff_speed <= 1 || native_next_real()) { /* DrawOTag's */
                 s_drawn[!s_disp] = s_game;
             }
             s_game++;
         }
         assert(s_shown >= 12);
+    }
+    { /* the speed changed between a frame's plan and its drawing: one built without meshes is never drawn, and then all are built */
+        int missed = 0;
+
+        s_game = 0; /* nothing is drawn here: no frames to check */
+        for (k = 0; k < 40; k++) {
+            g_ff_speed = k < 9 ? 5 : 2;
+            native_ff_plan();
+            g_ff_speed = k < 8 ? 5 : 2; /* Tab, in the vsync's events */
+            native_wait_vblank();
+            if (native_next_real() && native_ff_unbuilt()) {
+                missed++;
+                native_ff_plan();
+                assert(native_ff_built());
+            }
+        }
+        assert(missed == 1);
+        for (k = 0; k < 60; k++) { /* and back to one in g_ff_speed */
+            native_ff_plan();
+            native_wait_vblank();
+        }
+        native_ff_plan();
+        k = native_ff_built();
+        native_wait_vblank();
+        native_ff_plan();
+        assert(k != native_ff_built());
     }
     { /* the UI's clock runs with the vsyncs shown, not while the game is held */
         uint64_t t = ui_ticks();
@@ -124,7 +156,6 @@ int main(void) {
         assert(ui_ticks() == t);
         g_ff_speed = 1;
         VSyncCallback(NULL);
-        s_game = 0; /* nothing is drawn here: no frames to check */
         native_wait_vblank();
         assert(ui_ticks() > t);
     }
