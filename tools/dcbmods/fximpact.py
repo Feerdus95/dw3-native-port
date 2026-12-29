@@ -40,7 +40,8 @@ FRONT = None
 EYE = ((-4096, -2432, -(0x1400 + 1024)), -2304, 0.3)
 # For a rig whose attacks hit the game's big ones (the Megas). SIZE above is right for the median enemy, 4274 high, as DCB's effects are
 # for its own Megas, some 530; but the enemies go from 2200 to 8600 high (the tenth and the ninetieth of 193) and a file has one size:
-# 12 is for one 6400 high, half again the median, so that the biggest are covered (the smallest get an effect larger than DCB's)
+# 12 is for one 6400 high, half again the median. The game then sizes the model, and places it, for the one it hits (the rows of
+# include/native_dcb.h with NATIVE_DCB_FIT, which is that 6400: patches, effect_model.c), so no enemy gets one too small or too large
 LARGE = dict(SIZE=12.0, FRONT=EYE)
 
 @contextlib.contextmanager

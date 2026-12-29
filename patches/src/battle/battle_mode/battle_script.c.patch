@@ -125,7 +125,17 @@
      switch (mode) {
      case 0:
      default:
-@@ -425,6 +489,20 @@
+@@ -347,6 +411,9 @@
+         for (i = 0; i < 3; i++) {
+             if (children->effects[i] == NULL) {
+                 children->effects[i] = FIGHTSTG_startEffectModel(id, &pos, &rot);
++#ifdef NATIVE
++                FIGHTSTG_nativeFitStruck(children->effects[i], script->models, script->enemy != 0 ? 0 : 0x10);
++#endif
+                 break;
+             }
+         }
+@@ -425,6 +492,20 @@
      switch (script->waiting) {
      case 0:
      default:
@@ -146,7 +156,7 @@
          script->wait = *script->pc;
          script->waiting = 1;
          script->pc--;
-@@ -504,6 +582,42 @@
+@@ -504,6 +585,42 @@
      s32 sound = *script->pc++;
      s32 time = *script->pc++;
  
@@ -189,7 +199,7 @@
      if (sound == 0x62) {
          sound = script->hits[script->soundsPlayed] == 3 ? 0x38 : script->sound;
          script->soundsPlayed++;
-@@ -511,13 +625,28 @@
+@@ -511,13 +628,28 @@
          sound = script->hits[3] == 3 ? 0x38 : script->sound;
          script->soundsPlayed++;
      }
@@ -218,7 +228,7 @@
  void FIGHTSTG_runScriptFade(BattleScript *script, WhiteFlash **fade) {
      s32 op = *script->pc++;
      s32 frames = *script->pc++;
-@@ -531,6 +660,11 @@
+@@ -531,6 +663,11 @@
              FIGHTSTG_endWhiteFlash(*fade, frames);
          }
          break;
@@ -230,7 +240,7 @@
      }
  }
  
-@@ -542,6 +676,15 @@
+@@ -542,6 +679,15 @@
      s32 busy;
      s32 i;
  
@@ -246,7 +256,7 @@
      switch (script->state) {
      case 0:
      default:
-@@ -551,10 +694,42 @@
+@@ -551,10 +697,42 @@
              script->model = script->enemy != 0 ? 0x10 : 0;
              script->models = TASK_REGISTRY.funcs.find(BATTLE_TASK_MODELS, -1, -1);
              script->fighter = script->models->get(script->models, script->model)->fighter;
@@ -289,7 +299,7 @@
              if (script->index != 12) {
                  script->nextState(script);
                  break;
-@@ -608,6 +783,26 @@
+@@ -608,6 +786,26 @@
              case 9:
                  break;
              case 10:
@@ -316,7 +326,7 @@
                  FIGHTSTG_runScriptSound(script, children);
                  break;
              case 11:
-@@ -646,7 +841,21 @@
+@@ -646,7 +844,21 @@
  
  /* Creates a battle script, which plays a technique (FIGHTSTG_updateBattleScript) */
  BattleScript *FIGHTSTG_createBattleScript(void) {

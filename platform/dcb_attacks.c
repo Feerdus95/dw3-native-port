@@ -118,6 +118,13 @@ int native_dcb_effect(int id, int *fid) {
     return 1;
 }
 
+/* effect model ID is one that plays over what is hit, of a row that has them fitted to it: the height it is made for, else 0 */
+int native_dcb_struck(int id) {
+    int k = effect_row(id);
+
+    return k >= 0 && NATIVE_DCB[k].effects == 6 && id - NATIVE_DCB[k].effect >= 3 ? NATIVE_DCB[k].fit : 0;
+}
+
 /* the running effect's table: x, y, w, h (halfwords and rows of its image), dx, dy, period, and the ticks it starts and stops at */
 static int16_t s_rows[ROWS][9];
 static int s_count, s_age;

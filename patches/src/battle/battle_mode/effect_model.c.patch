@@ -1,10 +1,14 @@
 --- a/src/battle/battle_mode/effect_model.c
 +++ b/src/battle/battle_mode/effect_model.c
-@@ -19,9 +19,15 @@
+@@ -19,9 +19,19 @@
          task->control.rot.y = task->rot.vy;
          task->control.rot.z = task->rot.vz;
          children[0] = FIGHTSTG_createPlainModel(task->file, task->motionFile, task->texPos, &task->control);
 +#ifdef NATIVE
++        /* the root bone, which takes the control's place each tick: its size is every bone's (model_mesh.c) */
++        children[0]->bones[0].scale.vx = task->nativeScale;
++        children[0]->bones[0].scale.vy = task->nativeScale;
++        children[0]->bones[0].scale.vz = task->nativeScale;
 +        native_effect_scroll_begin(task->effect);
 +#endif
          task->nextState(task);
@@ -16,7 +20,62 @@
          if (task->control.motionDone) {
              task->setState(task, TASK_KILL);
          }
-@@ -306,6 +312,13 @@
+@@ -303,9 +313,68 @@
+ };
+ #endif
+ 
++#ifdef NATIVE
++/* A Digital Card Battle effect that plays over the one that is hit (native_dcb_struck: the height of the target its file is made
++   for, which has one size, as the script has one place: tools/dcbmods/fximpact.py) fitted to the one it hits, the fighter TARGET of
++   MODELS: where that one stands now, on the floor under it, turned as its side is, and as large as it is high. Its height is the
++   highest point of its body over the floor in the pose it has, a bone's joint or a vertex of its mesh; from a fifth of the file's
++   size to seven quarters, which keeps the largest piece of any of those files under the 8 a matrix holds (model_mesh.c: the root
++   bone's scale is every bone's) */
++void FIGHTSTG_nativeFitStruck(EffectModel *effect, Models *models, s32 target) {
++    s32 made = native_dcb_struck(effect->effect);
++    s32 slot = made > 0 && models != NULL ? FIGHTSTG_findModelSlot(models, target) : -1;
++    ModelControl *control;
++    Model *model;
++    s32 top = 0;
++    s32 b;
++
++    if (slot < 0) {
++        return;
++    }
++    control = &models->controls[slot];
++    model = ((ModelsChildren *)models->children)->models[slot];
++    effect->pos.vx = control->pos.x;
++    effect->pos.vy = 0;
++    effect->pos.vz = control->pos.z;
++    effect->rot.vy += control->homeRot.y;
++    for (b = 1; model != NULL && b < model->boneCount; b++) {
++        MATRIX *w = &model->bones[b].world;
++        Mesh *mesh = ((Mesh **)model->children)[b + 1];
++        ShortVec3 *v = mesh != NULL ? mesh->vertices : NULL;
++        s32 n;
++
++        if (!model->bones[b].visible) {
++            continue; /* its matrix is an old one */
++        }
++        if (-w->t[1] > top) {
++            top = -w->t[1];
++        }
++        for (n = v != NULL ? v[0].x : 0; n > 0; n--) { /* the count, then the vertices */
++            s32 y = -((s32)(((long long)w->m[1][0] * v[n].x + (long long)w->m[1][1] * v[n].y + (long long)w->m[1][2] * v[n].z) >> 12) + w->t[1]);
++
++            if (y > top) {
++                top = y;
++            }
++        }
++    }
++    if (top > 0) { /* else nothing of it is shown: the size the file has */
++        s32 scale = top * 0x1000 / made;
++
++        effect->nativeScale = scale < 0x333 ? 0x333 : scale > 0x1C00 ? 0x1C00 : scale;
++    }
++}
++#endif
++
  /* The model file of effect model id (FIGHTSTG_effectModels), or 0 for none */
  s32 FIGHTSTG_getEffectModelFile(s32 id) {
      EffectModelEntry *entry;
@@ -30,11 +89,12 @@
  
      for (entry = FIGHTSTG_effectModels; entry->id != 0; entry++) {
          if (entry->id == id) {
-@@ -324,6 +337,21 @@
+@@ -324,6 +393,22 @@
      EffectModelEntry *entry;
  
      task->effect = 0;
 +#ifdef NATIVE
++    task->nativeScale = 0x1000;
 +    {
 +        s32 file, motion;
 +

@@ -437,6 +437,7 @@ int native_dcb_on(int k);
 int native_dcb_form(int id);   /* the row of Digimon ID while it is on, else -1 */
 int native_dcb_model(int fid); /* FID is the battle model of a row that is on */
 int native_dcb_effect(int id, int *fid);
+int native_dcb_struck(int id); /* effect ID plays over what is hit, fitted to it: the target's height it is made for, else 0 */
 int native_dcb_scroll_begin(int id);
 int native_dcb_scroll(int id, int x, int y);
 int native_dcb_tech(int k); /* row K's first technique, the others the next ones (digimon_mods_lookup.c) */

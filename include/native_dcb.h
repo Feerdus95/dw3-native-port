@@ -25,6 +25,7 @@ enum { /* the rows */
 #define NATIVE_DCB_MOST 3   /* the most new techniques a row has */
 #define NATIVE_DCB_TECHS 26 /* and all the rows' together: TECHS has room for them (engine/game/digimon.c, patched) */
 #define NATIVE_DCB_KEEP (-1) /* a field left as the technique it is made from has it */
+#define NATIVE_DCB_FIT 6400  /* the seven Megas' fit: tools/dcbmods/fximpact.py's LARGE is for a target that high */
 
 /* PROVISIONAL: the action scripts of Phoenixmon's attacks in its model's file. tools/dcbmods/phoenixmon.py writes them and has the
    last word: these must be its numbers (the disc's file has scripts 0-17) */
@@ -46,6 +47,8 @@ typedef struct NativeDcb {
     short id, name_id;               /* the Digimon, and its name's string */
     short model;                     /* its battle model's file on the disc */
     short effect, effect_file, effects; /* the first effect model's id and file, and how many */
+    short fit;                       /* the height of the target its last three effects, the ones over what is hit, are made for: they
+                                        are sized and placed for the one they hit (effect_model.c, patched). 0: left as they are made */
     short techs;                     /* the techniques it gets */
     short own;                       /* its signature in the game, when that one plays the new way too (0: it is left alone) */
     short own_element, own_element_power, own_power; /* and what it is then */
@@ -106,7 +109,7 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
        Imperialdramon-P, 381, file 512) and this is the one whose attacks these are; tools/dcbmods/imperialdramon.py has the last word.
        Shining Blade, which has no power in Digital Card Battle and turns the foe's attack back, is a plain hit here: the game has no
        technique that answers one (effect 10 of Final Purification, 90, which it is made from, does nothing in the player's hands) */
-    {.id = NATIVE_IMPERIALDRAMON, .name_id = 37, .model = 503, .effect = 469, .effect_file = 7139, .effects = 6, .techs = 3,
+    {.id = NATIVE_IMPERIALDRAMON, .name_id = 37, .model = 503, .effect = 469, .effect_file = 7139, .effects = 6, .fit = NATIVE_DCB_FIT, .techs = 3,
      .tech = {
          {.name = "Eternal Zeal",
           .help = {"A burst of undying fire.", "Un souffle de feu sans fin.", "Una vampata di fuoco eterno.",
@@ -126,7 +129,7 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
      }},
     /* Omnimon (the card's first printing: 960, 560 and no power). Garuru Cannon is made from Metal Wolf Claw (93, ice magic) and
        Double Shot, which turns the foe's attack back in Digital Card Battle, is a plain hit as Imperialdramon's Shining Blade */
-    {.id = NATIVE_OMNIMON, .name_id = 49, .model = 604, .effect = 475, .effect_file = 7145, .effects = 6, .techs = 3,
+    {.id = NATIVE_OMNIMON, .name_id = 49, .model = 604, .effect = 475, .effect_file = 7145, .effects = 6, .fit = NATIVE_DCB_FIT, .techs = 3,
      .tech = {
          {.name = "Garuru Cannon",
           .help = {"Fire a freezing cannon blast.", "Tire un obus de glace.", "Spara un colpo di ghiaccio.",
@@ -148,7 +151,7 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
        this one takes another name or the game's plays the new way (own, as WarGreymon's). Garuru Tomahawk is made from Giga
        Destroyer (75, missiles) and Giga Cross Freezer, three times as strong against fire Digimon in Digital Card Battle, is a
        weak physical hit of ice with the most element power: what the target lacks in resistance to ice multiplies it */
-    {.id = NATIVE_METALGARURUMON, .name_id = 41, .model = 550, .effect = 481, .effect_file = 7151, .effects = 6, .techs = 3,
+    {.id = NATIVE_METALGARURUMON, .name_id = 41, .model = 550, .effect = 481, .effect_file = 7151, .effects = 6, .fit = NATIVE_DCB_FIT, .techs = 3,
      .tech = {
          {.name = "Garuru Tomahawk",
           .help = {"Launch a missile from the chest.", "Lance un missile de la poitrine.", "Lancia un missile dal petto.",
@@ -168,7 +171,7 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
      }},
     /* Seraphimon. The game has no element of light: the magic ones have none, and Divine Breaker, three times as strong against
        Darkness Digimon in Digital Card Battle, has the family of the game's own Seven Heavens (3: half again against evil Digimon) */
-    {.id = NATIVE_SERAPHIMON, .name_id = 40, .model = 1104, .effect = 487, .effect_file = 7157, .effects = 6, .techs = 3,
+    {.id = NATIVE_SERAPHIMON, .name_id = 40, .model = 1104, .effect = 487, .effect_file = 7157, .effects = 6, .fit = NATIVE_DCB_FIT, .techs = 3,
      .tech = {
          {.name = "Rising Halo",
           .help = {"A ring of holy light rises.", "Un anneau sacré monte au ciel.", "Un anello di luce sacra.",
@@ -188,7 +191,7 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
      }},
     /* Rosemon. Its signature in the game is Thorn Whipping too (94, which poisons; left as it is): PROVISIONAL, the player's call
        as MetalGarurumon's. Fascination gives its user the HP it takes, as Phoenixmon's Life Force (the card's Eat-up HP) */
-    {.id = NATIVE_ROSEMON, .name_id = 42, .model = 1739, .effect = 493, .effect_file = 7163, .effects = 6, .techs = 3,
+    {.id = NATIVE_ROSEMON, .name_id = 42, .model = 1739, .effect = 493, .effect_file = 7163, .effects = 6, .fit = NATIVE_DCB_FIT, .techs = 3,
      .tech = {
          {.name = "Rose Spear",
           .help = {"Pierce the foe with a thorn.", "Transperce l'ennemi d'une épine.", "Trafigge il nemico con una spina.",
@@ -207,7 +210,7 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
           .element_power = DCB_K, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
      }},
     /* GranKuwagamon. Its card has no effect: Z Black Hole is a plain hit. The dark ones are made from Cable Crusher (104) */
-    {.id = NATIVE_GRANKUWAGAMON, .name_id = 47, .model = 508, .effect = 499, .effect_file = 7169, .effects = 6, .techs = 3,
+    {.id = NATIVE_GRANKUWAGAMON, .name_id = 47, .model = 508, .effect = 499, .effect_file = 7169, .effects = 6, .fit = NATIVE_DCB_FIT, .techs = 3,
      .tech = {
          {.name = "Grand Darkness",
           .help = {"Engulf the foe in deep darkness.", "Plonge l'ennemi dans la nuit.", "Avvolge il nemico nelle tenebre.",
@@ -228,7 +231,7 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
     /* Diaboromon. Lost Paradise has no power in Digital Card Battle: its card's Crash hits with all of the user's HP and leaves it
        with 10, which the game has nothing like. PROVISIONAL, the nearest all or nothing: a weak hit that may knock the target out
        (effect 6, as Dimension Scissors and Gate of Destiny, 80 in 128 before the target's resistance), and dear */
-    {.id = NATIVE_DIABOROMON, .name_id = 52, .model = 1057, .effect = 505, .effect_file = 7175, .effects = 6, .techs = 3,
+    {.id = NATIVE_DIABOROMON, .name_id = 52, .model = 1057, .effect = 505, .effect_file = 7175, .effects = 6, .fit = NATIVE_DCB_FIT, .techs = 3,
      .tech = {
          {.name = "Tentacle Bug",
           .help = {"Lash out with stretching arms.", "Frappe de ses bras extensibles.", "Colpisce con braccia allungabili.",
