@@ -44,7 +44,7 @@ static struct {
 static const struct {
     const char *name, *uid;
     int name_id; /* the game's own for its DNA form: its name in every language, and with it its portrait, attribute and element */
-    int template, stats[5], resists[7], status[5], learn[6], known[5];
+    int template, fight, stats[5], resists[7], status[5], learn[6], known[5];
     struct {
         const char *name;
         int from, mp, power, element_power, element, script, help;
@@ -53,40 +53,41 @@ static const struct {
 } DATA[ALL_FORMS] = {
     {"Agunimon",
      "port/agunimon", 53,
-     21, /* GrapLeomon's growth */
-     {55, 30, 35, 25, 55},
-     {80, 20, 40, 40, 40, 40, 40},
-     {20, 30, 20, 30, 20},
-     {5, 15, 25, 40, 55, 70},
+     21, 0, /* GrapLeomon's growth, the common plain attack */
+     {20, 0, 10, 10, 50}, /* a Champion's in all: as fast as the fastest, no defense */
+     {80, 0, 25, 25, 25, 25, 25},
+     {15, 25, 15, 25, 20},
+     {5, 15, 25, 40, 55, 60},
      {20, 35, 50, 70, 90},
-     {{"Flame Ball", 137, 20, 100, 16, 2, 0, 1},
+     {{"Heat Cutter", 105, 18, 90, 32, 2, 0, 0},
       {"Speed Up", 202, 48, 0, 0, 1, 0, 2},
       {"Burn Slash", 106, 32, 130, 64, 2, 0, 0},
       {"Triple Fire", 141, 25, 50, 16, 2, 0, 1},
       {"Rising Fire", 142, 60, 150, 32, 2, 0, 1},
-      {"Pyro Tornado", 106, 55, 340, 64, 2, SIGNATURE, 0}},
+      {"Pyro Tornado", 106, 40, 200, 48, 2, SIGNATURE, 0}},
      {{9, 40, 15, 40}, {10, 40, 12, 40}}}, /* the DNA's pairs: Dinohumon and Kyubimon, Hookmon and Greymon */
     {"AncientGreymon",
      "port/ancientgreymon", 55,
-     35, /* WarGreymon's growth */
-     {75, 65, 60, 35, 20},
+     35, 36, /* WarGreymon's growth and its plain attack */
+     {75, 60, 20, 15, 30}, /* a Mega's in all: the strongest, slow and no mage */
      {99, 20, 30, 40, 40, 40, 50},
-     {40, 40, 30, 30, 40},
-     {10, 20, 30, 45, 60, 75},
+     {25, 20, 15, 15, 25},
+     {10, 20, 35, 50, 70, 85},
      {25, 40, 55, 75, 95},
-     {{"Flame Lance", 138, 48, 300, 32, 2, 0, 1},
+     {{"Burn Slash", 106, 32, 130, 64, 2, 0, 0},
       {"Soul Charge", 209, 19, 0, 0, 1, 0, 2},
-      {"Giga Fire", 143, 90, 250, 48, 2, 0, 1},
       {"Flame Breath", 139, 72, 500, 48, 2, 0, 1},
-      {"Flame Sphere", 140, 180, 700, 64, 2, 0, 1},
-      {"Omega Burst", 139, 90, 550, 64, 2, SIGNATURE, 1}},
+      {"Impact Rush", 124, 60, 240, 1, 1, 0, 3},
+      {"Giga Fire", 143, 90, 250, 48, 2, 0, 1},
+      {"Omega Burst", 106, 150, 360, 48, 2, SIGNATURE, 0}}, /* physical: Soul Charge is for it */
      {{0, 40, 23, 40}, {0, 0, 0, 0}}}, /* Agunimon (its entry is the mods' to give) and MetalGreymon */
 };
 
-static const char *const HELP[3][5] = {
+static const char *const HELP[4][5] = {
     {"Fire. Physical attack.", "Feu. Attaque physique.", "Fuoco. Attacco fisico.", "Feuer. Angriff.", "Fuego. Ataque fisico."},
     {"Fire. Magic attack.", "Feu. Attaque magique.", "Fuoco. Attacco magico.", "Feuer. Magieattacke.", "Fuego. Ataque magico."},
     {"Raises a stat.", "Renforce une stat.", "Aumenta una statistica.", "Verbessert einen Wert.", "Sube una estadistica."},
+    {"Physical attack.", "Attaque physique.", "Attacco fisico.", "Angriff.", "Ataque fisico."},
 };
 
 /* Built-in mod I into M (its places in the tables are the loader's to give) */
@@ -98,6 +99,7 @@ static void native_dnaforms_mod(int i, NativeMod *m) {
     m->fid = FORMS[i].fid;
     m->name_id = DATA[i].name_id;
     m->template = DATA[i].template;
+    m->fight = DATA[i].fight;
     m->hp_permille = m->mp_permille = 1000;
     m->signatures = 1;
     snprintf(m->name, sizeof m->name, "%s", DATA[i].name);

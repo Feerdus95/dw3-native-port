@@ -154,16 +154,16 @@
 +#ifdef NATIVE
 +/* BladeGarurumon as a partner's Digimon (native.h): its DNA form's record,
 +   1s, made MetalGarurumon's with a model of its own (471, which the port
-+   makes: platform/bladegaru.c), a fast wolf's stats (speed and spirit high,
-+   defense low), techniques and the signature Solar Laser: technique 444,
++   makes: platform/bladegaru.c), a fast wolf's stats (the fastest Ultimate,
++   spirit high, no defense: an Ultimate's in all), techniques and the signature Solar Laser: technique 444,
 +   past the game's (443 is the final battle's), made Metal Wolf Claw's with a
 +   cost, power and element of its own. Once the game's tables are read
 +   (platform/main.c) */
 +void native_bladegarurumon_setup(void) {
-+    static const u16 STATS[5] = {30, 15, 55, 35, 65}; /* strength, defense, spirit, wisdom, speed */
++    static const u16 STATS[5] = {10, 0, 45, 25, 55}; /* strength, defense, spirit, wisdom, speed */
 +    static const u16 RESISTS[7] = {0, 0, 40, 40, 80, 80, 40};
-+    static const u16 SKILLS[6] = {41, 156, 202, 158, 203, 111}; /* Thunder Bolt, Speed Up, Electro Bolt, Mega Boost, Lightning Slash */
-+    static const u8 STATUS[5] = {20, 40, 10, 20, 30};
++    static const u16 SKILLS[6] = {41, 156, 202, 158, 203, 112}; /* Thunder Bolt, Speed Up, Electro Bolt, Mega Boost, Heaven Hit */
++    static const u8 STATUS[5] = {15, 35, 10, 15, 25};
 +    static const u8 LEARN[6] = {10, 25, 40, 50, 70, 85};
 +    static const u8 KNOWN[5] = {30, 45, 60, 80, 99};
 +    DigimonData *d = &DIGIMON_DATA[NATIVE_BLADEGARURUMON_DATA];
@@ -222,7 +222,7 @@
 +        for (i = 0; i < 7; i++) {
 +            d->resistances[i] = m->resists[i];
 +        }
-+        d->skills[0] = 13; /* the plain attack */
++        d->skills[0] = m->fight != 0 ? m->fight : 13; /* the plain attack */
 +        for (i = 0; i < 6; i++) {
 +            TechData *t = &TECHS[m->tech + i - 1];
 +

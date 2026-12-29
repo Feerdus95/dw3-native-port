@@ -347,6 +347,7 @@ typedef struct NativeMod {
     int id, slot, name_id, tech, fid;
     int like;        /* a model whose partner record gives the cameras and face (ExVeemon's, 259) */
     int template;    /* the DIGIMON_DATA entry it starts from: the growth tables of that Digimon */
+    int fight;       /* its plain attack, a technique of the game (0: the common one, 13) */
     int hp_permille, mp_permille;
     int signatures;  /* how many of its last skills are signatures */
     int tired;       /* its eyes stay shut in the weak idle */
