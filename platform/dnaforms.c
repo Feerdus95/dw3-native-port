@@ -54,9 +54,9 @@ static const struct {
     {"Agunimon",
      "port/agunimon", 53,
      21, /* GrapLeomon's growth */
-     {55, 30, 35, 25, 55},
-     {80, 20, 40, 40, 40, 40, 40},
-     {20, 30, 20, 30, 20},
+     {20, 0, 10, 10, 50}, /* a Champion's in all: as fast as the fastest, no defense */
+     {80, 0, 25, 25, 25, 25, 25},
+     {15, 25, 15, 25, 20},
      {5, 15, 25, 40, 55, 70},
      {20, 35, 50, 70, 90},
      {{"Flame Ball", 137, 20, 100, 16, 2, 0, 1},
@@ -69,9 +69,9 @@ static const struct {
     {"AncientGreymon",
      "port/ancientgreymon", 55,
      35, /* WarGreymon's growth */
-     {75, 65, 60, 35, 20},
+     {75, 60, 20, 15, 30}, /* a Mega's in all: the strongest, slow and no mage */
      {99, 20, 30, 40, 40, 40, 50},
-     {40, 40, 30, 30, 40},
+     {25, 20, 15, 15, 25},
      {10, 20, 30, 45, 60, 75},
      {25, 40, 55, 75, 95},
      {{"Flame Lance", 138, 48, 300, 32, 2, 0, 1},
