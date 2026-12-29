@@ -182,7 +182,7 @@ enum { F_COUNT, F_SEL, F_LOCKED, F_PAGE, F_PAGES, F_ROWS, F_LABEL, F_ENABLED, F_
     X(NUI_MENU_TECHS, "techs.row[].kind", UI_T_NUM, 0, 3, "0 plain, 2 the Digimon's signature one, 3 one passed on", F_KIND) \
     X(NUI_MENU_TECHS, "techs.row[].edge", UI_T_NUM, -1, 1, "Against the enemy in front, by the game's damage (element resistance, family): 1 over x1, -1 under, 0 even or no damage", F_V1) \
     X(NUI_MENU_TECHS, "techs.row[].mult", UI_T_NUM, 0, 500, "That multiplier in hundredths (150 = x1.5); 0 the technique deals no damage", F_V2) \
-    X(NUI_MENU_TECHS, "techs.row[].element", UI_T_NUM, 0, 7, "The technique's own element, 1 fire .. 7 dark as the resistances (disc:menu/43-49, 50-56); 0 none", F_V3) \
+    X(NUI_MENU_TECHS, "techs.row[].element", UI_T_NUM, 0, 10, "The technique's own element, 1 fire .. 7 dark as the resistances (disc:menu/43-49, 50-56), 8 earth .. 10 nature with extra_elements (icons/elements_8-10.png); 0 none", F_V3) \
     X(NUI_MENU_ITEMS, "items.count", UI_T_NUM, 0, 7, "The items on the page", F_COUNT) \
     X(NUI_MENU_ITEMS, "items.sel", UI_T_NUM, 0, 6, "The row the cursor is on", F_SEL) \
     X(NUI_MENU_ITEMS, "items.locked", UI_T_NUM, 0, 1, "1: an item was picked", F_LOCKED) \

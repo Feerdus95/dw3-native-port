@@ -226,10 +226,10 @@
 +                    : 0;
 +        menu.val[i][1] = share == 0 ? 0 : share > 10000 ? 1 : share < 10000 ? -1 : 0;
 +        menu.val[i][2] = (share + 50) / 100;
-+        /* its own element, 1..7 as the resistances (hitShare's ELEMENT_FIRST), 0 none */
++        /* its own element, 1..7 as the resistances (hitShare's ELEMENT_FIRST), 8..10 extra_elements' three, 0 none */
 +        menu.val[i][3] = 0;
 +        if ((tech & SKILL_ID) != 0 && TECHS[(tech & SKILL_ID) - 1].element >= ELEMENT_FIRST &&
-+            TECHS[(tech & SKILL_ID) - 1].element < ELEMENT_FIRST + ELEMENT_COUNT) {
++            TECHS[(tech & SKILL_ID) - 1].element < ELEMENT_FIRST + ELEMENT_COUNT + (native_elements_active ? 3 : 0)) {
 +            menu.val[i][3] = TECHS[(tech & SKILL_ID) - 1].element - ELEMENT_FIRST + 1;
 +        }
 +    }
