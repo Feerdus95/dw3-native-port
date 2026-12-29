@@ -174,7 +174,7 @@ ancientgreymon = 1
 ; Great Tornado (70) join Terra Force, all three animated as in that game. No file is shipped: the launcher makes them from your own disc (Digimon tab)
 wargreymon_attacks = 1
 
-; 1 (default): the same for Phoenixmon (custom/0682.bin, mods/7133-7135.bin): Crimson Flare (level 50), Life Force (70) and Starlight Explosion (85)
+; 1 (default): the same for Phoenixmon (custom/0682.bin, mods/7133-7138.bin): Crimson Flare (level 50), Life Force (70) and Starlight Explosion (85)
 ; join the signature it has in the game, which stays as it is
 phoenixmon_attacks = 1
 

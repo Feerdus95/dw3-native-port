@@ -427,7 +427,7 @@ void native_effect_scroll_begin(int id);
 void native_effect_scroll(int id, int x, int y);
 void native_vram_roll(int x, int y, int w, int h, int dx, int dy);
 /* Digital Card Battle attacks on the game's own Digimon (platform/dcb_attacks.c), a row of native_dcb.h's table each (K: 0 WarGreymon,
-   1 Phoenixmon): its files are there, and on (wargreymon_attacks, phoenixmon_attacks); its effect models (460-462, 463-465) and their
+   1 Phoenixmon): its files are there, and on (wargreymon_attacks, phoenixmon_attacks); its effect models (460-462, 463-468) and their
    scrolling textures. The new techniques are past the mods', a row's after the row before it */
 extern int g_wargreymon_attacks, g_phoenixmon_attacks;
 int native_dcb_ready(int k);

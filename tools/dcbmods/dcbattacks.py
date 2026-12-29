@@ -3,9 +3,11 @@
 wargreymon.py's way (the disc's model file kept and added to: the attacks' frames on each bone's key tracks, a motion and a signature script with
 DCB's camera an attack), with the pose taken across two rigs whose bones are turned differently (rigfit.py). The Digimon's own module is the RIG
 build() is given: BONES and SCRIPTS (the file's entries: the bone list and the action scripts), TWIN (DW3 bone -> DCB bone), FLOOR (the height
-DCB's floor goes to), MOTIONS, SIGNATURES, BLAST, SOUNDS and EFFECTS as wargreymon.py's, and FLASH when its flashes have a colour. See phoenixmon.py."""
+DCB's floor goes to), MOTIONS, SIGNATURES, BLAST, SOUNDS and EFFECTS as wargreymon.py's, and FLASH when its flashes have a colour. See phoenixmon.py.
+IMPACTS, when it has them, are as EFFECTS: DCB's effect script of the Digimon that is hit (fximpact.py), played over the target from the cut on."""
 import os, struct
 import dcb2dw3 as D, todcbm, dcbcamera, dcbscript, fxrun, rigfit
+import fximpact
 from wargreymon import BLEND, extend_motions, lead, rows
 from wg_fx import CLIP_AT, duration
 
@@ -100,11 +102,20 @@ def build(rig, src, pak, out, fx=None):
                      body_of(model, dcb, rig.TWIN, clips[clip], posed[m], wait[clip], k, shift))
             shown = [(0, ident)]; flashes = r['flashes']; sounds = r['sounds']; cut = r['thrown'][1] if r['thrown'] else r['ticks']
         blast = rig.BLAST[script]; sounds = list(dict.fromkeys((t, rig.SOUNDS[n]) for t, n in sounds if n in rig.SOUNDS))      # one of each a tick
+        hit = fximpact.HIT; struck = None
+        if make and script in getattr(rig, 'IMPACTS', {}):      # DCB's other script, the struck one's: its effects over the target, started by the cut
+            sub2, ident2, fid2 = rig.IMPACTS[script]; at = cut + fximpact.LATE; made = fx.get(sub2, fximpact.build) if isinstance(fx, dict) else fximpact.build
+            struck = made(pak, sub2, epak(sub2), os.path.join(os.path.dirname(out), '%04d.bin' % fid2))
+            shown = shown + [(at, ident2, fximpact.PLACE)]; blast = None      # DCB's burst stands for the game's own; its plain hit and the sound stay
+            hit = max(hit, fximpact.LATE + (struck['hit'] or 0))      # the target reacts when DCB's does, no sooner after the cut than the game's own
+            flashes = list(flashes) + [(t + at, *more) for t, *more in struck['flashes']]
+            sounds = list(dict.fromkeys(sounds + [(t + at, rig.SOUNDS[n]) for t, n in struck['sounds'] if n in rig.SOUNDS]))
         parts += [b''] * (script + 1 - len(parts))
         parts[script] = dcbscript.build(m, cam, 0, hits, blast == 5, shown, flashes=flashes, sounds=sounds, cut=cut, blast=blast,
-                                         tint=getattr(rig, 'FLASH', {}).get(script))
-        told[script] = dict(motion=m, clip=clip, blend=motions[m][0][1], frames=motions[m][1][1], cut=cut, hits=[cut + 15 + 20 * n for n in range(hits)],
-                            end=cut + 15 + 20 * (hits - 1) + 120, effect=bool(make), size=len(parts[script]))
+                                         tint=getattr(rig, 'FLASH', {}).get(script), hit=hit)
+        told[script] = dict(motion=m, clip=clip, blend=motions[m][0][1], frames=motions[m][1][1], cut=cut, hits=[cut + hit + 20 * n for n in range(hits)],
+                            end=cut + hit + 20 * (hits - 1) + 120, effect=bool(make), size=len(parts[script]),
+                            struck=struck and dict(at=cut + fximpact.LATE, ticks=struck['ticks'], react=struck['hit'], sounds=struck['sounds'], flashes=struck['flashes']))
     ents[rig.SCRIPTS] = D.archive(parts)
     data = D.archive(ents); open(out, 'wb').write(data)
     fxrun.RAND.setstate(drawn)      # and for what is built after (WarGreymon's effects come out the same before or after this)
