@@ -57,7 +57,7 @@
     {"nameId": 51, "name": "Beelzemon", "attribute": "Virus", "element": "Oscuridad", "weak": ["Fuego", "Viento"]},
     {"nameId": 52, "name": "Diaboromon", "attribute": "Virus", "element": "Oscuridad", "weak": ["Viento"]},
     {"nameId": 53, "name": "Agunimon", "attribute": "Variable", "element": "Fuego", "weak": []},
-    {"nameId": 54, "name": "BladeGarurumon", "attribute": "Variable", "element": "Hielo", "weak": []},
+    {"nameId": 54, "name": "BladeGarurumon", "attribute": "Variable", "element": "Luz", "weak": ["Oscuridad"]},
     {"nameId": 55, "name": "AncientGreymon", "attribute": "Free", "element": "Fuego", "weak": []},
     {"nameId": 58, "name": "Kunemon", "attribute": "Virus", "element": "Trueno", "weak": ["Viento"]},
     {"nameId": 59, "name": "Tapirmon", "attribute": "Vaccine", "element": "Luz", "weak": ["Fuego"]},
