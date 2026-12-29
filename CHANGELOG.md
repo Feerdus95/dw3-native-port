@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Fixed**: switching a Digimon's Card Battle attacks on or off from the menu during a fight now takes effect after the fight.
+- **Fixed**: closing the launcher while it makes the Card Battle attacks no longer leaves its window frozen.
 - **Battle rules, one choice of four** (Battle tab and the launcher; `rules`, read when the game starts): Default, Rebalance,
   Default + elements and Rebalance + elements. It takes the place of the `extra_elements` switch, which an older `native.ini`
   still turns into Default + elements. Card Battle's techniques, the added Digimon and the original's bug fixes keep their own
@@ -16,8 +18,8 @@
     Paradise knocks out 48 times in 128, not 80...), Agunimon's Pyro Tornado (80 MP, fire 32) and Flamedramon's Express Claw (120).
   - with the elements too, a technique they give less power keeps the rebalance's cost and loses the same share of its power:
     Shining Blade 280, Transcendent Sword 498, Divine Breaker 298, Rose Spear 242, X-Scissor Claw 611.
-- **Earth, light and nature as elements of battle** (Battle tab and the launcher; `extra_elements`, off by default). The species
-  mod named them, and so far that was all. With the option, and the species mod on:
+- **Earth, light and nature as elements of battle** (part of the battle rules above: Default + elements or Rebalance + elements). The species
+  mod named them, and so far that was all. With either of those, and the species mod on:
   - every Digimon resists them. An enemy takes its highest resistance of the game's seven for its own element, its lowest for one
     it is weak to and the middle one for the rest, the first and the last no more than twice what an ordinary enemy of its level
     has (a boss with 430 to everything would shrug them off); a partner starts at 115, 60 or 100 and grows with its level up to 40, and its

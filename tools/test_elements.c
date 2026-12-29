@@ -78,7 +78,7 @@ int main(void) {
     int i, j, seen[3] = {0, 0, 0};
 
     assert(shipped != NULL);
-    SDL_snprintf(s_root, sizeof s_root, "%sdata", SDL_GetBasePath());
+    SDL_snprintf(s_root, sizeof s_root, "%selements_data", SDL_GetBasePath() /* its own: test_species leaves a broken mod in data */);
 
     SDL_snprintf(p, sizeof p, "%s/mods/species/00-base", s_root);
     assert(SDL_CreateDirectory(p));

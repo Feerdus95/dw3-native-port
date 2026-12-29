@@ -50,8 +50,17 @@ int native_dcb_ready(int k) {
     return ready[k] > 0;
 }
 
+/* A fight keeps what it began with: its loaded models have the attacks' action scripts or they don't, whatever the menu says now */
 int native_dcb_on(int k) {
-    return k >= 0 && k < NATIVE_DCB_COUNT && *ON[k] && native_dcb_ready(k);
+    static char on[NATIVE_DCB_COUNT];
+
+    if (k < 0 || k >= NATIVE_DCB_COUNT) {
+        return 0;
+    }
+    if (!gte_in_battle()) { /* native_dcb_setup asks every row at boot, so none is unset in the first fight */
+        on[k] = *ON[k] && native_dcb_ready(k);
+    }
+    return on[k];
 }
 
 /* the row of Digimon ID while it is on, else -1 */

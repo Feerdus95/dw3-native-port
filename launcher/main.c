@@ -294,6 +294,7 @@ int main(int argc, char **argv)
             SDL_RenderPresent(r);
         }
     }
+    SDL_HideWindow(window); /* a conversion still running is waited for: without a window that stopped answering */
     screens_shutdown();
     SDL_Quit();
     return 0;
