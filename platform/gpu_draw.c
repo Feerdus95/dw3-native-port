@@ -59,6 +59,15 @@ void DrawOTag(uint32_t *p) {
         copies_only(p);
         return; /* fast forward: a frame no vsync will show isn't drawn */
     }
+#ifdef DW3_TESTFIGHT
+    {
+        int testshots_no_hud(void);
+
+        if (testshots_no_hud() && gte_in_battle() && g_draw_layer == WIDE_MENUS_LAYER) {
+            return; /* DW3_TEST_HUD=0 (testshots.c) */
+        }
+    }
+#endif
     perf_begin(PF_DRAW);
     gfx_sync(0);
     gfx_depth_clear();

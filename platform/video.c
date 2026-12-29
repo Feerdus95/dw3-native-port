@@ -8,6 +8,9 @@ static SDL_Window *s_window;
 static SDL_Surface *s_menu;            /* the menu, drawn by SDL in software */
 static SDL_Renderer *s_menu_renderer;
 static int s_screenshot; /* F12: the next frame to screenshots/ */
+#ifdef DW3_TESTFIGHT
+void testshots_present(void);
+#endif
 
 int video_window_width(int scale) {
     return g_widescreen ? (scale * 1280 + 1) / 3 : 320 * scale;
@@ -405,6 +408,9 @@ void present_frame(void) {
         }
         SDL_RenderPresent(s_menu_renderer);
     }
+#ifdef DW3_TESTFIGHT
+    testshots_present(); /* DW3_TEST_SHOTS's pictures (testshots.c) */
+#endif
     if (screenshot) {
         s_screenshot = 0;
         gfx_present(NULL, 0, &shot); /* without the fast forward's corner */
