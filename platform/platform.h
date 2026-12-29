@@ -304,6 +304,7 @@ extern int g_save_anywhere; /* save_anywhere = 1: a SAVE row in the field menu (
 extern int g_save_from_menu;
 extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (mods.c) */
 extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's battle bugs put right (mods.c) */
+extern int g_extra_elements; /* extra_elements = 1: earth, light and nature as elements of battle (mods.c, elements.c) */
 extern int g_gym_roulette;
 extern int g_encounter_rate, g_always_drop, g_gym_always_works, g_dv_exp_uncapped, g_exp_rate, g_bit_rate, g_proxy_percent, g_card_auto_win, g_card_random_hands, g_card_fair_draw, g_card_rebalance; /* Difficulty (mods.c) */
 extern int g_tamer_level; /* tamer_level = 1 (mods.c) */

@@ -36,6 +36,22 @@ int native_next_real(void); /* what the game draws now will be shown (fast forwa
 int native_real_time(void); /* the vsyncs shown, as the game counts time (etc.c) */
 extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (mods.c; FIGHTSTG stats.c patch) */
 extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's battle bugs put right (mods.c; STFGTREP growth.c and FIGHTSTG events.c, rolls.c, tech_action.c, first_tech.c, action_events.c patches) */
+/* extra_elements = 1 (mods.c; platform/elements.c): earth, light and nature, the species mod's, as elements of battle: 9, 10 and 11
+   as a technique has them (TechData.element). A fighter's resistances to them are kept beside its stats, which have no room: the
+   game's code reads a resistance with NATIVE_RESIST and an element's look with NATIVE_LOOK, which are the game's own while it is off */
+extern int g_extra_elements;
+extern int native_elements_active; /* the option, with a species mod that names elements */
+void native_elements_start(void);
+int native_elements_look(int element);    /* the game's element a hit of it looks as */
+int native_elements_opposed(int element); /* the one whose boost of the field weakens it */
+void native_elements_enemy(const void *stats, int name_id, const short *resist);
+void native_elements_partner(const void *stats, int name_id, int level, int form_name_id, int stage, int more);
+int native_elements_stage(int entry, int name_id);
+int native_elements_resist(const void *stats, int element);
+void native_elements_hold(int restore);
+#define NATIVE_ELEMENT_NEW(e) (native_elements_active && (e) >= 9 && (e) <= 11)
+#define NATIVE_RESIST(s, e) (NATIVE_ELEMENT_NEW(e) ? native_elements_resist((s), (e)) : (s)->resist[(e) - ELEMENT_FIRST])
+#define NATIVE_LOOK(e) (NATIVE_ELEMENT_NEW(e) ? native_elements_look(e) : (e))
 extern int g_gym_roulette; /* the gym's roulette: 1 shows the game's roll, 2 decides by where it is stopped (menus/gym/result.c) */
 void native_gym_roulette_play(void); /* actor.c's: a try begins... */
 int native_gym_roulette_holds(void); /* ...whether it still waits for the roulette... */

@@ -212,3 +212,16 @@
              } else {
                  task->setSubstate(task, 0);
              }
+@@ -1279,7 +1392,12 @@
+                                which leaves the loop's test at its top */
+                             i = 0;
+                             while (1) {
++#ifdef NATIVE
++                                /* extra_elements: its three have no row here, and the loop has no end */
++                                if (WFIGHTMN_elementVisuals[i].element == NATIVE_LOOK(tech->element)) {
++#else
+                                 if (WFIGHTMN_elementVisuals[i].element == tech->element) {
++#endif
+                                     dst->scriptEffect = WFIGHTMN_elementVisuals[i].scriptEffect;
+                                     dst->scriptSound = WFIGHTMN_elementVisuals[i].scriptSound;
+                                     dst->scriptStage = WFIGHTMN_elementVisuals[i].scriptStage;

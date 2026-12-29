@@ -37,6 +37,7 @@ int g_save_anywhere = 0; /* save_anywhere = 1: a SAVE row in the field menu (pat
 int g_save_from_menu = 0; /* the memory card screen was opened from that row: it goes back to the field */
 int g_fix_equip_stacking = 0; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (patches: battle/battle_mode/stats.c) */
 int g_fix_original_bugs = 0; /* fix_original_bugs = 1: growths of 5, field techniques, elementless criticals, how long effects last and kills that drain or steal (patches: battle/) */
+int g_extra_elements = 0; /* extra_elements = 1: earth, light and nature as elements of battle, by the species mod (elements.c) */
 int g_encounter_rate = 100; /* encounter_rate: the random battles' rate in % (0, 50, 100, 250, 500); patches: field/field_mode/battle.c */
 int g_always_drop = 0; /* always_drop = 1: every enemy holding an item drops it (battle/normal_battle/menu.c, report.c) */
 int g_gym_always_works = 0; /* gym_always_works = 1: every gym try works (menus/gym/actor.c) */
