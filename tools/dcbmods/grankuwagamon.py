@@ -31,8 +31,9 @@ SIGNATURES = {18: (62, 1, 1), 19: (63, 2, 1), 20: (64, 3, 1)}      # X-Scissor C
 BLAST = {18: None, 19: None, 20: None}      # no burst of the game's own on the hit: DCB's second scripts stand for it (IMPACTS)
 # DCB's effect sounds -> DW3's battle sound (id, time) nearest in length, attack and pitch (each one's samples measured: DCB's bank SE0 against
 # the port's data/sounds): the swell (97), the blast (66) and its long tail (72), the two explosions (144, the same samples as DW3's 65, and
-# 141, which DCB plays with it), the slash (140), the crack (131), the pulse Z Black Hole repeats (103), its burst (105) and the hit's snap (139)
-SOUNDS = {97: (38, 0), 66: (20, 0), 72: (24, 0), 144: (65, 0), 141: (65, 0), 140: (30, 0), 131: (61, 0), 103: (44, 0), 105: (56, 0), 139: (60, 0)}
+# 141, which DCB plays with it), the slash (140), the crack (131), the pulse Z Black Hole repeats (103), its burst (105) and the hit's snap (139).
+# Of the sounds the clips' own keys play (dcbattacks.keyed), 112 (twice in Z Black Hole, 6 ticks before each slash) and 0 (once in X-Scissor Claw)
+SOUNDS = {0: (21, 0), 112: (51, 0), 97: (38, 0), 66: (20, 0), 72: (24, 0), 144: (65, 0), 141: (65, 0), 140: (30, 0), 131: (61, 0), 103: (44, 0), 105: (56, 0), 139: (60, 0)}
 # what DCB holds on a voice -> DW3's looping sound, held as long: X-Scissor Claw's rumble, Grand Darkness's swell, Z Black Hole's hum (111 is no
 # loop in DCB's bank, but 588 ticks long and stopped after 118)
 LOOPS = {95: 36, 107: 35, 111: 47}

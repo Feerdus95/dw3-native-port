@@ -72,12 +72,23 @@ def body_of(model, dcb, twin, clip, poses, wait, k, shift):
 def heard(rig, sounds, voices, cut):
     """-> [(tick, (DW3 sound, time))] for dcbscript.build: DCB's SOUNDS [(tick, sound)] and the ones on VOICES (fxparts.voices), one of each a tick. A
     loop (the rig's LOOPS) is held as long as DCB holds it, or until the CUT to the target at most: the hit's own sounds come then. The game plays one
-    timed sound a script and drops what comes meanwhile, so what plays during a loop has the time -1: over it (patches, battle_script.c)"""
+    timed sound a script and drops what comes meanwhile, so what plays during a loop has the time -1: over it (patches, battle_script.c). The
+    tick a loop ends at is still its own: the script runs before the sound's task is gone (executeTask)"""
     loops = getattr(rig, 'LOOPS', {})
     held = sorted({(t, loops[n], min(t + d, cut) - t) for t, n, d in voices if n in loops and d and t < cut})
     once = dict.fromkeys((t, rig.SOUNDS[n]) for t, n in sounds + [(t, n) for t, n, _ in voices if n not in loops] if n in rig.SOUNDS)
-    over = lambda t: any(a <= t < a + d for a, _, d in held)
+    over = lambda t: any(a <= t <= a + d for a, _, d in held)
     return [(t, (i, d)) for t, i, d in held] + [(t, (i, -1) if over(t) and not time else (i, time)) for t, (i, time) in once]
+
+
+def keyed(pak, clip):
+    """-> [(tick, sound)]: the sounds of the clip's own keys, which DCB plays as it starts for each (loadNextAnimationKeyframe): the first's when
+    the clip is played, the second's 4 x the first key's duration in ticks later (wargreymon.lead) and the others' 2 x their key's after it"""
+    b = open(pak, 'rb').read(); i, s, o, sz = next(c for c in todcbm.chunks(b) if c[:2] == (1, clip))
+    raw = b[o:o + sz]; n = struct.unpack_from('<i', raw, 0)[0]; out = []; t = BLEND
+    for j, key in enumerate(D.anim(raw if 0 < n < 5000 and sz == 4 + n * 772 else D.decompress(b, o))[1]):
+        out += [(t, key[1] - 1)] * bool(key[1]); t += (2 if j else 4) * key[0]
+    return out
 
 
 def build(rig, src, pak, out, fx=None):
@@ -124,8 +135,9 @@ def build(rig, src, pak, out, fx=None):
             r = make(pak, sub, epak(sub), os.path.join(os.path.dirname(out), '%04d.bin' % fid), k, shift, (shift[0], idle[0][0][1] * 0.8, ENEMY_Z),
                      body_of(model, dcb, rig.TWIN, clips[clip], posed[m], wait[clip], k, shift))
             shown = [(0, ident)]; flashes = r['flashes']; sounds = r['sounds']; voices = r['voices']; cut = r['thrown'][1] if r['thrown'] else r['ticks']
+        sounds = sounds + [(t, n) for t, n in keyed(pak, clip) if t < cut]      # the clip's own, while the attacker is in sight
         blast = rig.BLAST[script]; sounds = heard(rig, sounds, voices, cut)
-        hit = fximpact.HIT; struck = None
+        hit = fximpact.HIT; struck = None; ring = []
         if make and script in getattr(rig, 'IMPACTS', {}):      # DCB's other script, the struck one's: its effects over the target, started by the cut
             sub2, ident2, fid2 = rig.IMPACTS[script]; at = cut + fximpact.LATE; made = fx.get(sub2, fximpact.build) if isinstance(fx, dict) else fximpact.build
             with fximpact.swapped(fximpact, **getattr(rig, 'STRUCK', {})):      # the rig's own of fximpact's: its size, its place, FRONT
@@ -134,10 +146,12 @@ def build(rig, src, pak, out, fx=None):
             hit = max(hit, fximpact.LATE + (struck['hit'] or 0))      # the target reacts when DCB's does, no sooner after the cut than the game's own
             flashes = list(flashes) + [(t + at, *more) for t, *more in struck['flashes']]
             late = lambda rows: [(t + at, *more) for t, *more in rows]
-            sounds = sounds + heard(rig, late(struck['sounds']), late(struck['voices']), cut + hit)
+            # a loop over the one that is hit is held as long as DCB holds it, past the hit: the hit's own sound plays over it then
+            more = heard(rig, late(struck['sounds']), late(struck['voices']), cut + hit + 20 * (hits - 1) + 120); sounds = sounds + more
+            ring = [n for n in range(hits) if any(d > 0 and t <= cut + hit + 20 * n <= t + d for t, (_, d) in more)]
         parts += [b''] * (script + 1 - len(parts))
         parts[script] = dcbscript.build(m, cam, 0, hits, blast == 5, shown, flashes=flashes, sounds=sounds, cut=cut, blast=blast,
-                                         tint=getattr(rig, 'FLASH', {}).get(script), hit=hit)
+                                         tint=getattr(rig, 'FLASH', {}).get(script), hit=hit, over=ring)
         told[script] = dict(motion=m, clip=clip, blend=motions[m][0][1], frames=motions[m][1][1], cut=cut, hits=[cut + hit + 20 * n for n in range(hits)],
                             end=cut + hit + 20 * (hits - 1) + 120, effect=bool(make), size=len(parts[script]),
                             struck=struck and dict(at=cut + fximpact.LATE, ticks=struck['ticks'], react=struck['hit'], sounds=struck['sounds'], flashes=struck['flashes']))
