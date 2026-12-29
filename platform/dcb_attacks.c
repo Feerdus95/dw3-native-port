@@ -1,6 +1,6 @@
 /* Digital Card Battle attacks on the game's own Digimon (native_dcb.h's table: WarGreymon, Phoenixmon), from files the player makes
    from their own discs (none is shipped): the model with the motions and action scripts (data/custom/<model>.bin) and an effect model
-   an attack (data/mods: WarGreymon's 7130-7132.bin are effects 460-462, Phoenixmon's 7133-7135.bin 463-465), with the textures they
+   an attack (data/mods: WarGreymon's 7130-7132.bin are effects 460-462, Phoenixmon's 7133-7138.bin 463-468), with the textures they
    scroll in an entry of their own, "SCRL". A row is on while its files are all there and its option isn't 0 (wargreymon_attacks,
    phoenixmon_attacks): its new signatures come with the Digimon's level (patches: digimon.c, tech_menu.c, report/partner.c) */
 #include <SDL3/SDL.h>

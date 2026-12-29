@@ -1,7 +1,8 @@
 /* The game's own Digimon with attacks of Digital Card Battle, a row each (platform/dcb_attacks.c): the Digimon, the file of its battle
    model (data/custom/<model>.bin stands for it, with the new motions and action scripts), its effect models (ids, and their files in
-   data/mods, one an attack), the techniques it gets and the option that turns the row on (dcb_attacks.c's ON, in this order). None of
-   the files is shipped: the launcher makes them from the player's own discs (launcher/wg_install.c, tools/dcbmods/install.py).
+   data/mods, one an attack, and for Phoenixmon one more each: what plays over the target), the techniques it gets and the option
+   that turns the row on (dcb_attacks.c's ON, in this order). None of the files is shipped: the launcher makes them from the
+   player's own discs (launcher/wg_install.c, tools/dcbmods/install.py).
    The new techniques are signatures the Digimon's level gives, never kept in a save: their ids are past the Digimon mods', a row's
    after the row before it (native_dcb_tech), and the battle's menu and report add them (patches: tech_menu.c, report/partner.c).
    On its own, so that the game's files, the port's and the launcher's read the same table */
@@ -69,7 +70,7 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
        Explosion, its other name: the game's own signature is called Crimson Flame already) and Life Force a
        weak hit that gives its user the HP it takes (the game's own drain: always, effect_chance 128, and all of the damage,
        effect_power 128). PROVISIONAL, the player's call: the levels (the game's signature comes at 90), the costs and the powers */
-    {.id = NATIVE_PHOENIXMON, .name_id = 48, .model = 682, .effect = 463, .effect_file = 7133, .effects = 3, .techs = 3,
+    {.id = NATIVE_PHOENIXMON, .name_id = 48, .model = 682, .effect = 463, .effect_file = 7133, .effects = 6, .techs = 3,
      .tech = {
          {.name = "Crimson Flare",
           .help = {"Searing light of crimson flames.", "Un éclat de feu pourpre ardent.", "Una vampata di luce scarlatta.",
