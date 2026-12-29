@@ -83,7 +83,7 @@ int dnaforms_rig_of(Rig *r, const uint8_t *fighters, long size, int model, int s
     for (i = 0; i < 3; i++) {
         sub[i] = (int)(rd32(fighters + at + 4 * i) & 0xFFFF);
     }
-    n = native_read_raw(fid, &f);
+    n = native_dcb_read_disc(fid, &f); /* the disc's: not Imperialdramon's with its Digital Card Battle attacks */
     return dnaforms_rig_read(r, f, n, sub[0]) && sub[1] < r->nb && sub[2] < r->nb;
 }
 

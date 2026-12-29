@@ -1,8 +1,9 @@
-/* Digital Card Battle attacks on the game's own Digimon (native_dcb.h's table: WarGreymon, Phoenixmon), from files the player makes
-   from their own discs (none is shipped): the model with the motions and action scripts (data/custom/<model>.bin) and an effect model
-   an attack (data/mods: WarGreymon's 7130-7132.bin are effects 460-462, Phoenixmon's 7133-7138.bin 463-468), with the textures they
-   scroll in an entry of their own, "SCRL". A row is on while its files are all there and its option isn't 0 (wargreymon_attacks,
-   phoenixmon_attacks): its new signatures come with the Digimon's level (patches: digimon.c, tech_menu.c, report/partner.c) */
+/* Digital Card Battle attacks on the game's own Digimon (native_dcb.h's table: WarGreymon, Phoenixmon and seven more), from files the
+   player makes from their own discs (none is shipped): the model with the motions and action scripts (data/custom/<model>.bin) and an
+   effect model an attack (data/mods: WarGreymon's 7130-7132.bin are effects 460-462, Phoenixmon's 7133-7138.bin 463-468, and so on six
+   a row up to 7180.bin, 510), with the textures they scroll in an entry of their own, "SCRL". A row is on while its files are all there
+   and its option isn't 0 (wargreymon_attacks, phoenixmon_attacks...): its new signatures come with the Digimon's level (patches:
+   digimon.c, tech_menu.c, report/partner.c) */
 #include <SDL3/SDL.h>
 #include <stdlib.h>
 #include <string.h>
@@ -14,8 +15,14 @@
 #define ROWS 8
 
 int g_wargreymon_attacks = 1, g_phoenixmon_attacks = 1;
+int g_imperialdramon_attacks = 1, g_omnimon_attacks = 1, g_metalgarurumon_attacks = 1, g_seraphimon_attacks = 1;
+int g_rosemon_attacks = 1, g_grankuwagamon_attacks = 1, g_diaboromon_attacks = 1;
 
-static int *const ON[NATIVE_DCB_COUNT] = {&g_wargreymon_attacks, &g_phoenixmon_attacks}; /* the options of NATIVE_DCB's rows */
+static int *const ON[NATIVE_DCB_COUNT] = { /* the options of NATIVE_DCB's rows */
+    &g_wargreymon_attacks, &g_phoenixmon_attacks, &g_imperialdramon_attacks, &g_omnimon_attacks, &g_metalgarurumon_attacks,
+    &g_seraphimon_attacks, &g_rosemon_attacks, &g_grankuwagamon_attacks, &g_diaboromon_attacks,
+};
+static int s_disc; /* native_dcb_read_disc is reading: no row's model stands for the disc's */
 
 /* all the files of row K are there; looked for once */
 int native_dcb_ready(int k) {
@@ -33,6 +40,9 @@ int native_dcb_ready(int k) {
             SDL_snprintf(path, sizeof path, "%s/mods/%d.bin", data_dir(), NATIVE_DCB[k].effect_file + i);
             all = all && SDL_GetPathInfo(path, NULL);
         }
+        /* a model of data/mods is read before data/custom's (files.c): the attacks' motions and scripts wouldn't be in it */
+        SDL_snprintf(path, sizeof path, "%s/mods/%04d.bin", data_dir(), NATIVE_DCB[k].model);
+        all = all && !SDL_GetPathInfo(path, NULL);
         ready[k] = all ? 1 : -1;
     }
     return ready[k] > 0;
@@ -58,12 +68,29 @@ int native_dcb_form(int id) {
 int native_dcb_model(int fid) {
     int k;
 
-    for (k = 0; k < NATIVE_DCB_COUNT; k++) {
+    for (k = 0; k < NATIVE_DCB_COUNT && !s_disc; k++) {
         if (NATIVE_DCB[k].model == fid) {
             return native_dcb_on(k);
         }
     }
     return 0;
+}
+
+/* File FID whole as native_read_raw, but never a row's model of data/custom in its place: for the forms the port makes at start from
+   another Digimon's motions (BladeGarurumon from MetalGarurumon's, AncientGreymon from Imperialdramon's: bladegaru.c, dnaforms_rig.c),
+   which put their own keys past the disc's timeline. The attacks' frames are far past it: with them the tracks would be out of order */
+long native_dcb_read_disc(int fid, uint8_t **out) {
+    long size;
+
+    if (!native_dcb_model(fid)) {
+        return native_read_raw(fid, out);
+    }
+    native_files_changed(); /* files.c keeps each file's size: the other file's, before this and after */
+    s_disc = 1;
+    size = native_read_raw(fid, out);
+    s_disc = 0;
+    native_files_changed();
+    return size;
 }
 
 /* the row effect model ID is of, or -1 */

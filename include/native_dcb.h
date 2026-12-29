@@ -1,7 +1,7 @@
 /* The game's own Digimon with attacks of Digital Card Battle, a row each (platform/dcb_attacks.c): the Digimon, the file of its battle
    model (data/custom/<model>.bin stands for it, with the new motions and action scripts), its effect models (ids, and their files in
-   data/mods, one an attack, and for Phoenixmon one more each: what plays over the target), the techniques it gets and the option
-   that turns the row on (dcb_attacks.c's ON, in this order). None of the files is shipped: the launcher makes them from the
+   data/mods, one an attack, and past WarGreymon one more each: what plays over the target), the techniques it gets and the option
+   that turns the row on (dcb_attacks.c's ON and options_list.h's rows, in this order). None of the files is shipped: the launcher makes them from the
    player's own discs (launcher/wg_install.c, tools/dcbmods/install.py).
    The new techniques are signatures the Digimon's level gives, never kept in a save: their ids are past the Digimon mods', a row's
    after the row before it (native_dcb_tech), and the battle's menu and report add them (patches: tech_menu.c, report/partner.c).
@@ -11,9 +11,19 @@
 
 #define NATIVE_WARGREYMON 0xD5 /* the Digimon's ids (DigimonData.id) */
 #define NATIVE_PHOENIXMON 0x3B
-enum { NATIVE_DCB_WARGREYMON, NATIVE_DCB_PHOENIXMON, NATIVE_DCB_COUNT }; /* the rows */
-#define NATIVE_DCB_MOST 3  /* the most new techniques a row has */
-#define NATIVE_DCB_TECHS 5 /* and all the rows' together: TECHS has room for them (engine/game/digimon.c, patched) */
+#define NATIVE_IMPERIALDRAMON 0x94 /* PROVISIONAL: the game's first, Dragon Mode (its row says) */
+#define NATIVE_OMNIMON 0x96
+#define NATIVE_METALGARURUMON 0xC4
+#define NATIVE_SERAPHIMON 0xD6
+#define NATIVE_ROSEMON 0x90
+#define NATIVE_GRANKUWAGAMON 0xE6
+#define NATIVE_DIABOROMON 0x97
+enum { /* the rows */
+    NATIVE_DCB_WARGREYMON, NATIVE_DCB_PHOENIXMON, NATIVE_DCB_IMPERIALDRAMON, NATIVE_DCB_OMNIMON, NATIVE_DCB_METALGARURUMON,
+    NATIVE_DCB_SERAPHIMON, NATIVE_DCB_ROSEMON, NATIVE_DCB_GRANKUWAGAMON, NATIVE_DCB_DIABOROMON, NATIVE_DCB_COUNT
+};
+#define NATIVE_DCB_MOST 3   /* the most new techniques a row has */
+#define NATIVE_DCB_TECHS 26 /* and all the rows' together: TECHS has room for them (engine/game/digimon.c, patched) */
 #define NATIVE_DCB_KEEP (-1) /* a field left as the technique it is made from has it */
 
 /* PROVISIONAL: the action scripts of Phoenixmon's attacks in its model's file. tools/dcbmods/phoenixmon.py writes them and has the
@@ -86,6 +96,154 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
           .help = {"Scorch the foe in crimson fire.", "Embrase l'ennemi de feu pourpre.", "Avvolge il nemico nel fuoco.",
                    "Purpurrote Flammen aufs Ziel.", "Envuelve al rival en fuego rojo."},
           .level = 85, .from = 78, .script = NATIVE_PHOENIXMON_SCRIPT_FLAME, .mp = 110, .power = 600, .icon = 3, .element = 2,
+          .element_power = 64, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+     }},
+    /* The seven below: every model file of theirs has action scripts 0-17 on the disc, so the new ones are 18 (Digital Card Battle's
+       circle attack), 19 (triangle) and 20 (cross), as Phoenixmon's, and each row has them weakest level first: triangle, cross, circle.
+       PROVISIONAL, the player's call, all of it: the levels, costs and powers (a magic one 0.8 of the card's power, a physical one 0.56,
+       as Phoenixmon's and WarGreymon's came out), the elements, and what the cross attack does besides hitting */
+    /* Imperialdramon. PROVISIONAL, the row itself: the game has three (this one, Dragon Mode, 148; Imperialdramon-F, 359, file 849;
+       Imperialdramon-P, 381, file 512) and this is the one whose attacks these are; tools/dcbmods/imperialdramon.py has the last word.
+       Shining Blade, which has no power in Digital Card Battle and turns the foe's attack back, is the game's own counter (effect 10,
+       made from Final Purification, 90: a stance, then the attack when the Digimon is hit, effect_power 64ths of its damage) */
+    {.id = NATIVE_IMPERIALDRAMON, .name_id = 37, .model = 503, .effect = 469, .effect_file = 7139, .effects = 6, .techs = 3,
+     .tech = {
+         {.name = "Eternal Zeal",
+          .help = {"A burst of undying fire.", "Un souffle de feu sans fin.", "Una vampata di fuoco eterno.",
+                   "Ein Stoss aus ewigem Feuer.", "Una llamarada de fuego eterno."},
+          .level = 50, .from = 78, .script = 19, .mp = 100, .power = 540, .icon = 3, .element = 2,
+          .element_power = 48, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+         {.name = "Shining Blade",
+          .help = {"Strike back when you are hit.", "Riposte quand on vous frappe.", "Contrattacca se vieni colpito.",
+                   "Kontert, wenn du getroffen wirst.", "Contraataca si te golpean."},
+          .level = 70, .from = 90, .script = 20, .mp = 60, .power = 300, .icon = 2, .element = 1,
+          .element_power = DCB_K, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = 10, .effect_chance = DCB_K, .effect_power = 64, .hits = DCB_K},
+         {.name = "Mega Fire",
+          .help = {"A colossal blast of fire.", "Une explosion de feu colossale.", "Un'esplosione di fuoco immensa.",
+                   "Eine gewaltige Feuerexplosion.", "Una explosión de fuego colosal."},
+          .level = 85, .from = 78, .script = 18, .mp = 140, .power = 780, .icon = 3, .element = 2,
+          .element_power = 64, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+     }},
+    /* Omnimon (the card's first printing: 960, 560 and no power). Garuru Cannon is made from Metal Wolf Claw (93, ice magic) and
+       Double Shot, which turns the foe's attack back in Digital Card Battle, is a counter as Imperialdramon's Shining Blade */
+    {.id = NATIVE_OMNIMON, .name_id = 49, .model = 604, .effect = 475, .effect_file = 7145, .effects = 6, .techs = 3,
+     .tech = {
+         {.name = "Garuru Cannon",
+          .help = {"Fire a freezing cannon blast.", "Tire un obus de glace.", "Spara un colpo di ghiaccio.",
+                   "Feuert eine eisige Kanonenkugel.", "Dispara un cañonazo helado."},
+          .level = 50, .from = 93, .script = 19, .mp = 80, .power = 440, .icon = 3, .element = 4,
+          .element_power = 48, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+         {.name = "Double Shot",
+          .help = {"Answer a hit with two shots.", "Riposte par deux tirs.", "Risponde con due colpi.",
+                   "Kontert mit zwei Salven.", "Responde con dos disparos."},
+          .level = 70, .from = 90, .script = 20, .mp = 60, .power = 300, .icon = 2, .element = 1,
+          .element_power = DCB_K, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = 10, .effect_chance = DCB_K, .effect_power = 64, .hits = DCB_K},
+         {.name = "Transcendent Sword",
+          .help = {"Cleave the foe with Grey Sword.", "Tranche l'ennemi avec son épée.", "Fende il nemico con la spada.",
+                   "Ein Schwerthieb spaltet das Ziel.", "Parte al rival con su espada."},
+          .level = 85, .from = 88, .script = 18, .mp = 130, .power = 540, .icon = 2, .element = 1,
+          .element_power = DCB_K, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+     }},
+    /* MetalGarurumon. Its signature in the game is Metal Wolf Claw too (93, left as it is): PROVISIONAL, the player's call whether
+       this one takes another name or the game's plays the new way (own, as WarGreymon's). Garuru Tomahawk is made from Giga
+       Destroyer (75, missiles) and Giga Cross Freezer, three times as strong against fire Digimon in Digital Card Battle, is a
+       weak physical hit of ice with the most element power: what the target lacks in resistance to ice multiplies it */
+    {.id = NATIVE_METALGARURUMON, .name_id = 41, .model = 550, .effect = 481, .effect_file = 7151, .effects = 6, .techs = 3,
+     .tech = {
+         {.name = "Garuru Tomahawk",
+          .help = {"Launch a missile from the chest.", "Lance un missile de la poitrine.", "Lancia un missile dal petto.",
+                   "Feuert eine Rakete aus der Brust.", "Lanza un misil desde el pecho."},
+          .level = 50, .from = 75, .script = 19, .mp = 60, .power = 360, .icon = 3, .element = 7,
+          .element_power = 48, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+         {.name = "Giga Cross Freezer",
+          .help = {"A salvo of freezing missiles.", "Une salve de missiles glacés.", "Una salva di missili gelidi.",
+                   "Eine Salve eisiger Raketen.", "Una salva de misiles helados."},
+          .level = 70, .from = 88, .script = 20, .mp = 50, .power = 160, .icon = 2, .element = 4,
+          .element_power = 64, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+         {.name = "Metal Wolf Claw",
+          .help = {"Breath that freezes all it hits.", "Un souffle glacial qui fige tout.", "Un soffio che congela tutto.",
+                   "Ein Atem, der alles gefriert.", "Un aliento que lo congela todo."},
+          .level = 85, .from = 93, .script = 18, .mp = 110, .power = 560, .icon = 3, .element = 4,
+          .element_power = 64, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+     }},
+    /* Seraphimon. The game has no element of light: the magic ones have none, and Divine Breaker, three times as strong against
+       Darkness Digimon in Digital Card Battle, has the family of the game's own Seven Heavens (3: half again against evil Digimon) */
+    {.id = NATIVE_SERAPHIMON, .name_id = 40, .model = 1104, .effect = 487, .effect_file = 7157, .effects = 6, .techs = 3,
+     .tech = {
+         {.name = "Rising Halo",
+          .help = {"A ring of holy light rises.", "Un anneau sacré monte au ciel.", "Un anello di luce sacra.",
+                   "Ein Ring aus heiligem Licht.", "Un anillo de luz sagrada."},
+          .level = 50, .from = 78, .script = 19, .mp = 70, .power = 400, .icon = 3, .element = 1,
+          .element_power = 0, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+         {.name = "Divine Breaker",
+          .help = {"Holy blow. Strong against evil.", "Coup sacré, fort contre le mal.", "Colpo sacro, duro contro il male.",
+                   "Heiliger Hieb gegen das Finstere.", "Golpe sagrado contra el mal."},
+          .level = 70, .from = 88, .script = 20, .mp = 60, .power = 240, .icon = 2, .element = 1,
+          .element_power = DCB_K, .family = 3, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+         {.name = "Seventh Heaven",
+          .help = {"Seven spheres of holy light.", "Sept orbes d'un éclat sacré.", "Sette sfere di luce sacra.",
+                   "Sieben Kugeln heiligen Lichts.", "Siete esferas de luz sagrada."},
+          .level = 85, .from = 78, .script = 18, .mp = 130, .power = 720, .icon = 3, .element = 1,
+          .element_power = 0, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+     }},
+    /* Rosemon. Its signature in the game is Thorn Whipping too (94, which poisons; left as it is): PROVISIONAL, the player's call
+       as MetalGarurumon's. Fascination gives its user the HP it takes, as Phoenixmon's Life Force (the card's Eat-up HP) */
+    {.id = NATIVE_ROSEMON, .name_id = 42, .model = 1739, .effect = 493, .effect_file = 7163, .effects = 6, .techs = 3,
+     .tech = {
+         {.name = "Rose Spear",
+          .help = {"Pierce the foe with a thorn.", "Transperce l'ennemi d'une épine.", "Trafigge il nemico con una spina.",
+                   "Durchbohrt das Ziel mit Dornen.", "Perfora al rival con una espina."},
+          .level = 50, .from = 88, .script = 19, .mp = 60, .power = 260, .icon = 2, .element = 1,
+          .element_power = DCB_K, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+         {.name = "Fascination",
+          .help = {"Charm the foe and take its HP.", "Charme l'ennemi et vole ses PV.", "Incanta il nemico e ne ruba HP.",
+                   "Bezaubert und raubt dem Ziel HP.", "Hechiza al rival y roba sus HP."},
+          .level = 70, .from = 78, .script = 20, .mp = 60, .power = 280, .icon = 3, .element = 1,
+          .element_power = 0, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = 8, .effect_chance = 128, .effect_power = 128, .hits = DCB_K},
+         {.name = "Thorn Whipping",
+          .help = {"Lash the foe with a thorn whip.", "Fouette l'ennemi avec des épines.", "Frusta il nemico con le spine.",
+                   "Peitscht das Ziel mit Dornen.", "Azota al rival con un látigo."},
+          .level = 85, .from = 88, .script = 18, .mp = 100, .power = 400, .icon = 2, .element = 1,
+          .element_power = DCB_K, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+     }},
+    /* GranKuwagamon. Its card has no effect: Z Black Hole is a plain hit. The dark ones are made from Cable Crusher (104) */
+    {.id = NATIVE_GRANKUWAGAMON, .name_id = 47, .model = 508, .effect = 499, .effect_file = 7169, .effects = 6, .techs = 3,
+     .tech = {
+         {.name = "Grand Darkness",
+          .help = {"Engulf the foe in deep darkness.", "Plonge l'ennemi dans la nuit.", "Avvolge il nemico nelle tenebre.",
+                   "Tiefe Finsternis auf das Ziel.", "Hunde al rival en la oscuridad."},
+          .level = 50, .from = 104, .script = 19, .mp = 100, .power = 560, .icon = 3, .element = 8,
+          .element_power = 48, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+         {.name = "Z Black Hole",
+          .help = {"A black hole swallows the foe.", "Un trou noir avale l'ennemi.", "Un buco nero inghiotte il nemico.",
+                   "Schwarzes Loch schluckt das Ziel.", "Un agujero negro traga al rival."},
+          .level = 70, .from = 104, .script = 20, .mp = 90, .power = 480, .icon = 3, .element = 8,
+          .element_power = 64, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+         {.name = "X-Scissor Claw",
+          .help = {"Giant pincers cross and cut.", "Ses pinces tranchent en croix.", "Le chele tagliano a croce.",
+                   "Die Zangen schneiden im Kreuz.", "Sus pinzas cortan en cruz."},
+          .level = 85, .from = 88, .script = 18, .mp = 110, .power = 440, .icon = 2, .element = 1,
+          .element_power = DCB_K, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+     }},
+    /* Diaboromon. Lost Paradise has no power in Digital Card Battle: its card's Crash hits with all of the user's HP and leaves it
+       with 10, which the game has nothing like. PROVISIONAL, the nearest all or nothing: a weak hit that may knock the target out
+       (effect 6, as Dimension Scissors and Gate of Destiny, 80 in 128 before the target's resistance), and dear */
+    {.id = NATIVE_DIABOROMON, .name_id = 52, .model = 1057, .effect = 505, .effect_file = 7175, .effects = 6, .techs = 3,
+     .tech = {
+         {.name = "Tentacle Bug",
+          .help = {"Lash out with stretching arms.", "Frappe de ses bras extensibles.", "Colpisce con braccia allungabili.",
+                   "Hieb mit dehnbaren Armen.", "Golpea con brazos que se estiran."},
+          .level = 50, .from = 88, .script = 19, .mp = 100, .power = 400, .icon = 2, .element = 1,
+          .element_power = DCB_K, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+         {.name = "Lost Paradise",
+          .help = {"A blast that may fell the foe.", "Une explosion qui peut terrasser.", "Scoppio che abbatte il nemico.",
+                   "Explosion, die das Ziel umwirft.", "Estallido que derriba al rival."},
+          .level = 70, .from = 104, .script = 20, .mp = 150, .power = 300, .icon = 3, .element = 8,
+          .element_power = 64, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = 6, .effect_chance = 80, .effect_power = DCB_K, .hits = DCB_K},
+         {.name = "Inferno Missile",
+          .help = {"A barrage of infernal missiles.", "Une pluie de missiles infernaux.", "Una pioggia di missili infernali.",
+                   "Ein Hagel infernaler Raketen.", "Una lluvia de misiles infernales."},
+          .level = 85, .from = 104, .script = 18, .mp = 140, .power = 780, .icon = 3, .element = 8,
           .element_power = 64, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
      }},
 };

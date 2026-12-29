@@ -10,7 +10,7 @@
 int native_effect_model(int id, int *file, int *motionFile) {
     static struct {
         int fid, bones;
-    } cache[32];
+    } cache[128]; /* the Digital Card Battle rows have 51 between them (native_dcb.h), the mods theirs */
     static int n;
     int fid, i;
 
@@ -19,7 +19,7 @@ int native_effect_model(int id, int *file, int *motionFile) {
     }
     for (i = 0; i < n && cache[i].fid != fid; i++) {
     }
-    if (i == n && n < 32) {
+    if (i == n && n < (int)(sizeof cache / sizeof cache[0])) {
         uint8_t *f;
         long size = native_read_raw(fid, &f);
 

@@ -9,7 +9,7 @@ static const short DESCRIPTIONS[] = {S_PLAY_D, S_SETTINGS_D, S_TOOLS_D, S_LANGUA
                                      S_BIND_D, S_PRESS_KEY, S_PRESS_PAD, S_T_READY, S_T_FAILED, S_T_CANCELLED, S_T_NO_START, S_T_BUSY, S_T_NEED_DISC,
                                      S_SAVES_D, S_EXPORT_D, S_IMPORT_D, S_UNDO_D, S_SV_FOLDER_D, S_SV_CARD_D, S_SV_EXPORTED, S_SV_IMPORTED, S_SV_WARN, S_SV_REJECT,
                                      S_SV_RESTORED, S_SV_NO_BACKUP, S_SV_FAILED, S_T_UPDATE_D, S_T_UPDATED, S_T_CLOSE_IT, S_U_CLOSE_GAME, S_FSR_DLL_D, S_FSR_DONE, S_DS_DLL_D, S_DS_DONE, S_DLSS_DLL_D, S_DLSS_DONE,
-                                     S_WG_D, S_WG_DONE, S_WG_NOT_DISC, S_WG_FAILED,
+                                     S_WG_D, S_WG_DONE, S_WG_NOT_DISC, S_WG_FAILED, S_WG_SOME,
                                      S_RANDO_D};
 static const short TOOL_VALUES[] = {S_T_GET, S_T_OPEN, S_T_SETUP, S_T_DOWNLOADING, S_T_UNPACKING, S_T_PREPARING, S_FSR_HAVE, S_T_UPDATE};
 static const short BUTTON_NAMES[] = {S_B_UP, S_B_RIGHT, S_B_DOWN, S_B_LEFT, S_B_TRIANGLE, S_B_CIRCLE, S_B_CROSS, S_B_SQUARE};

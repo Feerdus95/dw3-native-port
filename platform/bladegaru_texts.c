@@ -74,7 +74,7 @@ uint8_t *bladegaru_with_strings(int fid, const Add *add, int n_add, long *size) 
     return out;
 }
 
-/* ASCII (letters, space, comma, full stop, apostrophe) and á é í ñ ó (UTF-8) in the game's glyphs: A-Z from 0x0E, a-z from
+/* ASCII (letters, space, comma, full stop, apostrophe, hyphen) and á é í ñ ó (UTF-8) in the game's glyphs: A-Z from 0x0E, a-z from
    0x28, and a prefix 0x01 before the rest; 0 ends. Into OUT (room for 2 bytes a character) */
 uint8_t *bladegaru_glyphs(const char *s, uint8_t *out) {
     uint8_t *w = out;
@@ -89,7 +89,7 @@ uint8_t *bladegaru_glyphs(const char *s, uint8_t *out) {
 
             *w++ = 0x01, *w++ = c == 0xA1 ? 0x5F : c == 0xA9 ? 0x51 : c == 0xAD ? 0x60 : c == 0xB1 ? 0x57 : 0x61;
         } else {
-            *w++ = 0x01, *w++ = *s == ',' ? 0x04 : *s == '.' ? 0x05 : *s == '\'' ? 0x13 : 0x01;
+            *w++ = 0x01, *w++ = *s == ',' ? 0x04 : *s == '.' ? 0x05 : *s == '\'' ? 0x13 : *s == '-' ? 0x1A : 0x01;
         }
     }
     *w = 0;

@@ -8,6 +8,13 @@
   has in the game, which stays as it is, so it has four. The launcher's row that made WarGreymon's attacks is now *Get Card Battle
   attacks* and makes both Digimon's from the one disc; with WarGreymon's already made, it makes Phoenixmon's by itself from the
   disc used last time, or says "Update".
+- **Seven more Digimon with their Digital Card Battle attacks** (Digimon tab, now under its own heading, *Card Battle attacks*; an
+  option each, on by default, shown only with their files): Imperialdramon (Eternal Zeal, Shining Blade, Mega Fire), Omnimon (Garuru
+  Cannon, Double Shot, Transcendent Sword), MetalGarurumon (Garuru Tomahawk, Giga Cross Freezer, Metal Wolf Claw), Seraphimon (Rising
+  Halo, Divine Breaker, Seventh Heaven), Rosemon (Rose Spear, Fascination, Thorn Whipping), GranKuwagamon (Grand Darkness, Z Black
+  Hole, X-Scissor Claw) and Diaboromon (Tentacle Bug, Lost Paradise, Inferno Missile) get three each, at levels 50, 70 and 85,
+  besides the signature each has in the game. *Get Card Battle attacks* makes them all from the one disc; a Digimon whose attacks
+  can't be made no longer keeps the others from being installed (`wargreymon_install.log` says which).
 
 ## v2.9.0
 

@@ -178,6 +178,23 @@ wargreymon_attacks = 1
 ; join the signature it has in the game, which stays as it is
 phoenixmon_attacks = 1
 
+; 1 (default): the same for seven more Digimon, an option each: three attacks of Digital Card Battle at levels 50, 70 and 85 join the
+; signature each has in the game, which stays as it is. Their files are the model (custom) and six effect models (mods)
+; Imperialdramon (custom/0503.bin, mods/7139-7144.bin): Eternal Zeal, Shining Blade and Mega Fire
+imperialdramon_attacks = 1
+; Omnimon (custom/0604.bin, mods/7145-7150.bin): Garuru Cannon, Double Shot and Transcendent Sword
+omnimon_attacks = 1
+; MetalGarurumon (custom/0550.bin, mods/7151-7156.bin): Garuru Tomahawk, Giga Cross Freezer and Metal Wolf Claw
+metalgarurumon_attacks = 1
+; Seraphimon (custom/1104.bin, mods/7157-7162.bin): Rising Halo, Divine Breaker and Seventh Heaven
+seraphimon_attacks = 1
+; Rosemon (custom/1739.bin, mods/7163-7168.bin): Rose Spear, Fascination and Thorn Whipping
+rosemon_attacks = 1
+; GranKuwagamon (custom/0508.bin, mods/7169-7174.bin): Grand Darkness, Z Black Hole and X-Scissor Claw
+grankuwagamon_attacks = 1
+; Diaboromon (custom/1057.bin, mods/7175-7180.bin): Tentacle Bug, Lost Paradise and Inferno Missile
+diaboromon_attacks = 1
+
 # What the game does while its window is not the one in front (minimised, or
 # another window has the focus): 0 nothing, 1 mute the sound, 2 pause it all.
 inactive_window = 0
