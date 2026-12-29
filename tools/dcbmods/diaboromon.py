@@ -34,6 +34,7 @@ FLASH = {18: (255, 0, 0), 19: (255, 128, 255), 20: (255, 150, 50)}
 EFFECTS = {18: (1123, 505, 7175), 19: (1124, 506, 7176), 20: (1125, 507, 7177)}
 # and the same for DCB's second script of each attack (skills[1]), the one of the Digimon that is hit: Lost Paradise has Inferno Missile's
 IMPACTS = {18: (435, 508, 7178), 19: (412, 509, 7179), 20: (435, 510, 7180)}
+STRUCK = fximpact.LARGE      # they are made for the game's big enemies, and what DCB draws over everything in front of them
 
 
 def transfer(model, idle, dcb, A, twin, frame, k, shift, base=dcbattacks.transfer):

@@ -34,7 +34,7 @@ EFFECTS = {18: (1108, 481, 7151), 19: (1109, 482, 7152), 20: (1110, 483, 7153)}
 IMPACTS = {18: (2041, 484, 7154), 19: (497, 485, 7155), 20: (449, 486, 7156)}
 BURSTS = {1108: 8, 1109: 30}      # wg_fx's, for these scripts: the most lines a streak effect draws
 FACING = (1108,)
-STRUCK = dict(BURSTS={2041: 8, 497: 4, 449: 30}, FACING=(2041, 497, 449), DROP={}, MANY=8)      # fximpact's, for the struck one's scripts
+STRUCK = dict(BURSTS={2041: 8, 497: 4, 449: 30}, FACING=(2041, 497, 449), DROP={}, MANY=8, **fximpact.LARGE)      # fximpact's, for the struck one's scripts
 LINES = {(64, 120): 10, (48, 40): 2}      # and the lines kept of 497's streak effects, by (streaks, length): two bursts, a spray an explosion
 # What keeps each model's bones near the 104 the game has shown: Garuru Tomahawk's 22 puffs of 10 frames drawn together (fxflock), Giga Cross
 # Freezer's 40 sparks of one frame with bones of their own, a spark's place free for the next once it is under a fifth of its light, and the

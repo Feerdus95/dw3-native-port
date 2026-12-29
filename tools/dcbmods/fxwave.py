@@ -85,7 +85,7 @@ def attack(bursts={}, facing=(), most=None, step=2, ribbon=(4, 3)):
 def struck(bursts={}, facing=(), drop={}, height={}, most=None, step=2):
     """-> fximpact.build with these laws; BURSTS, FACING, DROP: more of fximpact's own tables; HEIGHT: {script: the y its effects hung from
     a bone of the struck one go to}; MOST, STEP: fxlean.py's"""
-    def build(script_pak, sub, epak, out, k=fximpact.SIZE):
+    def build(script_pak, sub, epak, out, k=None):
         def events(script_pak, sub, still=None, base=fximpact.events):
             out = []
             for t, ev, i, kind, r in base(script_pak, sub, still):

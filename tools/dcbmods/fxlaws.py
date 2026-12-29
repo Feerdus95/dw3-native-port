@@ -193,7 +193,7 @@ def attack(rig):
 
 def impact(rig):
     """-> a maker as fximpact.build with these laws, and RIG's tables"""
-    def make(script_pak, sub, epak, out, k=fximpact.SIZE):
+    def make(script_pak, sub, epak, out, k=None):
         base = fximpact.events
         def events(script_pak, sub, still=None): return laws(base(script_pak, sub, still), None, True)
         own = tables(rig); own.pop('RIBBON')

@@ -251,7 +251,7 @@ def attacker(bursts=None, facing=False, step=fxflock.STEP, join=1, steps=1, past
 def struck(bursts=None, facing=False, drop=(), many=None, steps=1, turned=()):
     """-> fximpact.build with the laws above. BURSTS, FACING, STEPS: as attacker's; DROP: effects left out; MANY: fxflock's, when not fximpact's
     own; TURNED: the models that go across (model_of)"""
-    def make(script_pak, sub, epak, out, k=fximpact.SIZE):
+    def make(script_pak, sub, epak, out, k=None):
         events = fximpact.events; more = {sub: bursts} if bursts else {}
         seen = lambda script_pak, sub, still=None: late(events(script_pak, sub, still), steps, turned)
         with swapped(fximpact, events=seen, spec=spec(fximpact.spec), state=state(fximpact.state), BURSTS={**fximpact.BURSTS, **more},

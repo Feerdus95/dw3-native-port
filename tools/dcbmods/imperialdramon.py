@@ -6,7 +6,7 @@ DCB's Imperialdramon (F/181) is the Dragon Mode: four legs, two wings of three f
 (18, 19, 20) with DCB's camera; its own scripts (0-17) stay. build() also has the effect models made beside OUT: 7139-7141.bin, and
 7142-7144.bin for what DCB plays over the one that is hit. These scripts need more of DCB's laws than wg_fx.py has: fxlate.py."""
 import sys
-import dcbattacks, dcbcamera, fxlate, fxrun
+import dcbattacks, dcbcamera, fximpact, fxlate, fxrun
 from fximpact import swapped
 
 SOURCE, DCB = 503, '181'     # DW3's model file (the fighters' file, 460, gives it to Digimon 37 alone: no enemy uses it) and DCB's F entry
@@ -31,6 +31,7 @@ LOOPS = {99: 40}             # the loop DCB holds on a voice -> DW3's looping so
 EFFECTS = {18: (1129, 469, 7139), 19: (1130, 470, 7140), 20: (1131, 471, 7141)}
 # and the same for DCB's second script of each attack (skills[1]), the one of the Digimon that is hit: played over the target (fximpact.py)
 IMPACTS = {18: (2043, 472, 7142), 19: (416, 473, 7143), 20: (415, 474, 7144)}
+STRUCK = fximpact.LARGE      # they are made for the game's big enemies, and what DCB draws over everything in front of them
 # each script's maker: the streaks that follow DCB's law (the most lines), the rings that face the camera, and over the target what is left out
 # (Eternal Zeal's model 4161, 52 bytes and no texture: what DCB's camera rides, camera(1); DW3's stays the enemy's own)
 # The sparks' meshes stay 3 and 4 ticks and Shining Blade's trail goes two stretches a bone: with DCB's 2 and 1 the files have 115, 155 and 196

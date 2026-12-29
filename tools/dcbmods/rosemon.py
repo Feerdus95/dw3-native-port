@@ -36,6 +36,7 @@ LOOPS = {}                   # none of them is a loop in DCB's bank
 EFFECTS = {18: (1102, 493, 7163), 19: (1103, 494, 7164), 20: (1104, 495, 7165)}
 # and the same for DCB's second script of each attack (skills[1]), the one of the Digimon that is hit: played over the target (fximpact.py)
 IMPACTS = {18: (2054, 496, 7166), 19: (2077, 497, 7167), 20: (470, 498, 7168)}
+STRUCK = fximpact.LARGE      # they are made for the game's big enemies, and what DCB draws over everything in front of them
 EYE = dcbattacks.EYE
 
 

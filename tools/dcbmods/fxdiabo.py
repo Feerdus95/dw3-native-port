@@ -193,7 +193,7 @@ def attacker(script_pak, sub, epak, out, k, shift, enemy, body, small=None):
     return r
 
 
-def struck(script_pak, sub, epak, out, k=fximpact.SIZE):
+def struck(script_pak, sub, epak, out, k=None):
     """fximpact.build for the scripts of the one that is hit (435, 412)"""
     with laws(sub, script_pak, struck=True):
         r = fximpact.build(script_pak, sub, epak, out, k)

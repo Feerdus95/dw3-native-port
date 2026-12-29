@@ -43,6 +43,7 @@ FLASH = {18: (100, 10, 200), 19: (255, 168, 148)}
 EFFECTS = {18: (1132, 499, 7169), 19: (1133, 500, 7170), 20: (1134, 501, 7171)}
 # and the same for DCB's second script of each attack (skills[1]), the one of the Digimon that is hit: played over the target (fximpact.py)
 IMPACTS = {18: (2064, 502, 7172), 19: (2032, 503, 7173), 20: (2013, 504, 7174)}
+STRUCK = fximpact.LARGE      # they are made for the game's big enemies, and what DCB draws over everything in front of them
 # the effect scripts' own tables (fxlaws.makers): the most lines one burst of streaks draws, the scripts whose camera-facing rings are crossed
 # discs (none: each is keyed to face the script's camera, fxface.py), the effects left out (2064's model 4330, 52 bytes and no texture, is what DCB's camera rides: DW3's stays the enemy's own) and the
 # sprites an effect may have with bones of their own. The game has been tried with 104 bones a file at most
@@ -189,9 +190,9 @@ def facing(make, struck):
     """a maker of fxlaws.makers with what DCB turns to the camera, or draws over everything, keyed to the camera (fxface.py): the attack's own,
     or over the Digimon that is hit (STRUCK) the enemy's"""
     def made(script_pak, sub, epak, out, *more, **named):
-        laws, shared = fxlaws.laws, fxlaws.shared; view = fxface.still(fximpact.SIZE) if struck else fxface.VIEW['now']
+        laws, shared = fxlaws.laws, fxlaws.shared; view = fxface.VIEW['now']
         turned = fximpact.swapped(fxlaws, laws=lambda *a, **b: fxface.faced(laws(*a, **b), fxface.sheet_of(epak)), shared=lambda base, flat=None: shared(base), DOT=DOT)
-        if struck: seen = fximpact.swapped(fximpact, spec=fxface.spec(fximpact.spec), state=fxface.state(fximpact.state, view))
+        if struck: seen = fximpact.swapped(fximpact)      # the enemy's own camera is fximpact's to face (its FRONT, by STRUCK)
         else: seen = fximpact.swapped(dcbfx, state=fxface.state(dcbfx.state, view, more[3]))
         with turned, seen, fximpact.swapped(wg_fx, spec=fxface.spec(wg_fx.spec), textured_ring=fxface.textured_ring):
             return make(script_pak, sub, epak, out, *more, **named)

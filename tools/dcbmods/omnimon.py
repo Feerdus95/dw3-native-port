@@ -15,7 +15,7 @@ phoenixmon.py's way (dcbattacks.py): the disc's model file (604) kept and added 
   tickEffectMotion) and mode 71 is 70 with a hop (updateEffectArcMotion).
 Card 1's scripts (Omnimon I). Card 35 (Omnimon II) has the same model, clips and attacker's scripts, and other ones for the Digimon that is hit."""
 import math, os, struct, sys
-import dcb2dw3 as D, dcbattacks, dcbcamera, dcbfx, fximpact, fxflock, fxparts, fxrun, fxsheet, fxspin, mscd, rigfit, rigspot, todcbm, wg_fx
+import dcb2dw3 as D, dcbattacks, dcbcamera, dcbfx, fximpact, fxflock, fxparts, fxrun, fxsheet, fxspin, fxvm, mscd, rigfit, rigspot, todcbm, wg_fx
 from dcblib import anim, decompress
 from fximpact import swapped
 from pak import chunks
@@ -48,16 +48,15 @@ TINTS = {2012: (150, 255, 255)}      # and the colour of its own of a script of 
 EFFECTS = {18: (1126, 475, 7145), 19: (1127, 476, 7146), 20: (1128, 477, 7147)}
 # and the same for DCB's second script of each attack (skills[1] of card 1), the one of the Digimon that is hit (fximpact.py)
 IMPACTS = {18: (2060, 478, 7148), 19: (2061, 479, 7149), 20: (2012, 480, 7150)}
+STRUCK = fximpact.LARGE      # they are made for the game's big enemies, and what DCB draws over everything in front of them
 BURSTS = {1126: 16, 1127: 8, 1128: 1}, {2012: 2}      # wg_fx's and fximpact's, for these scripts: the lines of each of their streak effects
+PLAYED = (2012,)             # the scripts of the one that is hit whose models' clips are played by the machine: the ice that grows up to it and shuts it in
 FACING = (1128,), (2061,)    # and the scripts whose camera-facing rings are crossed discs
 MOST, STEPS, PAIR = 104, (2, 3, 4, 6, 8, 12), 4      # an effect file's bones at most (the most tried in the game), the ticks a mesh of sprites may stay, a trail's bone
 ANCHORED = (11280, 11282, 11283)      # the sprite sheets every sprite of these scripts draws from its origin (useOrigin 1)
 # mscd.py names the colours at 0xA4, 0xB0 and 0xC8 as it does the scripts' registers 0, 1 and 3 (fxrun.run puts a sine in 'r1'): the names they have
 # while a script runs, and the ones an effect is made with
 VARS = {0xA4: 'c0', 0xB0: 'c1', 0xC8: 'c3'}; COLOURS = {'c0': 'r0', 'c1': 'r1', 'c3': 'r3'}
-# DCB draws a sprite over the Digimon it burns on (its place in the ordering table is the sprite's middle, in front of most of the body); DW3
-# hides what is inside a model. The sprites of the scripts of the one that is hit start that far (DCB's units) (x, z) in front of it, on the camera's side, instead
-FRONT = -90, -230
 HIDDEN = {}                  # id of a DCB pose -> the bones DCB hides in it (the build's)
 BODY = {}                    # the build's: DW3's idle, DCB's rest pose and height, the fit (bind) and the attack whose effects are being made
 
@@ -202,8 +201,6 @@ def run(path, sub, limit=20000, base=fxrun.run):
             r.update({'scale.' + a: 1 for a in 'xyz' if not r.get('scale.' + a) and r.get('scale2.' + a, 0) > 0})      # fximpact.events' own
             if not r.get('brightness', 255) and r.get('fadeMode') == 2 and r.get('speed', 0) > 0: r['brightness'] = 255      # it fades in: here at once
             if kind == 'trail': r = {**dict.fromkeys(('r0', 'g0', 'b0'), 0), **r}      # a colour the script never set is 0, not wg_fx.ribbons' white
-            if kind in ('sprite', 'object') and r.get('target', 0) < 0 and sub in [e[0] for e in IMPACTS.values()]:      # see FRONT
-                r.update({n + a: r.get(n + a, 0) + d for n in ('pos.', 'pos2.') for a, d in zip('xz', FRONT)})
         if ev in ('on', 'start'):
             t += wait.get(i, 0)
             if over.get(i): out.append((t + over[i] + 1, 'off', i, kind, None))
@@ -308,8 +305,10 @@ def fitted(make):
 
 
 def struck(script_pak, sub, epak, out, base=fximpact.build, **more):
-    """fximpact.build, its flashes in the colour of TINTS (a row's own: dcbscript.build)"""
-    r = base(script_pak, sub, epak, out, **more)
+    """fximpact.build, its flashes in the colour of TINTS (a row's own: dcbscript.build). A model of PLAYED has its bones as the game's own
+    machine leaves them (fxvm.py): the ice's clip is not one that goes round, a key every two ticks"""
+    shot = fxvm.take(script_pak, sub, True) if sub in PLAYED else None
+    with swapped(wg_fx, model_of=fxvm.model_of(shot, wg_fx.model_of) if shot else wg_fx.model_of): r = base(script_pak, sub, epak, out, **more)
     return dict(r, flashes=[(t, n, TINTS[sub]) for t, n in r['flashes']]) if sub in TINTS else r
 
 
