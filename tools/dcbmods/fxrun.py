@@ -42,7 +42,7 @@ def run(path, sub, limit=20000):
             elif name == 'stopVoice': out.append((tick, 'unvoice', val(args[0]), None, None))
             elif name == 'playAnim': out.append((tick, 'anim', val(args[0]), None, None))
             elif name in ('sin', 'cos'):      # register 1 = PARAM(0) times the sine of PARAM(1), 4096 a turn (sug_effect_script.c, event 12)
-                regs['r1'] = int(int(4096 * getattr(math, name)(math.tau * val(args[1]) / 4096)) * val(args[0]) / 4096)
+                regs['r1'] = int(round(4096 * getattr(math, name)(math.tau * val(args[1]) / 4096)) * val(args[0]) / 4096)
             elif name == 'loadSprite': out.append((tick, 'sprite', [val(a) for a in args], None, None))
             continue
         m = re.match(r'(\S+) (=|\+=|-=|\*=|/=|%=|= rand%) (\S+)$', s)
