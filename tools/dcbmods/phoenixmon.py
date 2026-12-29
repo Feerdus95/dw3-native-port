@@ -18,7 +18,7 @@ FLOOR = 0                    # DCB's floor is its y 0 (WarGreymon's feet stand o
 # motion -> (DCB clip, first timeline frame), and script -> (motion, DCB clip, hits): DCB plays clip 1 + the attack (circle, triangle, cross)
 MOTIONS = {62: (1, 20000), 63: (2, 21000), 64: (3, 22000)}
 SIGNATURES = {18: (62, 1, 1), 19: (63, 2, 1), 20: (64, 3, 1)}      # Crimson Flame, Crimson Flare, Life Force
-BLAST = {18: 5, 19: 5, 20: 5}      # script -> its element's burst on the hit: fire (dcbscript.build's BLAST)
+BLAST = {18: 5, 19: 5, 20: None}      # script -> its element's burst on the hit: fire, and none for Life Force (dcbscript.build's BLAST)
 SOUNDS = {89: (35, 90), 98: (11, 0)}      # DCB's effect sounds -> DW3's battle sounds (id, time): the two wargreymon.py has; 66, 70, 83 and 97 have none yet
 # script -> (DCB effect script and E pak, the effect model's id in the port, its file)
 EFFECTS = {18: (506, 463, 7133), 19: (507, 464, 7134), 20: (508, 465, 7135)}

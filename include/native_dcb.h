@@ -64,27 +64,27 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
           .level = 70, .from = 88, .script = 19, .mp = 100, .power = 260, .icon = 2, .element = 5,
           .element_power = 32, .family = DCB_K, .sound = 29, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
      }},
-    /* Phoenixmon: its signature in the game (technique 100, which heals) is left as it is, and these three join it. Made from
-       technique 78, a signature of fire magic. PROVISIONAL, all of it the player's call: the levels (the game's signature comes at
-       90), the costs and powers (5 to 5.5 of power a MP), and what Life Force does (here a plain magic hit: from, icon, kind, effect
-       and the rest are its fields to set once its rule in Digital Card Battle is known) */
+    /* Phoenixmon: its signature in the game (technique 100, which heals) is left as it is, and these three join it, weakest first.
+       Made from technique 78, a signature of fire magic. As in Digital Card Battle, Crimson Flame is the strong one and Life Force a
+       weak hit that gives its user the HP it takes (the game's own drain: always, effect_chance 128, and all of the damage,
+       effect_power 128). PROVISIONAL, the player's call: the levels (the game's signature comes at 90), the costs and the powers */
     {.id = NATIVE_PHOENIXMON, .name_id = 48, .model = 682, .effect = 463, .effect_file = 7133, .effects = 3, .techs = 3,
      .tech = {
-         {.name = "Crimson Flame",
-          .help = {"Scorch the foe in crimson fire.", "Embrase l'ennemi de feu pourpre.", "Avvolge il nemico nel fuoco.",
-                   "Purpurrote Flammen aufs Ziel.", "Envuelve al rival en fuego rojo."},
-          .level = 50, .from = 78, .script = NATIVE_PHOENIXMON_SCRIPT_FLAME, .mp = 80, .power = 440, .icon = 3, .element = 2,
-          .element_power = 48, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
          {.name = "Crimson Flare",
           .help = {"Searing light of crimson flames.", "Un éclat de feu pourpre ardent.", "Una vampata di luce scarlatta.",
                    "Ein Strahl aus purpurnem Feuer.", "Un destello de fuego abrasador."},
-          .level = 70, .from = 78, .script = NATIVE_PHOENIXMON_SCRIPT_FLARE, .mp = 110, .power = 600, .icon = 3, .element = 2,
-          .element_power = 64, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+          .level = 50, .from = 78, .script = NATIVE_PHOENIXMON_SCRIPT_FLARE, .mp = 80, .power = 440, .icon = 3, .element = 2,
+          .element_power = 48, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
          {.name = "Life Force",
-          .help = {"Strike with the force of life.", "Frappe avec la force de la vie.", "Colpisce con la forza vitale.",
-                   "Trifft mit der Kraft des Lebens.", "Golpea con la fuerza de la vida."},
-          .level = 85, .from = 78, .script = NATIVE_PHOENIXMON_SCRIPT_LIFE, .mp = 60, .power = 300, .icon = 3, .element = 1,
-          .element_power = 0, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
+          .help = {"Take the foe's HP as your own.", "Vole les PV de l'ennemi.", "Ruba gli HP del nemico.",
+                   "Raubt dem Gegner seine HP.", "Roba los HP del rival."},
+          .level = 70, .from = 78, .script = NATIVE_PHOENIXMON_SCRIPT_LIFE, .mp = 50, .power = 240, .icon = 3, .element = 1,
+          .element_power = 0, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = 8, .effect_chance = 128, .effect_power = 128, .hits = DCB_K},
+         {.name = "Crimson Flame",
+          .help = {"Scorch the foe in crimson fire.", "Embrase l'ennemi de feu pourpre.", "Avvolge il nemico nel fuoco.",
+                   "Purpurrote Flammen aufs Ziel.", "Envuelve al rival en fuego rojo."},
+          .level = 85, .from = 78, .script = NATIVE_PHOENIXMON_SCRIPT_FLAME, .mp = 110, .power = 600, .icon = 3, .element = 2,
+          .element_power = 64, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
      }},
 };
 #undef DCB_K
