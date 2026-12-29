@@ -189,7 +189,7 @@
      if (sound == 0x62) {
          sound = script->hits[script->soundsPlayed] == 3 ? 0x38 : script->sound;
          script->soundsPlayed++;
-@@ -514,6 +628,11 @@
+@@ -514,10 +628,19 @@
      if (children->sound == NULL) {
          children->sound = FIGHTSTG_playBattleSound(sound, time);
      }
@@ -201,7 +201,27 @@
  }
  
  /* The battle script's fade command: 0 fades the screen out over the frames in
-@@ -551,10 +670,42 @@
+    the script, 1 back in */
++#ifdef NATIVE
++extern s32 nativeFlashColour;
++#endif
++
+ void FIGHTSTG_runScriptFade(BattleScript *script, WhiteFlash **fade) {
+     s32 op = *script->pc++;
+     s32 frames = *script->pc++;
+@@ -531,6 +654,11 @@
+             FIGHTSTG_endWhiteFlash(*fade, frames);
+         }
+         break;
++#ifdef NATIVE
++    case 2: /* the next flash is of this colour, five bits a channel, red lowest (white_flash.c) */
++        nativeFlashColour = frames;
++        break;
++#endif
+     }
+ }
+ 
+@@ -551,10 +679,42 @@
              script->model = script->enemy != 0 ? 0x10 : 0;
              script->models = TASK_REGISTRY.funcs.find(BATTLE_TASK_MODELS, -1, -1);
              script->fighter = script->models->get(script->models, script->model)->fighter;
@@ -244,7 +264,7 @@
              if (script->index != 12) {
                  script->nextState(script);
                  break;
-@@ -608,6 +759,26 @@
+@@ -608,6 +768,26 @@
              case 9:
                  break;
              case 10:
@@ -271,7 +291,7 @@
                  FIGHTSTG_runScriptSound(script, children);
                  break;
              case 11:
-@@ -646,7 +817,21 @@
+@@ -646,7 +826,21 @@
  
  /* Creates a battle script, which plays a technique (FIGHTSTG_updateBattleScript) */
  BattleScript *FIGHTSTG_createBattleScript(void) {

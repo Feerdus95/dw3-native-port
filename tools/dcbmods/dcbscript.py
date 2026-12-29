@@ -17,10 +17,11 @@ END = [2, 1, 0, 5, 0, 0, 0, 10, 91, 0, 2, 0, 0, 1, 4, 0, 0, 15, 15, 11, 60, 255]
 def tick(frame): return 10 + C.TICKS * frame      # the motion blends in for 10 ticks (flame_dcb.BLEND) before its first frame
 
 
-def build(motion, cam_frames, show, hits, fire, fx=(), tol=220.0, flashes=(), sounds=(), cut=None, blast=5):
+def build(motion, cam_frames, show, hits, fire, fx=(), tol=220.0, flashes=(), sounds=(), cut=None, blast=5, tint=None):
     """-> the script's halfwords. MOTION: the attack's motion; CAM_FRAMES: dcbcamera.frames(...) of its clip; SHOW: the DCB frame the target appears at;
     HITS: the frames it is hit at (the first starts its own reaction); FIRE: the hit is DW3's fire explosion, else its physical hit; FX: [(tick, effect model)];
-    BLAST: with CUT, the sprite effect of its element over the hit (5 fire, 14 wind), None for a plain physical one"""
+    BLAST: with CUT, the sprite effect of its element over the hit (5 fire, 14 wind), None for a plain physical one; TINT: the flashes' (r, g, b),
+    white without it (the port's fade command 2: patches, battle_script.c and white_flash.c)"""
     ev = {}                                      # tick -> ops
     def at(t, ops): ev.setdefault(t, []).extend(ops)
     cams, ks = C.script(cam_frames, tol)         # the camera's own ops carry their waits: split them back into (tick, op)
@@ -34,7 +35,8 @@ def build(motion, cam_frames, show, hits, fire, fx=(), tol=220.0, flashes=(), so
     at(0, [2, 2, 4, 2, 0, 0, motion] + AURA)
     at(10, DARK)
     for tk, i in fx: at(tk, [6, 0, i] + FX_POS)
-    for tk, n in flashes: at(tk, [7, 0, n]); at(tk + n, [7, 1, 3 * n])      # a white flash, out again more slowly
+    colour = [7, 2, tint[0] >> 3 | tint[1] >> 3 << 5 | tint[2] >> 3 << 10] if tint else []
+    for tk, n in flashes: at(tk, colour + [7, 0, n]); at(tk + n, [7, 1, 3 * n])      # a flash, out again more slowly
     for tk, (ident, time) in sounds: at(tk, [10, ident, time])
     if cut is not None:      # DW3's way to end a signature (its Terra Force): cut to the target, the attacker out of sight, hit it, stay on it
         at(cut, [2, 1, 4, 5, 0, 0, 5, 2, 2, 0])      # a sudden cut to the target: it shows and the attacker leaves in the same tick

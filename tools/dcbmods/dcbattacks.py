@@ -3,7 +3,7 @@
 wargreymon.py's way (the disc's model file kept and added to: the attacks' frames on each bone's key tracks, a motion and a signature script with
 DCB's camera an attack), with the pose taken across two rigs whose bones are turned differently (rigfit.py). The Digimon's own module is the RIG
 build() is given: BONES and SCRIPTS (the file's entries: the bone list and the action scripts), TWIN (DW3 bone -> DCB bone), FLOOR (the height
-DCB's floor goes to), MOTIONS, SIGNATURES, BLAST, SOUNDS and EFFECTS as wargreymon.py's. See phoenixmon.py."""
+DCB's floor goes to), MOTIONS, SIGNATURES, BLAST, SOUNDS and EFFECTS as wargreymon.py's, and FLASH when its flashes have a colour. See phoenixmon.py."""
 import os, struct
 import dcb2dw3 as D, todcbm, dcbcamera, dcbscript, fxrun, rigfit
 from wargreymon import BLEND, extend_motions, lead, rows
@@ -99,9 +99,10 @@ def build(rig, src, pak, out, fx=None):
             r = make(pak, sub, epak(sub), os.path.join(os.path.dirname(out), '%04d.bin' % fid), k, shift, (shift[0], idle[0][0][1] * 0.8, ENEMY_Z),
                      body_of(model, dcb, rig.TWIN, clips[clip], posed[m], wait[clip], k, shift))
             shown = [(0, ident)]; flashes = r['flashes']; sounds = r['sounds']; cut = r['thrown'][1] if r['thrown'] else r['ticks']
-        blast = rig.BLAST[script]; sounds = [(t, rig.SOUNDS[n]) for t, n in sounds if n in rig.SOUNDS]
+        blast = rig.BLAST[script]; sounds = list(dict.fromkeys((t, rig.SOUNDS[n]) for t, n in sounds if n in rig.SOUNDS))      # one of each a tick
         parts += [b''] * (script + 1 - len(parts))
-        parts[script] = dcbscript.build(m, cam, 0, hits, blast == 5, shown, flashes=flashes, sounds=sounds, cut=cut, blast=blast)
+        parts[script] = dcbscript.build(m, cam, 0, hits, blast == 5, shown, flashes=flashes, sounds=sounds, cut=cut, blast=blast,
+                                         tint=getattr(rig, 'FLASH', {}).get(script))
         told[script] = dict(motion=m, clip=clip, blend=motions[m][0][1], frames=motions[m][1][1], cut=cut, hits=[cut + 15 + 20 * n for n in range(hits)],
                             end=cut + 15 + 20 * (hits - 1) + 120, effect=bool(make), size=len(parts[script]))
     ents[rig.SCRIPTS] = D.archive(parts)

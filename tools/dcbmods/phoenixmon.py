@@ -19,7 +19,10 @@ FLOOR = 0                    # DCB's floor is its y 0 (WarGreymon's feet stand o
 MOTIONS = {62: (1, 20000), 63: (2, 21000), 64: (3, 22000)}
 SIGNATURES = {18: (62, 1, 1), 19: (63, 2, 1), 20: (64, 3, 1)}      # Crimson Flame, Crimson Flare, Life Force
 BLAST = {18: 5, 19: 5, 20: None}      # script -> its element's burst on the hit: fire, and none for Life Force (dcbscript.build's BLAST)
-SOUNDS = {89: (35, 90), 98: (11, 0)}      # DCB's effect sounds -> DW3's battle sounds (id, time): the two wargreymon.py has; 66, 70, 83 and 97 have none yet
+# DCB's effect sounds -> DW3's battle sounds (id, time), of those the signature scripts already play: the two wargreymon.py has, then the charge
+# (97), the fire lighting up (83, 70) and its crackle (66). Chosen by what each does, not by ear. The sounds DCB holds on a voice have none
+SOUNDS = {89: (35, 90), 98: (11, 0), 97: (38, 0), 83: (64, 0), 70: (64, 0), 66: (34, 0)}
+FLASH = {18: (204, 238, 34), 19: (255, 34, 0)}      # script -> its flashes' colour, as DCB's fades: Crimson Flame's yellow, Crimson Flare's red
 # script -> (DCB effect script and E pak, the effect model's id in the port, its file)
 EFFECTS = {18: (506, 463, 7133), 19: (507, 464, 7134), 20: (508, 465, 7135)}
 

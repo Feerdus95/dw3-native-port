@@ -1,0 +1,42 @@
+--- a/src/battle/battle_mode/white_flash.c
++++ b/src/battle/battle_mode/white_flash.c
+@@ -2,6 +2,13 @@
+ 
+ #include "battle/battle_mode.h"
+ 
++#ifdef NATIVE
++/* The flash in another colour (Digital Card Battle's attacks have theirs): the battle script's fade command 2 names it for the
++   next flash to start, which takes it; five bits a channel, red lowest. White for every other */
++s32 nativeFlashColour = 0x7FFF;
++static s32 nativeFlashNow = 0x7FFF;
++#endif
++
+ /* Draws the white flash: a full-screen quad of the task's level, added to the
+    screen on layer BATTLE_LAYER_FRONT */
+ void FIGHTSTG_drawWhiteFlash(WhiteFlash *task) {
+@@ -10,9 +17,15 @@
+     POLY_F4 *poly = GFX.funcs.getPrim();
+     DR_TPAGE *mode;
+ 
++#ifdef NATIVE
++    poly->r0 = task->level * (nativeFlashNow & 31) / 31;
++    poly->g0 = task->level * (nativeFlashNow >> 5 & 31) / 31;
++    poly->b0 = task->level * (nativeFlashNow >> 10 & 31) / 31;
++#else
+     poly->r0 = task->level;
+     poly->g0 = task->level;
+     poly->b0 = task->level;
++#endif
+     setlen(poly, 5);
+     poly->code = 0x2A;
+     /* the match depends on these chained stores, x3 before x1 */
+@@ -71,5 +84,9 @@
+     WhiteFlash *task = createTask(FIGHTSTG_updateWhiteFlash, sizeof(WhiteFlash), 0);
+ 
+     task->speed = 0xFF / frames;
++#ifdef NATIVE
++    nativeFlashNow = nativeFlashColour;
++    nativeFlashColour = 0x7FFF;
++#endif
+     return task;
+ }
