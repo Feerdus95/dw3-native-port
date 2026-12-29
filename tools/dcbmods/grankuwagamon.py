@@ -23,7 +23,7 @@ FEET = {14: 13, 17: 16}      # DW3's front feet -> the shin each one makes DCB's
 HIND = {3: 2, 6: 5}          # and the hind ones, whose idle bends the ankle: shin and foot are each fitted to its part of DCB's piece
 REMADE, LOOSE = (1, 4, 13, 16), 0.1      # the hind thighs and the front shins, remade for DW3: their fit is taken up to this misfit (rigfit.GOOD is 0.05)
 FLOOR = 0                    # DCB's floor is its y 0, and DW3's: both stand on it
-SPOT = (0, 0, 0)             # DCB's own origin is the fighter's spot (dcbattacks.build): the root is the abdomen, well behind it in both games
+ORIGIN = (0, 0, 0)             # DCB's own origin is the fighter's spot (dcbattacks.build): the root is the abdomen, well behind it in both games
 # motion -> (DCB clip, first timeline frame), and script -> (motion, DCB clip, hits): DCB plays clip 1 + the attack (circle, triangle, cross)
 MOTIONS = {62: (1, 20000), 63: (2, 21000), 64: (3, 22000)}
 SIGNATURES = {18: (62, 1, 1), 19: (63, 2, 1), 20: (64, 3, 1)}      # X-Scissor Claw, Grand Darkness, Z Black Hole
@@ -100,7 +100,7 @@ def rigged(pak, base_dcb, base_load, base_bind, base_transfer, base_body):
             found, size = rigfit.match(*verts(w)); turn, e = found[0]
             if e <= LOOSE and (len(found) < 2 or found[1][1] > e + rigfit.TIE): A[w] = turn; fits[w] = (w, twin[w], round(e, 4), round(size, 3), round(rigfit.angle(turn), 1), True)
         for foot, shin in FEET.items(): A[foot] = A[shin]
-        W = D.fk(model, idle); M = D.fk(dcb, kept['rest']); spot = (k * SPOT[0], FLOOR, k * SPOT[2]); moved = {}
+        W = D.fk(model, idle); M = D.fk(dcb, kept['rest']); spot = (k * ORIGIN[0], FLOOR, k * ORIGIN[2]); moved = {}
         for w in [*HIND.values(), *HIND]:      # a hind shin and its foot, each a part of DCB's one piece
             d = twin[w]; back = rigfit.tr([row[:3] for row in W[w]]); Q, P = verts(w)
             at = [k * M[d][r][3] + spot[r] - W[w][r][3] for r in range(3)]      # a first guess: where the two idles have them
