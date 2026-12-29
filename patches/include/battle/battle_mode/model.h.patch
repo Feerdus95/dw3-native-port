@@ -10,7 +10,17 @@
  } Mesh;
  
  /* A Mesh's drawing state while its drawer (FIGHTSTG_drawMesh) walks its command
-@@ -319,6 +322,9 @@
+@@ -180,6 +183,9 @@
+     /* 0x64 */ SVECTOR rot;
+     /* 0x6C */ Vec2 texPos;
+     /* 0x74 */ ModelControl control;
++#ifdef NATIVE
++    s32 nativeScale; /* its model's size, 0x1000 as its file has it (FIGHTSTG_nativeFitStruck) */
++#endif
+ } EffectModel;
+ 
+ /* The fighters' file, which FIGHTSTG_fighterCache.funcs reads */
+@@ -319,6 +325,9 @@
      /* 0x060 */ FacePart parts[16];
      /* 0x1A0 */ s32 blinkTimer;
      /* 0x1A4 */ s32 time;
@@ -20,3 +30,13 @@
  } Face;
  
  /* The jump heights and speeds (t per frame) of the Jump kinds 1-6 */
+@@ -401,6 +410,9 @@
+ void FIGHTSTG_updateEffectModel(EffectModel *task, Model **children);
+ s32 FIGHTSTG_getEffectModelFile(s32 id);
+ EffectModel *FIGHTSTG_startEffectModel(s32 id, SVECTOR *pos, SVECTOR *rot);
++#ifdef NATIVE
++void FIGHTSTG_nativeFitStruck(EffectModel *effect, Models *models, s32 target);
++#endif
+ void FIGHTSTG_interpNop(void);
+ void FIGHTSTG_lerpVector(SVECTOR *from, SVECTOR *to, s32 t, SVECTOR *out);
+ s32 FIGHTSTG_ease(s32 curve, s32 t, s32 value);
