@@ -5,7 +5,9 @@ phoenixmon.py's way (dcbattacks.py): the disc's model file (604) kept and added 
   the two skeletons are not one remade bone for bone. DW3's has two roots, the hips and the chest (with the arms, the head and the cape), both
   at one joint; DCB's chest hangs from its hips. DW3's cape has a collar piece of its own (21, which stays as the idle has it), DCB's left
   shoulder a plate of its own (7, part of DW3's 16: it doesn't turn here). DW3's Omnimon is as tall with longer legs and a smaller trunk, so
-  its size is the whole body's (SIZE), not the median part's;
+  its size is the whole body's, not the median part's, and that and what stands it on the floor are measured on the model file given (bind:
+  the disc's and a mod of it differ in their joints), and DCB's effects go to DW3's parts, not to where DCB's own would be (spot, rigspot.py);
+  the camera is DCB's the same way round as the model, which the game stands turned half round (frames);
   DCB hides the sword and the cannon (bones 6 and 12) with the bone's attribute, which its keys carry (model_anim.c): hidden ones get no size;
   DCB plays a clip's own sounds as it reaches their keys (loadNextAnimationKeyframe);
   the effect scripts' registers 0, 1 and 3 are not the colours mscd.py names alike (sin and cos answer in register 1), an effect of mode 91 or more
@@ -13,7 +15,7 @@ phoenixmon.py's way (dcbattacks.py): the disc's model file (604) kept and added 
   tickEffectMotion) and mode 71 is 70 with a hop (updateEffectArcMotion).
 Card 1's scripts (Omnimon I). Card 35 (Omnimon II) has the same model, clips and attacker's scripts, and other ones for the Digimon that is hit."""
 import os, struct, sys
-import dcb2dw3 as D, dcbattacks, fximpact, fxflock, fxrun, fxsheet, mscd, rigfit, todcbm, wg_fx
+import dcb2dw3 as D, dcbattacks, dcbcamera, fximpact, fxflock, fxrun, fxsheet, mscd, rigfit, rigspot, todcbm, wg_fx
 from dcblib import anim, decompress
 from fximpact import swapped
 from pak import chunks
@@ -26,8 +28,8 @@ BONES, SCRIPTS = 50, 51      # the file's entries: the bone list (FighterInfo's 
 TWIN = {0: 13, 1: 14, 2: 15, 3: 16, 4: 17, 5: 18, 6: 19, 7: 20, 8: 21, 9: 0, 10: 1, 11: 2, 12: 3, 13: 4, 14: 5, 15: 6,
         16: 8, 17: 9, 18: 10, 19: 11, 20: 12, 22: 22, 23: 23}
 CHEST = 9                    # DW3's second root
-SIZE = 10.0                  # DW3's size over DCB's: the two in one pose, feet to head (9.2 to 10.2 along the three clips)
-HIP = 970                    # DCB's hip joint in DW3's hips, below their joint (DW3's is at the waist): what stands DCB's poses on the floor
+AIMED = (2, 3, 4, 5, 6, 8, 9, 10, 11, 12)      # DCB's two arms, down to the sword and the cannon: what its attacks are made with (spot)
+NEAR, EARLY = 0.25, 8        # an effect of its own goes with the one of them it starts that near (of DCB's height), by the pose of those ticks before
 FLOOR = 0                    # DCB's floor (its y 0) on DW3's
 # motion -> (DCB clip, first timeline frame), and script -> (motion, DCB clip, hits): DCB plays clip 1 + the attack (circle, triangle, cross)
 MOTIONS = {62: (1, 20000), 63: (2, 21000), 64: (3, 22000)}
@@ -54,6 +56,7 @@ ANCHORED = (11280, 11282, 11283)      # the sprite sheets every sprite of these 
 # while a script runs, and the ones an effect is made with
 VARS = {0xA4: 'c0', 0xB0: 'c1', 0xC8: 'c3'}; COLOURS = {'c0': 'r0', 'c1': 'r1', 'c3': 'r3'}
 HIDDEN = {}                  # id of a DCB pose -> the bones DCB hides in it (the build's)
+BODY = {}                    # the build's: DW3's idle, DCB's rest pose and height, the fit (bind) and the attack whose effects are being made
 
 
 def keys_of(pak):
@@ -72,24 +75,106 @@ def load_dcb(path, *more, base=D.load_dcb, **named):
     if os.path.basename(path) == DCB:
         for s, (loop, keys) in keys_of(path).items():
             for pose, row in zip(clips[s], todcbm.sim(keys, loop)[0]): HIDDEN[id(pose)] = {b for b in range(len(model['bones'])) if row[b][3]}
+        BODY['rest'] = clips[0][loops[0] or 0]
     return model, image, clips, loops
 
 
+def load(src, rig, base=dcbattacks.load):
+    """dcbattacks.load, the idle's pose kept for bind"""
+    got = base(src, rig); BODY['idle'] = got[2]
+    return got
+
+
+def reach(model, pose, gone=()):
+    """the posed model's lowest and highest y (y points down), the bones GONE left out"""
+    W = D.fk(model, pose)
+    ys = [sum(W[b][1][j] * v[j] for j in range(3)) + W[b][1][3] for b, bone in enumerate(model['bones']) if b not in gone for v in bone['verts']]
+    return max(ys), min(ys)
+
+
 def bind(model, dcb, twin, base=rigfit.bind):
-    """rigfit.bind with the whole body's size: the parts it fits by themselves are the arms' and the weapons', the smallest against DCB's"""
-    A, fits, _ = base(model, dcb, twin)
-    return A, fits, SIZE
+    """rigfit.bind, and the two bodies measured in one pose, DCB's rest, on the model file given (the disc's, or a mod of it with other joints).
+    The size is the whole body's, feet to head: the parts rigfit fits by themselves are the arms' and the weapons', the smallest against DCB's.
+    The drop is DCB's hip joint in DW3's hips, below their joint (DW3's is at the waist): what stands that pose on DCB's floor"""
+    A, fits, k = base(model, dcb, twin); rest = BODY['rest']; low, high = reach(dcb, rest, HIDDEN.get(id(rest), ()))
+    BODY.update(drop=0.0, tall=low - high, parts=rigspot.parts(model, dcb, twin, A))
+    for _ in range(3):      # a bone's own move goes over K times (dcbattacks.transfer): the size settles at once
+        row = transfer(model, BODY['idle'], dcb, A, twin, rest, k, (0, 0, 0)); feet, head = reach(model, row); k = (feet - head) / (low - high)
+    BODY['drop'] = feet / D.mat_zyx(row[0][1])[1][1]
+    return A, fits, k
 
 
 def transfer(model, idle, dcb, A, twin, frame, k, shift, base=dcbattacks.transfer):
-    """dcbattacks.transfer, and: the hips turn about DCB's joint, HIP under DW3's; the chest, a root here, goes with them (DW3 has both at one
+    """dcbattacks.transfer, and: the hips turn about DCB's joint, bind's drop under DW3's; the chest, a root here, goes with them (DW3 has both at one
     joint, not where DCB's chest is: dcbattacks.adrift's place) turned as DCB's is in the world; what DCB hides has no size"""
     row = base(model, idle, dcb, A, twin, frame, k, shift); d = twin[CHEST]; down = D.mat_zyx(row[0][1])
-    row[0] = (tuple(int(round(p - down[a][1] * HIP)) for a, p in enumerate(row[0][0])),) + row[0][1:]
+    row[0] = (tuple(int(round(p - down[a][1] * BODY['drop'])) for a, p in enumerate(row[0][0])),) + row[0][1:]
     turn = rigfit.mul(rigfit.mul(D.mat_zyx(frame[dcb['bones'][d]['parent']][1]), D.mat_zyx(frame[d][1])), rigfit.tr(A[CHEST]))
     row[CHEST] = (tuple(p + c - h for p, c, h in zip(row[0][0], idle[CHEST][0], idle[0][0])), todcbm.euler_zyx(turn), row[CHEST][2])
     gone = HIDDEN.get(id(frame), ())
     return [(p, r, (0, 0, 0)) if twin.get(w) in gone else (p, r, s) for w, (p, r, s) in enumerate(row)]
+
+
+def frames(model, clips, pak, clip, k, mirror_x=True, shift=(0, 0, 0), base=dcbcamera.frames, **more):
+    """dcbcamera.frames for a model that is DCB's the same way round (TWIN: no mirror). The game stands the fighter turned half round, its +x
+    at the stage's -x (models.c: rot.y 0x800), and a script's camera has the stage's x as it is (battle_script.c): DCB's camera goes over
+    with its x turned, as the model's is, and the spot's shift with it"""
+    return base(model, clips, pak, clip, k, mirror_x=False, shift=(-shift[0],) + tuple(shift[1:]), **more)
+
+
+def body_of(model, dcb, twin, clip, poses, wait, k, shift, base=dcbattacks.body_of):
+    """dcbattacks.body_of, the attack kept for its effects' places (spot)"""
+    BODY['attack'] = dict(model=model, dcb=dcb, clip=clip, poses=poses, wait=wait, k=k, shift=shift, at={})
+    return base(model, dcb, twin, clip, poses, wait, k, shift)
+
+
+def pose_at(now, t):
+    """-> the matrices of DCB's pose and of DW3's at the script's tick T (as dcbattacks.body_of has them), and the bones DCB hides then"""
+    i = min(max(t - dcbattacks.BLEND, 0) // 2, len(now['clip']) - 1)
+    if i not in now['at']:
+        frame = now['clip'][i]; pose = now['poses'][min(max(i - now['wait'], 0), len(now['poses']) - 1)]
+        now['at'][i] = D.fk(now['dcb'], frame), D.fk(now['model'], pose), HIDDEN.get(id(frame), ())
+    return now['at'][i]
+
+
+def spot(r, kind, t, now):
+    """the place of an effect that starts at the script's tick T, in its registers R, taken to DW3's body (rigspot.py): DCB's scripts have it
+    in DCB's own numbers, by a body whose arms are lower and whose weapons are longer. What hangs from a bone, and a trail's two edges, go to
+    the same spot of DW3's part. One of its own that starts within NEAR of an arm or a weapon (AIMED) goes as the part's nearest spot does
+    to where DW3 has it, less and less up to twice as far, by the pose of the EARLY ticks before in which it is nearest (a shot leaves the
+    cannon as it was aimed, not as it kicks back); where it moves to, the same. The nearer the floor it starts the less it goes, so what
+    DCB lays on the floor stays there, and one thrown keeps its end, the enemy's place (wg_fx.build)"""
+    par = wg_fx.parent_of(r); k = now['k']; parts = BODY['parts']; names = ['pos'] + ['pos2'] * (par is not None or r.get('pos2.z', 0) > -3000)
+    near = NEAR * BODY['tall']; aimed = [d for d in AIMED if d in parts]; off = min(abs(r.get('pos.y', 0)) / near, 1.0)      # the floor is DCB's y 0
+    get = lambda n: [r.get(n + '.' + a, 0) for a in 'xyz']
+    put = lambda n, p: r.update({n + '.' + a: int(round(c)) for a, c in zip('xyz', p)})
+    if par and par[0] == 'body' and par[1] in parts:
+        for n in names: put(n, rigspot.hung(parts[par[1]], get(n), k))
+        if kind == 'trail': r.update({edge: r.get(edge, is_) * parts[par[1]][3] / k for edge, is_ in (('r90', 0), ('r91', 50))})      # wg_fx.ribbons' own
+    if par: return
+    for n in names:
+        p = get(n); found = (float('inf'),)
+        for u in range(max(t - EARLY, 0), t + 1):
+            Md, Ww, gone = pose_at(now, u); far, d, at = rigspot.nearest(now['dcb'], Md, p, aimed, gone)
+            if far < found[0]: found = (far, d, at, Md, Ww)
+        with_ = min(max(2 - found[0] / near, 0.0), 1.0) * off
+        if not with_: continue
+        far, d, at, Md, Ww = found; to = rigspot.moved(parts[d], at, Md[d], Ww[parts[d][0]], k, now['shift'])      # as the part's nearest spot goes
+        put(n, [c + with_ * (b - a) for c, a, b in zip(p, at, to)])
+
+
+def placed(script_pak, sub, base=wg_fx.run):
+    """wg_fx.run for the attack whose effect model is being made (fitted): each effect's place taken to DW3's body as it starts (spot)"""
+    events = base(script_pak, sub); now = BODY.get('attack'); out = []; made = {}
+    if BODY.get('making') != sub or not now: return events
+    for t, ev, i, kind, r in events:
+        if r and ev in ('create', 'start') and kind not in ('fadeRect', 'scrollTex', 'lightMotion'):
+            r = dict(r)
+            if ev == 'create': made[i] = (r, kind)
+            else: spot(r, kind, t + wg_fx.CLIP_AT, now)
+        elif ev == 'on' and i in made: spot(*made.pop(i), t + wg_fx.CLIP_AT, now)      # made before, shown from here: its start
+        out.append((t, ev, i, kind, r))
+    return out
 
 
 def key_sounds(keys):
@@ -182,12 +267,14 @@ def flock(flocks, ticks, add, hung, glow, frame_of, base=fxflock.build):
 
 
 def fitted(make):
-    """wg_fx.build with fxflock's meshes staying the fewest ticks (STEPS) that leave the file within MOST bones"""
+    """wg_fx.build with fxflock's meshes staying the fewest ticks (STEPS) that leave the file within MOST bones, the effects placed by DW3's body"""
     def build(script_pak, sub, epak, out, k, shift, enemy, body, small=None):
         if small is not None: return make(script_pak, sub, epak, out, k, shift, enemy, body, small)
+        BODY['making'] = sub      # placed's: the attack is body_of's last
         for step in STEPS:
             with swapped(fxflock, STEP=step): r = make(script_pak, sub, epak, out, k, shift, enemy, body)
             if r['bones'] <= MOST: break
+        del BODY['making']
         return dict(r, step=step)
     return build
 
@@ -201,10 +288,11 @@ def struck(script_pak, sub, epak, out, base=fximpact.build, **more):
 def build(src, pak, out, fx=wg_fx.build):
     """SRC: DW3's 0604.bin; PAK: DCB's F/180, with E/1126-1128 in ../E; OUT: the model file to write. FX: the effect models' maker, as
     phoenixmon.build's. E/2060, 2061 and 2012 go there too, for IMPACTS"""
-    HIDDEN.clear()
-    ours = swapped(wg_fx, BURSTS={**wg_fx.BURSTS, **BURSTS[0]}, FACING=wg_fx.FACING + FACING[0], MOVING=wg_fx.MOVING + (71,), put=put,
+    HIDDEN.clear(); BODY.clear()
+    ours = swapped(wg_fx, BURSTS={**wg_fx.BURSTS, **BURSTS[0]}, FACING=wg_fx.FACING + FACING[0], MOVING=wg_fx.MOVING + (71,), put=put, run=placed,
                    sprite_sheet=sprite_sheet, sprite_frame=sprite_frame, ribbons=ribbons, build=fitted(wg_fx.build))
     theirs = swapped(fximpact, BURSTS={**fximpact.BURSTS, **BURSTS[1]}, FACING=fximpact.FACING + FACING[1], spec=spec, state=state, build=struck)
     whole = wg_fx.build; sprites = swapped(fxflock, build=flock)
-    with swapped(D, load_dcb=load_dcb), swapped(rigfit, bind=bind), swapped(dcbattacks, transfer=transfer), swapped(fxrun, run=run), ours, theirs, sprites:
+    rig = swapped(dcbattacks, load=load, transfer=transfer, body_of=body_of); view = swapped(dcbcamera, frames=frames)
+    with swapped(D, load_dcb=load_dcb), swapped(rigfit, bind=bind), rig, view, swapped(fxrun, run=run), ours, theirs, sprites:
         return dcbattacks.build(sys.modules[__name__], src, pak, out, wg_fx.build if fx is whole else fx)
