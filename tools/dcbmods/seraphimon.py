@@ -4,7 +4,8 @@ As phoenixmon.py: the disc's model file (1104) is kept and added to, three motio
 DCB's camera, the effect models (7157-7159.bin) and the ones DCB plays over the Digimon that is hit (7160-7162.bin) beside OUT. DW3 drew its
 Seraphimon anew and hangs it another way (rigtree.py), and DCB's scripts steer their effects as they go (fxlive.py)."""
 import sys
-import dcbattacks, fxlive, rigtree
+import dcbattacks, dcbcamera, fxlive, rigtree
+from fximpact import swapped
 
 SOURCE, DCB = 1104, '184'    # DW3's model file (the fighters' file, 460, gives it to Digimon 214 alone: no enemy uses it) and DCB's F entry
 BONES, SCRIPTS = 62, 63      # the file's entries: the bone list (FighterInfo's model_entry) and the action scripts
@@ -15,8 +16,11 @@ TWIN = {0: 0, 1: 1, 2: 17, 3: 15, 4: 16, 5: 18, 6: 19, 7: 12, 8: 10, 9: 11, 10: 
         16: 2, 17: 4, 18: 5, 19: 6, 20: 8, 21: 9, 22: 24, 23: 25, 24: 26, 25: 26, 26: 27, 27: 28, 28: 29, 29: 29}
 STILL = (15, 25, 29)         # DW3's own, with no twin: the cloth at the back and the toes keep the idle's pose on the body and the feet
 FIT = 0.1                    # rigtree.fitted's: the wings and the hands are DCB's shapes (misfits 0.05 to 0.09), the rest of the body is not (0.2 up)
-SIZE = 12.75                 # DW3's size over DCB's: the pelvis' height standing (3877 over 304). DW3's is longer in the leg: its head is 11.5 times as high
-FLOOR = -90                  # the height DCB's floor goes to: where DCB's standing poses leave DW3's feet on its own floor
+# DW3's size over DCB's: the whole Digimon's, wings and all (6840 high and 7330 wide over 653 and 717). DW3's is longer in the leg (13.7 times)
+# and smaller above it (the trunk 9, the wings 10), so the pelvis' height (12.75) would leave it small in DCB's camera, behind DCB's effects
+SIZE = 10.4
+FEET = (24, 25, 28, 29), (26, 29)      # the feet, DW3's and DCB's: rigtree stands the body by them
+FLOOR = -515                 # the height DCB's floor goes to at the pelvis and above: DW3's is that higher over its feet in DCB's poses (3687 less 305 x SIZE)
 # motion -> (DCB clip, first timeline frame), and script -> (motion, DCB clip, hits): DCB plays clip 1 + the attack (circle, triangle, cross)
 MOTIONS = {62: (1, 20000), 63: (2, 21000), 64: (3, 22000)}
 SIGNATURES = {18: (62, 1, 1), 19: (63, 2, 1), 20: (64, 3, 1)}      # Seventh Heaven, Rising Halo, Divine Breaker
@@ -34,12 +38,35 @@ THROWN = {1138: (0,), 1140: (0,)}      # the effects DCB throws at the enemy: Se
 # script -> {(first, last sprite): one in so many is made}, and script -> the ticks a mesh of them stays (fxflock.STEP)
 THIN = {1139: {(40, 99): 2}, 2046: {(20, 119): 3}, 2047: {(10, 109): 4}}
 STEP = {}
-# Rising Halo's pillar and rings are made where DCB's enemy stands, 1612 ahead: DW3's is 11500 ahead of the fighter, 939 of DCB's units at SIZE
-SPOT = {1139: (-1000, 673)}
-FX = {**{e[0]: fxlive.attack(THROWN, THIN, STEP, SPOT) for e in EFFECTS.values()}, **{e[0]: fxlive.struck(THIN, STEP) for e in IMPACTS.values()}}
+# Rising Halo's pillar and rings are made where DCB's enemy stands, 1612 ahead: DW3's is 11500 ahead of the fighter, in DCB's units at SIZE
+# (and 37 the body's own shift)
+SPOT = {1139: (-1000, round(1612 - 11500 / SIZE - 37))}
+BACK = 30                    # keys' own
+# the stars fly at DCB's camera and past it, the ball off its side: both as DCB's own (fxlive.thrown_at), not to the enemy's spot and no farther
+FREE = (1138, 1140)
+# DCB's floor for what hangs from nothing: DW3's own under what is on it, FLOOR's over what is as high as DCB's pelvis (305), and between them between
+LIFT = (-FLOOR / SIZE, 305)
+# the effects over the one that is hit are as big as the attacker's own (fximpact's size is a middle sized fighter's: this one is a Mega)
+FX = {**{e[0]: fxlive.attack(THROWN, THIN, STEP, SPOT, LIFT, FREE) for e in EFFECTS.values()},
+      **{e[0]: fxlive.struck(THIN, STEP, SIZE) for e in IMPACTS.values()}}
+
+
+def frames(model, clips, pak, clip, k, mirror_x=True, shift=(0, 0, 0), base=dcbcamera.frames, **more):
+    """dcbcamera.frames for a model that is DCB's the same way round (TWIN: no mirror), as omnimon.py's: the game stands the fighter turned half
+    round, its +x at the stage's -x, and a script's camera has the stage's x as it is, so DCB's camera goes over with its x turned as the model's is"""
+    return base(model, clips, pak, clip, k, mirror_x=False, shift=(-shift[0],) + tuple(shift[1:]), **more)
+
+
+def keys(fr, tol=220.0, base=dcbcamera.keys):
+    """dcbcamera.keys for a signature move: its opening is the game's own, which takes the camera behind the fighter and leaves it there until
+    the script's next command, and that one brings it over in its own time, across the body. So the camera is put where DCB has it at frame
+    BACK, as the opening ends, in no time (the same frame twice), and a camera DCB holds still does not stay behind until it moves again"""
+    ks = [f for f in base(fr, tol) if not 0 < f <= BACK]
+    return ks[:1] + [BACK, BACK] + ks[1:]
 
 
 def build(src, pak, out, fx=FX):
     """SRC: DW3's 1104.bin; PAK: DCB's F/184, with E/1138-1140 in ../E, and E/2046, 2015 and 2047 for IMPACTS; OUT: the model file to write.
     FX: the effect models' makers, {DCB effect script: one}; with None the attacks play with no effect model (dcbattacks.build)"""
-    with rigtree.fitted(sys.modules[__name__]), fxlive.laws(THROWN, THIN): return dcbattacks.build(sys.modules[__name__], src, pak, out, fx)
+    me = sys.modules[__name__]
+    with rigtree.fitted(me), fxlive.laws(THROWN, THIN), swapped(dcbcamera, frames=frames, keys=keys): return dcbattacks.build(me, src, pak, out, fx)

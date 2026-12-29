@@ -9,14 +9,25 @@ script's own laws, each read from dcb_decomp (sugseg/effect/sug_effect_script.c,
   modes 56-62    hidden when their period is over (tickEffectMotion's suspended), 57 moving as 70 does; an `object` only carries others and goes on;
   fadeMode 2     a model made dark with a rising brightness is at full in 256 / speed ticks: here from the start;
   the enemy      stands 1612 ahead of the attacker in DCB and 11500 in DW3: SPOT moves the effects a script makes at its spot;
-  a fade         goes from its first colour to its second (SUG_tickFadeRect): the flash takes the one that is not black.
+  the floor      of a body longer in the leg than DCB's is lower than DCB's by its pelvis: LIFT puts on it what DCB has on its own;
+  a fade         goes from its first colour to its second (SUG_tickFadeRect): the flash takes the one that is not black, and one that rises
+                 from black does it at its rate, layer over layer, until the next flash or the cut: Seventh Heaven's three reds are one dawn;
+  a turn         is RotMatrix's, x * y * z (main/gfx/transform.c), and a DW3 bone's is z * y * x: a ring laid flat on x that spins on z
+                 (Rising Halo's) tumbles with DCB's angles as they are, so a turn on two axes or more is given as the bone's own angles;
+  a model        does not fade in an effect model file: one that fades out after its period (modes 69-75) is taken off half way;
+  a throw        goes on past the enemy's spot, faster and faster (moveAccel): what is thrown through DCB's camera, or off it, flies as DCB's
+                 own does, FREE times as far, and wg_fx's cut stays where it was.
 laws() puts them on fxrun for a build; attack and struck are the makers dcbattacks.build takes (wg_fx.build's and fximpact.build's)."""
 import contextlib, math, re, struct
-import dcbfx, fxflock, fximpact, fxrun, mscd, pak, wg_fx
+import dcbfx, fxflock, fximpact, fxrun, fxsheet, mscd, pak, todcbm, wg_fx
+import dcb2dw3 as D
 
 THROWN = {}      # script -> the effects whose start with an acceleration is the throw at the enemy (wg_fx.build's `thrown`); laws() sets it
 THIN = {}        # script -> {(first, last effect): n}: of those sprites one in N is made, for the bones an effect model may have; laws() sets it
 SPOT = {}        # script -> (z, shift): an effect hung from nothing and made at Z or farther is at the enemy's spot, and goes SHIFT nearer; laws() sets it
+LIFT = None      # (drop, height): what hangs from nothing goes DROP down on the floor, less the higher it is, not at all from HEIGHT up; laws() sets it
+FREE = None      # the body's size over DCB's when a thrown effect flies DCB's own way (GONE: how far the last one asked for has got); laws() sets it
+GONE, AWAY = (0, 0, 0), 32000
 OUTER = {'r2': 'r47', 'g2': 'r48', 'b2': 'r49'}      # a ring's outer colour, which mscd.py leaves without a name
 FLAT = ('fadeRect', 'scrollTex', 'lightMotion')
 WHITE = 200      # a flash whose three channels reach this is the game's own white
@@ -26,11 +37,13 @@ def shaped(regs, kind):
     """the registers an effect is made or started with, the way wg_fx reads them -> (registers, ticks it waits hidden, ticks it shows or None)"""
     r = dict(regs); wait = 0; mode = r.get('mode', 0)
     for name, raw in OUTER.items(): r[name] = r.get(raw, 0)
+    if kind == 'scrollTex': r.setdefault('texY', 0)      # a register the script never set is 0: wg_fx.scrolls takes 128, rows past the texture
     if kind in FLAT: return r, 0, None      # a fade or a scroll: no effect object, the mode is not its own
     if mode >= 91: wait = max(r.get('wavePh', 0), 0); mode -= 100
     shows = r.get('period') + 1 if 56 <= mode <= 62 and r.get('period') and kind != 'object' else None
     r['mode'] = 70 if mode == 57 else mode
     if kind == 'model' and r.get('fadeMode') == 2 and r.get('speed', 0) > 0: r['brightness'] = 255
+    elif kind == 'model' and 69 <= mode <= 75 and r.get('period') and r.get('speed', 0) < 0: r['speed'] *= 2      # off half way down (wg_fx.lasts)
     for a in 'xyz':      # one that grows from nothing: from next to nothing, so that no bone is hidden by its parent's size alone (fximpact's)
         if not r.get('scale.' + a) and r.get('scale2.' + a, 0) > 0: r['scale.' + a] = 1
         if not r.get('scale2.' + a) and r.get('scale.' + a, 0) > 0: r['scale2.' + a] = 1      # and one that shrinks to nothing, as far
@@ -39,7 +52,7 @@ def shaped(regs, kind):
 
 def now(r, age):
     """where a live effect is AGE ticks in: {register: value}, whole numbers as the game keeps them"""
-    pos, rot, scale = dcbfx.state(wg_fx.spec(shaped(r, None)[0]), max(age, 0))
+    pos, rot, scale = dcbfx.state(wg_fx.spec(shaped(r, None)[0]), max(age, 0), raw=True)
     return {name + '.' + a: int(v[n]) for name, v in (('pos', pos), ('rot', rot), ('scale', scale)) for n, a in enumerate('xyz')}
 
 
@@ -61,6 +74,8 @@ def run(path, sub, limit=20000):
         out[:] = [e for e in out if not (e[2] == i and e[1] == 'off' and e[4] == 'period' and e[0] > tick)]
         if wg_fx.parent_of(r) is None and r.get('pos.z', 0) <= SPOT.get(sub, (-1 << 30, 0))[0]:
             for z in ('pos.z', 'pos2.z'): r[z] = r.get(z, 0) + SPOT[sub][1]
+        if LIFT and wg_fx.parent_of(r) is None and kinds.get(i) not in FLAT:
+            for y in ('pos.y', 'pos2.y'): r[y] = r.get(y, 0) + int(round(LIFT[0] * (1 - min(abs(r.get(y, 0)) / LIFT[1], 1.0))))
         if event == 'start' and r.get('moveAccel', 0) > 0 and i in THROWN.get(sub, ()): r['pos2.z'] = min(r.get('pos2.z', 0), -3000)
         if event == 'start' and live[i][1] is None: event = 'create'      # not on yet: it is only made another way
         out.append((tick, event, i, kinds.get(i), r))
@@ -124,6 +139,24 @@ def flown(s, t, law=dcbfx.state):
 def waved(s, t, law=fximpact.state): return law(s, t, flown)      # fximpact's own law over it
 
 
+def turned(law):
+    """LAW with its turn as a DW3 bone's angles (RAW: as DCB's own, for the script to read): the same turn, x * y * z, taken apart as z * y * x"""
+    def state(s, t, *more, raw=False):
+        pos, rot, scale = law(s, t, *more); globals()['GONE'] = [p - q for p, q in zip(pos, s['pos'])]
+        if raw or sum(1 for c in rot if int(c) % 4096) < 2: return pos, rot, scale
+        x, y, z = (D.mat_zyx([c if a == n else 0 for a in range(3)]) for n, c in enumerate(rot))
+        mm = lambda A, B: [[sum(A[i][k] * B[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+        return pos, todcbm.euler_zyx(mm(mm(x, y), z)), scale
+    return state
+
+
+def thrown_at(from0, enemy, u, base=wg_fx.thrown_at):
+    """wg_fx.thrown_at, or with FREE where DCB's law has it: wg_fx.state asks the law for the effect's place just before it asks this. From
+    the cut on (U 1) it is far under the floor: the camera is on the one that is hit, and what flew past it would be behind it there"""
+    if not FREE: return base(from0, enemy, u)
+    return [a + FREE * c for a, c in zip(from0, GONE)] if u < 1 else [from0[0], AWAY, -AWAY]
+
+
 def put(page, rows, base=wg_fx.put):
     """fxpage.put, the same pixels going into the page once: a sheet's frames that differ only in their palette (2046's sparks) share them"""
     if not hasattr(page, 'held'): page.held = {}
@@ -133,39 +166,62 @@ def put(page, rows, base=wg_fx.put):
 
 
 @contextlib.contextmanager
-def laws(thrown=None, thin=None, step=None, spot=None):
+def laws(thrown=None, thin=None, step=None, spot=None, lift=None, free=None):
     """the block runs DCB's scripts with this module's run and laws; THROWN, THIN and SPOT as the module's, STEP: the ticks a mesh of many sprites stays
     (fxflock.STEP)"""
     me = __import__(__name__)
-    with fximpact.swapped(fxrun, run=run), fximpact.swapped(wg_fx, put=put), fximpact.swapped(dcbfx, state=flown), fximpact.swapped(fximpact, state=waved), \
-            fximpact.swapped(me, THROWN=thrown or {}, THIN=thin or me.THIN, SPOT=spot or me.SPOT), fximpact.swapped(fxflock, STEP=step or fxflock.STEP): yield
+    with fximpact.swapped(fxrun, run=run), fximpact.swapped(wg_fx, put=put, thrown_at=thrown_at), fximpact.swapped(dcbfx, state=turned(flown)), \
+            fximpact.swapped(fximpact, state=turned(waved)), fximpact.swapped(fxflock, STEP=step or fxflock.STEP), \
+            fximpact.swapped(me, THROWN=thrown or {}, THIN=thin or me.THIN, SPOT=spot or me.SPOT, LIFT=lift, FREE=free): yield
 
 
 def colours(events):
-    """-> each fade's (r, g, b) or None for white, in wg_fx.build's order (its `flashes`): the end of the fade that is not black"""
+    """-> each fade's ((r, g, b) or None for white, its rate if it rises from black or 0), in wg_fx.build's order (its `flashes`): the colour is
+    the end of the fade that is not black"""
     out = []
     for p in wg_fx.instances(events)[0]:
         if p['kind'] != 'fadeRect': continue
-        ends = [tuple(max(0, min(255, p['regs'].get(c + n, 0))) for c in 'rgb') for n in '01']; c = max(ends, key=sum)
-        out.append(None if min(c) >= WHITE or not any(c) else c)
+        ends = [tuple(max(0, min(255, p['regs'].get(c + n) or 0)) for c in 'rgb') for n in '01']; c = max(ends, key=sum)
+        out.append((None if min(c) >= WHITE or not any(c) else c, 0 if any(ends[0]) else max(p['regs'].get('rate') or 16, 1)))
     return out
 
 
 def tinted(r, events):
-    r['flashes'] = [(t, n) + ((c,) if c else ()) for (t, n), c in zip(r['flashes'], colours(events))]
+    """the report R, each flash with its colour. A coloured fade that rises from black is one flash with those of its colour that DCB lays over
+    it before it is full: as long as DCB's rise, until the next flash or the cut (a thrown effect's landing, or the end), and as bright as
+    its layers are by then"""
+    cut = r['thrown'][1] if r.get('thrown') else r['ticks']; rows = []
+    for (t, n), (c, rate) in zip(r['flashes'], colours(events)):
+        if rate and c and rows and rows[-1][2] == c and rows[-1][3] and t < rows[-1][0] + 256 // rows[-1][3][0][1]: rows[-1][3].append((t, rate))
+        else: rows.append([t, n, c, [(t, rate)] if rate and c else None])
+    for row, after in zip(rows, rows[1:] + [[1 << 30]]):
+        t, n, c, layers = row; end = min(cut, after[0], max(a + 256 // rate for a, rate in layers or [(t, 256)]))
+        if layers and end - t >= 4:
+            level = sum(min((end - a) * rate, 256) for a, rate in layers if a < end) / 256
+            row[1:3] = end - t, tuple(min(255, int(round(v * level))) for v in c)
+    r['flashes'] = [(t, n) + ((c,) if c else ()) for t, n, c, _ in rows]
     return r
 
 
-def attack(thrown=None, thin=None, step=None, spot=None):
-    """-> wg_fx.build with these laws, its flashes each with its colour: a maker for dcbattacks.build's FX"""
+def attack(thrown=None, thin=None, step=None, spot=None, lift=None, free=()):
+    """-> wg_fx.build with these laws, its flashes each with its colour: a maker for dcbattacks.build's FX. FREE: the scripts whose thrown
+    effect flies as DCB's"""
     def make(script_pak, sub, epak, out, k, shift, enemy, body):
-        with laws(thrown, thin, (step or {}).get(sub), spot):
+        with laws(thrown, thin, (step or {}).get(sub), spot, lift, k if sub in free else None):
             return tinted(wg_fx.build(script_pak, sub, epak, out, k, shift, enemy, body), wg_fx.run(script_pak, sub))
     return make
 
 
-def struck(thin=None, step=None):
-    """-> fximpact.build with these laws, its flashes each with its colour: a maker for the effects over the Digimon that is hit"""
+def struck(thin=None, step=None, k=fximpact.SIZE):
+    """-> fximpact.build with these laws, its flashes each with its colour: a maker for the effects over the Digimon that is hit, K DCB's size.
+    fximpact keeps the models it has made for the whole build, and fxsheet.fit's second try has a new page their textures are not in: when
+    the first does not fit, the file is made once more, straight at the size that does"""
     def make(script_pak, sub, epak, out):
-        with laws(None, thin, (step or {}).get(sub)): return tinted(fximpact.build(script_pak, sub, epak, out), fximpact.events(script_pak, sub))
+        tried = []
+        def fit(build, sizes=(0, 1), base=fxsheet.fit): return base(lambda small: tried.append(small) or build(small), sizes)
+        with laws(None, thin, (step or {}).get(sub)):
+            with fximpact.swapped(fxsheet, fit=fit): r = fximpact.build(script_pak, sub, epak, out, k)
+            if len(tried) > 1:
+                with fximpact.swapped(fxsheet, fit=lambda build, sizes=(): build(tried[-1])): r = fximpact.build(script_pak, sub, epak, out, k)
+            return tinted(r, fximpact.events(script_pak, sub))
     return make
