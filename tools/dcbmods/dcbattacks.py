@@ -3,9 +3,10 @@
 wargreymon.py's way (the disc's model file kept and added to: the attacks' frames on each bone's key tracks, a motion and a signature script with
 DCB's camera an attack), with the pose taken across two rigs whose bones are turned differently (rigfit.py). The Digimon's own module is the RIG
 build() is given: BONES and SCRIPTS (the file's entries: the bone list and the action scripts), TWIN (DW3 bone -> DCB bone), FLOOR (the height
-DCB's floor goes to), MOTIONS, SIGNATURES, BLAST, SOUNDS and EFFECTS as wargreymon.py's, and FLASH when its flashes have a colour. See phoenixmon.py."""
+DCB's floor goes to), MOTIONS, SIGNATURES, BLAST, SOUNDS and EFFECTS as wargreymon.py's, FLASH when its flashes have a colour and LOOPS when DCB holds looping sounds. See
+phoenixmon.py."""
 import os, struct
-import dcb2dw3 as D, todcbm, dcbcamera, dcbscript, fxrun, rigfit
+import dcb2dw3 as D, todcbm, dcbcamera, dcbscript, fxparts, fxrun, rigfit
 from wargreymon import BLEND, extend_motions, lead, rows
 from wg_fx import CLIP_AT, duration
 
@@ -56,6 +57,17 @@ def body_of(model, dcb, twin, clip, poses, wait, k, shift):
     return body
 
 
+def heard(rig, sounds, voices, cut):
+    """-> [(tick, (DW3 sound, time))] for dcbscript.build: DCB's SOUNDS [(tick, sound)] and the ones on VOICES (fxparts.voices), one of each a tick. A
+    loop (the rig's LOOPS) is held as long as DCB holds it, or until the CUT to the target at most: the hit's own sounds come then. The game plays one
+    timed sound a script and drops what comes meanwhile, so what plays during a loop has the time -1: over it (patches, battle_script.c)"""
+    loops = getattr(rig, 'LOOPS', {})
+    held = sorted({(t, loops[n], min(t + d, cut) - t) for t, n, d in voices if n in loops and d and t < cut})
+    once = dict.fromkeys((t, rig.SOUNDS[n]) for t, n in sounds + [(t, n) for t, n, _ in voices if n not in loops] if n in rig.SOUNDS)
+    over = lambda t: any(a <= t < a + d for a, _, d in held)
+    return [(t, (i, d)) for t, i, d in held] + [(t, (i, -1) if over(t) and not time else (i, time)) for t, (i, time) in once]
+
+
 def build(rig, src, pak, out, fx=None):
     """SRC: DW3's model file; PAK: DCB's F entry of the Digimon, with its E paks in ../E; OUT: the model file to write. FX makes the effect models:
     a function as wg_fx.build, or {DCB effect script: one}, each writing its NNNN.bin beside OUT; an attack without one plays with no effect model,
@@ -94,12 +106,12 @@ def build(rig, src, pak, out, fx=None):
         cam = [cam[0]] * wait[clip] + cam      # the camera's channel is the clip's: it waits with it
         sub, ident, fid = rig.EFFECTS[script]; make = fx.get(sub) if isinstance(fx, dict) else fx
         shown = []; flashes = []; cut = over[script]      # the cut to the target: when DCB's attack is over, or when a thrown effect arrives
-        sounds = [(t + CLIP_AT, i) for t, ev, i, _, _ in fxrun.run(pak, sub) if ev == 'sound']
+        events = fxrun.run(pak, sub); sounds = [(t + CLIP_AT, i) for t, ev, i, _, _ in events if ev == 'sound']; voices = fxparts.voices(events, CLIP_AT)
         if make:
             r = make(pak, sub, epak(sub), os.path.join(os.path.dirname(out), '%04d.bin' % fid), k, shift, (shift[0], idle[0][0][1] * 0.8, ENEMY_Z),
                      body_of(model, dcb, rig.TWIN, clips[clip], posed[m], wait[clip], k, shift))
-            shown = [(0, ident)]; flashes = r['flashes']; sounds = r['sounds']; cut = r['thrown'][1] if r['thrown'] else r['ticks']
-        blast = rig.BLAST[script]; sounds = list(dict.fromkeys((t, rig.SOUNDS[n]) for t, n in sounds if n in rig.SOUNDS))      # one of each a tick
+            shown = [(0, ident)]; flashes = r['flashes']; sounds = r['sounds']; voices = r['voices']; cut = r['thrown'][1] if r['thrown'] else r['ticks']
+        blast = rig.BLAST[script]; sounds = heard(rig, sounds, voices, cut)
         parts += [b''] * (script + 1 - len(parts))
         parts[script] = dcbscript.build(m, cam, 0, hits, blast == 5, shown, flashes=flashes, sounds=sounds, cut=cut, blast=blast,
                                          tint=getattr(rig, 'FLASH', {}).get(script))

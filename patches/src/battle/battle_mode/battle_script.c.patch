@@ -189,7 +189,16 @@
      if (sound == 0x62) {
          sound = script->hits[script->soundsPlayed] == 3 ? 0x38 : script->sound;
          script->soundsPlayed++;
-@@ -514,10 +628,19 @@
+@@ -511,13 +625,28 @@
+         sound = script->hits[3] == 3 ? 0x38 : script->sound;
+         script->soundsPlayed++;
+     }
++#ifdef NATIVE
++    if (time < 0) { /* over a timed sound, which would have it dropped: the Card Battle attacks' (tools/dcbmods/dcbattacks.py) */
++        FIGHTSTG_playBattleSound(sound, 0);
++        return;
++    }
++#endif
      if (children->sound == NULL) {
          children->sound = FIGHTSTG_playBattleSound(sound, time);
      }
@@ -209,7 +218,7 @@
  void FIGHTSTG_runScriptFade(BattleScript *script, WhiteFlash **fade) {
      s32 op = *script->pc++;
      s32 frames = *script->pc++;
-@@ -531,6 +654,11 @@
+@@ -531,6 +660,11 @@
              FIGHTSTG_endWhiteFlash(*fade, frames);
          }
          break;
@@ -221,7 +230,7 @@
      }
  }
  
-@@ -551,10 +679,42 @@
+@@ -551,10 +685,42 @@
              script->model = script->enemy != 0 ? 0x10 : 0;
              script->models = TASK_REGISTRY.funcs.find(BATTLE_TASK_MODELS, -1, -1);
              script->fighter = script->models->get(script->models, script->model)->fighter;
@@ -264,7 +273,7 @@
              if (script->index != 12) {
                  script->nextState(script);
                  break;
-@@ -608,6 +768,26 @@
+@@ -608,6 +774,26 @@
              case 9:
                  break;
              case 10:
@@ -291,7 +300,7 @@
                  FIGHTSTG_runScriptSound(script, children);
                  break;
              case 11:
-@@ -646,7 +826,21 @@
+@@ -646,7 +832,21 @@
  
  /* Creates a battle script, which plays a technique (FIGHTSTG_updateBattleScript) */
  BattleScript *FIGHTSTG_createBattleScript(void) {
