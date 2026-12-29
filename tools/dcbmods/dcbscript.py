@@ -21,7 +21,8 @@ def build(motion, cam_frames, show, hits, fire, fx=(), tol=220.0, flashes=(), so
     """-> the script's halfwords. MOTION: the attack's motion; CAM_FRAMES: dcbcamera.frames(...) of its clip; SHOW: the DCB frame the target appears at;
     HITS: the frames it is hit at (the first starts its own reaction); FIRE: the hit is DW3's fire explosion, else its physical hit; FX: [(tick, effect model)];
     BLAST: with CUT, the sprite effect of its element over the hit (5 fire, 14 wind), None for a plain physical one; TINT: the flashes' (r, g, b),
-    white without it (the port's fade command 2: patches, battle_script.c and white_flash.c); HIT: the ticks from CUT to the first hit. An FX row
+    white without it (the port's fade command 2: patches, battle_script.c and white_flash.c), a FLASHES row (tick, frames) that ends in a colour of
+    its own taking that one, None for white; HIT: the ticks from CUT to the first hit. An FX row
     may end in a place of its own (x, y, z and turn, as FX_POS): the target's, for what plays over it (fximpact.PLACE)"""
     ev = {}                                      # tick -> ops
     def at(t, ops): ev.setdefault(t, []).extend(ops)
@@ -36,8 +37,8 @@ def build(motion, cam_frames, show, hits, fire, fx=(), tol=220.0, flashes=(), so
     at(0, [2, 2, 4, 2, 0, 0, motion] + AURA)
     at(10, DARK)
     for tk, i, *place in fx: at(tk, [6, 0, i] + (place[0] if place else FX_POS))
-    colour = [7, 2, tint[0] >> 3 | tint[1] >> 3 << 5 | tint[2] >> 3 << 10] if tint else []
-    for tk, n in flashes: at(tk, colour + [7, 0, n]); at(tk + n, [7, 1, 3 * n])      # a flash, out again more slowly
+    rgb = lambda c: [7, 2, c[0] >> 3 | c[1] >> 3 << 5 | c[2] >> 3 << 10] if c else []; colour = rgb(tint)
+    for tk, n, *own in flashes: at(tk, (rgb(own[0]) if own else colour) + [7, 0, n]); at(tk + n, [7, 1, 3 * n])      # a flash, out again more slowly
     for tk, (ident, time) in sounds: at(tk, [10, ident, time])
     if cut is not None:      # DW3's way to end a signature (its Terra Force): cut to the target, the attacker out of sight, hit it, stay on it
         at(cut, [2, 1, 4, 5, 0, 0, 5, 2, 2, 0])      # a sudden cut to the target: it shows and the attacker leaves in the same tick
