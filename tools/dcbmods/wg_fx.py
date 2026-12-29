@@ -13,6 +13,7 @@ CLIP_AT = 10 - 1        # script tick = DCB tick + the motion's blend - the scri
 FLIGHT = 33             # ticks a thrown effect takes to the enemy (DCB's own to its 5000 units at 150)
 MOVING = (1, 11, 12, 13, 70)
 RING_N = 16
+RIBBON = 2              # ticks a stretch of a trail's ribbon stands for (ribbons)
 # Terra Force's ball (script 1105), bigger and quicker than DCB's: ours is seen from farther than it looks in DW3's own
 BALL, RING, SWIRLS = 0, 10, (20, 21)      # its effects
 HOLD, RISE, THROW, LIFT = 1.3, 10, 2.0, 1500      # held size over DCB's, ticks to fill, times it grows as it flies, raised (ours) off the head
@@ -354,7 +355,7 @@ def blade(page):
 def ribbons(trails, ticks, k, shift, body, add, page):
     """DCB's ribbons behind the bones: the two edges of an effect hung from one, the last COUNT ticks of them kept. Here each stretch of STEP ticks
     is a still quad with its four corners exactly there, shown while DCB would keep it: the trails born at one tick share a bone"""
-    step = 2; u, pal = blade(page); born = {}
+    step = RIBBON; u, pal = blade(page); born = {}
     for r, par, states in trails:
         if not par or par[0] != 'body': continue
         edge = [r.get('r90', 0), r.get('r91', 50)]; hist = []

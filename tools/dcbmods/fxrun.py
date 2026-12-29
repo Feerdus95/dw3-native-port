@@ -2,7 +2,7 @@
 
 -> [(tick, event, effect id or number, kind, registers)] with event: create, on, off, start (the live effect reinitialised with the
 registers), sound, voice (a sound on a voice of its own, the event's kind), unvoice, anim. Registers persist between creations, as in the game; a creation's copy is what the effect is made with."""
-import os, random, re, struct, sys
+import math, os, random, re, struct, sys
 import mscd, pak
 
 OPS = {'=': lambda a, b: b, '+=': lambda a, b: a + b, '-=': lambda a, b: a - b, '*=': lambda a, b: a * b,
@@ -34,6 +34,8 @@ def run(path, sub, limit=20000):
             elif name == 'createFx': i = val(args[0]); kinds[i] = args[1]; live[i] = dict(regs); out.append((tick, 'create', i, args[1], dict(regs)))
             elif name in ('fxOn', 'fxOff'): i = val(args[0]); out.append((tick, name[2:].lower(), i, kinds.get(i), None))
             elif name in ('getLive', 'getParams') and val(args[0]) in live: regs.update({n: live[val(args[0])].get(n, 0) for n in KEPT})
+            elif name == 'detach' and val(args[0]) in live:      # off its bone: its params read back, as made (fxlaws.py has them live and in the world)
+                i = val(args[0]); regs.update({n: live[i].get(n, 0) for n in KEPT}); out.append((tick, 'detach', i, kinds.get(i), dict(regs))); regs['target'] = -1; live[i] = dict(regs)
             elif name == 'startFx': i = val(args[0]); live[i] = dict(regs); out.append((tick, 'start', i, kinds.get(i), dict(regs)))
             elif name == 'uploadTim': regs['uploaded'] = regs.get('texAnimId')      # the TIM the next textured rings read
             elif name == 'sound': out.append((tick, 'sound', val(args[0]), None, None))
@@ -41,6 +43,7 @@ def run(path, sub, limit=20000):
             elif name == 'stopVoice': out.append((tick, 'unvoice', val(args[0]), None, None))
             elif name == 'playAnim': out.append((tick, 'anim', val(args[0]), None, None))
             elif name == 'loadSprite': out.append((tick, 'sprite', [val(a) for a in args], None, None))
+            elif name in ('sin', 'cos'): regs['r1'] = int(round(4096 * getattr(math, name)(math.tau * val(args[1]) / 4096)) * val(args[0]) / 4096)      # rsin(angle) * size / 4096 into register 1
             continue
         m = re.match(r'(\S+) (=|\+=|-=|\*=|/=|%=|= rand%) (\S+)$', s)
         if m: a, op, v = m.groups(); regs[a] = OPS[op](regs.get(a, 0), val(v))
