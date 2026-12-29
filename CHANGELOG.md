@@ -10,6 +10,8 @@
 - **Agunimon learns Heat Cutter first** (level 5) instead of Flame Ball: with a Champion's spirit its magic did little, and its
   strength is what its attacks go by. A partner that already has the technique has the new one in its place.
 - **Pyro Tornado is a Champion's signature**: power 200 (was 340), 40 MP (was 55), fire 48 (was 64), learnt at level 60 (was 70).
+- **BladeGarurumon learns Heaven Hit** (level 70; physical, power 160, thunder) instead of Lightning Slash, whose power 90 was
+  less than its plain attack's. A partner that had already learnt Lightning Slash keeps it.
 - **Phoenixmon's Digital Card Battle attacks** (Digimon tab; `phoenixmon_attacks`, on by default, shown only with their files):
   Crimson Flare (level 50), Life Force (70, which gives Phoenixmon the HP it takes) and Starlight Explosion (85, Digital Card Battle's
   Crimson Flame under its other name, as the game's own signature has that one) join the signature it
