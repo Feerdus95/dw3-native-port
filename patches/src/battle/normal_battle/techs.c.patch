@@ -11,7 +11,17 @@
  /* In BATTLE_KIND_FINAL, keeps the partner's technique ID in
     FIGHTSTG_battle.state.tech when its script is not 5 or 12 and it has an effect
     (not 0-1, 9-10 or 12) or an element;
-@@ -40,6 +44,9 @@
+@@ -36,10 +40,19 @@
+     BattleFighter *unit = &FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]];
+     s32 member = GAME.funcs.getPartyMember(FIGHTSTG_battle.state.active[0]);
+ 
++#if defined(NATIVE) && defined(DW3_TESTFIGHT) /* build.py --testfight: DW3_MEASURE's log (platform/testmeasure.c) */
++    if (side != 0 && damage != 0) {
++        native_measure_ev("gauge", "member,damage,hp,maxhp,temp,before,gain", member, damage, unit->hp, unit->maxHp, unit->temporary,
++                          BATTLE_SETUP.gauges[member], unit->hp != 0 && unit->temporary == 0 ? FIGHTSTG_battleFuncs.getGaugeGain(damage) : 0);
++    }
++#endif
+     if (side != 0 && damage != 0 && unit->hp != 0 && unit->temporary == 0) {
          BATTLE_SETUP.gauges[member] += FIGHTSTG_battleFuncs.getGaugeGain(damage);
          if (BATTLE_SETUP.gauges[member] >= 1000) {
              BATTLE_SETUP.gauges[member] = 1000;
@@ -21,7 +31,7 @@
              FIGHTSTG_queueBlast();
          }
      }
-@@ -114,10 +121,14 @@
+@@ -114,10 +127,14 @@
  
  /* Returns what a technique that does not attack heals, as negative damage */
  static inline s32 getHealDamage(u8 actor, s32 id) {
@@ -37,7 +47,7 @@
      case 0xB8:
      case 0xB9:
      case 0xBA:
-@@ -143,6 +154,10 @@
+@@ -143,6 +160,10 @@
      }
  }
  
@@ -48,7 +58,7 @@
  /* Starts the effect of actor's move id (FIGHTSTG's FIGHTSTG_createBattleScript): its kind
     and motions from TECHS (choosePartnerScript, chooseEnemyScript), which hits
     land from FIGHTSTG_action, then sets the fighters' idle motions for the
-@@ -163,6 +178,13 @@
+@@ -163,6 +184,13 @@
      other = FIGHTSTG_battleFuncs.computeStats(SIDE_ENEMY - actor, 0, FIGHTSTG_battle.state.active[1 - side]);
      task = FIGHTSTG_createBattleScript();
      task->enemy = actor;
@@ -62,7 +72,7 @@
      if (actor == 0) {
          choosePartnerScript(task, info, own, other);
          if (task->stage <= 0) {
-@@ -194,12 +216,15 @@
+@@ -194,12 +222,15 @@
                  }
              }
          }
@@ -79,7 +89,7 @@
          task->hits[3] = 1;
      } else if (info->effect == TECH_EFFECT_DOUBLE_MAGIC) {
          if (FIGHTSTG_action.hitsLanded != 0) {
-@@ -252,7 +277,7 @@
+@@ -252,7 +283,7 @@
          }
      } else if (FIGHTSTG_action.effects[TECH_EFFECT_KNOCK_OUT] != 0) {
          task->hits[3] = 2;
@@ -88,7 +98,7 @@
      } else if (info->effect == TECH_EFFECT_END_BATTLE && FIGHTSTG_action.effects[TECH_EFFECT_END_BATTLE] != 0) {
          task->hits[3] = 1;
          damage = FIGHTSTG_action.damage;
-@@ -271,6 +296,29 @@
+@@ -271,6 +302,35 @@
      } else {
          damage = getHealDamage(actor, id);
      }
@@ -115,10 +125,16 @@
 +        native_hits_expect(actor == 0, n, amounts);
 +    }
 +#endif
++#if defined(NATIVE) && defined(DW3_TESTFIGHT) /* the action as the battle takes it: its damage in all, and each hit's */
++    native_measure_ev("act", "side,tech,damage,per,landed,count,h0,h1,h2,h3,thp,tmax,drain,icon,teff", side, id, damage, FIGHTSTG_action.damage,
++                      FIGHTSTG_action.hitsLanded, FIGHTSTG_action.hitCount, FIGHTSTG_action.hits[0], FIGHTSTG_action.hits[1], FIGHTSTG_action.hits[2],
++                      FIGHTSTG_action.hits[3], units[FIGHTSTG_battle.state.active[1 - side]].hp, units[FIGHTSTG_battle.state.active[1 - side]].maxHp,
++                      FIGHTSTG_action.drain, info->icon, info->effect);
++#endif
      setTechIdleMotions(info, actor, id, damage);
      return task;
  }
-@@ -357,3 +405,29 @@
+@@ -357,3 +417,29 @@
      }
      return damage;
  }

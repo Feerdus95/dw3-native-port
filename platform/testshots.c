@@ -1,7 +1,7 @@
 /* build.py --testfight (tools/testshots.py): the test battle's partner uses one technique by itself, and the game's picture is saved
    every few ticks while the technique's script plays and a while after, to look at an attack without playing it. Then the game ends.
      DW3_TEST_TECH=N   the technique whose action script is N, of the Digimon's Digital Card Battle ones (native_dcb.h: 18, 19, 20),
-                       or tID, the game's technique ID as it is. Used at every turn of the player's, no menu opened
+                       or tID, the game's technique ID as it is, or fight, the plain attack. Used at every turn of the player's, no menu opened
      DW3_TEST_SHOTS=D  the pictures go to folder D (which is there), t<tick>.bmp, with shots.txt: file, tick, vsync, phase a line
      DW3_TEST_EVERY=K  a picture every K ticks of the script (4), the first one at tick 0
      DW3_TEST_WIDTH=W  the pictures' width (640); the window's when it is narrower
@@ -36,7 +36,9 @@ static void setup(void) {
     if (tech == NULL) {
         return;
     }
-    if (tech[0] == 't') {
+    if (tech[0] == 'f') { /* fight: the plain attack */
+        s_raw = -1;
+    } else if (tech[0] == 't') {
         s_raw = SDL_atoi(tech + 1);
     } else {
         s_want = SDL_atoi(tech);
@@ -53,7 +55,7 @@ int native_test_tech(int digimon) {
     int k, j;
 
     setup();
-    if (s_raw > 0 || s_want < 0) {
+    if (s_raw != 0 || s_want < 0) {
         return s_raw;
     }
     k = native_dcb_form(digimon);
@@ -138,6 +140,7 @@ static void shoot(int tick, int vsync) {
 void testshots_present(void) {
     int now, tick;
 
+    native_measure(); /* DW3_MEASURE's own setup, from the first frame (testmeasure.c) */
     if (s_phase == 0) {
         return;
     }

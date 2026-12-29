@@ -1,6 +1,13 @@
 --- a/src/battle/battle_mode/damage.c
 +++ b/src/battle/battle_mode/damage.c
-@@ -41,7 +41,14 @@
+@@ -38,10 +38,21 @@
+     BattleStats *target = &FIGHTSTG_battleFuncs.stats[1];
+     s32 result = value;
+     s32 i;
++#if defined(NATIVE) && defined(DW3_TESTFIGHT) /* build.py --testfight: the damage before and after the critical hit, for DW3_MEASURE's log */
++    s32 measurePre;
++    s32 measurePost;
++#endif
  
      result += FIGHTSTG_getElementBoost(result, tech->element);
      if (tech->family >= FAMILY_FIRST) {
@@ -15,7 +22,7 @@
              result += result / 2;
          }
      } else {
-@@ -60,14 +67,27 @@
+@@ -60,14 +71,33 @@
      } else if ((tech->script < 11 || tech->script > 12) && user->element != 0) {
          result += result * user->elementPower * 2 / target->resist[user->element - ELEMENT_FIRST];
      }
@@ -27,12 +34,18 @@
      if (tech->effect < TECH_EFFECT_FIRST && user->tripleHit != 0 && (tech->script < 11 || tech->script > 12)) {
          result = result * 4 / 10;
      }
++#if defined(NATIVE) && defined(DW3_TESTFIGHT)
++    measurePre = result;
++#endif
      if (FIGHTSTG_rollCritical(side, id) != 0) {
 +#ifdef NATIVE
 +        FIGHTSTG_nativeCritical = 1;
 +#endif
          result += result * ((RANDOM.next() & 0x3F) + 0x20) / 64;
      }
++#if defined(NATIVE) && defined(DW3_TESTFIGHT)
++    measurePost = result;
++#endif
      if (target->damageCut != 0) {
 +#ifdef NATIVE
 +        /* proxy_percent: the HP Proxy's 10 and the Mega's 20 as a percentage */
@@ -43,7 +56,7 @@
          if (result <= 0) {
              result = 0;
          }
-@@ -76,8 +96,8 @@
+@@ -76,10 +106,19 @@
          result = value * 5;
      }
  #if VERSION_EU || VERSION_JP
@@ -53,8 +66,30 @@
 +        result = VITAL_LIMIT;
      }
  #endif
++#if defined(NATIVE) && defined(DW3_TESTFIGHT)
++    native_measure_ev("pdmg", "side,tech,value,pre,post,result,pow,str,atk,def,tel,telp,res,tfam,dfam,bonus,cut,triple,uel,uelp,bel,bamt,teff,tscr",
++                      side != 0, id, value, measurePre, measurePost, result, tech->power,
++                      side != 0 ? BATTLE_SETUP.enemies[FIGHTSTG_battle.state.active[1]].strength : 16, user->stats[BATTLE_STAT_ATTACK],
++                      target->stats[BATTLE_STAT_DEFENSE], tech->element, tech->elementPower,
++                      tech->element >= ELEMENT_FIRST ? target->resist[tech->element - ELEMENT_FIRST] : 0, tech->family, target->family,
++                      user->damageBonus, target->damageCut, user->tripleHit, user->element, user->elementPower,
++                      FIGHTSTG_battle.state.boost.element, FIGHTSTG_battle.state.boost.amount, tech->effect, tech->script);
++#endif
      return result;
-@@ -160,20 +180,39 @@
+ }
+ 
+@@ -128,6 +167,10 @@
+     s32 power;
+     s32 result;
+     s16 resist;
++#if defined(NATIVE) && defined(DW3_TESTFIGHT)
++    s32 measurePre;
++    s32 measurePost;
++#endif
+ 
+     if (side == 0) {
+         FIGHTSTG_computeStats(SIDE_PLAYER, 1, FIGHTSTG_battle.state.active[0]);
+@@ -160,20 +203,45 @@
          resist = target->resist[tech->element - ELEMENT_FIRST];
          if (resist < 100) {
              result = result * (400 - resist * 3) / 100;
@@ -78,12 +113,18 @@
      if (tech->family >= FAMILY_FIRST && tech->family == target->family) {
          result += result / 2;
      }
++#if defined(NATIVE) && defined(DW3_TESTFIGHT)
++    measurePre = result;
++#endif
      if (FIGHTSTG_rollMagicCritical(side, id) != 0) {
 +#ifdef NATIVE
 +        FIGHTSTG_nativeCritical = 1;
 +#endif
          result += result * (RANDOM.next() % 65 + 0x20) / 64;
      }
++#if defined(NATIVE) && defined(DW3_TESTFIGHT)
++    measurePost = result;
++#endif
      if (target->damageCut != 0) {
 +#ifdef NATIVE
 +        /* proxy_percent: the HP Proxy's 10 and the Mega's 20 as a percentage */
@@ -94,7 +135,7 @@
          if (result <= 0) {
              result = 0;
          }
-@@ -182,8 +221,8 @@
+@@ -182,10 +250,16 @@
          result = power * 5;
      }
  #if VERSION_EU || VERSION_JP
@@ -104,8 +145,16 @@
 +        result = VITAL_LIMIT;
      }
  #endif
++#if defined(NATIVE) && defined(DW3_TESTFIGHT)
++    native_measure_ev("mdmg", "side,tech,pow,base,aspi,dspi,power,pre,post,result,tel,res,tfam,dfam,cut,bel,bamt", side != 0, id, tech->power, base,
++                      user->stats[BATTLE_STAT_SPIRIT], target->stats[BATTLE_STAT_SPIRIT], power, measurePre, measurePost, result, tech->element,
++                      tech->element >= ELEMENT_FIRST ? target->resist[tech->element - ELEMENT_FIRST] : 0, tech->family, target->family,
++                      target->damageCut, FIGHTSTG_battle.state.boost.element, FIGHTSTG_battle.state.boost.amount);
++#endif
      return result;
-@@ -294,8 +333,13 @@
+ }
+ 
+@@ -294,8 +368,13 @@
      return (value << 6) + stats->stats[BATTLE_STAT_WISDOM] * value / 8;
  #elif VERSION_EU || VERSION_JP
      result = (value << 6) + stats->stats[BATTLE_STAT_WISDOM] * value / 8;
@@ -121,7 +170,7 @@
      }
      return result;
  #endif
-@@ -318,8 +362,8 @@
+@@ -318,8 +397,8 @@
          value = fighter->maxHp * (RANDOM.next() % 5 + 4) / 128;
      }
  #if VERSION_EU || VERSION_JP

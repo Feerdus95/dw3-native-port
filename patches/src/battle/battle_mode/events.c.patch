@@ -1,6 +1,92 @@
 --- a/src/battle/battle_mode/events.c
 +++ b/src/battle/battle_mode/events.c
-@@ -292,6 +292,12 @@
+@@ -12,6 +12,9 @@
+     s32 i = 0;
+     s32 free = -1;
+ 
++#if defined(NATIVE) && defined(DW3_TESTFIGHT) /* build.py --testfight: DW3_MEASURE's log (platform/testmeasure.c) */
++    native_measure_ev("push", "type,delay,a0,a1,a2", event->type, event->delay, event->args[0], event->args[1], event->args[2]);
++#endif
+     for (; i < 99; i++) {
+         if (FIGHTSTG_events.events[i].type == 0) {
+             free = i;
+@@ -76,6 +79,46 @@
+     FIGHTSTG_pushEvent(event);
+ }
+ 
++#if defined(NATIVE) && defined(DW3_TESTFIGHT)
++/* build.py --testfight: the event popEvent takes goes to DW3_MEASURE's log with the turns left in the queue and the fighters' HP; a
++   measured battle's turn then starts with both fighters whole and the random numbers where the run wants them (platform/testmeasure.c) */
++static void measurePop(QueuedEvent *event, s32 time, s32 slot) {
++    BattleFighter *own = &FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]];
++    BattleFighter *foe = &FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]];
++    s32 member = GAME.funcs.getPartyMember(FIGHTSTG_battle.state.active[0]);
++    s32 turns[2] = { -1, -1 };
++    s32 flags;
++    s32 seed;
++    s32 i;
++
++    if (!native_measure()) {
++        return;
++    }
++    for (i = 0; i < 99; i++) {
++        if (i != slot && (FIGHTSTG_events.events[i].type == EVENT_PLAYER_TURN || FIGHTSTG_events.events[i].type == EVENT_ENEMY_TURN)) {
++            turns[FIGHTSTG_events.events[i].type - EVENT_PLAYER_TURN] = FIGHTSTG_events.events[i].time;
++        }
++    }
++    flags = native_measure_pop(event->type, time);
++    native_measure_ev("pop", "type,time,slot,a0,a1,a2,pturn,eturn,php,ehp,pflag,eflag,gauge,ri", event->type, time, slot, event->args[0], event->args[1],
++                      event->args[2], turns[0], turns[1], own->hp, foe->hp, own->flags, foe->flags, member >= 0 ? BATTLE_SETUP.gauges[member] : -1,
++                      RANDOM.index);
++    if (flags & 2) {
++        native_measure_end();
++    }
++    if (event->type == EVENT_PLAYER_TURN || event->type == EVENT_ENEMY_TURN) {
++        if (flags & 1) {
++            own->hp = own->maxHp, own->mp = own->maxMp;
++            foe->hp = foe->maxHp, foe->mp = foe->maxMp;
++        }
++        seed = native_measure_seed();
++        if (seed >= 0) {
++            RANDOM.seed(seed);
++        }
++    }
++}
++#endif
++
+ /* Pops the next event: the one due soonest (in EU, events of types 2 and 3
+    give way to any due no later), moving all the others' times on by its.
+    Returns its type, or 0 when there's none or FIGHTSTG_eventPopModes says to
+@@ -132,6 +175,9 @@
+ #elif VERSION_EU || VERSION_JP
+     event = &FIGHTSTG_events.events[best];
+     time = event->time;
++#if defined(NATIVE) && defined(DW3_TESTFIGHT)
++    measurePop(event, time, best);
++#endif
+     for (i = 0; i < 99; i++) {
+         if (FIGHTSTG_events.events[i].type != 0) {
+             FIGHTSTG_events.events[i].time -= time;
+@@ -223,6 +269,9 @@
+    the other side's resistances, within the kind's range */
+ s32 FIGHTSTG_getEventDelay(u8 side, s32 kind) {
+     s32 delay;
++#if defined(NATIVE) && defined(DW3_TESTFIGHT)
++    s32 measureRaw;
++#endif
+ 
+     /* the match depends on each case having its own row and stats */
+     switch (kind) {
+@@ -286,12 +335,29 @@
+         break;
+     }
+     }
++#if defined(NATIVE) && defined(DW3_TESTFIGHT)
++    measureRaw = delay;
++#endif
+     if (FIGHTSTG_eventDelays[kind].min != 0 && delay < FIGHTSTG_eventDelays[kind].min) {
+         delay = FIGHTSTG_eventDelays[kind].min;
+     }
      if (FIGHTSTG_eventDelays[kind].max != 0 && delay > FIGHTSTG_eventDelays[kind].max) {
          delay = FIGHTSTG_eventDelays[kind].max;
      }
@@ -10,10 +96,18 @@
 +        delay = 0x7FFF;
 +    }
 +#endif
++#if defined(NATIVE) && defined(DW3_TESTFIGHT) /* own and other are stats[0] and stats[1], but for kind 8 (no stats in it) */
++    native_measure_ev("delay", "side,kind,raw,delay,ri,ospd,tspd,ospi,strength,tr2,tr3,tr4,tr8,tr9,tr10", side != 0, kind, measureRaw, delay, RANDOM.index,
++                      FIGHTSTG_battleFuncs.stats[0].stats[BATTLE_STAT_SPEED], FIGHTSTG_battleFuncs.stats[1].stats[BATTLE_STAT_SPEED],
++                      FIGHTSTG_battleFuncs.stats[0].stats[BATTLE_STAT_SPIRIT], FIGHTSTG_events.funcs.statusStrength,
++                      FIGHTSTG_battleFuncs.stats[1].resist[2], FIGHTSTG_battleFuncs.stats[1].resist[3], FIGHTSTG_battleFuncs.stats[1].resist[4],
++                      FIGHTSTG_battleFuncs.stats[1].resist[RESIST_PARALYSIS], FIGHTSTG_battleFuncs.stats[1].resist[RESIST_CONFUSION],
++                      FIGHTSTG_battleFuncs.stats[1].resist[RESIST_SLEEP]);
++#endif
      return delay;
  }
  
-@@ -475,6 +481,14 @@
+@@ -475,6 +541,14 @@
      entry->flags |= FIGHTER_POISONED;
  }
  
@@ -28,7 +122,7 @@
  /* Paralyzes side's active fighter (FIGHTER_PARALYZED) with a strength, and
     queues its end, which the strength puts off, or pushes back the one
     already queued */
-@@ -485,7 +499,11 @@
+@@ -485,7 +559,11 @@
      BattleFighter *entry;
  
      FIGHTSTG_events.funcs.statusStrength = strength;
@@ -40,7 +134,7 @@
      if (i >= 0) {
          FIGHTSTG_events.events[i].time = time;
      } else {
-@@ -513,7 +531,11 @@
+@@ -513,7 +591,11 @@
          time = FIGHTSTG_getEventDelay(side, 8);
      } else {
          FIGHTSTG_events.funcs.statusStrength = strength;
@@ -52,7 +146,7 @@
      }
      if (i >= 0) {
          FIGHTSTG_events.events[i].time = time;
-@@ -539,7 +561,11 @@
+@@ -539,7 +621,11 @@
      BattleFighter *entry;
  
      FIGHTSTG_events.funcs.statusStrength = strength;
@@ -64,7 +158,7 @@
      if (i >= 0) {
          FIGHTSTG_events.events[i].time = time;
      } else {
-@@ -567,7 +593,14 @@
+@@ -567,7 +653,14 @@
      s32 time;
  
      if (tech != 0) {

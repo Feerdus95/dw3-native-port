@@ -639,6 +639,16 @@ void *native_rando_event(int key, void *text); /* TEXT, the events' text KEY (it
 int native_rando_auction(int n, int item); /* the action that gives auction N's item: ITEM, the game's, when it wasn't drawn */
 /* rando: economy */
 
+#ifdef DW3_TESTFIGHT /* build.py --testfight: the test battle's measurements (platform/testmeasure.c) */
+int native_measure(void);                                         /* whether DW3_MEASURE's log is open */
+int native_measure_get(const char *key, int def);                 /* DW3_M_<KEY>, or DEF */
+void native_measure_ev(const char *kind, const char *names, ...); /* a line of the log: NAMES' numbers */
+int native_measure_force(int side, int field, int value);         /* a battle stat, forced or as it is */
+int native_measure_pop(int type, int time);                       /* an event taken: 1 heal the fighters, 2 the run is over */
+int native_measure_seed(void);                                    /* where the random numbers go, or -1 */
+void native_measure_end(void);
+#endif
+
 #include "native_ui.h"
 #include "native_ui_map.h"
 #include "native_ui_field.h"
