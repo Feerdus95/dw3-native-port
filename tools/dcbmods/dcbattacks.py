@@ -29,6 +29,14 @@ def load(src, rig):
     return ents, dict(bones=bones), idle, keys
 
 
+def adrift(dcb, frame, d, Aw, k, shift):
+    """-> (pos, rot) of a root of DW3's whose twin D hangs from another bone in DCB (Imperialdramon's chest, a root beside its hips in DW3):
+    where and how DCB's pose has that bone in its world"""
+    M = D.fk(dcb, frame)[d]; size = [sum(M[i][j] ** 2 for i in range(3)) ** 0.5 or 1.0 for j in range(3)]
+    rot = todcbm.euler_zyx(rigfit.mul([[M[i][j] / size[j] for j in range(3)] for i in range(3)], rigfit.tr(Aw)))
+    return tuple(int(round(k * M[a][3] + shift[a])) for a in range(3)), rot
+
+
 def transfer(model, idle, dcb, A, twin, frame, k, shift):
     """a DCB pose on DW3's bones. Each bone takes its twin's rotation between the two binds: A(parent) * R * A(bone)^T, which leaves the part where
     DCB has it in the world. The root goes where DCB's does (K times, plus SHIFT); the others keep DW3's own offsets (the two skeletons' differ: DW3's
@@ -41,6 +49,7 @@ def transfer(model, idle, dcb, A, twin, frame, k, shift):
         else:
             moved = [frame[d][0][a] - dcb['bones'][d]['pos'][a] for a in range(3)]
             pos = tuple(int(round(idle[w][0][a] + k * sum(Ap[a][j] * moved[j] for j in range(3)))) for a in range(3))
+        if par < 0 and dcb['bones'][d]['parent'] >= 0: pos, rot = adrift(dcb, frame, d, A[w], k, shift)
         row.append((pos, rot, tuple(int(round(sum(A[w][a][j] ** 2 * frame[d][2][j] for j in range(3)))) for a in range(3))))
     return row
 
