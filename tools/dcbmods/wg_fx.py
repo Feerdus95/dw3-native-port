@@ -312,7 +312,7 @@ def build(script_pak, sub, epak, out, k, shift, enemy, body, small=None):
                     pos, rot, scl = clip[max(states[t][2], 0) // 2 % len(clip)][n]
                     pos = clamp([k * c for c in pos]); rot = turn(rot)
                 else: pos, rot, scl = tuple(bo['pos']), zero, one      # the effect's own scale is its anchor's
-                if bo['parent'] < 0: scl = scl if vis[t] else zero
+                if not vis[t]: scl = zero      # each bone by itself: one hidden by its parent's size alone shows on the model's first frames
                 keys.append((pos, rot, tuple(int(c) for c in scl)))
             add(a if bo['parent'] < 0 else base + bo['parent'] + 1, keys, bo, [(f, pal) for f, pal in faces if f['bone'] == n])
 
