@@ -244,6 +244,7 @@ void menu_value(int item, char *out, size_t size) {
         return;
     case O_DV_INDICATOR: SDL_snprintf(out, size, "%s", l->s[v == 2 ? S_DV_NUMBER : v == 1 ? S_DV_BAR : S_DV_BOTH]); return;
     case O_GYM_ROULETTE: SDL_snprintf(out, size, "%s", l->s[v == 2 ? S_GYM_TIMING : v == 1 ? S_GYM_ROLL : S_OFF]); return;
+    case O_RULES: SDL_snprintf(out, size, "%s", l->s[S_RULES_DEFAULT + SDL_clamp(v, 0, 3)]); return;
     case O_FPS: SDL_snprintf(out, size, NTSC_MODE ? "60 Hz" : "50 Hz"); return;
     case O_DISPLAY_FPS: { /* and what the screen takes of it */
         int locked, want = (int)(tween_rate(tween_screen_hz(), &locked) + 0.5);
@@ -421,6 +422,7 @@ static void change(int item, int dir) {
     }
     case O_DV_INDICATOR: g_dv_indicator = (g_dv_indicator + (dir < 0 ? 2 : 1)) % 3; break;
     case O_GYM_ROULETTE: g_gym_roulette = (g_gym_roulette + (dir < 0 ? 2 : 1)) % 3; break;
+    case O_RULES: g_rules = (g_rules + (dir < 0 ? 3 : 1)) % 4; break; /* read at start: the next one's */
     case O_FPS: set_fps(!NTSC_MODE); break;
     case O_DISPLAY_FPS: g_display_fps = (g_display_fps + (dir < 0 ? 4 : 1)) % 5; break;
     case O_RESOLUTION: g_res_scale = (g_res_scale + (dir < 0 ? 6 : 0)) % 8 + 1; break; /* 1-8, round */

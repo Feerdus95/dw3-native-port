@@ -11,6 +11,7 @@ static const struct { const char *key; Uint8 kind; short def, min, max, step; } 
 static const char *const ICON_KEYS[] = {ICON_KEY_LIST};
 static const char *const RENDERER_KEYS[] = {RENDERER_KEY_LIST};
 static const char *const DISPFPS_KEYS[] = {DISPFPS_KEY_LIST};
+static const char *const RULES_KEYS[] = {RULES_KEY_LIST};
 static const char *const THEME_KEYS[] = {"classic", "classic-edit"};
 static const char *const GAME_LANG_KEYS[] = {GAME_LANG_KEY_LIST};
 static const char *const GAME_LANG_NAMES[] = {NULL, "English", "Français", "Deutsch", "Italiano", "Español", "Japanese", "RETRAD"};
@@ -28,6 +29,10 @@ void options_load(void)
         s_value[o] = DEF[o].def;
         s_dirty[o] = false;
         if (!ini_get("native.ini", DEF[o].key, v, sizeof v)) {
+            /* an older file's extra_elements = 1 is rules' elements alone */
+            if (DEF[o].kind == K_RULES && ini_get("native.ini", "extra_elements", v, sizeof v) && SDL_atoi(v) != 0) {
+                s_value[o] = 2;
+            }
             continue;
         }
         switch (DEF[o].kind) {
@@ -41,6 +46,13 @@ void options_load(void)
         case K_DISPFPS:
             for (int i = 0; i < (int)SDL_arraysize(DISPFPS_KEYS); i++) {
                 if (!SDL_strcasecmp(v, DISPFPS_KEYS[i])) {
+                    s_value[o] = (short)i;
+                }
+            }
+            break;
+        case K_RULES:
+            for (int i = 0; i < (int)SDL_arraysize(RULES_KEYS); i++) {
+                if (!SDL_strcasecmp(v, RULES_KEYS[i])) {
                     s_value[o] = (short)i;
                 }
             }
@@ -104,6 +116,8 @@ bool options_save(void)
                 value = DISPFPS_KEYS[v];
             } else if (DEF[o].kind == K_GAME_LANG) {
                 value = GAME_LANG_KEYS[v];
+            } else if (DEF[o].kind == K_RULES) {
+                value = RULES_KEYS[v];
             } else if (DEF[o].kind == K_TIMES && v == 0) {
                 value = NULL;
             } else {
@@ -188,6 +202,7 @@ void option_value(int o, const Lang *l, char *out, int size)
     case K_REWARD: SDL_snprintf(out, size, v % 10 ? "x%d.%02d" : v % 100 ? "x%d.%d" : "x%d", v / 100, v % 10 ? v % 100 : v % 100 / 10); break;
     case K_DVSTYLE: SDL_snprintf(out, size, "%s", l->s[v == 2 ? S_DV_NUMBER : v == 1 ? S_DV_BAR : S_DV_BOTH]); break;
     case K_ROULETTE: SDL_snprintf(out, size, "%s", l->s[v == 2 ? S_GYM_TIMING : v == 1 ? S_GYM_ROLL : S_OFF]); break;
+    case K_RULES: SDL_snprintf(out, size, "%s", l->s[S_RULES_DEFAULT + v]); break;
     case K_UPMODE: SDL_snprintf(out, size, "%s", v == 0 ? "DLAA" : v == 1 ? "Quality" : v == 2 ? "Balanced" : "Performance"); break;
     case K_THEME: SDL_snprintf(out, size, "%s", v == 1 ? "Classic-edit" : "Original"); break;
     case K_RENDERER: SDL_snprintf(out, size, "%s", v == 1 ? "Direct3D 12" : v == 2 ? "OpenGL" : l->s[S_AUTO]); break;

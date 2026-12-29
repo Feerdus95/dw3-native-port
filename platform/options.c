@@ -14,7 +14,7 @@ static const struct {
 #include "options_list.h"
 };
 
-static const char *const RENDERERS[] = {RENDERER_KEY_LIST}, *const DISPFPS[] = {DISPFPS_KEY_LIST};
+static const char *const RENDERERS[] = {RENDERER_KEY_LIST}, *const DISPFPS[] = {DISPFPS_KEY_LIST}, *const RULES[] = {RULES_KEY_LIST};
 
 /* The words a kind is written as, NULL for a number */
 static const char *const *words(int kind, int *n) {
@@ -23,14 +23,22 @@ static const char *const *words(int kind, int *n) {
     case K_RENDERER: *n = SDL_arraysize(RENDERERS); return RENDERERS;
     case K_DISPFPS: *n = SDL_arraysize(DISPFPS); return DISPFPS;
     case K_GAME_LANG: *n = 8; return GAME_LANG_KEYS;
+    case K_RULES: *n = SDL_arraysize(RULES); return RULES;
     }
     return NULL;
 }
 
 int option_read(const char *key, const char *value) {
+    static int rules_read;
     const char *const *w;
     int i, k, n, v = SDL_atoi(value);
 
+    if (SDL_strcasecmp(key, "extra_elements") == 0) { /* an older file's switch, now one of rules' sets: rules has the last word */
+        if (v != 0 && !rules_read) {
+            g_rules = 2; /* default_elements */
+        }
+        return 1;
+    }
     for (i = 0; i < (int)SDL_arraysize(OPT); i++) {
         if (SDL_strcasecmp(key, OPT[i].key) == 0) {
             break;
@@ -39,6 +47,7 @@ int option_read(const char *key, const char *value) {
     if (i == SDL_arraysize(OPT)) {
         return 0;
     }
+    rules_read |= OPT[i].kind == K_RULES;
     if ((w = words(OPT[i].kind, &n)) != NULL) {
         for (k = 0; k < n && SDL_strcasecmp(value, w[k]) != 0; k++) {
         }
