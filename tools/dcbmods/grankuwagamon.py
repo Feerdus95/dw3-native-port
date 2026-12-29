@@ -9,8 +9,9 @@ leg is one piece: a front foot keeps the idle's pose on its shin and the two tog
 the ankle, is fitted with its shin each to its own part of the piece.
 build() also has the effect models made beside OUT (7169-7171.bin, and 7172-7174.bin for what DCB plays over the one that is hit) with
 fxlaws.py's laws, which these scripts need."""
-import sys
-import dcb2dw3 as D, dcbattacks, fximpact, fxlaws, rigfit, todcbm
+import math, sys
+import dcb2dw3 as D, dcbattacks, dcbcamera, dcbfx, fxface, fximpact, fxlaws, rigfit, todcbm, wg_fx
+from wargreymon import lead
 
 SOURCE, DCB = 508, '182'     # DW3's model file (the fighters' file, 460, gives it to Digimon 230 alone: no enemy uses it) and DCB's F entry
 BONES, SCRIPTS = 1, 4        # the file's entries: the bone list (FighterInfo's model_entry) and the action scripts
@@ -43,12 +44,15 @@ EFFECTS = {18: (1132, 499, 7169), 19: (1133, 500, 7170), 20: (1134, 501, 7171)}
 # and the same for DCB's second script of each attack (skills[1]), the one of the Digimon that is hit: played over the target (fximpact.py)
 IMPACTS = {18: (2064, 502, 7172), 19: (2032, 503, 7173), 20: (2013, 504, 7174)}
 # the effect scripts' own tables (fxlaws.makers): the most lines one burst of streaks draws, the scripts whose camera-facing rings are crossed
-# discs, the effects left out (2064's model 4330, 52 bytes and no texture, is what DCB's camera rides: DW3's stays the enemy's own) and the
+# discs (none: each is keyed to face the script's camera, fxface.py), the effects left out (2064's model 4330, 52 bytes and no texture, is what DCB's camera rides: DW3's stays the enemy's own) and the
 # sprites an effect may have with bones of their own. The game has been tried with 104 bones a file at most
 BURSTS = {1132: 16, 1134: 8, 2064: 11, 2032: 14}
-FACING = (1132, 1134, 2064)
+FACING = ()
 DROP = {2064: (100,)}
 MANY = 8
+DOT = 2.5                    # half the side of a spinning streak's dot (fxlaws's 7 are squares as big as the fighter's claws in DW3's framing)
+GAP = 3                      # the most poses between two cameras of a script: the signature's opening has the camera, and a move that began under it is lost
+LEGS = (1, 4, 12, 15, 18, 20)      # the thighs: each leg is turned at the hip until its lowest point is as high as DCB's leg's (planted)
 RIBBON = 4                   # ticks a stretch of Grand Darkness's four wing trails stands for (wg_fx's 2 makes 151 bones of the file)
 
 
@@ -129,7 +133,7 @@ def rigged(pak, base_dcb, base_load, base_bind, base_transfer, base_body):
             row[w] = (tuple(int(round(c)) for c in at),) + tuple(row[w][1:])
         for foot in [*FEET, *HIND]:      # DCB's lower leg does not bend: the foot stays on its shin, a front one as the idle has it, a hind one as DCB's piece
             row[foot] = (tuple(int(round(c)) for c in idle[foot][0]), ankle.get(foot) or tuple(int(round(c)) for c in idle[foot][1]), tuple(int(round(c)) for c in idle[foot][2]))
-        return row
+        return planted(model, dcb, twin, row, M, k, shift[1])
 
     def body_of(model, dcb, twin, clip, poses, wait, k, shift):
         """a root's joint is DCB's own: its mesh is where DCB's is (transfer), the joint in it is not"""
@@ -138,11 +142,68 @@ def rigged(pak, base_dcb, base_load, base_bind, base_transfer, base_body):
     return load_dcb, load, bind, transfer, body_of
 
 
+def keys(fr, tol=220.0, base=dcbcamera.keys):
+    """dcbcamera.keys with no more than GAP poses between two of them: the game's own opening of a signature holds the camera for its first
+    ticks, and a camera's move begun meanwhile never ends (Grand Darkness's first was 110 ticks long: the view stayed the opening's until the
+    next, and flew through the fighter to it)"""
+    out = [0]
+    for key in base(fr, tol)[1:]:
+        while key - out[-1] > GAP: out.append(out[-1] + GAP)
+        out.append(key)
+    return out
+
+
+def planted(model, dcb, twin, row, M, k, floor, most=0.25):
+    """ROW (a pose of DW3's) with each leg turned at its hip, in the upright plane it reaches out in, until its lowest point is as high as the
+    lowest of DCB's leg under the pose's matrices M, and no lower than the floor: the two legs are not cut alike, and the same turns leave DW3's feet as much as 400 units
+    over or under the floor (of its 4100 of height)"""
+    kids = lambda w: [w] + [c for b, bone in enumerate(model['bones']) if bone['parent'] == w for c in kids(b)]
+    at = lambda m, v: [sum(m[i][j] * v[j] for j in range(3)) + m[i][3] for i in range(3)]
+    for _ in range(5):      # the lowest point may be another after the turn
+        W = D.fk(model, row)
+        for thigh in LEGS:
+            chain = kids(thigh); hip = [W[thigh][i][3] for i in range(3)]; up = model['bones'][thigh]['parent']
+            low = max((at(W[b], v) for b in chain for v in model['bones'][b]['verts']), key=lambda p: p[1])
+            want = k * max(at(M[twin[b]], v)[1] for b in chain if b in twin for v in dcb['bones'][twin[b]]['verts']) + floor; want = min(want, floor)      # DCB's own sink as much as 19 of its units
+            out = math.hypot(low[0] - hip[0], low[2] - hip[2]); down = low[1] - hip[1]; far = math.hypot(out, down)
+            if out < 1 or abs(want - low[1]) < 1: continue
+            turn = math.asin(max(-1.0, min(1.0, (want - hip[1]) / far))) - math.atan2(down, out); turn = max(-most, min(most, turn))
+            u = [(low[0] - hip[0]) / out, 0.0, (low[2] - hip[2]) / out]; n = [-u[2], 0.0, u[0]]; c, s = math.cos(turn), math.sin(turn)      # u x down: turns u to down
+            X = [[0, -n[2], n[1]], [n[2], 0, -n[0]], [-n[1], n[0], 0]]; R = [[c * (i == j) + s * X[i][j] + (1 - c) * n[i] * n[j] for j in range(3)] for i in range(3)]
+            P = [list(W[up][i][:3]) for i in range(3)] if up >= 0 else [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
+            local = rigfit.mul(rigfit.mul(rigfit.mul(rigfit.tr(P), R), P), D.mat_zyx(row[thigh][1]))
+            row[thigh] = (row[thigh][0], todcbm.euler_zyx(local), row[thigh][2])
+    return row
+
+
+def frames(model, clips, pak, clip, k, mirror_x=True, shift=(0, 0, 0), base=dcbcamera.frames, **more):
+    """dcbcamera.frames for a model that is DCB's the same way round (TWIN: no mirror), as omnimon.py's: the game stands the fighter turned half
+    round, its +x at the stage's -x, and a script's camera has the stage's x as it is. The clip's camera is kept in DCB's own space, a pose
+    each with the ones the clip waits for (dcbattacks.build), for the effects that face it (fxface.py)"""
+    own = [[(-p[0], -p[1], p[2] - dcbcamera.STAGE_Z) for p in pair] for pair in base(model, clips, pak, clip, 1.0, mirror_x=False, **more)]
+    fxface.VIEW['now'] = fxface.camera(own[:1] * lead(pak, clip) + own)
+    return base(model, clips, pak, clip, k, mirror_x=False, shift=(-shift[0],) + tuple(shift[1:]), **more)
+
+
+def facing(make, struck):
+    """a maker of fxlaws.makers with what DCB turns to the camera, or draws over everything, keyed to the camera (fxface.py): the attack's own,
+    or over the Digimon that is hit (STRUCK) the enemy's"""
+    def made(script_pak, sub, epak, out, *more, **named):
+        laws, shared = fxlaws.laws, fxlaws.shared; view = fxface.still(fximpact.SIZE) if struck else fxface.VIEW['now']
+        turned = fximpact.swapped(fxlaws, laws=lambda *a, **b: fxface.faced(laws(*a, **b), fxface.sheet_of(epak)), shared=lambda base, flat=None: shared(base), DOT=DOT)
+        if struck: seen = fximpact.swapped(fximpact, spec=fxface.spec(fximpact.spec), state=fxface.state(fximpact.state, view))
+        else: seen = fximpact.swapped(dcbfx, state=fxface.state(dcbfx.state, view, more[3]))
+        with turned, seen, fximpact.swapped(wg_fx, spec=fxface.spec(wg_fx.spec), textured_ring=fxface.textured_ring):
+            return make(script_pak, sub, epak, out, *more, **named)
+    return made
+
+
 def build(src, pak, out, fx=True):
     """SRC: DW3's 0508.bin; PAK: DCB's F/182, with E/1132-1134 in ../E; OUT: the model file to write. FX: the effect models' makers, {1132: one,
     ...} (fxlaws.makers' unless told); with None the attacks play with no effect model (dcbattacks.build). E/2064, 2032 and 2013 go there too,
     for IMPACTS"""
-    rig = sys.modules[__name__]; fx = fxlaws.makers(rig) if fx is True else fx
+    rig = sys.modules[__name__]; struck = [e[0] for e in IMPACTS.values()]
+    fx = {sub: facing(make, sub in struck) for sub, make in fxlaws.makers(rig).items()} if fx is True else fx
     load_dcb, load, bind, transfer, body_of = rigged(pak, D.load_dcb, dcbattacks.load, rigfit.bind, dcbattacks.transfer, dcbattacks.body_of)
-    with fximpact.swapped(D, load_dcb=load_dcb), fximpact.swapped(dcbattacks, load=load, transfer=transfer, body_of=body_of), fximpact.swapped(rigfit, bind=bind):
+    with fximpact.swapped(D, load_dcb=load_dcb), fximpact.swapped(dcbattacks, load=load, transfer=transfer, body_of=body_of), fximpact.swapped(rigfit, bind=bind), fximpact.swapped(dcbcamera, frames=frames, keys=keys):
         return dcbattacks.build(rig, src, pak, out, fx)
