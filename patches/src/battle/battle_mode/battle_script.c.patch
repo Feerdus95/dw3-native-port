@@ -230,7 +230,23 @@
      }
  }
  
-@@ -551,10 +685,42 @@
+@@ -542,6 +676,15 @@
+     s32 busy;
+     s32 i;
+ 
++#ifdef NATIVE
++#ifdef DW3_TESTFIGHT /* build.py --testfight: DW3_TEST_SHOTS's pictures of a technique's script (platform/testshots.c) */
++    {
++        void native_test_script(const void *script, int index, int enemy, int state, int miss);
++
++        native_test_script(script, script->index, script->enemy, script->state, script->hits[3] == 3);
++    }
++#endif
++#endif
+     switch (script->state) {
+     case 0:
+     default:
+@@ -551,10 +694,42 @@
              script->model = script->enemy != 0 ? 0x10 : 0;
              script->models = TASK_REGISTRY.funcs.find(BATTLE_TASK_MODELS, -1, -1);
              script->fighter = script->models->get(script->models, script->model)->fighter;
@@ -273,7 +289,7 @@
              if (script->index != 12) {
                  script->nextState(script);
                  break;
-@@ -608,6 +774,26 @@
+@@ -608,6 +783,26 @@
              case 9:
                  break;
              case 10:
@@ -300,7 +316,7 @@
                  FIGHTSTG_runScriptSound(script, children);
                  break;
              case 11:
-@@ -646,7 +832,21 @@
+@@ -646,7 +841,21 @@
  
  /* Creates a battle script, which plays a technique (FIGHTSTG_updateBattleScript) */
  BattleScript *FIGHTSTG_createBattleScript(void) {
