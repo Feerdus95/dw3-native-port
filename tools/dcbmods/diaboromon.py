@@ -5,7 +5,7 @@ scripts (18, 19, 20) with DCB's camera; its own signature (script 11, technique 
 hangs the chest and the hips from nothing, side by side, where DCB hangs the chest's from the hips: transfer() gives DW3's second root its twin's
 place in the world. The effect models (7175-7177.bin, and 7178-7180.bin for what DCB plays over the one that is hit) are fxdiabo.py's."""
 import sys
-import dcb2dw3 as D, dcbattacks, fximpact, rigfit, todcbm
+import dcbattacks, dcbcamera, fximpact
 
 SOURCE, DCB = 1057, '179'    # DW3's model file (the fighters' file, 460, gives it to Digimon 151 alone: no enemy uses it) and DCB's F entry
 BONES, SCRIPTS = 48, 49      # the file's entries: the bone list (FighterInfo's model_entry) and the action scripts
@@ -37,23 +37,26 @@ IMPACTS = {18: (435, 508, 7178), 19: (412, 509, 7179), 20: (435, 510, 7180)}
 
 
 def transfer(model, idle, dcb, A, twin, frame, k, shift, base=dcbattacks.transfer):
-    """dcbattacks.transfer, a DW3 root whose twin hangs from another bone in DCB being given that twin's place, turn and size in the world (DCB
-    sizes a bone and what hangs from it; its clips size these bones the same on every axis)"""
+    """dcbattacks.transfer, a DW3 root whose twin hangs from another bone in DCB (the waist: dcbattacks.adrift gives it its place and turn in the
+    world) being given that twin's size in the world too: DCB sizes a bone and what hangs from it, and its clips size these bones the same on
+    every axis (Lost Paradise shrinks the hips as it swells the waist)"""
     frame = list(frame)
     for w, bone in enumerate(model['bones']):
-        d = twin[w]; chain = []
-        if bone['parent'] >= 0 or dcb['bones'][d]['parent'] < 0: continue
-        while d >= 0: chain.append(d); d = dcb['bones'][d]['parent']
-        pos = [0.0, 0.0, 0.0]; rot = dcbattacks.EYE; size = 1.0
-        for d in reversed(chain):
-            pos = [pos[a] + size * sum(rot[a][j] * frame[d][0][j] for j in range(3)) for a in range(3)]
-            rot = rigfit.mul(rot, D.mat_zyx(frame[d][1])); above = size; size *= frame[d][2][0] / 4096
-        frame[twin[w]] = (tuple(pos), todcbm.euler_zyx(rot), tuple(int(round(above * c)) for c in frame[twin[w]][2]))
+        d = twin[w]; up = dcb['bones'][d]['parent']; above = 1.0
+        if bone['parent'] >= 0 or up < 0: continue
+        while up >= 0: above *= frame[up][2][0] / 4096; up = dcb['bones'][up]['parent']
+        frame[d] = frame[d][:2] + (tuple(int(round(above * c)) for c in frame[d][2]),)
     return base(model, idle, dcb, A, twin, frame, k, shift)
+
+
+def frames(model, clips, pak, clip, k, mirror_x=True, shift=(0, 0, 0), base=dcbcamera.frames, **more):
+    """dcbcamera.frames for a model that is DCB's the same way round (TWIN: no mirror), as omnimon.py's: the game stands the fighter turned half
+    round, its +x at the stage's -x (models.c: rot.y 0x800), and a script's camera has the stage's x as it is"""
+    return base(model, clips, pak, clip, k, mirror_x=False, shift=(-shift[0],) + tuple(shift[1:]), **more)
 
 
 def build(src, pak, out, fx=...):
     """SRC: DW3's 1057.bin; PAK: DCB's F/179, with E/1123-1125, 435 and 412 in ../E; OUT: the model file to write. FX: the effect models' makers,
     {DCB effect script: a function as wg_fx.build}, fxdiabo.py's unless told; with None the attacks play with no effect model (dcbattacks.build)"""
     if fx is ...: import fxdiabo; fx = fxdiabo.MAKERS
-    with fximpact.swapped(dcbattacks, transfer=transfer): return dcbattacks.build(sys.modules[__name__], src, pak, out, fx)
+    with fximpact.swapped(dcbattacks, transfer=transfer), fximpact.swapped(dcbcamera, frames=frames): return dcbattacks.build(sys.modules[__name__], src, pak, out, fx)
