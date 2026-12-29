@@ -15,7 +15,7 @@ phoenixmon.py's way (dcbattacks.py): the disc's model file (604) kept and added 
   tickEffectMotion) and mode 71 is 70 with a hop (updateEffectArcMotion).
 Card 1's scripts (Omnimon I). Card 35 (Omnimon II) has the same model, clips and attacker's scripts, and other ones for the Digimon that is hit."""
 import math, os, struct, sys
-import dcb2dw3 as D, dcbattacks, dcbcamera, dcbfx, fximpact, fxflock, fxparts, fxrun, fxsheet, fxspin, fxvm, mscd, rigfit, rigspot, todcbm, wg_fx
+import dcb2dw3 as D, dcbattacks, dcbcamera, dcbfx, dcbscript, fximpact, fxflock, fxparts, fxrun, fxsheet, fxspin, fxvm, mscd, rigfit, rigspot, todcbm, wg_fx
 from dcblib import anim, decompress
 from fximpact import swapped
 from pak import chunks
@@ -51,6 +51,10 @@ IMPACTS = {18: (2060, 478, 7148), 19: (2061, 479, 7149), 20: (2012, 480, 7150)}
 STRUCK = fximpact.LARGE      # they are made for the game's big enemies, and what DCB draws over everything in front of them
 BURSTS = {1126: 16, 1127: 8, 1128: 1}, {2012: 2}      # wg_fx's and fximpact's, for these scripts: the lines of each of their streak effects
 PLAYED = (2012,)             # the scripts of the one that is hit whose models' clips are played by the machine: the ice that grows up to it and shuts it in
+GROWN = (1128,)              # and the attacker's: the ice that grows from the sword to the one that is hit
+# motion -> the ticks into the script of the one that is hit at which the first of the technique's two hits lands (the game's TECH_EFFECT_MULTI_HIT
+# with two hits: include/native_dcb.h). Double Shot's fire, when the last of its ten flames is lit; the ice's is the script's own, as DCB's
+TWICE = {64: 18}
 FACING = (1128,), (2061,)    # and the scripts whose camera-facing rings are crossed discs
 MOST, STEPS, PAIR = 104, (2, 3, 4, 6, 8, 12), 4      # an effect file's bones at most (the most tried in the game), the ticks a mesh of sprites may stay, a trail's bone
 ANCHORED = (11280, 11282, 11283)      # the sprite sheets every sprite of these scripts draws from its origin (useOrigin 1)
@@ -292,12 +296,14 @@ def flock(flocks, ticks, add, hung, glow, frame_of, base=fxflock.build):
 
 
 def fitted(make):
-    """wg_fx.build with fxflock's meshes staying the fewest ticks (STEPS) that leave the file within MOST bones, the effects placed by DW3's body"""
+    """wg_fx.build with fxflock's meshes staying the fewest ticks (STEPS) that leave the file within MOST bones, the effects placed by DW3's body.
+    A model of GROWN has its bones as the game's own machine leaves them (fxvm.py), as struck's: wg_fx.model_of's clip has Double Shot's ice at the enemy 100 ticks on, DCB 60"""
     def build(script_pak, sub, epak, out, k, shift, enemy, body, small=None):
         if small is not None: return make(script_pak, sub, epak, out, k, shift, enemy, body, small)
         BODY['making'] = sub      # placed's: the attack is body_of's last
+        played = fxvm.model_of(fxvm.take(script_pak, sub), wg_fx.model_of) if sub in GROWN else wg_fx.model_of
         for step in STEPS:
-            with swapped(fxflock, STEP=step): r = make(script_pak, sub, epak, out, k, shift, enemy, body)
+            with swapped(fxflock, STEP=step), swapped(wg_fx, model_of=played): r = make(script_pak, sub, epak, out, k, shift, enemy, body)
             if r['bones'] <= MOST: break
         del BODY['making']
         return dict(r, step=step)
@@ -312,6 +318,18 @@ def struck(script_pak, sub, epak, out, base=fximpact.build, **more):
     return dict(r, flashes=[(t, n, TINTS[sub]) for t, n in r['flashes']]) if sub in TINTS else r
 
 
+def script_of(motion, *given, base=dcbscript.build, **more):
+    """dcbscript.build for a technique of two hits (TWICE): the hit command for the first of them (1, 5: the one that is hit plays what its
+    first hit did), the game's hit over it and that hit's sound (98, over the loop: dcbattacks.heard) at its tick, before DCB's own. dcbscript.build has every hit 20 ticks after
+    the one before: the place is kept with a sound no script has, and the commands put there"""
+    if motion not in TWICE: return base(motion, *given, **more)
+    mark = (0x7D01, 0x7D02); at = more['cut'] + fximpact.LATE + TWICE[motion]
+    raw = base(motion, *given, **dict(more, sounds=list(more.get('sounds', ())) + [(at, mark)]))
+    s = list(struct.unpack('<%dh' % (len(raw) // 2), raw)); i = next(i for i in range(len(s) - 2) if s[i:i + 3] == [10, *mark])
+    s[i:i + 3] = [1, 5, 3, 0, 2, 0, 0, 32767, 10, 98, -1]
+    return struct.pack('<%dh' % len(s), *s)
+
+
 def build(src, pak, out, fx=wg_fx.build):
     """SRC: DW3's 0604.bin; PAK: DCB's F/180, with E/1126-1128 in ../E; OUT: the model file to write. FX: the effect models' maker, as
     phoenixmon.build's. E/2060, 2061 and 2012 go there too, for IMPACTS"""
@@ -321,5 +339,5 @@ def build(src, pak, out, fx=wg_fx.build):
     theirs = swapped(fximpact, BURSTS={**fximpact.BURSTS, **BURSTS[1]}, FACING=fximpact.FACING + FACING[1], spec=spec, state=state, build=struck)
     whole = wg_fx.build; sprites = swapped(fxflock, build=flock); lines = swapped(fxparts, streaks=fxspin.streaks); turns = swapped(dcbfx, state=law)
     rig = swapped(dcbattacks, load=load, transfer=transfer, body_of=body_of); view = swapped(dcbcamera, frames=frames)
-    with swapped(D, load_dcb=load_dcb), swapped(rigfit, bind=bind), rig, view, swapped(fxrun, run=run), ours, theirs, sprites, lines, turns:
+    with swapped(D, load_dcb=load_dcb), swapped(rigfit, bind=bind), rig, view, swapped(fxrun, run=run), ours, theirs, sprites, lines, turns, swapped(dcbscript, build=script_of):
         return dcbattacks.build(sys.modules[__name__], src, pak, out, wg_fx.build if fx is whole else fx)
