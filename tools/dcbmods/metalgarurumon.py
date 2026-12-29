@@ -6,8 +6,8 @@ hindquarters, 10), where DCB's chest hangs from its hindquarters: transfer() tak
 bones 18-23 are its own techniques' pieces (hidden in its idle): DCB's rig has none of them and they stay as they are.
 build() has the effect models made beside OUT (7151-7153.bin, and 7154-7156.bin for what DCB plays over the one that is hit) with the laws
 their scripts need besides Phoenixmon's (fxmodes.py)."""
-import contextlib, sys
-import dcb2dw3 as D, dcbattacks, fxflock, fximpact, fxmodes, fxparts, fxrun, rigfit, todcbm, wg_fx
+import contextlib, math, sys
+import dcb2dw3 as D, dcbattacks, dcbcamera, dcbfx, fxflock, fximpact, fxmodes, fxparts, fxrun, rigfit, todcbm, wg_fx
 
 SOURCE, DCB = 550, '174'     # DW3's model file (the fighters' file, 460, gives it to Digimon 196 alone: no enemy uses it) and DCB's F entry
 BONES, SCRIPTS = 51, 39      # the file's entries: the bone list (FighterInfo's model_entry) and the action scripts
@@ -39,6 +39,13 @@ LINES = {(64, 120): 10, (48, 40): 2}      # and the lines kept of 497's streak e
 # What keeps each model's bones near the 104 the game has shown: Garuru Tomahawk's 22 puffs of 10 frames drawn together (fxflock), Giga Cross
 # Freezer's 40 sparks of one frame with bones of their own, a spark's place free for the next once it is under a fifth of its light, and the
 # explosions over the one Garuru Tomahawk hits drawn anew every 4 ticks, which is a frame of theirs
+# script -> the effect it throws at the enemy: Metal Wolf Claw's beam of ice and Garuru Tomahawk's missile leave along their line and never
+# stop in DCB, whose enemy stands nearer than DW3's (thrown)
+THROWN = {1108: 3, 1109: 2}
+# model -> (from, to): its bones are drawn while their z in it is between the two. Giga Cross Freezer's rain is ten missiles a model that wait
+# at z 0 for their turn, over the top of DCB's picture, and stop at z -6300, under its floor; K times that is more than a bone's place can
+# say (32767), where they would hang still in the air
+FLIGHTS = {11102: (-30, -6000)}
 TUNE = {1109: ((fxflock, dict(MANY=8)),), 1110: ((fxflock, dict(MANY=64)), (wg_fx, dict(lasts=lambda r: faded(r, 0.2)))), 497: ((fxflock, dict(STEP=4)),)}
 
 
@@ -93,11 +100,53 @@ def body_of(model, dcb, twin, clip, poses, wait, k, shift, base=dcbattacks.body_
     return chest
 
 
+def frames(model, clips, pak, clip, k, mirror_x=True, shift=(0, 0, 0), base=dcbcamera.frames, **more):
+    """dcbcamera.frames for a model that is DCB's the same way round (TWIN: no mirror), which the game stands turned half round: DCB's camera
+    with its x turned as the model's is (omnimon.py's)"""
+    return base(model, clips, pak, clip, k, mirror_x=False, shift=(-shift[0],) + tuple(shift[1:]), **more)
+
+
+def thrown(script_pak, sub, k, shift, enemy, base):
+    """-> wg_fx's run, FLIGHT and thrown_at for the script SUB, whose effect THROWN[SUB] goes to the enemy as DCB's law has it go (speed x t +
+    accel x t x t along z, level), in the ticks that takes to where DW3 stands the enemy; it and what hangs from it are over there, where
+    the script cuts to the one that is hit and DCB's other script plays"""
+    ident = THROWN[sub]; r = next(r for t, ev, i, kind, r in base(script_pak, sub) if ev == 'create' and i == ident)
+    far = lambda t: r.get('moveSpeed', 0) * t + r.get('moveAccel', 0) * t * t
+    way = (k * r.get('pos.z', 0) + shift[2] - enemy[2]) / k; flight = next(t for t in range(1, 1000) if far(t) >= way)
+
+    def run(script_pak, sub):
+        out = []; hung = set()
+        for t, ev, i, kind, r in base(script_pak, sub):
+            if ev == 'create' and i == ident: r = dict(r, **{'pos2.z': -5000})      # wg_fx.build's sign of a thrown one
+            if ev == 'create' and r.get('target', 0) == ident and r.get('source', 0) == -1: hung.add(i)
+            if ev == 'on' and (i == ident or i in hung): out.append((t + flight, 'off', i, kind, None))
+            out.append((t, ev, i, kind, r))
+        return sorted(out, key=lambda e: e[0])
+    return dict(run=run, FLIGHT=flight, thrown_at=lambda from0, enemy, u: [from0[0], from0[1], from0[2] + (enemy[2] - from0[2]) * far(u * flight) / far(flight)])
+
+
+def in_flight(base):
+    """wg_fx.model_of, a model of FLIGHTS with each bone of its animation at no size out of its flight, and the flight about its root: the
+    root (not drawn: DCB's camera never has it) is put half way along it, which the bones' places are counted from"""
+    def model_of(epak, sub, *more):
+        bones, faces, clip = base(epak, sub, *more)
+        if sub not in FLIGHTS or not clip: return bones, faces, clip
+        start, end = FLIGHTS[sub]; mid = (start + end) / 2; root = next(n for n, b in enumerate(bones) if b['parent'] < 0); rows = []
+        for row in clip:
+            (x, y, z), rot = row[root][:2]; a = rot[0] * math.pi / 2048; assert not rot[1] and not rot[2]      # the flight is the root's z
+            there = ((x, y - mid * math.sin(a), z + mid * math.cos(a)),) + tuple(row[root][1:])
+            rows.append([there if n == root else ((b[0][0], b[0][1], b[0][2] - mid), b[1], b[2] if end < b[0][2] < start else (0, 0, 0))
+                         + tuple(b[3:]) for n, b in enumerate(row)])
+        return bones, [f for f in faces if f[0]['bone'] != root], rows
+    return model_of
+
+
 def flashed(make, run):
     """the effect maker MAKE under its script's TUNE, its flashes in DCB's colours (fxmodes.flashes); RUN: the events it reads"""
     def made(script_pak, sub, *more):
         with contextlib.ExitStack() as tune:
             for module, names in TUNE.get(sub, ()): tune.enter_context(fximpact.swapped(module, **names))
+            if sub in THROWN: tune.enter_context(fximpact.swapped(wg_fx, **thrown(script_pak, sub, *more[2:5], wg_fx.run)))
             r = make(script_pak, sub, *more)
         drawn = fxrun.RAND.getstate()
         r['flashes'] = fxmodes.flashes(wg_fx.instances(run(script_pak, sub))[0], wg_fx.CLIP_AT); fxrun.RAND.setstate(drawn)
@@ -112,6 +161,8 @@ def build(src, pak, out, fx=wg_fx.build):
         fx = {**{e[0]: flashed(wg_fx.build, lambda p, s: wg_fx.run(p, s)) for e in EFFECTS.values()},
               **{e[0]: flashed(fximpact.build, fximpact.events) for e in IMPACTS.values()}}
     swapped = fximpact.swapped
-    ours = dict(BURSTS=BURSTS, FACING=FACING, sprite_sheet=fxmodes.sprite_sheet, sprite_frame=fxmodes.sprite_frame)
+    ours = dict(BURSTS=BURSTS, FACING=FACING, model_of=in_flight(wg_fx.model_of), sprite_sheet=fxmodes.sprite_sheet, sprite_frame=fxmodes.sprite_frame)
     with swapped(fxrun, run=fxmodes.run), swapped(dcbattacks, transfer=transfer, body_of=body_of), swapped(fxparts, streaks=streaks):
-        with swapped(wg_fx, **ours), swapped(fximpact, **STRUCK): return dcbattacks.build(sys.modules[__name__], src, pak, out, fx)
+        laws = swapped(dcbfx, state=fxmodes.flown), swapped(fximpact, state=fxmodes.struck, **STRUCK)
+        with swapped(wg_fx, **ours), laws[0], laws[1], swapped(dcbcamera, frames=frames):
+            return dcbattacks.build(sys.modules[__name__], src, pak, out, fx)

@@ -6,10 +6,13 @@ main/model/effect_object.c: a mode of 91 or more waits its wavePhase in ticks, h
 here for an attacker's script too). sugseg/effect/sug_fade_rect.c: a screen fade goes from its first colour to its second at RATE a tick and,
 by its variant, stays there (0), comes back (1), is never drawn (2) or goes to and fro until it is turned off (3).
 sugseg/battle/sug_sprite.c: a sprite sheet's frame has a shade of its own (128 as drawn), which is how a sheet fades its last frame out.
+main/model/effect_object.c again: a moving effect has no end to its line (updateEffectLinearMotion: speed x t + accel x t x t along pos -> pos2,
+for as long as it is there) and is turned about z, then y, then x (gfx/transform.c), and main/model/effect_prims.c: a ring's three colours are the registers as they are, nothing where the script
+set none (wg_fx.textured_ring takes an unset one for full).
 A Digimon's module puts run() in fxrun.run's place while it builds (fximpact.swapped), so wg_fx, fximpact and dcbattacks all read the same,
 and sprite_sheet() and sprite_frame() in wg_fx's."""
-import struct
-import fxrun, fxsheet, wg_fx
+import math, struct
+import dcb2dw3 as D, dcbfx, fximpact, fxrun, fxsheet, rigfit, todcbm, wg_fx
 from fxpage import put, tim
 
 RUN = fxrun.run      # the script's own telling
@@ -30,6 +33,7 @@ def laws(events):
             if r.get('mode', 0) >= 91: r['delay'] = r.get('wavePh', 0); r['mode'] -= 100
             for a in 'xyz':
                 if not r.get('scale.' + a) and r.get('scale2.' + a, 0) > 0: r['scale.' + a] = 1
+            if kind == 'ring' and r.get('primKind') == 13: r.update({c: r.get(c, 0) for c in ('r1', 'g1', 'b1')})
         elif ev == 'on' and i in made:
             r = made[i]; t += r.get('delay', 0)
             gone = [-(-r.get('scale.' + a, 0) // -r['scStep.' + a]) for a in 'xyz' if r.get('scStep.' + a, 0) < 0 and r.get('scale.' + a, 0) > 0 >= r.get('scale2.' + a, 0)]
@@ -40,6 +44,20 @@ def laws(events):
 
 
 def run(path, sub, limit=20000): return laws(RUN(path, sub, limit))
+
+
+def flown(s, t, law=dcbfx.state):
+    """dcbfx.state, a moving effect going on past POS2, and its turn the way DW3 makes one: DCB turns an effect about z, then y, then x
+    (libgte's RotMatrix in updateTransformMatrix) and DW3 a bone about x first, so a ring laid flat that spins in its own plane would tumble"""
+    pos, rot, scale = law(s, t)
+    if sum(1 for c in rot if c % 4096) > 1: rot = list(todcbm.euler_zyx(rigfit.tr(D.mat_zyx([-c for c in rot]))))
+    if s['mode'] == 70:
+        d = [s['pos2'][a] - s['pos'][a] for a in range(3)]; n = math.sqrt(sum(c * c for c in d)); far = s['speed'] * t + s.get('acc', 0) * t * t
+        if n: pos = [s['pos'][a] + d[a] / n * far for a in range(3)]
+    return pos, rot, scale
+
+
+def struck(s, t, law=fximpact.state): return law(s, t, flown)      # fximpact's own law over it
 
 
 def flashes(phases, lead):
