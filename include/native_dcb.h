@@ -104,8 +104,8 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
        as Phoenixmon's and WarGreymon's came out), the elements, and what the cross attack does besides hitting */
     /* Imperialdramon. PROVISIONAL, the row itself: the game has three (this one, Dragon Mode, 148; Imperialdramon-F, 359, file 849;
        Imperialdramon-P, 381, file 512) and this is the one whose attacks these are; tools/dcbmods/imperialdramon.py has the last word.
-       Shining Blade, which has no power in Digital Card Battle and turns the foe's attack back, is the game's own counter (effect 10,
-       made from Final Purification, 90: a stance, then the attack when the Digimon is hit, effect_power 64ths of its damage) */
+       Shining Blade, which has no power in Digital Card Battle and turns the foe's attack back, is a plain hit here: the game has no
+       technique that answers one (effect 10 of Final Purification, 90, which it is made from, does nothing in the player's hands) */
     {.id = NATIVE_IMPERIALDRAMON, .name_id = 37, .model = 503, .effect = 469, .effect_file = 7139, .effects = 6, .techs = 3,
      .tech = {
          {.name = "Eternal Zeal",
@@ -114,10 +114,10 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
           .level = 50, .from = 78, .script = 19, .mp = 100, .power = 540, .icon = 3, .element = 2,
           .element_power = 48, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
          {.name = "Shining Blade",
-          .help = {"Strike back when you are hit.", "Riposte quand on vous frappe.", "Contrattacca se vieni colpito.",
-                   "Kontert, wenn du getroffen wirst.", "Contraataca si te golpean."},
+          .help = {"A slash with a blade of light.", "Un coup de lame de lumière.", "Un fendente di lama di luce.",
+                   "Ein Hieb mit der Lichtklinge.", "Un tajo con la espada de luz."},
           .level = 70, .from = 90, .script = 20, .mp = 60, .power = 300, .icon = 2, .element = 1,
-          .element_power = DCB_K, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = 10, .effect_chance = DCB_K, .effect_power = 64, .hits = DCB_K},
+          .element_power = DCB_K, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = 0, .effect_chance = 0, .effect_power = 0, .hits = DCB_K},
          {.name = "Mega Fire",
           .help = {"A colossal blast of fire.", "Une explosion de feu colossale.", "Un'esplosione di fuoco immensa.",
                    "Eine gewaltige Feuerexplosion.", "Una explosión de fuego colosal."},
@@ -125,7 +125,7 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
           .element_power = 64, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
      }},
     /* Omnimon (the card's first printing: 960, 560 and no power). Garuru Cannon is made from Metal Wolf Claw (93, ice magic) and
-       Double Shot, which turns the foe's attack back in Digital Card Battle, is a counter as Imperialdramon's Shining Blade */
+       Double Shot, which turns the foe's attack back in Digital Card Battle, is a plain hit as Imperialdramon's Shining Blade */
     {.id = NATIVE_OMNIMON, .name_id = 49, .model = 604, .effect = 475, .effect_file = 7145, .effects = 6, .techs = 3,
      .tech = {
          {.name = "Garuru Cannon",
@@ -134,10 +134,10 @@ static const NativeDcb NATIVE_DCB[NATIVE_DCB_COUNT] __attribute__((unused)) = {
           .level = 50, .from = 93, .script = 19, .mp = 80, .power = 440, .icon = 3, .element = 4,
           .element_power = 48, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = DCB_K, .effect_chance = DCB_K, .effect_power = DCB_K, .hits = DCB_K},
          {.name = "Double Shot",
-          .help = {"Answer a hit with two shots.", "Riposte par deux tirs.", "Risponde con due colpi.",
-                   "Kontert mit zwei Salven.", "Responde con dos disparos."},
+          .help = {"Fire both weapons at the foe.", "Tire avec ses deux armes.", "Spara con entrambe le armi.",
+                   "Feuert aus beiden Waffen.", "Dispara con sus dos armas."},
           .level = 70, .from = 90, .script = 20, .mp = 60, .power = 300, .icon = 2, .element = 1,
-          .element_power = DCB_K, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = 10, .effect_chance = DCB_K, .effect_power = 64, .hits = DCB_K},
+          .element_power = DCB_K, .family = DCB_K, .sound = DCB_K, .kind = DCB_K, .accuracy = DCB_K, .effect = 0, .effect_chance = 0, .effect_power = 0, .hits = DCB_K},
          {.name = "Transcendent Sword",
           .help = {"Cleave the foe with Grey Sword.", "Tranche l'ennemi avec son épée.", "Fende il nemico con la spada.",
                    "Ein Schwerthieb spaltet das Ziel.", "Parte al rival con su espada."},
