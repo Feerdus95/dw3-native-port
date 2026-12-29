@@ -33,6 +33,8 @@ void native_wait_vblank(void);
 /* 0 for a vsync fast forward adds (the game's ticks between frames shown) */
 int native_real_vsync(void);
 int native_next_real(void); /* what the game draws now will be shown (fast forward draws only that; etc.c) */
+void native_ff_plan(void);  /* drawFrame, before the layers' callbacks: whether the frame they build will be drawn */
+int native_ff_built(void);  /* 0 in a fight's frame that fast forward won't draw: its meshes aren't made (model_mesh.c) */
 int native_real_time(void); /* the vsyncs shown, as the game counts time (etc.c) */
 extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (mods.c; FIGHTSTG stats.c patch) */
 extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's battle bugs put right (mods.c; STFGTREP growth.c and FIGHTSTG events.c, rolls.c, tech_action.c, first_tech.c, action_events.c patches) */

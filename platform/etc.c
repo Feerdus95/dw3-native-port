@@ -50,6 +50,34 @@ int native_next_real(void) {
     return speed <= 1 || movie_playing() || (s_ff_tick + 2) % speed == 0;
 }
 
+/* A fight in fast forward builds only the frames it draws: the meshes' projection, light and packets are most of a tick's time, and
+   those of a frame DrawOTag leaves out feed nothing. drawFrame's callbacks build a frame a vsync before DrawOTag takes it, so its
+   plan is made there, a vsync ahead of native_next_real. When the two disagree (the speed changed in between, or a tick took two
+   vsyncs) the frame without meshes isn't drawn and the next second's are all built */
+static int s_ff_built = 1, s_ff_all;
+
+void native_ff_plan(void) {
+    int speed = native_skip_blank() == 255 ? 8 : g_ff_speed;
+
+    s_ff_all -= s_ff_all > 0;
+    s_ff_built = speed <= 1 || movie_playing() || !gte_in_battle() || s_ff_all > 0 || (s_ff_tick + 3) % speed == 0;
+#ifdef DW3_TESTFIGHT /* build.py --testfight: DW3_TEST_FF_ALL builds every frame, as fast forward did, to measure this against */
+    s_ff_built |= SDL_getenv("DW3_TEST_FF_ALL") != NULL;
+#endif
+}
+
+int native_ff_built(void) {
+    return s_ff_built;
+}
+
+/* DrawOTag's: the frame it is given was built without its meshes */
+int native_ff_unbuilt(void) {
+    if (!s_ff_built && native_next_real()) {
+        s_ff_all = 60;
+    }
+    return !s_ff_built;
+}
+
 unsigned native_frame(void) {
     return (unsigned)s_vsyncs;
 }
