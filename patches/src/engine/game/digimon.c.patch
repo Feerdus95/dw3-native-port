@@ -222,7 +222,7 @@
 +        for (i = 0; i < 7; i++) {
 +            d->resistances[i] = m->resists[i];
 +        }
-+        d->skills[0] = 13; /* the plain attack */
++        d->skills[0] = m->fight != 0 ? m->fight : 13; /* the plain attack */
 +        for (i = 0; i < 6; i++) {
 +            TechData *t = &TECHS[m->tech + i - 1];
 +

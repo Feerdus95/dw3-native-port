@@ -13,6 +13,10 @@
 - **BladeGarurumon learns Heaven Hit** (level 70; physical, power 160, thunder) instead of Lightning Slash, whose power 90 was
   less than its plain attack's. A partner that had already learnt Lightning Slash keeps it.
 - BladeGarurumon's panel says light, weak to darkness (it said ice).
+- **AncientGreymon fights with its strength**: its plain attack is WarGreymon's (power 240, was 100), and half its techniques are
+  physical: Burn Slash (level 10), Soul Charge (20), Flame Breath (35), Impact Rush (50), Giga Fire (70) and Omega Burst (85), which
+  is now a physical attack (power 360, 150 MP, fire 48; it was magic, power 550, 90 MP, learnt at 75), so Soul Charge is for it. A
+  partner that already has them has the new ones in their places.
 - **Phoenixmon's Digital Card Battle attacks** (Digimon tab; `phoenixmon_attacks`, on by default, shown only with their files):
   Crimson Flare (level 50), Life Force (70, which gives Phoenixmon the HP it takes) and Starlight Explosion (85, Digital Card Battle's
   Crimson Flame under its other name, as the game's own signature has that one) join the signature it
