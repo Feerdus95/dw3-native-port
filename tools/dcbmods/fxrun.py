@@ -35,6 +35,8 @@ def run(path, sub, limit=20000):
             elif name == 'createFx': i = val(args[0]); kinds[i] = args[1]; live[i] = dict(regs); out.append((tick, 'create', i, args[1], dict(regs)))
             elif name in ('fxOn', 'fxOff'): i = val(args[0]); out.append((tick, name[2:].lower(), i, kinds.get(i), None))
             elif name in ('getLive', 'getParams') and val(args[0]) in live: regs.update({n: live[val(args[0])].get(n, 0) for n in KEPT})
+            elif name == 'detach' and val(args[0]) in live:      # off its bone: its params read back, as made (fxlaws.py has them live and in the world)
+                i = val(args[0]); regs.update({n: live[i].get(n, 0) for n in KEPT}); out.append((tick, 'detach', i, kinds.get(i), dict(regs))); regs['target'] = -1; live[i] = dict(regs)
             elif name == 'startFx': i = val(args[0]); live[i] = dict(regs); out.append((tick, 'start', i, kinds.get(i), dict(regs)))
             elif name == 'uploadTim': regs['uploaded'] = regs.get('texAnimId')      # the TIM the next textured rings read
             elif name == 'sound': out.append((tick, 'sound', val(args[0]), None, None))

@@ -90,6 +90,7 @@ def build(rig, src, pak, out, fx=None):
     A, fits, k = rigfit.bind(model, dcb, rig.TWIN)
     # DCB's idle over DW3's own spot (where its loop has the root on average: a flier's sways), its floor on DW3's
     shift = (-k * sum(f[dcb['root']][0][0] for f in rest) / len(rest), rig.FLOOR, -k * sum(f[dcb['root']][0][2] for f in rest) / len(rest))
+    if hasattr(rig, 'SPOT'): shift = (k * rig.SPOT[0], rig.FLOOR, k * rig.SPOT[2])      # a rig whose root is not over its spot says where DCB's origin goes
     timeline = {}; motions = {}; posed = {}; os.makedirs(os.path.dirname(out), exist_ok=True)
     epak = lambda sub: os.path.join(os.path.dirname(pak), '..', 'E', str(sub))
     raw = dict(clips); wait = {c: lead(pak, c) for c, _ in rig.MOTIONS.values()}; over = {}
