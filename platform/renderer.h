@@ -84,6 +84,7 @@ void gfx_inst_free(unsigned b);
 void gfx_props_inst(const struct SDL_Surface *img, unsigned *tex, unsigned b, int first, int n, const PCam *cam, int x1, int y1, int x2, int y2, const float *fogo);
 void gfx_props_part(const struct SDL_Surface *img, unsigned *tex, const PPart *p, const PCam *cam, int x1, int y1, int x2, int y2, const float *fogo);
 void gfx_depth_save(void); /* the stage's depth, kept for the props (gl.c) */
+void gfx_drawn(void);      /* an ordering table was drawn (the meter's) */
 void gfx_depth_models(void); /* the fighters' depth, kept for the props: the grass under a fighter is trodden down */
 void gfx_props(const struct SDL_Surface *img, unsigned *tex, const PropVtx *v, int n, int x1, int y1, int x2, int y2, const float *fogo);
 void gfx_image(const struct SDL_Surface *img, unsigned *tex, float x0, float y0, float x1, float y1, int add, int cx1, int cy1, int cx2, int cy2);

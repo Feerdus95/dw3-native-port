@@ -123,12 +123,14 @@ static void flush_batch(void) {
 }
 
 void gl_flush(void) {
+    int sent = GLS.count * (int)sizeof(GVtx);
+
     if (GLS.count == 0) {
         return;
     }
     gl_query_begin(PF_GPU);
     flush_batch();
-    gl_query_end();
+    gl_query_end(sent);
 }
 
 /* Triangles (n a multiple of 3) for the copy, with gpu_draw.c's state: the
@@ -195,12 +197,14 @@ void gl_shadows_resolve(void) {
         return;
     }
     gl_flush();
+    gl_query_begin(PF_GPU); /* the blur and the mask's emptying are the scene's too */
     r[0] = SDL_max(0, GLS.mask_box[0] * s - pad);
     r[1] = SDL_max(0, GLS.mask_box[1] * s - pad);
     r[2] = SDL_min(VRAM_W * s, GLS.mask_box[2] * s + pad) - r[0];
     r[3] = SDL_min(VRAM_H * s, GLS.mask_box[3] * s + pad) - r[1];
     GLS.mask_box[0] = VRAM_W, GLS.mask_box[1] = VRAM_H, GLS.mask_box[2] = GLS.mask_box[3] = -1;
     if (r[2] <= 0 || r[3] <= 0) {
+        gl_query_end(0);
         return;
     }
     GL(glViewport)(0, 0, VRAM_W * s, VRAM_H * s);
@@ -234,6 +238,7 @@ void gl_shadows_resolve(void) {
     GL(glBindFramebuffer)(GL_FRAMEBUFFER, GLS.blur_fbo);
     GL(glClear)(GL_COLOR_BUFFER_BIT);
     GL(glDisable)(GL_SCISSOR_TEST);
+    gl_query_end(0);
 }
 
 /* The depth buffer emptied: an ordering table's 3D models are drawn by their

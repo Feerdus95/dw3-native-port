@@ -120,5 +120,6 @@ void DrawOTag(uint32_t *p) {
         stagefx_draw(g_gpu.ox, g_gpu.oy, GPU_CLIP);
         perf_end(PF_PROPS);
     }
+    gfx_drawn();
     perf_end(PF_DRAW);
 }

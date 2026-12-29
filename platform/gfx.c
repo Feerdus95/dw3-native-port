@@ -152,6 +152,13 @@ void gfx_props_part(const SDL_Surface *img, unsigned *tex, const PPart *p, const
     s_gfx->props_part(img, tex, p, cam, x1, y1, x2, y2, fogo);
 }
 
+/* An ordering table was drawn: OpenGL's meter has the driver run it (gl_query_end); no call of the card's with the meter off */
+void gfx_drawn(void) {
+    if (s_gfx == &GFX_GL) {
+        gl_query_flush();
+    }
+}
+
 void gfx_depth_save(void) {
     tween_rec_depth_save();
     s_gfx->depth_save();
