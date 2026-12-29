@@ -14,8 +14,8 @@ phoenixmon.py's way (dcbattacks.py): the disc's model file (604) kept and added 
   waits wavePh ticks and then runs as its mode less 100, modes 56 to 62 hide it when its period is over (effect_object.c: tickEffectStartDelay,
   tickEffectMotion) and mode 71 is 70 with a hop (updateEffectArcMotion).
 Card 1's scripts (Omnimon I). Card 35 (Omnimon II) has the same model, clips and attacker's scripts, and other ones for the Digimon that is hit."""
-import os, struct, sys
-import dcb2dw3 as D, dcbattacks, dcbcamera, fximpact, fxflock, fxrun, fxsheet, mscd, rigfit, rigspot, todcbm, wg_fx
+import math, os, struct, sys
+import dcb2dw3 as D, dcbattacks, dcbcamera, dcbfx, fximpact, fxflock, fxparts, fxrun, fxsheet, fxspin, mscd, rigfit, rigspot, todcbm, wg_fx
 from dcblib import anim, decompress
 from fximpact import swapped
 from pak import chunks
@@ -55,6 +55,9 @@ ANCHORED = (11280, 11282, 11283)      # the sprite sheets every sprite of these 
 # mscd.py names the colours at 0xA4, 0xB0 and 0xC8 as it does the scripts' registers 0, 1 and 3 (fxrun.run puts a sine in 'r1'): the names they have
 # while a script runs, and the ones an effect is made with
 VARS = {0xA4: 'c0', 0xB0: 'c1', 0xC8: 'c3'}; COLOURS = {'c0': 'r0', 'c1': 'r1', 'c3': 'r3'}
+# DCB draws a sprite over the Digimon it burns on (its place in the ordering table is the sprite's middle, in front of most of the body); DW3
+# hides what is inside a model. The sprites of the scripts of the one that is hit start that far (DCB's units) (x, z) in front of it, on the camera's side, instead
+FRONT = -90, -230
 HIDDEN = {}                  # id of a DCB pose -> the bones DCB hides in it (the build's)
 BODY = {}                    # the build's: DW3's idle, DCB's rest pose and height, the fit (bind) and the attack whose effects are being made
 
@@ -198,6 +201,9 @@ def run(path, sub, limit=20000, base=fxrun.run):
             over[i] = r.get('period', 0) if 56 <= mode <= 62 else 0; r = dict(r, mode=70 if mode == 57 else mode)
             r.update({'scale.' + a: 1 for a in 'xyz' if not r.get('scale.' + a) and r.get('scale2.' + a, 0) > 0})      # fximpact.events' own
             if not r.get('brightness', 255) and r.get('fadeMode') == 2 and r.get('speed', 0) > 0: r['brightness'] = 255      # it fades in: here at once
+            if kind == 'trail': r = {**dict.fromkeys(('r0', 'g0', 'b0'), 0), **r}      # a colour the script never set is 0, not wg_fx.ribbons' white
+            if kind in ('sprite', 'object') and r.get('target', 0) < 0 and sub in [e[0] for e in IMPACTS.values()]:      # see FRONT
+                r.update({n + a: r.get(n + a, 0) + d for n in ('pos.', 'pos2.') for a, d in zip('xz', FRONT)})
         if ev in ('on', 'start'):
             t += wait.get(i, 0)
             if over.get(i): out.append((t + over[i] + 1, 'off', i, kind, None))
@@ -214,7 +220,27 @@ def state(s, t, base=fximpact.state):
     """fximpact.state with mode 71's hop: up by its speed a tick, and down by speed x t x t / 56"""
     pos, rot, scale = base(s, t)
     if s.get('hop'): pos[1] += s['hop'] * (t * t / 56 - t)
-    return pos, rot, scale
+    return pos, fxspin.xyz(rot), scale
+
+
+def law(s, t, base=dcbfx.state):
+    """dcbfx.state, the effect's angles as DW3 reads them (fxspin.xyz)"""
+    pos, rot, scale = base(s, t)
+    return pos, fxspin.xyz(rot), scale
+
+
+def ring_of(r, page, k, base=wg_fx.ring_of):
+    """wg_fx.ring_of, a ring with an inner radius open in the middle (buildRingEffectMesh: inner, middle and outer edge), not a disc from its centre"""
+    model, faces, clip = base(r, page, k); ri = r.get('innerR', 0); n = wg_fx.RING_N
+    if ri <= 0: return model, faces, clip
+    verts = model[0]['verts']; at = len(verts); z = int(r.get('innerZ', 0) * k); one, pal = faces[0]; u0, v0 = one['uv'][one['v'].index(0)]
+    verts += [[int(round(ri * k * math.cos(math.tau * i / n))), int(round(ri * k * math.sin(math.tau * i / n))), z] for i in range(n)]
+    out = [(f, p) for f, p in faces if 0 not in f['v']]
+    for i in range(n):
+        j = (i + 1) % n
+        for tri, uv in (((at + i, 1 + i, 1 + j), (0, 8, 8)), ((at + i, 1 + j, at + j), (0, 8, 0))):
+            for o in ((0, 1, 2), (0, 2, 1)): out.append((dict(one, v=[tri[x] for x in o], uv=[[u0 + uv[x], v0] for x in o]), pal))
+    return model, out, clip
 
 
 def put(page, rows, base=wg_fx.put):
@@ -251,8 +277,10 @@ def sprite_frame(f, k, base=wg_fx.sprite_frame):
 
 
 def ribbons(trails, ticks, k, shift, body, add, page, base=wg_fx.ribbons):
-    """wg_fx.ribbons with the stretches born within PAIR ticks in one bone, shown as the last of them is: half the bones"""
+    """wg_fx.ribbons with the stretches born within PAIR ticks in one bone, shown as the last of them is: half the bones. A ribbon whose
+    colours go to black along it (pulseMode: SUG_fillGradientColors) is kept half as long, a stretch here being as bright all its life"""
     born = {}; first = lambda keys: next(t for t, key in enumerate(keys) if key[2][0])
+    trails = [(dict(r, count=r.get('count', 8) // (2 if r.get('pulseMode') else 1)), par, states) for r, par, states in trails]
     base(trails, ticks, k, shift, body, lambda parent, keys, mesh, faces: born.setdefault(first(keys) // PAIR, []).append((keys, mesh, faces)), page)
     for _, group in sorted(born.items()):
         verts = []; faces = []
@@ -289,10 +317,10 @@ def build(src, pak, out, fx=wg_fx.build):
     """SRC: DW3's 0604.bin; PAK: DCB's F/180, with E/1126-1128 in ../E; OUT: the model file to write. FX: the effect models' maker, as
     phoenixmon.build's. E/2060, 2061 and 2012 go there too, for IMPACTS"""
     HIDDEN.clear(); BODY.clear()
-    ours = swapped(wg_fx, BURSTS={**wg_fx.BURSTS, **BURSTS[0]}, FACING=wg_fx.FACING + FACING[0], MOVING=wg_fx.MOVING + (71,), put=put, run=placed,
+    ours = swapped(wg_fx, BURSTS={**wg_fx.BURSTS, **BURSTS[0]}, FACING=wg_fx.FACING + FACING[0], MOVING=wg_fx.MOVING + (71,), put=put, run=placed, ring_of=ring_of,
                    sprite_sheet=sprite_sheet, sprite_frame=sprite_frame, ribbons=ribbons, build=fitted(wg_fx.build))
     theirs = swapped(fximpact, BURSTS={**fximpact.BURSTS, **BURSTS[1]}, FACING=fximpact.FACING + FACING[1], spec=spec, state=state, build=struck)
-    whole = wg_fx.build; sprites = swapped(fxflock, build=flock)
+    whole = wg_fx.build; sprites = swapped(fxflock, build=flock); lines = swapped(fxparts, streaks=fxspin.streaks); turns = swapped(dcbfx, state=law)
     rig = swapped(dcbattacks, load=load, transfer=transfer, body_of=body_of); view = swapped(dcbcamera, frames=frames)
-    with swapped(D, load_dcb=load_dcb), swapped(rigfit, bind=bind), rig, view, swapped(fxrun, run=run), ours, theirs, sprites:
+    with swapped(D, load_dcb=load_dcb), swapped(rigfit, bind=bind), rig, view, swapped(fxrun, run=run), ours, theirs, sprites, lines, turns:
         return dcbattacks.build(sys.modules[__name__], src, pak, out, wg_fx.build if fx is whole else fx)
