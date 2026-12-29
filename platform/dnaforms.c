@@ -57,14 +57,14 @@ static const struct {
      {20, 0, 10, 10, 50}, /* a Champion's in all: as fast as the fastest, no defense */
      {80, 0, 25, 25, 25, 25, 25},
      {15, 25, 15, 25, 20},
-     {5, 15, 25, 40, 55, 70},
+     {5, 15, 25, 40, 55, 60},
      {20, 35, 50, 70, 90},
      {{"Heat Cutter", 105, 18, 90, 32, 2, 0, 0},
       {"Speed Up", 202, 48, 0, 0, 1, 0, 2},
       {"Burn Slash", 106, 32, 130, 64, 2, 0, 0},
       {"Triple Fire", 141, 25, 50, 16, 2, 0, 1},
       {"Rising Fire", 142, 60, 150, 32, 2, 0, 1},
-      {"Pyro Tornado", 106, 55, 340, 64, 2, SIGNATURE, 0}},
+      {"Pyro Tornado", 106, 40, 200, 48, 2, SIGNATURE, 0}},
      {{9, 40, 15, 40}, {10, 40, 12, 40}}}, /* the DNA's pairs: Dinohumon and Kyubimon, Hookmon and Greymon */
     {"AncientGreymon",
      "port/ancientgreymon", 55,
