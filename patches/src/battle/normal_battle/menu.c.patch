@@ -1,6 +1,24 @@
 --- a/src/battle/normal_battle/menu.c
 +++ b/src/battle/normal_battle/menu.c
-@@ -217,7 +217,11 @@
+@@ -73,6 +73,17 @@
+     } else {
+         stats = FIGHTSTG_battleFuncs.computeStats(SIDE_PLAYER, 1, FIGHTSTG_battle.state.active[0]);
+         chance = FIGHTSTG_battleFuncs.computeStats(SIDE_ENEMY, 0, FIGHTSTG_battle.state.active[1])->stats[BATTLE_STAT_SPEED] * 8 / stats->stats[BATTLE_STAT_SPEED];
++#if defined(NATIVE) && defined(DW3_TESTFIGHT) /* build.py --testfight: the roll for the first turn, for DW3_MEASURE's log (platform/testmeasure.c) */
++        if (native_measure()) {
++            s32 seed = native_measure_seed();
++
++            if (seed >= 0) {
++                RANDOM.seed(seed);
++            }
++            native_measure_ev("first", "chance,ri,roll,pspd,espd", chance, RANDOM.index, RANDOM_TABLE[(RANDOM.index + 1) & (RANDOM_COUNT - 1)] % 128,
++                              stats->stats[BATTLE_STAT_SPEED], FIGHTSTG_battleFuncs.stats[1].stats[BATTLE_STAT_SPEED]);
++        }
++#endif
+         if (RANDOM.next() % 128 < chance) {
+             FIGHTSTG_queueEnemyTurn(0);
+             FIGHTSTG_queuePlayerTurn(FIGHTSTG_events.funcs.getDelay(0, 0) / 2);
+@@ -217,7 +228,11 @@
          if (index >= 0) {
              FIGHTSTG_events.events[index].type = 0;
          }
@@ -12,7 +30,7 @@
          unit->temporary = 0;
          index = FIGHTSTG_events.funcs.find(EVENT_PARTNER_TECH, 0, FIGHTSTG_battle.state.active[0]);
          if (index >= 0) {
-@@ -226,6 +230,20 @@
+@@ -226,6 +241,20 @@
      }
  }
  
@@ -33,7 +51,7 @@
  /* The player's turn (EVENT_PLAYER_TURN): drops the partner's queued technique
     and running away, then loses the turn to FIGHTER_PARALYZED, goes on to
     WFIGHTMN_runConfusedCommand when FIGHTER_CONFUSED, or lets the player pick
-@@ -237,6 +255,23 @@
+@@ -237,6 +266,23 @@
      switch (task->step) {
      case 0:
      default:
@@ -57,7 +75,7 @@
          index = FIGHTSTG_events.funcs.find(EVENT_PARTNER_TECH, 0, FIGHTSTG_battle.state.active[0]);
          if (index >= 0) {
              FIGHTSTG_events.events[index].type = 0;
-@@ -254,7 +289,14 @@
+@@ -254,7 +300,14 @@
      case 1:
          if (children->task.task == NULL) {
              unit = &FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]];
@@ -72,7 +90,7 @@
                  children->task.message = FIGHTSTG_createMessage();
                  task->args[0] = 0x56;
                  task->args[1] = 0;
-@@ -271,6 +313,12 @@
+@@ -271,6 +324,12 @@
          break;
      case 2:
          if (FIGHTSTG_isPlayerChoosing() == 0) {
@@ -85,7 +103,7 @@
              switch (children->commands->action) {
              case 1:
                  FIGHTSTG_battle.state.runAttempts++;
-@@ -432,11 +480,18 @@
+@@ -432,11 +491,18 @@
      switch (task->step) {
      case 0:
      default:
@@ -104,7 +122,7 @@
              for (i = 0, unit = FIGHTSTG_battle.state.fighters[1]; i < 3; i++, unit++) {
                  if (unit->id != 0 && unit->hp != 0) {
                      task->setSubstate(task, 5);
-@@ -500,7 +555,33 @@
+@@ -500,7 +566,33 @@
                 puts the offset first in the addu */
              unit = (BattleFighter *)(count * sizeof(BattleFighter) + (s32)units);
              info = FIGHTSTG_battleTableFunc(unit->id);
@@ -138,7 +156,7 @@
                  BATTLE_RESULT.item = unit->item;
              } else {
                  BATTLE_RESULT.item = 0;
-@@ -511,6 +592,9 @@
+@@ -511,6 +603,9 @@
          }
          for (member = 0; member < 3; member++) {
              partner = GAME.funcs.getPartyMember(member);
@@ -148,7 +166,7 @@
              if (partner >= 0) {
                  if ((FIGHTSTG_battle.state.fighters[0] + member)->hp <= 0) {
                      GAME.partners[partner].info.stats[STAT_HP] = 1;
-@@ -522,8 +606,21 @@
+@@ -522,8 +617,21 @@
                      GAME.partners[partner].info.stats[STAT_HP] = (FIGHTSTG_battle.state.fighters[0] + member)->hp;
                  }
                  GAME.partners[partner].info.stats[STAT_MP] = (FIGHTSTG_battle.state.fighters[0] + member)->mp;
@@ -170,7 +188,7 @@
          end = FIGHTSTG_createFader();
          children->task.fade = end;
          end->start(end, 0, 10);
-@@ -704,6 +801,11 @@
+@@ -704,6 +812,11 @@
          task->args[0] = action->args[0];
          task->args[1] = action->args[1];
          damage = FIGHTSTG_battleFuncs.getDamage(&action->args[0]);
@@ -182,7 +200,7 @@
          task->args[2] = damage;
          if (action->args[1] == FIGHTSTG_battle.state.active[side]) {
              unit = &FIGHTSTG_battle.state.fighters[side][action->args[1]];
-@@ -812,7 +914,7 @@
+@@ -812,7 +925,7 @@
  }
  
  /* A confused partner's turn (FIGHTER_CONFUSED): the player's turn at step 3,
@@ -191,7 +209,7 @@
  void WFIGHTMN_runConfusedCommand(BattleMenu *task, BattleMenuChildren *children) {
      switch (task->step) {
      case 0:
-@@ -822,9 +924,20 @@
+@@ -822,9 +935,20 @@
          break;
      case 1:
          if (FIGHTSTG_isPlayerChoosing() == 0) {
@@ -212,7 +230,17 @@
              } else {
                  task->setSubstate(task, 0);
              }
-@@ -1279,7 +1392,12 @@
+@@ -902,6 +1026,9 @@
+             unit->prevId = unit->id;
+             unit->id = DIGIMON_DATA[digimon->blastForms[tier] - 1].id;
+             unit->temporary = 1;
++#if defined(NATIVE) && defined(DW3_TESTFIGHT)
++            native_measure_ev("blast", "partner,level,tier,from,to", partner, level, tier, unit->prevId, unit->id);
++#endif
+             FIGHTSTG_queueBlastEnd(partner);
+             children->task.change = FIGHTSTG_startDigimonChange(unit->id, 1);
+             task->step++;
+@@ -1279,7 +1406,12 @@
                                 which leaves the loop's test at its top */
                              i = 0;
                              while (1) {

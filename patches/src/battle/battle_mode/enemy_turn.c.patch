@@ -1,0 +1,15 @@
+--- a/src/battle/battle_mode/enemy_turn.c
++++ b/src/battle/battle_mode/enemy_turn.c
+@@ -228,6 +228,12 @@
+                 }
+             }
+             task->target = FIGHTSTG_getEnemyAction(entry->actions[i].target);
++#if defined(NATIVE) && defined(DW3_TESTFIGHT) /* build.py --testfight: DW3_M_EACT's action, whatever the conditions say (platform/testmeasure.c) */
++            if (native_measure() && native_measure_get("EACT", 0) > 0) {
++                task->target = FIGHTSTG_getEnemyAction(native_measure_get("EACT", 0));
++            }
++            native_measure_ev("eact", "row,kind,target,mp,turns", i, entry->actions[i].target, task->target, fighter->mp, fighter->turns);
++#endif
+             task->substate++;
+             break;
+         case 2:

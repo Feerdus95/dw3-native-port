@@ -61,6 +61,12 @@ static void mix_vblank(int rate) {
     if (s_dump == NULL && SDL_getenv("DW3_WAV") != NULL) {
         s_dump = fopen(SDL_getenv("DW3_WAV"), "wb");
     }
+#ifdef DW3_TESTFIGHT /* build.py --testfight: DW3_TEST_MUTE, no sound device at all (tools/testshots.py, testmeasure.py); the mix goes on */
+    if (s_stream == NULL && !s_failed && SDL_getenv("DW3_TEST_MUTE") != NULL) {
+        LOG("sound: muted, no device opened");
+        s_failed = 1;
+    }
+#endif
     if (s_stream == NULL && !s_failed) {
         SDL_AudioSpec spec = {SDL_AUDIO_S16, 2, AUDIO_RATE};
 

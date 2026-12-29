@@ -59,9 +59,9 @@
 +            int native_test_tech(int digimon);
 +            s32 tech = native_test_tech(FIGHTSTG_battle.state.fighters[0][FIGHTSTG_battle.state.active[0]].id);
 +
-+            if (tech > 0) {
-+                task->action = 4;
-+                task->arg = tech;
++            if (tech != 0) { /* under 0: its plain attack (DW3_TEST_TECH=fight) */
++                task->action = tech > 0 ? 4 : 0;
++                task->arg = tech > 0 ? tech : 0;
 +                task->setSubstate(task, 0);
 +                break;
 +            }
