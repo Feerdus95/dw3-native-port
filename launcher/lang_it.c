@@ -346,6 +346,7 @@ const Lang LANG_IT = {
         [O_HEAL_LEVELUP] = {"Cura al livello su", "Un partner che sale di livello in battaglia recupera tutti i PS e PM."},
         [O_FIX_EQUIP] = {"Fix emblemi", "Gli emblemi Ricerca e Contrattacco continuano a funzionare con un'arma che avvelena, paralizza, confonde, mette K.O. o assorbe (Ricerca non con un'arma critica). Il Triplo non cambia."},
         [O_FIX_BUGS] = {"Bug dell'originale", "Corregge cinque bug di lotta dell'originale: la crescita delle statistiche, il bonus delle tecniche di campo, i critici della magia senza elemento, la durata degli stati e il colpo che manda KO senza assorbire né rubare."},
+    [O_EXTRA_ELEMENTS] = {"Terra, luce, natura", "Terra, luce e natura diventano elementi di lotta: resistenze secondo la specie di ogni Digimon e alcune tecniche di luce, natura e terra. Richiede il mod delle specie. I salvataggi non cambiano."},
         [O_STEAL_PITY] = {"Furto cumulativo", "Ogni furto fallito contro un tipo di nemico aggiunge 1% al prossimo tentativo contro di lui, finché non rubi (o chiudi il gioco)."},
         [O_TAMER_LEVEL] = {"Livello del Tamer", "L'EXP dei compagni fa salire il Tamer: punti per un albero di abilità (TAMER, menu). Statistiche fino a 9999, PS e PM fino a 30000."},
         [O_FISHING_PRECISE] = {"Pesca precisa", "Il cursore della pesca si ferma dov'è quando premi X. Nell'originale scivola ancora un po'."},

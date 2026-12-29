@@ -346,6 +346,7 @@ const Lang LANG_ES = {
         [O_HEAL_LEVELUP] = {"Curar al subir de nivel", "Un compañero que sube de nivel en combate recupera todo su HP y MP."},
         [O_FIX_EQUIP] = {"Arreglo de emblemas", "El Emblema de Búsqueda y el de Contraataque siguen funcionando con un arma que envenena, paraliza, confunde, deja KO o drena (el de Búsqueda no con un arma crítica). El Triple no cambia."},
         [O_FIX_BUGS] = {"Bugs del original", "Corrige cinco errores de combate del original: el crecimiento de stats, el bonus de las técnicas de campo, los críticos de la magia sin elemento, la duración de los estados y el golpe que deja KO sin drenar ni robar."},
+    [O_EXTRA_ELEMENTS] = {"Tierra, luz, naturaleza", "Tierra, luz y naturaleza pasan a ser elementos de combate: resistencias según la especie de cada Digimon y algunas técnicas de luz, naturaleza y tierra. Requiere el mod de especies. No cambia las partidas."},
         [O_STEAL_PITY] = {"Robo acumulativo", "Cada robo fallado contra un tipo de enemigo suma 1 % al próximo intento contra él, hasta que robes (o cierres el juego)."},
         [O_TAMER_LEVEL] = {"Nivel de Tamer", "La EXP de los compañeros sube de nivel al Tamer: puntos para un árbol de habilidades (TAMER, menú de campo). Stats hasta 9999, HP y MP hasta 30000."},
         [O_FISHING_PRECISE] = {"Pesca precisa", "El cursor de la pesca se detiene donde está al pulsar X. En el original sigue de largo un poco."},

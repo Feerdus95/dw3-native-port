@@ -346,6 +346,7 @@ const Lang LANG_EN = {
         [O_HEAL_LEVELUP] = {"Heal on level up", "A partner that levels up in a battle gets its HP and MP back in full."},
         [O_FIX_EQUIP] = {"Crest fix", "Search and Counter Crest keep working with a weapon that poisons, paralyses, confuses, knocks out or drains (Search not with a critical weapon). Triple Crest is unchanged."},
         [O_FIX_BUGS] = {"Original bug fixes", "Fixes five battle bugs of the original: stat growth, field technique boosts, critical hits of magic without an element, how long status effects last, and a KO hit that skipped its drain or steal."},
+    [O_EXTRA_ELEMENTS] = {"Earth, light, nature", "Earth, light and nature become elements of battle: resistances from each Digimon's species, and some techniques of light, nature and earth. Needs the species mod. Saves are not changed."},
         [O_STEAL_PITY] = {"Steal pity", "Every failed steal against a kind of enemy adds 1% to the next try against it, until you steal (or close the game)."},
         [O_TAMER_LEVEL] = {"Tamer level", "The partners' EXP levels up the Tamer: points for a skill tree (TAMER, field menu). Stats go up to 9999, HP and MP to 30000."},
         [O_FISHING_PRECISE] = {"Fishing stops at once", "The fishing cursor stops where it is when you press X. In the original it slides on a little."},

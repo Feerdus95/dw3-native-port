@@ -346,6 +346,7 @@ const Lang LANG_FR = {
         [O_HEAL_LEVELUP] = {"Soin au niveau sup.", "Un partenaire qui monte de niveau en combat récupère tous ses PV et PM."},
         [O_FIX_EQUIP] = {"Correctif emblèmes", "Les emblèmes de Recherche et de Contre-attaque restent actifs avec une arme qui empoisonne, paralyse, rend confus, met K.O. ou draine (Recherche pas avec une arme critique). Le Triple ne change pas."},
         [O_FIX_BUGS] = {"Bugs du jeu original", "Corrige cinq bugs de combat du jeu original : la croissance des stats, le bonus des techniques de terrain, les critiques de la magie sans élément, la durée des altérations et le coup qui met KO sans drainer ni voler."},
+    [O_EXTRA_ELEMENTS] = {"Terre, lumière, nature", "La terre, la lumière et la nature deviennent des éléments de combat : résistances selon l'espèce de chaque Digimon et quelques techniques de lumière, nature et terre. Nécessite le mod des espèces. Les sauvegardes ne changent pas."},
         [O_STEAL_PITY] = {"Vol cumulatif", "Chaque vol raté contre un type d'ennemi ajoute 1 % au prochain essai contre lui, jusqu'au vol (ou à la fermeture du jeu)."},
         [O_TAMER_LEVEL] = {"Niveau du Tamer", "L'EXP des partenaires fait monter le Tamer : des points pour un arbre de talents (TAMER, menu). Stats jusqu'à 9999, PV et PM jusqu'à 30000."},
         [O_FISHING_PRECISE] = {"Pêche précise", "Le curseur de la pêche s'arrête où il est quand on appuie sur X. Dans l'original, il glisse encore un peu."},

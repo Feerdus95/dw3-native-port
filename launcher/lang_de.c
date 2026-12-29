@@ -346,6 +346,7 @@ const Lang LANG_DE = {
         [O_HEAL_LEVELUP] = {"Heilen bei Levelaufstieg", "Ein Partner, der im Kampf aufsteigt, erhält seine KP und MP zurück."},
         [O_FIX_EQUIP] = {"Emblem-Korrektur", "Such- und Konter-Emblem wirken weiter mit einer Waffe, die vergiftet, lähmt, verwirrt, K.O. schlägt oder aussaugt (Such nicht mit einer Krit-Waffe). Das Dreifach-Emblem bleibt."},
         [O_FIX_BUGS] = {"Fehler des Originals", "Behebt fünf Kampffehler des Originals: das Wachstum der Werte, den Bonus der Feldtechniken, kritische Treffer von Magie ohne Element, die Dauer von Zuständen und den K.-o.-Treffer, der weder absaugt noch stiehlt."},
+    [O_EXTRA_ELEMENTS] = {"Erde, Licht, Natur", "Erde, Licht und Natur werden Kampfelemente: Resistenzen nach der Art jedes Digimon und einige Techniken von Licht, Natur und Erde. Braucht den Arten-Mod. Spielstände bleiben unverändert."},
         [O_STEAL_PITY] = {"Diebstahl-Bonus", "Jeder misslungene Diebstahl gegen eine Gegnerart gibt +1 % für den nächsten Versuch gegen sie, bis zum Erfolg (oder Spielende)."},
         [O_TAMER_LEVEL] = {"Tamer-Level", "Die EXP der Partner lässt den Tamer aufsteigen: Punkte für einen Talentbaum (TAMER, Feldmenü). Werte bis 9999, KP und MP bis 30000."},
         [O_FISHING_PRECISE] = {"Präzises Angeln", "Der Angel-Cursor hält beim Druck auf X sofort an. Im Original rutscht er noch etwas weiter."},
