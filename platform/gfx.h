@@ -97,6 +97,7 @@ struct Gfx {
      .image_prepare = P##_image_prepare, .image_update = P##_image_update, .props_pixel = P##_props_pixel, .image_free = P##_image_free, .present = P##_present, .frame_wait = P##_frame_wait, .battle_fog = P##_battle_fog, .stash = P##_stash}
 
 extern const struct Gfx GFX_GL, GFX_D3D12;
+void gl_query_flush(void); /* gl/device.c */
 const struct Gfx *gfx_now(void); /* the one running (tween.c draws with it: gfx_* would write it down again) */
 void dx_early(void); /* what takes long of its start, begun on a thread (platform/d3d12/) */
 int dx_available(void); /* a Direct3D 12 device can be made (platform/d3d12/) */

@@ -172,7 +172,7 @@ static int props_begin(GLuint prog, const SDL_Surface *img, unsigned *tex, int x
 }
 
 static void props_end(void) {
-    gl_query_end();
+    gl_query_end(QLOT); /* (the props' vertices are their own: run now) */
     perf_end(PF_PGL);
     GL(glDisable)(GL_DEPTH_TEST);
     GL(glDisable)(GL_SCISSOR_TEST);

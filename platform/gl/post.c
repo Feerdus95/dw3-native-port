@@ -543,7 +543,7 @@ void gl_present(const SDL_Surface *menu, int fresh, SDL_Surface **shot) {
         GL(glReadPixels)(0, 0, w, h, GL_RGBA, GL_UNSIGNED_BYTE, (*shot)->pixels);
         SDL_FlipSurface(*shot, SDL_FLIP_VERTICAL);
     }
-    gl_query_end();
+    gl_query_end(0);
     SDL_GL_SwapWindow(GLS.window);
     gl_query_frame();
 }

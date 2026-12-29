@@ -81,7 +81,7 @@ int gte_in_battle(void) { return s_unseen || s_fight; }
 int gte_redraws_all(void) { return gte_in_battle(); }
 int g_ff_speed = 1;
 int native_next_real(void) { return !s_unseen; }
-int native_ff_unbuilt(void) { return 0; }
+int native_ff_unbuilt(void) { return 0; }  void gfx_drawn(void) {}
 void perf_begin(int s) {}
 void perf_in(const char *name) {}
 void perf_out(const char *name) {}

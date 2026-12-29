@@ -37,11 +37,28 @@ void gl_query_begin(int kind) {
     s_qopen = n;
 }
 
-void gl_query_end(void) {
+static int s_qsent = -1; /* bytes of timed drawing the driver may still hold; -1: none */
+
+/* The driver runs what it is given in lots, one when enough has come and the last at the swap. A query that ends in a lot left
+   for later counts the wait for it as the card's time: a fight's battle shadows, 13,000 vertices, filled one, and the wait for
+   the swap made 10 ms of gpu_scene_ms. So the meter has the driver run what it holds (glFlush, which waits for nothing) when a
+   lot's worth has gone into queries, SENT the bytes of this one's drawing, and when an ordering table is drawn */
+void gl_query_end(int sent) {
     if (s_qopen >= 0) {
         GL(glEndQuery)(GL_TIME_ELAPSED);
         s_qn[s_qslot]++;
         s_qopen = -1;
+        s_qsent = SDL_max(s_qsent, 0) + sent;
+        if (s_qsent >= QLOT) {
+            gl_query_flush();
+        }
+    }
+}
+
+void gl_query_flush(void) {
+    if (s_qsent >= 0) {
+        GL(glFlush)();
+        s_qsent = -1;
     }
 }
 

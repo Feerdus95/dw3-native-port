@@ -32,7 +32,7 @@ GFX_DECLARE(gl) /* renderer.h's, gl_* (gfx.c calls them through GFX_GL) */
     X(glFramebufferRenderbuffer) X(glDepthFunc) X(glDepthMask) X(glClearDepth) X(glClearStencil)                  \
     X(glStencilFunc) X(glStencilOp) X(glPolygonOffset) X(glGenerateMipmap) X(glDrawArraysInstanced)              \
     X(glVertexAttribDivisor) X(glDeleteBuffers) X(glGenQueries) X(glBeginQuery) X(glEndQuery)      \
-    X(glGetQueryObjectiv) X(glGetQueryObjectui64v)
+    X(glGetQueryObjectiv) X(glGetQueryObjectui64v) X(glFlush)
 
 #define X(f) extern __typeof__(f) *p_##f;
 GL_FUNCS(X)
@@ -48,6 +48,7 @@ GL_FUNCS(X)
    read back a few frames later so nothing waits for them */
 #define QSLOTS 4
 #define QMAX 600
+#define QLOT (64 << 10) /* bytes of timed drawing before the meter has the driver run them (gl_query_end) */
 #define BATCH 6144
 
 struct GlState {
@@ -98,7 +99,7 @@ extern const char *PROP_FS;
 extern const char *PINST_VS;
 extern const char *SOFT_FS;
 void gl_query_begin(int kind);
-void gl_query_end(void);
+void gl_query_end(int sent);
 void gl_query_frame(void);
 GLuint gl_program_of(const char *const *vs, const char *const *fs, int n);
 GLuint gl_program(const char *vs, const char *fs);
