@@ -1,28 +1,29 @@
-"""The effect models of Diaboromon's Digital Card Battle attacks (diaboromon.py): wg_fx.py's and fximpact.py's makers with the laws its five
-scripts need and the others' didn't, each read from dcb_decomp and put on those modules for the build only (fximpact.swapped).
+"""The effect models of Diaboromon's Digital Card Battle attacks (diaboromon.py): wg_fx.py's and fximpact.py's makers with what its five
+scripts need and the others' didn't, put on those modules for the build only (fximpact.swapped).
 
- - main/model/effect_object.c, tickEffectMotion: every mode is one of seven motions (here the linear one, 1, the hop, 2, and the wave on y, 4)
-   with what its period's end does; none stops at its target, a hop adds -v t + v t^2 / 56 to y, modes 82-89 stay where the period's end finds
-   them and fade as 69-75 do, and a mode over 90 waits wavePhase ticks unseen and then is that mode less 100 (tickEffectStartDelay).
- - updateEffectBrightness: a sprite, a ring or a model starts at the brightness it is made with, fadeMode 2 adds its speed every tick from the
-   first one on (a negative one fades it before its period is over), and it is not drawn at 0 (sug_sprite_effect.c, effect_prims.c).
- - sugseg/effect/sug_effect_script.c, SUG_detachEffectToWorld: an effect hung from another one is left where that one has it, on its own.
+How its models, rings and sprites move, wait, fade and are taken off what they hang from is not a law written here: fxvm.py plays each script
+in the game's own machine and every effect is as it has it tick by tick, a model's clip too (Inferno Missile's swirl holds its first key
+190 ticks). What is still read from dcb_decomp here:
+ - main/gfx/transform.c, updateTransformMatrix: an effect's turn is libgte's RotMatrix, x of y of z, where a DW3 bone's is z of y of x.
+ - main/model/effect_object.c, tickEffectMotion and tickEffectStartDelay, for the streaks and the trails: the modes' motions (the linear one,
+   the hop, the wave on y), none stopping at its target, and a mode over 90 waiting wavePhase ticks unseen.
  - sugseg/effect/sug_fade_rect.c: a screen rectangle goes from its first colour to its second by its rate a tick; mode 1 goes back again.
  - a sprite sheet's texels count from its texture page's edge, not from its TIM's (sug_sprite.c): Inferno Missile's burst sits 96 texels in.
-Not carried over: DCB's lights and its camera's moves, the screen's echo (scrCopyMode) and the fighter going dark (shadeClut) of Lost Paradise,
-a sprite's mirror (flipY) and its dimmer brightness, and a model's fade in."""
+Not carried over: DCB's lights, the screen's echo (scrCopyMode) and the fighter going dark (shadeClut) of Lost Paradise, a sprite's mirror
+(flipY) and its dimmer brightness (it is drawn smaller instead), and a model's or a ring's fading: it is whole until it is too faint to see."""
 import contextlib, math
-import dcb2dw3 as D, dcbfx, fximpact, fxflock, fxparts, fxpage, fxsheet, pak, wg_fx
+import dcbfx, fximpact, fxflock, fxparts, fxpage, fxsheet, fxvm, pak, wg_fx
 from fximpact import swapped
 
 LINEAR = (1, 11, 12, 13, 29, 30, 31, 50, 57, 63, 70, 76, 83)      # tickEffectMotion's first moving list; the hop's modes are these + 1, the y wave's + 3
-DETACH = {1123: range(80, 114)}      # Inferno Missile's bursts: hung from a ray and detached the tick both are turned on
 # Lost Paradise's bursts on the fighter's bones: each is left where its bone is when it is turned on (a bone of its own for each bone they sit on
 # would be too many), and one of each two is made
 PIN = {1125: range(15, 35, 2)}
 SKIP = {1125: range(16, 35, 2)}
 MANY = {1123: 24, 1124: 8, 1125: 8, 435: 8, 412: 8}      # fxflock's, a script
 STEP = {1124: 4, 435: 3}      # and the ticks one of its meshes stays, where 2 would make too many
+# the least brightness (of DCB's 256) of each band a fading model is drawn in (fxvm.events): Tentacle Bug's burst at full hides the fighter whole
+EDGES = {1123: (180, 105, fxvm.FAINT), 1124: (180, 105, fxvm.FAINT)}
 LINES = {1123: 0.6, 1124: 1.0, 1125: 0.07, 435: 0.085, 412: 0.25}      # the share of a streak effect's lines that is drawn (a bone each)
 SPEC, STATE, EVENTS, RUN, TIM, RING, STREAKS = fximpact.spec, fximpact.state, fximpact.events, wg_fx.run, wg_fx.tim, wg_fx.textured_ring, fxparts.streaks
 
@@ -50,32 +51,32 @@ def moved(r, turn, to):
     r['target'] = -1; r['source'] = 0
 
 
-def prepared(sub, events, body=None, epak=None):
-    """a script's events (fxrun.run's) with each effect's registers shaped, the detached ones put where they are left and a start delay served.
-    BODY (wg_fx.build's) and EPAK: for the script's PIN"""
-    made = {}; out = []
+def prepared(sub, events, body=None, epak=None, shot=None, struck=False):
+    """a script's events (fxrun.run's) with each effect's registers shaped, its objects as the machine has them (SHOT: fxvm.py) and, for the
+    others, a start delay served. BODY (wg_fx.build's) and EPAK: for the script's PIN"""
+    made = {}; out = []; kept = set(PIN.get(sub, ())) | set(SKIP.get(sub, ()))
     for t, ev, i, kind, r in events:
-        if i in SKIP.get(sub, ()) and ev in ('create', 'on', 'off', 'start'): continue
+        if i in SKIP.get(sub, ()) and ev in ('create', 'on', 'off', 'start') and kind == 'sprite': continue
         if ev in ('create', 'start') and r is not None and 'timed' not in r:
             r['fxkind'] = kind; shaped(r)
-            if ev == 'create' and i in DETACH.get(sub, ()) and r.get('source') == -1 and r.get('target') in made:
-                up = made[r['target']]; turn = D.mat_zyx([up.get('rot.' + a, 0) for a in 'xyz']); size = [up.get('scale.' + a, 4096) / 4096 for a in 'xyz']
-                moved(r, [[c * s for c, s in zip(row, size)] for row in turn], [up.get('pos.' + a, 0) for a in 'xyz'])      # turned and sized as the ray starts
             if ev == 'create': made[i] = r
         if ev == 'on' and body and i in PIN.get(sub, ()) and made.get(i, {}).get('target', -1) >= 0:
             m = body(made[i]['target'], t + wg_fx.CLIP_AT); moved(made[i], m, [row[3] for row in m])
             runs = [f[0] for f in wg_fx.sprite_sheet(epak, fxpage.Page(), made[i].get('id'))]
             if fxsheet.loop(epak, made[i].get('id')) < 0: made[i]['shown'] = sum(runs)      # its sheet plays once: over then
-        if ev == 'on' and made.get(i, {}).get('delay'): t += made[i]['delay']
+        if ev == 'on' and made.get(i, {}).get('delay') and (not shot or i in kept or kind not in fxvm.KINDS): t += made[i]['delay']
         out.append((t, ev, i, kind, r))
-    return sorted(out, key=lambda e: e[0])
+    out.sort(key=lambda e: e[0])
+    return fxvm.events(shot, out, kept, EDGES.get(sub, (fxvm.FAINT,)), not struck, ('model',)) if shot else out
 
 
-def spec(r): return dict(SPEC(r), arc=r.get('arc'), stop=r.get('stop'), free=r.get('fxkind') is not None)
+def spec(r): return dict(SPEC(r), arc=r.get('arc'), stop=r.get('stop'), free=r.get('fxkind') is not None, rec=r.get('rec'))
 
 
 def state(s, t):
-    """fximpact.state without the stop at the target, with the hop, and still once a mode 82-89's period is over"""
+    """the effect as the machine has it (fxvm.Rec); else fximpact.state without the stop at the target, with the hop, and still once a mode
+    82-89's period is over"""
+    if s.get('rec'): return s['rec'].at(t)[:3]
     if s.get('stop'): t = min(t, s['stop'] + 1)
     pos, rot, scale = STATE(s, t)
     if s.get('free') and s['mode'] == 70:
@@ -83,7 +84,7 @@ def state(s, t):
         wave = pos[1] - min(max(s['pos'][1] + d[1] / n * min(far, n), -1e9), 1e9) if s.get('wave') else 0
         pos = [s['pos'][a] + d[a] / n * far for a in range(3)]; pos[1] += wave
     if s.get('arc'): pos[1] += -s['arc'] * t + s['arc'] * t * t / 56
-    return pos, rot, scale
+    return pos, list(fxvm.turn(rot)), scale
 
 
 def level(r, t):
@@ -96,12 +97,14 @@ def level(r, t):
 
 def glow(r, t):
     """wg_fx.glow from DCB's brightness: 1 while it is as bright as it starts or brighter (a sprite's size here)"""
+    if r.get('rec'): return max(0.0, min(1.0, r['rec'].at(t)[3] / (r.get('brightness', 255) or 256))) if t < r['rec'].n else 0.0
     if r.get('fxkind') in (None, 'streaks', 'trail'): return wg_fx_glow(r, t)
     return max(0.0, min(1.0, level(r, t) / (r.get('brightness', 255) or 256)))
 
 
 def lasts(r):
     """ticks an effect shows: until its brightness is 0 for good"""
+    if r.get('rec'): return r['rec'].n
     if r.get('fxkind') in (None, 'streaks', 'trail'): return wg_fx_lasts(r)
     return min(r.get('shown', 10000), next((t for t in range(1, 600) if level(r, t) <= 0 and level(r, t + 1) <= 0), 10000))
 
@@ -146,13 +149,37 @@ def streaks(page, r, live, ages, sizes, k, rng, most, thick=5.0, stretch=1.0):
     return STREAKS(page, r, live, ages, sizes, k, rng, max(2, round(r.get('streaks', 0) * most)), thick, stretch)
 
 
+def ring_of(r, page, k, base=wg_fx.ring_of):
+    """wg_fx.ring_of, a ring with an inner radius being DCB's band from it to the outer one (buildRingEffectMesh), not a disc filled to its
+    centre: Inferno Missile's muzzle circle and the floor ring of the hit are thin circles there"""
+    (bone,), faces, clip = base(r, page, k); ri, zi = r.get('innerR', 0), r.get('innerZ', 0); n = wg_fx.RING_N; out = []
+    if not ri: return [bone], faces, clip
+    verts = bone['verts'] + [[int(round(c * k)) for c in (ri * math.cos(math.tau * i / n), ri * math.sin(math.tau * i / n), zi)] for i in range(n)]
+    for f, pal in faces:      # the centre's fan becomes the band from the inner circle (the vertices after the outer one's) to the middle one
+        if 0 not in f['v']: out.append((f, pal)); continue
+        at = f['v'].index(0); a, b = f['v'][(at + 1) % 3], f['v'][(at + 2) % 3]; u0, ua, ub = (f['uv'][(at + x) % 3] for x in range(3))
+        out += [(dict(f, v=[a + 2 * n, a, b], uv=[u0, ua, ub]), pal), (dict(f, v=[a + 2 * n, b, b + 2 * n], uv=[u0, ub, u0]), pal)]
+    return [dict(bone, verts=verts)], out, clip
+
+
+LEVEL = (1125,)      # scripts whose camera looks down on their sprites: the two upright planes seen from above are a thin cross
+
+
+def sprite_frame(f, k):
+    """wg_fx.sprite_frame with a third, level plane"""
+    dur, w, h, attr, uv, p = f; x, y = 2 * w * k, 2 * h * k
+    a = [[int(c) for c in v] for v in ((-x, -y, 0), (x, -y, 0), (-x, y, 0), (x, y, 0))]
+    return fxpage.shape([fxpage.quad([[v[n] for n in o] for v in a], uv, p, (90, 90, 90), max(attr, 0) & 3) for o in ((0, 1, 2), (2, 1, 0), (0, 2, 1))])
+
+
 @contextlib.contextmanager
-def laws(sub, body=None, epak=None):
-    """wg_fx and fximpact with this file's laws, for the script SUB"""
-    every = dict.fromkeys(MANY, LINES[sub])
-    with swapped(wg_fx, run=lambda path, s: prepared(s, RUN(path, s), body, epak), spec=spec, glow=glow, lasts=lasts, tim=tim, textured_ring=textured_ring,
-                 BURSTS=every, FACING=tuple(MANY)), \
-         swapped(fximpact, events=lambda path, s, still=None: prepared(s, EVENTS(path, s, still)), spec=spec, state=state, BURSTS=every,
+def laws(sub, pak_path, body=None, epak=None, struck=False):
+    """wg_fx and fximpact with this file's laws, for the script SUB of the F entry PAK_PATH"""
+    every = dict.fromkeys(MANY, LINES[sub]); shot = fxvm.take(pak_path, sub, struck)
+    with swapped(wg_fx, run=lambda path, s: prepared(s, RUN(path, s), body, epak, shot), spec=spec, glow=glow, lasts=lasts, tim=tim, textured_ring=textured_ring,
+                 model_of=fxvm.model_of(shot, wg_fx.model_of), BURSTS=every, FACING=tuple(MANY),
+                 sprite_frame=sprite_frame if sub in LEVEL else wg_fx.sprite_frame, ring_of=ring_of), \
+         swapped(fximpact, events=lambda path, s, still=None: prepared(s, EVENTS(path, s, still), shot=shot, struck=True), spec=spec, state=state, BURSTS=every,
                  FACING=tuple(MANY), MANY=MANY[sub]), \
          swapped(dcbfx, state=state), swapped(fxflock, MANY=MANY[sub], STEP=STEP.get(sub, fxflock.STEP)), swapped(fxparts, streaks=streaks):
         yield
@@ -160,7 +187,7 @@ def laws(sub, body=None, epak=None):
 
 def attacker(script_pak, sub, epak, out, k, shift, enemy, body, small=None):
     """wg_fx.build for the attacker's scripts (1123, 1124, 1125)"""
-    with laws(sub, body, epak):
+    with laws(sub, script_pak, body, epak):
         r = wg_fx.build(script_pak, sub, epak, out, k, shift, enemy, body, small)
         r['flashes'] = flashes(wg_fx.run(script_pak, sub), wg_fx.CLIP_AT)
     return r
@@ -168,7 +195,7 @@ def attacker(script_pak, sub, epak, out, k, shift, enemy, body, small=None):
 
 def struck(script_pak, sub, epak, out, k=fximpact.SIZE):
     """fximpact.build for the scripts of the one that is hit (435, 412)"""
-    with laws(sub):
+    with laws(sub, script_pak, struck=True):
         r = fximpact.build(script_pak, sub, epak, out, k)
         r['flashes'] = flashes(fximpact.events(script_pak, sub), wg_fx.CLIP_AT)
     return r
