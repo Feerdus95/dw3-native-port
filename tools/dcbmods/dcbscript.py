@@ -17,12 +17,13 @@ END = [2, 1, 0, 5, 0, 0, 0, 10, 91, 0, 2, 0, 0, 1, 4, 0, 0, 15, 15, 11, 60, 255]
 def tick(frame): return 10 + C.TICKS * frame      # the motion blends in for 10 ticks (flame_dcb.BLEND) before its first frame
 
 
-def build(motion, cam_frames, show, hits, fire, fx=(), tol=220.0, flashes=(), sounds=(), cut=None, blast=5, tint=None, hit=15):
+def build(motion, cam_frames, show, hits, fire, fx=(), tol=220.0, flashes=(), sounds=(), cut=None, blast=5, tint=None, hit=15, over=()):
     """-> the script's halfwords. MOTION: the attack's motion; CAM_FRAMES: dcbcamera.frames(...) of its clip; SHOW: the DCB frame the target appears at;
     HITS: the frames it is hit at (the first starts its own reaction); FIRE: the hit is DW3's fire explosion, else its physical hit; FX: [(tick, effect model)];
     BLAST: with CUT, the sprite effect of its element over the hit (5 fire, 14 wind), None for a plain physical one; TINT: the flashes' (r, g, b),
     white without it, and a FLASHES row may end in its own (the port's fade command 2: patches, battle_script.c and white_flash.c); HIT: the ticks from CUT to the first hit. An FX row
-    may end in a place of its own (x, y, z and turn, as FX_POS): the target's, for what plays over it (fximpact.PLACE)"""
+    may end in a place of its own (x, y, z and turn, as FX_POS): the target's, for what plays over it (fximpact.PLACE). OVER: the hits (0 the
+    first) whose sound plays over a timed one of SOUNDS that is still held (time -1: dcbattacks.heard)"""
     ev = {}                                      # tick -> ops
     def at(t, ops): ev.setdefault(t, []).extend(ops)
     cams, ks = C.script(cam_frames, tol)         # the camera's own ops carry their waits: split them back into (tick, op)
@@ -42,7 +43,7 @@ def build(motion, cam_frames, show, hits, fire, fx=(), tol=220.0, flashes=(), so
     if cut is not None:      # DW3's way to end a signature (its Terra Force): cut to the target, the attacker out of sight, hit it, stay on it
         at(cut, [2, 1, 4, 5, 0, 0, 5, 2, 2, 0])      # a sudden cut to the target: it shows and the attacker leaves in the same tick
         for n in range(hits):
-            at(cut + hit + 20 * n, [1, 5 if n < hits - 1 else 0] + ([3, 0, blast, 0, 0, 32767] if blast else []) + [3, 0, 2, 0, 0, 32767, 10, 99, 0])
+            at(cut + hit + 20 * n, [1, 5 if n < hits - 1 else 0] + ([3, 0, blast, 0, 0, 32767] if blast else []) + [3, 0, 2, 0, 0, 32767, 10, 99, -1 if n in over else 0])
         h = cut + hit + 20 * (hits - 1)
         if blast: at(h + 20, [3, 0, blast, 10, 10, 32767, 10, 64 if blast == 5 else 99, 0])      # a second burst, fire's with its own sound
         end = h + 120
