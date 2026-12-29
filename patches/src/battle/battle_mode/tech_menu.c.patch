@@ -76,7 +76,7 @@
  }
  
  /* Counts the menu's pages and sets the cursor's lines for the first one. */
-@@ -250,6 +281,186 @@
+@@ -250,6 +281,188 @@
      SOUND.playSound(SOUND_MENU_MOVE);
  }
  
@@ -96,7 +96,7 @@
 +
 +    if (magic) {
 +        if (tech->element >= ELEMENT_FIRST) {
-+            resist = target->resist[tech->element - ELEMENT_FIRST];
++            resist = NATIVE_RESIST(target, tech->element);
 +            if (resist < 100) {
 +                share = share * (400 - resist * 3) / 100;
 +            } else if (resist >= 300) {
@@ -126,8 +126,8 @@
 +        } else if ((tech->script < 11 || tech->script > 12) && user->element != 0) {
 +            element = user->element, power = user->elementPower;
 +        }
-+        if (element != 0 && target->resist[element - ELEMENT_FIRST] > 0) {
-+            share += share * power * 2 / target->resist[element - ELEMENT_FIRST];
++        if (element != 0 && NATIVE_RESIST(target, element) > 0) {
++            share += share * power * 2 / NATIVE_RESIST(target, element);
 +        }
 +    }
 +    return share < 0 ? 0 : share > 50000 ? 50000 : share;
@@ -188,6 +188,7 @@
 +    }
 +    /* both sides' stats as the damage of a player's technique has them (FIGHTSTG_computeDamage), put back after */
 +    __builtin_memcpy(saved, FIGHTSTG_battleFuncs.stats, sizeof saved);
++    native_elements_hold(0); /* extra_elements: its resistances beside them */
 +    FIGHTSTG_computeStats(SIDE_PLAYER, 1, FIGHTSTG_battle.state.active[0]);
 +    FIGHTSTG_computeStats(SIDE_ENEMY, 0, FIGHTSTG_battle.state.active[1]);
 +    menu.count = task->count - task->page * TECH_MENU_LINES;
@@ -233,6 +234,7 @@
 +        }
 +    }
 +    __builtin_memcpy(FIGHTSTG_battleFuncs.stats, saved, sizeof saved);
++    native_elements_hold(1);
 +    menu.tag[0][0] = 0;
 +    if (children[3].window != NULL && children[3].window->text[0].data != NULL) {
 +        native_ui_utf8(children[3].window->text[0].data + children[3].window->start, menu.tag[0], sizeof menu.tag[0]);
@@ -263,7 +265,7 @@
  /* The battle's technique menu: the active fighter's techniques (a Digimon of
     a partner's slots has its entry's, its signature one and the ones the other
     entries can pass on), six a page. L1 and R1 turn the pages, cross picks
-@@ -280,9 +491,15 @@
+@@ -280,9 +493,15 @@
          children[0].cursor = FIGHTSTG_createCursor(&FIGHTSTG_techCursor);
          FIGHTSTG_createTechWindows(task, children);
          FIGHTSTG_showTechPage(task, children);
@@ -279,7 +281,7 @@
          FIGHTSTG_drawTechMenu(task);
          /* the match depends on the do-while and its breaks, which skip the
             update of sel, the stages' early exit */
-@@ -319,6 +536,11 @@
+@@ -319,6 +538,11 @@
                      if (active->mp >= mp) {
                          active->mp -= mp;
                          *task->result = task->techs[task->page * TECH_MENU_LINES + children[0].cursor->sel] & SKILL_ID;

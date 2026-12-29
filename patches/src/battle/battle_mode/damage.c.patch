@@ -1,6 +1,18 @@
 --- a/src/battle/battle_mode/damage.c
 +++ b/src/battle/battle_mode/damage.c
-@@ -41,7 +41,14 @@
+@@ -22,7 +22,11 @@
+     if (element == boost->element) {
+         return value * boost->amount / 128;
+     }
++#ifdef NATIVE
++    if ((NATIVE_ELEMENT_NEW(element) ? native_elements_opposed(element) : FIGHTSTG_opposedElements[element]) == boost->element) {
++#else
+     if (FIGHTSTG_opposedElements[element] == boost->element) {
++#endif
+         return -(value * boost->amount / 256);
+     }
+     return 0;
+@@ -41,7 +45,14 @@
  
      result += FIGHTSTG_getElementBoost(result, tech->element);
      if (tech->family >= FAMILY_FIRST) {
@@ -15,14 +27,26 @@
              result += result / 2;
          }
      } else {
-@@ -60,14 +67,27 @@
-     } else if ((tech->script < 11 || tech->script > 12) && user->element != 0) {
-         result += result * user->elementPower * 2 / target->resist[user->element - ELEMENT_FIRST];
+@@ -56,18 +67,39 @@
+         result += result * user->damageBonus / 64;
      }
+     if (tech->element >= ELEMENT_FIRST) {
++#ifdef NATIVE
++        result += result * tech->elementPower * 2 / NATIVE_RESIST(target, tech->element); /* extra_elements: its three beside the stats */
++#else
+         result += result * tech->elementPower * 2 / target->resist[tech->element - ELEMENT_FIRST];
++#endif
+     } else if ((tech->script < 11 || tech->script > 12) && user->element != 0) {
++#ifdef NATIVE
++        result += result * user->elementPower * 2 / NATIVE_RESIST(target, user->element);
++#else
+         result += result * user->elementPower * 2 / target->resist[user->element - ELEMENT_FIRST];
++#endif
++    }
 +#ifdef NATIVE
 +    if (side == 0 && tech->element >= ELEMENT_FIRST) {
 +        result = native_percent(result, native_tamer(NTS_AFFINITY));
-+    }
+     }
 +#endif
      if (tech->effect < TECH_EFFECT_FIRST && user->tripleHit != 0 && (tech->script < 11 || tech->script > 12)) {
          result = result * 4 / 10;
@@ -43,7 +67,7 @@
          if (result <= 0) {
              result = 0;
          }
-@@ -76,8 +96,8 @@
+@@ -76,8 +108,8 @@
          result = value * 5;
      }
  #if VERSION_EU || VERSION_JP
@@ -54,8 +78,15 @@
      }
  #endif
      return result;
-@@ -160,20 +180,39 @@
+@@ -157,23 +189,46 @@
+     result = power;
+     result += FIGHTSTG_getElementBoost(result, tech->element);
+     if (tech->element >= ELEMENT_FIRST) {
++#ifdef NATIVE
++        resist = NATIVE_RESIST(target, tech->element);
++#else
          resist = target->resist[tech->element - ELEMENT_FIRST];
++#endif
          if (resist < 100) {
              result = result * (400 - resist * 3) / 100;
 +#ifdef NATIVE
@@ -94,7 +125,7 @@
          if (result <= 0) {
              result = 0;
          }
-@@ -182,8 +221,8 @@
+@@ -182,8 +237,8 @@
          result = power * 5;
      }
  #if VERSION_EU || VERSION_JP
@@ -105,7 +136,7 @@
      }
  #endif
      return result;
-@@ -294,8 +333,13 @@
+@@ -294,8 +349,13 @@
      return (value << 6) + stats->stats[BATTLE_STAT_WISDOM] * value / 8;
  #elif VERSION_EU || VERSION_JP
      result = (value << 6) + stats->stats[BATTLE_STAT_WISDOM] * value / 8;
@@ -121,7 +152,7 @@
      }
      return result;
  #endif
-@@ -318,8 +362,8 @@
+@@ -318,8 +378,8 @@
          value = fighter->maxHp * (RANDOM.next() % 5 + 4) / 128;
      }
  #if VERSION_EU || VERSION_JP

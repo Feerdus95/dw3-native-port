@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+- **Earth, light and nature as elements of battle** (Battle tab and the launcher; `extra_elements`, off by default). The species
+  mod named them, and so far that was all. With the option, and the species mod on:
+  - every Digimon resists them. An enemy takes its highest resistance of the game's seven for its own element, its lowest for one
+    it is weak to and the middle one for the rest; a partner starts at 115, 60 or 100 and grows with its level up to 40, and its
+    Digimon adds a Champion's, an Ultimate's or a Mega's part. Light hits dark Digimon hard, earth those of thunder and machine,
+    nature those of water and earth; a weakness to one of the three in a species mod counts too.
+  - 23 techniques are of them: of light, Solar Laser (machine without the option), Hand of Fate, Celestial Arrow, Gate of Destiny,
+    Golden Ripper, Seven Heavens, Final Purification, Omega Blade, KongouKaimandara and Card Battle's Rising Halo, Divine Breaker,
+    Seventh Heaven, Shining Blade and Transcendent Sword; of nature, Thorn Whipping (both), Spiking Strike, Dimension Scissors, Rose
+    Spear and X-Scissor Claw; of earth, Maul Attack, Lizard Dance and Bear Fist. The physical ones that had no element have less
+    power, to hit an enemy of middling resistance as they did; against a weak one they do far more, against a strong one less.
+  - their hits look like thunder's, wind's and machine's for now. Nothing is saved: the card and its side file are as they were, and
+    without the option the game's damage is the same to the point. The gym, the equipment and the menus don't know them yet.
 - **Agunimon, BladeGarurumon and AncientGreymon weigh what their stage does**: the stats each adds were a Mega's or more for all
   three. Agunimon now adds a Champion's (strength 20, defense 0, spirit 10, wisdom 10, speed 50: as fast as the fastest Champion, with
   no defense; fire 80, water 0), BladeGarurumon an Ultimate's (10, 0, 45, 25, 55: the fastest Ultimate, no defense) and AncientGreymon

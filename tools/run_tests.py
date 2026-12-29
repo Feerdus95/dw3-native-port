@@ -30,6 +30,7 @@ TESTS = {
     "fxrecipe": ["platform/fxrecipe.c", "platform/json.c"],
     "scriptmod": ["platform/scriptmod.c", "platform/json.c"],
     "species": ["platform/ui_digimon.c", "platform/json.c"],
+    "elements": ["platform/elements.c", "platform/ui_digimon.c", "platform/json.c"],
     "forms": ["platform/forms.c"],
     "card_rivals": [],  # the test includes platform/card_rivals.c
     "card_ranks": [],  # the test includes platform/card_ranks.c

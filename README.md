@@ -290,6 +290,7 @@ own Digimon World 2 and Digimon World discs. A file in `data/mods/` still wins. 
     save_anywhere = 0    ; 1: a SAVE row in the field menu, to save anywhere
     fix_equip_stacking = 0 ; 1: Search and Counter Crest also work with special weapons
     fix_original_bugs = 0 ; 1: the original's battle bugs put right (growths of 5, field techniques, critical hits, how long effects last, kills that drain or steal)
+    extra_elements = 0   ; 1: earth, light and nature as elements of battle, by the species mod (data/mods/species)
     steal_pity = 0       ; 1: each failed steal against a kind of enemy adds 1% to the next try
     tamer_level = 0      ; 1: the Tamer's level and skill tree, and stats up to 9999, HP and MP up to 30000, TP up to 999
     fishing_precise = 0  ; 1: X stops the fishing gauge at once
