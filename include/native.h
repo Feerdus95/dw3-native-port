@@ -586,9 +586,15 @@ extern int g_battle_shadows;
    native_fighter_stage's: without images, the nearest lower stage's play */
 int native_effect_images(int effect, int critical, int stage, int *ticks);
 /* An impact made by recipe (platform/fxrecipe.c, effect_recipes), over the effect's own images: the same number to draw it by, or -1
-   without one. WITH is the technique's effect that plays beside it (the hit, 2, takes its colours), 0 none; FIGHTER the attacker's, EDGE 1
-   with the advantage over its target, -1 against it, 0 even */
-int native_effect_recipe(int effect, int with, int fighter, int critical, int edge, int *ticks);
+   without one. WITH is the technique's effect that plays beside it (the hit, 2, takes its colours), 0 none; ELEMENT the technique's
+   (TechData.element), or its user's for what is only coloured by it, 0 none; FIGHTER the attacker's, EDGE 1 with the advantage over its
+   target, -1 against it, 0 even */
+int native_effect_recipe(int effect, int with, int element, int fighter, int critical, int edge, int *ticks);
+/* The effect models that every element shares (the wave of an attack from afar, the magic's ball), with effect_recipes: the tint MODEL takes,
+   0 none, and its size in *SCALE (0x1000 its file's), left alone for any other; then its texture's colours, N of them as VRAM has them */
+int native_effect_tint(int model, int element, int fighter, int edge, int *scale);
+void native_vram_tint(int tint, int x, int y, int n);
+int native_species(int name_id, int *attribute, int *element, int *weak); /* the species mod's tags of a nameId (ELEMENT 0 none, 1 fire and on: TechData.element less one), 1 when it has any (ui_digimon.c) */
 /* How far BELOW its middle, in screen pixels, the ground under its target is, as the camera has it now: its fire stands there; ABOVE: how
    far over the middle a target that flies is, 0 one that stands */
 void native_effect_ground(int set, int below, int above);

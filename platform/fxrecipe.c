@@ -11,7 +11,9 @@
    Every attack's script plays the hit (effect 2) at the same moment and place as the technique's effect, so they are made as one: the hit
    ("kind": "hit", paint_hit) takes the colours of the technique's recipe and is smaller under it, and the fire grows out of it as it opens.
    The strongest ones' pillars are a third kind ("pillar", paint_pillar): the stage is how many and how wide.
-   The other elements' have a kind for each effect (fxelements.h), and their colours are one of "palettes", by name. */
+   The other elements' have a kind for each effect (fxelements.h), and their colours are one of "palettes", by name.
+   So do the states, the help and the launches (fxstates.h). "tinted" ones take the colours of the technique's element, and a recipe with an
+   "element" is that element's in place of the effects in "instead": earth, light and nature, which have none in the game. */
 #include <math.h>
 #include <string.h>
 #include <SDL3/SDL.h>
@@ -26,7 +28,9 @@
 #define N 128 /* a piece's side */
 #define STEPS 32 /* the pictures of an effect, whatever it lasts */
 #define RUNS 8 /* as many as a script plays at once */
-#define RECIPES 16
+#define RECIPES 64
+#define INSTEAD 24 /* the effects of the game that a recipe of an element stands in for, at most */
+#define TINTS 12 /* TechData.element: 2 fire, 3 water, 4 ice, 5 wind, 6 thunder, 7 machine, 8 dark, and extra_elements' 9 earth, 10 light, 11 nature */
 #define EFFECTS 8
 #define BURSTS 12
 #define LEVELS 1024
@@ -37,8 +41,13 @@ static const char *const FILES[PIECES] = {"puff0", "puff1", "puff2", "puff3", "n
 static const char *const STAGES[] = {"", "rookie", "champion", "ultimate", "mega"};
 enum { NORMAL, ADVANTAGE, DISADVANTAGE, SMOKE, ACCENT, BURNT, RAMPS }; /* ACCENT: the hit's and the elements'; BURNT: the elements' */
 static const char *const RAMP_NAMES[RAMPS] = {"normal", "advantage", "disadvantage", "smoke", "accent", "burnt"};
-enum { FIRE, HIT, PILLAR, SPLASH, SPIRES, FROST, WHIRLS, BLADES, STRIKES, ORBS, BLASTS, SCRAP, DARK, NEEDLES, BEAMS, KINDS }; /* from SPLASH on, fxelements.h */
-static const char *const KIND_NAMES[KINDS] = {"fire", "hit", "pillar", "splash", "spires", "frost", "whirls", "blades", "strikes", "orbs", "blasts", "scrap", "dark", "needles", "beams"};
+enum { FIRE, HIT, PILLAR, SPLASH, SPIRES, FROST, WHIRLS, BLADES, STRIKES, ORBS, BLASTS, SCRAP, DARK, NEEDLES, BEAMS,
+       QUAKE, BOULDERS, RAYS, HALO, VINES, LEAVES, POISON, JOLTS, DAZE, SLEEP, DOOM, DRAIN, CHAINS, DOLL, RUNES, GHOST, HAND, TWINKLE, PIXELS,
+       CIRCLE, BOOST, WINGS, LOCK, FLURRY, SWORD, CAST, MUZZLE, KINDS }; /* from SPLASH on, fxelements.h; from QUAKE on, fxstates.h */
+static const char *const KIND_NAMES[KINDS] = {"fire", "hit", "pillar", "splash", "spires", "frost", "whirls", "blades", "strikes", "orbs", "blasts", "scrap", "dark", "needles", "beams",
+    "quake", "boulders", "rays", "halo", "vines", "leaves", "poison", "jolts", "daze", "sleep", "doom", "drain", "chains", "doll", "runes", "ghost", "hand", "twinkle", "pixels",
+    "circle", "boost", "wings", "lock", "flurry", "sword", "cast", "muzzle"};
+static const char *const TINT_NAMES[TINTS] = {"", "", "fire", "water", "ice", "wind", "thunder", "machine", "dark", "earth", "light", "nature"};
 
 typedef struct {
     float size, at[BURSTS][2];
@@ -51,15 +60,21 @@ typedef struct {
     float column;
     unsigned last; /* the frame it last started, for those that come in a row */
     struct {
-        int id, ticks, stage;
-        float size;
+        int id, ticks, stage, look; /* look: which of a kind's (fxstates.h) */
+        float size, x, y; /* x, y: where its middle is from the effect's point */
     } effect[EFFECTS];
+    int tinted; /* it takes the colours of the technique's element */
+    int element, instead[INSTEAD]; /* a recipe for a technique of ELEMENT, 0 for any, in place of those effects (0: no more) */
     Uint32 ramp[RAMPS][7];
     Stage stage[5]; /* by STAGES, 0 unused */
 } Recipe;
 
 typedef struct {
-    const Recipe *r, *with; /* with: the technique's, a hit's colours; NULL its own */
+    const Recipe *r;
+    const Uint32 (*ramp)[7]; /* its colours: the recipe's, or its technique's element's */
+    int tinted; /* they aren't its own */
+    int look;
+    float x, y;
     int stage, critical, edge, ticks, step, under; /* step: the picture in img, -1 for none; under: a hit under a technique's effect */
     float size;
     float ground, above; /* how far under the middle the ground is, and over it a target that flies, in screen pixels (native_effect_ground) */
@@ -71,6 +86,7 @@ typedef struct {
 
 int g_effect_recipes; /* effect_recipes = 1 (options_list.h) */
 static Recipe *s_recipes;
+static Uint32 (*s_tint)[RAMPS][7]; /* the elements' colours, by TechData.element: s_tint[element] */
 static int s_count;
 static Uint8 (*s_piece)[N * N]; /* and a last one, how near its middle each texel is: the hole's shape */
 static Uint8 s_level[LEVELS];
@@ -94,6 +110,49 @@ static int stage_named(Json *v) {
     return 0;
 }
 
+static Uint32 blend(Uint32 a, Uint32 b, float u) { /* U of 1 of B in A, channel by channel */
+    Uint32 out = 0xFF000000;
+    int i;
+
+    for (i = 0; i < 24; i += 8) {
+        out |= (Uint32)((float)(a >> i & 255) * (1 - u) + (float)(b >> i & 255) * u) << i;
+    }
+    return out;
+}
+
+/* A palette's ramps. "normal" is all it needs: with the advantage it is that one brighter, against it that one dull, "accent" the brighter one,
+   the smoke grey and the burnt nearly black */
+static int read_colors(Json *colors, Uint32 (*ramp)[7]) {
+    int i, k;
+
+    for (i = 0; i < RAMPS; i++) {
+        Json *v = json_get(colors, RAMP_NAMES[i]);
+
+        for (k = 0; k < 7 && v == NULL && i > 0; k++) {
+            const Uint32 own = ramp[NORMAL][k], grey = 0x01010101u * (Uint32)(40 + 24 * k);
+
+            ramp[i][k] = 0xFF000000 | (i == DISADVANTAGE ? blend(own, grey, 0.62f) : i == SMOKE ? blend(own, 0x01010101u * (Uint32)(58 + 17 * k), 0.8f) : i == BURNT ? blend(0, own, 0.04f + 0.05f * (float)k) : blend(own, ramp[NORMAL][SDL_min(k + 1, 6)], 0.6f));
+        }
+        if (v == NULL && i > 0) {
+            continue;
+        }
+        if (json_len(v) != 7) {
+            LOG("effects: recipes.json: colors.%s needs 7 colours, dark to bright", RAMP_NAMES[i]);
+            return 0;
+        }
+        for (k = 0; k < 7; k++) {
+            Json *e = json_at(v, k);
+
+            if (e->type != 's' || strlen(e->str) != 6) {
+                LOG("effects: recipes.json: colors.%s: a colour is \"rrggbb\"", RAMP_NAMES[i]);
+                return 0;
+            }
+            ramp[i][k] = SDL_Swap32BE((Uint32)SDL_strtoul(e->str, NULL, 16) << 8 | 0xFF); /* R, G, B, A in memory */
+        }
+    }
+    return 1;
+}
+
 static int read_recipe(Json *j, Json *palettes, Recipe *r) {
     Json *v, *e, *colors = json_get(j, "colors");
     int i, k;
@@ -109,7 +168,10 @@ static int read_recipe(Json *j, Json *palettes, Recipe *r) {
     for (i = 0; i < json_len(v) && r->effects < EFFECTS; i++) {
         e = json_at(v, i);
         r->effect[r->effects].id = (int)num(e, "id", -1, 9999, -1);
-        r->effect[r->effects].ticks = (int)num(e, "ticks", STEPS, 600, 60);
+        r->effect[r->effects].ticks = (int)num(e, "ticks", 4, 600, 60);
+        r->effect[r->effects].look = (int)num(e, "look", 0, 9, 0);
+        r->effect[r->effects].x = num(e, "x", -400, 400, 0);
+        r->effect[r->effects].y = num(e, "y", -400, 400, 0);
         r->effect[r->effects].size = num(e, "size", 0.1f, 3, 1);
         r->effect[r->effects].stage = stage_named(json_get(e, "stage"));
         if (r->effect[r->effects].stage == 0) {
@@ -120,23 +182,18 @@ static int read_recipe(Json *j, Json *palettes, Recipe *r) {
     if (colors != NULL && colors->type == 's') {
         colors = json_get(palettes, colors->str);
     }
-    for (i = 0; i < RAMPS; i++) {
-        v = json_get(colors, RAMP_NAMES[i]);
-        if ((i == ACCENT && r->kind != HIT && r->kind < SPLASH) || (i == BURNT && r->kind < SPLASH)) {
-            break;
-        }
-        if (json_len(v) != 7) {
-            LOG("effects: recipes.json: colors.%s needs 7 colours, dark to bright", RAMP_NAMES[i]);
-            return 0;
-        }
-        for (k = 0; k < 7; k++) {
-            e = json_at(v, k);
-            if (e->type != 's' || strlen(e->str) != 6) {
-                LOG("effects: recipes.json: colors.%s: a colour is \"rrggbb\"", RAMP_NAMES[i]);
-                return 0;
-            }
-            r->ramp[i][k] = SDL_Swap32BE((Uint32)SDL_strtoul(e->str, NULL, 16) << 8 | 0xFF); /* R, G, B, A in memory */
-        }
+    v = json_get(j, "tinted");
+    r->tinted = v != NULL && v->type == 'b' && v->num != 0;
+    v = json_get(j, "element");
+    for (i = 2; v != NULL && v->type == 's' && i < TINTS; i++) {
+        r->element = strcmp(v->str, TINT_NAMES[i]) == 0 ? i : r->element;
+    }
+    v = json_get(j, "instead");
+    for (i = 0; i < json_len(v) && i < INSTEAD; i++) {
+        r->instead[i] = json_int(json_at(v, i));
+    }
+    if (!read_colors(colors, r->ramp)) {
+        return 0;
     }
     for (i = 1; i < 5; i++) {
         Stage *s = &r->stage[i];
@@ -150,6 +207,12 @@ static int read_recipe(Json *j, Json *palettes, Recipe *r) {
             s->waves = (int)num(e, "waves", 0, 4, 1);
             s->sparks = (int)num(e, "sparks", 0, 60, 0);
             s->smoke = (int)num(e, "smoke", 0, 12, 0);
+            continue;
+        }
+        if (r->kind >= QUAKE && e == NULL) { /* most of them are the same size and count by stage */
+            static const float SIZE[5] = {0, 0.82f, 1, 1.18f, 1.36f};
+
+            s->size = SIZE[i], s->bursts = 2 * i;
             continue;
         }
         if (r->kind >= SPLASH && e != NULL) {
@@ -198,7 +261,8 @@ static void read_pieces(void) {
     }
     s_piece = SDL_calloc(PIECES + 1, sizeof *s_piece);
     recipes = SDL_calloc(RECIPES, sizeof *recipes);
-    if (s_piece == NULL || recipes == NULL) {
+    s_tint = SDL_calloc(TINTS, sizeof *s_tint);
+    if (s_piece == NULL || recipes == NULL || s_tint == NULL) {
         json_free(root);
         return;
     }
@@ -227,6 +291,12 @@ static void read_pieces(void) {
 
             /* torn by another piece's grey, turned: a plain round one shows as a target in the middle */
             s_piece[PIECES][y * N + x] = (Uint8)SDL_min(255.0f, SDL_max(0.0f, 1 - sqrtf(dx * dx + dy * dy)) * (90 + 1.1f * (float)s_piece[PUFF + 2][x * N + N - 1 - y]));
+        }
+    }
+    for (i = 2; i < TINTS; i++) {
+        if (!read_colors(json_get(json_get(root, "palettes"), TINT_NAMES[i]), s_tint[i])) {
+            json_free(root);
+            return;
         }
     }
     list = json_get(root, "recipes");
@@ -640,9 +710,9 @@ static void paint_hit(Run *run, int f) {
     static const float CROSS[4] = {0.56f, 2.58f, 3.70f, 5.72f};
     const Stage *st = &run->r->stage[run->stage];
     const int good = run->edge > 0, bad = run->edge < 0, crit = run->critical;
-    const Uint32(*own)[7] = run->with != NULL ? run->with->ramp : run->r->ramp;
-    const Uint32 *ramp = own[bad ? DISADVANTAGE : good && run->with != NULL ? ADVANTAGE : NORMAL];
-    const Uint32 *accent = run->with != NULL || bad ? ramp : own[good ? ADVANTAGE : ACCENT];
+    const Uint32(*own)[7] = run->ramp;
+    const Uint32 *ramp = own[bad ? DISADVANTAGE : good && run->tinted ? ADVANTAGE : NORMAL];
+    const Uint32 *accent = run->tinted || bad ? ramp : own[good ? ADVANTAGE : ACCENT];
     const float k = SDL_max(st->size * run->size * (run->under ? 0.82f : 1) * (good ? 1.18f : bad ? 0.88f : 1) * (crit ? 1.2f : 1), 0.5f);
     const float cx = W / 2 / Z, cy = H / 2 / Z;
     const int rays = (bad ? st->rays / 2 : st->rays + (good ? 3 : 0) + (crit ? 4 : 0)), waves = st->waves + (crit != 0) + good;
@@ -726,11 +796,19 @@ static void paint_hit(Run *run, int f) {
 
 #include "fxelements.h"
 
-/* The recipe of EFFECT and, in *AT, which of its effects it is; NULL: none */
-static Recipe *find(int effect, int *at) {
+/* The recipe of EFFECT and, in *AT, which of its effects it is; NULL: none. A technique of ELEMENT may have its own in its place */
+static Recipe *find(int effect, int element, int *at) {
     int i, k;
 
-    for (i = 0; i < s_count; i++) {
+    for (i = 0; i < s_count && element > 0 && effect > 0; i++) {
+        for (k = 0; s_recipes[i].element == element && k < INSTEAD; k++) {
+            if (s_recipes[i].instead[k] == effect) {
+                *at = 0;
+                return &s_recipes[i];
+            }
+        }
+    }
+    for (i = 0; i < s_count && effect >= 0; i++) {
         for (k = 0; k < s_recipes[i].effects; k++) {
             if (s_recipes[i].effect[k].id == effect) {
                 *at = k;
@@ -741,9 +819,9 @@ static Recipe *find(int effect, int *at) {
     return NULL;
 }
 
-int native_effect_recipe(int effect, int with, int fighter, int critical, int edge, int *ticks) {
+int native_effect_recipe(int effect, int with, int element, int fighter, int critical, int edge, int *ticks) {
     Run *run = &s_run[s_next];
-    Recipe *r;
+    Recipe *r, *beside;
     int k, other, row, level;
 
     if (!g_effect_recipes) {
@@ -751,10 +829,11 @@ int native_effect_recipe(int effect, int with, int fighter, int critical, int ed
     }
     load();
     level = fighter > 0 && fighter < LEVELS ? s_level[fighter] : 0;
-    if ((r = find(effect, &k)) == NULL || (run->img == NULL && (run->img = SDL_CreateSurface(W, H, SDL_PIXELFORMAT_RGBA32)) == NULL)) {
+    element = element > 1 && element < TINTS ? element : 0;
+    if ((r = find(effect, element, &k)) == NULL || (run->img == NULL && (run->img = SDL_CreateSurface(W, H, SDL_PIXELFORMAT_RGBA32)) == NULL)) {
         return -1;
     }
-    row = r->last != 0 && native_frame() - r->last < 40; /* hits in a row: smaller, not one blot */
+    row = r->kind < POISON && r->last != 0 && native_frame() - r->last < 40; /* hits in a row: smaller, not one blot */
     r->last = native_frame();
     run->r = r;
     run->stage = level != 0 ? level : r->effect[k].stage;
@@ -763,7 +842,10 @@ int native_effect_recipe(int effect, int with, int fighter, int critical, int ed
     run->ticks = r->kind == HIT ? r->stage[run->stage].ticks * (row ? 2 : 3) / 3 : r->effect[k].ticks; /* and shorter: the next is 20 ticks away */
     run->ground = 43 * r->stage[run->stage].size, run->above = 0, run->row = row;
     run->under = r->kind == HIT && with > 0 && with != effect;
-    run->with = run->under ? find(with, &other) : NULL;
+    beside = run->under ? find(with, element, &other) : NULL;
+    run->tinted = beside != NULL || (element != 0 && (r->tinted || r->kind == HIT));
+    run->ramp = (const Uint32(*)[7])(beside != NULL ? beside->ramp : run->tinted ? s_tint[element] : r->ramp);
+    run->look = r->effect[k].look, run->x = r->effect[k].x, run->y = r->effect[k].y;
     run->seed = run->seed * 1664525 + 1013904223u + (Uint32)s_next * 7919;
     run->seed ^= native_frame() * 2654435761u; /* not the same ones each time the game is opened */
     run->seed += run->seed == 0;
@@ -776,6 +858,40 @@ int native_effect_recipe(int effect, int with, int fighter, int critical, int ed
 void native_effect_ground(int set, int below, int above) {
     if (set >= FIRST_RUN && set < FIRST_RUN + RUNS) {
         s_run[set & (RUNS - 1)].ground = (float)below, s_run[set & (RUNS - 1)].above = (float)SDL_max(above, 0);
+    }
+}
+
+/* The game's own models of an attack that isn't its user's alone, by effect model: the wave of a plain attack from afar (39) and the ball of the
+   magic (201 to 226), which are always turquoise and pink. With the option on they are of ELEMENT (TechData.element), brighter with the
+   advantage and dull against it, and as large as FIGHTER's stage: *SCALE, 0x1000 the file's size. Returns the tint, 0 none */
+int native_effect_tint(int model, int element, int fighter, int edge, int *scale) {
+    static const int SCALE[5] = {0x1000, 0xE00, 0x1000, 0x1300, 0x1600};
+
+    if (!g_effect_recipes || (model != 39 && (model < 201 || model > 226))) {
+        return 0;
+    }
+    load();
+    *scale = SCALE[fighter > 0 && fighter < LEVELS ? s_level[fighter] : 0];
+    return s_count > 0 && element > 1 && element < TINTS ? element * 4 + (edge > 0 ? ADVANTAGE : edge < 0 ? DISADVANTAGE : NORMAL) : 0;
+}
+
+/* N colours of such a model's texture, as VRAM has them, in TINT's: how bright one is says which; the see-through and the bit that blends stay */
+void native_effect_tint_colors(int tint, unsigned short *colors, int n) {
+    const Uint32 *ramp = s_tint != NULL && tint >= 8 && tint < TINTS * 4 ? s_tint[tint / 4][tint % 4] : NULL;
+    int i;
+
+    for (i = 0; ramp != NULL && i < n; i++) {
+        const int r = colors[i] & 31, g = colors[i] >> 5 & 31, b = colors[i] >> 10 & 31;
+        const float at = (float)SDL_max(r, SDL_max(g, b)) * 0.55f / 31 * 6 + (float)(r + g + b) * 0.45f / 93 * 6;
+        const int k = SDL_min((int)at, 5);
+        const Uint32 c = blend(ramp[k], ramp[k + 1], at - (float)k);
+        const float dim = SDL_min(at / 1.5f, 1.0f); /* the ramp's darkest isn't black, and the texture's edges are */
+
+        if ((colors[i] & 0x7FFF) != 0) {
+            const int v = (int)((float)(c & 255) * dim) >> 3 | (int)((float)(c >> 8 & 255) * dim) >> 3 << 5 | (int)((float)(c >> 16 & 255) * dim) >> 3 << 10;
+
+            colors[i] = (unsigned short)((colors[i] & 0x8000) | (v != 0 ? v : 1));
+        }
     }
 }
 
@@ -804,6 +920,7 @@ int native_recipe_draw(int set, int tick, float x, float y, float xs, int cx1, i
             return 1;
         }
     }
+    x += run->x * xs, y += run->y;
     gfx_image(run->img, &run->tex, x - W / 2 / Z * xs, y - H / 2 / Z, x + W / 2 / Z * xs, y + H / 2 / Z, 0, cx1, cy1, cx2, cy2);
     return 1;
 }

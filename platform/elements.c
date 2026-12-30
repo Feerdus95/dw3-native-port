@@ -77,9 +77,8 @@ void native_elements_start(void) {
     if (g_extra_elements && !named) native_log("rules: the elements are off, no species mod names an element (data/mods/species)\n");
 }
 
-/* PROVISIONAL: the game's element whose look a hit of ELEMENT takes when its technique brings none of its own (the stage of an
-   element's hits, the last enemy's entrance). This is the one place that says so: effects of their own are to come, as the dynamic
-   impacts' were */
+/* The game's element whose look a hit of ELEMENT takes when its technique brings none of its own (the stage of an element's hits, the
+   last enemy's entrance), and its impact without effect_recipes: with it they have their own (fxstates.h) */
 int native_elements_look(int element) {
     return element == EARTH ? 7 /* machine */ : element == LIGHT ? 6 /* thunder */ : element == NATURE ? 5 /* wind */ : element;
 }

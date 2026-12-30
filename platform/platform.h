@@ -277,6 +277,7 @@ extern int g_wargreymon_attacks, g_phoenixmon_attacks; /* dcb_attacks.c: an opti
 extern int g_imperialdramon_attacks, g_omnimon_attacks, g_metalgarurumon_attacks, g_seraphimon_attacks, g_rosemon_attacks, g_grankuwagamon_attacks, g_diaboromon_attacks;
 extern int g_custom_effects; /* custom_effects = 0: no effect images of data/mods/effects (effects.c) */
 extern int g_effect_recipes; /* effect_recipes = 1: the battle impacts made by recipe (fxrecipe.c) */
+void native_effect_tint_colors(int tint, unsigned short *colors, int n); /* n colours of VRAM in native_effect_tint's tint (fxrecipe.c) */
 int native_recipe_draw(int set, int tick, float x, float y, float xs, int cx1, int cy1, int cx2, int cy2);
 extern int g_custom_sounds; /* custom_sounds = 0: no effect sounds of data/mods/effects, nor the sound library (effects.c) */
 /* A WAV of a mod, read the first time it plays (clips.c); its voices are added to the vsync's mix by native_sfx_mix */

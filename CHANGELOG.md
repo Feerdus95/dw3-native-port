@@ -37,8 +37,21 @@
     Breaker, Shining Blade and Rose Spear 210, Transcendent Sword and X-Scissor Claw 420; Final Purification answers with 64), and
     Golden Ripper, Seven Heavens, Dimension Scissors, both Thorn Whippings and Maul Attack keep theirs. The technique menu shows
     the three elements' icons.
-  - their hits look like thunder's, wind's and machine's for now. Nothing is saved: the card and its side file are as they were, and
+  - their hits have impacts of their own with Dynamic impacts (below); without it they look like thunder's, wind's and machine's,
+    and the background of the attack still does. Nothing is saved: the card and its side file are as they were, and
     without the option the game's damage is the same to the point. The gym, the equipment and the menus don't know them yet.
+- **Dynamic impacts for everything else a battle plays** (`effect_recipes`, off by default). Only the hits and the seven elements'
+  techniques had them; now these are drawn as they play too, larger and richer from rookie to mega:
+  - earth's, light's and nature's techniques: slabs of rock that stand up and boulders, bursts and columns of light, a storm
+    of leaves and thorned vines.
+  - the attacks from afar (Imperialdramon's, Omnimon's, Diaboromon's, Gallantmon's, Seraphimon's...) and the ball that magic
+    throws: the game's own model in the colours of the technique's element, or of the Digimon's with a species mod when it has none,
+    and of a size by its stage. What it leaves the hand with takes them too.
+  - poison and its damage each turn, paralysis, confusion, sleep, the knock-out, HP and MP drained, the curse, no running away, no
+    switching, items stolen.
+  - healing, cures, the three boosts and the three drops of strength, defense and speed, and the ones that boost an element.
+  - the critical techniques, the watery one and the flourishes of the physical ones (wings, aim, flurry, sword).
+  - left as the game has them: the purple circle under a signature, each Digimon's own signature art and projectiles, and the digivolutions.
 - **Agunimon, BladeGarurumon and AncientGreymon weigh what their stage does**: the stats each adds were a Mega's or more for all
   three. Agunimon now adds a Champion's (strength 20, defense 0, spirit 10, wisdom 10, speed 50: as fast as the fastest Champion, with
   no defense; fire 80, water 0), BladeGarurumon an Ultimate's (10, 0, 45, 25, 55: the fastest Ultimate, no defense) and AncientGreymon

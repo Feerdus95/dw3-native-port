@@ -1,6 +1,6 @@
 --- a/src/battle/battle_mode/effect_model.c
 +++ b/src/battle/battle_mode/effect_model.c
-@@ -19,9 +19,19 @@
+@@ -19,9 +19,21 @@
          task->control.rot.y = task->rot.vy;
          task->control.rot.z = task->rot.vz;
          children[0] = FIGHTSTG_createPlainModel(task->file, task->motionFile, task->texPos, &task->control);
@@ -9,6 +9,8 @@
 +        children[0]->bones[0].scale.vx = task->nativeScale;
 +        children[0]->bones[0].scale.vy = task->nativeScale;
 +        children[0]->bones[0].scale.vz = task->nativeScale;
++        children[0]->nativeTint = task->nativeTint;
++        children[0]->nativeSize = task->nativeSize;
 +        native_effect_scroll_begin(task->effect);
 +#endif
          task->nextState(task);
@@ -20,7 +22,7 @@
          if (task->control.motionDone) {
              task->setState(task, TASK_KILL);
          }
-@@ -303,9 +313,68 @@
+@@ -303,9 +315,68 @@
  };
  #endif
  
@@ -89,12 +91,14 @@
  
      for (entry = FIGHTSTG_effectModels; entry->id != 0; entry++) {
          if (entry->id == id) {
-@@ -324,6 +393,22 @@
+@@ -324,6 +395,24 @@
      EffectModelEntry *entry;
  
      task->effect = 0;
 +#ifdef NATIVE
 +    task->nativeScale = 0x1000;
++    task->nativeTint = 0;
++    task->nativeSize = 0x1000;
 +    {
 +        s32 file, motion;
 +

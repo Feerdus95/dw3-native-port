@@ -10,17 +10,30 @@
  } Mesh;
  
  /* A Mesh's drawing state while its drawer (FIGHTSTG_drawMesh) walks its command
-@@ -180,6 +183,9 @@
+@@ -159,6 +162,10 @@
+     /* 0x2628 */ s32 (*isMotionDone)(struct Model *model);
+     /* 0x262C */ void (*setColor)(); /* (model, mode, color): its meshes' */
+     /* 0x2630 */ void (*setBoneNoBoundsCheck)();
++#ifdef NATIVE
++    s32 nativeTint; /* an effect's (EffectModel): 0 its file's colours */
++    s32 nativeSize; /* of each bone's mesh, 0x1000 its file's */
++#endif
+ } Model;
+ 
+ /* A battle effect that is a model (FIGHTSTG_startEffectModel): FIGHTSTG_effectModels lists
+@@ -180,6 +187,11 @@
      /* 0x64 */ SVECTOR rot;
      /* 0x6C */ Vec2 texPos;
      /* 0x74 */ ModelControl control;
 +#ifdef NATIVE
 +    s32 nativeScale; /* its model's size, 0x1000 as its file has it (FIGHTSTG_nativeFitStruck) */
++    s32 nativeTint; /* native_effect_tint's: the colours and the size of each of its pieces, where they are; it travels as far as ever */
++    s32 nativeSize;
 +#endif
  } EffectModel;
  
  /* The fighters' file, which FIGHTSTG_fighterCache.funcs reads */
-@@ -319,6 +325,9 @@
+@@ -319,6 +331,9 @@
      /* 0x060 */ FacePart parts[16];
      /* 0x1A0 */ s32 blinkTimer;
      /* 0x1A4 */ s32 time;
@@ -30,7 +43,7 @@
  } Face;
  
  /* The jump heights and speeds (t per frame) of the Jump kinds 1-6 */
-@@ -401,6 +410,9 @@
+@@ -401,6 +416,9 @@
  void FIGHTSTG_updateEffectModel(EffectModel *task, Model **children);
  s32 FIGHTSTG_getEffectModelFile(s32 id);
  EffectModel *FIGHTSTG_startEffectModel(s32 id, SVECTOR *pos, SVECTOR *rot);

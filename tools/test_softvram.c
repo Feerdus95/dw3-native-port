@@ -17,6 +17,8 @@ int ResetGraph(int mode);
 int LoadImage(RECT *r, uint32_t *p);
 int MoveImage(RECT *r, int x, int y);
 void native_vram_roll(int x, int y, int w, int h, int dx, int dy);
+void native_vram_tint(int tint, int x, int y, int n);
+void native_effect_tint_colors(int tint, unsigned short *colors, int n) { while (n-- > 0) colors[n] ^= (unsigned short)(tint * 0x421); }
 void gpu_gp0(const uint32_t *p, int n);
 
 int g_depth, g_log;
@@ -227,6 +229,11 @@ static void run(uint16_t *out) {
         native_vram_roll(640, 200, 64, 56, 3 + f % 5, 0); /* an effect's texture rolled in that page, under the parts and over them */
         if (s_eager) soft_all();
         prim(320, 240);
+        if (f % 6 == 4) { /* and a row of it in other colours, as when an effect starts */
+            native_vram_tint(f % 4 + 1, 640, 210, 64);
+            if (s_eager) soft_all();
+            prim(320, 240);
+        }
         /* each case on frames of its own, the last ones left uncovered at the end */
         if (f % 6 == 1) { /* a move out of this buffer, to where nothing reads */
             r = (RECT){x0 + 10, 20, 64, 64}, MoveImage(&r, 896, 64);

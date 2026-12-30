@@ -211,6 +211,20 @@ void native_vram_roll(int x, int y, int w, int h, int dx, int dy) {
     gfx_refresh(x, y, w, h);
 }
 
+/* A row of N colours of VRAM at (x, y), a CLUT's, in TINT's (native_effect_tint; 0: as it is) */
+void native_vram_tint(int tint, int x, int y, int n) {
+    if (tint == 0 || x < 0 || y < 0 || y >= VRAM_H || x + n > VRAM_W) {
+        return;
+    }
+    soft_read(x, y, n, 1);
+    if (!soft_keep(x, y, n, 1)) {
+        soft_write(x, y, n, 1);
+    }
+    native_effect_tint_colors(tint, &g_vram[y * VRAM_W + x], n);
+    gfx_vram_dirty(x, y, n, 1);
+    gfx_refresh(x, y, n, 1);
+}
+
 void GsInitGraph(uint16_t w, uint16_t h, uint16_t intmode, uint16_t dith, uint16_t vrammode) {
     (void)w, (void)h, (void)intmode, (void)dith, (void)vrammode;
 }

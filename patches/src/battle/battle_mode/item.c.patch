@@ -1,10 +1,11 @@
 --- a/src/battle/battle_mode/item.c
 +++ b/src/battle/battle_mode/item.c
-@@ -97,7 +97,18 @@
+@@ -97,7 +97,19 @@
      children[0].script->stage = tech->scriptStage;
      children[0].script->effect = tech->scriptEffect;
      children[0].script->sound = tech->scriptSound;
 +#ifdef NATIVE
++    children[0].script->nativeElement = tech->element >= ELEMENT_FIRST ? tech->element : 0;
 +    FIGHTSTG_nativeCritical = 0;
 +#endif
 +#ifdef NATIVE
@@ -19,7 +20,7 @@
      row = FIGHTSTG_battle.state.fighters[1];
      if (task->damage > 0) {
          if (row[FIGHTSTG_battle.state.active[1]].hp - task->damage <= 0) {
-@@ -126,9 +137,17 @@
+@@ -126,9 +138,17 @@
          }
      }
      if (task->item >= 0x2B && task->item < 0x2F) {
@@ -37,7 +38,7 @@
      }
  }
  
-@@ -268,8 +287,19 @@
+@@ -268,8 +288,19 @@
          task->nextSubstate(task);
          return;
      }
@@ -57,7 +58,7 @@
          fighter->hp += heal;
      } else {
          heal = fighter->maxHp - fighter->hp;
-@@ -364,6 +394,10 @@
+@@ -364,6 +395,10 @@
  
          half = fighter->maxHp / 2;
          halfMp = fighter->maxMp / 2;

@@ -9,6 +9,7 @@ static Uint32 *px;
 static float cx, cy, base, k, t, end;   /* its middle, the ground's height, the size, the time and when it is over */
 static float side, reach;               /* 1, or -1 mirrored; how much taller what stands on the ground is, for a target that flies */
 static int J, F, many, good, bad, crit; /* the stage from 0, the picture's number, the stage's count */
+static int look;                        /* which of the kind's (fxstates.h) */
 static Ramp ramp, alt, smoke, blk;      /* its colours, the second ones, the smoke's and the burnt ones */
 static Uint32 s_chance;
 
@@ -72,9 +73,16 @@ static void line(float ax, float ay, float bx, float by, float w, Uint32 color) 
         return;
     }
     l2 = 1 / (ex * ex + ey * ey + 1e-4f), y0 = SDL_max(0, (int)(SDL_min(ay, by) - w)), y1 = SDL_min(H, (int)(SDL_max(ay, by) + w) + 1),
-    x0 = SDL_max(0, (int)(SDL_min(ax, bx) - w)), x1 = SDL_min(W, (int)(SDL_max(ax, bx) + w) + 1), w *= w;
+    x0 = SDL_max(0, (int)(SDL_min(ax, bx) - w)), x1 = SDL_min(W, (int)(SDL_max(ax, bx) + w) + 1);
+    const float reach = w + 1, slope = fabsf(ey) > 1 ? 1 / ey : 0;
+    w *= w;
     for (y = y0; y < y1; y++) {
-        for (x = x0; x < x1; x++) {
+        int from = x0, to = x1;
+        if (slope != 0) { /* the stretch of it this row is close to */
+            const float at = (y + 0.5f - ay) * slope, d = fabsf(reach * slope), a = ax + ex * sat(at - d), b = ax + ex * sat(at + d);
+            from = SDL_max(x0, (int)(SDL_min(a, b) - reach)), to = SDL_min(x1, (int)(SDL_max(a, b) + reach) + 1);
+        }
+        for (x = from; x < to; x++) {
             const float dx = (float)x + 0.5f - ax, dy = (float)y + 0.5f - ay, u = sat((dx * ex + dy * ey) * l2), mx = dx - ex * u, my = dy - ey * u;
             if (mx * mx + my * my <= w) {
                 px[y * W + x] = color;
@@ -1224,21 +1232,28 @@ static void fx_beams(void) {
     critical(cx, cy, ramp, alt);
 }
 
+#include "fxstates.h"
+
 static void (*const ELEMENTS[KINDS])(void) = {
     [SPLASH] = fx_splash, [SPIRES] = fx_spires, [FROST] = fx_frost, [WHIRLS] = fx_whirls, [BLADES] = fx_blades,   [STRIKES] = fx_strikes,
     [ORBS] = fx_orbs,     [BLASTS] = fx_blasts, [SCRAP] = fx_scrap, [DARK] = fx_dark,     [NEEDLES] = fx_needles, [BEAMS] = fx_beams,
+    [QUAKE] = fx_quake,   [BOULDERS] = fx_boulders, [RAYS] = fx_rays, [HALO] = fx_halo, [VINES] = fx_vines, [LEAVES] = fx_leaves,
+    [POISON] = fx_poison, [JOLTS] = fx_jolts, [DAZE] = fx_daze, [SLEEP] = fx_sleep, [DOOM] = fx_doom, [DRAIN] = fx_drain, [CHAINS] = fx_chains,
+    [DOLL] = fx_doll,     [RUNES] = fx_runes, [GHOST] = fx_ghost, [HAND] = fx_hand, [TWINKLE] = fx_twinkle, [PIXELS] = fx_pixels,
+    [CIRCLE] = fx_circle, [BOOST] = fx_boost, [WINGS] = fx_wings, [LOCK] = fx_lock, [FLURRY] = fx_flurry, [SWORD] = fx_sword, [CAST] = fx_cast,
+    [MUZZLE] = fx_muzzle,
 };
 
 /* The picture number F_ of an element's effect */
 static void paint_element(Run *run, int f_) {
     /* what each has places or time for */
     static const int MOST[KINDS] = {[SPLASH] = 8, [SPIRES] = 7, [FROST] = 8,  [WHIRLS] = 4, [BLADES] = 40,  [STRIKES] = 7,
-                                    [ORBS] = 8,   [BLASTS] = 8, [SCRAP] = 80, [DARK] = 8,   [NEEDLES] = 80, [BEAMS] = 5};
+                                    [ORBS] = 8,   [BLASTS] = 8, [SCRAP] = 80, [DARK] = 8,   [NEEDLES] = 80, [BEAMS] = 5, [QUAKE] = 7};
     const Stage *st = &run->r->stage[run->stage];
-    const Uint32(*ramps)[7] = run->r->ramp;
+    const Uint32(*ramps)[7] = run->ramp;
     const int kind = run->r->kind;
     px = run->img->pixels, J = run->stage - 1, F = f_, good = run->edge > 0, bad = run->edge < 0, crit = run->critical;
-    many = SDL_clamp(st->bursts, 1, MOST[kind]);
+    many = SDL_clamp(st->bursts, 1, MOST[kind] != 0 ? MOST[kind] : 8), look = run->look;
     if (J < 2 && (kind == SPLASH || kind == FROST || kind == ORBS || kind == BLASTS || kind == DARK)) {
         many = SDL_min(many, 4);
     }

@@ -348,9 +348,10 @@ steal_pity = 0
 # out and the game's play. Switches in game, from the Mods tab.
 custom_effects = 1
 
-# 1: the hit of every attack and the techniques' impacts are drawn by
-# recipe (effects/recipes.json): they change with the attacker's level (rookie
-# to mega), a critical hit and the advantage over the target. They go before
+# 1: the hit of every attack, the techniques' impacts, the states, healing
+# and boosts are drawn by recipe (effects/recipes.json): they change with the
+# attacker's level (rookie to mega), a critical hit and the advantage over the
+# target; attacks from afar take their element's colours. They go before
 # the images of data/mods/effects. Switches in game, from the Mods tab.
 effect_recipes = 0
 

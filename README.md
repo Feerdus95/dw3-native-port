@@ -217,7 +217,7 @@ Page Up / Down); each option has its explanation and default beside it, a yellow
 | Heal on level up | a partner that levels up in a battle (not its Digimon) gets its HP and MP back in full, so grinding needs no trips to an inn |
 | Save anywhere | a SAVE row in the field menu (before QUIT): save wherever you stand, not only at save points, and loading puts you back in the same spot. It uses the game's own memory card screen and the same save format, so the save also loads with the option off. |
 | Custom effects | on by default: the battle effects' own images (`data/mods/effects/`, see below) play instead of the game's. Off plays the game's own; it switches in game, from the Battle category, and shows at the next effect |
-| Dynamic impacts | the hit that every attack plays, Fight's included, and the techniques' impacts, yours and the enemies', are put together as they play from a few drawn pieces, so they change with the attack: bigger and wider from rookie to mega, a moment's pause and shards on a critical hit, something of its own with the advantage (a column of flames, a geyser, a golden bolt, a black hole...), dull and short against a resistance. Every element has its own, and the hit under a technique takes its colours. `effect_recipes`, off by default; it switches in game, from the Battle category |
+| Dynamic impacts | the hit that every attack plays, Fight's included, and the techniques' impacts, yours and the enemies', are put together as they play from a few drawn pieces, so they change with the attack: bigger and wider from rookie to mega, a moment's pause and shards on a critical hit, something of its own with the advantage (a column of flames, a geyser, a golden bolt, a black hole...), dull and short against a resistance. Every element has its own (earth, light and nature too, with their battle rules), and the hit under a technique takes its colours. So do the states (poison, sleep, paralysis...), healing, boosts and drops, drains and the flourishes of physical techniques, and the attacks from afar and magic's ball take the element's colours and the stage's size. `effect_recipes`, off by default; it switches in game, from the Battle category |
 | Custom sounds | on by default: the sound an effect's `effect.json` gives (see below) plays instead of the game's hit sound (an effect without one keeps the game's), and so do the sounds of the sound library that replace one of the game's. It switches in game, from the Battle category |
 | Custom scripts | on by default: the battle scripts of `data/mods/scripts/` (see below) play instead of the game's for the fighters that have one. Off plays the game's own; it switches in game, from the World category |
 
@@ -298,7 +298,7 @@ own Digimon World 2 and Digimon World discs. A file in `data/mods/` still wins. 
     boosters_anywhere = 0 ; 1: CARDS in the field menu opens the bag's boosters
     sell_cards = 0       ; 1: the card shops buy your spare cards
     custom_effects = 1   ; 0: the game's own effect images, not data/mods/effects'
-    effect_recipes = 0   ; 1: hits and techniques' impacts that change with level, critical hits and advantage
+    effect_recipes = 0   ; 1: hits, techniques, states and boosts that change with level, critical hits and advantage
     custom_sounds = 1    ; 0: no effect sounds from data/mods/effects
                          ; F12 in game saves the picture to screenshots/ by the exe, a PNG named by its date
     debug = 0            ; 1: F1 debug stage select, F3 sound test, F4 vibration test, F2 dump of the game state,
@@ -386,7 +386,9 @@ sparks, rings and smoke. `levels` says which Digimon is what. The pieces are the
 (`"kind": "hit"`) has rays, waves and its own length per stage instead; the pillars of fire (`"kind": "pillar"`) have how many
 (`bursts`) and where each stands (`layouts`). The other elements' have a `kind` for each effect (`splash`, `spires`, `frost`, `whirls`,
 `blades`, `strikes`, `orbs`, `blasts`, `scrap`, `dark`, `needles`, `beams`) with a size and how many of it per stage, and their
-`colors` is the name of one of the `palettes`, whose `accent` is the second colour and `burnt` the darkest one. With the option on, a recipe goes before a folder of
+`colors` is the name of one of the `palettes`, whose `accent` is the second colour and `burnt` the darkest one. The states, the
+help and the launches have theirs in the same way (`poison`, `circle`, `boost`, `muzzle`...): the ones that are `"tinted"` take the colours
+of the technique's element, and a recipe with an `"element"` plays for that element's techniques in place of the effects in `"instead"`. With the option on, a recipe goes before a folder of
 `data/mods/effects`; off, the folder plays.
 
 **The sound library.** `data/mods/sounds/sounds.json` names WAVs of its folder and says which of the game's battle sounds each
