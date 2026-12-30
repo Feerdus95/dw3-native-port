@@ -124,6 +124,9 @@ static void read_ini(int data_only) {
             snprintf(s_data, sizeof s_data, "%s%s", absolute ? "" : SDL_GetBasePath(), value);
         } else if (data_only) {
             native_rando_ini(key, value); /* its tables are made before the rest is read */
+            if (SDL_strcasecmp(key, "rules") == 0 || SDL_strcasecmp(key, "extra_elements") == 0) {
+                option_read(key, value); /* and what the rules change in them (native_rules_start) */
+            }
             continue;
         } else if (SDL_strcasecmp(key, "fullscreen") == 0) {
             s_fullscreen = atoi(value) != 0;
