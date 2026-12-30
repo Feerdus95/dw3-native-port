@@ -2991,6 +2991,37 @@ static void fx_slash(void) {
     erode(sat((t - end + 7) / 8) * 0.8f);
 }
 
+/* (2013, of earth) Grizzmon's paw comes up: three claws tear through it from the ground, in a row, and drag stones and dust up behind them */
+static void fx_claws(void) {
+    const float u = t / end * STEPS, s = k * SDL_min(reach, 1.3f);
+    int i, m, pass;
+    billow(cx - 14, base + 3, 46 * k, 11 * k, u, 14, 9, 40);
+    for (i = 0; i < 3; i++) {
+        const float q = u - 1.8f * i, x = cx + (i - 1) * 27 * s, tall = (i == 1 ? 138 : 116) * s, wide = (i == 1 ? 7.5f : 6) * s * (bad ? 0.7f : 1);
+        const float head = 1 - powf(1 - sat((q + 1.5f) / 7), 2), tail = smo((q - 5) / 13), thin = 1 - 0.6f * smo((q - 7) / 11);
+        for (pass = 0; pass < 3 && q > 0 && tail < 0.98f; pass++) { /* the gouge, its glow and its edge: sharp at both ends, bent as an arm goes */
+            float ox = 0, oy = 0;
+            for (m = 0; m <= 14; m++) {
+                const float a = m / 14.0f, p = tail + (head - tail) * a, X = x + (16 - 46 * p * p) * s, Y = base - 4 - tall * p, w = wide * thin * powf(sinf(3.1416f * (0.03f + 0.94f * a)), 0.8f);
+                if (m > 0) {
+                    line(ox, oy, X + (pass == 2 ? w * 0.3f : 0), Y, pass == 0 ? w + 1.6f : pass == 1 ? w : w * 0.4f, pass == 0 ? blk[1] : pass == 1 ? ramp[3 + (m > 8)] : alt[5 + (m > 6)]);
+                }
+                ox = X + (pass == 2 ? w * 0.3f : 0), oy = Y;
+            }
+        }
+        for (m = 0; m < 5 + 2 * J; m++) { /* what each drags up, that falls back */
+            const int n = i * 9 + m;
+            const float z = q - 1 - 5 * hsh(n, 711), y = base - (7 + 7 * hsh(n, 712)) * s * z + 0.45f * z * z;
+            if (z > 0 && y < base + 4) {
+                chunk(x + ((hsh(n, 713) * 2 - 1) * 3 - 1) * z, y, (2.5f + 4 * hsh(n, 714)) * k * (1 - 0.03f * z), z * 0.5f, n, ramp[1], ramp[3], ramp[4]);
+            }
+        }
+        thrown(x + 14 * s, base, 9 * k, 1.1f * k, q, 4 + J, 60 + 10 * i, ramp);
+    }
+    critical(cx, cy, ramp, alt);
+    erode(sat((t - end + 7) / 8) * 0.8f);
+}
+
 /* (46) something is about to happen: a star and two rings. (1012) magic leaves the user: it gathers in what is round it, and goes */
 static void fx_cast(void) {
     const float go = look ? end * 0.45f : 0, s = (look ? 30 : 44) * k;

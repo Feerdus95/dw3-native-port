@@ -485,6 +485,7 @@
     {"name": "flurry", "kind": "flurry", "colors": "steel", "effects": [{"id": 44, "ticks": 85, "stage": "champion"}]},
     {"name": "sword", "kind": "sword", "colors": "steel", "effects": [{"id": 45, "ticks": 56, "stage": "champion"}]},
     {"name": "sword's cuts", "kind": "slash", "colors": "blade", "effects": [{"id": 2021, "ticks": 16, "stage": "champion"}, {"id": 2022, "ticks": 16, "stage": "champion", "look": 1}, {"id": 2023, "ticks": 20, "stage": "champion", "look": 2}]},
+    {"name": "earth claws", "kind": "claws", "colors": "earth", "element": "earth", "instead": [2013], "effects": [{"id": -1, "ticks": 42, "stage": "champion"}]},
     {"name": "cast", "kind": "cast", "colors": "gold", "effects": [{"id": 46, "ticks": 36, "stage": "champion"}]},
     {"name": "magic launch", "kind": "cast", "colors": "arcane", "tinted": true, "effects": [{"id": 1012, "ticks": 42, "stage": "champion", "look": 1}]},
     {"name": "fire muzzle", "kind": "muzzle", "colors": "fire", "effects": [{"id": 1013, "ticks": 28, "stage": "champion"}]},

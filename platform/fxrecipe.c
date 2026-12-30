@@ -43,10 +43,10 @@ enum { NORMAL, ADVANTAGE, DISADVANTAGE, SMOKE, ACCENT, BURNT, RAMPS }; /* ACCENT
 static const char *const RAMP_NAMES[RAMPS] = {"normal", "advantage", "disadvantage", "smoke", "accent", "burnt"};
 enum { FIRE, HIT, PILLAR, SPLASH, SPIRES, FROST, WHIRLS, BLADES, STRIKES, ORBS, BLASTS, SCRAP, DARK, NEEDLES, BEAMS,
        QUAKE, BOULDERS, RAYS, HALO, VINES, LEAVES, POISON, JOLTS, DAZE, SLEEP, DOOM, DRAIN, CHAINS, DOLL, RUNES, GHOST, HAND, TWINKLE, PIXELS,
-       CIRCLE, BOOST, WINGS, LOCK, FLURRY, SWORD, SLASH, CAST, MUZZLE, KINDS }; /* from SPLASH on, fxelements.h; from QUAKE on, fxstates.h */
+       CIRCLE, BOOST, WINGS, LOCK, FLURRY, SWORD, SLASH, CLAWS, CAST, MUZZLE, KINDS }; /* from SPLASH on, fxelements.h; from QUAKE on, fxstates.h */
 static const char *const KIND_NAMES[KINDS] = {"fire", "hit", "pillar", "splash", "spires", "frost", "whirls", "blades", "strikes", "orbs", "blasts", "scrap", "dark", "needles", "beams",
     "quake", "boulders", "rays", "halo", "vines", "leaves", "poison", "jolts", "daze", "sleep", "doom", "drain", "chains", "doll", "runes", "ghost", "hand", "twinkle", "pixels",
-    "circle", "boost", "wings", "lock", "flurry", "sword", "slash", "cast", "muzzle"};
+    "circle", "boost", "wings", "lock", "flurry", "sword", "slash", "claws", "cast", "muzzle"};
 static const char *const TINT_NAMES[TINTS] = {"", "", "fire", "water", "ice", "wind", "thunder", "machine", "dark", "earth", "light", "nature"};
 
 typedef struct {

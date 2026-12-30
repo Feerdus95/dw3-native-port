@@ -45,6 +45,7 @@
   - earth's, light's and nature's techniques: slabs of rock that stand up and boulders, bursts and columns of light, a storm
     of leaves and thorned vines. They come with the technique's hit: Dinohumon's Lizard Dance is a sword's and has none.
   - Dinohumon's sword in Lizard Dance: the cut that rises, the one that falls and the last, double, drawn anew where the game's go.
+  - Grizzmon's claws in Maul Attack, of earth: three gashes from the ground, with stones and dust, in place of the green flash.
   - the attacks from afar (Imperialdramon's, Omnimon's, Diaboromon's, Gallantmon's, Seraphimon's...) and the ball that magic
     throws: the game's own model in the colours of the technique's element, or of the Digimon's with a species mod when it has none,
     and of a size by its stage. What it leaves the hand with takes them too.

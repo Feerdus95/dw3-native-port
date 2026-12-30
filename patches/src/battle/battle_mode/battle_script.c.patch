@@ -164,7 +164,7 @@
 +                    children->spriteEffects[i]->nativeElement = script->nativeOwn;
 +                }
 +                children->spriteEffects[i]->nativeTarget = script->enemy != 0 ? 0 : 0x10;
-+                if (effect >= 1000 || effect == 46 || script->index == 10) { /* what its user does, or gives itself */
++                if ((effect >= 1000 && effect != 2013) || effect == 46 || script->index == 10) { /* what its user does, or gives itself; 2013: Grizzmon's claws, on the other */
 +                    children->spriteEffects[i]->nativeTarget = script->enemy != 0 ? 0x10 : 0;
 +                }
 +#endif
