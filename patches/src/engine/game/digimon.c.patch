@@ -306,43 +306,62 @@
  /* The DIGIMON_DATA entry of Digimon `id`, or NULL */
  DigimonData *getDigimon(s32 id) {
      s32 index = findDigimon(id);
-@@ -139,3 +420,60 @@
+@@ -139,3 +420,79 @@
      }
      return NULL;
  }
 +
 +#ifdef DW3_TESTFIGHT
-+/* build.py --testfight (tools/testfight.py): DIGIMON alone at level 99 against ENEMY, on a party just given (platform/state.c) */
-+void native_testfight(s32 digimon, s32 enemy, s32 hp) {
++/* PARTNER at level 99 as the first Digimon of IDS (up to three, 0 for none), with the others in its slots to change into */
++static void testfightPartner(s32 partner, const s32 *ids) {
++    s16 slots[4] = {-1, -1, -1};
++    s32 i, k, n;
++
++    for (k = 0; k < 3; k++) {
++        DigimonData *d = getDigimon(ids[k]);
++        PartnerEntry e = {0};
++
++        if (d == NULL) {
++            if (k > 0) {
++                continue;
++            }
++            d = &DIGIMON_DATA[partner]; /* DW3_TEST_DIGIMON=0: as itself */
++        }
++        addPartnerEntry(partner, d->id);
++        getPartnerEntry(partner, d->id, &e);
++        e.level = 99;
++        for (i = 0, n = 0; i < 6; i++) { /* as the game fills them: one after the other, a Digimon with fewer leaves the last ones empty */
++            if (d->skills[i + 1] != 0) {
++                e.skills[n++] = d->skills[i + 1] | SKILL_KNOWN | (i == 5 ? SKILL_LAST : 0);
++            }
++        }
++        setPartnerEntry(partner, d->id, &e);
++        slots[k] = d->id;
++    }
++    setPartnerSlots(partner, slots);
++    GAME.partners[partner].battleDigivolve = slots[0];
++    GAME.partners[partner].info.stats[STAT_LEVEL] = 99;
++    for (i = STAT_HP; i <= STAT_MAX_MP; i++) {
++        GAME.partners[partner].info.stats[i] = 9999;
++    }
++}
++
++/* build.py --testfight (tools/testfight.py): the party just given (platform/state.c) against ENEMY: TEAM is three Digimon a partner, all 0 to
++   leave the second or the third as it is */
++void native_testfight(const s32 *team, s32 enemy, s32 hp) {
 +    s32 partner = GAME.funcs.getPartyMember(0);
-+    DigimonData *d = getDigimon(digimon);
-+    PartnerEntry e = {0};
-+    s16 slots[4] = {0};
-+    s32 i, n = 0;
++    s32 i;
 +
 +    if (native_measure() && native_measure_get("PARTNER", -1) >= 0) { /* platform/testmeasure.c: the partner that fights */
 +        partner = native_measure_get("PARTNER", -1) % PARTNER_COUNT;
 +        GAME.party[0] = partner;
 +        GAME.partners[partner].unlocked = partner + 3;
 +    }
-+    if (d == NULL) { /* DW3_TEST_DIGIMON=0: as itself */
-+        d = &DIGIMON_DATA[partner];
-+    }
-+    addPartnerEntry(partner, d->id);
-+    getPartnerEntry(partner, d->id, &e);
-+    e.level = 99;
-+    for (i = 0; i < 6; i++) { /* as the game fills them: one after the other, a Digimon with fewer leaves the last ones empty */
-+        if (d->skills[i + 1] != 0) {
-+            e.skills[n++] = d->skills[i + 1] | SKILL_KNOWN | (i == 5 ? SKILL_LAST : 0);
++    testfightPartner(partner, team);
++    for (i = 1; i < 3; i++) {
++        if (team[i * 3] != 0 && GAME.funcs.getPartyMember(i) >= 0) {
++            testfightPartner(GAME.funcs.getPartyMember(i), team + i * 3);
 +        }
-+    }
-+    setPartnerEntry(partner, d->id, &e);
-+    slots[0] = d->id, slots[1] = -1, slots[2] = -1;
-+    setPartnerSlots(partner, slots);
-+    GAME.partners[partner].battleDigivolve = d->id;
-+    GAME.partners[partner].info.stats[STAT_LEVEL] = 99;
-+    for (i = STAT_HP; i <= STAT_MAX_MP; i++) {
-+        GAME.partners[partner].info.stats[i] = 9999;
 +    }
 +    BATTLE_SETUP.stage = 1;
 +    BATTLE_SETUP.battle = 0;

@@ -235,10 +235,24 @@ void state_frame(void) {
         }
 #ifdef DW3_TESTFIGHT /* build.py --testfight */
         if (getenv("DW3_TESTFIGHT") != NULL) {
-            void native_testfight(int digimon, int enemy, int hp);
+            void native_testfight(const int *team, int enemy, int hp);
+            int team[9] = {213}, m = 0, k = 0;
             const char *d = getenv("DW3_TEST_DIGIMON"), *e = getenv("DW3_TEST_ENEMY"), *hp = getenv("DW3_TEST_HP");
 
-            native_testfight(d != NULL ? atoi(d) : 213, e != NULL ? atoi(e) : 358, hp != NULL ? atoi(hp) : 30000);
+            while (d != NULL) { /* "386+388,214,144": a partner each, with the Digimon it can change into */
+                char *end;
+
+                team[m * 3 + k] = (int)strtol(d, &end, 10);
+                if (*end == '+' && k < 2) {
+                    k++;
+                } else if (*end == ',' && m < 2) {
+                    m++, k = 0;
+                } else {
+                    break;
+                }
+                d = end + 1;
+            }
+            native_testfight(team, e != NULL ? atoi(e) : 358, hp != NULL ? atoi(hp) : 30000);
         }
 #endif
         /* as if from the title: from another mode the field puts the player
