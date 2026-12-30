@@ -32,6 +32,7 @@ TESTS = {
     "species": ["platform/ui_digimon.c", "platform/json.c"],
     "rebalance": ["platform/rebalance.c", "platform/elements.c", "platform/options.c"],
     "elements": ["platform/elements.c", "platform/ui_digimon.c", "platform/json.c"],
+    "dcb_attacks": [],  # the test includes platform/dcb_attacks.c
     "forms": ["platform/forms.c"],
     "card_rivals": [],  # the test includes platform/card_rivals.c
     "card_ranks": [],  # the test includes platform/card_ranks.c

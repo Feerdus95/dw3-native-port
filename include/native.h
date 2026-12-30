@@ -71,9 +71,12 @@ typedef struct NativeElementSwap {
     short tech, dcb, slot; /* the technique: the game's number, or with 0 the SLOT-th of native_dcb.h's row DCB */
     unsigned char element, element_power;
     short power, effect_power; /* 0: as it is */
+    signed char impact; /* with effect_recipes, the game's effect whose place its element's impact takes beside the hit (recipes.json's
+                             "instead"): 4 slabs, rays or leaves, 5 boulders, columns or vines; 0: the plain hit, in its colours; -1: nor those */
 } NativeElementSwap;
 int native_elements_swaps(void);
 const NativeElementSwap *native_elements_swap(int i);
+int native_elements_impact(int tech);     /* its row's, 0 for any other technique */
 int native_elements_look(int element);    /* the game's element a hit of it looks as */
 int native_elements_opposed(int element); /* the one whose boost of the field weakens it */
 int native_elements_enemy(const void *stats, int name_id, int level, const short *resist); /* returns its resistance to dark */
@@ -85,6 +88,7 @@ void native_elements_hold(int restore);
 #define NATIVE_ELEMENT_NEW(e) (native_elements_active && (e) >= 9 && (e) <= 11)
 #define NATIVE_RESIST(s, e) (NATIVE_ELEMENT_NEW(e) ? native_elements_resist((s), (e)) : (s)->resist[(e) - ELEMENT_FIRST])
 #define NATIVE_LOOK(e) (NATIVE_ELEMENT_NEW(e) ? native_elements_look(e) : (e))
+extern int g_effect_recipes; /* the impacts drawn as they play (platform/fxrecipe.c) */
 extern int g_gym_roulette; /* the gym's roulette: 1 shows the game's roll, 2 decides by where it is stopped (menus/gym/result.c) */
 void native_gym_roulette_play(void); /* actor.c's: a try begins... */
 int native_gym_roulette_holds(void); /* ...whether it still waits for the roulette... */
@@ -484,6 +488,7 @@ extern int g_wargreymon_attacks, g_phoenixmon_attacks;
 extern int g_imperialdramon_attacks, g_omnimon_attacks, g_metalgarurumon_attacks, g_seraphimon_attacks, g_rosemon_attacks, g_grankuwagamon_attacks, g_diaboromon_attacks;
 int native_dcb_ready(int k);
 int native_dcb_on(int k);
+void native_dcb_refresh(void); /* once a frame: what a fight will keep */
 int native_dcb_form(int id);   /* the row of Digimon ID while it is on, else -1 */
 int native_dcb_model(int fid); /* FID is the battle model of a row that is on */
 int native_dcb_effect(int id, int *fid);

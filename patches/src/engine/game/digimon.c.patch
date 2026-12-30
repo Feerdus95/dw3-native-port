@@ -348,7 +348,7 @@
 +
 +/* build.py --testfight (tools/testfight.py): the party just given (platform/state.c) against ENEMY: TEAM is three Digimon a partner, all 0 to
 +   leave the second or the third as it is */
-+void native_testfight(const s32 *team, s32 enemy, s32 hp) {
++void native_testfight(const s32 *team, s32 enemy, s32 hp, s32 strength) {
 +    s32 partner = GAME.funcs.getPartyMember(0);
 +    s32 i;
 +
@@ -370,7 +370,7 @@
 +    BATTLE_SETUP.enemies[0].level = 50;
 +    BATTLE_SETUP.enemies[0].hp = hp;
 +    BATTLE_SETUP.enemies[0].mp = 0;
-+    BATTLE_SETUP.enemies[0].strength = 1;
++    BATTLE_SETUP.enemies[0].strength = strength; /* in 16ths; 1 barely hits */
 +    if (native_measure()) { /* DW3_M_*: the fighters as the run wants them */
 +        char key[4] = "EQ0";
 +

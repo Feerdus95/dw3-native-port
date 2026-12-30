@@ -181,6 +181,7 @@ void state_frame(void) {
     int key = s_key;
 
     s_key = 0;
+    native_dcb_refresh();
     if (g_field_mode != 0 && (getMode() >> 8 == MODE_TITLE >> 8 || getMode() >> 8 == MODE_LANGUAGE >> 8)) {
         int title = MODE_TITLE;
 
@@ -235,9 +236,9 @@ void state_frame(void) {
         }
 #ifdef DW3_TESTFIGHT /* build.py --testfight */
         if (getenv("DW3_TESTFIGHT") != NULL) {
-            void native_testfight(const int *team, int enemy, int hp);
+            void native_testfight(const int *team, int enemy, int hp, int strength);
             int team[9] = {213}, m = 0, k = 0;
-            const char *d = getenv("DW3_TEST_DIGIMON"), *e = getenv("DW3_TEST_ENEMY"), *hp = getenv("DW3_TEST_HP");
+            const char *d = getenv("DW3_TEST_DIGIMON"), *e = getenv("DW3_TEST_ENEMY"), *hp = getenv("DW3_TEST_HP"), *str = getenv("DW3_TEST_STRENGTH");
 
             while (d != NULL) { /* "386+388,214,144": a partner each, with the Digimon it can change into */
                 char *end;
@@ -252,7 +253,7 @@ void state_frame(void) {
                 }
                 d = end + 1;
             }
-            native_testfight(team, e != NULL ? atoi(e) : 358, hp != NULL ? atoi(hp) : 30000);
+            native_testfight(team, e != NULL ? atoi(e) : 358, hp != NULL ? atoi(hp) : 30000, str != NULL ? atoi(str) : 1);
         }
 #endif
         /* as if from the title: from another mode the field puts the player
