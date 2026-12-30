@@ -565,10 +565,18 @@ def main():
         host = {cname(s) for s in host}
         missing = sorted(s for s in undefined if s not in defined and s not in host
                          and not s.startswith(("SDL_", "_")))  # _x: the C runtime's and compiler's
-        write_objs(game_objs + platform + [stubs_for(missing), manifest_obj])
+        # memory.o first: the zeroed variables go in the objects' order, and the heap has to end below 16 MB
+        write_objs(sorted(game_objs + platform, key=lambda o: o.name != "memory.o") + [stubs_for(missing), manifest_obj])
         r = link(exe)
         if r.returncode != 0:
             sys.exit(f"link failed:\n{(r.stderr + r.stdout)[:4000]}")
+    # main.c refuses to start with the heap past 16 MB (the GPU's 24-bit tags): said here, not at the player's
+    heap = re.search(r"^([0-9a-f]+) \w _?HEAP_BASE$", run([NM, exe]).stdout, re.M)
+    if heap and not SANITIZE:
+        left = 0x1000000 - 0x600000 - int(heap.group(1), 16)  # NATIVE_HEAP_SIZE
+        if left < 0:
+            sys.exit(f"the game's heap ends {-left} bytes above 16 MB: the exe would not start")
+        print(f"{left // 1024} KB left below 16 MB")
     # the game's own tables out of the exe, read back from the player's disc (platform/fill.c)
     import asset_scan
     stripped = asset_scan.strip(exe)
