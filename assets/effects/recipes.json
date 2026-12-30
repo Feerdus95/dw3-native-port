@@ -65,6 +65,14 @@
       "accent": ["a04400", "e07808", "ffa824", "ffcc50", "ffe890", "fff8d0", "ffffff"],
       "burnt": ["1c120a", "2a1c10", "3c2a1a", "543c26", "705236", "8e6c4a", "b08c64"]
     },
+    "bedrock": {
+      "normal": ["2a2420", "4a4038", "6e6052", "94846e", "b8a88c", "d8ccb0", "f4ecd8"],
+      "advantage": ["30241c", "5c4a3c", "88705a", "b49c7c", "dcc8a0", "f4e6c4", "fffaea"],
+      "disadvantage": ["242424", "3e3c3a", "585552", "74706a", "908c84", "aca8a0", "c8c4bc"],
+      "smoke": ["3a2c20", "54402e", "705640", "8c7054", "a88c6c", "c4aa88", "dcc8a8"],
+      "accent": ["3c2818", "5c4026", "7c5a36", "a07c4c", "c4a06c", "e0c898", "f8ecd0"],
+      "burnt": ["1a1410", "2a2018", "3c2e22", "50402e", "68543c", "806a4c", "98825e"]
+    },
     "light": {
       "normal": ["b88420", "e8b430", "ffd850", "ffec88", "fff8bc", "ffffe8", "ffffff"],
       "advantage": ["e08c00", "ffb810", "ffd830", "fff070", "fffcb8", "fffff0", "ffffff"],
@@ -88,8 +96,8 @@
       "burnt": ["14061e", "200a30", "301244", "421c5c", "562a74", "6e3c8e", "8a54aa"]
     },
     "spark": {
-      "normal": ["a87800", "e8b000", "ffd818", "fff050", "fffca0", "ffffdc", "ffffff"],
-      "accent": ["5030d0", "7850ff", "a080ff", "c4acff", "e0d0ff", "f4ecff", "ffffff"]
+      "normal": ["2a1490", "5a34f0", "623aff", "15ffd4", "90ffcc", "d8fff0", "ffffff"],
+      "accent": ["7c2c44", "d0606c", "f07c88", "ff8b96", "ffb4a8", "ffff86", "ffffff"]
     },
     "daze": {
       "normal": ["8c4c10", "c07820", "e8a03c", "ffc464", "ffe098", "fff4d0", "ffffff"],
@@ -115,12 +123,14 @@
     "bind": {
       "normal": ["90084c", "d01068", "ff2c88", "ff64a8", "ff9cc8", "ffd0e4", "ffffff"],
       "accent": ["604cc0", "846ee8", "a898ff", "c8bcff", "e0daff", "f4f0ff", "ffffff"],
-      "smoke": ["50505c", "6a6a78", "868694", "a2a2b0", "bebec8", "d8d8e0", "f4f4f8"]
+      "smoke": ["3c2a28", "6a3e2c", "5c5c70", "7c7c92", "9c9cb2", "c4c4d4", "f0f0f8"],
+      "burnt": ["08080c", "1a1a24", "30303e", "505064", "8a8aa0", "c8c8dc", "f0f0fa"]
     },
     "doll": {
-      "normal": ["3c2a3c", "5c4450", "806068", "a07c78", "bc9a8c", "d8baa4", "f0dcc4"],
-      "accent": ["88104c", "c02058", "f04070", "ff7490", "ffa4b4", "ffd4dc", "ffffff"],
-      "smoke": ["50505c", "74747f", "9898a4", "bcbcc6", "dadae0", "f0f0f4", "ffffff"]
+      "normal": ["28344c", "5c7090", "8098bc", "a8bcd8", "c4d4e8", "e2ecf6", "ffffff"],
+      "accent": ["3078d0", "58b0f0", "88dcff", "b4f4ff", "d4fcff", "f0ffff", "ffffff"],
+      "smoke": ["24262c", "484a52", "60626a", "787a84", "8c8e98", "a4a6ae", "bcbec4"],
+      "burnt": ["5c4c10", "8c7814", "a8942c", "b8a848", "bcb478", "b4b4b8", "a8a8b4"]
     },
     "curse": {
       "normal": ["500818", "8c1024", "c82038", "f04858", "ff8088", "ffbcc0", "fff0f0"],
@@ -134,7 +144,7 @@
     },
     "glove": {
       "normal": ["686874", "8a8a98", "acacb8", "c8c8d2", "e0e0e8", "f4f4f8", "ffffff"],
-      "accent": ["b07000", "e8a000", "ffc820", "ffe460", "fff4a4", "fffcdc", "ffffff"]
+      "accent": ["8c7410", "b89c18", "dcc434", "f4e468", "fff8a8", "fffce0", "ffffff"]
     },
     "sparkle": {
       "normal": ["4048d8", "6874ff", "94a4ff", "bcccff", "dce8ff", "f4faff", "ffffff"],
@@ -152,23 +162,69 @@
       "normal": ["4878a8", "74a4cc", "a0c8e4", "c8e4f4", "e4f6fc", "f8ffff", "ffffff"],
       "accent": ["2888b8", "50b4e0", "88d8f8", "b8f0ff", "dcfcff", "f4ffff", "ffffff"]
     },
+    "heal": {
+      "normal": ["045424", "0a9438", "14c848", "24f054", "80ff98", "ccffd4", "ffffff"],
+      "accent": ["1c8840", "3cd068", "74f090", "b0ffbc", "dcffe0", "f4fff4", "ffffff"],
+      "smoke": ["006048", "00a880", "00dca8", "00ffc5", "60fff0", "b8fffa", "ffffff"],
+      "burnt": ["5c5010", "94801c", "b49e2c", "b0a040", "a8a078", "b0b0bc", "b8b8c8"]
+    },
     "cure": {
-      "normal": ["4840c0", "6c68f0", "9898ff", "bcc0ff", "d8dcff", "f0f4ff", "ffffff"],
-      "accent": ["a82890", "e048c0", "ff78dc", "ffa8ec", "ffd0f6", "fff0fc", "ffffff"]
+      "normal": ["34308c", "5a58d0", "7070f0", "8585ff", "b8b8ff", "e0e0ff", "ffffff"],
+      "accent": ["a01860", "e03890", "ff60b0", "ff98d0", "ffc8e8", "ffeaf6", "ffffff"],
+      "smoke": ["5048a8", "8880dc", "aca4f4", "cdc5ff", "f8f0ff", "fffcff", "ffffff"],
+      "burnt": ["5c5010", "94801c", "b49e2c", "b0a040", "a8a078", "b0b0bc", "b8b8c8"]
+    },
+    "both": {
+      "normal": ["5c4e00", "a08c00", "d8c000", "ffea00", "fff880", "fffcc8", "ffffff"],
+      "accent": ["6c7a48", "a8b878", "d0e0a0", "e8f8c0", "f4ffdc", "fffff0", "ffffff"],
+      "smoke": ["8c7800", "c8b428", "ece060", "ffff8c", "ffffd8", "ffffff", "ffffff"],
+      "burnt": ["5c5010", "94801c", "b49e2c", "b0a040", "a8a078", "b0b0bc", "b8b8c8"]
+    },
+    "field": {
+      "normal": ["4c6000", "7c9c00", "a8cc00", "ccf000", "e4ff20", "f8ff80", "ffffff"],
+      "accent": ["807000", "b8a400", "d8cc00", "f4ec10", "ffff40", "ffff90", "ffffff"],
+      "smoke": ["90b000", "b8e000", "e8ff30", "f8ff80", "ffffc0", "ffffff", "ffffff"],
+      "burnt": ["6c5c00", "b89c00", "d8b808", "dcc430", "c4bc78", "b4b4bc", "b8b8c4"]
     },
     "gold": {
       "normal": ["a88000", "dcb000", "fcd820", "fff060", "fffc9c", "ffffd4", "ffffff"],
       "accent": ["98a820", "c0d048", "dcec80", "f0fcb0", "faffd4", "fffff0", "ffffff"]
     },
-    "rise": {
-      "normal": ["1430a8", "2458e0", "4488ff", "78b0ff", "acd0ff", "dcecff", "ffffff"],
-      "accent": ["b08000", "e8b400", "ffdc28", "fff068", "fffca8", "ffffdc", "ffffff"],
-      "smoke": ["5c6478", "7c869c", "9ca8bc", "bcc6d6", "d8e0ea", "f0f4f8", "ffffff"]
+    "fist up": {
+      "normal": ["0000d0", "2c34d8", "5460f0", "7f8dff", "58a8ff", "88d0ff", "ffffff"],
+      "smoke": ["3c0610", "640818", "881828", "b03040", "d0544c", "f08c84", "ffd8d0"],
+      "accent": ["3c302e", "605050", "847a7a", "a8a0a0", "c8c4c4", "e4e2e2", "ffffff"],
+      "burnt": ["0070f8", "38c8ff", "08f068", "9890ff", "c8c0ff", "f4f000", "08060c"]
     },
-    "fall": {
-      "normal": ["4c0408", "880c10", "c41c1c", "f04438", "ff7c68", "ffb8a8", "fff0e8"],
-      "accent": ["705060", "90707c", "b0929c", "ccb2ba", "e0ccd2", "f2e6ea", "ffffff"],
-      "smoke": ["4c4850", "686470", "868290", "a4a0ae", "c0bcc8", "dad8e0", "f4f4f6"]
+    "fist down": {
+      "normal": ["780000", "200404", "300808", "420a0a", "780808", "a81410", "ff8868"],
+      "smoke": ["3c0610", "640818", "881828", "b03040", "d0544c", "f08c84", "ffd8d0"],
+      "accent": ["3c302e", "605050", "847a7a", "a8a0a0", "c8c4c4", "e4e2e2", "ffffff"],
+      "burnt": ["0070f8", "38c8ff", "08f068", "9890ff", "c8c0ff", "f4f000", "08060c"]
+    },
+    "shield up": {
+      "normal": ["0000d0", "2c34d8", "5460f0", "7f8dff", "58a8ff", "88d0ff", "ffffff"],
+      "smoke": ["584800", "846c00", "a48c00", "d0b400", "f8f000", "fffc78", "fffff0"],
+      "accent": ["4c4428", "6c6440", "8c8460", "aca490", "ccc4b4", "e8e0d8", "ffffff"],
+      "burnt": ["0070f8", "38c8ff", "08f068", "9890ff", "c8c0ff", "f4f000", "08060c"]
+    },
+    "shield down": {
+      "normal": ["780000", "200404", "300808", "420a0a", "780808", "a81410", "ff8868"],
+      "smoke": ["584800", "846c00", "a48c00", "d0b400", "f8f000", "fffc78", "fffff0"],
+      "accent": ["4c4428", "6c6440", "8c8460", "aca490", "ccc4b4", "e8e0d8", "ffffff"],
+      "burnt": ["0070f8", "38c8ff", "08f068", "9890ff", "c8c0ff", "f4f000", "08060c"]
+    },
+    "clock up": {
+      "normal": ["0000d0", "2c34d8", "5460f0", "7f8dff", "58a8ff", "88d0ff", "ffffff"],
+      "smoke": ["504010", "887020", "b8901c", "d4b820", "e8e040", "fcfc9c", "ffffff"],
+      "accent": ["30281c", "5c5448", "8c887c", "b4b2ac", "c4c4c0", "e8e8e8", "ffffff"],
+      "burnt": ["0070f8", "38c8ff", "08f068", "9890ff", "c8c0ff", "f4f000", "08060c"]
+    },
+    "clock down": {
+      "normal": ["780000", "200404", "300808", "420a0a", "780808", "a81410", "ff8868"],
+      "smoke": ["504010", "887020", "b8901c", "d4b820", "e8e040", "fcfc9c", "ffffff"],
+      "accent": ["30281c", "5c5448", "8c887c", "b4b2ac", "c4c4c0", "e8e8e8", "ffffff"],
+      "burnt": ["0070f8", "38c8ff", "08f068", "9890ff", "c8c0ff", "f4f000", "08060c"]
     },
     "steel": {
       "normal": ["50607c", "748aa8", "9cb4d0", "c0d4e8", "dcecf8", "f4fcff", "ffffff"],
@@ -176,8 +232,9 @@
       "smoke": ["70747e", "868a94", "9ca0aa", "b2b6be", "c8ccd2", "dee0e4", "f2f4f6"]
     },
     "plume": {
-      "normal": ["8090b0", "a0b0d0", "c0d0e8", "d8e6f6", "eef6ff", "fbfeff", "ffffff"],
-      "accent": ["b88c30", "e0b850", "fcdc80", "fff0ac", "fffcd4", "fffff0", "ffffff"]
+      "normal": ["8090b0", "a0b0cc", "bccade", "d2deee", "e6eef8", "f4f8fe", "ffffff"],
+      "accent": ["b89028", "d8b048", "f0d070", "fff0a8", "fff8d0", "fffff0", "ffffff"],
+      "smoke": ["404c70", "54618a", "6a78a0", "8090b0", "a0b0cc", "c0cce0", "e0e8f4"]
     },
     "aim": {
       "normal": ["780818", "b81024", "f02838", "ff5c60", "ff9890", "ffd4cc", "ffffff"],
@@ -385,7 +442,7 @@
         "mega": {"size": 1.55, "bursts": 5}
       }
     },
-    {"name": "earth slabs", "kind": "quake", "colors": "earth", "element": "earth", "instead": [4, 6, 8, 9, 10, 13, 15, 18, 63, 64], "effects": [{"id": -1, "ticks": 60, "stage": "champion"}]},
+    {"name": "earth slabs", "kind": "quake", "colors": "bedrock", "element": "earth", "instead": [4, 6, 8, 9, 10, 13, 15, 18, 63, 64], "effects": [{"id": -1, "ticks": 60, "stage": "champion"}]},
     {"name": "earth boulders", "kind": "boulders", "colors": "earth", "element": "earth", "instead": [3, 5, 7, 11, 14, 16, 17, 62, 65], "effects": [{"id": -1, "ticks": 60, "stage": "champion"}]},
     {"name": "light rays", "kind": "rays", "colors": "light", "element": "light", "instead": [4, 6, 8, 9, 10, 13, 15, 18, 63, 64], "effects": [{"id": -1, "ticks": 60, "stage": "champion"}]},
     {"name": "light halo", "kind": "halo", "colors": "light", "element": "light", "instead": [3, 5, 7, 11, 14, 16, 17, 62, 65], "effects": [{"id": -1, "ticks": 60, "stage": "champion"}]},
@@ -408,12 +465,16 @@
     {"name": "stealing", "kind": "hand", "colors": "glove", "effects": [{"id": 31, "ticks": 40, "stage": "champion"}]},
     {"name": "sparkles", "kind": "twinkle", "colors": "sparkle", "effects": [{"id": 25, "ticks": 30, "stage": "champion"}]},
     {"name": "small sparkles", "kind": "twinkle", "colors": "leafy", "effects": [{"id": 50, "ticks": 28, "stage": "champion", "look": 1, "x": 87, "y": 60}]},
-    {"name": "healing", "kind": "circle", "colors": "health", "effects": [{"id": 33, "ticks": 57, "stage": "champion"}]},
+    {"name": "healing", "kind": "circle", "colors": "heal", "effects": [{"id": 33, "ticks": 57, "stage": "champion"}]},
     {"name": "cure", "kind": "circle", "colors": "cure", "effects": [{"id": 34, "ticks": 58, "stage": "champion"}]},
-    {"name": "healing and cure", "kind": "circle", "colors": "gold", "effects": [{"id": 35, "ticks": 57, "stage": "champion"}]},
-    {"name": "field boost", "kind": "circle", "colors": "gold", "effects": [{"id": 47, "ticks": 64, "stage": "champion", "look": 1}]},
-    {"name": "up", "kind": "boost", "colors": "rise", "effects": [{"id": 36, "ticks": 72, "stage": "champion"}, {"id": 38, "ticks": 72, "stage": "champion", "look": 2}, {"id": 40, "ticks": 72, "stage": "champion", "look": 4}]},
-    {"name": "down", "kind": "boost", "colors": "fall", "effects": [{"id": 37, "ticks": 72, "stage": "champion", "look": 1}, {"id": 39, "ticks": 72, "stage": "champion", "look": 3}, {"id": 41, "ticks": 72, "stage": "champion", "look": 5}]},
+    {"name": "healing and cure", "kind": "circle", "colors": "both", "effects": [{"id": 35, "ticks": 57, "stage": "champion"}]},
+    {"name": "field boost", "kind": "circle", "colors": "field", "effects": [{"id": 47, "ticks": 64, "stage": "champion", "look": 1}]},
+    {"name": "strength up", "kind": "boost", "colors": "fist up", "effects": [{"id": 36, "ticks": 72, "stage": "champion", "look": 0}]},
+    {"name": "strength down", "kind": "boost", "colors": "fist down", "effects": [{"id": 37, "ticks": 72, "stage": "champion", "look": 1}]},
+    {"name": "defense up", "kind": "boost", "colors": "shield up", "effects": [{"id": 38, "ticks": 72, "stage": "champion", "look": 2}]},
+    {"name": "defense down", "kind": "boost", "colors": "shield down", "effects": [{"id": 39, "ticks": 72, "stage": "champion", "look": 3}]},
+    {"name": "speed up", "kind": "boost", "colors": "clock up", "effects": [{"id": 40, "ticks": 72, "stage": "champion", "look": 4}]},
+    {"name": "speed down", "kind": "boost", "colors": "clock down", "effects": [{"id": 41, "ticks": 72, "stage": "champion", "look": 5}]},
     {"name": "wings", "kind": "wings", "colors": "plume", "effects": [{"id": 42, "ticks": 56, "stage": "champion"}]},
     {"name": "target", "kind": "lock", "colors": "aim", "effects": [{"id": 43, "ticks": 60, "stage": "champion"}]},
     {"name": "flurry", "kind": "flurry", "colors": "steel", "effects": [{"id": 44, "ticks": 85, "stage": "champion"}]},

@@ -48,7 +48,7 @@
     throws: the game's own model in the colours of the technique's element, or of the Digimon's with a species mod when it has none,
     and of a size by its stage. What it leaves the hand with takes them too.
   - poison and its damage each turn, paralysis, confusion, sleep, the knock-out, HP and MP drained, the curse, no running away, no
-    switching, items stolen.
+    switching (the bars of a cell), no digivolving (a digivice whose light is cut short), items stolen.
   - healing, cures, the three boosts and the three drops of strength, defense and speed, and the ones that boost an element.
   - the critical techniques, the watery one and the flourishes of the physical ones (wings, aim, flurry, sword).
   - left as the game has them: the purple circle under a signature, each Digimon's own signature art and projectiles, and the digivolutions.

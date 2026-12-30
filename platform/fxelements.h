@@ -1270,4 +1270,10 @@ static void paint_element(Run *run, int f_) {
     if (t < end) {
         ELEMENTS[kind]();
     }
+    for (int i = 0; kind >= QUAKE && i < W * H; i++) { /* the card takes it premultiplied (gfx_image_update): else what fades turns white */
+        const Uint32 c = px[i], a = c >> 24;
+        if (a != 0 && a != 255) {
+            px[i] = a << 24 | (c >> 16 & 255) * a / 255 << 16 | (c >> 8 & 255) * a / 255 << 8 | (c & 255) * a / 255;
+        }
+    }
 }

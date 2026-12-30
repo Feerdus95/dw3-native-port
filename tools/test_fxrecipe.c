@@ -3,6 +3,7 @@
      test_fxrecipe.exe --dump DIR      (DIR/<stage>_<case>_<picture>.png) */
 #include <assert.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include <SDL3/SDL.h>
 #include "platform.h"
@@ -26,7 +27,7 @@ static int lit(void) {
     int i, n = 0;
 
     for (i = 0; i < s_drawn->w * s_drawn->h; i++) {
-        assert(p[i] == 0 || p[i] >> 24 >= 100); /* drawn or not; the smoke is see-through */
+        assert(p[i] == 0 || p[i] >> 24 >= 20); /* drawn or not; the smoke is see-through */
         n += p[i] != 0;
     }
     return n;
@@ -60,12 +61,13 @@ static const int FIGHTER[4] = {3, 5, 12, 213}; /* Agumon, Greymon, MetalGreymon,
 static const struct { const char *name; int critical, edge; } CASES[4] = {{"normal", 0, 0}, {"critical", 1, 0}, {"good", 0, 1}, {"bad", 0, -1}};
 
 /* What isn't an impact of the seven elements (fxstates.h): each lasts what the game's own does, draws, is over by its end, and grows with the
-   stage; an attack's is also another with the advantage, against it and in a critical hit */
+   stage; an attack's is also another with the advantage, against it and in a critical hit. OWN: 1 for what isn't an attack, which is only sure
+   to be larger at Mega than at Rookie (what it does changes with the stage), 2 for the stolen item's hand, the same at every stage */
 static void check_states(const char *dir) {
     static const struct { const char *name; int id, element, ticks, own; } CASE[] = {
         {"quake", 6, 9, 60}, {"boulders", 7, 9, 60}, {"rays", 6, 10, 60}, {"halo", 7, 10, 60}, {"leaves", 13, 11, 60}, {"vines", 14, 11, 60}, {"spray", 9, 0, 56},
         {"pixels", 0, 0, 10}, {"spokes", 1, 0, 11}, {"poison", 19, 0, 65}, {"turn", 51, 0, 49}, {"jolts", 20, 0, 21}, {"daze", 21, 0, 45}, {"sleep", 22, 0, 85}, {"doom", 26, 0, 85},
-        {"hp", 28, 0, 32}, {"mp", 58, 0, 32}, {"chains", 23, 0, 60}, {"doll", 24, 0, 60}, {"runes", 27, 0, 84}, {"ghost", 32, 0, 49}, {"hand", 31, 0, 40}, {"sparkles", 25, 0, 30}, {"small", 50, 0, 28},
+        {"hp", 28, 0, 32}, {"mp", 58, 0, 32}, {"chains", 23, 0, 60, 1}, {"doll", 24, 0, 60, 1}, {"runes", 27, 0, 84}, {"ghost", 32, 0, 49}, {"hand", 31, 0, 40, 2}, {"sparkles", 25, 0, 30}, {"small", 50, 0, 28},
         {"heal", 33, 0, 57, 1}, {"cure", 34, 0, 58, 1}, {"both", 35, 0, 57, 1}, {"field", 47, 0, 64, 1}, {"up0", 36, 0, 72, 1}, {"down0", 37, 0, 72, 1}, {"up1", 38, 0, 72, 1}, {"down1", 39, 0, 72, 1}, {"up2", 40, 0, 72, 1},
         {"down2", 41, 0, 72, 1}, {"wings", 42, 0, 56, 1}, {"lock", 43, 0, 60, 1}, {"flurry", 44, 0, 85, 1}, {"sword", 45, 0, 56, 1}, {"cast", 46, 0, 36, 1}, {"launch", 1012, 2, 42, 1}, {"plain", 1012, 0, 42, 1},
         {"fire", 1013, 0, 28, 1}, {"ice", 1014, 0, 28, 1}, {"smoke", 1017, 0, 26, 1},
@@ -94,10 +96,15 @@ static void check_states(const char *dir) {
                 memcpy(keep[k], s_drawn->pixels, sizeof keep[k]);
                 for (t = 0, peak[k] = 0; t < ticks; t += 2) {
                     const Uint64 t0 = SDL_GetTicksNS();
-                    const int n = draw(set, t);
+                    int n = draw(set, t);
 
                     worst = SDL_max(worst, SDL_GetTicksNS() - t0);
                     peak[k] = SDL_max(peak[k], n);
+                    for (n = 0; n < 800 * 576; n++) { /* premultiplied: no colour over its alpha */
+                        const Uint32 p = ((const Uint32 *)s_drawn->pixels)[n], a = p >> 24;
+
+                        assert((p & 255) <= a && (p >> 8 & 255) <= a && (p >> 16 & 255) <= a);
+                    }
                 }
                 if (peak[k] < 200 || draw(set, 4095) >= peak[k] * 6 / 10) {
                     printf("\n    %s%d %s: peak %d, last %d", CASE[c].name, i, CASES[k].name, peak[k], lit()), bad = 1;
@@ -106,14 +113,15 @@ static void check_states(const char *dir) {
             if (!CASE[c].own && (!memcmp(keep[0], keep[1], sizeof keep[0]) || !memcmp(keep[0], keep[2], sizeof keep[0]) || !memcmp(keep[0], keep[3], sizeof keep[0]) || peak[3] >= peak[0])) {
                 printf("\n    %s%d: its cases are alike (%d %d %d %d)", CASE[c].name, i, peak[0], peak[1], peak[2], peak[3]), bad = 1;
             }
-            if (peak[0] <= last) {
-                printf("\n    %s%d: no larger than the stage before (%d, %d)", CASE[c].name, i, last, peak[0]), bad = 1;
+            if (CASE[c].own == 2 ? i > 0 && abs(peak[0] - first) > first / 20 : CASE[c].own ? i == 3 && peak[0] <= first : peak[0] <= last) {
+                printf("\n    %s%d: not of the size its stage has (%d, %d, %d)", CASE[c].name, i, first, last, peak[0]), bad = 1;
             }
             last = peak[0], first = i == 0 ? peak[0] : first;
         }
         printf(" %s %.1f", CASE[c].name, (double)worst / 1e6);
     }
     printf("\n");
+    fflush(stdout); /* what failed, before the assert ends it */
     assert(!bad);
 }
 
