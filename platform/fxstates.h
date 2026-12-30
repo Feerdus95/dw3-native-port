@@ -2928,6 +2928,69 @@ static void fx_sword(void) {
     erode(wear * 0.85f);
 }
 
+/* a blade's cut along the ellipse at (x0, y0), A and B its half sides, that goes to ROT: out by its left side, round the point and a little back. It is there from
+   TAIL to HEAD of 1 of that way, THICK of the ellipse at its widest: white at the edge, torn behind. BODY 0: only its edge */
+static void cut(float x0, float y0, float A, float B, float rot, float tail, float head, float thick, int body, Ramp r) {
+    const float c = cosf(rot), d = sinf(rot), ex = sqrtf(A * A * c * c + B * B * d * d) * 1.06f, ey = sqrtf(A * A * d * d + B * B * c * c) * 1.06f, way = 3.1416f + 1.1f;
+    if (head - tail < 0.02f || thick <= 0) {
+        return;
+    }
+    for (int y = SDL_max(0, (int)((y0 - ey) * Z)); y < SDL_min(H, (int)((y0 + ey) * Z) + 1); y++) {
+        for (int x = SDL_max(0, (int)((x0 - ex) * Z)); x < SDL_min(W, (int)((x0 + ex) * Z) + 1); x++) {
+            const float dx = (x + 0.5f) / Z - x0, dy = (y + 0.5f) / Z - y0, u = (dx * c + dy * d) / A, v = (dx * d - dy * c) / B, in = 1 - dist(u, v);
+            if (in > -0.05f && in < thick) {
+                const float a = atan2f(v, u), q = (3.1416f - (a < -2.0f ? a + 6.2832f : a)) / way, s = (q - tail) / (head - tail);
+                const float h = s > 0 && s < 1 ? thick * powf(s, 0.8f) * SDL_min(1.0f, (1 - s) * 5) : 0, w = in / SDL_max(h, 0.001f);
+                if (h > 0.04f && w < 1) {
+                    const float tear = nz((int)(q * 34), (int)(in * 190 + 40 * look));
+                    if (w < 0) {
+                        over(x, y, r[1], 235);
+                    } else if (w < 0.3f || !body) {
+                        over(x, y, r[w < 0.16f ? 6 : 5], 255);
+                    } else if (tear > 0.18f + 0.5f * (w - 0.3f) * (1.4f - s)) {
+                        over(x, y, r[w < 0.52f ? 4 : w < 0.78f ? 3 : 2], w < 0.78f ? 245 : 200);
+                    }
+                }
+            }
+        }
+    }
+}
+
+/* (2021 to 2023) Dinohumon's sword, by look: a cut that rises, one that falls and the last, two at once. Each goes where the game's does, whose
+   pictures they are: how far its middle is from the point, half its length and its way */
+static void fx_slash(void) {
+    static const float WAY[4][5] = {{-90, 70, 66, 17, -0.80f}, {-6, 54, 88, 21, 2.33f}, {50, 34, 124, 34, 2.34f}, {44, 46, 106, 24, 2.60f}};
+    const float slow = look == 2 ? 1.25f : 1, big = 0.82f + 0.18f * k;
+    int n, i;
+    for (n = look == 2 ? 1 : 0; n >= 0; n--) {
+        const float *w = WAY[look + n], q = (t / end * STEPS - 3.5f * n) / slow, A = w[2] * big, B = w[3] * big * (good ? 1.15f : 1), x = cx + w[0], y = cy + w[1], c = cosf(w[4]), d = sinf(w[4]);
+        const float head = 1 - powf(1 - sat((q + 3) / 13), 2), tail = 0.92f * smo((q - 11) / 17), thick = (0.95f - 0.75f * smo((q - 13) / 14)) * (bad ? 0.7f : 1);
+        if (q < 0) {
+            continue;
+        }
+        if (J > 0 && !bad) { /* the air behind it */
+            cut(x - d * 5 * big, y + c * 5 * big, A * 1.1f, B * 1.35f, w[4], tail * 0.7f, head * 0.93f, thick * 0.35f, 0, blk);
+        }
+        cut(x, y, A, B, w[4], tail, head, thick, 1, n ? alt : ramp);
+        for (i = 0; i < 5 + 2 * J; i++) { /* what the edge throws, onwards */
+            const float f = q - 5 - 5 * hsh(i, 701 + n), g = A * (1.5f * hsh(i, 702 + n) - 0.4f) + f * (4 + 5 * hsh(i, 703)), l = (hsh(i, 704 + n) * 2 - 0.9f) * B * (1.1f + 0.05f * f);
+            if (f > 0 && f < 11) {
+                stroke(x + c * g + d * l, y + d * g - c * l, x + c * (g + 16 - f) + d * l, y + d * (g + 16 - f) - c * l, 0.3f, (1.7f - 0.12f * f) * big, 1.5f - 0.07f * f, i % 3 ? ramp : alt);
+            }
+        }
+        glint(x + c * A * 0.96f, y + d * A * 0.96f, (look == 2 ? 40 : 25) * big * (crit ? 1.5f : 1), (q - 6) / 11, alt);
+    }
+    if (look == 2 || crit) { /* the line it leaves open, and the flash on it */
+        const float *w = WAY[look], q = (t / end * STEPS - 11) / 15, l = w[2] * big * (1.2f + 0.15f * J) * smo(q * 5), x = cx + w[0], y = cy + w[1];
+        if (q > 0 && q < 1) {
+            spike(px, x, y, w[4], l * smo(q * 1.3f - 0.3f), l, 4.5f * (1 - q) * big, 1.6f, alt);
+            spike(px, x, y, w[4] + 3.1416f, l * smo(q * 1.3f - 0.3f), l, 4.5f * (1 - q) * big, 1.6f, alt);
+            glint(x, y, 46 * big * (crit ? 1.3f : 1), q * 1.2f, alt);
+        }
+    }
+    erode(sat((t - end + 7) / 8) * 0.8f);
+}
+
 /* (46) something is about to happen: a star and two rings. (1012) magic leaves the user: it gathers in what is round it, and goes */
 static void fx_cast(void) {
     const float go = look ? end * 0.45f : 0, s = (look ? 30 : 44) * k;

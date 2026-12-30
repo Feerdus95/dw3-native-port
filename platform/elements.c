@@ -34,39 +34,49 @@ static const unsigned WEAK_TO[EXTRA] = {
 /* The techniques that change element while it is on: this is the one table of them, and docs/simulador's ELEMENT_SWAP is its
    twin, where the numbers were weighed against the enemies of each stage. A physical one that had no element gains what its
    element adds, so the common ones lose some power for it and the signatures of 400 and less keep theirs; the two that answer a
-   hit (effect 10) deal by their effect's power. A magic one keeps its power: its element leaves it about as it was. */
+   hit (effect 10) deal by their effect's power. A magic one keeps its power: its element leaves it about as it was. The last number
+   is the impact: Card Battle's have none here, they play their own over the target, and -1 is not to look of its element at all. */
 #define DCB(row, slot) 0, NATIVE_DCB_##row, slot
 static const NativeElementSwap SWAPS[] = {
     /* light */
-    {NATIVE_SOLAR_LASER, 0, 0, LIGHT, 72, 0, 0}, /* BladeGarurumon's, machine without this */
-    {68, 0, 0, LIGHT, 48, 0, 0},                 /* Hand of Fate, wind */
-    {71, 0, 0, LIGHT, 48, 0, 0},                 /* Celestial Arrow, thunder */
-    {80, 0, 0, LIGHT, 64, 0, 0},                 /* Gate of Destiny, magic; MagnaAngemon the enemy has it too */
-    {85, 0, 0, LIGHT, 64, 0, 0},                 /* Golden Ripper */
-    {92, 0, 0, LIGHT, 64, 0, 0},                 /* Seven Heavens; BK Seraphimon has it too */
-    {90, 0, 0, LIGHT, 64, 0, 64},                /* Final Purification, which answers with 96 */
-    {102, 0, 0, LIGHT, 64, 450, 0},              /* Omega Blade, 500 */
-    {91, 0, 0, LIGHT, 72, 0, 0},                 /* KongouKaimandara, magic */
-    {DCB(SERAPHIMON, 0), LIGHT, 48, 0, 0},       /* Rising Halo, magic */
-    {DCB(SERAPHIMON, 1), LIGHT, 48, 210, 0},     /* Divine Breaker, 240: its family stays */
-    {DCB(SERAPHIMON, 2), LIGHT, 64, 0, 0},       /* Seventh Heaven, magic */
-    {DCB(IMPERIALDRAMON, 1), LIGHT, 48, 210, 0}, /* Shining Blade, 300 */
-    {DCB(OMNIMON, 2), LIGHT, 48, 420, 0},        /* Transcendent Sword, 540 */
+    {NATIVE_SOLAR_LASER, 0, 0, LIGHT, 72, 0, 0, 5}, /* BladeGarurumon's, machine without this */
+    {68, 0, 0, LIGHT, 48, 0, 0, 4},              /* Hand of Fate, wind */
+    {71, 0, 0, LIGHT, 48, 0, 0, 4},              /* Celestial Arrow, thunder */
+    {80, 0, 0, LIGHT, 64, 0, 0, 5},              /* Gate of Destiny, magic; MagnaAngemon the enemy has it too */
+    {85, 0, 0, LIGHT, 64, 0, 0, 4},              /* Golden Ripper */
+    {92, 0, 0, LIGHT, 64, 0, 0, 5},              /* Seven Heavens; BK Seraphimon has it too */
+    {90, 0, 0, LIGHT, 64, 0, 64, 4},             /* Final Purification, which answers with 96 */
+    {102, 0, 0, LIGHT, 64, 450, 0, 4},           /* Omega Blade, 500 */
+    {91, 0, 0, LIGHT, 72, 0, 0, 5},              /* KongouKaimandara, magic */
+    {DCB(SERAPHIMON, 0), LIGHT, 48, 0, 0, 0},       /* Rising Halo, magic */
+    {DCB(SERAPHIMON, 1), LIGHT, 48, 210, 0, 0},     /* Divine Breaker, 240: its family stays */
+    {DCB(SERAPHIMON, 2), LIGHT, 64, 0, 0, 0},       /* Seventh Heaven, magic */
+    {DCB(IMPERIALDRAMON, 1), LIGHT, 48, 210, 0, 0}, /* Shining Blade, 300 */
+    {DCB(OMNIMON, 2), LIGHT, 48, 420, 0, 0},        /* Transcendent Sword, 540 */
     /* nature */
-    {94, 0, 0, NATURE, 64, 0, 0},                /* Thorn Whipping */
-    {70, 0, 0, NATURE, 48, 180, 0},              /* Spiking Strike, 200 */
-    {99, 0, 0, NATURE, 64, 0, 0},                /* Dimension Scissors */
-    {DCB(ROSEMON, 0), NATURE, 48, 210, 0},       /* Rose Spear, 260 */
-    {DCB(ROSEMON, 2), NATURE, 48, 0, 0},         /* Thorn Whipping */
-    {DCB(GRANKUWAGAMON, 2), NATURE, 48, 420, 0}, /* X-Scissor Claw, 440 */
+    {94, 0, 0, NATURE, 64, 0, 0, 5},             /* Thorn Whipping */
+    {70, 0, 0, NATURE, 48, 180, 0, 4},           /* Spiking Strike, 200 */
+    {99, 0, 0, NATURE, 64, 0, 0, 4},             /* Dimension Scissors */
+    {DCB(ROSEMON, 0), NATURE, 48, 210, 0, 0},       /* Rose Spear, 260 */
+    {DCB(ROSEMON, 2), NATURE, 48, 0, 0, 0},         /* Thorn Whipping */
+    {DCB(GRANKUWAGAMON, 2), NATURE, 48, 420, 0, 0}, /* X-Scissor Claw, 440 */
     /* earth */
-    {63, 0, 0, EARTH, 48, 0, 0},                 /* Maul Attack, which answers a hit */
-    {61, 0, 0, EARTH, 48, 90, 0},                /* Lizard Dance, 100 */
-    {55, 0, 0, EARTH, 32, 80, 0},                /* Bear Fist, 100 */
+    {63, 0, 0, EARTH, 48, 0, 0, 4},              /* Maul Attack, which answers a hit */
+    {61, 0, 0, EARTH, 48, 90, 0, -1},            /* Lizard Dance, 100: a sword's, as it looks (fx_slash) */
+    {55, 0, 0, EARTH, 32, 80, 0, 5},             /* Bear Fist, 100 */
 };
 
 int native_elements_swaps(void) { return (int)(sizeof SWAPS / sizeof *SWAPS); }
 const NativeElementSwap *native_elements_swap(int i) { return &SWAPS[i]; }
+
+int native_elements_impact(int tech) {
+    int i;
+
+    for (i = 0; native_elements_active && tech != 0 && i < native_elements_swaps(); i++) {
+        if (SWAPS[i].tech == tech) return SWAPS[i].impact;
+    }
+    return 0;
+}
 
 /* On with the option and a species mod that names some Digimon; once the mods are read (the game's main/game/digimon.c, patched) */
 void native_elements_start(void) {

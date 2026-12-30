@@ -1240,7 +1240,7 @@ static void (*const ELEMENTS[KINDS])(void) = {
     [QUAKE] = fx_quake,   [BOULDERS] = fx_boulders, [RAYS] = fx_rays, [HALO] = fx_halo, [VINES] = fx_vines, [LEAVES] = fx_leaves,
     [POISON] = fx_poison, [JOLTS] = fx_jolts, [DAZE] = fx_daze, [SLEEP] = fx_sleep, [DOOM] = fx_doom, [DRAIN] = fx_drain, [CHAINS] = fx_chains,
     [DOLL] = fx_doll,     [RUNES] = fx_runes, [GHOST] = fx_ghost, [HAND] = fx_hand, [TWINKLE] = fx_twinkle, [PIXELS] = fx_pixels,
-    [CIRCLE] = fx_circle, [BOOST] = fx_boost, [WINGS] = fx_wings, [LOCK] = fx_lock, [FLURRY] = fx_flurry, [SWORD] = fx_sword, [CAST] = fx_cast,
+    [CIRCLE] = fx_circle, [BOOST] = fx_boost, [WINGS] = fx_wings, [LOCK] = fx_lock, [FLURRY] = fx_flurry, [SWORD] = fx_sword, [SLASH] = fx_slash, [CAST] = fx_cast,
     [MUZZLE] = fx_muzzle,
 };
 

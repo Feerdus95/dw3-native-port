@@ -11,12 +11,13 @@
      if (task->side == 0 && tech->script == 5) {
          children[0].script->index = 6;
      } else {
-@@ -24,9 +28,16 @@
+@@ -24,9 +28,17 @@
      {
          BattleStats *stats = FIGHTSTG_battleFuncs.computeStats(task->side, 1, FIGHTSTG_battle.state.active[other]);
  
 +#ifdef NATIVE
 +        children[0].script->nativeElement = tech->element >= ELEMENT_FIRST ? tech->element : stats->element >= ELEMENT_FIRST ? stats->element : 0;
++        children[0].script->nativeImpact = native_elements_impact(task->tech);
 +#endif
          if (tech->element >= ELEMENT_FIRST || stats->element >= ELEMENT_FIRST) {
              if (tech->element >= ELEMENT_FIRST) {
@@ -28,7 +29,7 @@
              } else {
                  element = stats->element - ELEMENT_FIRST;
              }
-@@ -58,6 +69,13 @@
+@@ -58,6 +70,13 @@
      } else {
          children[0].script->hits[3] = 3;
      }
@@ -42,7 +43,7 @@
      row = FIGHTSTG_battle.state.fighters[0];
      if (task->side != 0) {
          row = FIGHTSTG_battle.state.fighters[1];
-@@ -160,9 +178,15 @@
+@@ -160,9 +179,15 @@
          task->hit = FIGHTSTG_battleFuncs.rollHit(task->side, task->tech);
          if (task->hit != 0) {
              task->damage = FIGHTSTG_battleFuncs.computeCounterDamage(task->side, task->tech, task->received);

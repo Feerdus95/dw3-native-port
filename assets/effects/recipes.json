@@ -231,6 +231,11 @@
       "accent": ["b08000", "e8b400", "ffdc28", "fff068", "fffca8", "ffffdc", "ffffff"],
       "smoke": ["70747e", "868a94", "9ca0aa", "b2b6be", "c8ccd2", "dee0e4", "f2f4f6"]
     },
+    "blade": {
+      "normal": ["1c3c94", "3c70d0", "68a8f0", "94d8fc", "c4f4ff", "ecffff", "ffffff"],
+      "accent": ["2060c0", "38a0ec", "70d4ff", "a8f0ff", "d8ffff", "f8ffff", "ffffff"],
+      "burnt": ["142c74", "1c3c94", "2c54b0", "3c70d0", "5490e0", "68a8f0", "94d8fc"]
+    },
     "plume": {
       "normal": ["8090b0", "a0b0cc", "bccade", "d2deee", "e6eef8", "f4f8fe", "ffffff"],
       "accent": ["b89028", "d8b048", "f0d070", "fff0a8", "fff8d0", "fffff0", "ffffff"],
@@ -479,6 +484,7 @@
     {"name": "target", "kind": "lock", "colors": "aim", "effects": [{"id": 43, "ticks": 60, "stage": "champion"}]},
     {"name": "flurry", "kind": "flurry", "colors": "steel", "effects": [{"id": 44, "ticks": 85, "stage": "champion"}]},
     {"name": "sword", "kind": "sword", "colors": "steel", "effects": [{"id": 45, "ticks": 56, "stage": "champion"}]},
+    {"name": "sword's cuts", "kind": "slash", "colors": "blade", "effects": [{"id": 2021, "ticks": 16, "stage": "champion"}, {"id": 2022, "ticks": 16, "stage": "champion", "look": 1}, {"id": 2023, "ticks": 20, "stage": "champion", "look": 2}]},
     {"name": "cast", "kind": "cast", "colors": "gold", "effects": [{"id": 46, "ticks": 36, "stage": "champion"}]},
     {"name": "magic launch", "kind": "cast", "colors": "arcane", "tinted": true, "effects": [{"id": 1012, "ticks": 42, "stage": "champion", "look": 1}]},
     {"name": "fire muzzle", "kind": "muzzle", "colors": "fire", "effects": [{"id": 1013, "ticks": 28, "stage": "champion"}]},

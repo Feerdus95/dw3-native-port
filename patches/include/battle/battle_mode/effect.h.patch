@@ -1,6 +1,6 @@
 --- a/include/battle/battle_mode/effect.h
 +++ b/include/battle/battle_mode/effect.h
-@@ -56,6 +56,19 @@
+@@ -56,6 +56,20 @@
      /* 0x58 */ s32 file;
      /* 0x5C */ SVECTOR pos;
      /* 0x64 */ s32 count;
@@ -15,12 +15,13 @@
 +    s32 nativeFighter;
 +    s32 nativeEdge;
 +    s32 nativeElement; /* its technique's (TechData.element), or its user's for what takes only its colours; 0 none */
++    s32 nativeOnlyRecipe; /* its archive isn't loaded: without a recipe there is nothing to draw */
 +    s32 nativeTarget; /* the model it lands on (Models.get's id), for the ground under it; -1: none */
 +#endif
  } SpriteEffect;
  
  /* One animation of a 2D effect (FIGHTSTG_createSpriteAnim), drawn by a layer
-@@ -164,14 +177,36 @@
+@@ -164,14 +178,38 @@
      /* 0xA4 */ s32 effectImages; /* FIGHTSTG_findEffectSheet's */
      /* 0xA8 */ s32 effectSheet;
      /* 0xAC */ Vec2 effectTexPos;
@@ -30,6 +31,8 @@
 +    s32 nativeEdge; /* 1 with the advantage over the target, -1 against it (FIGHTSTG_nativeEdge) */
 +    s32 nativeWith; /* the effect it loads beside the hit (2): the technique's, 0 none */
 +    s32 nativeElement; /* the technique's (TechData.element), 0 none */
++    s32 nativeImpact; /* the impact of its element for a technique that has only the hit (native_elements_impact), 0 none */
++    s32 nativeImpactAt; /* when it last played: a script may start the hit twice at once */
 +    s32 nativeOwn; /* its user's, by its species: what leaves it is of it when the technique has none */
 +    s32 nativeWave; /* a wave went out in its user's colours: the hit has them too */
 +    s32 nativeTechId; /* player technique; -1 resolves prepared markers to original values */
@@ -57,7 +60,7 @@
  /* The battle script's children */
  typedef struct BattleScriptChildren {
      /* 0x00 */ WhiteFlash *fade;
-@@ -181,6 +216,9 @@
+@@ -181,6 +219,9 @@
      /* 0x10 */ SpriteEffect *spriteEffects[8];
      /* 0x30 */ EffectModel *effects[3];
      /* 0x3C */ BattleScript *script; /* one it plays */
@@ -67,7 +70,7 @@
  } BattleScriptChildren;
  
  /* The tasks FIGHTSTG starts for WFIGHTMN and WFIGHTTS */
-@@ -222,6 +260,9 @@
+@@ -222,6 +263,9 @@
  void FIGHTSTG_updateSpriteAnim(SpriteAnim *task);
  void FIGHTSTG_updateBattleSound(BattleSound *task);
  BattleSound *FIGHTSTG_playBattleSound(s32 index, s32 time);

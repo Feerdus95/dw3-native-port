@@ -86,7 +86,43 @@
          break;
      }
  }
-@@ -276,6 +327,16 @@
+@@ -263,6 +314,35 @@
+     return 1;
+ }
+ 
++#ifdef NATIVE
++/* Beside the hit at POS, the impact of the technique's element when it brings none of its own: extra_elements' are all signatures, which
++   play the plain hit (effect 2). Only as a recipe (native_effect_recipe), so its images are never loaded */
++static void nativeStartImpact(BattleScript *script, BattleScriptChildren *children, SVECTOR *pos) {
++    s32 now = GFX.funcs.getTime();
++    s32 i;
++
++    if (script->nativeImpact == 0 || !g_effect_recipes || now - script->nativeImpactAt < 8) {
++        return;
++    }
++    for (i = 0; i < 8; i++) {
++        if (children->spriteEffects[i] == NULL) {
++            SpriteEffect *effect = FIGHTSTG_startSpriteEffect(script->nativeImpact, pos);
++
++            effect->nativeOnlyRecipe = 1;
++            effect->nativeCritical = script->nativeCritical;
++            effect->nativeFighter = script->fighter;
++            effect->nativeEdge = script->nativeEdge;
++            effect->nativeElement = script->nativeElement;
++            effect->nativeTarget = script->enemy != 0 ? 0 : 0x10;
++            children->spriteEffects[i] = effect;
++            script->nativeImpactAt = now;
++            script->nativeWith = script->nativeImpact; /* the hit is under it, in its colours */
++            break;
++        }
++    }
++}
++#endif
++
+ /* The battle script's effect command: 0 starts sprite effect EFFECT (9999 the
+    script's own) at a position in the script, 1 loads its images and sheet,
+    running again until they are in. Returning 0 runs the command again */
+@@ -276,20 +356,58 @@
      if (effect == 9999) {
          effect = script->effect;
      }
@@ -103,7 +139,17 @@
      switch (mode) {
      case 0:
      default:
-@@ -285,11 +346,31 @@
+         pos.vx = *script->pc++;
+         pos.vy = *script->pc++;
+         pos.vz = *script->pc++;
++#ifdef NATIVE
++#ifdef DW3_TESTFIGHT
++        native_measure_ev("fx", "side,script,effect,element,impact,x,y,z", script->enemy, script->index, effect, script->nativeElement, script->nativeImpact, pos.vx, pos.vy, pos.vz);
++#endif
++        if (effect == 2) {
++            nativeStartImpact(script, children, &pos);
++        }
++#endif
          for (i = 0; i < 8; i++) {
              if (children->spriteEffects[i] == NULL) {
                  children->spriteEffects[i] = FIGHTSTG_startSpriteEffect(effect, &pos);
@@ -135,7 +181,7 @@
          switch (script->loadStep) {
          case 0:
          default:
-@@ -335,6 +416,14 @@
+@@ -335,6 +453,14 @@
      s32 file;
      s32 i;
  
@@ -150,7 +196,7 @@
      switch (mode) {
      case 0:
      default:
-@@ -347,6 +436,14 @@
+@@ -347,6 +473,14 @@
          for (i = 0; i < 3; i++) {
              if (children->effects[i] == NULL) {
                  children->effects[i] = FIGHTSTG_startEffectModel(id, &pos, &rot);
@@ -165,7 +211,7 @@
                  break;
              }
          }
-@@ -425,6 +522,20 @@
+@@ -425,6 +559,20 @@
      switch (script->waiting) {
      case 0:
      default:
@@ -186,7 +232,7 @@
          script->wait = *script->pc;
          script->waiting = 1;
          script->pc--;
-@@ -504,6 +615,42 @@
+@@ -504,6 +652,42 @@
      s32 sound = *script->pc++;
      s32 time = *script->pc++;
  
@@ -229,7 +275,7 @@
      if (sound == 0x62) {
          sound = script->hits[script->soundsPlayed] == 3 ? 0x38 : script->sound;
          script->soundsPlayed++;
-@@ -511,13 +658,28 @@
+@@ -511,13 +695,28 @@
          sound = script->hits[3] == 3 ? 0x38 : script->sound;
          script->soundsPlayed++;
      }
@@ -258,7 +304,7 @@
  void FIGHTSTG_runScriptFade(BattleScript *script, WhiteFlash **fade) {
      s32 op = *script->pc++;
      s32 frames = *script->pc++;
-@@ -531,6 +693,11 @@
+@@ -531,6 +730,11 @@
              FIGHTSTG_endWhiteFlash(*fade, frames);
          }
          break;
@@ -270,7 +316,7 @@
      }
  }
  
-@@ -542,6 +709,15 @@
+@@ -542,6 +746,15 @@
      s32 busy;
      s32 i;
  
@@ -286,7 +332,7 @@
      switch (script->state) {
      case 0:
      default:
-@@ -551,10 +727,45 @@
+@@ -551,10 +764,45 @@
              script->model = script->enemy != 0 ? 0x10 : 0;
              script->models = TASK_REGISTRY.funcs.find(BATTLE_TASK_MODELS, -1, -1);
              script->fighter = script->models->get(script->models, script->model)->fighter;
@@ -332,7 +378,7 @@
              if (script->index != 12) {
                  script->nextState(script);
                  break;
-@@ -608,6 +819,26 @@
+@@ -608,6 +856,26 @@
              case 9:
                  break;
              case 10:
@@ -359,7 +405,7 @@
                  FIGHTSTG_runScriptSound(script, children);
                  break;
              case 11:
-@@ -646,7 +877,24 @@
+@@ -646,7 +914,26 @@
  
  /* Creates a battle script, which plays a technique (FIGHTSTG_updateBattleScript) */
  BattleScript *FIGHTSTG_createBattleScript(void) {
@@ -371,6 +417,8 @@
 +    script->nativeEdge = 0;
 +    script->nativeWith = 0;
 +    script->nativeElement = 0;
++    script->nativeImpact = 0;
++    script->nativeImpactAt = -1000;
 +    script->nativeOwn = 0;
 +    script->nativeWave = 0;
 +    script->nativeTechId = 0;

@@ -202,6 +202,8 @@ int main(void) {
 
             assert(x->tech != y->tech || (x->tech == 0 && (x->dcb != y->dcb || x->slot != y->slot)));
         }
+        assert(native_elements_impact(x->tech) == (native_elements_active ? x->impact : 0)); /* the game's have one, Card Battle's their own */
+        assert(x->tech != 0 ? x->impact == 4 || x->impact == 5 || (x->tech == 61 && x->impact == -1) : x->impact == 0);
         seen[x->element - 9]++;
     }
     assert(seen[0] == 3 && seen[1] == 14 && seen[2] == 6);

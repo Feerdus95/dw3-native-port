@@ -64,7 +64,7 @@
  /* A 2D effect's task: starts a sprite animation for each entry of its
     archive (up to 30), on BATTLE_LAYER_FRONT for effects 1000 to 1002 and
     1007, else on BATTLE_LAYER_MODELS, and ends once they all have */
-@@ -460,6 +517,24 @@
+@@ -460,6 +517,28 @@
          if (task->effect == 1007) {
              layerId = BATTLE_LAYER_FRONT;
          }
@@ -79,6 +79,10 @@
 +                task->nativeImages = recipe;
 +            }
 +        }
++        if (task->nativeImages < 0 && task->nativeOnlyRecipe) {
++            task->setState(task, TASK_KILL);
++            break;
++        }
 +        if (task->nativeImages >= 0) {
 +            task->nativeLayer = layerId;
 +            task->count = 0;
@@ -89,7 +93,7 @@
          for (count = 0; count < 30; count++) {
              if (archive[count] == 0) {
                  break;
-@@ -473,6 +548,21 @@
+@@ -473,6 +552,21 @@
          task->nextState(task);
          break;
      case TASK_RUN:
@@ -111,7 +115,7 @@
          done = 1;
          for (j = 0; j < task->count; j++) {
              if (children[j] != NULL) {
-@@ -497,6 +587,17 @@
+@@ -497,6 +591,18 @@
      SpriteEffectEntry *entry;
  
      task->effect = -1;
@@ -125,6 +129,7 @@
 +    task->nativeEdge = 0;
 +    task->nativeElement = 0;
 +    task->nativeTarget = -1;
++    task->nativeOnlyRecipe = 0;
 +#endif
      for (entry = FIGHTSTG_spriteEffects; entry->id != -1; entry++) {
          if (entry->id == effect) {
