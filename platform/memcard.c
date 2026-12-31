@@ -3,6 +3,7 @@
    waits for MemCardSync. Two slots (chan 0x00 and 0x10) of NATIVE_CARD_PAGES cards each, the
    save screen's pages (native_cardname.h). */
 #define NATIVE_CARD_NAMES
+#include <io.h>
 #include <stdlib.h>
 #include <string.h>
 #include <SDL3/SDL.h>
@@ -34,22 +35,78 @@ int g_card_step;                         /* native.h */
 SAVED static long s_cmd, s_result;
 SAVED static int s_pending;
 
-/* The card image, written whole to a file beside and renamed over the card: a crash
-   or a full disk mid-write leaves the card as it was, not half a save */
-static void save_card(void) {
+static int s_foreign;      /* the loaded card's file is there but isn't a card (cut short, damaged, or it didn't open) */
+static uint8_t *s_before;  /* the card as it was before the change under way (malloc'd: the image stays under 16 MB) */
+
+/* D whole in PATH: to a file beside, on the disk before it is renamed over it, so that a crash, a full disk or a power cut
+   leaves the one before, not half of this one */
+static int put_file(const char *path, const uint8_t *d, size_t size) {
     char tmp[1110];
     FILE *f;
 
-    snprintf(tmp, sizeof tmp, "%s.tmp", s_path);
+    snprintf(tmp, sizeof tmp, "%s.tmp", path);
     f = fopen(tmp, "wb");
     if (f != NULL) {
-        int wrote = fwrite(s_card, CARD_SIZE, 1, f) == 1;
+        int wrote = fwrite(d, 1, size, f) == size && fflush(f) == 0 && _commit(_fileno(f)) == 0;
 
-        if (fclose(f) == 0 && wrote && SDL_RenamePath(tmp, s_path)) {
-            return;
+        if (fclose(f) == 0 && wrote && SDL_RenamePath(tmp, path)) {
+            return 1;
         }
+        SDL_RemovePath(tmp);
+    }
+    return 0;
+}
+
+/* The file that isn't a card kept as <card>.damaged.mcd (.damaged.1.mcd, ... when there's one), before the card is written over it */
+static int keep_foreign(void) {
+    char bk[1110];
+    int i;
+
+    snprintf(bk, sizeof bk, "%s/../saves/%s.damaged.mcd", data_dir(), s_name);
+    for (i = 1; SDL_GetPathInfo(bk, NULL); i++) {
+        snprintf(bk, sizeof bk, "%s/../saves/%s.damaged.%d.mcd", data_dir(), s_name, i);
+    }
+    if (!SDL_CopyFile(s_path, bk)) {
+        SDL_RemovePath(bk);
+        LOG("memcard: %s can't be copied, so it isn't written over", s_path);
+        return 0;
+    }
+    LOG("memcard: %s, which isn't a card, is kept as %s", s_path, bk);
+    return 1;
+}
+
+/* 1 once the card is on the disk */
+static int save_card(void) {
+    if (s_foreign && !keep_foreign()) {
+        return 0;
+    }
+    s_foreign = 0;
+    if (put_file(s_path, s_card, CARD_SIZE)) {
+        return 1;
     }
     LOG("memcard: can't write %s", s_path);
+    return 0;
+}
+
+/* A change of the card: its start, and its end with the change's result R, which is the command's. The card in memory is never
+   ahead of the file: when it can't be written the change is undone and the game told (its "Cannot access Memory Card") */
+static void change_begin(void) {
+    if (s_before == NULL) {
+        s_before = malloc(CARD_SIZE);
+    }
+    if (s_before != NULL) {
+        memcpy(s_before, s_card, CARD_SIZE);
+    }
+}
+
+static long change_end(long r) {
+    if (r == ERR_NONE && !save_card()) {
+        r = ERR_INVALID;
+    }
+    if (r != ERR_NONE && s_before != NULL) {
+        memcpy(s_card, s_before, CARD_SIZE);
+    }
+    return r;
 }
 
 static uint8_t *dir(int block) {
@@ -119,16 +176,6 @@ static long file_copy(const char *name, uint8_t *buf, long ofs, long bytes, int 
         bytes -= n;
     }
     return ERR_NONE;
-}
-
-/* the same, and the card written when it was a write */
-static long file_io(const char *name, uint8_t *buf, long ofs, long bytes, int write) {
-    long r = file_copy(name, buf, ofs, bytes, write);
-
-    if (write && r == ERR_NONE) {
-        save_card();
-    }
-    return r;
 }
 
 /* --- the extra forms (forms.c): the save file is 4 blocks, a summary and three slots' data sections, and the
@@ -263,23 +310,6 @@ static uint8_t *side_load(size_t *size, int *big) {
     return SDL_LoadFile(s_side, size);
 }
 
-/* the side file written whole beside it and renamed over it, as the card is: a cut leaves the one before */
-static int side_save(const uint8_t *d, size_t size) {
-    char tmp[1110];
-    FILE *f;
-
-    snprintf(tmp, sizeof tmp, "%s.tmp", s_side);
-    f = fopen(tmp, "wb");
-    if (f != NULL) {
-        int wrote = fwrite(d, 1, size, f) == size;
-
-        if (fclose(f) == 0 && wrote && SDL_RenamePath(tmp, s_side)) {
-            return 1;
-        }
-    }
-    return 0;
-}
-
 /* a read of a slot's data section begins: its area and its side file's sections are staged for the load (the game's once the
    slot is in GAME) */
 static void forms_reading(const char *file, int slot) {
@@ -353,8 +383,8 @@ static void forms_written(const char *file, int slot) {
             snprintf(base, sizeof base, "%s/../saves/%s.pre-stale", data_dir(), s_name);
             keep_copy(base, ".dw3x", side, size, s_side, 3);
         }
-        if (!side_save(out, out_size)) {
-            LOG("memcard: can't write %s: slot %d's extra forms stay as they were there, the card is saved", s_side, slot + 1);
+        if (!put_file(s_side, out, out_size)) {
+            LOG("memcard: can't write %s: slot %d's extra forms stay as they were there", s_side, slot + 1);
         }
         free(out);
     }
@@ -381,17 +411,26 @@ long MemCardFormat(long chan);
 static void format_image(void);
 static int create_in_image(const char *file, long blocks);
 
+/* 0 when there's no file. One that isn't a card, or doesn't open, is a blank card in memory (s_foreign): it may be the player's,
+   so it's left as it is, and copied before anything is written over it */
 static int read_image(const char *path) {
     FILE *f = fopen(path, "rb");
+    int again = s_foreign;
 
-    if (f == NULL) {
+    s_foreign = 0;
+    if (f == NULL && !SDL_GetPathInfo(path, NULL)) {
         return 0;
     }
-    if (fread(s_card, CARD_SIZE, 1, f) != 1) { /* left as it is: it may be the player's */
-        LOG("memcard: %s isn't a card image, a blank one is used", path);
+    if (f == NULL || fread(s_card, CARD_SIZE, 1, f) != 1 || !formatted()) {
+        if (!again) {
+            LOG("memcard: %s isn't a card image, a blank one is used", path);
+        }
         memset(s_card, 0, CARD_SIZE);
+        s_foreign = 1;
     }
-    fclose(f);
+    if (f != NULL) {
+        fclose(f);
+    }
     return 1;
 }
 
@@ -412,6 +451,7 @@ static void new_page(void) {
             }
         }
     }
+    s_foreign = 0; /* that was the first card's */
     format_image();
     if (found && create_in_image(file, 4) == ERR_NONE) {
         memcpy(&s_card[find_file(file) * BLOCK], head, sizeof head);
@@ -428,7 +468,7 @@ static int use_card(long chan) {
     }
     native_card_name(s_name, sizeof s_name, g_card_base, port, s_page[port]);
     snprintf(path, sizeof path, "%s/../saves/%s.mcd", data_dir(), s_name);
-    if (strcmp(path, s_path) != 0) {
+    if (s_foreign || strcmp(path, s_path) != 0) { /* (one that didn't open may now) */
         SDL_strlcpy(s_path, path, sizeof s_path);
         snprintf(s_side, sizeof s_side, "%s/../saves/%s.dw3x", data_dir(), s_name);
         if (!read_image(s_path)) {
@@ -502,7 +542,7 @@ long MemCardAccept(long chan) {
 }
 
 long MemCardReadFile(long chan, const char *file, void *adrs, long ofs, long bytes) {
-    long r = use_card(chan) ? file_io(file, adrs, ofs, bytes, 0) : ERR_NO_CARD;
+    long r = use_card(chan) ? file_copy(file, adrs, ofs, bytes, 0) : ERR_NO_CARD;
 
     if (r == ERR_NONE && slot_at(ofs) >= 0) {
         forms_reading(file, slot_at(ofs));
@@ -516,6 +556,7 @@ long MemCardWriteFile(long chan, const char *file, void *adrs, long ofs, long by
 
     int card = use_card(chan);
 
+    change_begin();
     if (card && slot_at(ofs) >= 0) {
         forms_writing(file, slot_at(ofs));
     }
@@ -523,10 +564,7 @@ long MemCardWriteFile(long chan, const char *file, void *adrs, long ofs, long by
     if (r == ERR_NONE && (k = slot_save_end(ofs, bytes)) >= 0) {
         forms_written(file, k); /* the write that reaches the end of the slot's save: its last sector, or the whole section at once */
     }
-    if (r == ERR_NONE) {
-        save_card();
-    }
-    return finish(4, chan, r);
+    return finish(4, chan, change_end(r));
 }
 
 /* the synchronous ones return their McErr* themselves */
@@ -599,12 +637,11 @@ static int create_in_image(const char *file, long blocks) {
 }
 
 long MemCardCreateFile(long chan, const char *file, long blocks) {
-    int r = use_card(chan) ? create_in_image(file, blocks) : ERR_NO_CARD;
-
-    if (r == ERR_NONE) {
-        save_card();
+    if (!use_card(chan)) {
+        return ERR_NO_CARD;
     }
-    return r;
+    change_begin();
+    return change_end(create_in_image(file, blocks));
 }
 
 static void format_image(void) {
@@ -631,16 +668,16 @@ long MemCardFormat(long chan) {
     if (!use_card(chan)) {
         return ERR_NO_CARD;
     }
+    change_begin();
     format_image();
-    save_card();
-    return ERR_NONE;
+    return change_end(ERR_NONE);
 }
 
 long MemCardUnformat(long chan) {
     if (!use_card(chan)) {
         return ERR_NO_CARD;
     }
+    change_begin();
     memset(s_card, 0, BLOCK);
-    save_card();
-    return ERR_NONE;
+    return change_end(ERR_NONE);
 }

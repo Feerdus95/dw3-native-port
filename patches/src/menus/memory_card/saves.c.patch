@@ -1,6 +1,19 @@
---- a/src/menus/memory_card/saves.c	2026-12-27 18:01:18.357690000 -0300
-+++ b/src/menus/memory_card/saves.c	2026-12-27 18:01:33.530759300 -0300
-@@ -148,6 +148,9 @@
+--- a/src/menus/memory_card/saves.c	2026-12-31 17:47:33.045645300 -0300
++++ b/src/menus/memory_card/saves.c	2026-12-31 17:47:29.347848600 -0300
+@@ -3,6 +3,12 @@
+ 
+ #include "menus/memory_card.h"
+ 
++#ifdef NATIVE
++#define CHECKSUM_DIFFERS != /* the original's & ~ let one damaged save in ten through */
++#else
++#define CHECKSUM_DIFFERS & ~
++#endif
++
+ /* Shows the line with the memory card's port number, or hides it */
+ void STGMCARD_showPort(MemCardSaves *saves, MemCardSavesWindows *win, s32 show) {
+     if (show) {
+@@ -148,6 +154,9 @@
          win->panel->setTopColor(win->panel, 0x7F, 0x32, 0xF2);
          win->panel->setBottomColor(win->panel, 0xD1, 0x2F, 0xDE);
          saves->substate = 10;
@@ -10,7 +23,16 @@
          SOUND.playSound(SOUND_SELECT);
          saves->choosing = 0;
      } else if (PAD_PRESSED(PAD_TRIANGLE)) {
-@@ -301,6 +304,13 @@
+@@ -232,7 +241,7 @@
+                 HEAP.zero(STGMCARD_funcs.infoBuf, 0x44);
+                 STGMCARD_funcs.infoBuf->magic = MEMCARD_FILE_MAGIC;
+                 STGMCARD_funcs.infoBuf->version = MEMCARD_SAVE_VERSION;
+-            } else if (MEMCARD_SYSTEM.funcs.computeChecksum(&STGMCARD_funcs.infoBuf->magic, sizeof(MemCardFile) - 4) & ~STGMCARD_funcs.infoBuf->checksum) {
++            } else if (MEMCARD_SYSTEM.funcs.computeChecksum(&STGMCARD_funcs.infoBuf->magic, sizeof(MemCardFile) - 4) CHECKSUM_DIFFERS STGMCARD_funcs.infoBuf->checksum) {
+                 saves->result = 9;
+                 STGMCARD_showError(saves, win);
+                 return;
+@@ -301,6 +310,13 @@
  static inline void STGMCARD_pickSlot(MemCardSaves *saves, MemCardSavesWindows *win) {
      s32 status;
  
@@ -24,7 +46,7 @@
      if (win->menu->substate == 6) {
          if (PAD_PRESSED(PAD_CROSS)) {
              SOUND.playSound(SOUND_MENU_CONFIRM);
-@@ -339,6 +349,41 @@
+@@ -339,6 +355,41 @@
      }
  }
  
@@ -47,7 +69,7 @@
 +        HEAP.zero(STGMCARD_funcs.infoBuf, sizeof(MemCardFile));
 +        STGMCARD_funcs.infoBuf->magic = MEMCARD_FILE_MAGIC;
 +        STGMCARD_funcs.infoBuf->version = MEMCARD_SAVE_VERSION;
-+    } else if (MEMCARD_SYSTEM.funcs.computeChecksum(&STGMCARD_funcs.infoBuf->magic, sizeof(MemCardFile) - 4) & ~STGMCARD_funcs.infoBuf->checksum) {
++    } else if (MEMCARD_SYSTEM.funcs.computeChecksum(&STGMCARD_funcs.infoBuf->magic, sizeof(MemCardFile) - 4) CHECKSUM_DIFFERS STGMCARD_funcs.infoBuf->checksum) {
 +        saves->result = 8;
 +        STGMCARD_closeMenuForError(saves, win);
 +        return;
@@ -66,7 +88,18 @@
  /* Slides the slots and header out, then goes on to saves->step */
  static inline void STGMCARD_closeSlots(MemCardSaves *saves, MemCardSavesWindows *win) {
      if (win->menu->substate == 0) {
-@@ -403,6 +448,9 @@
+@@ -394,8 +445,8 @@
+     status = saves->result = MEMCARD_SYSTEM.funcs.read(saves->port, STGMCARD_funcs.dataBuf, sizeof(GameSave), STGMCARD_funcs.slot + SAVE_SECTION_DATA);
+     if (status != 0) {
+         if (status == 1) {
+-            if (MEMCARD_SYSTEM.funcs.computeChecksum(&STGMCARD_funcs.dataBuf->bytes[SAVE_CHECKED], sizeof(GameSave) - SAVE_CHECKED) &
+-                ~STGMCARD_funcs.dataBuf->game.checksum) {
++            if (MEMCARD_SYSTEM.funcs.computeChecksum(&STGMCARD_funcs.dataBuf->bytes[SAVE_CHECKED], sizeof(GameSave) - SAVE_CHECKED) CHECKSUM_DIFFERS
++                STGMCARD_funcs.dataBuf->game.checksum) {
+                 saves->result = 8;
+                 STGMCARD_closeMenuForError(saves, win);
+             } else if (STGMCARD_funcs.dataBuf->game.version != MEMCARD_SAVE_VERSION && saves->screen->loading != 0) {
+@@ -403,6 +454,9 @@
                  STGMCARD_closeMenuForError(saves, win);
              } else {
                  GAME_SAVE = STGMCARD_funcs.dataBuf->save;
@@ -76,7 +109,7 @@
                  win->panel->start(win->panel, 2, 0x14);
                  saves->substate = 500;
                  win->menu->substate = 0;
-@@ -490,6 +538,9 @@
+@@ -490,6 +544,9 @@
  
      save = &STGMCARD_funcs.infoBuf->saves[STGMCARD_funcs.slot];
      STGMCARD_funcs.dataBuf->save = GAME_SAVE;
@@ -86,7 +119,33 @@
      STGMCARD_funcs.dataBuf->game.checksum =
          MEMCARD_SYSTEM.funcs.computeChecksum(&STGMCARD_funcs.dataBuf->bytes[SAVE_CHECKED], sizeof(GameSave) - SAVE_CHECKED);
      STGMCARD_funcs.dataBuf->game.version = MEMCARD_SAVE_VERSION;
-@@ -904,6 +955,11 @@
+@@ -515,7 +572,12 @@
+     status = saves->result = MEMCARD_SYSTEM.funcs.write(saves->port, STGMCARD_funcs.infoBuf, sizeof(MemCardFile), SAVE_SECTION_INFO);
+     if (status != 0) {
+         if (status == 1) {
++#ifdef NATIVE
++            win->panel->start(win->panel, 2, 0x14); /* the save is written already (STGMCARD_runSaves) */
++            saves->substate = 500;
++#else
+             saves->substate++;
++#endif
+         } else {
+             saves->result = status - 1;
+             STGMCARD_closeMenuForError(saves, win);
+@@ -530,8 +592,12 @@
+     status = saves->result = MEMCARD_SYSTEM.funcs.write(saves->port, STGMCARD_funcs.dataBuf, sizeof(GameSave), STGMCARD_funcs.slot + SAVE_SECTION_DATA);
+     if (status != 0) {
+         if (status == 1) {
++#ifdef NATIVE
++            saves->substate++;
++#else
+             win->panel->start(win->panel, 2, 0x14);
+             saves->substate = 500;
++#endif
+         } else {
+             saves->result = status - 1;
+             STGMCARD_closeMenuForError(saves, win);
+@@ -904,6 +970,11 @@
      case 33:
          STGMCARD_pickSlot(saves, win);
          break;
@@ -97,4 +156,27 @@
 +#endif
      case 90:
          STGMCARD_closeSlots(saves, win);
+         break;
+@@ -939,12 +1010,22 @@
+     case 51:
+         STGMCARD_fillSave(saves);
+         break;
++#ifdef NATIVE
++    /* the save before its summary: stopped in between, the slot's old summary shows a whole save, not a new one the old save */
++    case 52:
++        STGMCARD_writeSave(saves, win);
++        break;
++    case 53:
++        STGMCARD_writeInfo(saves, win);
++        break;
++#else
+     case 52:
+         STGMCARD_writeInfo(saves, win);
+         break;
+     case 53:
+         STGMCARD_writeSave(saves, win);
+         break;
++#endif
+     case 500:
+         STGMCARD_showDone(saves, win);
          break;

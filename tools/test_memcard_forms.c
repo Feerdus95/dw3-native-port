@@ -510,6 +510,100 @@ int main(void) {
         assert(MemCardSync(0, &cmd, &res) == 1 && res == 0 && !exists("card2.mcd"));
     }
 
+    /* a card that can't be written (a folder where its .tmp goes): the write says so and changes nothing, in memory either; once it
+       can, the same write goes in */
+    {
+        static uint8_t was[0x20000], now[0x20000];
+        uint8_t junk[128], back[128];
+        char p[700];
+        long cmd;
+        unsigned long res;
+
+        MemCardReadFile(0, FILE_NAME, back, SLOT(0), 128); /* card1 again */
+        MemCardSync(0, &cmd, &res);
+        native_card_step(0, 1);
+        assert(native_card_page(0) == 0);
+        card_bytes(was);
+        memset(junk, 0x77, sizeof junk);
+        snprintf(p, sizeof p, "%s/../saves/card1.mcd.tmp", s_dir);
+        assert(SDL_CreateDirectory(p));
+        MemCardWriteFile(0, FILE_NAME, junk, SLOT(0) + 256, 128);
+        assert(MemCardSync(0, &cmd, &res) == 1 && res == 2);
+        MemCardReadFile(0, FILE_NAME, back, SLOT(0) + 256, 128);
+        assert(MemCardSync(0, &cmd, &res) == 1 && res == 0 && memcmp(back, junk, 128) != 0);
+        assert(MemCardFormat(0) == 2 && MemCardCreateFile(0, "OTHER", 1) == 2);
+        card_bytes(now);
+        assert(memcmp(was, now, sizeof was) == 0);
+        /* a whole save that fails (the game tries three times) leaves the slot's old save with its extra forms, side file and all */
+        {
+            unsigned old_exp;
+
+            native_forms_reset();
+            io(0, 1, got);
+            native_forms_commit();
+            f = (NativeForm){.identity = 0x80000001u, .exp = 4321, .skills = 1, .partner = 3, .level = 21};
+            native_form_set(&f);
+            assert(SDL_RemovePath(p));
+            io(1, 1, data[1]);
+            assert(SDL_CreateDirectory(p));
+            f.exp = 9999;
+            native_form_set(&f);
+            memcpy(got, data[1], sizeof got);
+            got[100] ^= 0x55;
+            for (i = 0; i < 3; i++) {
+                MemCardWriteFile(0, FILE_NAME, got, SLOT(1), 0x26C4);
+                assert(MemCardSync(0, &cmd, &res) == 1 && res == 2);
+            }
+            native_forms_reset();
+            MemCardInit(0);
+            io(0, 1, got);
+            native_forms_commit();
+            assert(memcmp(got, data[1], 0x26C4) == 0);
+            old_exp = native_form_get(3, 0x80000001u, &g) ? g.exp : 0;
+            assert(old_exp == 4321);
+        }
+        SDL_RemovePath(p);
+        MemCardWriteFile(0, FILE_NAME, junk, SLOT(0) + 256, 128);
+        assert(MemCardSync(0, &cmd, &res) == 1 && res == 0);
+        card_bytes(now);
+        assert(memcmp(now + file_ofs(now, SLOT(0) + 256), junk, 128) == 0);
+    }
+
+    /* a card file cut short: no card to the game, left as it is until the player formats it, and kept then; the next one beside it */
+    {
+        static uint8_t whole[0x20000];
+        int n;
+
+        side_remove("card1.damaged.mcd");
+        side_remove("card1.damaged.1.mcd");
+        card_bytes(whole);
+        for (n = 0; n < 2; n++) {
+            size_t cut = 70000 + n;
+            long cmd;
+            unsigned long res;
+
+            saves_put("card1.mcd", whole, cut);
+            MemCardInit(0);
+            MemCardReadFile(0, FILE_NAME, got, SLOT(0), 128);
+            assert(MemCardSync(0, &cmd, &res) == 1 && res == 4); /* unformatted */
+            assert(file_is("card1.mcd", whole, cut) && !exists(n ? "card1.damaged.1.mcd" : "card1.damaged.mcd"));
+            assert(MemCardFormat(0) == 0 && MemCardCreateFile(0, FILE_NAME, 4) == 0);
+            assert(file_is(n ? "card1.damaged.1.mcd" : "card1.damaged.mcd", whole, cut));
+        }
+        assert(!exists("card1.damaged.2.mcd"));
+        saves_put("card1.mcd", whole, 100); /* put back while the game runs: read again */
+        MemCardInit(0);
+        saves_put("card1.mcd", whole, sizeof whole);
+        MemCardReadFile(0, FILE_NAME, got, SLOT(0), 128);
+        {
+            long cmd;
+            unsigned long res;
+            assert(MemCardSync(0, &cmd, &res) == 1 && res == 0 && memcmp(got, whole + file_ofs(whole, SLOT(0)), 128) == 0);
+        }
+        side_remove("card1.damaged.mcd");
+        side_remove("card1.damaged.1.mcd");
+    }
+
     printf("test_memcard_forms: ok\n");
     return 0;
 }
