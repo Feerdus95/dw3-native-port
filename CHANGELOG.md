@@ -4,7 +4,8 @@
 
 - **Fixed**: switching a Digimon's Card Battle attacks on or off from the menu during a fight now takes effect after the fight.
 - **Fixed**: with dynamic impacts, a physical technique with an element now shows its advantage only against a low resistance, and
-  shows the disadvantage against a high one. Counterattacks show both too. Only the drawing changes, not the damage.
+  shows the disadvantage against a high one. Counterattacks show both too, and a magic one no longer looks weak
+  for a difference of a few points. Only the drawing changes, not the damage.
 - **Fixed**: closing the launcher while it makes the Card Battle attacks no longer leaves its window frozen.
 - **Battle rules, one choice of four** (Battle tab and the launcher; `rules`, read when the game starts): Default, Rebalance,
   Default + elements and Rebalance + elements. It takes the place of the `extra_elements` switch, which an older `native.ini`
