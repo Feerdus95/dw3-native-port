@@ -1,0 +1,18 @@
+--- a/src/battle/battle_mode/shot_camera.c	2026-12-31 17:47:53.651566400 -0300
++++ b/src/battle/battle_mode/shot_camera.c	2026-12-31 17:47:49.899396300 -0300
+@@ -22,7 +22,7 @@
+     task->models->get(task->models, 0)->layers[0].enabled = 1;
+     task->models->get(task->models, 0x10)->layers[0].enabled = 1;
+     if (FIGHTSTG_cameraShots[task->list][++task->shot].time == -1) {
+-        task->list = FIGHTSTG_nextShotLists[task->list][RANDOM.next() % 3];
++        task->list = FIGHTSTG_nextShotLists[task->list][VISUAL_RANDOM() % 3];
+         task->shot = 0;
+     }
+     task->time = FIGHTSTG_cameraShots[task->list][task->shot].time;
+@@ -222,4 +222,4 @@
+ /* Starts the camera that plays lists of shots (FIGHTSTG_updateShotCamera) */
+ ShotCamera *FIGHTSTG_createShotCamera(void) {
+     return createTask(FIGHTSTG_updateShotCamera, sizeof(ShotCamera), 0);
+-}
++}
+\ No newline at end of file

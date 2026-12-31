@@ -1,5 +1,14 @@
---- a/src/cardgame/card_battle/sprites.c
-+++ b/src/cardgame/card_battle/sprites.c
+--- a/src/cardgame/card_battle/sprites.c	2026-12-31 17:48:13.715231800 -0300
++++ b/src/cardgame/card_battle/sprites.c	2026-12-31 17:48:09.958132000 -0300
+@@ -154,7 +154,7 @@
+     s32 done;
+ 
+     sprite->x = sprite->startX + CARDGAME_jitterOffsets[sprite->time & 7];
+-    sprite->y = sprite->startY + CARDGAME_jitterOffsets[RANDOM.next() & 7];
++    sprite->y = sprite->startY + CARDGAME_jitterOffsets[VISUAL_RANDOM() & 7];
+     done = 0;
+     sprite->scaleY = 0x1000 - rsin((sprite->time << 12) / 24) / 8;
+     sprite->time += GFX.funcs.getFrameTime();
 @@ -493,9 +493,58 @@
      }
  }
@@ -97,3 +106,10 @@
  }
  
  /* Animates the sprites, then draws them: the moving ones first */
+@@ -589,4 +654,4 @@
+             }
+         }
+     }
+-}
++}
+\ No newline at end of file

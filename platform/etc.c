@@ -140,7 +140,7 @@ static void vblank(void) {
         s_ff_tick = 0;
         if (s_next_ns == 0 || now > s_next_ns + 100000000ull) {
             s_next_ns = now; /* first one, or we fell behind (debugger): don't catch up */
-        } else if (now < s_next_ns) {
+        } else if (now < s_next_ns && !trace_on()) {
             perf_begin(PF_WAIT);
             SDL_DelayPrecise(s_next_ns - now);
             perf_end(PF_WAIT);
@@ -207,6 +207,7 @@ static void vblank(void) {
    vsync once it runs, with nothing on the stack but main and drawFrame */
 void native_wait_vblank(void) {
     vblank();
+    trace_frame();
     state_frame();
 }
 

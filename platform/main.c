@@ -104,9 +104,10 @@ static int log_bits(const char *names) {
 /* data_only: just the data folder, before the game's tables are filled in */
 static void read_ini(int data_only) {
     char path[1100], line[1200], key[32], value[1100], theme[32] = "";
+    const char *own = getenv("DW3_INI"); /* tools/replay.py: the options of its runs, not the player's */
     FILE *f;
 
-    snprintf(path, sizeof path, "%snative.ini", SDL_GetBasePath());
+    snprintf(path, sizeof path, own != NULL ? "%s" : "%snative.ini", own != NULL ? own : SDL_GetBasePath());
     if ((f = fopen(path, "r")) == NULL) {
         return;
     }
@@ -142,6 +143,8 @@ static void read_ini(int data_only) {
             g_debug = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "perf") == 0) {
             g_perf = atoi(value) != 0;
+        } else if (SDL_strcasecmp(key, "visual_random") == 0) {
+            g_visual_random = atoi(value) != 0;
         } else if (SDL_strcasecmp(key, "log") == 0) {
             g_log = log_bits(value);
         } else if (SDL_strcasecmp(key, "f3d_scale") == 0) {
@@ -339,6 +342,9 @@ int main(int argc, char **argv) {
     }
     if (argc == 3 && SDL_strcmp(argv[1], "--menu-shot") == 0) {
         return menu_shot(argv[2]);
+    }
+    if (getenv("DW3_CARD") != NULL) { /* another card than the player's, for a run that may save (tools/replay.py) */
+        g_card_base = getenv("DW3_CARD");
     }
     perf_log_start();
     perf_mark("the options, the mods and the game's tables read");

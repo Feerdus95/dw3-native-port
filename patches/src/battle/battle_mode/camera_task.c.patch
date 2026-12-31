@@ -1,0 +1,18 @@
+--- a/src/battle/battle_mode/camera_task.c	2026-12-31 17:48:03.168308500 -0300
++++ b/src/battle/battle_mode/camera_task.c	2026-12-31 17:47:59.651453600 -0300
+@@ -25,7 +25,7 @@
+     case 0:
+     default:
+         task->nextState(task);
+-        task->list = RANDOM.next() & 3;
++        task->list = VISUAL_RANDOM() & 3;
+         if (task->list == 3) {
+             task->list = 0;
+         }
+@@ -100,4 +100,4 @@
+ CameraShots *FIGHTSTG_startCameraShots(void) {
+     return createTask(FIGHTSTG_updateCameraShots, sizeof(CameraShots), 0);
+ }
+-#endif
++#endif
+\ No newline at end of file

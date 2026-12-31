@@ -1,0 +1,27 @@
+--- a/src/menus/title/background.c	2026-12-31 17:48:23.561413700 -0300
++++ b/src/menus/title/background.c	2026-12-31 17:48:19.830498400 -0300
+@@ -107,13 +107,13 @@
+             task->anims[5].index = 0;
+             task->anims[5].timer = STDWTITL_backgroundAnim5[0].duration;
+             task->anims[6].index = 0;
+-            task->anims[6].timer = STDWTITL_backgroundAnim6[0].duration + RANDOM.next() % 300;
++            task->anims[6].timer = STDWTITL_backgroundAnim6[0].duration + VISUAL_RANDOM() % 300;
+             task->anims[7].index = 0;
+-            task->anims[7].timer = STDWTITL_backgroundAnim7[0].duration + RANDOM.next() % 240;
+-            i = RANDOM.next() % 3;
++            task->anims[7].timer = STDWTITL_backgroundAnim7[0].duration + VISUAL_RANDOM() % 240;
++            i = VISUAL_RANDOM() % 3;
+             task->pos6.x = STDWTITL_background6Positions[i].x;
+             task->pos6.y = STDWTITL_background6Positions[i].y;
+-            i = RANDOM.next() % 5;
++            i = VISUAL_RANDOM() % 5;
+             task->pos7.x = STDWTITL_background7Positions[i].x;
+             task->pos7.y = STDWTITL_background7Positions[i].y;
+             task->setSubstate(task, 1);
+@@ -144,4 +144,4 @@
+     task->depth = 2;
+     task->skip = skip;
+     return task;
+-}
++}
+\ No newline at end of file

@@ -428,6 +428,11 @@ rando_bits = 100
 # (saves/quick.state, only for this same build)
 debug = 0
 
+# 1: what is only seen (the fighters' blinks, the battle's camera shots, the cards' shaking, the title's background) takes its random
+# numbers from a sequence of its own, so it no longer moves the one the fights roll with. The odds are the same; for comparing runs
+# (tools/replay.py)
+visual_random = 0
+
 # Logs to the console, per subsystem: cd, snd, pad, mc, ovl, gpu or all
 # (also the DW3_LOG environment variable)
 log =

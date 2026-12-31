@@ -9,6 +9,7 @@
 #include <stdint.h>
 #include <string.h>
 #include "platform.h"
+#include "ui_game.h"
 #include "options.h"
 
 int LoadImage(RECT *r, uint32_t *p); /* gpu.c */
@@ -175,7 +176,7 @@ const void *native_cnty_bank(const void *bank) {
     if (in == NULL) {
         return bank;
     }
-    bob = (int)(SDL_GetTicks() / BOB_MS % 2);
+    bob = (int)(ui_ticks() / BOB_MS % 2);
     key = s_top * 2 + bob;
     if (bank == s_from && key == s_built) {
         return out;

@@ -63,6 +63,8 @@ void perf_enter(double ms) {}
 void perf_reset(void) {}
 void native_effects_warm(void) {}
 void state_frame(void) {}
+int trace_on(void) { return 0; }
+void trace_frame(void) {}
 int getMode(void) { return 0; }
 int native_vram_keep(char *note, int size) { return 0; }
 void native_note(const char *line) {}

@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Fixed**: a save that can't be written (a full disk, a read-only folder, an antivirus) no longer says "Saved". The game shows
+  "Cannot access MEMORY CARD" and the save that was there stays as it was, with its extra forms
+- **Fixed**: a memory card file that is cut short or damaged is copied to `saves/<card>.damaged.mcd` before the game formats it.
+  Until now accepting the format lost it
+- **Fixed**: a damaged save is told apart from a good one in all but 1 case in 256; the original let 1 in 10 through
+- **Changed**: a save is written before its summary and is on the disk before it replaces the old one, so a crash or a power cut
+  leaves one whole save. The card's format is the same
+- **Fixed**: when the game's memory is full (big models or stages from mods) it says so, and what fills it, where it used to crash.
+  A rare case that broke the memory's list is fixed too
+- **For developers**: `tools/replay.py` plays the same input on two builds and says at which frame their state or their picture
+  first differs. `visual_random = 1` in `native.ini` gives what is only seen (blinks, battle camera shots) random numbers of its own
+
 ## v3.0.1
 
 - **Fixed**: leaving a field by its right edge no longer paints thin lines over the fonts and icons, which stayed wrong in the

@@ -384,6 +384,8 @@ int native_disk_file(int fid); /* files.c: data/mods/<fid>.bin or the disc's is 
 #define SAVED __attribute__((section(".data$dw3g1")))
 void state_key(int key);  /* a debug key (SDL keycode), from pump_events */
 void state_frame(void);   /* at the frame's end (native_wait_vblank): runs what the keys asked */
+int trace_on(void);       /* DW3_TRACE: the run is compared with another (trace.c) */
+void trace_frame(void);   /* at the frame's end too */
 int movie_playing(void);  /* movie.c */
 extern int g_render_sounds; /* --render-sounds: a hidden window, the sounds rendered to WAV files, then exit (soundrender.c) */
 int native_render_parse(const char *dir, const char *list); /* the indexes to render; 0 when none */

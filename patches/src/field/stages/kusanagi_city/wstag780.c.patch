@@ -1,0 +1,31 @@
+--- a/src/field/stages/kusanagi_city/wstag780.c	2026-12-31 17:48:34.380179300 -0300
++++ b/src/field/stages/kusanagi_city/wstag780.c	2026-12-31 17:48:30.799880700 -0300
+@@ -187,8 +187,8 @@
+     default:
+         task->x = updateEffectSpots[task->key1].x;
+         task->y = updateEffectSpots[task->key1].y;
+-        task->anim.index = RANDOM.next() & 1;
+-        task->anim.timer = RANDOM.next() % 3 + 2;
++        task->anim.index = VISUAL_RANDOM() & 1;
++        task->anim.timer = VISUAL_RANDOM() % 3 + 2;
+         task->frame = 0;
+         task->nextState(task);
+         break;
+@@ -316,7 +316,7 @@
+     s32 animB;
+ 
+     if (task->spawnA) {
+-        animA = RANDOM.next() & 1;
++        animA = VISUAL_RANDOM() & 1;
+         if (children[0] == NULL) {
+             children[0] = createFlyer(0, 0, 0, animA);
+         }
+@@ -325,7 +325,7 @@
+         }
+     }
+     if (task->spawnB) {
+-        animB = RANDOM.next() & 1;
++        animB = VISUAL_RANDOM() & 1;
+         if (children[0] == NULL) {
+             children[0] = createFlyer(0, 0, 1, 0);
+         }
