@@ -1,0 +1,33 @@
+--- a/src/engine/file/decompressor.c
++++ b/src/engine/file/decompressor.c
+@@ -9,12 +9,30 @@
+     task->bufferSize = 0;
+ }
+ 
++#ifdef NATIVE
++/* native.h */
++s32 native_rlen_size(const void *packed) {
++    const u8 *src = (const u8 *)packed + 8;
++    s32 size = 0;
++
++    while (*src != 0) {
++        size += *src & 0x7F;
++        src += *src & 0x80 ? 2 : *src + 1;
++    }
++    return size > ((const s32 *)packed)[1] ? size : ((const s32 *)packed)[1];
++}
++#endif
++
+ /* Points the decompressor at data, which is RLEN-packed or plain */
+ void decompressorSetData(Decompressor *task, s32 *data) {
+     task->data = data;
+     if (data[0] == RLEN_MAGIC) {
+         task->compressed = 1;
++#ifdef NATIVE
++        task->size = native_rlen_size(data);
++#else
+         task->size = data[1];
++#endif
+     } else {
+         task->compressed = 0;
+         task->size = 0;

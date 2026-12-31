@@ -1,6 +1,56 @@
 --- a/src/battle/battle_mode/model_mesh.c
 +++ b/src/battle/battle_mode/model_mesh.c
-@@ -288,6 +288,562 @@
+@@ -181,6 +181,38 @@
+     }
+ }
+ 
++#ifdef NATIVE
++/* Room for the motion that starts at STEP, whatever its length (it stays the model's until it ends) */
++static void nativeKeyframeRoom(Model *model, MotionStep *step) {
++    s32 total = 2; /* setMotion starts at keyframe 1, also in a motion of one */
++    s32 last = 0;
++
++    for (; step->index != 0x7FFF; step++) {
++        total += step->count == 0 ? 1 : step->count;
++        if (step->endFrame != 0 && step->frame + step->count > last) {
++            last = step->frame + step->count;
++        }
++        if (step->count == 0) {
++            break;
++        }
++    }
++    if (last > 0x8000) {
++        native_limit("frames in a model's motions: the later ones aren't shown right", 0x8000);
++    }
++    if (total <= model->nativeRoom) {
++        return;
++    }
++    if (model->nativeGrown != NULL) {
++        HEAP.free(model->nativeGrown);
++    }
++    model->nativeGrown = HEAP.alloc(3 * total * sizeof(u16), 2);
++    model->nativeRoom = total;
++    model->keyframes = model->nativeGrown;
++    model->blendTargets = model->nativeGrown + total;
++    model->blendSources = model->nativeGrown + 2 * total;
++}
++#endif
++
+ /* Model.setMotion: lays out the motion's keyframes */
+ void FIGHTSTG_setMotion(Model *model, s32 motion, s32 restart) {
+     MotionStep *step;
+@@ -198,6 +230,10 @@
+     model->motionDone = 0;
+     model->toIdle = 0;
+     step = FILE_CACHE.getArchiveEntry(motion - 1, FILE_CACHE.getEntry(model->motionFile));
++#ifdef NATIVE
++    nativeKeyframeRoom(model, step);
++    step = FILE_CACHE.getArchiveEntry(motion - 1, FILE_CACHE.getEntry(model->motionFile)); /* (the room may have moved the file) */
++#endif
+     count = 0;
+     while (step->index != 0x7FFF) {
+         n = step->count;
+@@ -288,6 +324,562 @@
      }
  }
  
@@ -563,7 +613,7 @@
  /* The model's task: loads its textures and makes its meshes and face, then
     each frame follows its control's motion, steps and poses it, places the
     root at the control's position, builds each bone's matrices (a bone scaled
-@@ -314,6 +870,9 @@
+@@ -314,6 +906,9 @@
              initTimLoader(&loader);
              loader.setImagePos(model->texPos.x, model->texPos.y);
              loader.loadArchive(FILE_CACHE.getEntry(model->texFile));
@@ -573,7 +623,7 @@
          }
          for (b = 0, linked = model->bones; b < model->boneCount; b++, linked++) {
              if (b != 0) {
-@@ -357,13 +916,60 @@
+@@ -357,13 +952,60 @@
              break;
          }
          FIGHTSTG_stepMotion(model);
@@ -634,7 +684,7 @@
          for (i = 0, bone = model->bones; i < model->boneCount; i++, bone++) {
              scale.vx = bone->scale.vx;
              scale.vy = bone->scale.vy;
-@@ -377,9 +983,43 @@
+@@ -377,9 +1019,43 @@
                  bone->local.t[0] = bone->pos.vx;
                  bone->local.t[1] = bone->pos.vy;
                  bone->local.t[2] = bone->pos.vz;
@@ -663,8 +713,8 @@
 +
 +            for (d = 1; d < model->boneCount; d++) {
 +                children[d + 1]->nativeShadow = fighter;
-             }
-         }
++            }
++        }
 +        if (nativeSkinDraw(model, children)) {
 +            break;
 +        }
@@ -672,34 +722,42 @@
 +            scale.vx = scale.vy = scale.vz = model->nativeSize;
 +            for (d = 1; d < model->boneCount; d++) {
 +                ScaleMatrix(&model->bones[d].world, &scale); /* after all are placed */
-+            }
-+        }
+             }
+         }
 +#endif
          for (j = 0; j < 2; j++) {
              if (model->control->layers[j].enabled) {
                  for (d = 0, drawn = model->bones; d < model->boneCount; d++, drawn++) {
-@@ -397,6 +1037,9 @@
+@@ -397,6 +1073,12 @@
      case TASK_DONE:
          break;
      case TASK_KILL:
 +#ifdef NATIVE
 +        nativeSkinFree(model);
++        if (model->nativeGrown != NULL) {
++            HEAP.free(model->nativeGrown);
++        }
 +#endif
          if (model->bones != NULL) {
              HEAP.free(model->bones);
          }
-@@ -461,6 +1104,10 @@
+@@ -461,6 +1143,15 @@
      model->hasIdle = hasIdle;
      model->texPos = texPos;
      model->texFile = *entry++;
 +#ifdef NATIVE
 +    model->nativeTint = 0;
 +    model->nativeSize = 0x1000;
++    model->nativeGrown = NULL;
++    model->nativeRoom = NATIVE_KEYFRAMES;
++    model->keyframes = model->nativeFrames[0];
++    model->blendTargets = model->nativeFrames[1];
++    model->blendSources = model->nativeFrames[2];
 +#endif
      if (model->texFile != 0) {
          model->texFile |= high;
      }
-@@ -484,6 +1131,9 @@
+@@ -484,6 +1175,9 @@
          model->bones[i].file = *entry++ | high;
          model->bones[i].keyFile = *entry++ | high;
      }
@@ -709,7 +767,7 @@
      model->setMotion = FIGHTSTG_setMotion;
      model->isMotionDone = FIGHTSTG_isMotionDone;
      model->setColor = FIGHTSTG_setModelColor;
-@@ -536,6 +1186,134 @@
+@@ -536,6 +1230,134 @@
      }
  }
  
@@ -844,7 +902,7 @@
  /* The screen positions of a Mesh's vertices and their depths in the layer's
     ordering table */
  void FIGHTSTG_projectMesh(Mesh *mesh, Layer *layer) {
-@@ -599,9 +1377,15 @@
+@@ -599,9 +1421,15 @@
          }
          *(s32 *)&state->prim.gt4->x3 = state->sxy[3];
          *(u16 *)&state->prim.gt4->u3 = *(u16 *)state->uv[3];
@@ -860,7 +918,7 @@
          setPolyGT3(state->prim.gt3);
          if (state->abr) {
              setSemiTrans(state->prim.gt3, 1);
-@@ -629,9 +1413,15 @@
+@@ -629,9 +1457,15 @@
          }
          *(s32 *)&state->prim.ft4->x3 = state->sxy[3];
          *(u16 *)&state->prim.ft4->u3 = *(u16 *)state->uv[3];
@@ -876,7 +934,7 @@
          setPolyFT3(state->prim.ft3);
          if (state->abr) {
              setSemiTrans(state->prim.ft3, 1);
-@@ -641,6 +1431,11 @@
+@@ -641,6 +1475,11 @@
      }
  }
  
@@ -888,7 +946,7 @@
  /* Whether a Mesh may be on screen: the screen positions of the 9 points of
     its bounds against the layer's clip, 64 pixels bigger each way;
     noBoundsCheck skips the check. The match depends on the + 128s kept in w
-@@ -662,6 +1457,12 @@
+@@ -662,6 +1501,12 @@
      if (mesh->noBoundsCheck != 0) {
          return 1;
      }
@@ -901,7 +959,7 @@
      corner = mesh->bounds;
      left = 0;
      right = 0;
-@@ -706,6 +1507,15 @@
+@@ -706,6 +1551,15 @@
      tp = state->cmd[6];
      state->clut = getClut(cx, cy);
      state->tpage = getTPage(tp, state->abr ? state->abr - 1 : 0, x + (state->cmd[2] << 6), y);
@@ -917,7 +975,7 @@
      state->cmd += 7;
  }
  
-@@ -736,12 +1546,28 @@
+@@ -736,12 +1590,28 @@
          if (state->quad) {
              state->sxy[3] = state->screen[i3];
          }
@@ -946,7 +1004,7 @@
              if (state->sxy[0] == state->sxy[1] || state->sxy[0] == state->sxy[2] ||
                  state->sxy[1] == state->sxy[2]) {
                  break;
-@@ -754,6 +1580,9 @@
+@@ -754,6 +1624,9 @@
              if (opz <= 0) {
                  break;
              }
@@ -956,7 +1014,7 @@
              if (state->lit) {
                  p = state->cmd + (state->quad + 3);
                  state->colors[0] = state->normalColors[p[0]];
-@@ -812,6 +1641,123 @@
+@@ -812,6 +1685,123 @@
     (drawMeshPolygons). The match depends on the mesh coming in as a void *,
     on the ?: for q and on each polygon's checks and drawing being a
     do-while (0) with breaks (both in drawMeshPolygons). */
@@ -1080,7 +1138,7 @@
  void FIGHTSTG_drawMesh(void *arg, Layer *layer) {
      Mesh *mesh = arg;
      MATRIX m;
-@@ -820,13 +1766,57 @@
+@@ -820,13 +1810,57 @@
      s32 hi;
      s32 lo;
  
@@ -1138,7 +1196,7 @@
      FIGHTSTG_lightMesh(mesh);
      state.cmd = mesh->commands;
      state.texPos = mesh->texPos;
-@@ -891,6 +1881,13 @@
+@@ -891,6 +1925,13 @@
          }
      }
      GFX.funcs.setPrim(state.prim.ptr);
@@ -1152,7 +1210,7 @@
  }
  
  /* A primitive tag's word with its address replaced: the top byte of tag and
-@@ -916,6 +1913,11 @@
+@@ -916,6 +1957,11 @@
      s32 n;
      u_long tag;
  
@@ -1164,7 +1222,7 @@
      gte_CompMatrix(&GsWSMATRIX, &mesh->matrix, &m);
      gte_SetRotMatrix(&m);
      gte_SetTransMatrix(&m);
-@@ -1069,6 +2071,9 @@
+@@ -1069,6 +2115,9 @@
      mesh->texPos = texPos;
      mesh->draw = FIGHTSTG_queueMeshDraw;
      mesh->drawWireframe = FIGHTSTG_queueMeshWireframe;

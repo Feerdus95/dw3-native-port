@@ -1,0 +1,48 @@
+--- a/src/engine/gfx/tim_loader.c
++++ b/src/engine/gfx/tim_loader.c
+@@ -59,12 +59,22 @@
+     TIM_LOADER->h = image.h;
+ }
+ 
++#ifdef NATIVE
++void *malloc(__SIZE_TYPE__ size);
++void free(void *ptr);
++void *native_must(void *p, const char *what);
++#endif
++
+ /*
+  * TIM loader method: loads every TIM of an archive side by side, 0x40 halfwords apart, unpacking
+  * the RLEN ones
+  */
+ void timLoaderLoadArchive(void *archive) {
++#ifdef NATIVE
++    u8 *buf = NULL; /* each picture's own size, outside the game's memory; bufferSize goes unread */
++#else
+     u8 *buf = HEAP.alloc(TIM_LOADER->bufferSize, MEM_MODE);
++#endif
+     s32 i;
+     s32 compressed;
+     u8 *data;
+@@ -84,6 +94,10 @@
+         compressed = *(u32 *)src == RLEN_MAGIC; /* the entry's first word */
+         dst = data;
+         if (compressed) {
++#ifdef NATIVE
++            free(buf);
++            buf = native_must(malloc(native_rlen_size(src) + 1), "a packed picture");
++#endif
+             dst = buf;
+             src += 8;
+             while ((c = *src) != 0) {
+@@ -107,7 +121,11 @@
+         DrawSync(0);
+         TIM_LOADER->imageX += 0x40;
+     }
++#ifdef NATIVE
++    free(buf);
++#else
+     HEAP.free(buf);
++#endif
+ }
+ 
+ /* TIM loader method: the buffer that RLEN TIMs are unpacked to */

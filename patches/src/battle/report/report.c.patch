@@ -119,7 +119,7 @@
          }
      } else if (PAD_PRESSED(PAD_CROSS)) {
          children->message->showPage(children->message);
-@@ -118,9 +198,18 @@
+@@ -118,9 +198,16 @@
  
      stats = GAME.funcs.getPartnerStats(GAME.funcs.getPartyMember(BATTLE_RESULT.member));
      money = STFGTREP_rewards[BATTLE_RESULT.battle].money;
@@ -127,9 +127,7 @@
 +    money = native_rate(native_rando_rate(money, g_rando_bits), g_bit_rate); /* bit_rate, before the BIT Adapter's fifth */
 +    money = native_percent(money, native_tamer(NTS_BATTLE_BIT) + native_min(3 * native_tamer_streak(), native_tamer(NTS_STREAK)));
 +    native_tamer_won();
-+    if (stats->equip[4] == 0x142 || stats->equip[5] == 0x142) {
-+        money += money / 5;
-+    }
++    money += money / 100 * native_worn(stats->equip, NAE_BITS) + money % 100 * native_worn(stats->equip, NAE_BITS) / 100;
 +#else
      if (stats->equip[4] == 0x142 || stats->equip[5] == 0x142) {
          money += STFGTREP_rewards[BATTLE_RESULT.battle].money / 5;
@@ -138,7 +136,7 @@
      children->message->setString(children->message, FILE_CACHE.load(TEXT_FILE(TEXT_FIGHT_REPORT)), 10);
      children->message->setNumber(children->message, 1, money);
      children->message->setTypeDelay(children->message, 6);
-@@ -150,6 +239,39 @@
+@@ -150,6 +237,39 @@
      }
  }
  
@@ -178,7 +176,7 @@
  /* Starts fading the screen and the footer out and hides the message */
  static inline void startFadeOut(FightReport *report, FightReportChildren *children) {
      children->fade = STFGTREP_createFader();
-@@ -246,13 +368,31 @@
+@@ -246,13 +366,31 @@
                  break;
              case 1:
                  report->substate = 0x32;
@@ -210,7 +208,7 @@
          startFadeOut(report, children);
          break;
      case 0x33:
-@@ -283,6 +423,22 @@
+@@ -283,6 +421,22 @@
      }
  }
  
@@ -233,7 +231,7 @@
  /* The report's main task: loads the files, shares the battle's exp among the
     partners who fought and creates their panels */
  void STFGTREP_updateReport(FightReport *report, FightReportChildren *children) {
-@@ -290,6 +446,9 @@
+@@ -290,6 +444,9 @@
      s32 exp;
      s32 i;
      s32 j;
@@ -243,7 +241,7 @@
  
      switch (report->state) {
      case TASK_INIT:
-@@ -297,7 +456,13 @@
+@@ -297,7 +454,13 @@
          switch (report->substate) {
          case 0:
          default:
@@ -257,7 +255,7 @@
              report->substate++;
              break;
          case 1:
-@@ -322,6 +487,10 @@
+@@ -322,6 +485,10 @@
                      }
                  }
              }
@@ -268,7 +266,7 @@
              switch (fought) {
              case 1:
              default:
-@@ -334,20 +503,65 @@
+@@ -334,20 +501,65 @@
                  exp = STFGTREP_rewards[BATTLE_RESULT.battle].exp / 3;
                  break;
              }

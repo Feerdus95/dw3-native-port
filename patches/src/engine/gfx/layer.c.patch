@@ -14,3 +14,27 @@
  }
  
  /* Layer method: frees its OTs and draw callbacks, once the GPU is done with them */
+@@ -317,6 +324,11 @@
+         }
+         layer->callbackCount++;
+     }
++#ifdef NATIVE
++    else if (layer->callbackCap != 0) {
++        native_limit("draw callbacks in a layer: the rest aren't drawn", layer->callbackCap);
++    }
++#endif
+ }
+ 
+ /* Layer method: adds a draw callback at the end of the list */
+@@ -335,6 +347,11 @@
+         }
+         layer->callbackCount++;
+     }
++#ifdef NATIVE
++    else if (layer->callbackCap != 0) {
++        native_limit("draw callbacks in a layer: the rest aren't drawn", layer->callbackCap);
++    }
++#endif
+ }
+ 
+ /* Layer method: runs the draw callbacks in order, then empties the list */

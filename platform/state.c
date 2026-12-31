@@ -30,10 +30,16 @@ void loadFont(void);    /* main/text/font.c */
 #define MODE_SOUND_TEST 0x800     /* SOUNDTST */
 #define MODE_VIBRATION_TEST 0x900 /* SHOCKTST */
 
+uint32_t native_code_crc(void); /* fill.c */
+
 typedef struct {
     char magic[4];
-    uint32_t begin, size, heap; /* where and how big: the exe's fingerprint */
+    uint32_t version;           /* STATE_VERSION */
+    uint32_t begin, size, heap; /* where and how big the variables are */
+    uint32_t code;              /* and the exe's code: the state has its functions' addresses */
 } Header;
+
+#define STATE_VERSION 2 /* goes up with the parts below */
 
 static int s_key;
 
@@ -73,14 +79,17 @@ typedef struct {
     size_t n;
 } Part;
 
+#define PARTS 6
+
 /* The parts, in file order */
-static int parts(Part list[5]) {
+static int parts(Part list[PARTS]) {
     list[0] = (Part){game_vars_begin, (size_t)(ovl_sub_end - game_vars_begin)};
     list[1] = (Part){HEAP_BASE, NATIVE_HEAP_SIZE};
     list[2] = (Part){OVERLAY_VRAM, 512 * 1024};
     list[3] = (Part){STAGE_VRAM, 512 * 1024};
     list[4] = (Part){g_vram, VRAM_W * VRAM_H * 2};
-    return 5;
+    list[5] = (Part){native_sound_heads, sizeof native_sound_heads};
+    return PARTS;
 }
 
 static void state_path(char *path, size_t n) {
@@ -88,8 +97,8 @@ static void state_path(char *path, size_t n) {
 }
 
 static Header header(void) {
-    Header h = {{'D', 'W', '3', 'S'}, (uint32_t)(uintptr_t)game_vars_begin,
-                (uint32_t)(ovl_sub_end - game_vars_begin), NATIVE_HEAP_SIZE};
+    Header h = {{'D', 'W', '3', 'S'}, STATE_VERSION, (uint32_t)(uintptr_t)game_vars_begin,
+                (uint32_t)(ovl_sub_end - game_vars_begin), NATIVE_HEAP_SIZE, native_code_crc()};
 
     return h;
 }
@@ -97,7 +106,7 @@ static Header header(void) {
 static void save_state(void) {
     char path[1200], tmp[1210];
     Header h = header();
-    Part list[5];
+    Part list[PARTS];
     int i, n = parts(list);
     FILE *f;
     int ok;
@@ -125,7 +134,7 @@ static void save_state(void) {
 static void load_state(void) {
     char path[1200];
     Header h, want = header();
-    Part list[5];
+    Part list[PARTS];
     int i, n = parts(list);
     FILE *f;
     long size = sizeof h;

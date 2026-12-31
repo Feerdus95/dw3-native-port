@@ -21,7 +21,7 @@
      if (draw) {
          s32 j;
  
-@@ -71,13 +78,27 @@
+@@ -71,13 +78,30 @@
      DrawSync(0);
      FLIP_PENDING = 1;
      while (*(volatile s32 *)&FLIP_PENDING != 0) {
@@ -45,11 +45,14 @@
          }
 +#ifdef NATIVE
 +        native_tween_end();
++        if ((u8 *)GFX.prim - (u8 *)GFX.primBufs[GFX.buffer] > GFX.primBufSize) {
++            native_limit("bytes of polygons in a frame: they ran over other memory", GFX.primBufSize);
++        }
 +#endif
      }
      GFX.buffer = GFX.buffer == 0;
  #if PAL_VIDEO
-@@ -130,7 +151,12 @@
+@@ -130,7 +154,12 @@
                  i--;
              }
          }

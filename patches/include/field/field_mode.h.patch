@@ -15,7 +15,19 @@
  } EventChildren;
  
  /* --- script.c --- */
-@@ -894,6 +901,9 @@
+@@ -723,7 +730,11 @@
+     /* 0x14 */ Task *banner; /* FIELDSTG_createBanner's */
+     /* 0x18 */ struct Actor *actors[4]; /* the player and the partners */
+     /* 0x28 */ struct Camera *camera;
++#ifdef NATIVE
++    struct Actor *npcs[NATIVE_FIELD_NPCS]; /* the PSX's 15 */
++#else
+     /* 0x2C */ struct Actor *npcs[15]; /* FieldState.actors's other characters */
++#endif
+     /* 0x68 */ struct Triggers *triggers; /* FIELDSTG_createTriggers's */
+     /* 0x6C */ Task *stage; /* FieldState.stageInit's */
+     /* 0x70 */ struct MapStreamer *mapStreamer; /* FIELDSTG_createMapStreamer's */
+@@ -894,6 +905,9 @@
  /* actor_control.c */
  s32 FIELDSTG_checkFlightProbe(Actor *actor, s32 x, s32 y, Vec2 offset);
  s32 FIELDSTG_checkFlightProbes(Actor *actor);
@@ -25,3 +37,16 @@
  void FIELDSTG_moveByPad(Actor *actor, s32 pad);
  Actor *FIELDSTG_findActorAt(Vec2 *pos);
  s32 FIELDSTG_talkToActorAt(Actor *actor, Vec2 *pos);
+@@ -1054,7 +1068,12 @@
+ extern Vec2 FIELDSTG_tiles[TRANSITION_COLUMNS][TRANSITION_ROWS]; /* FIELDSTG_playBattleTransition's */
+ extern s32 FIELDSTG_battleFileStep; /* FIELDSTG_playBattleTransition's: 0 and 1 wait for the CD, 2 the battle's files are asked for */
+ extern RECT FIELDSTG_screenRect;
++#ifdef NATIVE
++#define NATIVE_FIELD_BOXES (NATIVE_FIELD_NPCS + 16) /* the events' own characters too */
++extern Box FIELDSTG_boxes[NATIVE_FIELD_BOXES];
++#else
+ extern Box FIELDSTG_boxes[20]; /* the characters' boxes (FIELDSTG_isTileFree) */
++#endif
+ extern s32 FIELDSTG_boxCount; /* and their number */
+ 
+ /* Starts a battle: its fight stage, its music and its encounter */

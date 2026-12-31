@@ -1,0 +1,15 @@
+--- a/src/field/field_mode/map.c
++++ b/src/field/field_mode/map.c
+@@ -110,6 +110,12 @@
+         for (i = 0; actor != NULL; i++) {
+             s32 width = actor->halfWidth;
+ 
++#ifdef NATIVE
++            if (i == NATIVE_FIELD_BOXES) {
++                native_limit("characters that block the way: the rest are walked through", NATIVE_FIELD_BOXES);
++                break;
++            }
++#endif
+             FIELDSTG_boxes[i].left = actor->tile.x - width;
+             FIELDSTG_boxes[i].right = actor->tile.x + width;
+             width /= 2;

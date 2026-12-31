@@ -298,6 +298,8 @@ struct Json;
 int native_script_compile(struct Json *root, short *out, char *err, int errsz); /* a script mod's commands as the game's words (scriptmod.c) */
 void native_scripts_scan(void);
 int native_scripts_check(void); /* --check-mods: lists the script files, returns how many are rejected */
+int native_equipment_load(int tell); /* data/mods/equipment into the game's items (equipment.c); with TELL listed for --check-mods. How many are rejected */
+void native_equipment_dump(void); /* --dump-equipment */
 int native_species_check(void); /* --check-mods: lists data/mods/species, returns how many folders and entries are rejected (ui_digimon.c) */
 int native_species(int name_id, int *attribute, int *element, int *weak); /* the species mod's tags of a nameId, 1 when it has any */
 extern int g_custom_scripts; /* custom_scripts = 0: the game's own battle scripts (scriptmod.c) */

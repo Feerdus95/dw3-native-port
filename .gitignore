@@ -3,7 +3,7 @@ build-san/
 build-x64/
 build-test/
 dist/
-data/
+/data/
 saves/
 third_party/
 __pycache__/

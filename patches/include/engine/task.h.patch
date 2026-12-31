@@ -1,6 +1,18 @@
 --- a/include/engine/task.h
 +++ b/include/engine/task.h
-@@ -87,6 +87,14 @@
+@@ -64,7 +64,11 @@
+ } Task;
+ 
+ /* The tasks the registry holds at most */
++#ifdef NATIVE
++#define TASK_REGISTRY_SIZE 256
++#else
+ #define TASK_REGISTRY_SIZE 100
++#endif
+ 
+ /* Tasks created with an id, so that other code can find them */
+ typedef struct TaskRegistry {
+@@ -87,6 +91,14 @@
  void taskTickCounter(Task *task);
  void destroyTask(Task *task);
  void *createTaskWithId(void (*update)(), s32 size, s32 childrenSize, s32 id);

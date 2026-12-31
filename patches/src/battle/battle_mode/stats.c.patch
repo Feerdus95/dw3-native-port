@@ -57,14 +57,35 @@
          values = partner->equip;
          stats->family = GET_DIGIMON(fighter->id)->family;
          stats->damageBonus = fighter->charge;
-@@ -182,18 +211,40 @@
-                 } else if (values[i] == 0x96 || values[i] == 0xBF) {
+@@ -159,6 +188,23 @@
+         for (i = 0; i < 4; i++) {
+             if (i != 1 && values[i] > 0) {
+                 data = ITEM_FUNCS.get(values[i])->data.record;
++#ifdef NATIVE
++                /* the record's own effect: the ids below have it, and no other weapon does (tools/test_equipment_game.c) */
++                static const s8 STATUS[] = {-1, -1, HIT_POISON, HIT_PARALYSIS, HIT_CONFUSION, -1, HIT_KNOCK_OUT, -1, HIT_DRAIN};
++
++                if (!IS_WEAPON_TYPE(ITEM_FUNCS.get(values[i])->type)) {
++                    continue;
++                }
++                if (data->weapon.hitEffect == NWE_CRITICAL) {
++                    stats->criticalBonus = data->weapon.statusPower;
++                    found = 1;
++                    critWeapon = 1;
++                } else if (data->weapon.hitEffect < sizeof STATUS && STATUS[data->weapon.hitEffect] >= 0) {
++                    stats->statuses[STATUS[data->weapon.hitEffect]].chance = data->weapon.statusChance;
++                    stats->statuses[STATUS[data->weapon.hitEffect]].power = data->weapon.statusPower;
++                    found = 1;
++                }
++#else
+                 if (values[i] == 0x97) {
+                     stats->statuses[HIT_POISON].chance = data->weapon.statusChance;
+                     stats->statuses[HIT_POISON].power = data->weapon.statusPower;
+@@ -183,11 +229,34 @@
                      stats->criticalBonus = data->weapon.statusPower;
                      found = 1;
-+#ifdef NATIVE
-+                    critWeapon = 1;
-+#endif
                  }
++#endif
              }
          }
 +#ifdef NATIVE
@@ -77,28 +98,70 @@
              values = &partner->equip[4];
              for (i = 0; i < 2; i++) {
 +#ifdef NATIVE
-+                if (values[i] == 0x13C) {
++                switch (native_accessory_effect(values[i])) {
++                case NAE_TRIPLE_HIT:
 +                    if (!found) {
 +                        stats->tripleHit = 1;
 +                    }
-+                } else if (values[i] == 0x13D) {
++                    break;
++                case NAE_CRITICAL:
 +                    if (!critWeapon) {
-+                        data = ITEM_FUNCS.get(0x13D)->data.record;
-+                        stats->criticalBonus = data->acc.amount;
++                        stats->criticalBonus = native_accessory_power(values[i]);
 +                    }
-+                } else if (values[i] == 0x13E) {
++                    break;
++                case NAE_COUNTER:
++                    stats->counter = native_accessory_power(values[i]);
++                }
 +#else
                  if (values[i] == 0x13C) {
                      stats->tripleHit = 1;
                  } else if (values[i] == 0x13D) {
-                     data = ITEM_FUNCS.get(0x13D)->data.record;
-                     stats->criticalBonus = data->acc.amount;
-                 } else if (values[i] == 0x13E) {
-+#endif
+@@ -197,10 +266,38 @@
                      data = ITEM_FUNCS.get(0x13E)->data.record;
                      stats->counter = data->acc.amount;
                  }
-@@ -243,6 +294,28 @@
++#endif
+             }
+         }
+         values = &partner->equip[4];
+         for (i = 0; i < 2; i++) {
++#ifdef NATIVE
++            s32 power = native_accessory_power(values[i]);
++
++            switch (native_accessory_effect(values[i])) {
++            case NAE_ELEMENT:
++                stats->element = native_accessory_element(values[i]);
++                stats->elementPower = power;
++                break;
++            case NAE_DAMAGE_CUT:
++                stats->damageCut = power;
++                break;
++            case NAE_ACCURACY:
++                stats->accuracy += power;
++                break;
++            case NAE_EVASION:
++                stats->evasion += power;
++                break;
++            case NAE_RUN:
++                stats->runAwayBonus = power;
++                break;
++            case NAE_RUN_GUARD:
++                stats->runAwayGuard = 1;
++                break;
++            case NAE_STEAL:
++                stats->stealBonus = power;
++            }
++#else
+             if (values[i] >= 0x153 && values[i] <= 0x167) {
+                 data = ITEM_FUNCS.get(values[i])->data.record;
+                 if (values[i] < 0x156) {
+@@ -238,11 +335,34 @@
+                 data = ITEM_FUNCS.get(values[i])->data.record;
+                 stats->stealBonus = data->acc.amount;
+             }
++#endif
+         }
+     } else {
          fighter = &FIGHTSTG_battle.state.fighters[1][index];
          computeEnemyStats(stats, fighter, index);
      }

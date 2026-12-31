@@ -10,7 +10,24 @@
  } Mesh;
  
  /* A Mesh's drawing state while its drawer (FIGHTSTG_drawMesh) walks its command
-@@ -159,6 +162,10 @@
+@@ -152,13 +155,27 @@
+     /* 0x0098 */ s32 blend; /* how far, in 4096ths */
+     /* 0x009C */ s32 toIdle; /* the motion ends in the idle motion */
+     /* 0x00A0 */ s32 keyframeCount;
++#ifdef NATIVE
++#define NATIVE_KEYFRAMES 0x640 /* what a model has room for by itself; a longer motion takes its own (nativeGrown) */
++    u16 *keyframes; /* these three in nativeFrames, or in nativeGrown */
++    u16 *blendTargets;
++    u16 *blendSources;
++    u16 *nativeGrown;
++    s32 nativeRoom; /* keyframes each of the three holds */
++    u16 nativeFrames[3][NATIVE_KEYFRAMES];
++#else
+     /* 0x00A4 */ u16 keyframes[0x640];
+     /* 0x0D24 */ u16 blendTargets[0x640]; /* the frame a blending keyframe blends into */
+     /* 0x19A4 */ u16 blendSources[0x640]; /* and the one it blends from, 0xFFFF for the saved pose */
++#endif
+     /* 0x2624 */ void (*setMotion)(struct Model *model, s32 motion, s32 restart);
      /* 0x2628 */ s32 (*isMotionDone)(struct Model *model);
      /* 0x262C */ void (*setColor)(); /* (model, mode, color): its meshes' */
      /* 0x2630 */ void (*setBoneNoBoundsCheck)();
@@ -21,7 +38,7 @@
  } Model;
  
  /* A battle effect that is a model (FIGHTSTG_startEffectModel): FIGHTSTG_effectModels lists
-@@ -180,6 +187,11 @@
+@@ -180,6 +197,11 @@
      /* 0x64 */ SVECTOR rot;
      /* 0x6C */ Vec2 texPos;
      /* 0x74 */ ModelControl control;
@@ -33,7 +50,7 @@
  } EffectModel;
  
  /* The fighters' file, which FIGHTSTG_fighterCache.funcs reads */
-@@ -319,6 +331,9 @@
+@@ -319,6 +341,9 @@
      /* 0x060 */ FacePart parts[16];
      /* 0x1A0 */ s32 blinkTimer;
      /* 0x1A4 */ s32 time;
@@ -43,7 +60,7 @@
  } Face;
  
  /* The jump heights and speeds (t per frame) of the Jump kinds 1-6 */
-@@ -401,6 +416,9 @@
+@@ -401,6 +426,9 @@
  void FIGHTSTG_updateEffectModel(EffectModel *task, Model **children);
  s32 FIGHTSTG_getEffectModelFile(s32 id);
  EffectModel *FIGHTSTG_startEffectModel(s32 id, SVECTOR *pos, SVECTOR *rot);

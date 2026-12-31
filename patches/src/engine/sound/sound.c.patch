@@ -1,0 +1,37 @@
+--- a/src/engine/sound/sound.c
++++ b/src/engine/sound/sound.c
+@@ -167,9 +167,15 @@
+ };
+ 
+ /* Each slot's buffer for the VAB header and the SEPs, in this unit's .bss (see the Makefile) */
++#ifdef NATIVE
++#define SOUND_HEAD_BUFFER_0 native_sound_heads[0] /* bigger, and past the memory that has to stay low (platform/memory.c) */
++#define SOUND_HEAD_BUFFER_1 native_sound_heads[1]
++#define SOUND_HEAD_BUFFER_2 native_sound_heads[2]
++#else
+ s32 SOUND_HEAD_BUFFER_0[14336];
+ s32 SOUND_HEAD_BUFFER_1[10240];
+ s32 SOUND_HEAD_BUFFER_2[10240];
++#endif
+ 
+ /* Each slot's buffer, and its SPU address */
+ void *SOUND_HEAD_BUFFERS[SOUND_SLOT_COUNT] = {SOUND_HEAD_BUFFER_0, SOUND_HEAD_BUFFER_1, SOUND_HEAD_BUFFER_2};
+@@ -368,6 +374,18 @@
+         src = FILE_CACHE.load(loader->files->headFile);
+         dst = bank->headBuffer;
+         n = FILE_TABLE.getSectorCount(loader->files->headFile) * (CD_SECTOR_SIZE / sizeof(s32));
++#ifdef NATIVE
++        if (n > NATIVE_SOUND_HEAD / (s32)sizeof(s32)) {
++            native_limit("bytes of a sound bank's header: the bank stays silent", NATIVE_SOUND_HEAD);
++            FILE_CACHE.free(loader->files->headFile);
++            for (i = 0; i < 4; i++) {
++                bank->seqs[i] = -1;
++            }
++            bank->numSeqs = 0;
++            loader->state = SOUND_LOAD_IDLE;
++            return;
++        }
++#endif
+         for (j = 0; j < n; j++) {
+             *dst++ = *src++;
+         }

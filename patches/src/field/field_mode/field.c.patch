@@ -86,7 +86,44 @@
      GFX.funcs.setDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0);
      rect.x = 0;
      rect.y = 0;
-@@ -494,7 +556,11 @@
+@@ -316,7 +378,11 @@
+     layer->setBgColor(layer, 1, 1, 1);
+     GFX.funcs.createLayer(&rect, 1, FIELD_LAYER_COVER);
+     layer = GFX.funcs.createLayer(&rect, 4, FIELD_LAYER_MAP);
++#ifdef NATIVE
++    layer->allocCallbacks(layer, 0x32 + 2 * NATIVE_FIELD_NPCS); /* each character draws itself through one */
++#else
+     layer->allocCallbacks(layer, 0x32);
++#endif
+     GFX.funcs.createLayer(&rect, 1, FIELD_LAYER_TEXT);
+     layer = GFX.funcs.createLayer(&rect, 1, FIELD_LAYER_BANNER);
+     layer->setBgColor(layer, 1, 1, 1);
+@@ -342,6 +408,12 @@
+                 break;
+             default:
+                 if (npc->conditions == NULL || FLAGS_00.checkConditions(npc->conditions) != 0) {
++#ifdef NATIVE
++                    if (i == NATIVE_FIELD_NPCS) {
++                        native_limit("characters on a map: the rest aren't there", NATIVE_FIELD_NPCS);
++                        break;
++                    }
++#endif
+                     children->npcs[i] = FIELDSTG_createActor(npc->id, 1, npc->image, npc);
+                     children->npcs[i]->pos.x = npc->x << 8;
+                     children->npcs[i]->pos.y = npc->y << 8;
+@@ -364,7 +436,11 @@
+             children->actors[i]->setState(children->actors[i], TASK_KILL);
+         }
+     }
++#ifdef NATIVE
++    for (i = 0; i < NATIVE_FIELD_NPCS; i++) {
++#else
+     for (i = 0; i < 15; i++) {
++#endif
+         if (children->npcs[i] != NULL) {
+             children->npcs[i]->setState(children->npcs[i], TASK_KILL);
+         }
+@@ -494,7 +570,11 @@
      s32 mode;
  
      if (FIELDSTG_keepsFileCache() == 0) {
@@ -98,7 +135,7 @@
      }
      setUpFieldScreen();
      if (FIELDSTG_keepsFileCache() == 0) {
-@@ -511,7 +577,15 @@
+@@ -511,7 +591,15 @@
      if (FIELDSTG_state.stageInit != NULL) {
          children->stage = FIELDSTG_state.stageInit(task);
      }
@@ -114,7 +151,7 @@
      FLAGS_00.applyAction(FIELD_VISITED_FLAG(GAME.funcs.getMode()), 1);
      mode = GAME.funcs.getPrevMode();
      /* from other than a field (0x2xx, 0x3xx), STDWTITL,
-@@ -559,6 +633,345 @@
+@@ -559,6 +647,345 @@
      }
  }
  
@@ -460,7 +497,7 @@
  /*
   * The field's update: sets up the stage, creates the characters and the
   * NPCs, then runs the field and opens its menu. The match depends on two
-@@ -635,7 +1048,20 @@
+@@ -635,7 +1062,20 @@
          switch (task->substate) {
          case 0:
          default:
@@ -481,7 +518,7 @@
              break;
          case 1:
              if (children->menu == NULL) {
-@@ -712,10 +1138,24 @@
+@@ -712,10 +1152,24 @@
          BATTLE_SETUP.prize = rare;                                            \
      }
  
@@ -506,7 +543,7 @@
  
      switch (mode) {
      case 0x21D: /* WSTAG330 */
-@@ -842,7 +1282,11 @@
+@@ -842,7 +1296,11 @@
  /* The prize of an even prize fighter in the stage of the mode: the rare item 1
     time in 16 */
  static inline void pickEvenFighterPrize(s32 mode) {
@@ -518,7 +555,7 @@
  
      switch (mode) {
      case 0x201: /* WSTAG202 */
-@@ -955,6 +1399,25 @@
+@@ -955,6 +1413,25 @@
      }
  }
  
@@ -544,7 +581,7 @@
  /*
   * Starts encounter FIELDSTG_encounters[encounter]: the field task
   * (FIELD_TASK_FIELD) leaves for the battle (MODE_BATTLE, after a movie in the chapter
-@@ -974,6 +1437,9 @@
+@@ -974,6 +1451,9 @@
      if (task != NULL) {
          FIELDSTG_state.busy = 1;
          FIELDSTG_state.battleStarting = 1;
@@ -554,7 +591,7 @@
          next = MODE_BATTLE_MOVIE;
          if (GAME.progress != STORY_MOVIE_BATTLES) {
              next = MODE_BATTLE;
-@@ -1001,6 +1467,9 @@
+@@ -1001,6 +1481,9 @@
                  pickEvenFighterPrize(mode);
              }
          }
@@ -564,7 +601,7 @@
      }
  }
  
-@@ -1008,7 +1477,16 @@
+@@ -1008,7 +1491,16 @@
  
  /* Starts battle 5 of the fourth area: the end of the stages' events 9000 */
  void *FIELDSTG_startEventBattle5(void) {
@@ -581,7 +618,7 @@
  
      FIELDSTG_startBattle(battle);
      FLAGS_00.applyAction(FIELD_FLAG_ENCOUNTERED, 1);
-@@ -1020,7 +1498,12 @@
+@@ -1020,7 +1512,12 @@
      FieldTask *field = TASK_REGISTRY.funcs.find(FIELD_TASK_FIELD, -1, -1);
      FieldChildren *children = field->children;
  

@@ -642,6 +642,37 @@ void native_log(const char *fmt, ...);
 /* the game's memory is full (engine/system/heap.c): SIZE bytes of TAG don't fit, USED is each tag's bytes (MEM_*, the free ones first)
    and BIGGEST the biggest free piece. Says so and ends (platform/memory.c) */
 void native_heap_full(int size, int tag, const int *used, int biggest);
+/* The PSX's fixed limits, raised. Going past one is said in the log, once each (platform/memory.c), and what doesn't fit is left out */
+void native_limit(const char *what, int limit);
+#define NATIVE_FIELD_NPCS 64 /* characters of a map (FieldChildren.npcs): the PSX's 15 */
+#define NATIVE_SOUND_HEAD (256 * 1024) /* a sound bank's header, each of the three (56, 40 and 40 KB, which the disc fills) */
+extern int native_sound_heads[3][NATIVE_SOUND_HEAD / 4]; /* platform/memory.c */
+int native_rlen_size(const void *packed); /* the bytes a packed file (RLEN) really unpacks to, or its header's if they are more */
+
+/* Equipment's effects, in the items' records (engine/game/items.c), where the original's code asked for the items by number. What
+   data/mods/equipment changes of them: platform/equipment.c */
+#define NATIVE_ITEMS 402
+enum { NWE_NONE = 1, NWE_POISON, NWE_PARALYSIS, NWE_CONFUSION, NWE_KNOCK_OUT = 6, NWE_DRAIN = 8, NWE_CRITICAL = 11 }; /* WeaponData.hitEffect */
+enum { /* AccessoryData.group */
+    NAE_NONE, NAE_TRIPLE_HIT, NAE_CRITICAL, NAE_COUNTER, NAE_RUN_GUARD, NAE_RECOVERY, NAE_EXP, NAE_BITS, NAE_MP, NAE_DAMAGE_CUT, NAE_STEAL,
+    NAE_GAUGE, NAE_ACCURACY, NAE_EVASION, NAE_RUN, NAE_TRAINING, NAE_ELEMENT, NAE_COUNT
+};
+int native_accessory_effect(int id); /* NAE_*, NAE_NONE for what isn't an accessory */
+int native_accessory_power(int id);
+int native_accessory_element(int id); /* NAE_ELEMENT's, from 2 */
+int native_worn(const short *equip, int effect); /* the power of the accessory with EFFECT among PartnerStats.equip, 0 without one */
+enum { NEQ_WEAPON, NEQ_ARMOR, NEQ_ACCESSORY };
+enum {
+    NEQ_PRICE, NEQ_SELL, NEQ_CHARISMA, NEQ_PARTNERS, NEQ_ATTACK, NEQ_DEFENSE, NEQ_ACCURACY, NEQ_EVASION, NEQ_EFFECT, NEQ_CHANCE,
+    NEQ_POWER, NEQ_ELEMENT, NEQ_STAT1, NEQ_AMOUNT1, NEQ_STAT2, NEQ_AMOUNT2, NEQ_FIELDS
+};
+typedef struct {
+    int kind; /* NEQ_WEAPON, ... */
+    int v[NEQ_FIELDS];
+} NativeEquip;
+void native_equipment_start(void); /* what the original had only in its code, into the records; once, before anything reads them */
+int native_equip_get(int id, NativeEquip *e); /* 0 when ID isn't equipment */
+void native_equip_set(int id, const NativeEquip *e);
 /* visual_random = 1: what is only seen (blinks, the battle's camera shots, the title) takes its random numbers from here and not from
    RANDOM, so a change to it leaves the fights' rolls as they were (platform/trace.c) */
 extern int g_visual_random;

@@ -1,5 +1,5 @@
---- a/src/battle/normal_battle/menu.c	2026-12-31 18:22:04.020881200 -0300
-+++ b/src/battle/normal_battle/menu.c	2026-12-31 18:23:59.374087600 -0300
+--- a/src/battle/normal_battle/menu.c
++++ b/src/battle/normal_battle/menu.c
 @@ -56,6 +56,14 @@
      }
  }
@@ -214,7 +214,19 @@
          end = FIGHTSTG_createFader();
          children->task.fade = end;
          end->start(end, 0, 10);
-@@ -704,6 +824,11 @@
+@@ -618,7 +738,11 @@
+         children->task.message->show(children->task.message, 7, task->args);
+         if (found->args[0] == 0) {
+             stats = GAME.funcs.getPartnerStats(GAME.funcs.getPartyMember(found->args[1]));
++#ifdef NATIVE
++            if (native_worn(stats->equip, NAE_RECOVERY) != 0) {
++#else
+             if (stats->equip[4] == WFIGHTMN_RECOVERY_ITEM || stats->equip[5] == WFIGHTMN_RECOVERY_ITEM) {
++#endif
+                 found->type = EVENT_RECOVERY;
+                 found->args[2] = 0;
+             } else {
+@@ -704,6 +828,11 @@
          task->args[0] = action->args[0];
          task->args[1] = action->args[1];
          damage = FIGHTSTG_battleFuncs.getDamage(&action->args[0]);
@@ -226,7 +238,7 @@
          task->args[2] = damage;
          if (action->args[1] == FIGHTSTG_battle.state.active[side]) {
              unit = &FIGHTSTG_battle.state.fighters[side][action->args[1]];
-@@ -812,7 +937,7 @@
+@@ -812,7 +941,7 @@
  }
  
  /* A confused partner's turn (FIGHTER_CONFUSED): the player's turn at step 3,
@@ -235,7 +247,7 @@
  void WFIGHTMN_runConfusedCommand(BattleMenu *task, BattleMenuChildren *children) {
      switch (task->step) {
      case 0:
-@@ -822,9 +947,20 @@
+@@ -822,9 +951,20 @@
          break;
      case 1:
          if (FIGHTSTG_isPlayerChoosing() == 0) {
@@ -256,7 +268,7 @@
              } else {
                  task->setSubstate(task, 0);
              }
-@@ -902,6 +1038,9 @@
+@@ -902,6 +1042,9 @@
              unit->prevId = unit->id;
              unit->id = DIGIMON_DATA[digimon->blastForms[tier] - 1].id;
              unit->temporary = 1;
@@ -266,7 +278,7 @@
              FIGHTSTG_queueBlastEnd(partner);
              children->task.change = FIGHTSTG_startDigimonChange(unit->id, 1);
              task->step++;
-@@ -1279,7 +1418,12 @@
+@@ -1279,7 +1422,12 @@
                                 which leaves the loop's test at its top */
                              i = 0;
                              while (1) {
@@ -279,7 +291,7 @@
                                      dst->scriptEffect = WFIGHTMN_elementVisuals[i].scriptEffect;
                                      dst->scriptSound = WFIGHTMN_elementVisuals[i].scriptSound;
                                      dst->scriptStage = WFIGHTMN_elementVisuals[i].scriptStage;
-@@ -1344,7 +1488,11 @@
+@@ -1344,7 +1492,11 @@
              task->step = FIGHTSTG_events.funcs.pop();
              if (task->step == 0) {
                  FIGHTSTG_queuePlayerTurn(0);

@@ -5,7 +5,7 @@
 #define NATIVE_UI_MINIMAP_H
 
 #define NUI_MM_EXITS 32  /* a trigger's slot is 5 bits */
-#define NUI_MM_PEOPLE 15 /* FieldChildren.npcs */
+#define NUI_MM_PEOPLE 64 /* FieldChildren.npcs, NATIVE_FIELD_NPCS */
 #define NUI_MM_STEPS 64  /* the ladders and ledges of a map */
 #define NUI_MM_ZONE 128  /* the radius of Cardmon's zone: the Tree Boots' hint is at its nearest in it */
 

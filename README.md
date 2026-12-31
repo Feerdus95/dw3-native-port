@@ -335,6 +335,22 @@ hides it); folders are read in name order and a later one's entry replaces an ea
 the folder) turns it off, and the HUD and Scan panel then show no attribute or element. An entry with an unknown name is left out and
 `--check-mods` says why.
 
+**Equipment mods.** `data/mods/equipment/<folder>/equipment.json` changes the game's weapons, armour and accessories: their numbers, their
+price, who can wear them and what they do. Any weapon can poison and any accessory give EXP. `dw2003.exe --dump-equipment > equipment.json`
+writes your disc's 268 in this form, with their numbers and names, to start from. An entry changes only what it names:
+`{"id": 92, "attack": 40, "effect": "poison", "chance": 32, "power": 32, "bonus": {"speed": 5}}`.
+- Everything has `price`, `sell`, `charisma`, `partners` (the names of who can wear it) and `bonus`: up to two stats, one for an accessory
+  (`strength`, `defense`, `spirit`, `wisdom`, `speed`, `charisma`, `all`, an element's resistance and, on accessories, `poison`,
+  `paralysis`, `confusion`, `sleep`, `knock_out`).
+- Weapons: `attack`, `accuracy`, `effect` (`none`, `poison`, `paralysis`, `confusion`, `knock_out`, `drain`, `critical`), its `chance` out of
+  128 and its `power` (128ths). Armour: `defense`, `evasion`.
+- Accessories: `effect` (`triple_hit`, `critical`, `counter`, `run_guard`, `auto_recovery`, `exp`, `bits`, `mp`, `damage_cut`, `steal`,
+  `gauge`, `accuracy`, `evasion`, `run`, `training`, `element`) with its `power`, and `element` (`fire`, `water`, `ice`, `wind`, `thunder`,
+  `machine`, `dark`) for the last one. An accessory gives an effect or a bonus, and two with the same effect aren't worn together.
+
+The names and texts stay the disc's, and there are no new items: a save has room for the game's own. `"enabled": false` turns a file off,
+a later folder's entry goes over an earlier one's, and `--check-mods` says what was left out and why.
+
 **Digimon mods.** Any folder `data/mods/digimon/<name>/` with a `digimon.json` adds one more Digimon partners can digivolve into, with no
 change to the port (up to 1000 at once). The mod is on while its model, the file `data/mods/<fid>.bin`, is there and `"enabled"` isn't `false` or 0;
 the launcher and `native.ini` have no switch for it. The model and the manifest come from a converter (the model viewer's DW2 tab, or

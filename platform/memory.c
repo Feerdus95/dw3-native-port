@@ -12,6 +12,25 @@ int getMode(void); /* engine/game/state.c */
 /* HEAP_BASE..+NATIVE_HEAP_SIZE (the game's heap.h, patched) */
 uint32_t HEAP_BASE[NATIVE_HEAP_SIZE / 4];
 
+/* The sound banks' headers (engine/sound/sound.c, patched): after the heap, so their size takes nothing from what fits below 16 MB */
+int native_sound_heads[3][NATIVE_SOUND_HEAD / 4];
+
+/* native.h */
+void native_limit(const char *what, int limit) {
+    static const char *s_said[32];
+    static int s_count;
+
+    for (int i = 0; i < s_count; i++) {
+        if (s_said[i] == what) {
+            return;
+        }
+    }
+    if (s_count < 32) {
+        s_said[s_count++] = what;
+    }
+    LOG("limit: over %d %s (mode %04X)", limit, what, getMode());
+}
+
 /* The mode overlays load at OVERLAY_VRAM and the stages at STAGE_VRAM: only
    data now (the code is linked in), but the game still copies the files
    there. The largest PRO (CARDGAME) took 0x23130 bytes on the PSX. */

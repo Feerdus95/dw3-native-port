@@ -1,0 +1,12 @@
+--- a/src/field/field_mode/data/fieldstg.c
++++ b/src/field/field_mode/data/fieldstg.c
+@@ -3767,5 +3767,9 @@
+ #elif VERSION_EU
+ u16 FIELDSTG_slideVoicePad = 0x4E49;
+ #endif
++#ifdef NATIVE
++Box FIELDSTG_boxes[NATIVE_FIELD_BOXES] = {{0}};
++#else
+ Box FIELDSTG_boxes[20] = {{0}};
++#endif
+ s32 FIELDSTG_boxCount = 0;

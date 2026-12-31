@@ -202,7 +202,7 @@ static void ui_print_line(const char *s) {
 }
 
 /* --check-mods: what the loader makes of each folder of data/mods/digimon, as the game and the launcher get it from native_mods_report,
-   then the script mods and the species mods (data/mods/species). The exit code is how many were rejected */
+   then the script, species and equipment mods. The exit code is how many were rejected */
 static int check_mods_cli(void) {
     static const char *const STATUS[] = {"loaded", "disabled", "REJECTED", "skipped"};
     int n, dropped, bad = 0;
@@ -228,6 +228,7 @@ static int check_mods_cli(void) {
     printf("%d folders, %d rejected\n", n + dropped, bad);
     bad += native_scripts_check();
     bad += native_species_check();
+    bad += native_equipment_load(1);
     fflush(stdout);
     return bad;
 }
@@ -294,6 +295,10 @@ int main(int argc, char **argv) {
         printf("%d sheets in %s/sprite_sheets\n", n, data_dir());
         return n == 0;
     }
+    if (argc == 2 && SDL_strcmp(argv[1], "--dump-equipment") == 0) { /* the disc's weapons, armour and accessories, as an equipment mod */
+        native_equipment_dump();
+        return 0;
+    }
     native_mods_load(); /* data/mods/digimon/<name>/digimon.json, before the tables take them */
     if (argc == 2 && SDL_strcmp(argv[1], "--check-mods") == 0) {
         return check_mods_cli();
@@ -312,6 +317,7 @@ int main(int argc, char **argv) {
     /* the tools that write out the game's own data see it as it is */
     native_rando_apply(argc > 1 && (SDL_strcmp(argv[1], "--dump-stages") == 0 || SDL_strcmp(argv[1], "--postcards") == 0 || SDL_strcmp(argv[1], "--render-sounds") == 0));
 #endif
+    native_equipment_load(0); /* after the randomizer: its draws go by the disc's items */
     native_snapshot_overlays();
     native_fast_travel_setup(); /* the stages' doors, their variables put back */
     native_rando_ready();

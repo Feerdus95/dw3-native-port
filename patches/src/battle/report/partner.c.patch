@@ -375,7 +375,21 @@
          STFGTREP_drawPartner(partner);
          break;
      case TASK_DONE:
-@@ -521,6 +798,10 @@
+@@ -494,9 +771,13 @@
+ 
+     if (partner->boosted == 0) {
+         stats = GAME.funcs.getPartnerStats(GAME.funcs.getPartyMember(partner->index));
++#ifdef NATIVE
++        partner->exp += partner->exp / 100 * native_worn(stats->equip, NAE_EXP) + partner->exp % 100 * native_worn(stats->equip, NAE_EXP) / 100;
++#else
+         if (stats->equip[4] == 0x141 || stats->equip[5] == 0x141) {
+             partner->exp += partner->exp / 5;
+         }
++#endif
+     }
+     partner->boosted = 1;
+     return partner->exp;
+@@ -521,6 +802,10 @@
      partner->report = report;
      partner->voice = -1;
      partner->index = index;

@@ -60,3 +60,15 @@
      if (r == 0) {
          return 1;
      }
+@@ -86,7 +111,11 @@
+     if (partner >= 0) {
+         equip = &GAME.funcs.getPartnerStats(partner)->equip[4];
+         for (i = 0; i < 2; i++) {
++#ifdef NATIVE
++            if (native_accessory_effect(equip[i]) == NAE_RECOVERY) {
++#else
+             if (equip[i] == WFIGHTMN_RECOVERY_ITEM) {
++#endif
+                 FIGHTSTG_queueRecovery(0, member, 0);
+                 return;
+             }

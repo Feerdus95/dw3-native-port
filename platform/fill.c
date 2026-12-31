@@ -50,3 +50,18 @@ int native_fill(const char *data) {
     }
     return 1;
 }
+
+/* A checksum of the exe's code, for what only this exe can read back (state.c) */
+uint32_t native_code_crc(void) {
+    static uint32_t s_crc;
+    const uint8_t *base = (const uint8_t *)GetModuleHandleA(NULL);
+    const IMAGE_NT_HEADERS *nt = (const IMAGE_NT_HEADERS *)(base + ((const IMAGE_DOS_HEADER *)base)->e_lfanew);
+    const IMAGE_SECTION_HEADER *s = IMAGE_FIRST_SECTION(nt);
+
+    for (int i = 0; s_crc == 0 && i < nt->FileHeader.NumberOfSections; i++) {
+        if (memcmp(s[i].Name, ".text", 6) == 0) {
+            s_crc = SDL_crc32(0, base + s[i].VirtualAddress, s[i].Misc.VirtualSize);
+        }
+    }
+    return s_crc;
+}
