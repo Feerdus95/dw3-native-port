@@ -4,7 +4,10 @@
 #include "platform.h"
 #include <stdlib.h>
 #include <string.h>
+#include <SDL3/SDL.h>
 #include "../include/native.h"
+
+int getMode(void); /* engine/game/state.c */
 
 /* HEAP_BASE..+NATIVE_HEAP_SIZE (the game's heap.h, patched) */
 uint32_t HEAP_BASE[NATIVE_HEAP_SIZE / 4];
@@ -26,6 +29,19 @@ __attribute__((section(".data$dw3m2"))) uint8_t ovl_mode_end[1] = {1};
 __attribute__((section(".data$dw3s0"))) uint8_t ovl_sub_begin[1] = {1};
 __attribute__((section(".data$dw3s2"))) uint8_t ovl_sub_end[1] = {1};
 static uint8_t *s_initial[2];
+
+/* native.h */
+void native_heap_full(int size, int tag, const int *used, int biggest) {
+    char text[400];
+
+    snprintf(text, sizeof text, "The game's memory is full: %d KB more don't fit. The game can't go on.\n\n"
+             "In use: %d KB by the screen, %d KB by loaded files, %d KB kept. Free: %d KB, %d KB in one piece.\n\n"
+             "Big models or stages from mods are the usual cause.",
+             (size + 1023) / 1024, used[2] / 1024, used[3] / 1024, used[4] / 1024, used[0] / 1024, biggest / 1024);
+    LOG("heap: %d bytes of tag %d don't fit, mode %04X\n%s", size, tag, getMode(), text);
+    SDL_ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Digimon World 2003", text, NULL);
+    exit(1);
+}
 
 /* The initial values, before the game runs */
 void native_snapshot_overlays(void) {

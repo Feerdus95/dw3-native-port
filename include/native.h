@@ -639,6 +639,14 @@ unsigned native_frame(void);
 
 /* printf to stderr, for probes (platform/main.c) */
 void native_log(const char *fmt, ...);
+/* the game's memory is full (engine/system/heap.c): SIZE bytes of TAG don't fit, USED is each tag's bytes (MEM_*, the free ones first)
+   and BIGGEST the biggest free piece. Says so and ends (platform/memory.c) */
+void native_heap_full(int size, int tag, const int *used, int biggest);
+/* visual_random = 1: what is only seen (blinks, the battle's camera shots, the title) takes its random numbers from here and not from
+   RANDOM, so a change to it leaves the fights' rolls as they were (platform/trace.c) */
+extern int g_visual_random;
+int native_visual_random(void); /* 0 to RANDOM_COUNT - 1 */
+#define VISUAL_RANDOM() (g_visual_random ? native_visual_random() : RANDOM.next())
 
 /* Player technique visuals. Omitted values retain the original script value. */
 enum {

@@ -1,0 +1,84 @@
+--- a/src/engine/system/heap.c	2026-12-31 17:49:40.780491800 -0300
++++ b/src/engine/system/heap.c	2026-12-31 17:49:37.246542100 -0300
+@@ -124,7 +124,12 @@
+         prev = b->prev;
+         if (prev->tag == MEM_FREE) {
+             avail = (u8 *)b - (u8 *)prev;
++#ifdef NATIVE
++            /* what is left has to hold the free block's own header, or the new one would be written over it: the block takes it all */
++            if (size <= avail && avail - size < sizeof(MemBlock)) {
++#else
+             if (size == avail) {
++#endif
+                 new = prev;
+                 new->tag = tag;
+                 return new + 1;
+@@ -143,12 +148,51 @@
+     return NULL;
+ }
+ 
++#ifdef NATIVE
++/* Makes room for SIZE bytes by evicting a cached file. With none left the original went on with a NULL slot: says what fills the
++   heap, and ends */
++static void makeRoom(s32 size, s32 tag) {
++    MemBlock *block;
++    int used[MEM_LOCKED + 1] = {0};
++    int biggest = 0;
++
++    if (findOldestFile() == NULL) {
++        for (block = HEAP.first; block->tag != MEM_END; block = block->next) {
++            int bytes = (u8 *)block->next - (u8 *)block;
++
++            if (block->tag >= 0 && block->tag <= MEM_LOCKED) {
++                used[block->tag] += bytes;
++            }
++            if (block->tag == MEM_FREE && bytes > biggest) {
++                biggest = bytes;
++            }
++        }
++        native_heap_full(size, tag, used, biggest);
++    }
++    FILE_CACHE.evictOldest();
++}
++
++/* allocMemHigh, which returns its block as C does */
++static void *allocHigh(s32 size, s32 tag) {
++    void *ptr;
++
++    while ((ptr = tryAllocMemHigh(size, tag)) == NULL) {
++        makeRoom(size, tag);
++    }
++    return ptr;
++}
++#endif
++
+ /* Evicts cached files until the allocation fits */
+ void *allocMem(s32 size, s32 tag) {
+     void *ptr;
+ 
+     while ((ptr = tryAllocMem(size, tag)) == NULL) {
++#ifdef NATIVE
++        makeRoom(size, tag);
++#else
+         FILE_CACHE.evictOldest();
++#endif
+     }
+     return ptr;
+ }
+@@ -189,10 +233,14 @@
+     freeMem,
+     freeMemByTag,
+     allocMem,
++#ifdef NATIVE
++    allocHigh,
++#else
+     (void *(*)(s32, s32))allocMemHigh,
++#endif
+     allocMemZeroed,
+     zeroMem,
+     (void (*)(void *, s32, s32))fillMem,
+     lockMem,
+     heapNop,
+-};
++};
+\ No newline at end of file
