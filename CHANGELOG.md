@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Fixed**: leaving a field by its right edge no longer paints thin lines over the fonts and icons, which stayed wrong in the
+  menus (odd colours in the text, broken icon borders) for the rest of the session. Thanks to Netska for the reports.
+
 ## v3.0.0
 
 - **Fixed**: switching a Digimon's Card Battle attacks on or off from the menu during a fight now takes effect after the fight.

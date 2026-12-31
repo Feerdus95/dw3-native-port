@@ -66,6 +66,9 @@ void gpu_gp0(const uint32_t *p, int n) {
     if (f3d_pending() && !tagged && hi_slot < 0) {
         f3d_flush();
     }
+    if (g_gpu.x2 < g_gpu.x1 && cmd >= NATIVE_PRIM_TITLE && cmd < 0x80) {
+        return; /* an empty drawing area (SetDrawEnv) */
+    }
 
     if (cmd >= 0x20 && cmd < 0x40) {
         gpu_prim_polygon(p, hi_slot, hi_uv);

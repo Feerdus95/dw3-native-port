@@ -20,6 +20,7 @@ void native_vram_roll(int x, int y, int w, int h, int dx, int dy);
 void native_vram_tint(int tint, int x, int y, int n);
 void native_effect_tint_colors(int tint, unsigned short *colors, int n) { while (n-- > 0) colors[n] ^= (unsigned short)(tint * 0x421); }
 void gpu_gp0(const uint32_t *p, int n);
+void gpu_packet(const uint32_t *p, int n);
 
 int g_depth, g_log;
 int gfx_scale(void) { return 1; }
@@ -446,6 +447,39 @@ static void test_keep(void) {
     assert(!native_vram_keep(note, sizeof note));
 }
 
+/* A field left by its right edge: the view closes about a player at 326, 168, its area past the screen and nothing wide
+   (FIELDSTG_closeField). It drew a column of the field over the fonts and icons, which stay from x 320 on */
+static void test_empty_area(void) {
+    struct {
+        RECT clip;
+        int16_t ofs[2];
+        RECT tw;
+        uint16_t tpage;
+        uint8_t dtd, dfe, isbg, r0, g0, b0;
+        uint32_t dr_env[16];
+    } de;
+    void *SetDefDrawEnv(void *env, int x, int y, int w, int h);
+    void SetDrawEnv(uint32_t *dr, void *env);
+    static const RECT AREA[] = {{321, 157, -1, 23}, {326, 168, 0, 0}, {0, 100, 0, 50}, {10, 0, 50, 0}, {100, 100, 50, 0}, {10, 20, 1, 1}};
+    int i, j, n;
+
+    for (i = 0; i < (int)(sizeof AREA / sizeof AREA[0]); i++) {
+        uint32_t dr[17], tile[3] = {0x600000FFu, 0, 1023u | 511u << 16};
+
+        ClearImage(&(RECT){0, 0, VRAM_W, VRAM_H}, 0, 0, 0);
+        SetDefDrawEnv(&de, AREA[i].x, AREA[i].y, AREA[i].w, AREA[i].h);
+        de.isbg = 1, de.r0 = de.g0 = de.b0 = 8, de.ofs[0] = de.ofs[1] = 0;
+        SetDrawEnv(dr, &de);
+        s_tri_n = 0;
+        gpu_packet(dr + 1, (int)(dr[0] >> 24));
+        gpu_gp0(tile, 3);
+        soft_all();
+        for (j = n = 0; j < VRAM_W * VRAM_H; j++) n += g_vram[j] != 0;
+        assert(n == (AREA[i].w > 0 && AREA[i].h > 0));
+        assert((s_tri_n != 0) == (n != 0)); /* nor on the card */
+    }
+}
+
 int main(int argc, char **argv) {
     static uint16_t eager[VRAM_W * VRAM_H], queued[VRAM_W * VRAM_H];
     int i, diff = 0;
@@ -461,6 +495,7 @@ int main(int argc, char **argv) {
     test_shadows();
     ResetGraph(0);
     test_keep();
+    test_empty_area();
     ClearImage(&(RECT){0, 0, VRAM_W, VRAM_H}, 0, 0, 0);
     s_eager = 1, run(eager);
     printf("drawn at once: %.0f primitives\n", s_drawn);
