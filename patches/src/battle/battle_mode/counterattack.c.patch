@@ -1,6 +1,17 @@
 --- a/src/battle/battle_mode/counterattack.c
 +++ b/src/battle/battle_mode/counterattack.c
-@@ -13,6 +13,10 @@
+@@ -1,6 +1,10 @@
+ /* FIGHTSTG's counterattack, and the European version's revival of a fighter. */
+ 
+ #include "battle/battle_mode.h"
++#ifdef NATIVE
++
++s32 FIGHTSTG_nativeEdge(s32 id, BattleStats *user, BattleStats *target); /* tech_menu.c */
++#endif
+ 
+ /* Starts the battle script of the counterattack's technique, with its
+    element's stage, and its hit result, and empties the countering fighter's
+@@ -13,6 +17,10 @@
  
      children[0].script = FIGHTSTG_createBattleScript();
      children[0].script->enemy = task->side;
@@ -11,13 +22,14 @@
      if (task->side == 0 && tech->script == 5) {
          children[0].script->index = 6;
      } else {
-@@ -24,9 +28,17 @@
+@@ -24,9 +32,18 @@
      {
          BattleStats *stats = FIGHTSTG_battleFuncs.computeStats(task->side, 1, FIGHTSTG_battle.state.active[other]);
  
 +#ifdef NATIVE
 +        children[0].script->nativeElement = tech->element >= ELEMENT_FIRST ? tech->element : stats->element >= ELEMENT_FIRST ? stats->element : 0;
 +        children[0].script->nativeImpact = native_elements_impact(task->tech);
++        children[0].script->nativeEdge = FIGHTSTG_nativeEdge(task->tech, stats, FIGHTSTG_battleFuncs.computeStats(SIDE_ENEMY - task->side, 0, FIGHTSTG_battle.state.active[1 - other]));
 +#endif
          if (tech->element >= ELEMENT_FIRST || stats->element >= ELEMENT_FIRST) {
              if (tech->element >= ELEMENT_FIRST) {
@@ -29,7 +41,7 @@
              } else {
                  element = stats->element - ELEMENT_FIRST;
              }
-@@ -58,6 +70,13 @@
+@@ -58,6 +75,13 @@
      } else {
          children[0].script->hits[3] = 3;
      }
@@ -43,7 +55,7 @@
      row = FIGHTSTG_battle.state.fighters[0];
      if (task->side != 0) {
          row = FIGHTSTG_battle.state.fighters[1];
-@@ -160,9 +179,15 @@
+@@ -160,9 +184,15 @@
          task->hit = FIGHTSTG_battleFuncs.rollHit(task->side, task->tech);
          if (task->hit != 0) {
              task->damage = FIGHTSTG_battleFuncs.computeCounterDamage(task->side, task->tech, task->received);

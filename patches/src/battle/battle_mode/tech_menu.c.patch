@@ -76,11 +76,21 @@
  }
  
  /* Counts the menu's pages and sets the cursor's lines for the first one. */
-@@ -250,6 +281,188 @@
+@@ -250,6 +281,205 @@
      SOUND.playSound(SOUND_MENU_MOVE);
  }
  
 +#ifdef NATIVE
++/* The element a physical technique adds to its hit, its own or without one the accessory's, 0 none; its power in POWER */
++static s32 hitElement(TechData *tech, BattleStats *user, s32 *power) {
++    if (tech->element >= ELEMENT_FIRST) {
++        *power = tech->elementPower;
++        return tech->element;
++    }
++    *power = user->elementPower;
++    return tech->script < 11 || tech->script > 12 ? user->element : 0;
++}
++
 +/* What of a hit of a player's technique the enemy in front takes for its element and family, in 10000ths (10000 = x1), as the
 +   game works them out for side 0 (damage.c): a physical one (FIGHTSTG_adjustDamage) half again for the technique's family, or
 +   without one a weapon's, matching the target's, then its element's power, or the accessory's for one without an element, twice
@@ -89,8 +99,8 @@
 +   charge, the triple hit and criticals don't depend on the target and are left out; at most 5 times, as the game caps the hit */
 +static s32 hitShare(TechData *tech, s32 magic, BattleStats *user, BattleStats *target) {
 +    s32 share = 10000;
-+    s32 element = 0;
-+    s32 power = 0;
++    s32 element;
++    s32 power;
 +    s32 resist;
 +    s32 i;
 +
@@ -121,11 +131,7 @@
 +                }
 +            }
 +        }
-+        if (tech->element >= ELEMENT_FIRST) {
-+            element = tech->element, power = tech->elementPower;
-+        } else if ((tech->script < 11 || tech->script > 12) && user->element != 0) {
-+            element = user->element, power = user->elementPower;
-+        }
++        element = hitElement(tech, user, &power);
 +        if (element != 0 && NATIVE_RESIST(target, element) > 0) {
 +            share += share * power * 2 / NATIVE_RESIST(target, element);
 +        }
@@ -163,12 +169,23 @@
 +}
 +
 +/* How a technique's impact shows (native_effect_recipe), either side's: 1 with the advantage, -1 against it, 0 even or no damage. An
-+   element only ever adds to a physical hit, so there it takes a good part more (a family, a low resistance) to be one */
++   element only ever adds to a physical hit, so there even is what it adds at a resistance of
++   100, a magic one's x1, and a tenth around it: the enemies resist an element they are neither of nor weak to by 91 to 117 */
 +s32 FIGHTSTG_nativeEdge(s32 id, BattleStats *user, BattleStats *target) {
 +    s32 share = techShare(id, user, target);
-+    s32 physical = id > 0 && TECHS[id - 1].icon == TECH_PHYSICAL;
++    s32 even = 10000;
++    s32 margin = 0;
++    s32 power;
 +
-+    return share == 0 ? 0 : share > (physical ? 12500 : 10000) ? 1 : share < 10000 ? -1 : 0;
++    if (share == 0 && id > 0 && TECHS[id - 1].effect == TECH_EFFECT_ENEMY_ONLY && TECHS[id - 1].icon == TECH_PHYSICAL) {
++        share = hitShare(&TECHS[id - 1], 0, user, target); /* one that answers a hit: no damage as it is picked, but it plays as it deals it */
++    }
++    if (share != 0 && TECHS[id - 1].icon == TECH_PHYSICAL && hitElement(&TECHS[id - 1], user, &power) != 0) {
++        even += even * power * 2 / 100;
++        even = even > 50000 ? 50000 : even; /* hitShare's most */
++        margin = even / 10;
++    }
++    return share == 0 ? 0 : share > even + margin ? 1 : share < even - margin ? -1 : 0;
 +}
 +
 +/* Tells the interface theme (native_ui.h) the page's techniques; with a theme drawing them, the original's windows and cursor are hidden */
@@ -265,7 +282,7 @@
  /* The battle's technique menu: the active fighter's techniques (a Digimon of
     a partner's slots has its entry's, its signature one and the ones the other
     entries can pass on), six a page. L1 and R1 turn the pages, cross picks
-@@ -280,9 +493,15 @@
+@@ -280,9 +510,15 @@
          children[0].cursor = FIGHTSTG_createCursor(&FIGHTSTG_techCursor);
          FIGHTSTG_createTechWindows(task, children);
          FIGHTSTG_showTechPage(task, children);
@@ -281,7 +298,7 @@
          FIGHTSTG_drawTechMenu(task);
          /* the match depends on the do-while and its breaks, which skip the
             update of sel, the stages' early exit */
-@@ -319,6 +538,11 @@
+@@ -319,6 +555,11 @@
                      if (active->mp >= mp) {
                          active->mp -= mp;
                          *task->result = task->techs[task->page * TECH_MENU_LINES + children[0].cursor->sel] & SKILL_ID;
