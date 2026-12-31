@@ -1,5 +1,5 @@
---- a/src/menus/item_shop/info.c
-+++ b/src/menus/item_shop/info.c
+--- a/src/menus/item_shop/info.c	2026-12-31 18:22:36.789703400 -0300
++++ b/src/menus/item_shop/info.c	2026-12-31 18:24:18.975653800 -0300
 @@ -3,6 +3,17 @@
  
  #include "menus/item_shop.h"
@@ -18,7 +18,20 @@
  /* A partner's stats with its equipment, as main's computeStats gives them: the
     weapons' attack (STAT_STRENGTH), the armor's defense (STAT_DEFENSE) and the
     items' bonuses added, up to 999, less the penalties on STAT_STRENGTH,
-@@ -31,8 +42,8 @@
+@@ -20,6 +31,12 @@
+     GameState *save = &GAME;
+     PartnerStats *d;
+ 
++#ifdef NATIVE
++    if (g_fix_original_bugs) { /* with the bonus of a whole equipment set, which this copy lacks */
++        GAME.funcs.computeStats(partner, (PartnerTotals *)out);
++        return;
++    }
++#endif
+     /* PartnerStats' stats[] and status[] (the penalties), as one block */
+     *out = *(StatBlock *)save->partners[partner].info.stats;
+     d = &GAME.partners[partner].info;
+@@ -31,8 +48,8 @@
              data = info->data.record;
              if (IS_WEAPON_TYPE(type)) {
                  out->stats[STAT_STRENGTH] += data->weapon.atk;
@@ -29,7 +42,7 @@
                  }
                  for (j = 0; j < 2; j++) {
                      stat = *(j + data->weapon.stats);
-@@ -43,8 +54,8 @@
+@@ -43,8 +60,8 @@
                  }
              } else if (IS_ARMOR_TYPE(type)) {
                  out->stats[STAT_DEFENSE] += data->armor.def;
@@ -40,7 +53,7 @@
                  }
                  for (j = 0; j < 2; j++) {
                      stat = *(j + data->armor.stats);
-@@ -63,8 +74,8 @@
+@@ -63,8 +80,8 @@
                  continue;
              }
              out->stats[STAT_CHARISMA] += data->weapon.charisma;
@@ -51,7 +64,7 @@
              }
          }
      }
-@@ -80,6 +91,9 @@
+@@ -80,6 +97,9 @@
      if (out->stats[STAT_SPEED] < 0) {
          out->stats[STAT_SPEED] = 0;
      }
@@ -61,7 +74,7 @@
  }
  
  /* Adds an item's bonus to a stat, up to 999: 1 to 6 one of the six battle stats,
-@@ -92,21 +106,21 @@
+@@ -92,21 +112,21 @@
          for (i = 0; i < 6; i++) {
              value = p[STAT_STRENGTH + i] + delta;
              p[STAT_STRENGTH + i] = value;
@@ -89,7 +102,7 @@
          }
      }
  }
-@@ -122,7 +136,7 @@
+@@ -122,7 +142,7 @@
      } else {
          value = *(STITSHOP_stats[row->stat] + p->withItem.stats);
      }
@@ -98,7 +111,7 @@
      win->setRightAlign(win, 1);
  }
  
-@@ -180,7 +194,7 @@
+@@ -180,7 +200,7 @@
              v[1] = *(STITSHOP_stats[i] + p->withItem.stats);
              if (v[0] != v[1]) {
                  p->rows[n + 2] = i + 1;
@@ -107,7 +120,7 @@
                  win[n]->setRightAlign(win[n], 1);
                  if (v[0] < v[1]) {
                      win[n]->setPalette(win[n], PALETTE_BLUE);
-@@ -357,16 +371,16 @@
+@@ -357,16 +377,16 @@
      s32 j;
      s32 column;
  
@@ -133,7 +146,7 @@
      if (info->selling == 0) {
          /* the match depends on the column counter of its own, apart from i, and
             on x set from it in the stats loop */
-@@ -389,7 +403,11 @@
+@@ -389,7 +409,11 @@
              win->partners[i].changes[7] = createTextWindow(info->layer, 1, x + 0x63, 0xD6);
              column++;
          }
@@ -145,7 +158,7 @@
      }
  }
  
-@@ -406,9 +424,9 @@
+@@ -406,9 +430,9 @@
          win->owned->setRightAlign(win->owned, 1);
          win->priceLabel->setString(win->priceLabel, FILE_CACHE.load(TEXT_FILE(TEXT_ITEM_SHOP)), 2);
          if (info->selling == 0) {
@@ -157,7 +170,7 @@
          }
          win->price->setRightAlign(win->price, 1);
      } else {
-@@ -478,22 +496,47 @@
+@@ -478,22 +502,47 @@
      }
  }
  
@@ -207,7 +220,7 @@
      }
      if (info->panels[3].level != 0) {
          sprite.setScale(ONE, info->panels[3].level, ONE);
-@@ -746,6 +789,75 @@
+@@ -746,6 +795,75 @@
      }
  }
  
@@ -283,7 +296,7 @@
  /* The details panel: counts the party, then runs the pages and draws the
     item's icon and frames */
  void STITSHOP_updateInfo(ShopInfo *info, ShopInfoWindows *win) {
-@@ -776,10 +888,19 @@
+@@ -776,10 +894,19 @@
      case TASK_RUN:
          if (info->selling == 0) {
              STITSHOP_runBuyInfo(info, win);
@@ -303,7 +316,7 @@
          offset = info->selling * 0x28;
          initSpriteDrawer(&sprite);
          sprite.setLayerId(info->layer, info->depth - 1);
-@@ -790,14 +911,26 @@
+@@ -790,14 +917,26 @@
                  sprite.setPivot(0x140, offset + 0x81);
              } else {
                  sprite.setTexture(0x140, 0);

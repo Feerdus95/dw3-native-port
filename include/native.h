@@ -37,7 +37,7 @@ void native_ff_plan(void);  /* drawFrame, before the layers' callbacks: whether 
 int native_ff_built(void);  /* 0 in a fight's frame that fast forward won't draw: its meshes aren't made (model_mesh.c) */
 int native_real_time(void); /* the vsyncs shown, as the game counts time (etc.c) */
 extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (mods.c; FIGHTSTG stats.c patch) */
-extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's battle bugs put right (mods.c; STFGTREP growth.c and FIGHTSTG events.c, rolls.c, tech_action.c, first_tech.c, action_events.c patches) */
+extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's bugs put right (mods.c; STFGTREP growth.c, FIGHTSTG events.c, rolls.c, tech_action.c, first_tech.c, action_events.c, battle_camera.c, WFIGHTMN menu.c, CARDGAME battle.c, STITSHOP info.c and FIELDSTG camera.c patches) */
 /* rules (mods.c; platform/rebalance.c): the Battle tab's one choice of battle rules, read at start. Two sets, alone or together:
    the elements (extra_elements, below) and the rebalance, whose numbers the game's code reads here: the game's own while it is off */
 enum { NATIVE_RULES_DEFAULT, NATIVE_RULES_REBALANCE, NATIVE_RULES_DEFAULT_ELEMENTS, NATIVE_RULES_REBALANCE_ELEMENTS };

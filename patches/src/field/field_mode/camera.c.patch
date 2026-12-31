@@ -1,5 +1,5 @@
---- a/src/field/field_mode/camera.c
-+++ b/src/field/field_mode/camera.c
+--- a/src/field/field_mode/camera.c	2026-12-31 18:22:46.709638000 -0300
++++ b/src/field/field_mode/camera.c	2026-12-31 18:24:24.410202700 -0300
 @@ -42,6 +42,20 @@
      if (task->bounds.y - SCREEN_HEIGHT < y) {
          y = task->bounds.y - SCREEN_HEIGHT;
@@ -21,3 +21,56 @@
      shake = 0;
      if (task->shaking != 0) {
          task->shake = (task->shake + 1) & 3;
+@@ -56,11 +70,40 @@
+     layer->setScroll(layer, (FIELDSTG_shakeOffsets[shake].x + x) << 8, (FIELDSTG_shakeOffsets[shake].y + y) << 8);
+ }
+ 
++#ifdef NATIVE
++static s32 panStep(s32 delta) {
++    s32 d = delta < 0 ? -delta : delta;
++
++    d = d > 4 ? d / 4 : d > 2 ? d / 2 : d != 0;
++    return delta < 0 ? -d : d;
++}
++
++/* fix_original_bugs: a pan's frame, at the original's pace, until both axes arrive; the original ends it with the first one and
++   jumps the rest. What the target moves meanwhile is added, or the camera would trail behind an actor that keeps walking */
++static void panBothAxes(Camera *task, s32 starts) {
++    static Vec2 target;
++
++    if (!starts) {
++        task->pan.x += task->center.x - target.x;
++        task->pan.y += task->center.y - target.y;
++    }
++    target = task->center;
++    task->center.x = task->pan.x += panStep(target.x - task->pan.x);
++    task->center.y = task->pan.y += panStep(target.y - task->pan.y);
++    if (task->pan.x == target.x && task->pan.y == target.y) {
++        task->nextStep(task);
++    }
++}
++#endif
++
+ /* The camera's update: it follows its target actor (substate 0) or looks at
+    a spot (1), panning there unless it snaps */
+ void FIELDSTG_updateCamera(Camera *task) {
+     Vec2 delta;
+     Vec2 sign;
++#ifdef NATIVE
++    s32 step = task->step;
++#endif
+ 
+     switch (task->state) {
+         default:
+@@ -88,6 +131,11 @@
+                     }
+                     break;
+             }
++#ifdef NATIVE
++            if (task->step == 1 && g_fix_original_bugs) {
++                panBothAxes(task, step == 0);
++            } else
++#endif
+             if (task->step == 1) {
+                 sign.x = 1;
+                 sign.y = 1;

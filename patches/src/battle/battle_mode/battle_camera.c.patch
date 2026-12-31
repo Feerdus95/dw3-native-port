@@ -1,0 +1,40 @@
+--- a/src/battle/battle_mode/battle_camera.c	2026-12-31 18:22:56.681003600 -0300
++++ b/src/battle/battle_mode/battle_camera.c	2026-12-31 18:24:29.902262700 -0300
+@@ -2,6 +2,10 @@
+ 
+ #include "battle/battle_mode.h"
+ 
++#ifdef NATIVE
++static s32 s_fraction; /* fix_original_bugs: what t (of the one battle camera) leaves over, in 256ths */
++#endif
++
+ /* The battle camera's task: fades its view from `from` to `to` (position,
+    reference, translation, rotation, roll and projection) by tStep a frame,
+    sets it on its layer every frame and goes to the next substate once there;
+@@ -30,6 +34,13 @@
+         case 1:
+         case 2:
+             if (task->t != 0x1000) {
++#ifdef NATIVE
++                if (g_fix_original_bugs) { /* it takes the time it was given; without the fraction 300 ticks are 316 */
++                    s_fraction += task->tStep * GFX.funcs.getFrameTime();
++                    task->t += s_fraction >> 8;
++                    s_fraction &= 0xFF;
++                } else
++#endif
+                 task->t += (task->tStep >> 8) * GFX.funcs.getFrameTime();
+                 t = task->t;
+                 if (t < 0x1000) {
+@@ -130,6 +141,12 @@
+     }
+     task->to = *to;
+     task->tStep = 0x100000 / time;
++#ifdef NATIVE
++    if (g_fix_original_bugs) {
++        task->tStep = (0x100000 + time - 1) / time; /* up, to be there at `time` and not a tick later */
++        s_fraction = 0;
++    }
++#endif
+     task->t = 0;
+     task->setState(task, TASK_DONE);
+ }

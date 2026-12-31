@@ -11,6 +11,14 @@
   leaves one whole save. The card's format is the same
 - **Fixed**: when the game's memory is full (big models or stages from mods) it says so, and what fills it, where it used to crash.
   A rare case that broke the memory's list is fixed too
+- **Changed**: `fix_original_bugs` (Original bug fixes) puts six more of the original's bugs right:
+  - when the player goes first, the enemy's first turn waits by the enemy's speed. The original used the player's.
+  - auto recovery used again by the second or third partner makes it last longer, as the first one's does. The original queued a
+    second end for it.
+  - the player's cards are shuffled whole. The original's 40 swaps left the top card where it was more often than chance does.
+  - the item shop's preview counts the bonus of a complete equipment set, so it says what the status screen will.
+  - the field's camera slides to its spot. It jumped the rest as soon as it arrived across or down.
+  - the battle camera's moves last what they were given (300 ticks were 316).
 - **For developers**: `tools/replay.py` plays the same input on two builds and says at which frame their state or their picture
   first differs. `visual_random = 1` in `native.ini` gives what is only seen (blinks, battle camera shots) random numbers of its own
 

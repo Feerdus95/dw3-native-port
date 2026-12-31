@@ -289,7 +289,7 @@ own Digimon World 2 and Digimon World discs. A file in `data/mods/` still wins. 
     sober_disk_shops = 0 ; 1: Sober Disk in every city shop and Item while confused
     save_anywhere = 0    ; 1: a SAVE row in the field menu, to save anywhere
     fix_equip_stacking = 0 ; 1: Search and Counter Crest also work with special weapons
-    fix_original_bugs = 0 ; 1: the original's battle bugs put right (growths of 5, field techniques, critical hits, how long effects last, kills that drain or steal)
+    fix_original_bugs = 0 ; 1: the original's bugs put right (in battle: growths of 5, field techniques, critical hits, how long effects last, kills that drain or steal, the enemy's first turn; the card shuffle, the item shop's preview, the cameras)
     rules = default      ; the battle rules: default, rebalance (turn order, accuracy, magic and the added techniques' costs and powers), default_elements (earth, light and nature as elements of battle, by the species mod) or rebalance_elements
     steal_pity = 0       ; 1: each failed steal against a kind of enemy adds 1% to the next try
     tamer_level = 0      ; 1: the Tamer's level and skill tree, and stats up to 9999, HP and MP up to 30000, TP up to 999

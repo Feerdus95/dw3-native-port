@@ -304,7 +304,7 @@ extern int g_custom_scripts; /* custom_scripts = 0: the game's own battle script
 extern int g_save_anywhere; /* save_anywhere = 1: a SAVE row in the field menu (mods.c) */
 extern int g_save_from_menu;
 extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter Crest work beside special weapons (mods.c) */
-extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's battle bugs put right (mods.c) */
+extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's bugs put right (mods.c) */
 extern int g_rules; /* rules: the battle rules' set, 0 to 3 (native.h; mods.c, rebalance.c) */
 extern int g_extra_elements; /* rules with the elements: earth, light and nature as elements of battle (mods.c, elements.c) */
 extern int g_gym_roulette;
