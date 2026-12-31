@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v3.0.1
+
 - **Fixed**: leaving a field by its right edge no longer paints thin lines over the fonts and icons, which stayed wrong in the
   menus (odd colours in the text, broken icon borders) for the rest of the session. Thanks to Netska for the reports.
 
