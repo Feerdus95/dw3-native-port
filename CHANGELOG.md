@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v3.0.0
+
 - **Fixed**: switching a Digimon's Card Battle attacks on or off from the menu during a fight now takes effect after the fight.
 - **Fixed**: with dynamic impacts, a physical technique with an element now shows its advantage only against a low resistance, and
   shows the disadvantage against a high one. Counterattacks show both too, and a magic one no longer looks weak
