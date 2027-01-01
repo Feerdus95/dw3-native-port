@@ -10,6 +10,7 @@
 #include <string.h>
 #include <SDL3/SDL.h>
 #include "platform.h"
+#include "mod_say.h"
 
 #define MAX_LIB 128
 #define MAX_INDEX 0x5A
@@ -44,33 +45,35 @@ static int find_name(const char *name) {
     return -1;
 }
 
-static void read_library(void) {
+/* 0 when sounds.json can't be read */
+static int read_library(void) {
     char path[1200];
     JsonInfo ji;
     Json *root, *m;
 
     SDL_snprintf(path, sizeof path, "%s/mods/sounds/sounds.json", data_dir());
-    if ((root = json_load(path, JSON_LIMITS_STAGE, &ji)) == NULL) {
+    if ((root = json_load(path, JSON_LIMITS_STAGE, &ji)) == NULL || !mod_schema(root, &ji)) {
+        json_free(root);
         if (!ji.unopened) {
-            LOG("sounds: %s: %s (line %d)", path, ji.msg, ji.line);
+            mod_say("sounds: %s: %s (line %d)", path, ji.msg, ji.line);
         }
-        return;
+        return ji.unopened;
     }
     for (m = json_get(root, "sounds") != NULL ? json_get(root, "sounds")->child : NULL; m != NULL; m = m->next) {
         Json *file = json_get(m, "file"), *vol = json_get(m, "volume");
         char wav[1300];
 
         if (!valid_name(m->key)) {
-            LOG("sounds: %s: \"%s\" is not a name (1 to 32 of a-z 0-9 _ -)", path, m->key);
+            mod_say("sounds: %s: \"%s\" is not a name (1 to 32 of a-z 0-9 _ -)", path, m->key);
         } else if (file == NULL || file->type != 's' || strchr(file->str, '/') != NULL || strchr(file->str, '\\') != NULL ||
                    strstr(file->str, "..") != NULL) {
-            LOG("sounds: %s: %s has no file of the folder", path, m->key);
+            mod_say("sounds: %s: %s has no file of the folder", path, m->key);
         } else if (s_lib_count == MAX_LIB) {
-            LOG("sounds: more than %d sounds, %s is left out", MAX_LIB, m->key);
+            mod_say("sounds: more than %d sounds, %s is left out", MAX_LIB, m->key);
         } else {
             SDL_snprintf(wav, sizeof wav, "%s/mods/sounds/%s", data_dir(), file->str);
             if (!SDL_GetPathInfo(wav, NULL)) {
-                LOG("sounds: %s: no such sound", wav);
+                mod_say("sounds: %s: no such sound", wav);
                 continue;
             }
             SDL_strlcpy(s_lib[s_lib_count].name, m->key, sizeof s_lib[0].name);
@@ -84,24 +87,52 @@ static void read_library(void) {
         int lib = m->type == 's' ? find_name(m->str) : -1;
 
         if (*end != 0 || m->key == end || index < 1 || index >= MAX_INDEX) {
-            LOG("sounds: %s: \"%s\" is not a sound of the game (1 to %d)", path, m->key, MAX_INDEX - 1);
+            mod_say("sounds: %s: \"%s\" is not a sound of the game (1 to %d)", path, m->key, MAX_INDEX - 1);
         } else if (lib < 0) {
-            LOG("sounds: %s: sound %ld: no sound named in the library", path, index);
+            mod_say("sounds: %s: sound %ld: no sound named in the library", path, index);
         } else {
             s_replace[index] = (short)(lib + 1);
             s_used[lib] = 1;
         }
     }
     json_free(root);
+    return 1;
 }
 
+static int s_scanned;
 static void scan(void) {
-    static int s_scanned;
-
     if (!s_scanned) {
         s_scanned = 1;
         read_library();
     }
+}
+
+/* --check-mods: the library's verdict; how many are rejected (it, or its WAVs) */
+int native_sounds_check(void) {
+    char path[1200];
+    int i, n = 0, bad = 0;
+
+    SDL_snprintf(path, sizeof path, "%s/mods/sounds", data_dir());
+    if (s_scanned || !SDL_GetPathInfo(path, NULL)) {
+        return 0;
+    }
+    SDL_strlcat(path, "/sounds.json", sizeof path);
+    if (!SDL_GetPathInfo(path, NULL)) {
+        mod_say("no sounds.json");
+        return mod_verdict(-2, "sounds");
+    }
+    s_scanned = 1;
+    i = read_library();
+    for (int k = 0; k < MAX_INDEX; k++) {
+        n += s_replace[k] != 0;
+    }
+    bad += mod_verdict(i, "sounds/sounds.json (%d sounds, %d of the game's replaced)", s_lib_count, n);
+    for (i = 0; i < s_lib_count; i++) {
+        if (!native_clip_ready(&s_lib[i].clip)) {
+            bad += mod_verdict(0, "sounds: %s", s_lib[i].name);
+        }
+    }
+    return bad;
 }
 
 /* The id a script mod gives the library's sound NAME (0x100 and up, as FIGHTSTG_playBattleSound takes it), -1 when there is none */

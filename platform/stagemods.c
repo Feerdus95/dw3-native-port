@@ -21,13 +21,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <SDL3/SDL.h>
 #include "platform.h"
 #include "stage_tables.h"
 #include "rando.h"
+#include "mod_say.h"
 
 extern uint8_t GAME[]; /* the game's GameState */
 #define GAME_PLACE 0x44 /* GAME.place, u16: the place that picks a stage's battles */
 int getMode(void);
+int native_file_exists(int fid); /* files.c */
 
 /* --- the tables --- */
 
@@ -233,7 +236,11 @@ static Json *read_json(const char *path) {
         j = NULL;
         snprintf(info.msg, sizeof info.msg, "the root isn't an object");
     }
-    if (j == NULL && !info.unopened) LOG("stage mod %s: left out (%s, line %d)", path, info.msg, info.line);
+    if (j != NULL && !mod_schema(j, &info)) {
+        json_free(j);
+        j = NULL;
+    }
+    if (j == NULL && !info.unopened) mod_say("stage mod %s: left out (%s, line %d)", path, info.msg, info.line);
     return j;
 }
 
@@ -311,6 +318,69 @@ int native_field_names(int mode, int *area, int *place) {
     *area = s_new_area;
     *place = s_new_place;
     return 1;
+}
+
+/* --check-mods: data/mods/stages and characters.json; how many are rejected */
+int native_stages_check(void) {
+    static const char *const LISTS[] = {"objects", "slots", "images", "actors", "start", "mapFiles", "events", "places", "modes"};
+    static const char *const FILES[] = {"mapFile", "imageFile"};
+    char dir[1100], path[1200], name[64];
+    char **names;
+    int n = 0, bad = 0;
+
+    snprintf(dir, sizeof dir, "%s/mods/stages", data_dir());
+    names = SDL_GlobDirectory(dir, "*", 0, &n);
+    for (int i = 0; names != NULL && i < n; i++) {
+        const StageFuncs *s;
+        Json *j, *t;
+        char *end = strrchr(names[i], '.');
+        int fresh = strncmp(names[i], "new", 3) == 0, ok = 1;
+
+        if (end == NULL || SDL_strcasecmp(end, ".json") != 0 || end - names[i] >= (int)sizeof name) {
+            mod_verdict(-2, "stages/%s", names[i]);
+            continue;
+        }
+        snprintf(name, sizeof name, "%.*s", (int)(end - names[i]), names[i]);
+        snprintf(path, sizeof path, "%s/%s", dir, names[i]);
+        if ((j = read_json(path)) == NULL) {
+            bad += mod_verdict(0, "stages/%s", names[i]);
+            continue;
+        }
+        if (fresh) {
+            t = json_get(j, "template");
+            snprintf(name, sizeof name, "%s", t != NULL && t->type == 's' ? t->str : "");
+            if (json_len(json_at(json_get(j, "modes"), 0)) < 4) ok = 0, mod_say("a new field needs \"modes\"");
+        }
+        for (s = native_stage_list; s->name != NULL && strcmp(s->name, name) != 0; s++) {
+        }
+        if (s->name == NULL) ok = 0, mod_say(fresh ? "its \"template\" is not a stage of the game" : "the game has no stage of this name");
+        for (int k = 0; k < (int)SDL_arraysize(LISTS); k++) {
+            if ((t = json_get(j, LISTS[k])) != NULL && t->type != '[') ok = 0, mod_say("\"%s\" is not a list", LISTS[k]);
+        }
+        for (int k = 0; k < (int)SDL_arraysize(FILES); k++) {
+            if ((t = json_get(j, FILES[k])) != NULL && json_int(t) > 0 && !native_file_exists(json_int(t))) ok = 0, mod_say("%s: there is no file %04d", FILES[k], json_int(t));
+        }
+        for (int k = 0; json_get(j, "images") != NULL && k < json_len(json_get(j, "actors")); k++) {
+            int image = json_int(json_get(json_at(json_get(j, "actors"), k), "image"));
+
+            if (image < 0 || image >= json_len(json_get(j, "images"))) ok = 0, mod_say("actor %d: there is no image %d", k, image);
+        }
+        bad += mod_verdict(ok, "stages/%s", names[i]);
+        json_free(j);
+    }
+    SDL_free(names);
+    snprintf(path, sizeof path, "%s/mods/characters.json", data_dir());
+    if (SDL_GetPathInfo(path, NULL)) {
+        Json *j = read_json(path);
+
+        json_free(j);
+        load_characters();
+        for (int i = 0; i < s_char_count; i++) {
+            if (!native_file_exists(s_chars[i][1] >> 16)) mod_say("character %d: there is no file %04d", s_chars[i][0], s_chars[i][1] >> 16);
+        }
+        bad += mod_verdict(j != NULL, "characters.json (%d characters)", s_char_count);
+    }
+    return bad;
 }
 
 static void apply_mod_file(void) {

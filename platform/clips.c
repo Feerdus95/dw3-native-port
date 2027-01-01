@@ -3,6 +3,7 @@
    sound library (soundlib.c). Only the path is kept at the start, so a mod with many sounds costs no memory and no start-up time. */
 #include <SDL3/SDL.h>
 #include "platform.h"
+#include "mod_say.h"
 
 #define SFX_VOICES 8
 #define SFX_MAX_FRAMES (AUDIO_RATE * 10)
@@ -32,14 +33,14 @@ static int read_clip(NativeClip *c) {
     int out_len = 0;
 
     if (!SDL_LoadWAV(c->path, &src, &raw, &raw_len)) {
-        LOG("sounds: %s: %s", c->path, SDL_GetError());
+        mod_say("sounds: %s: %s", c->path, SDL_GetError());
     } else if (SDL_ConvertAudioSamples(&src, raw, (int)raw_len, &dst, &out, &out_len) && out_len >= 4) {
         c->frames = SDL_min(out_len / 4, SFX_MAX_FRAMES);
         c->data = (int16_t *)out;
         SDL_free(raw);
         return 1;
     } else {
-        LOG("sounds: %s: %s", c->path, SDL_GetError());
+        mod_say("sounds: %s: %s", c->path, SDL_GetError());
     }
     SDL_free(raw);
     SDL_free(out);

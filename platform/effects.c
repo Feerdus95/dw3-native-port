@@ -23,6 +23,7 @@
 #include <string.h>
 #include <SDL3/SDL.h>
 #include "platform.h"
+#include "mod_say.h"
 
 #define MAX_SETS 256
 #define MAX_FRAMES 512
@@ -39,6 +40,7 @@ static struct EffSet {
     SDL_Surface **img;
     unsigned *tex;
     int frames; /* what plays: an image each, until its tick */
+    int bad, off; /* (--check-mods) its effect.json can't be read; "active": 0 */
     short image[MAX_FRAMES], end[MAX_FRAMES];
     float x, y, scale;
     int add;
@@ -60,12 +62,12 @@ static void load_sound(int set, const char *dir, const char *file, const Json *v
     char path[1200];
 
     if (strchr(file, '/') != NULL || strchr(file, '\\') != NULL || strstr(file, "..") != NULL) {
-        LOG("effects: %s: sound %s is not a file of the folder", dir, file);
+        mod_say("effects: %s: sound %s is not a file of the folder", dir, file);
         return;
     }
     SDL_snprintf(path, sizeof path, "%s/%s", dir, file);
     if (!SDL_GetPathInfo(path, NULL)) {
-        LOG("effects: %s: no such sound", path);
+        mod_say("effects: %s: no such sound", path);
         return;
     }
     native_clip_set(&s_sets[set].snd, path, vol != NULL && vol->type == 'n' && vol->num >= 0 && vol->num <= 4 ? (int)(vol->num * 256) : 256);
@@ -79,9 +81,11 @@ static int read_json(int set, const char *dir) {
     int i, k, tick = 0;
 
     SDL_snprintf(path, sizeof path, "%s/effect.json", dir);
-    if ((root = json_load(path, JSON_LIMITS_STAGE, &ji)) == NULL) {
+    if ((root = json_load(path, JSON_LIMITS_STAGE, &ji)) == NULL || !mod_schema(root, &ji)) {
+        json_free(root);
         if (!ji.unopened) {
-            LOG("effects: %s: %s (line %d)", path, ji.msg, ji.line);
+            mod_say("effects: %s: %s (line %d)", path, ji.msg, ji.line);
+            s_sets[set].bad = 1;
         }
         return 0;
     }
@@ -96,7 +100,7 @@ static int read_json(int set, const char *dir) {
             }
         }
         if (name == NULL || k == s_sets[set].images || ticks <= 0) {
-            LOG("effects: %s: frame %d has no PNG or ticks", path, i);
+            mod_say("effects: %s: frame %d has no PNG or ticks", path, i);
             continue;
         }
         tick += ticks;
@@ -111,7 +115,7 @@ static int read_json(int set, const char *dir) {
         load_sound(set, dir, v->str, json_get(json_get(root, "sound"), "volume"));
     }
     if ((v = json_get(root, "active")) != NULL && v->type == 'n' && v->num == 0) {
-        s_sets[set].frames = 0;
+        s_sets[set].frames = 0, s_sets[set].off = 1;
         native_clip_clear(&s_sets[set].snd);
     }
     json_free(root);
@@ -146,7 +150,7 @@ static void load_set(int effect, int stage, int critical) {
         return;
     }
     if (s_count == MAX_SETS) {
-        LOG("effects: more than %d folders of images, %s is left out", MAX_SETS, dir);
+        mod_say("effects: more than %d folders of images, %s is left out", MAX_SETS, dir);
         SDL_free(names);
         return;
     }
@@ -164,7 +168,7 @@ static void load_set(int effect, int stage, int critical) {
 
         SDL_snprintf(path, sizeof path, "%s/%s", dir, names[i]);
         if ((png = SDL_LoadPNG(path)) == NULL) {
-            LOG("effects: %s: %s", path, SDL_GetError());
+            mod_say("effects: %s: %s", path, SDL_GetError());
             break;
         }
         s_sets[set].img[i] = SDL_ConvertSurface(png, SDL_PIXELFORMAT_RGBA32);
@@ -183,19 +187,20 @@ static void load_set(int effect, int stage, int critical) {
     }
 }
 
-/* stages.json, into s_staged */
-static void read_stages(void) {
+/* stages.json, into s_staged; 0 when it can't be read */
+static int read_stages(void) {
     char path[1100];
     JsonInfo ji;
     Json *root;
     int s, i;
 
     SDL_snprintf(path, sizeof path, "%s/mods/effects/stages.json", data_dir());
-    if ((root = json_load(path, JSON_LIMITS_STAGE, &ji)) == NULL) {
+    if ((root = json_load(path, JSON_LIMITS_STAGE, &ji)) == NULL || !mod_schema(root, &ji)) {
+        json_free(root);
         if (!ji.unopened) {
-            LOG("effects: %s: %s (line %d)", path, ji.msg, ji.line);
+            mod_say("effects: %s: %s (line %d)", path, ji.msg, ji.line);
         }
-        return;
+        return 0;
     }
     for (s = 1; s < STAGE_COUNT; s++) {
         Json *ids = json_get(root, STAGES[s]);
@@ -206,6 +211,58 @@ static void read_stages(void) {
         }
     }
     json_free(root);
+    return 1;
+}
+
+/* --check-mods: each folder's verdict; how many are rejected */
+int native_effects_check(void) {
+    char dir[1100];
+    char **names;
+    int n = 0, i, k, bad = 0;
+
+    SDL_snprintf(dir, sizeof dir, "%s/mods/effects", data_dir());
+    names = SDL_GlobDirectory(dir, "*", 0, &n);
+    for (i = 0; names != NULL && i < n; i++) {
+        int first = s_count;
+
+        if (SDL_strpbrk(names[i], "/\\") != NULL || SDL_strcasecmp(names[i], "stages.json") == 0) {
+            continue;
+        }
+        if (names[i][strspn(names[i], "0123456789")] != 0) {
+            mod_say("not an effect's number");
+            mod_verdict(-2, "effects/%s", names[i]);
+            continue;
+        }
+        for (k = 0; k < STAGE_COUNT * 2; k++) {
+            int set = s_count;
+            struct EffSet *s;
+
+            load_set(atoi(names[i]), k / 2, k & 1);
+            if (s_count == set) {
+                continue;
+            }
+            s = &s_sets[set];
+            if (s->snd.path != NULL) {
+                native_clip_ready(&s->snd); /* (says why when it can't be read) */
+            }
+            if (!s->off && s->frames == 0 && s->snd.path == NULL) {
+                s->bad = 1, mod_say("it has no image and no sound to play");
+            }
+            bad += mod_verdict(s->bad ? 0 : s->off ? -1 : 1, "effects/%s%s%s%s (%d images, %d frames%s)", names[i], k / 2 ? "/" : "", STAGES[k / 2],
+                               k & 1 ? "/critical" : "", s->images, s->frames, s->snd.path != NULL ? ", a sound" : "");
+        }
+        if (s_count == first) {
+            mod_say("no PNGs and no effect.json");
+            mod_verdict(-2, "effects/%s", names[i]);
+        }
+    }
+    SDL_free(names);
+    SDL_strlcat(dir, "/stages.json", sizeof dir);
+    if (SDL_GetPathInfo(dir, NULL)) {
+        k = read_stages();
+        bad += mod_verdict(k, "effects/stages.json (%d Digimon)", s_staged_count);
+    }
+    return bad;
 }
 
 /* Every effect folder of the mod, the first time anything asks: an effect or a stage it doesn't have costs no disk after that */

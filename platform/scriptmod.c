@@ -346,7 +346,7 @@ int native_script_compile(Json *root, short *out, char *err, int errsz) {
         SDL_snprintf(err, errsz, "not a JSON object");
         return 0;
     }
-    if ((schema = json_get(root, "schema_version")) == NULL || schema->type != 'n' || schema->num != 1) {
+    if ((schema = json_get(root, "schema_version")) != NULL && (schema->type != 'n' || schema->num != 1)) {
         SDL_snprintf(err, errsz, "\"schema_version\" is not 1");
         return 0;
     }

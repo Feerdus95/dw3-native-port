@@ -26,7 +26,7 @@ import build  # noqa: E402
 TESTS = {
     "json": ["platform/json.c"],
     "mods": ["platform/digimon_mods.c", "platform/digimon_mods_check.c", "platform/digimon_mods_fields.c", "platform/digimon_mods_fusion.c", "platform/digimon_mods_lookup.c", "platform/json.c"],
-    "effect_stages": ["platform/effects.c", "platform/fxrecipe.c", "platform/clips.c", "platform/soundlib.c", "platform/scriptmod.c", "platform/json.c"],
+    "effect_stages": ["platform/effects.c", "platform/fxrecipe.c", "platform/clips.c", "platform/soundlib.c", "platform/scriptmod.c", "platform/json.c", "platform/mod_say.c"],
     "fxrecipe": ["platform/fxrecipe.c", "platform/json.c"],
     "scriptmod": ["platform/scriptmod.c", "platform/json.c"],
     "species": ["platform/ui_digimon.c", "platform/json.c"],
@@ -50,8 +50,8 @@ TESTS = {
     "perf": ["platform/crash.c"],  # the test includes platform/perf.c
     "softvram": ["platform/gpu_draw.c", "platform/gpu_raster.c", "platform/gpu_cells.c", "platform/gpu_queue.c", "platform/gpu_card.c", "platform/gpu_hires.c", "platform/gpu_prims.c", "platform/gpu_packets.c", "platform/gpu_wide.c", "platform/gpu.c", "platform/card_back.c"],
     "technique_visuals": ["platform/technique_visuals.c"],
-    "stagefx": ["platform/stagefx.c", "platform/json.c"],
-    "propcache": ["platform/json.c"],  # the test includes platform/stagefx.c
+    "stagefx": ["platform/stagefx.c", "platform/json.c", "platform/mod_say.c"],
+    "propcache": ["platform/json.c", "platform/mod_say.c"],  # the test includes platform/stagefx.c
     "spu": [],  # the test includes platform/spu.c; the reverb's part needs the disc's exe, and is run by hand
     "snd": [],  # the test includes platform/snd.c
     "options": ["platform/options.c"],
@@ -60,6 +60,7 @@ TESTS = {
     "rando_economy": [],
     "rando_chests": [],
     "sources": None,
+    "mods_doc": None,  # tools/test_mods_doc.py: the examples of docs/mods.md, by the built game when it is there
     "scene": [],  # the test includes platform/scene.c
     "model_pics": ["platform/scene_pic.c", "platform/json.c"],  # the test includes platform/model_pics.c
     "renderers": ["platform/ui_gl.c", "platform/field_tiles.c", "platform/scene.c", "platform/scene_pic.c", "platform/scene_shader.c"] + [f"platform/{d}/{p.name}" for d in ("gl", "d3d12") for p in sorted((NATIVE / "platform" / d).glob("*.c"))],
@@ -101,6 +102,9 @@ def run_one(name, work):
             return False, "no manifest:\n" +r.stderr[-1500:]
     if name == "sources":
         return check_sources(work)
+    if name == "mods_doc":
+        r = build.run([sys.executable, NATIVE / "tools/test_mods_doc.py"])
+        return r.returncode == 0, "" if r.returncode == 0 else (r.stdout + r.stderr)[-1500:]
     cmd = [*build.CC, "-std=gnu11", "-Wno-everything", "-I", NATIVE / "platform", "-I", NATIVE / "include", f'-DNATIVE_DIR="{NATIVE.as_posix()}"', "-I", build.SDL / "include",
            "-include", "stdint.h", "-I", work, NATIVE / f"tools/test_{name}.c", *(NATIVE / s for s in TESTS[name]),
            f"-L{build.SDL / 'lib'}", "-lSDL3", "-lbcrypt", *(["-ldxguid"] if build.X64 else []), "-o", exe]

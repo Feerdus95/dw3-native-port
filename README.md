@@ -217,10 +217,10 @@ Page Up / Down); each option has its explanation and default beside it, a yellow
 | Items while confused | Wizardmon sells Sober Disk in all ten city item shops, and confused partners get a fixed Item row below the six confused commands. Reopen a shop after switching the option. Off by default |
 | Heal on level up | a partner that levels up in a battle (not its Digimon) gets its HP and MP back in full, so grinding needs no trips to an inn |
 | Save anywhere | a SAVE row in the field menu (before QUIT): save wherever you stand, not only at save points, and loading puts you back in the same spot. It uses the game's own memory card screen and the same save format, so the save also loads with the option off. |
-| Custom effects | on by default: the battle effects' own images (`data/mods/effects/`, see below) play instead of the game's. Off plays the game's own; it switches in game, from the Battle category, and shows at the next effect |
+| Custom effects | on by default: the battle effects' own images (`data/mods/effects/`, [Mods](#mods)) play instead of the game's. Off plays the game's own; it switches in game, from the Battle category, and shows at the next effect |
 | Dynamic impacts | the hit that every attack plays, Fight's included, and the techniques' impacts, yours and the enemies', are put together as they play from a few drawn pieces, so they change with the attack: bigger and wider from rookie to mega, a moment's pause and shards on a critical hit, something of its own with the advantage (a column of flames, a geyser, a golden bolt, a black hole...), dull and short against a resistance. Every element has its own (earth, light and nature too, with their battle rules), and the hit under a technique takes its colours. So do the states (poison, sleep, paralysis...), healing, boosts and drops, drains and the flourishes of physical techniques, and the attacks from afar and magic's ball take the element's colours and the stage's size. `effect_recipes`, off by default; it switches in game, from the Battle category |
 | Custom sounds | on by default: the sound an effect's `effect.json` gives (see below) plays instead of the game's hit sound (an effect without one keeps the game's), and so do the sounds of the sound library that replace one of the game's. It switches in game, from the Battle category |
-| Custom scripts | on by default: the battle scripts of `data/mods/scripts/` (see below) play instead of the game's for the fighters that have one. Off plays the game's own; it switches in game, from the World category |
+| Custom scripts | on by default: the battle scripts of `data/mods/scripts/` ([Mods](#mods)) play instead of the game's for the fighters that have one. Off plays the game's own; it switches in game, from the World category |
 
 **3D models of your own.** None is shipped, and their options show under Digimon (in the menu and the launcher) only with the files in
 `data/custom/` that make them do something, looked for when the game starts: `<file id>.bin`, battle models that play instead of the disc's
@@ -329,117 +329,23 @@ which doesn't open it). The options, in the page's groups:
 `rando_exp`, `rando_dv_exp` (the digivolutions' EXP) and `rando_bits` change what battles give, in %, also halfway through a run. The Digilog and the characters still speak of the original's bosses and items.
 After [dmw3-randomizer](https://github.com/markisha64/dmw3-randomizer) by markisha64, written anew: its seeds give other games here.
 
-### Effects' own images (mods)
+### Mods
 
-**Species mod.** The classic-edit interface's battle HUD and Scan panel show a Digimon's attribute, element and weaknesses from
-`data/mods/species/<folder>/species.json`; the zip ships `00-base` (240 species, made by `tools/ui_digimon.py`). Each entry is
-`{"nameId": 76, "name": "Airdramon", "attribute": "Vaccine", "element": "Viento", "weak": ["Oscuridad"]}` (attribute or element `null`
-hides it); folders are read in name order and a later one's entry replaces an earlier one's. `"enabled": false` in the file (or deleting
-the folder) turns it off, and the HUD and Scan panel then show no attribute or element. An entry with an unknown name is left out and
-`--check-mods` says why.
+Everything in `data/mods/` goes over the game's own, and taking it out brings the original back. [**docs/mods.md**](https://github.com/Feerdus95/dw3-native-port/blob/main/docs/mods.md)
+explains each folder, with an example that works, its limits, and which one wins when two change the same thing.
 
-**Equipment mods.** `data/mods/equipment/<folder>/equipment.json` changes the game's weapons, armour and accessories: their numbers, their
-price, who can wear them and what they do. Any weapon can poison and any accessory give EXP. `dw2003.exe --dump-equipment > equipment.json`
-writes your disc's 268 in this form, with their numbers and names, to start from. An entry changes only what it names:
-`{"id": 92, "attack": 40, "effect": "poison", "chance": 32, "power": 32, "bonus": {"speed": 5}}`.
-- Everything has `price`, `sell`, `charisma`, `partners` (the names of who can wear it) and `bonus`: up to two stats, one for an accessory
-  (`strength`, `defense`, `spirit`, `wisdom`, `speed`, `charisma`, `all`, an element's resistance and, on accessories, `poison`,
-  `paralysis`, `confusion`, `sleep`, `knock_out`).
-- Weapons: `attack`, `accuracy`, `effect` (`none`, `poison`, `paralysis`, `confusion`, `knock_out`, `drain`, `critical`), its `chance` out of
-  128 and its `power` (128ths). Armour: `defense`, `evasion`.
-- Accessories: `effect` (`triple_hit`, `critical`, `counter`, `run_guard`, `auto_recovery`, `exp`, `bits`, `mp`, `damage_cut`, `steal`,
-  `gauge`, `accuracy`, `evasion`, `run`, `training`, `element`) with its `power`, and `element` (`fire`, `water`, `ice`, `wind`, `thunder`,
-  `machine`, `dark`) for the last one. An accessory gives an effect or a bonus, and two with the same effect aren't worn together.
+| Folder | What for |
+|---|---|
+| `NNNN.bin` | a file in place of the disc's |
+| `digimon/` | new Digimon for your partners |
+| `models/` | fight models' textures as PNGs up to 8 times bigger, with relief, shine and light (`dw2003.exe --export-models` writes the game's) |
+| `effects/` | pictures and sounds of the battle effects, by level and for critical hits |
+| `sounds/`, `scripts/` | battle sounds, and each fighter's moves |
+| `species/`, `equipment/` | attributes, elements and weaknesses; weapons, armour and accessories (`--dump-equipment`) |
+| `sprites/`, `stages/`, `characters.json` | the field's characters (`--export-sprites`), its maps and who is in them |
+| `fightstages/` | plants and objects of the fight stages |
 
-The names and texts stay the disc's, and there are no new items: a save has room for the game's own. `"enabled": false` turns a file off,
-a later folder's entry goes over an earlier one's, and `--check-mods` says what was left out and why.
-
-**Digimon mods.** Any folder `data/mods/digimon/<name>/` with a `digimon.json` adds one more Digimon partners can digivolve into, with no
-change to the port (up to 1000 at once). The mod is on while its model, the file `data/mods/<fid>.bin`, is there and `"enabled"` isn't `false` or 0;
-the launcher and `native.ini` have no switch for it. The model and the manifest come from a converter (the model viewer's DW2 tab, or
-`dw2-extractor/flame_dcb.py`, which makes Flamedramon's from your own Digimon World 2 and Digital Card Battle discs), or you write them.
-The manifest is JSON (numbers, strings, `true`/`false` and lists). Every manifest is checked when the game starts: one that would make
-the game read what isn't there, or holds a number its field can't take, is left out and the reason is written to the log
-(`digimon mod <folder>: rejected, ...`); what is only unusual loads with a `warning`. Two mods with the same identity (`uid` or `id`), the same fusion pair
-or the same effect id are all left out (none wins by the order of the folders). Add `"schema_version": 1` (what a manifest without one is) and, for
-whoever shares it, `"author"` and `"version"`:
-
-- `uid` (3 to 63 letters, digits, `.`, `_`, `/` or `-`; case doesn't matter): what a save knows the Digimon by, so it stays the same
-  once the mod is shared. Without it one is made from `author` and `name` (with a warning): renaming either loses the Digimon in the saves.
-  `id` is only for the first mods (472 to 475), whose saves knew them by it: kept as their identity, never to be changed once played;
-  any other `id` is ignored. `name` (ASCII), `fid`, `subs` [skeleton, motions, effects], `like` (a
-  model whose record gives it cameras and face: 259, ExVeemon), `template` (a Digimon of the game it starts from, 40: MetalGarurumon).
-- `hp_permille`, `mp_permille`, `stats` [strength, defense, spirit, wisdom, speed], `resists` [fire, water, ice, wind, thunder, machine, dark],
-  `status`, `learn` (the six levels it learns techniques), `known`, `needs` [Digimon, level, Digimon, level]: what a partner needs to learn it.
-- `techs`: six of `{name, help {en, fr, it, de, es}, from, mp, power, element_power, element, script}`; `from` is a technique of the
-  game whose sprites and sounds it takes. `signatures`: how many of the last skills are signatures.
-- Optional: `pair` (`{ids [a, b], element, element_power, shift, scripts [3], motions [3]}`: a pair that fuses into it in the Tag menu),
-  `effects` (`[[effect id, fid], ...]` models of its techniques), `tired`, `portrait_dz`, `face`.
-
-A battle's 2D effect can be drawn from your own PNGs: put them in `data/mods/effects/<id>/`. Each is the 320x240
-screen around the effect's point, as the model viewer's Export PNGs saves an effect, or a bigger image of the same
-shape for finer detail; their alpha blends them over the battle. A critical hit's go in `critical/` inside that folder
-(without it, criticals use the others). A Digimon level's go in `rookie/`, `champion/`, `ultimate/` or `mega/` inside
-it, each with its own `effect.json` and `critical/`, and `data/mods/effects/stages.json` says which partner is what:
-
-    {"rookie": [3, 145], "champion": [5, 259], "ultimate": [12], "mega": [213]}
-
-A partner plays its level's images, else the nearest lower level's, else the base ones, else the original; one the file
-doesn't list, and every enemy, plays the base ones. In each folder a critical hit plays its `critical/`, else the plain
-images. `"active": 0` in an `effect.json` leaves that folder out. An effect.json can also give the folder a sound,
-played when the effect starts, in place of the game's hit sound of that attack (a folder with only this needs no PNGs):
-
-    {"sound": {"file": "hit.wav", "volume": 1}}
-
-`file` is a WAV of the folder (any rate or channels; up to 10 s) and `volume` goes from 0 to 4. Battle's Custom effects
-and Custom sounds switch the images and the sounds while the game runs. The folders are read when the game starts. Effect 2 is
-the Fight command's hit. The ids are the model viewer's Effects tab's, which also does all of this for you: it imports the
-PNGs, plays them, sets the levels and writes the folder's `effect.json`:
-
-    {"frames": [["00.png", 2], ["01.png", 3]], "x": 0, "y": 0, "scale": 1, "blend": "alpha"}
-
-**Impacts made by recipe.** `effects/recipes.json`, by the exe, says how Dynamic impacts draws each effect, and can be edited with
-any text editor (it is read the first time an impact plays): the 7 colours of each case from dark to bright, where the bursts go off
-(`layouts`, in pixels of the 320x240 screen from the effect's point), and for each stage how big they are, how many, and their flames,
-sparks, rings and smoke. `levels` says which Digimon is what. The pieces are the grey PNGs beside it. The hit
-(`"kind": "hit"`) has rays, waves and its own length per stage instead; the pillars of fire (`"kind": "pillar"`) have how many
-(`bursts`) and where each stands (`layouts`). The other elements' have a `kind` for each effect (`splash`, `spires`, `frost`, `whirls`,
-`blades`, `strikes`, `orbs`, `blasts`, `scrap`, `dark`, `needles`, `beams`) with a size and how many of it per stage, and their
-`colors` is the name of one of the `palettes`, whose `accent` is the second colour and `burnt` the darkest one. The states, the
-help and the launches have theirs in the same way (`poison`, `circle`, `boost`, `muzzle`...): the ones that are `"tinted"` take the colours
-of the technique's element, and a recipe with an `"element"` plays for that element's techniques in place of the effects in `"instead"`. With the option on, a recipe goes before a folder of
-`data/mods/effects`; off, the folder plays.
-
-**The sound library.** `data/mods/sounds/sounds.json` names WAVs of its folder and says which of the game's battle sounds each
-replaces (the numbers the model viewer's Effects tab shows beside "Original"), wherever the game plays them:
-
-    {"sounds": {"punch": {"file": "punch.wav", "volume": 1}}, "replace": {"57": "punch"}}
-
-A name is 1 to 32 of `a-z 0-9 _ -`, a file a plain file name of the folder, the volume 0 to 4, a replaced number 1 to 89. A
-sound the game has no number for, a name that isn't in the library or a WAV that can't be read leaves the game's own sound (the log
-says why). It is read when the game starts, each WAV when it first plays, and Custom sounds switches it while the game runs.
-
-**Script mods.** `data/mods/scripts/<fighter>/<script>.json` is the whole battle script of one fighter (the fighter's number and the
-script's position in its archive, as the model viewer's Fighter tab shows them: 5 is the basic attack, 2 a hit reaction, 3 a KO):
-
-    {"schema_version": 1, "commands": [
-      {"op": "model", "who": "own", "do": "motion", "n": 3},
-      {"op": "sound", "sound": "punch", "time": 0, "hit": true},
-      {"op": "effect", "mode": "play", "effect": 2, "at": [0, -384, 5120]},
-      {"op": "wait", "ticks": 10},
-      {"op": "end"}]}
-
-The commands are `hit`, `model`, `effect`, `stage`, `camera`, `effect_model`, `flash`, `sound`, `wait`, `end` and `raw` (one command's
-words, for anything else); `docs/script-and-sound-mods.md` lists their fields. A sound is a name of the sound library, a game sound's
-number (1 to 89) or `"hit"` / `"hit_last"` (the technique's hit sound); `"hit": true` makes a hit of result 3 play the game's own sound
-instead. The numbers a command carries are the words the game stores, as the viewer lists them. A file with anything wrong in it is
-rejected as a whole and the game's script plays (`dw2003.exe --check-mods` and the log say why). The folders are read when the game
-starts, and Custom scripts switches them while the game runs.
-
-Each frame is a PNG and its ticks. The battle counts time in ticks of 1/60 s (on PAL too), so an effect lasts its
-ticks / 60 seconds; the original hit is 11 ticks, 0.18 s. `x`, `y` move the images in screen pixels, `scale` sizes
-them, and `blend` is `alpha` or `add` (added, for glows). Without the file, the PNGs play in their names' order, 2
-ticks each (30 a second).
+`dw2003.exe --check-mods > mods.txt` says what loads, what doesn't and why.
 
 ## Troubleshooting
 
@@ -459,9 +365,8 @@ ticks each (30 a second).
   line in `crash.txt` next to `dw2003.exe`, and the picture in `screenshots/`; attach them all, zipped.
 
 For scripts: `dw2003.exe --extract "path/to/image.cue"` reads the disc without the window, and the `DW3_DATA`
-environment variable points the port at a `data/` elsewhere. `dw2003.exe --check-mods` lists what the loader makes of each
-folder of `data/mods/digimon` (loaded, disabled, rejected and why, warnings), then the script and species mods, without opening the game; the exit code is
-how many of the listed ones were rejected (the folders past the report's room are counted apart, not judged).
+environment variable points the port at a `data/` elsewhere. `dw2003.exe --check-mods` says what the game makes of each
+thing in `data/mods` (loaded, disabled, skipped, rejected and why), without opening it; the exit code is how many were rejected.
 `dw2003.exe --render-sounds DIR [28,0x2A]` renders the game's own battle hit sounds (indexes of its battle sound table, a technique's
 `scriptSound`; all of them without a list) to `DIR/<index>.wav` with the window hidden, in about three seconds. The launcher does it
 once into `data/sounds` after it reads the disc (or when the folder is missing), for the model viewer's Original buttons.

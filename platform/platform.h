@@ -299,6 +299,13 @@ int native_sound_id(const char *name); /* a library sound's id for a script mod 
 struct Json;
 int native_script_compile(struct Json *root, short *out, char *err, int errsz); /* a script mod's commands as the game's words (scriptmod.c) */
 void native_scripts_scan(void);
+/* --check-mods: each prints its folder's verdicts (mod_say.h) and returns how many were rejected */
+int native_effects_check(void);
+int native_sounds_check(void);  /* before the scripts', which read the library */
+int native_props_check(void);   /* data/mods/fightstages (stagefx.c) */
+int native_stages_check(void);  /* data/mods/stages and characters.json (stagemods.c) */
+int native_sprites_check(void);
+int native_loose_check(void);   /* data/mods/NNNN.bin, and what isn't a mod's (mods_check.c) */
 int native_scripts_check(void); /* --check-mods: lists the script files, returns how many are rejected */
 int native_equipment_load(int tell); /* data/mods/equipment into the game's items (equipment.c); with TELL listed for --check-mods. How many are rejected */
 void native_equipment_dump(void); /* --dump-equipment */

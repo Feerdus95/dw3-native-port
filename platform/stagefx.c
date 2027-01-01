@@ -6,8 +6,10 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <SDL3/SDL.h>
 #include "platform.h"
+#include "mod_say.h"
 
 #define STAGES 57
 #define KINDS 16
@@ -309,7 +311,7 @@ static int image_named(const char *dir, const char *name) {
             s_img[s_nimg].surf = SDL_ConvertSurface(png, SDL_PIXELFORMAT_RGBA32);
             SDL_DestroySurface(png);
         } else {
-            LOG("props: %s: %s", path, SDL_GetError());
+            mod_say("props: %s: %s", path, SDL_GetError());
         }
         s_ms_img += ms_since(t);
     }
@@ -529,7 +531,7 @@ static int mesh_named(const char *dir, const char *name) {
         SDL_free(text);
     }
     if (m->v == NULL) {
-        LOG("props: %s: no triangles", path);
+        mod_say("props: %s: no triangles", path);
     } else {
         float lo = 1e30f, hi = -1e30f;
 
@@ -966,9 +968,10 @@ static void props_load(int id) {
     s_inst = NULL, s_ivbo = 0;
     SDL_memset(s_icnt, 0, sizeof s_icnt);
     s_nbb = s_nem = s_nmd = 0, s_pwind = 1, s_pfog_on = 0, s_pleaves = -1;
-    if ((root = json_load(path, JSON_LIMITS_STAGE, &ji)) == NULL) {
+    if ((root = json_load(path, JSON_LIMITS_STAGE, &ji)) == NULL || !mod_schema(root, &ji)) {
+        json_free(root);
         if (!ji.unopened) {
-            LOG("props: %s: %s (line %d)", path, ji.msg, ji.line);
+            mod_say("props: %s: %s (line %d)", path, ji.msg, ji.line);
         }
         return;
     }
@@ -1071,6 +1074,58 @@ static void props_load(int id) {
     models_upload();
     cache_save(id, path);
     props_load_log(id, t0, "json");
+}
+
+/* --check-mods: the lists of data/mods/fightstages, each with its images and its models; how many are rejected */
+int native_props_check(void) {
+    static const struct { const char *key; int most, mesh; } LIST[] = {{"props", MAX_BB, 0}, {"emitters", MAX_EM, 0}, {"models", MAX_MD, 1}};
+    char base[1100], dir[1200], path[1300];
+    char **names;
+    int n = 0, i, k, bad = 0;
+
+    SDL_snprintf(base, sizeof base, "%s/mods/fightstages", data_dir());
+    names = SDL_GlobDirectory(base, "*", 0, &n);
+    for (i = 0; names != NULL && i < n; i++) {
+        int at[3] = {0}, id = SDL_atoi(names[i]);
+        JsonInfo ji;
+        Json *root;
+
+        if (SDL_strpbrk(names[i], "/\\") != NULL) {
+            continue;
+        }
+        SDL_snprintf(dir, sizeof dir, "%s/%s", base, names[i]), SDL_snprintf(path, sizeof path, "%s/props.json", dir);
+        if (names[i][strspn(names[i], "0123456789")] != 0 || id >= STAGES || !SDL_GetPathInfo(path, NULL)) {
+            mod_say(id < STAGES && !SDL_GetPathInfo(path, NULL) ? "no props.json" : "not a fight stage's number");
+            mod_verdict(-2, "fightstages/%s", names[i]);
+            continue;
+        }
+        if ((root = json_load(path, JSON_LIMITS_STAGE, &ji)) == NULL || !mod_schema(root, &ji)) {
+            mod_say("%s (line %d)", ji.msg, ji.line);
+            bad += mod_verdict(0, "fightstages/%s", names[i]);
+            json_free(root);
+            continue;
+        }
+        for (k = 0; k < 3; k++) {
+            Json *list = json_get(root, LIST[k].key), *o;
+            int out = 0;
+
+            for (o = list != NULL ? list->child : NULL; o != NULL; o = o->next) {
+                int ok = image_of(dir, o) >= 0 && (!LIST[k].mesh || mesh_of(dir, o) >= 0);
+
+                at[k] += ok, out += !ok;
+            }
+            if (out > 0) {
+                mod_say("%d of its %s are left out: they name no image%s of the folder that can be read", out, LIST[k].key, LIST[k].mesh ? " or model" : "");
+            }
+            if (at[k] > LIST[k].most) {
+                mod_say("%d %s: the first %d are drawn", at[k], LIST[k].key, LIST[k].most);
+            }
+        }
+        bad += mod_verdict(1, "fightstages/%s (%d props, %d emitters, %d models)", names[i], at[0], at[1], at[2]);
+        json_free(root);
+    }
+    SDL_free(names);
+    return bad;
 }
 
 /* The billboards and the emitters' particles, all on the card: one draw for each image's billboards, one for each emitter */

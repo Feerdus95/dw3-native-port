@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include "platform.h"
 #include "launch_slots.h"
+#include "mod_say.h"
 #include "model_pics.h"
 #include "ui_game.h"
 #include "rando.h"
@@ -204,7 +205,7 @@ static void ui_print_line(const char *s) {
 }
 
 /* --check-mods: what the loader makes of each folder of data/mods/digimon, as the game and the launcher get it from native_mods_report,
-   then the script, species and equipment mods, and the models' textures. The exit code is how many were rejected */
+   then every other folder of data/mods. The exit code is how many were rejected */
 static int check_mods_cli(void) {
     static const char *const STATUS[] = {"loaded", "disabled", "REJECTED", "skipped"};
     int n, dropped, bad = 0;
@@ -228,10 +229,18 @@ static int check_mods_cli(void) {
         printf("%d more folders are not listed here (the report's room is %d)\n", dropped, NATIVE_MOD_REPORTS);
     }
     printf("%d folders, %d rejected\n", n + dropped, bad);
+    mod_say_keep();
+    bad += native_sounds_check();
     bad += native_scripts_check();
     bad += native_species_check();
     bad += native_equipment_load(1);
     bad += native_model_pics_load(1);
+    bad += native_effects_check();
+    bad += native_sprites_check();
+    bad += native_stages_check();
+    bad += native_props_check();
+    bad += native_loose_check();
+    printf("%d rejected in all\n", bad);
     fflush(stdout);
     return bad;
 }

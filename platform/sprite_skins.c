@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
+#include "mod_say.h"
 #include "bytes.h"
 #include "junior_skins.h"
 #define STB_IMAGE_STATIC
@@ -210,12 +211,52 @@ static Skin *skin_of(int key) {
         return NULL;
     }
     if ((s->sheet = stbi_load(path, &w, &h, &n, 4)) == NULL || w != sheet_w(&s->frames) || h != sheet_h(&s->frames)) {
-        LOG("sprite skin %s: %d x %d, this character's sheet is %d x %d", path, w, h, sheet_w(&s->frames), sheet_h(&s->frames));
+        mod_say("sprite skin %s: %d x %d, this character's sheet is %d x %d", path, w, h, sheet_w(&s->frames), sheet_h(&s->frames));
         stbi_image_free(s->sheet);
         s->sheet = NULL;
         return NULL;
     }
     return s;
+}
+
+/* --check-mods: every sheet of data/mods/sprites; how many are rejected */
+int native_sprites_check(void) {
+    char dir[1100], path[1200], name[256];
+    char **names, *end;
+    int n = 0, i, bad = 0, was = g_junior_skin;
+
+    SDL_snprintf(dir, sizeof dir, "%s/mods/sprites", data_dir());
+    names = SDL_GlobDirectory(dir, "*", 0, &n);
+    for (i = 0; names != NULL && i < n; i++) {
+        long key = strtol(names[i], &end, 16);
+
+        if (SDL_strncasecmp(names[i], "junior", 6) == 0) {
+            continue;
+        }
+        if (end != names[i] + 2 + (key > 0xFF) || SDL_strcasecmp(end, ".png") != 0 || key >= CHARACTERS) {
+            mod_say("not a character's number (two hexadecimal digits, as --export-sprites names them) and .png");
+            mod_verdict(-2, "sprites/%s", names[i]);
+            continue;
+        }
+        g_junior_skin = 0;
+        if (skin_of((int)key) == NULL && key == JUNIOR) {
+            mod_say("Junior's go in sprites/junior");
+        }
+        bad += mod_verdict(skin_of((int)key) != NULL, "sprites/%s", names[i]);
+    }
+    SDL_free(names);
+    n = junior_skin(data_dir(), 0, name, sizeof name);
+    for (i = 1; i <= n; i++) {
+        junior_skin(data_dir(), i, name, sizeof name);
+        g_junior_skin = i;
+        bad += mod_verdict(skin_of(JUNIOR) != NULL, "sprites/junior/%s", name);
+        SDL_snprintf(path, sizeof path, "%s/junior/scene/%s", dir, name);
+        if (SDL_GetPathInfo(path, NULL)) {
+            bad += mod_verdict(skin_of(JUNIOR_SCENE) != NULL, "sprites/junior/scene/%s", name);
+        }
+    }
+    g_junior_skin = was;
+    return bad;
 }
 
 /* Once after junior_skin changes: the picture a standing Junior already has is to be loaded again */
