@@ -1,6 +1,6 @@
 /* The memory the PSX had at fixed places: the heap and the two overlay areas.
-   All of it static, so it sits in the exe's image, the heap below 16 MB: the
-   GPU's ordering tables keep 24-bit addresses (main.c checks it at startup). */
+   All of it static, so it sits in the exe's image, where the ordering tables'
+   links reach 64 MB (native_tag.h; main.c checks the heap at startup). */
 #include "platform.h"
 #include <stdlib.h>
 #include <string.h>
@@ -12,7 +12,7 @@ int getMode(void); /* engine/game/state.c */
 /* HEAP_BASE..+NATIVE_HEAP_SIZE (the game's heap.h, patched) */
 uint32_t HEAP_BASE[NATIVE_HEAP_SIZE / 4];
 
-/* The sound banks' headers (engine/sound/sound.c, patched): after the heap, so their size takes nothing from what fits below 16 MB */
+/* The sound banks' headers (engine/sound/sound.c, patched) */
 int native_sound_heads[3][NATIVE_SOUND_HEAD / 4];
 
 /* native.h */

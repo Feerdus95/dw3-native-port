@@ -132,7 +132,8 @@ Si dentro de un hueso hay mezcla por promedio, sus polígonos se ordenan de atr�
   busca por número de archivo y una huella de su contenido. Un estado F9 cargado la encuentra o la rehace.
 - Cada marca lleva el número de cuadro. Si la lista es de otro cuadro (tras cargar un estado), no dibuja nada.
 - Mallas y programas de la placa se preparan **al cargar el modelo**, con la pelea en negro. Nada pesado en el primer ataque.
-- No agrega direcciones de 24 bits, así que no estorba a la etapa 5.
+- No agrega direcciones de 24 bits. (Etapa 5, hecha: los enlaces de las tablas cuentan palabras desde el inicio del exe y llegan a 64 MB;
+  `include/native_tag.h`. El límite de 16 MB de este documento ya no existe.)
 
 ## 4. Formato de las mallas
 

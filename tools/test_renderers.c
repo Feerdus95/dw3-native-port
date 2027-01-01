@@ -199,7 +199,7 @@ static void tables(const struct Gfx *g, int sc) {
         m.bones = (void *)bones, m.count = 2, m.uv = uv, m.hires = 0;
     }
     for (i = 0; i < 4096; i++) {
-        ot[i] = i ? (uint32_t)(uintptr_t)&ot[i - 1] & 0xFFFFFF : 0xFFFFFF;
+        ot[i] = i ? NATIVE_TAG(&ot[i - 1]) : NATIVE_TAG_END;
     }
     scene_reset(), native_scene_start(), native_scene_begin();
     if (!native_scene_mesh(&m, ot, 12)) {

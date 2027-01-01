@@ -31,7 +31,7 @@ static const char *const STAGES[] = {"", "rookie", "champion", "ultimate", "mega
 #define STAGE_COUNT 5
 int g_custom_effects = 1;
 int g_custom_sounds = 1;
-/* allocated at the first set: 540 KB of statics would push the game's own arena toward the 16 MB its GPU tags reach */
+/* 540 KB, allocated at the first set */
 static struct EffSet {
     int effect, critical, stage;
     int images; /* PNGs, in their names' order */

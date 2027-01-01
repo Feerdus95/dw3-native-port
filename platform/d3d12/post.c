@@ -207,20 +207,15 @@ static const char *MOTION_HLSL =
     "    return float4(c.x, c.y, 0.5, 1.0);\n"
     "}\n";
 
-/* SMAA's shader as its authors publish it (smaa/, MIT), in a section of its own after the game's memory: that has to end
-   below 16 MB (main.c); and its two tables */
+/* SMAA's shader as its authors publish it (smaa/, MIT), and its two tables */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wc23-extensions"
-__attribute__((section(".zsmaa"))) static char SMAA_SRC[] = {
+static char SMAA_SRC[] = {
 #embed "../smaa/SMAA.hlsl"
     , 0};
 #pragma clang diagnostic pop
-#define areaTexBytes __attribute__((section(".zsmaar"))) areaTexBytes
-#define searchTexBytes __attribute__((section(".zsmaar"))) searchTexBytes
 #include "../smaa/AreaTex.h"
 #include "../smaa/SearchTex.h"
-#undef areaTexBytes
-#undef searchTexBytes
 
 /* --- the picture's passes: sharpening and the colour options, SMAA, FSR 1 (post.c) --- */
 

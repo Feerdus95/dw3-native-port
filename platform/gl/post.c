@@ -115,19 +115,14 @@ static const char *EASU_FS =
 /* SMAA 1x (Jimenez, Echevarria, Masia, Navarro and Gutierrez; MIT): their shader as they publish it, in smaa/ with
    its licence and its two tables, between a head that sets it up and the three passes (stage 0: the edges, 1: how
    much each blends, 2: the picture blended). Its rows run down, as the copy's do */
-/* in a section of their own, after the game's memory: that has to end below 16 MB (main.c) */
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wc23-extensions"
-__attribute__((section(".zsmaa"))) static char SMAA_SRC[] = {
+static char SMAA_SRC[] = {
 #embed "../smaa/SMAA.hlsl"
     , 0};
 #pragma clang diagnostic pop
-#define areaTexBytes __attribute__((section(".zsmaar"))) areaTexBytes
-#define searchTexBytes __attribute__((section(".zsmaar"))) searchTexBytes
 #include "../smaa/AreaTex.h"
 #include "../smaa/SearchTex.h"
-#undef areaTexBytes
-#undef searchTexBytes
 
 static const char *SMAA_VS =
     "\nlayout(location = 0) in vec4 pos_uv;\n"

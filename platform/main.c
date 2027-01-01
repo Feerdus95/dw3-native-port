@@ -9,6 +9,7 @@
 #include "ui_game.h"
 #include "rando.h"
 #include "../include/native.h"
+#include "../include/native_tag.h"
 
 int psx_main(void);
 int video_init(int scale, int fullscreen);
@@ -328,10 +329,9 @@ int main(int argc, char **argv) {
     if (getenv("DW3_LOG") != NULL) {
         g_log = log_bits(getenv("DW3_LOG"));
     }
-    /* the overlay areas may land past 16 MB: they hold files' data, which no ordering table points at. Only the heap
-       (the primitives) has to be reachable by a 24-bit tag */
-    if ((uintptr_t)HEAP_BASE + NATIVE_HEAP_SIZE > 0x01000000) {
-        LOG("the game's memory is above 16 MB: the GPU's 24-bit tags can't reach it");
+    /* the primitives are in the heap: an ordering table's links have to reach all of it (build.py checks it too) */
+    if ((uintptr_t)HEAP_BASE + NATIVE_HEAP_SIZE - (uintptr_t)native_image > NATIVE_TAG_REACH) {
+        LOG("the game's memory ends past the 64 MB the ordering tables' links reach");
         return 1;
     }
     if ((argc == 3 || argc == 4) && SDL_strcmp(argv[1], "--render-sounds") == 0 && native_render_parse(argv[2], argc == 4 ? argv[3] : "") == 0) {

@@ -36,7 +36,7 @@ SAVED static long s_cmd, s_result;
 SAVED static int s_pending;
 
 static int s_foreign;      /* the loaded card's file is there but isn't a card (cut short, damaged, or it didn't open) */
-static uint8_t *s_before;  /* the card as it was before the change under way (malloc'd: the image stays under 16 MB) */
+static uint8_t *s_before;  /* the card as it was before the change under way (malloc'd) */
 
 /* D whole in PATH: to a file beside, on the disk before it is renamed over it, so that a crash, a full disk or a power cut
    leaves the one before, not half of this one */
@@ -190,8 +190,7 @@ static int tail_io(const char *file, uint8_t *tail, int write) {
     return file_copy(file, tail, TAIL_OFS, TAIL_SIZE, write) == ERR_NONE;
 }
 
-/* whether the file at PATH holds DATA (SIZE bytes), read in pieces: the card's size more in the exe would push the game's memory
-   past 16 MB */
+/* whether the file at PATH holds DATA (SIZE bytes), read in pieces */
 static int same_as(const char *path, const uint8_t *data, size_t size) {
     SDL_PathInfo info;
     uint8_t chunk[4096];

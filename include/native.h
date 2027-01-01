@@ -10,9 +10,7 @@
    Bigger on purpose: room for mods and expansions. The file cache, which on the
    PSX freed old files only when an allocation failed, also evicts when its
    slots run out (patches/src/engine/file/file_cache.c) */
-#ifndef NATIVE_HEAP_SIZE /* build.py --sanitize takes 4 MB, to fit its bigger code under 16 MB */
 #define NATIVE_HEAP_SIZE (6 * 1024 * 1024)
-#endif
 
 /* A PSX heap address the game hard-codes, at the same offset in the arena */
 #define NATIVE_PSX_HEAP_BASE 0x800AB800

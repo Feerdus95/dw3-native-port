@@ -6,6 +6,8 @@
   graphics card under Graphics; 0 is the drawing as up to v3.0). The processor's work for a fight's frame is about a quarter of what it
   was, flames and other effects right by the camera no longer come out with holes, and a flash against a body is cut by pixels instead of by
   triangles. Mods have about 1.3 MB more of the game's memory in a fight. The fights play the same
+- **Changed**: the game's memory no longer has to sit in the first 16 MB, a limit of the PlayStation's graphics chip: what is drawn is now
+  reached up to 64 MB. Nothing looks or plays differently; it is room for the mods and features to come
 - **Changed**: Battle rules apply the moment they change in the menu, in the middle of a fight too. Turns already queued keep their
   wait
 - **Fixed**: Rebalance gave Omnimon's Double Shot 480 power on each of its two hits; it is 240 a hit

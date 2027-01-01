@@ -27,7 +27,7 @@ static void to_px(const float m[6], float x, float y, float *ox, float *oy) {
 }
 
 /* --- the walk --- */
-static int *order_stack; /* UI_MAX_NODES * 2, on the heap: the 32-bit exe has little room for statics */
+static int *order_stack; /* UI_MAX_NODES * 2 */
 
 static void walk(Fr *f, int ni, const float pm[6], float pw, float ph, const int pclip[4], float alpha, int forced, int inset);
 

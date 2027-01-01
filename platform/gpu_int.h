@@ -3,6 +3,7 @@
 #define GPU_INT_H
 #include <SDL3/SDL_stdinc.h>
 #include "../include/native.h"
+#include "../include/native_tag.h"
 #include "platform.h"
 #include "scene.h"
 
@@ -18,6 +19,11 @@ typedef struct {
     int set_mask, check_mask;
 } DrawState;
 extern DrawState g_gpu; /* gpu_raster.c */
+
+/* What a table's TAG links to, or NULL at its end */
+static inline uint32_t *gpu_next(uint32_t tag) {
+    return (tag & NATIVE_TAG_END) == NATIVE_TAG_END ? NULL : NATIVE_TAG_PTR(tag);
+}
 
 static inline int gpu_sx(uint32_t w) { return ((int)(w << 21) >> 21); }
 static inline int gpu_sy(uint32_t w) { return ((int)(w << 5) >> 21); }

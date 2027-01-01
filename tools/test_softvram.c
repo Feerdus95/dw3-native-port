@@ -13,6 +13,7 @@
 #include <SDL3/SDL.h>
 #include "platform.h"
 #include "scene.h"
+#include "gpu_int.h"
 
 float g_flat_z; /* (no models by the card here: platform/scene.c) */
 void scene_entry(const uint32_t *p) {}
@@ -375,7 +376,7 @@ static void test_unseen(void) {
     g_vram[330 * VRAM_W + 640] = g_vram[353 * VRAM_W + 648] = g_vram[60 * VRAM_W + 30] = g_vram[10 * VRAM_W + 10] = 0;
     SetDrawMove(eyes, &r, 640, 330), SetDrawMove(bar, &b, 30, 60);
     tile[0] = 3u << 24, tile[1] = 0x600000FFu, tile[2] = 10u << 16 | 10, tile[3] = 4u << 16 | 4;
-    tile[0] |= 0xFFFFFF, bar[0] |= 0xFFFFFF, eyes[0] |= 0xFFFFFF; /* a table each: x64's test isn't in the low 16 MB a link reaches */
+    tile[0] |= 0xFFFFFF, bar[0] |= 0xFFFFFF, eyes[0] |= 0xFFFFFF; /* a table each */
     s_unseen = 1, g_ff_speed = 2;
     DrawOTag(tile), DrawOTag(bar), DrawOTag(eyes);
     s_unseen = 0, g_ff_speed = 1;
@@ -384,17 +385,26 @@ static void test_unseen(void) {
     assert(g_vram[60 * VRAM_W + 30] == 0 && g_vram[10 * VRAM_W + 10] == 0);
 }
 
+/* The tables' links (native_tag.h): each end, and a table past the 16 MB of the exe a PSX address reached */
+static void test_links(void) {
+    static uint32_t pad[24 << 18], near_[2];
+    uint32_t *ot = pad + (sizeof pad / 4 - 4);
+
+    ClearOTagR(ot, 4);
+    assert((char *)ot - native_image > 0x1000000 && gpu_next(ot[3]) == ot + 2 && gpu_next(ot[1]) == ot && gpu_next(ot[0]) == NULL);
+    ClearOTag(near_, 2);
+    assert(gpu_next(near_[0]) == near_ + 1 && gpu_next(near_[1]) == NULL);
+    assert(gpu_next(5u << 24 | NATIVE_TAG(ot)) == ot); /* a packet's length is no part of it */
+}
+
 /* A battle's shadows come before the rest of the fighters' table but in its own drawing area: the table before it (the
    wireframes') keeps an empty one after a Digimon change, and they were lost */
 static void test_shadows(void) {
     static uint32_t env[4], poly[8], shadow[5];
 
-    if ((uintptr_t)shadow > 0xFFFF00 || (uintptr_t)poly > 0xFFFF00 || (uintptr_t)env > 0xFFFF00) {
-        return; /* x64's test isn't in the low 16 MB a link reaches */
-    }
     gpu_gp0((uint32_t[]){0xE3000000u | 240 << 10}, 1), gpu_gp0((uint32_t[]){0xE4000000u | 240 << 10}, 1);
-    env[0] = 3u << 24 | (uint32_t)(uintptr_t)poly, env[1] = 0xE3000000u, env[2] = 0xE4000000u | 239 << 10 | 319, env[3] = 0xE5000000u;
-    poly[0] = 4u << 24 | (uint32_t)(uintptr_t)shadow, poly[1] = 0x200000FFu, poly[3] = 8, poly[4] = 8u << 16;
+    env[0] = 3u << 24 | NATIVE_TAG(poly), env[1] = 0xE3000000u, env[2] = 0xE4000000u | 239 << 10 | 319, env[3] = 0xE5000000u;
+    poly[0] = 4u << 24 | NATIVE_TAG(shadow), poly[1] = 0x200000FFu, poly[3] = 8, poly[4] = 8u << 16;
     shadow[0] = 4u << 24 | 0xFFFFFF, shadow[1] = 0x1C000000u;
     s_fight = g_depth = 1, g_draw_layer = 0x1004, s_tri_n = s_shadow_at = 0;
     DrawOTag(env);
@@ -497,6 +507,7 @@ int main(int argc, char **argv) {
     ClearImage(&(RECT){0, 0, VRAM_W, VRAM_H}, 0, 0, 0);
     test_unseen();
     test_field();
+    test_links();
     test_shadows();
     ResetGraph(0);
     test_keep();

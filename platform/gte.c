@@ -130,7 +130,7 @@ typedef struct {
 
 /* 1M entries a table (24 MB): a battle's six models put tens of thousands a frame */
 #define PRECISE_BITS 20
-static Precise *s_by_addr, *s_by_value; /* malloc'd: the image stays under 16 MB */
+static Precise *s_by_addr, *s_by_value; /* malloc'd */
 int g_subpixel = 1;
 static int s_frame = 1;
 static int s_sxy2_ok;      /* SXY2 has its fraction in s_sxy2 */

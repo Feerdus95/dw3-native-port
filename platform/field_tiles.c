@@ -11,7 +11,7 @@
 #define H 128
 
 /* ponytail: not in a save state (a loaded one shows these slots' last tiles until the map streams them again) */
-static uint32_t (*s_px)[W]; /* allocated at the first tile: the exe's statics must stay under 16 MB */
+static uint32_t (*s_px)[W]; /* allocated at the first tile */
 static SDL_Surface *s_img;
 static unsigned s_tex;
 static int s_dirty;

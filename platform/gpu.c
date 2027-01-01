@@ -6,6 +6,7 @@
 #include <SDL3/SDL.h>
 #include "platform.h"
 #include "card_back.h"
+#include "../include/native_tag.h"
 
 uint16_t *g_vram;
 SAVED DISPENV g_disp;
@@ -271,17 +272,14 @@ typedef struct {
     uint32_t dr_env[16];
 } DRAWENV;
 
-#define TAG_END 0x00FFFFFF
-#define ADDR(p) ((uint32_t)(uintptr_t)(p) & 0xFFFFFF)
-
 /* ot[0] -> ot[1] -> ... -> end */
 uint32_t *ClearOTag(uint32_t *ot, int n) {
     int i;
 
     for (i = 0; i < n - 1; i++) {
-        ot[i] = ADDR(&ot[i + 1]);
+        ot[i] = NATIVE_TAG(&ot[i + 1]);
     }
-    ot[n - 1] = TAG_END;
+    ot[n - 1] = NATIVE_TAG_END;
     return ot;
 }
 
@@ -290,9 +288,9 @@ uint32_t *ClearOTagR(uint32_t *ot, int n) {
     int i;
 
     for (i = n - 1; i > 0; i--) {
-        ot[i] = ADDR(&ot[i - 1]);
+        ot[i] = NATIVE_TAG(&ot[i - 1]);
     }
-    ot[0] = TAG_END;
+    ot[0] = NATIVE_TAG_END;
     return ot;
 }
 

@@ -97,10 +97,7 @@ void gpu_wide_plan(uint32_t *p) {
             s_wide[s_wide_n].root = s_wide_n;
             s_wide_n++;
         }
-        if ((tag & 0xFFFFFF) == 0xFFFFFF) {
-            break;
-        }
-        p = (uint32_t *)(uintptr_t)(tag & 0xFFFFFF);
+        p = gpu_next(tag);
     }
     /* ponytail: O(n^2) over the menus' packets, a few hundred a frame */
     for (i = 0; i < s_wide_n; i++) {

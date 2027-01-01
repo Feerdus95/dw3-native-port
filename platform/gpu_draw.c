@@ -20,10 +20,7 @@ static void copies_only(const uint32_t *p) {
             gfx_sync(0);
             gpu_packet(p + 1, 5);
         }
-        if ((tag & 0xFFFFFF) == 0xFFFFFF) {
-            break;
-        }
-        p = (const uint32_t *)(uintptr_t)(tag & 0xFFFFFF);
+        p = gpu_next(tag);
     }
 }
 
@@ -40,10 +37,7 @@ static int shadows_first(const uint32_t *p) {
             gpu_packet(p + 1, tag >> 24);
             any = 1;
         }
-        if ((tag & 0xFFFFFF) == 0xFFFFFF) {
-            break;
-        }
-        p = (const uint32_t *)(uintptr_t)(tag & 0xFFFFFF);
+        p = gpu_next(tag);
     }
     if (any) {
         gfx_shadows_resolve();
@@ -51,7 +45,7 @@ static int shadows_first(const uint32_t *p) {
     return any;
 }
 
-/* Walks an ordering table: each tag is {next address: 24, words: 8}, then the words */
+/* Walks an ordering table: each tag is {next: 24 (native_tag.h), words: 8}, then the words */
 void DrawOTag(uint32_t *p) {
     int guard = 0, wide = gte_widescreen() && g_draw_layer == WIDE_MENUS_LAYER, k = 0, drawn = 0, shadows;
 
@@ -103,10 +97,7 @@ void DrawOTag(uint32_t *p) {
             gpu_packet(p + 1, n);
             drawn++;
         }
-        if ((tag & 0xFFFFFF) == 0xFFFFFF) {
-            break;
-        }
-        p = (uint32_t *)(uintptr_t)(tag & 0xFFFFFF);
+        p = gpu_next(tag);
     }
     f3d_flush(); /* field_model3d's last polygons (f3d.c) */
     scene_table_end();

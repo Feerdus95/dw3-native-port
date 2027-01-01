@@ -735,7 +735,7 @@ static int marker(uint32_t *ot, int bucket, uint32_t **prim, const uint32_t *end
     p[0] = (ot[bucket] & 0xFFFFFF) | 2u << 24;
     p[1] = (uint32_t)NATIVE_PRIM_SCENE << 24 | (uint32_t)first;
     p[2] = s_f->serial << 8 | (uint32_t)n;
-    ot[bucket] = (ot[bucket] & 0xFF000000u) | ((uint32_t)(uintptr_t)p & 0xFFFFFF);
+    ot[bucket] = (ot[bucket] & 0xFF000000u) | NATIVE_TAG(p);
     *prim = p + 3;
     return 1;
 }
@@ -776,13 +776,13 @@ void native_scene_flush(unsigned *ot, int shift, int actor, void *primp, const v
         d->n = s_f->nlist - d->first, d->zfar = s_zfar;
         d->img = s_group[g].img, d->tex = s_group[g].tex, d->stale = s_group[g].stale, d->point = s_group[g].point, d->clear = actor && g == 0;
         d->nread = d->img == NULL ? s_f->nread - s_read0 : 0;
-        d->table = actor ? 0 : (uint32_t)(uintptr_t)ot & 0xFFFFFF, d->shift = shift;
+        d->table = actor ? 0 : NATIVE_TAG(ot), d->shift = shift;
     }
     marker(ot, actor ? 0 : size - 1, prim, end, first, s_f->ndraw - first);
     /* the see-through ones, each at its depth, so that the effects' sprites go before and after them as they did; those of one kind
        with nothing of the table's between go together */
     for (b = size - 1, first = s_f->ndraw, d = NULL; b >= 0 && blends > 0 && s_any; b--) {
-        if (b < runb && (ot[b + 1] & 0xFFFFFF) != ((uint32_t)(uintptr_t)&ot[b] & 0xFFFFFF) && first < s_f->ndraw) {
+        if (b < runb && (ot[b + 1] & NATIVE_TAG_END) != NATIVE_TAG(&ot[b]) && first < s_f->ndraw) {
             marker(ot, runb, prim, end, first, s_f->ndraw - first);
             first = s_f->ndraw, d = NULL;
         }
@@ -854,7 +854,7 @@ const SceneData *scene_data(unsigned serial) {
 static struct { uint32_t base; int size; float unit; } s_table; /* the table whose models are drawn: where it is, how deep each entry is */
 
 void scene_entry(const uint32_t *p) {
-    uint32_t i = (((uint32_t)(uintptr_t)p & 0xFFFFFF) - s_table.base) / 4;
+    uint32_t i = NATIVE_TAG(p) - s_table.base;
 
     if (s_table.size != 0 && i < (uint32_t)s_table.size) {
         g_flat_z = i == 0 ? 0 : i == (uint32_t)s_table.size - 1 ? 1e6f : ((float)i + 0.5f) * s_table.unit;

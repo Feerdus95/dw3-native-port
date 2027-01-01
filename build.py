@@ -26,6 +26,7 @@ import filecmp
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 from pathlib import Path
@@ -34,14 +35,11 @@ NATIVE = Path(__file__).resolve().parent
 ROOT = NATIVE.parent
 DECOMP = ROOT / "dw3_decomp"
 # --sanitize: array indices out of bounds and null accesses the PSX let pass,
-# logged and survived. UBSan only: ASan's instrumentation pushes the game's
-# memory past 16 MB, and signed overflow is left out, as the PSX wraps and
+# logged and survived. Signed overflow is left out, as the PSX wraps and
 # the game counts on it
 SANITIZE = "--sanitize" in sys.argv
-SAN_FLAGS = ["-fsanitize=bounds,null", "-fsanitize-recover=bounds,null",
-             "-DNATIVE_HEAP_SIZE=(4*1024*1024)"] if SANITIZE else []
-# the checks bloat -O0 code past the 16 MB too, and -O1's exe has grown past it as well (17 MB): that build is -Os, with the
-# PSX GCC's leniency on type punning and overflow kept
+SAN_FLAGS = ["-fsanitize=bounds,null", "-fsanitize-recover=bounds,null"] if SANITIZE else []
+# the sanitized build is -Os, with the PSX GCC's leniency on type punning and overflow kept
 GAME_OPT = ["-Os", "-fno-strict-aliasing", "-fwrapv"] if SANITIZE else ["-O0"]
 # -O2 unless --O0: the PSX GCC's leniency kept (type punning, overflow, reads through
 # NULL), and the IR emitted unoptimised so the rewrites below see the game's
@@ -145,8 +143,7 @@ GAME_CFLAGS = [
 PLATFORM_CFLAGS = ["-std=c11", "-c", "-O2", "-g", "-Wall", "-Wno-unused-parameter", f"-I{SDL / 'include'}", f"-I{OUT}", *SAN_FLAGS,
                    *MSVC_SYSINC, *(["-D_NO_CRT_STDIO_INLINE", "-D_CRT_SECURE_NO_WARNINGS", "-DSTBI_NO_SIMD"] if MSVC else []),
                    *(["-DMENU_EDITOR"] if EDITOR else []), *TEST_FLAGS]
-# fixed image base (no ASLR): the GPU tags keep 24-bit addresses, so the
-# game's memory has to stay below 16 MB (main.c checks it at startup)
+# fixed image base (no ASLR): a debug savestate holds addresses, and on x64 the game's have to fit an int
 # -mwindows: a window's program, not a console's (started from the launcher or Explorer, no console window opens)
 LDFLAGS = ["-g", "-mwindows", "-Wl,--no-dynamicbase",
            f"-L{SDL_LIB}", "-lSDL3", "-lbcrypt", *SAN_FLAGS]
@@ -493,8 +490,8 @@ def main():
     # startup lib) and libcmt.lib (the static CRT) define it - a stub here would build green and run as nothing
 
     def link(out):
-        """Links the objects listed in objs.rsp into out. /DYNAMICBASE:NO is --no-dynamicbase (the
-        fixed image base the 24-bit GPU tags need); /ENTRY: the platform's entry is a plain main(),
+        """Links the objects listed in objs.rsp into out. /DYNAMICBASE:NO is --no-dynamicbase (a fixed
+        image base: see LDFLAGS); /ENTRY: the platform's entry is a plain main(),
         not the WinMain the WINDOWS subsystem asks for by default.
 
         libcmt.lib (the static CRT, what cl.exe /MT uses) rather than the import libs: the game is
@@ -506,14 +503,12 @@ def main():
         64-bit helpers and the TLS support the MSVC model wants; legacy_stdio_definitions.lib adds
         the printf family the headers stopped inlining, with the legacy (non-ANSI %f) behaviour the
         port already asks mingw for through __USE_MINGW_ANSI_STDIO=0. As under mingw the exe owns
-        its CRT and SDL3.dll keeps the dynamic one; nothing crosses the boundary but strings.
-        /BASE:0x10000 because the static CRT's .data is ~14 MB and at the default 0x400000 the
-        6 MB heap ended above 16 MB, where the GPU's 24-bit tags can't reach it (main.c checks)."""
+        its CRT and SDL3.dll keeps the dynamic one; nothing crosses the boundary but strings."""
         if MSVC:
             return run([LINK, "/NOLOGO", f"@{OUT / 'objs.rsp'}", f"/OUT:{out}", "/SUBSYSTEM:WINDOWS",
-                        "/ENTRY:" + CRT_ENTRY, "/DYNAMICBASE:NO", "/BASE:0x00010000",
+                        "/ENTRY:" + CRT_ENTRY, "/DYNAMICBASE:NO",
                         *[f"/LIBPATH:{p}" for p in (SDL_LIB, *MSVC_LIBS)],
-                        "SDL3.lib", "bcrypt.lib", "libcmt.lib", "oldnames.lib",
+                        "SDL3.lib", "bcrypt.lib", "user32.lib", "libcmt.lib", "oldnames.lib",
                         "legacy_stdio_definitions.lib", "kernel32.lib", builtins],
                        env={**os.environ, "VSLANG": "1033"})  # the unresolved names are read back below
         return run([*CC, f"@{OUT / 'objs.rsp'}", "-o", out, *LDFLAGS])
@@ -565,25 +560,27 @@ def main():
         host = {cname(s) for s in host}
         missing = sorted(s for s in undefined if s not in defined and s not in host
                          and not s.startswith(("SDL_", "_")))  # _x: the C runtime's and compiler's
-        # memory.o first: the zeroed variables go in the objects' order, and the heap has to end below 16 MB
-        write_objs(sorted(game_objs + platform, key=lambda o: o.name != "memory.o") + [stubs_for(missing), manifest_obj])
+        write_objs(game_objs + platform + [stubs_for(missing), manifest_obj])
         r = link(exe)
         if r.returncode != 0:
             sys.exit(f"link failed:\n{(r.stderr + r.stdout)[:4000]}")
-    # main.c refuses to start with the heap past 16 MB (the GPU's 24-bit tags): said here, not at the player's
+    # main.c refuses to start with the heap past what the ordering tables' links reach (native_tag.h): said here, not at the player's
     heap = re.search(r"^([0-9a-f]+) \w _?HEAP_BASE$", run([NM, exe]).stdout, re.M)
-    if heap and not SANITIZE:
-        left = 0x1000000 - 0x600000 - int(heap.group(1), 16)  # NATIVE_HEAP_SIZE
-        if left < 0:
-            sys.exit(f"the game's heap ends {-left} bytes above 16 MB: the exe would not start")
-        print(f"{left // 1024} KB left below 16 MB")
+    if heap:
+        size = int(re.search(r"define NATIVE_HEAP_SIZE \((\d+) \* 1024 \* 1024\)", (NATIVE / "include/native.h").read_text(encoding="utf-8")).group(1)) << 20
+        with open(exe, "rb") as f:
+            head = f.read(4096)
+        opt = struct.unpack_from("<I", head, 0x3C)[0] + 24  # the PE's optional header: the image base is in it
+        end = int(heap.group(1), 16) + size - struct.unpack_from("<Q" if X64 else "<I", head, opt + (24 if X64 else 28))[0]
+        if end >= 64 << 20:
+            sys.exit(f"the game's heap ends {end >> 20} MB into the exe, past the 64 MB its tables reach: the exe would not start")
+        print(f"the game's heap ends {end / (1 << 20):.1f} MB into the exe, of the 64 its tables reach")
     # the game's own tables out of the exe, read back from the player's disc (platform/fill.c)
     import asset_scan
     stripped = asset_scan.strip(exe)
     # --2gb: not large-address-aware, so no pointer at all needs more than 31 bits (to tell a truncated host
     # pointer from another bug). Not by default: the card's driver runs out of memory at render_scale 8
     if X64 and "--2gb" in sys.argv:
-        import struct
         with open(exe, "r+b") as f:
             f.seek(0x3C)
             pe = struct.unpack("<I", f.read(4))[0]

@@ -150,7 +150,7 @@ static void frames(void) {
         const SceneData *d;
 
         for (i = 0; i < 256; i++) { /* as ClearOTagR */
-            ot[i] = i ? (uint32_t)(uintptr_t)&ot[i - 1] & 0xFFFFFF : 0xFFFFFF;
+            ot[i] = i ? NATIVE_TAG(&ot[i - 1]) : NATIVE_TAG_END;
         }
         s_frame_++, at.t[0] = f * 10;
         native_scene_begin();
@@ -158,8 +158,8 @@ static void frames(void) {
         native_scene_flush(ot, 8, 0, &prim, prims + 64);
         native_scene_end();
         CHECK(prim == prims + 6, "%d words of markers, not 6", (int)(prim - prims));
-        CHECK(((uint32_t)(uintptr_t)prims & 0xFFFFFF) == (ot[255] & 0xFFFFFF), "the opaque ones don't go first");
-        CHECK(((uint32_t)(uintptr_t)(prims + 3) & 0xFFFFFF) == (ot[2000 / (4 << (16 - 8))] & 0xFFFFFF), "the see-through one isn't at its depth");
+        CHECK(NATIVE_TAG(prims) == (ot[255] & 0xFFFFFF), "the opaque ones don't go first");
+        CHECK(NATIVE_TAG(prims + 3) == (ot[2000 / (4 << (16 - 8))] & 0xFFFFFF), "the see-through one isn't at its depth");
         CHECK(s_f->ndraw == 2 && s_f->draw[0].kind == SD_OPAQUE && s_f->draw[1].kind == SD_BLEND && s_f->draw[1].semi == 1, "%d draws", s_f->ndraw);
         d = scene_data(prims[2] >> 8);
         CHECK(d != NULL && d->nlist == 4, "the list"); /* its three, and the see-through one again by itself */

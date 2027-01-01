@@ -84,7 +84,7 @@ struct GlState {
     int mask_box[4]; /* what the mask holds, in VRAM pixels */
     GLuint movie_tex, menu_tex;
     int scale, max_scale;
-    GVtx *batch; /* malloc'd: the image has to stay under 16 MB (main.c) */
+    GVtx *batch; /* malloc'd */
     int count;
     int semi; /* the batch's semi-transparency mode, -1: none in it yet */
     int clip[4]; /* the drawing area the batch was made with */

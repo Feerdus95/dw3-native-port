@@ -16,7 +16,7 @@ int g_f3d_tag, g_f3d_capture;
 
 static uint16_t *s_sh; /* the copy of VRAM the models' images went to */
 #define TRIS 8192
-static PropVtx *s_v; /* malloc'd: a static one would push the game's memory past the GPU's 24-bit tags */
+static PropVtx *s_v; /* malloc'd */
 static int s_n, s_clip[4], s_cur = -1; /* s_cur: the atlas the waiting polygons are textured from */
 static unsigned s_gen[16]; /* per page: bumped by each load into it, its atlas is made again */
 

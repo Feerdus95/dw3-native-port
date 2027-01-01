@@ -62,7 +62,7 @@ typedef struct {
 } Unit;
 
 typedef struct {
-    uint32_t lo, hi; /* its packets, as an ordering table's tags have them (24 bits) */
+    const void *lo, *hi; /* its packets */
     const void *id;
     int x, y;
 } Obj;
@@ -354,7 +354,7 @@ void native_tween_object(const void *id, const void *from, const void *to, int x
     if (s_on && s_nnext < OBJS && from != to) {
         Obj *o = &s_next_obj[s_nnext++];
 
-        o->lo = (uint32_t)(uintptr_t)from & 0xFFFFFF, o->hi = (uint32_t)(uintptr_t)to & 0xFFFFFF, o->id = id, o->x = x, o->y = y;
+        o->lo = from, o->hi = to, o->id = id, o->x = x, o->y = y;
     }
 }
 
@@ -387,7 +387,6 @@ void native_tween_layer(int id, int x, int y) {
 
 /* DrawOTag's next packet */
 void tween_packet(const void *p) {
-    uint32_t at = (uint32_t)(uintptr_t)p & 0xFFFFFF;
     int i;
 
     if (!s_rec) {
@@ -396,7 +395,7 @@ void tween_packet(const void *p) {
     s_packet++;
     s_obj = -1;
     for (i = 0; i < s_b->nobj; i++) {
-        if (at >= s_b->obj[i].lo && at < s_b->obj[i].hi) {
+        if (p >= s_b->obj[i].lo && p < s_b->obj[i].hi) {
             s_obj = i;
             break;
         }

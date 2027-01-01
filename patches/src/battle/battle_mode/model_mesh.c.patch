@@ -1,5 +1,5 @@
---- a/src/battle/battle_mode/model_mesh.c	2026-12-31 22:51:56.912345000 -0300
-+++ b/src/battle/battle_mode/model_mesh.c	2026-12-31 22:51:53.405622800 -0300
+--- a/src/battle/battle_mode/model_mesh.c	2027-01-01 01:10:02.820917900 -0300
++++ b/src/battle/battle_mode/model_mesh.c	2027-01-01 01:09:59.745434400 -0300
 @@ -181,6 +181,38 @@
      }
  }
@@ -50,7 +50,7 @@
      count = 0;
      while (step->index != 0x7FFF) {
          n = step->count;
-@@ -288,6 +324,694 @@
+@@ -288,6 +324,693 @@
      }
  }
  
@@ -91,9 +91,8 @@
 +   FIGHTSTG_drawMesh with no matrix, so the lighting, the render scale's
 +   fractions, the shadow and the face's VRAM copies stay the game's. The
 +   bones' own meshes are then not drawn. The chunks' packets go to buffers
-+   of their own in the game's heap (the GPU's 24-bit tags reach it; a
-+   static buffer would push the game past 16 MB): the game's packet buffer
-+   is sized for its own models.
++   of their own in the game's heap (the ordering tables' links reach it,
++   native_tag.h): the game's packet buffer is sized for its own models.
 +   The entry: "DWSK", u16 version 1, u16 bones, u16 vertices, u16 chunks;
 +   s16 xyz joint a bone; aligned to 4, NativeSkinVertex a vertex; u32 offset
 +   a chunk; each chunk u16 count, u16 its commands' offset (a Mesh's, the
@@ -422,7 +421,7 @@
 +   setMeshTexture adds state->u and state->v, both 0, to the stream's bytes.
 +
 +   An ordering table entry is a tag word and then the packet: the tag holds the packet's word count in its
-+   top byte and the next entry's address in the low 24 (DrawOTag: "each tag is {next address: 24, words: 8},
++   top byte and the link to the next entry in the low 24 (DrawOTag: "each tag is {next: 24 (native_tag.h), words: 8},
 +   then the words", and it hands gpu_packet the body at p + 1). So the command byte and the uv words live
 +   one word past where the entry starts, and the entry's length comes from the tag itself rather than from
 +   guessing the layout. The offsets registered are the body offsets, because that is the pointer gpu_gp0
@@ -745,7 +744,7 @@
  /* The model's task: loads its textures and makes its meshes and face, then
     each frame follows its control's motion, steps and poses it, places the
     root at the control's position, builds each bone's matrices (a bone scaled
-@@ -314,6 +1038,9 @@
+@@ -314,6 +1037,9 @@
              initTimLoader(&loader);
              loader.setImagePos(model->texPos.x, model->texPos.y);
              loader.loadArchive(FILE_CACHE.getEntry(model->texFile));
@@ -755,7 +754,7 @@
          }
          for (b = 0, linked = model->bones; b < model->boneCount; b++, linked++) {
              if (b != 0) {
-@@ -357,13 +1084,60 @@
+@@ -357,13 +1083,60 @@
              break;
          }
          FIGHTSTG_stepMotion(model);
@@ -816,7 +815,7 @@
          for (i = 0, bone = model->bones; i < model->boneCount; i++, bone++) {
              scale.vx = bone->scale.vx;
              scale.vy = bone->scale.vy;
-@@ -377,9 +1151,43 @@
+@@ -377,9 +1150,43 @@
                  bone->local.t[0] = bone->pos.vx;
                  bone->local.t[1] = bone->pos.vy;
                  bone->local.t[2] = bone->pos.vz;
@@ -860,7 +859,7 @@
          for (j = 0; j < 2; j++) {
              if (model->control->layers[j].enabled) {
                  for (d = 0, drawn = model->bones; d < model->boneCount; d++, drawn++) {
-@@ -397,6 +1205,12 @@
+@@ -397,6 +1204,12 @@
      case TASK_DONE:
          break;
      case TASK_KILL:
@@ -873,7 +872,7 @@
          if (model->bones != NULL) {
              HEAP.free(model->bones);
          }
-@@ -461,6 +1275,15 @@
+@@ -461,6 +1274,15 @@
      model->hasIdle = hasIdle;
      model->texPos = texPos;
      model->texFile = *entry++;
@@ -889,7 +888,7 @@
      if (model->texFile != 0) {
          model->texFile |= high;
      }
-@@ -484,6 +1307,9 @@
+@@ -484,6 +1306,9 @@
          model->bones[i].file = *entry++ | high;
          model->bones[i].keyFile = *entry++ | high;
      }
@@ -899,7 +898,7 @@
      model->setMotion = FIGHTSTG_setMotion;
      model->isMotionDone = FIGHTSTG_isMotionDone;
      model->setColor = FIGHTSTG_setModelColor;
-@@ -536,6 +1362,133 @@
+@@ -536,6 +1361,133 @@
      }
  }
  
@@ -1033,7 +1032,7 @@
  /* The screen positions of a Mesh's vertices and their depths in the layer's
     ordering table */
  void FIGHTSTG_projectMesh(Mesh *mesh, Layer *layer) {
-@@ -599,9 +1552,15 @@
+@@ -599,9 +1551,15 @@
          }
          *(s32 *)&state->prim.gt4->x3 = state->sxy[3];
          *(u16 *)&state->prim.gt4->u3 = *(u16 *)state->uv[3];
@@ -1049,7 +1048,7 @@
          setPolyGT3(state->prim.gt3);
          if (state->abr) {
              setSemiTrans(state->prim.gt3, 1);
-@@ -629,9 +1588,15 @@
+@@ -629,9 +1587,15 @@
          }
          *(s32 *)&state->prim.ft4->x3 = state->sxy[3];
          *(u16 *)&state->prim.ft4->u3 = *(u16 *)state->uv[3];
@@ -1065,7 +1064,7 @@
          setPolyFT3(state->prim.ft3);
          if (state->abr) {
              setSemiTrans(state->prim.ft3, 1);
-@@ -641,6 +1606,11 @@
+@@ -641,6 +1605,11 @@
      }
  }
  
@@ -1077,7 +1076,7 @@
  /* Whether a Mesh may be on screen: the screen positions of the 9 points of
     its bounds against the layer's clip, 64 pixels bigger each way;
     noBoundsCheck skips the check. The match depends on the + 128s kept in w
-@@ -662,6 +1632,12 @@
+@@ -662,6 +1631,12 @@
      if (mesh->noBoundsCheck != 0) {
          return 1;
      }
@@ -1090,7 +1089,7 @@
      corner = mesh->bounds;
      left = 0;
      right = 0;
-@@ -706,6 +1682,15 @@
+@@ -706,6 +1681,15 @@
      tp = state->cmd[6];
      state->clut = getClut(cx, cy);
      state->tpage = getTPage(tp, state->abr ? state->abr - 1 : 0, x + (state->cmd[2] << 6), y);
@@ -1106,7 +1105,7 @@
      state->cmd += 7;
  }
  
-@@ -736,12 +1721,28 @@
+@@ -736,12 +1720,28 @@
          if (state->quad) {
              state->sxy[3] = state->screen[i3];
          }
@@ -1135,7 +1134,7 @@
              if (state->sxy[0] == state->sxy[1] || state->sxy[0] == state->sxy[2] ||
                  state->sxy[1] == state->sxy[2]) {
                  break;
-@@ -754,6 +1755,9 @@
+@@ -754,6 +1754,9 @@
              if (opz <= 0) {
                  break;
              }
@@ -1145,7 +1144,7 @@
              if (state->lit) {
                  p = state->cmd + (state->quad + 3);
                  state->colors[0] = state->normalColors[p[0]];
-@@ -812,6 +1816,123 @@
+@@ -812,6 +1815,123 @@
     (drawMeshPolygons). The match depends on the mesh coming in as a void *,
     on the ?: for q and on each polygon's checks and drawing being a
     do-while (0) with breaks (both in drawMeshPolygons). */
@@ -1269,7 +1268,7 @@
  void FIGHTSTG_drawMesh(void *arg, Layer *layer) {
      Mesh *mesh = arg;
      MATRIX m;
-@@ -820,13 +1941,60 @@
+@@ -820,13 +1940,60 @@
      s32 hi;
      s32 lo;
  
@@ -1330,7 +1329,7 @@
      FIGHTSTG_lightMesh(mesh);
      state.cmd = mesh->commands;
      state.texPos = mesh->texPos;
-@@ -891,6 +2059,13 @@
+@@ -891,6 +2058,13 @@
          }
      }
      GFX.funcs.setPrim(state.prim.ptr);
@@ -1344,7 +1343,7 @@
  }
  
  /* A primitive tag's word with its address replaced: the top byte of tag and
-@@ -916,6 +2091,14 @@
+@@ -916,6 +2090,14 @@
      s32 n;
      u_long tag;
  
@@ -1359,7 +1358,36 @@
      gte_CompMatrix(&GsWSMATRIX, &mesh->matrix, &m);
      gte_SetRotMatrix(&m);
      gte_SetTransMatrix(&m);
-@@ -1069,6 +2252,18 @@
+@@ -986,20 +2168,28 @@
+                         *(s32 *)&state.prim.lineF4->x2 = state.sxy[3];
+                         *(s32 *)&state.prim.lineF4->x3 = state.sxy[2];
+                     }
++#ifdef NATIVE
++                    addPrim(state.ot, state.prim.ptr);
++#else
+                     tag = *state.prim.tag;
+                     *state.prim.tag = linkTag(tag, getaddr(state.ot));
+                     tag = *state.ot;
+                     *state.ot = linkTag(tag, (u_long)state.prim.ptr & 0xFFFFFF);
++#endif
+                     state.prim.lineF4++;
+                     if (state.quad) {
+                         setLineF2(state.prim.lineF2);
+                         setRGB0(state.prim.lineF2, 0, 0xFF, 0);
+                         *(s32 *)&state.prim.lineF2->x0 = state.sxy[2];
+                         *(s32 *)&state.prim.lineF2->x1 = state.sxy[0];
++#ifdef NATIVE
++                        addPrim(state.ot, state.prim.ptr);
++#else
+                         tag = *state.prim.tag;
+                         *state.prim.tag = linkTag(tag, getaddr(state.ot));
+                         tag = *state.ot;
+                         *state.ot = linkTag(tag, (u_long)state.prim.ptr & 0xFFFFFF);
++#endif
+                         state.prim.lineF2++;
+                     }
+                     n = state.quad + 3;
+@@ -1069,6 +2259,18 @@
      mesh->texPos = texPos;
      mesh->draw = FIGHTSTG_queueMeshDraw;
      mesh->drawWireframe = FIGHTSTG_queueMeshWireframe;

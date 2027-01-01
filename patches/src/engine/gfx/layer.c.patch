@@ -1,6 +1,28 @@
---- a/src/engine/gfx/layer.c
-+++ b/src/engine/gfx/layer.c
-@@ -247,6 +247,13 @@
+--- a/src/engine/gfx/layer.c	2027-01-01 01:09:51.520489900 -0300
++++ b/src/engine/gfx/layer.c	2027-01-01 01:09:48.415796900 -0300
+@@ -116,12 +116,21 @@
+ 
+     while (p != ot) {
+         q = p - 1;
++#ifdef NATIVE
++        if ((*p & mask) == NATIVE_TAG(q)) { /* the port's links (native_tag.h) */
++            while ((*q & mask) == NATIVE_TAG(q - 1)) {
++                q--;
++            }
++            *p = NATIVE_TAG(q);
++        }
++#else
+         if ((*p & mask) == ((u_long)q & mask)) {
+             while ((*q & mask) == ((u_long)(q - 1) & mask)) {
+                 q--;
+             }
+             *p = (u_long)q & mask;
+         }
++#endif
+         p = q;
+     }
+ }
+@@ -247,6 +256,13 @@
      rect->y = layer->y - layer->offsetY + (layer->scrollY >> 8);
      rect->w = layer->w;
      rect->h = layer->h;
@@ -14,7 +36,7 @@
  }
  
  /* Layer method: frees its OTs and draw callbacks, once the GPU is done with them */
-@@ -317,6 +324,11 @@
+@@ -317,6 +333,11 @@
          }
          layer->callbackCount++;
      }
@@ -26,7 +48,7 @@
  }
  
  /* Layer method: adds a draw callback at the end of the list */
-@@ -335,6 +347,11 @@
+@@ -335,6 +356,11 @@
          }
          layer->callbackCount++;
      }
