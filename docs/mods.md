@@ -159,7 +159,7 @@ A fight model's texture as a PNG, up to 8 times as big as the disc's, and how it
 - `scale`: 1 to 8, whole. Every PNG of the folder is 256 x 256 times this (a `DWSK` 2 skin's, its atlas times this), and 4096 a side at most.
 - `color`: clear where there is nothing. Where the game's texture is half clear the export writes an alpha of 128: keep it there.
 - `normal`, `shine`, `glow`: each can be missing. `normal` is a relief map, green up (the OpenGL way), grey-blue `8080FF` where it is flat. In `shine`, red is how much it shines and
-  green how rough it is, from a mirror at 0. `glow` is a colour added after the light, black for none. They need *Light at each pixel* (`pixel_light`) and *Models by the graphics card* (`gpu_models`).
+  green how rough it is, from a mirror at 0. `glow` is a colour added after the light, black for none. They need *Models by the graphics card* (`gpu_models`); a model with a relief or a shine is lit at each pixel whatever `pixel_light` says.
 - `filter`: `smooth`, or `sharp` for square pixels seen from near.
 - `palettes`: for the 17 models that use one place of the texture with two palettes. The export writes them, a picture for each: `[{"color": "color1.png", "cluts": [[0, 200]]}]`.
 - `name`, `author`: for whoever reads the file.
