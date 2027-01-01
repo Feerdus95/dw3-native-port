@@ -1,14 +1,22 @@
 /* The models' vertex shader (scene.h): what GLSL and HLSL have alike, each renderer puts its own head before it (gl/scene.c, d3d12/scene.c):
    the types' names, the tables as POINTS(i), POLYS(i), ROWS(i) and LIST(i), and
    s_place: a point's VRAM pixels, x * [0] + [1], y * [2] + [3]; s_arg: the list's first entry, the kind (SD_*), dithered; s_back: how far
-   back to the last frame it is drawn, and where its motion is counted from; s_look: 1 an atlas' texels, its colours as they are (2) or
-   twice as bright (1); a line's width */
+   back to the last frame it is drawn, and where its motion is counted from; s_look: 1 an atlas' texels, 2 a picture's (ScenePic), 3 one seen
+   in blocks; a line's width; s_arg.w: 1 the picture is a page of the game's, by its texels, 2 the light is for the pixels to work out */
 #include "scene.h"
+
+const char *SCENE_COMMON =
+    "vec3 affine(int r, vec3 p) { vec4 q = vec4(p, 1.0); return vec3(dot(ROWS(r), q), dot(ROWS(r + 1), q), dot(ROWS(r + 2), q)); }\n"
+    "vec3 turned(int r, vec3 p) { return vec3(dot(ROWS(r).xyz, p), dot(ROWS(r + 1).xyz, p), dot(ROWS(r + 2).xyz, p)); }\n"
+    /* what the three lights of the view at V make of the normal N */
+    "vec3 lights(int v, vec3 n) {\n"
+    "    vec3 l = max(turned(v + 8, n), vec3(0.0, 0.0, 0.0));\n"
+    "    vec4 l0 = ROWS(v + 11), l1 = ROWS(v + 12), l2 = ROWS(v + 13);\n"
+    "    return clamp(l0.xyz * l.x + l1.xyz * l.y + l2.xyz * l.z + vec3(l0.w, l1.w, l2.w), 0.0, 255.0);\n"
+    "}\n";
 
 const char *SCENE_BODY =
     "#define NEAR 64.0\n"
-    "vec3 affine(int r, vec3 p) { vec4 q = vec4(p, 1.0); return vec3(dot(ROWS(r), q), dot(ROWS(r + 1), q), dot(ROWS(r + 2), q)); }\n"
-    "vec3 turned(int r, vec3 p) { return vec3(dot(ROWS(r).xyz, p), dot(ROWS(r + 1).xyz, p), dot(ROWS(r + 2).xyz, p)); }\n"
     "int low(uint v) { return int(v << 16u) >> 16; }\n"
     "vec3 point3(uvec4 e) { return vec3(float(low(e.x)), float(int(e.x) >> 16), float(low(e.y))); }\n"
     /* a point of the mesh M in the world, at T of the way back to the last frame */
@@ -68,8 +76,9 @@ const char *SCENE_BODY =
     "int nth(uvec2 v, int i) { return int((i < 2 ? v.x : v.y) >> uint((i & 1) * 16)) & 65535; }\n"
     "vec2 texel2(uint v) { return vec2(float(v & 65535u), float(v >> 16)); }\n"
     "int corner(int i) { return i < 3 ? i : i - 2; }\n" /* 0 1 2, 1 2 3 */
-    /* pos: in the clip's x and y (up is down), the depth less the near plane, the depth */
-    "void scene(int id, out vec4 pos, out vec2 uv, out vec3 col, out float deep, out uvec4 tex, out uvec4 lim, out uint md, out vec2 mv) {\n"
+    /* pos: in the clip's x and y (up is down), the depth less the near plane, the depth; edge: what of a picture is the polygon's; nrm, view: its
+       normal (w: how long) and the view whose lights it takes, -1 where COL is its colour already */
+    "void scene(int id, out vec4 pos, out vec2 uv, out vec3 col, out float deep, out uvec4 tex, out uvec4 lim, out uint md, out vec2 mv, out vec4 edge, out vec4 nrm, out int view) {\n"
     "    uvec2 e = LIST(s_arg.x + id / 6);\n"
     "    int q = int(e.x) * 3, in0 = int(e.y & 0xFFFFFFu), c = id % 6, i;\n"
     "    ivec4 m = ivec4(ROWS(in0));\n"
@@ -78,6 +87,7 @@ const char *SCENE_BODY =
     "    vec3 p[4];\n"
     "    pos = vec4(2.0, 2.0, 2.0, 1.0); uv = vec2(0.0, 0.0); col = vec3(0.0, 0.0, 0.0); deep = 1.0; mv = vec2(0.0, 0.0);\n"
     "    tex = uvec4(0u, 0u, 0u, 0u); lim = tex; md = 0u;\n"
+    "    edge = vec4(0.0, 0.0, 1.0, 1.0); nrm = vec4(0.0, 0.0, 0.0, 0.0); view = -1;\n"
     "    if (s_arg.y == 3) {\n" /* an edge of a wireframe: a thin quad, its ends square */
     "        int n = int(e.y >> 28 & 3u), f = n, t = (n + 1) % 3;\n"
     "        if (quad) { f = n == 2 ? 3 : n == 3 ? 2 : n; t = n == 0 ? 1 : n == 1 ? 3 : n == 2 ? 2 : 0; }\n"
@@ -120,25 +130,49 @@ const char *SCENE_BODY =
     /* its colour: its own, the model's, or its normal's under the three lights */
     "    col = vec3(float(d.x & 255u), float(d.x >> 8 & 255u), float(d.x >> 16 & 255u));\n"
     "    if ((d.x >> 24 & 2u) != 0u) {\n"
-    "        vec3 n = normal(m, nth(a.zw, c)), l = max(turned(m.z + 8, n), vec3(0.0, 0.0, 0.0));\n"
-    "        vec4 l0 = ROWS(m.z + 11), l1 = ROWS(m.z + 12), l2 = ROWS(m.z + 13);\n"
-    "        col = clamp(floor(l0.xyz * l.x + l1.xyz * l.y + l2.xyz * l.z + vec3(l0.w, l1.w, l2.w)), 0.0, 255.0);\n"
+    "        vec3 n = normal(m, nth(a.zw, c));\n"
+    "        col = floor(lights(m.z, n));\n"
+    "        if ((s_arg.w & 2) != 0) { nrm = vec4(n, length(n)); view = m.z; }\n"
     "    } else if ((m.w & 4) != 0) {\n"
     "        col = ROWS(in0 + 2).xyz;\n"
     "    }\n"
     "    uint uc = c == 0 ? b.x : c == 1 ? b.y : c == 2 ? b.z : b.w;\n"
     "    vec4 at = ROWS(in0 + 1);\n"
     "    uv = texel2(uc);\n"
+    "    vec2 t0 = texel2(b.y), t1 = texel2(b.z), t2 = texel2(id % 6 < 3 ? b.x : b.w), lo = min(min(t0, t1), t2), hi = max(max(t0, t1), t2);\n"
     "    if (s_look.x > 0.0) {\n"
     "        vec4 o = ROWS(int(at.z) + int(d.w & 65535u));\n"
     "        uv = o.xy + uv * o.zw;\n"
+    "        if ((s_arg.w & 1) != 0) edge = vec4(o.xy + lo * o.zw, o.xy + (hi + 1.0) * o.zw);\n"
     "        col = s_look.x < 1.5 ? min(col * 2.0 / 255.0, vec3(1.0, 1.0, 1.0)) : col / 255.0;\n"
     "        return;\n"
     "    }\n"
-    "    vec2 t0 = texel2(b.y), t1 = texel2(b.z), t2 = texel2(id % 6 < 3 ? b.x : b.w), lo = min(min(t0, t1), t2), hi = max(max(t0, t1), t2);\n"
     "    lim = uvec4(uint(lo.x), uint(lo.y), uint(hi.x), uint(hi.y));\n"
     "    int vx = int(at.x), vy = int(at.y);\n"
     "    tex = uvec4(uint((vx + low(d.z)) & 1008), uint((vy + (int(d.z) >> 16)) & 511), uint((vx + low(d.y)) & 960), uint(vy & 256));\n"
     "    uint abr = d.y >> 16 & 255u;\n"
     "    md = 2u | (abr != 0u ? 8u : 0u) | (d.y >> 24) << 4 | (s_arg.z != 0 ? 64u : 0u) | (e.y >> 31) << 11;\n"
+    "}\n";
+
+/* A pixel of a model textured with an image: an atlas' (premultiplied), or a picture's with its smaller sizes. Each renderer has TEXTURE(uv),
+   GRAD(uv, dx, dy), LOAD(place), SIZE, and smooth3d, grad (an upscaler's picture is bigger: its texture's detail goes by that one) */
+const char *SCENE_PIXEL =
+    "vec4 picture(vec2 uv, vec4 edge) {\n"
+    "    vec2 size = SIZE, dx = dFdx(uv) * grad, dy = dFdy(uv) * grad;\n"
+    "    float a = length(dx * size), b = length(dy * size), lod = log2(max(max(min(a, b), max(a, b) / 8.0), 0.0001));\n"
+    "    vec4 near = LOAD(clamp(uv * size, vec2(0.0, 0.0), size - 1.0));\n"
+    "    if (smooth3d == 0 || (s_look.x > 2.5 && lod <= 0.0)) return near;\n"
+    /* kept inside the polygon's own texels, half a texel of the size it is taken from */
+    "    vec2 in0 = exp2(max(lod, 0.0)) * 0.5 / size, mid = (edge.xy + edge.zw) * 0.5;\n"
+    "    vec4 far = GRAD(clamp(uv, min(edge.xy + in0, mid), max(edge.zw - in0, mid)), dx, dy);\n"
+    "    return s_look.x > 2.5 ? mix(near, far, min(lod * 2.0, 1.0)) : far;\n"
+    "}\n"
+    "vec4 image(vec2 uv, vec3 col, vec4 edge, vec4 nrm, int view) {\n"
+    "    vec4 c = s_look.x > 1.5 ? picture(uv, edge) : TEXTURE(uv);\n"
+    "    if (c.a < 0.5) return vec4(0.0, 0.0, 0.0, 0.0);\n"
+    "    if (view >= 0) {\n"
+    "        col = lights(view, nrm.xyz * (nrm.w / max(length(nrm.xyz), 1.0)));\n"
+    "        col = s_look.x < 1.5 ? min(col * 2.0 / 255.0, vec3(1.0, 1.0, 1.0)) : col / 255.0;\n"
+    "    }\n"
+    "    return vec4(s_look.x > 1.5 ? min(c.rgb * col * (255.0 / 128.0), vec3(1.0, 1.0, 1.0)) : c.rgb / c.a * col, 1.0);\n"
     "}\n";

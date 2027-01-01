@@ -61,7 +61,7 @@ TESTS = {
     "rando_chests": [],
     "sources": None,
     "scene": [],  # the test includes platform/scene.c
-    "renderers": ["platform/ui_gl.c", "platform/field_tiles.c", "platform/scene.c", "platform/scene_shader.c"] + [f"platform/{d}/{p.name}" for d in ("gl", "d3d12") for p in sorted((NATIVE / "platform" / d).glob("*.c"))],
+    "renderers": ["platform/ui_gl.c", "platform/field_tiles.c", "platform/scene.c", "platform/scene_pic.c", "platform/scene_shader.c"] + [f"platform/{d}/{p.name}" for d in ("gl", "d3d12") for p in sorted((NATIVE / "platform" / d).glob("*.c"))],
     "turns": ["platform/turns.c"],
     "hits": ["platform/hits.c"],
     "tamer": [],
@@ -108,7 +108,7 @@ def run_one(name, work):
         return False, "does not build:\n" + r.stderr[-1500:]
     r = subprocess.run([str(exe)], cwd=work, capture_output=True, text=True, timeout=300)
     out = (r.stdout + r.stderr).strip().splitlines()
-    return r.returncode == 0, "\n".join(out[-6:]) if r.returncode else ""
+    return r.returncode == 0, "\n".join(out[-12:]) if r.returncode or os.environ.get("VERBOSE") else ""
 
 
 def main():

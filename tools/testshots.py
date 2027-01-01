@@ -110,18 +110,21 @@ def link(at, to):
         subprocess.run(["cmd", "/c", "mklink", "/J", str(at), str(to)], check=True, capture_output=True)
 
 
-def prepare(run, exe, data, hud):
+def prepare(run, exe, data, hud, sets=()):
     """the folder the game runs from: RUN/build with the exe and what is next to it, RUN/data and RUN/assets linked, RUN/saves empty"""
     build = run / "build"
     build.mkdir(parents=True, exist_ok=True)
     (run / "saves").mkdir(exist_ok=True)
-    for name in ("dw2003.exe", "dw2003.fill", "SDL3.dll", "technique_visuals.ini"):
+    for name in ("dw2003.exe", "dw2003.fill", "technique_visuals.ini"):
         if (exe.parent / name).exists():
             shutil.copy2(exe.parent / name, build / name)
+    for dll in [*(NATIVE / "build-x64").glob("*.dll"), *exe.parent.glob("*.dll")]:  # the upscalers' too
+        shutil.copy2(dll, build / dll.name)
     link(run / "data", data)
     link(run / "assets", NATIVE / "assets")
     ini = next((p for p in (exe.parent / "native.ini", NATIVE / "build-x64" / "native.ini") if p.exists()), None)
     own = dict(INI) if hud else dict(INI, ui_theme="classic")  # the game's own HUD is the one DW3_TEST_HUD=0 leaves out
+    own.update(s.split("=", 1) for s in sets)
     lines = [s for s in (ini.read_text(errors="replace").splitlines() if ini else []) if s.split("=")[0].strip() not in own]
     (build / "native.ini").write_text("\n".join(lines + [f"{k} = {v}" for k, v in own.items()]) + "\n")
     return build
@@ -142,6 +145,7 @@ def main():
     p.add_argument("--timeout", type=int, default=180, help="seconds (180)")
     p.add_argument("--exe", type=Path, default=NATIVE / "build-test" / "dw2003.exe")
     p.add_argument("--data", type=Path, default=NATIVE / "data")
+    p.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="an option of native.ini for this run")
     p.add_argument("--run", type=Path, help="the folder to run from (OUT/run)")
     a = p.parse_args()
     if (a.script is None) == (a.tech is None):
@@ -153,7 +157,7 @@ def main():
     frames.mkdir(parents=True, exist_ok=True)
     for old in [*frames.glob("t*.bmp"), *frames.glob("t*.png"), *out.glob("sheet_*.png"), out / "shots.txt"]:
         old.unlink(missing_ok=True)
-    build = prepare((a.run or out / "run").resolve(), a.exe.resolve(), a.data.resolve(), a.hud)
+    build = prepare((a.run or out / "run").resolve(), a.exe.resolve(), a.data.resolve(), a.hud, a.set)
     env = dict(os.environ, DW3_TESTFIGHT="1", DW3_FROM_LAUNCHER="1", DW3_TEST_DIGIMON=str(a.digimon), DW3_TEST_ENEMY=str(a.enemy),
                DW3_TEST_MUTE="1", SDL_AUDIO_DRIVER="dummy", SDL_AUDIODRIVER="dummy",  # no sound device: a capture must never be heard
                DW3_TEST_HP=str(a.hp), DW3_TEST_TECH=str(a.script) if a.tech is None else f"t{a.tech}", DW3_TEST_SHOTS=str(frames),

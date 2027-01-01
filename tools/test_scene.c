@@ -21,7 +21,7 @@ int native_stage_wind(float o[3]) { (void)o; return 0; }
 int native_stage_drift(float *c, float *s) { (void)c, (void)s; return 0; }
 float native_stage_horizon(void) { return 0; }
 struct SDL_Surface *const *f3d_scene_page(int tp, int clut, unsigned **tex, float off[4]) { (void)tp, (void)clut, (void)tex, (void)off; return NULL; }
-struct SDL_Surface *const *f3d_scene_hires(int slot, unsigned **tex, int **dirty) { (void)slot, (void)tex, (void)dirty; return NULL; }
+ScenePic *f3d_scene_hires(int slot) { (void)slot; return NULL; }
 static float s_eye_z;
 void gte_scene_view(float r[SV_ROWS][4]) { /* looks down +z, h 350 */
     memset(r, 0, SV_ROWS * sizeof *r);

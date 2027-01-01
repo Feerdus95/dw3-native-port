@@ -1,5 +1,5 @@
 /* The models the card draws from tables (platform/scene.h), in OpenGL: the tables are buffer textures and the vertex shader reads them by
-   the vertex's number. The pixels are the batch's (MAIN_FS), or the props' for an atlas (PROP_FS) */
+   the vertex's number. The pixels are the batch's (MAIN_FS), or an image's (scene_shader.c) */
 #include "gl.h"
 #include "../scene.h"
 
@@ -22,34 +22,70 @@ static const char *TAIL_MAIN =
     "out float vw;\n"
     "flat out uvec4 t, lim, tw;\n"
     "flat out uint md, deep;\n"
+    "out vec4 nrm;\n"
+    "flat out int view;\n"
     "void main() {\n"
-    "    vec4 p; float z; vec2 mv;\n"
-    "    scene(gl_VertexID, p, uv, col, z, t, lim, md, mv);\n"
+    "    vec4 p, edge; float z; vec2 mv;\n"
+    "    scene(gl_VertexID, p, uv, col, z, t, lim, md, mv, edge, nrm, view);\n"
     "    tw = uvec4(0u); vw = z; deep = z > 0.0 ? 1u : 0u;\n"
     "    gl_Position = vec4(p.xy + jit * p.w, s_arg.y == 3 ? 0.0 : p.z * 2.0 - p.w, p.w);\n"
     "}\n";
 static const char *TAIL_IMG =
     "out vec2 uv;\n"
-    "out vec4 col;\n"
+    "out vec3 col;\n"
     "out float vz;\n"
+    "out vec4 nrm;\n"
+    "flat out vec4 edge;\n"
+    "flat out int view;\n"
     "void main() {\n"
-    "    vec4 p; vec2 mv; vec3 c; uvec4 t, lim; uint md;\n"
-    "    scene(gl_VertexID, p, uv, c, vz, t, lim, md, mv);\n"
-    "    col = vec4(c, 1.0);\n"
+    "    vec4 p; vec2 mv; uvec4 t, lim; uint md;\n"
+    "    scene(gl_VertexID, p, uv, col, vz, t, lim, md, mv, edge, nrm, view);\n"
     "    gl_Position = vec4(p.xy + jit * p.w, p.z * 2.0 - p.w, p.w);\n"
+    "}\n";
+
+/* the pixels': in MAIN_FS's place its own first line, then what a model's needs */
+static const char *FS_HEAD =
+    "#version 330 core\n"
+    "#define SCENE\n"
+    "uniform samplerBuffer rows;\n"
+    "uniform vec2 s_look;\n"
+    "const float grad = 1.0;\n" /* (no upscaler here makes a bigger picture out of several) */
+    "#define ROWS(i) texelFetch(rows, i)\n";
+static const char *FS_IMG =
+    "in vec2 uv;\n"
+    "in vec3 col;\n"
+    "in float vz;\n"
+    "in vec4 nrm;\n"
+    "flat in vec4 edge;\n"
+    "flat in int view;\n"
+    "uniform sampler2D tex;\n"
+    "uniform vec4 fog;\n"
+    "uniform vec2 fogz;\n"
+    "uniform int smooth3d;\n"
+    "out vec4 frag;\n"
+    "#define TEXTURE(p) texture(tex, p)\n"
+    "#define GRAD(p, dx, dy) textureGrad(tex, p, dx, dy)\n"
+    "#define LOAD(p) texelFetch(tex, ivec2(p), 0)\n"
+    "#define SIZE vec2(textureSize(tex, 0))\n";
+static const char *FS_IMG_MAIN =
+    "void main() {\n"
+    "    vec4 c = image(uv, col, edge, nrm, view);\n"
+    "    if (c.a == 0.0) discard;\n"
+    "    if (fog.a > 0.0) c.rgb = mix(c.rgb, fog.rgb / 31.0, fog.a * smoothstep(fogz.x, fogz.y, vz));\n"
+    "    frag = vec4(c.rgb, 1.0);\n"
     "}\n";
 
 enum { B_POINT, B_POLY, B_ROW, B_LIST, B_N };
 static GLuint s_prog[2], s_buf[B_N], s_tex[B_N], s_vao; /* from VRAM, from an atlas */
-static struct { GLint place, back, look, jit, arg, pass, scale, smooth3d, truecolor, fog, fogz, over; } s_u[2];
+static struct { GLint place, back, look, jit, arg, pass, scale, smooth3d, truecolor, fog, fogz; } s_u[2];
 static int s_tried, s_npoint, s_npoly;
 static unsigned s_tables, s_serial;
 
 int gl_scene_ready(void) {
     static const GLenum FMT[B_N] = {GL_RGBA32UI, GL_RGBA32UI, GL_RGBA32F, GL_RG32UI};
     static const char *NAME[B_N] = {"points", "polys", "rows", "list"};
-    const char *main_vs[3] = {HEAD, SCENE_BODY, TAIL_MAIN}, *img_vs[3] = {HEAD, SCENE_BODY, TAIL_IMG};
-    const char *main_fs[3] = {MAIN_FS, "", ""}, *img_fs[3] = {PROP_FS, "", ""};
+    const char *main_vs[5] = {HEAD, SCENE_COMMON, SCENE_BODY, TAIL_MAIN, ""}, *img_vs[5] = {HEAD, SCENE_COMMON, SCENE_BODY, TAIL_IMG, ""};
+    const char *main_fs[5] = {FS_HEAD, SCENE_COMMON, SDL_strchr(MAIN_FS, '\n'), "", ""}, *img_fs[5] = {FS_HEAD, SCENE_COMMON, FS_IMG, SCENE_PIXEL, FS_IMG_MAIN};
     GLint most = 0;
     int i, k;
 
@@ -62,7 +98,7 @@ int gl_scene_ready(void) {
         LOG("scene: this card's buffer textures hold %d: the models are drawn the other way", most);
         return 0;
     }
-    if ((s_prog[0] = gl_program_of(main_vs, main_fs, 3)) == 0 || (s_prog[1] = gl_program_of(img_vs, img_fs, 3)) == 0) {
+    if ((s_prog[0] = gl_program_of(main_vs, main_fs, 5)) == 0 || (s_prog[1] = gl_program_of(img_vs, img_fs, 5)) == 0) {
         return 0;
     }
     GL(glGenVertexArrays)(1, &s_vao);
@@ -80,15 +116,11 @@ int gl_scene_ready(void) {
         for (i = 0; i < B_N; i++) {
             GL(glUniform1i)(GL(glGetUniformLocation)(s_prog[k], NAME[i]), 3 + i);
         }
-        U(jit), U(pass), U(scale), U(smooth3d), U(truecolor), U(fog), U(fogz), U(over);
+        U(jit), U(pass), U(scale), U(smooth3d), U(truecolor), U(fog), U(fogz);
 #undef U
         s_u[k].place = GL(glGetUniformLocation)(s_prog[k], "s_place"), s_u[k].back = GL(glGetUniformLocation)(s_prog[k], "s_back");
         s_u[k].look = GL(glGetUniformLocation)(s_prog[k], "s_look"), s_u[k].arg = GL(glGetUniformLocation)(s_prog[k], "s_arg");
         GL(glUniform1i)(GL(glGetUniformLocation)(s_prog[k], k == 0 ? "vram" : "tex"), 0);
-        if (k == 1) {
-            GL(glUniform1i)(GL(glGetUniformLocation)(s_prog[k], "sdepth"), 1);
-            GL(glUniform1i)(GL(glGetUniformLocation)(s_prog[k], "usedepth"), 0);
-        }
     }
     return 1;
 }
@@ -98,26 +130,44 @@ static void send(int b, const void *p, size_t bytes, GLenum use) {
     GL(glBufferData)(GL_TEXTURE_BUFFER, (GLsizeiptr)bytes, p, use);
 }
 
+#define MAX_ANISOTROPY 0x84FE /* GL_TEXTURE_MAX_ANISOTROPY: of every card, but of OpenGL itself only from 4.6 */
 static int texture(const SceneDraw *d) {
-    SDL_Surface *img = *d->img;
+    ScenePic *p = d->pic;
+    int l, r[4];
 
     GL(glActiveTexture)(GL_TEXTURE0);
-    if (!d->point) {
-        return gl_image_prepare(img, d->tex);
+    if (p == NULL) {
+        return gl_image_prepare(*d->img, d->tex);
     }
-    if (*d->tex == 0) {
-        *d->tex = gl_texture(GL_RGBA8, img->w, img->h, GL_RGBA, GL_UNSIGNED_BYTE, GL_NEAREST), *d->stale = 1;
+    if (!scene_pic_news(p, 0, r)) {
+        return p->tex != 0;
     }
-    if (*d->stale) {
-        GL(glBindTexture)(GL_TEXTURE_2D, *d->tex);
-        GL(glTexImage2D)(GL_TEXTURE_2D, 0, GL_RGBA8, img->w, img->h, 0, GL_RGBA, GL_UNSIGNED_BYTE, img->pixels);
-        *d->stale = 0;
+    if (p->tex == 0) {
+        p->tex = gl_texture(GL_RGBA8, p->w, p->h, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR), p->stale = 1;
+        GL(glTexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+        if (SDL_GL_ExtensionSupported("GL_EXT_texture_filter_anisotropic") || SDL_GL_ExtensionSupported("GL_ARB_texture_filter_anisotropic")) {
+            GL(glTexParameteri)(GL_TEXTURE_2D, MAX_ANISOTROPY, 8);
+        }
     }
+    GL(glBindTexture)(GL_TEXTURE_2D, p->tex);
+    for (l = 0; l < p->levels && scene_pic_news(p, l, r); l++) {
+        int w = SDL_max(1, p->w >> l), h = SDL_max(1, p->h >> l);
+
+        if (p->stale) {
+            GL(glTexImage2D)(GL_TEXTURE_2D, l, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, scene_pic_level(p, SP_COLOR, l));
+        } else {
+            GL(glPixelStorei)(GL_UNPACK_ROW_LENGTH, w);
+            GL(glTexSubImage2D)(GL_TEXTURE_2D, l, r[0], r[1], r[2], r[3], GL_RGBA, GL_UNSIGNED_BYTE, scene_pic_level(p, SP_COLOR, l) + ((size_t)r[1] * w + r[0]) * 4);
+        }
+    }
+    GL(glPixelStorei)(GL_UNPACK_ROW_LENGTH, 0);
+    GL(glTexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, p->levels - 1);
+    scene_pic_sent(p);
     return 1;
 }
 
 void gl_scene(const SceneData *data, const SceneDraw *d) {
-    int s = GLS.scale, img = d->img != NULL, w = d->clip[2] - d->clip[0] + 1, h = d->clip[3] - d->clip[1] + 1, i;
+    int s = GLS.scale, img = d->img != NULL || d->pic != NULL, w = d->clip[2] - d->clip[0] + 1, h = d->clip[3] - d->clip[1] + 1, i;
     float jit = d->kind == SD_BLEND || (d->kind == SD_OPAQUE && d->table != 0) ? 2.0f : 0.0f; /* (not a model of the field's: what is around it is 2D) */
     float fog = GLS.fog_shown && GLS.zfar > 0 ? GLS.fog_amount : 0.0f;
 
@@ -153,20 +203,18 @@ void gl_scene(const SceneData *data, const SceneDraw *d) {
         GL(glBindTexture)(GL_TEXTURE_BUFFER, s_tex[i]);
     }
     GL(glActiveTexture)(GL_TEXTURE0);
-    GL(glBindTexture)(GL_TEXTURE_2D, img ? *d->tex : GLS.vram_tex);
+    GL(glBindTexture)(GL_TEXTURE_2D, d->pic != NULL ? d->pic->tex : img ? *d->tex : GLS.vram_tex);
     GL(glUniform4f)(s_u[img].place, d->place[0], d->place[1], d->place[2], d->place[3]);
-    GL(glUniform4i)(s_u[img].arg, d->first, d->kind, d->dither, 0);
+    GL(glUniform4i)(s_u[img].arg, d->first, d->kind, d->dither, g_pixel_light ? 2 : 0);
     GL(glUniform2f)(s_u[img].back, d->k, d->k); /* (no upscaler here takes the motion) */
-    GL(glUniform2f)(s_u[img].look, !img ? 0.0f : d->point ? 2.0f : 1.0f, SDL_max(0.4f, 1.0f / (float)s));
+    GL(glUniform2f)(s_u[img].look, !img ? 0.0f : d->pic == NULL ? 1.0f : d->pic->sharp ? 3.0f : 2.0f, SDL_max(0.4f, 1.0f / (float)s));
     GL(glUniform2f)(s_u[img].jit, GLS.jit_px[0] * jit / (float)(VRAM_W * s), GLS.jit_px[1] * jit / (float)(VRAM_H * s));
     GL(glUniform4f)(s_u[img].fog, GLS.fog[0], GLS.fog[1], GLS.fog[2], fog);
     GL(glUniform2f)(s_u[img].fogz, GLS.zfar * GLS.fog_from, GLS.zfar);
-    if (img) {
-        GL(glUniform1f)(s_u[1].over, d->point ? 255.0f / 128.0f : 0.0f);
-    } else {
+    GL(glUniform1i)(s_u[img].smooth3d, g_smooth_3d);
+    if (!img) {
         GL(glUniform1f)(s_u[0].scale, (float)s);
         GL(glUniform1i)(s_u[0].truecolor, g_true_color);
-        GL(glUniform1i)(s_u[0].smooth3d, g_smooth_3d);
         GL(glUniform1i)(s_u[0].pass, d->kind == SD_OPAQUE ? 1 : d->kind == SD_WIRE ? 0 : 2);
     }
     if (d->kind == SD_OPAQUE || d->kind == SD_BLEND) {

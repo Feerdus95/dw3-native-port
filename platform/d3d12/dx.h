@@ -46,6 +46,8 @@ typedef struct {
    passes a table of three views each (t0, t1, t2) */
 enum { S_PIC, S_MENU, S_VRAM, S_RT, S_TMP, S_MASK, S_BLUR, S_P0, S_P1, S_P2, S_FSR, S_AREA, S_SEARCH, S_DSRC, S_SD, S_FD, S_DOUT, S_MV, S_MOUT, S_F3, S_TD, S_T0 = S_TD + 3, S_T1 = S_T0 + 3, S_T2 = S_T1 + 3, S_COUNT = S_T2 + 3 };
 #define UI_DX_TEX 1024 /* the interface theme's textures (ui.c): their slots follow the images' */
+#define MAX_PIC 64 /* the models' pictures (scene.h): theirs, after the skins' */
+#define PIC_SLOT (S_COUNT + MAX_IMG + UI_DX_TEX + HIRES_SLOTS)
 #define MAX_IMG 1024 /* the port's own images (icons, postcards, effects): their slots follow S_COUNT */
 enum { R_RT = FRAMES, R_MASK, R_BLUR, R_P0, R_P1, R_P2, R_FSR, R_SD, R_FD, R_DOUT, R_MV, R_MOUT, R_COUNT }; /* the RTV heap's, after the back buffers */
 #define OK(x) ((x) >= 0)
@@ -57,7 +59,8 @@ enum { C_OTHER, C_3D, C_2D, C_MASK, C_RESOLVE, C_REFRESH, C_COPY, C_DEPTH, C_IMA
 
 typedef struct {
     float size[2], jit[2], fog[4], fogz[2], scale;
-    int persp, pass, truecolor, smooth3d, pad;
+    int persp, pass, truecolor, smooth3d;
+    float grad; /* the models' alone: how much finer than this the picture will be (an upscaler's) */
 } Consts;
 
 struct DxState {

@@ -67,6 +67,7 @@ static struct {
     SDL_Surface *img;
     unsigned tex;
     int dirty; /* the card's copy is stale: uploaded again, into the same texture */
+    ScenePic pic; /* the same pixels, IMG's: what gpu_models draws from */
 } s_hi[HIRES_SLOTS];
 
 void f3d_load_hires(int id, int w, int h, const uint32_t *rgba) {
@@ -75,11 +76,12 @@ void f3d_load_hires(int id, int w, int h, const uint32_t *rgba) {
     }
     f3d_flush();
     SDL_DestroySurface(s_hi[id].img);
-    s_hi[id].img = SDL_CreateSurface(w, h, SDL_PIXELFORMAT_RGBA32);
-    if (s_hi[id].img == NULL) {
-        return;
+    s_hi[id].img = NULL;
+    scene_pic_size(&s_hi[id].pic, w, h);
+    s_hi[id].pic.sharp = 1;
+    if (scene_pic_set(&s_hi[id].pic, SP_COLOR, rgba)) {
+        s_hi[id].img = SDL_CreateSurfaceFrom(w, h, SDL_PIXELFORMAT_RGBA32, s_hi[id].pic.px[SP_COLOR], w * 4);
     }
-    memcpy(s_hi[id].img->pixels, rgba, (size_t)w * h * 4);
     s_hi[id].dirty = 1;
 }
 
@@ -119,20 +121,11 @@ void f3d_add16(int id, int nv, const float *x, const float *y, const float *z, c
 
 /* the blink: copy a rect of the hi-res atlas onto another (src frame -> dest), as the game does in VRAM */
 void f3d_hires_stamp(int id, int sx, int sy, int dx, int dy, int w, int h) {
-    SDL_Surface *img = id >= 0 && id < HIRES_SLOTS ? s_hi[id].img : NULL;
-    int y;
-
-    if (img == NULL || sx < 0 || sy < 0 || dx < 0 || dy < 0 || w <= 0 || h <= 0 || sx + w > img->w || dx + w > img->w ||
-        sy + h > img->h || dy + h > img->h) {
-        return;
+    if (id >= 0 && id < HIRES_SLOTS && s_hi[id].img != NULL) {
+        f3d_flush();
+        scene_pic_stamp(&s_hi[id].pic, sx, sy, dx, dy, w, h);
+        s_hi[id].dirty = 1;
     }
-    f3d_flush();
-    for (y = 0; y < h; y++) {
-        uint32_t *px = (uint32_t *)img->pixels;
-
-        memmove(&px[(dy + y) * img->w + dx], &px[(sy + y) * img->w + sx], (size_t)w * 4);
-    }
-    s_hi[id].dirty = 1;
 }
 
 static int slot_for(int tp, int clut) {
@@ -187,12 +180,8 @@ SDL_Surface *const *f3d_scene_page(int tp, int clut, unsigned **tex, float off[4
     return &s_at[a].img;
 }
 
-SDL_Surface *const *f3d_scene_hires(int id, unsigned **tex, int **dirty) {
-    if (id < 0 || id >= HIRES_SLOTS || s_hi[id].img == NULL) {
-        return NULL;
-    }
-    *tex = &s_hi[id].tex, *dirty = &s_hi[id].dirty;
-    return &s_hi[id].img;
+ScenePic *f3d_scene_hires(int id) {
+    return id >= 0 && id < HIRES_SLOTS && s_hi[id].pic.px[SP_COLOR] != NULL ? &s_hi[id].pic : NULL;
 }
 
 /* The polygons waiting to go together */

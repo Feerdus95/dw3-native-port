@@ -17,7 +17,7 @@
 #include "gpu_int.h"
 #include "../include/native.h"
 
-int g_gpu_models = 1;
+int g_gpu_models = 1, g_pixel_light = 1;
 SAVED static int s_on; /* as the fight or the map began: how much room its packets were given goes with it, and with its savestate */
 float g_flat_z;
 
@@ -255,7 +255,7 @@ static unsigned s_serial;
 
 /* the layer being made: its instances and polygons until its flush */
 typedef struct { uint32_t poly, inst; int next; uint8_t group, abr; } Node;
-typedef struct { SDL_Surface *const *img; unsigned *tex; int *stale, point; } Group;
+typedef struct { SDL_Surface *const *img; unsigned *tex; ScenePic *pic; } Group;
 static Node *s_node;
 static int s_nnode, s_cnode, s_head[4096], s_any;
 static uint32_t (*s_shade)[2], (*s_wire)[2];
@@ -436,18 +436,18 @@ static void drift(float (*r)[4], float c, float s) {
     }
 }
 
-static int group_of(SDL_Surface *const *img, unsigned *tex, int *stale, int point) {
+static int group_of(SDL_Surface *const *img, unsigned *tex, ScenePic *pic) {
     int i;
 
     for (i = 0; i < s_ngroup; i++) {
-        if (s_group[i].img == img) {
+        if (s_group[i].img == img && s_group[i].pic == pic) {
             return i;
         }
     }
     if (s_ngroup == (int)SDL_arraysize(s_group)) {
         return -1;
     }
-    s_group[s_ngroup] = (Group){img, tex, stale, point};
+    s_group[s_ngroup] = (Group){img, tex, pic};
     return s_ngroup++;
 }
 
@@ -527,26 +527,25 @@ int native_scene_mesh(const NativeSceneMesh *m, const void *key, int shift) {
         int tx = (m->x + t->dx) >> 6 & 15, ty = m->y & 256, cx = (m->x + t->cx) >> 4 & 63, cy = (m->y + t->cy) & 511;
 
         if (g_f3d_tag || m->hires >= 0) {
-            SDL_Surface *const *img;
+            SDL_Surface *const *img = NULL;
+            ScenePic *pic = NULL;
             unsigned *tex = NULL;
-            int *stale = NULL;
             float off[4] = {0, 0, 0, 0};
 
             if (m->hires >= 0) {
-                img = f3d_scene_hires(m->hires, &tex, &stale);
-                if (img != NULL) {
-                    off[2] = 1.0f / (*img)->w, off[3] = 1.0f / (*img)->h;
+                if ((pic = f3d_scene_hires(m->hires)) != NULL) {
+                    off[2] = 1.0f / (float)pic->w, off[3] = 1.0f / (float)pic->h;
                 }
             } else {
                 img = f3d_scene_page(tx | ty >> 4 | t->tp << 7, cx | cy << 6, &tex, off);
             }
-            if (img == NULL || (grp[i] = group_of(img, tex, stale, m->hires >= 0)) < 0 || (r = rows(1)) == NULL) {
+            if ((img == NULL && pic == NULL) || (grp[i] = group_of(img, tex, pic)) < 0 || (r = rows(1)) == NULL) {
                 return 0;
             }
             tr = i == 0 ? s_f->nrow - 1 : tr;
             memcpy(*r, off, sizeof off);
         } else {
-            if ((grp[i] = group_of(NULL, NULL, NULL, 0)) < 0) {
+            if ((grp[i] = group_of(NULL, NULL, NULL)) < 0) {
                 return 0;
             }
             reads(tx * 64, ty, 64 << (t->tp > 2 ? 2 : t->tp), 256);
@@ -699,7 +698,7 @@ int native_scene_mesh(const NativeSceneMesh *m, const void *key, int shift) {
         bucket = g_f3d_tag ? (int)((d != NULL ? (a[2] + b[2] + c[2] + d[2]) / 4 : (a[2] + b[2] + c[2]) / 3) - v[2][3]) + 2048 : d != NULL ? (z[0] + z[1] + z[2] + z[3]) * 0x100 >> 12 : (z[0] + z[1] + z[2]) * 0x155 >> 12;
         bucket = SDL_clamp(bucket, 0, (1 << shift) - 1);
         x = &s_node[s_nnode];
-        x->poly = (uint32_t)i, x->group = (uint8_t)grp[q->skin], x->abr = s_group[x->group].img == NULL ? q->abr : 0;
+        x->poly = (uint32_t)i, x->group = (uint8_t)grp[q->skin], x->abr = s_group[x->group].img == NULL && s_group[x->group].pic == NULL ? q->abr : 0;
         x->inst = (uint32_t)ir | ((a[3] + b[3] + c[3] + (d != NULL ? d[3] : 1)) == 4 ? SL_FAR : 0u);
         x->next = s_head[bucket], s_head[bucket] = s_nnode++;
         if (q->abr == 0 && !(x->inst & SL_FAR)) {
@@ -774,8 +773,8 @@ void native_scene_flush(unsigned *ot, int shift, int actor, void *primp, const v
             }
         }
         d->n = s_f->nlist - d->first, d->zfar = s_zfar;
-        d->img = s_group[g].img, d->tex = s_group[g].tex, d->stale = s_group[g].stale, d->point = s_group[g].point, d->clear = actor && g == 0;
-        d->nread = d->img == NULL ? s_f->nread - s_read0 : 0;
+        d->img = s_group[g].img, d->tex = s_group[g].tex, d->pic = s_group[g].pic, d->clear = actor && g == 0;
+        d->nread = d->img == NULL && d->pic == NULL ? s_f->nread - s_read0 : 0;
         d->table = actor ? 0 : NATIVE_TAG(ot), d->shift = shift;
     }
     marker(ot, actor ? 0 : size - 1, prim, end, first, s_f->ndraw - first);

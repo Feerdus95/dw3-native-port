@@ -285,6 +285,7 @@ const Lang LANG_ES = {
         [O_PERSPECTIVE] = {"3D en perspectiva", "Las texturas del 3D en perspectiva, sin la deformación de PlayStation."},
         [O_SMOOTH_3D] = {"Texturas 3D suavizadas", "Suaviza las texturas de los modelos 3D al ampliarlas. Los sprites y el texto siguen nítidos."},
         [O_GPU_MODELS] = {"Modelos por la placa", "La placa de video ubica, ilumina y dibuja los modelos 3D; el procesador queda más libre. Desde la próxima pelea o mapa."},
+        [O_PIXEL_LIGHT] = {"Luz en cada píxel", "Ilumina los modelos 3D píxel por píxel: la sombra recorre el cuerpo sin saltos. Necesita los modelos por la placa."},
         [O_TRUE_COLOR] = {"Color real", "Colores a 8 bits por canal, sin las bandas de 5 bits de PlayStation. El tramado deja de hacer falta."},
         [O_DITHER] = {"Tramado", "El tramado de PlayStation en los polígonos sombreados."},
         [O_SOFT_SHADOWS] = {"Sombras suaves", "Las sombras en los mapas oscurecen el suelo con bordes suaves, en vez del disco gris original."},

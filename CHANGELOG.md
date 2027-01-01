@@ -6,6 +6,10 @@
   graphics card under Graphics; 0 is the drawing as up to v3.0). The processor's work for a fight's frame is about a quarter of what it
   was, flames and other effects right by the camera no longer come out with holes, and a flash against a body is cut by pixels instead of by
   triangles. Mods have about 1.3 MB more of the game's memory in a fight. The fights play the same
+- **Changed**: the 3D models' textures no longer shimmer from afar: several of a texture's texels in one pixel are averaged, and the high-resolution
+  skins keep smaller sizes of themselves (`smooth_3d`). Seen from near nothing changes
+- **Added**: the 3D models are lit at each pixel, not between a polygon's corners (`pixel_light`, Light at each pixel under Graphics; 0 is the
+  PlayStation's). The same three lights and the same colours, going round a body smoothly
 - **Changed**: the game's memory no longer has to sit in the first 16 MB, a limit of the PlayStation's graphics chip: what is drawn is now
   reached up to 64 MB. Nothing looks or plays differently; it is room for the mods and features to come
 - **Changed**: Battle rules apply the moment they change in the menu, in the middle of a fight too. Turns already queued keep their

@@ -8,6 +8,23 @@
 
 struct SDL_Surface;
 
+/* A picture of the port's own a model is textured with (scene_pic.c): its maps, each with its smaller sizes after it */
+enum { SP_COLOR, SP_NORMAL, SP_SHINE, SP_GLOW, SP_MAPS };
+typedef struct {
+    int w, h, levels;
+    int sharp;             /* seen from near, its texels are blocks */
+    uint8_t *px[SP_MAPS];  /* RGBA; NULL: it hasn't that one */
+    unsigned tex;          /* the renderer's: its place on the card */
+    int stale, box[4];     /* the card has to be given all of it, or this much: x0, y0 to x1, y1 */
+} ScenePic;
+void scene_pic_size(ScenePic *p, int w, int h);
+int scene_pic_set(ScenePic *p, int map, const void *rgba);
+void scene_pic_stamp(ScenePic *p, int sx, int sy, int dx, int dy, int w, int h);
+size_t scene_pic_bytes(const ScenePic *p); /* of a map, with its levels */
+uint8_t *scene_pic_level(const ScenePic *p, int map, int level);
+int scene_pic_news(const ScenePic *p, int level, int r[4]);
+void scene_pic_sent(ScenePic *p);
+
 /* A point, or a normal, as the card has it: 16 bytes */
 typedef struct {
     int16_t x, y, z, pad;
@@ -71,8 +88,7 @@ typedef struct {
     int first, n;    /* in the list */
     struct SDL_Surface *const *img; /* its texture when it isn't VRAM: where the atlas' picture is */
     unsigned *tex;
-    int point;       /* point sampled, a hi-res skin's: its colours go past the texel's */
-    int *stale;      /* its image changed: uploaded again, and back to 0 */
+    ScenePic *pic;   /* or a picture of the port's own: its colours go past the texel's */
     int clear;       /* over what is there, whatever its depth: a model of the field */
     /* set as it is drawn */
     int clip[4];
@@ -94,7 +110,7 @@ int scene_moved(float *mean, int *whip); /* the camera's cut in the frame drawn 
 void scene_entry(const uint32_t *p); /* DrawOTag's: the table's walk is at P (g_flat_z) */
 void scene_table_end(void);
 extern float g_flat_z;       /* what depth the 2D packets have here, among the models of their table: 0 for none */
-extern const char *SCENE_BODY; /* the vertex shader, in what GLSL and HLSL have alike */
+extern const char *SCENE_COMMON, *SCENE_BODY, *SCENE_PIXEL; /* the shaders, in what GLSL and HLSL have alike: both kinds', the vertices', the pixels' */
 const SceneData *scene_data(unsigned serial); /* NULL: gone */
 SceneMesh *scene_convert(const int16_t *vertices, const int16_t *normals, const uint8_t *commands, const uint16_t *uv16, const char **why);
 void gfx_scene(const SceneData *data, const SceneDraw *d); /* gfx.c */
@@ -104,5 +120,5 @@ void scene_log(FILE *f);     /* the models of the last frame (crash.c's F8) */
 void gte_scene_view(float row[SV_ROWS][4]);
 /* f3d.c: the atlas a model of the field is textured from, and where in it */
 struct SDL_Surface *const *f3d_scene_page(int tp, int clut, unsigned **tex, float off[4]);
-struct SDL_Surface *const *f3d_scene_hires(int slot, unsigned **tex, int **dirty);
+ScenePic *f3d_scene_hires(int slot);
 #endif

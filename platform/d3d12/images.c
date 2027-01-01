@@ -293,15 +293,73 @@ static int pixel_tex(const SDL_Surface *img, unsigned *tex, int dirty) {
     return 1;
 }
 
+/* The pictures of the models (scene.h), one place each: P->tex is its number + 1. A blink copies its block alone */
+static struct {
+    Tex t;
+    int w, h;
+} s_pics[MAX_PIC];
+
+static int scene_pic(ScenePic *p) {
+    int i = (int)p->tex - 1, l, y, r[4];
+
+    if (!scene_pic_news(p, 0, r) && i >= 0) {
+        return PIC_SLOT + i;
+    }
+    if (i < 0) {
+        for (i = 0; i < MAX_PIC && s_pics[i].t.r != NULL; i++) {
+        }
+        if (i == MAX_PIC) {
+            return -1;
+        }
+        p->stale = 1;
+    }
+    dx_list();
+    if (s_pics[i].t.r == NULL || s_pics[i].w != p->w || s_pics[i].h != p->h) {
+        D3D12_HEAP_PROPERTIES hp = {D3D12_HEAP_TYPE_DEFAULT, D3D12_CPU_PAGE_PROPERTY_UNKNOWN, D3D12_MEMORY_POOL_UNKNOWN, 1, 1};
+        D3D12_RESOURCE_DESC rd = {D3D12_RESOURCE_DIMENSION_TEXTURE2D, 0, (UINT64)p->w, (UINT)p->h, 1, (UINT16)p->levels, DXGI_FORMAT_R8G8B8A8_UNORM, {1, 0}, D3D12_TEXTURE_LAYOUT_UNKNOWN, 0};
+        D3D12_SHADER_RESOURCE_VIEW_DESC sd = {0};
+        D3D12_CPU_DESCRIPTOR_HANDLE h = ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(DXS.srv_heap);
+
+        if (s_pics[i].t.r != NULL) {
+            dx_submit(); /* (its place in the heap is read by what is in flight) */
+            ID3D12Resource_Release(s_pics[i].t.r);
+            dx_list();
+        }
+        s_pics[i].t = (Tex){NULL, D3D12_RESOURCE_STATE_COPY_DEST};
+        if (!OK(ID3D12Device_CreateCommittedResource(DXS.dev, &hp, D3D12_HEAP_FLAG_NONE, &rd, D3D12_RESOURCE_STATE_COPY_DEST, NULL, &IID_ID3D12Resource, (void **)&s_pics[i].t.r))) {
+            s_pics[i].t.r = NULL, p->tex = 0;
+            return -1;
+        }
+        s_pics[i].w = p->w, s_pics[i].h = p->h, p->stale = 1;
+        sd.Format = DXGI_FORMAT_R8G8B8A8_UNORM, sd.ViewDimension = D3D12_SRV_DIMENSION_TEXTURE2D;
+        sd.Shader4ComponentMapping = D3D12_DEFAULT_SHADER_4_COMPONENT_MAPPING, sd.Texture2D.MipLevels = (UINT)p->levels;
+        h.ptr += (SIZE_T)(PIC_SLOT + i) * DXS.srv_inc;
+        ID3D12Device_CreateShaderResourceView(DXS.dev, s_pics[i].t.r, &sd, h);
+    }
+    p->tex = (unsigned)i + 1;
+    for (l = 0; l < p->levels && scene_pic_news(p, l, r); l++) {
+        D3D12_TEXTURE_COPY_LOCATION dst = {0}, src = {0};
+        UINT pitch = (UINT)((r[2] * 4 + 255) & ~255), off;
+        UINT8 *up = dx_ring_alloc(pitch * (UINT)r[3], &off);
+        int w = SDL_max(1, p->w >> l);
+
+        for (y = 0; y < r[3]; y++) {
+            SDL_memcpy(up + (size_t)y * pitch, scene_pic_level(p, SP_COLOR, l) + ((size_t)(r[1] + y) * w + r[0]) * 4, (size_t)r[2] * 4);
+        }
+        dx_trans(&s_pics[i].t, D3D12_RESOURCE_STATE_COPY_DEST); /* (after the ring, which may begin another list) */
+        dst.pResource = s_pics[i].t.r, dst.Type = D3D12_TEXTURE_COPY_TYPE_SUBRESOURCE_INDEX, dst.SubresourceIndex = (UINT)l;
+        src.pResource = DXS.ring_res, src.Type = D3D12_TEXTURE_COPY_TYPE_PLACED_FOOTPRINT, src.PlacedFootprint.Offset = off;
+        src.PlacedFootprint.Footprint.Format = DXGI_FORMAT_R8G8B8A8_UNORM, src.PlacedFootprint.Footprint.Width = (UINT)r[2];
+        src.PlacedFootprint.Footprint.Height = (UINT)r[3], src.PlacedFootprint.Footprint.Depth = 1, src.PlacedFootprint.Footprint.RowPitch = pitch;
+        ID3D12GraphicsCommandList_CopyTextureRegion(DXS.list, &dst, (UINT)r[0], (UINT)r[1], 0, &src, NULL);
+    }
+    dx_trans(&s_pics[i].t, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
+    scene_pic_sent(p);
+    return PIC_SLOT + i;
+}
+
 int dx_scene_tex(const SceneDraw *d) {
-    if (!d->point) {
-        return dx_image_tex(*d->img, d->tex) ? S_COUNT + (int)*d->tex - 1 : -1;
-    }
-    if (!pixel_tex(*d->img, d->tex, *d->stale)) {
-        return -1;
-    }
-    *d->stale = 0;
-    return S_COUNT + MAX_IMG + UI_DX_TEX + (int)*d->tex - 1;
+    return d->pic != NULL ? scene_pic(d->pic) : dx_image_tex(*d->img, d->tex) ? S_COUNT + (int)*d->tex - 1 : -1;
 }
 
 int dx_props_pixel(const SDL_Surface *img, unsigned *tex, int dirty, const PropVtx *v, int n, int x1, int y1, int x2, int y2) {

@@ -8,7 +8,6 @@ static void draw_batch(int semi, int depth, int pass, const Consts *k0) {
     static const float half[4] = {0.5f, 0.5f, 0.5f, 0.5f}, quarter[4] = {0.25f, 0.25f, 0.25f, 0.25f};
 
     k.pass = pass;
-    k.pad = 0; /* (the shaders' flags, none in use) */
     ID3D12GraphicsCommandList_SetPipelineState(DXS.list, dx_main_pso(semi, depth));
     ID3D12GraphicsCommandList_OMSetBlendFactor(DXS.list, semi == 0 ? half : quarter);
     ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(DXS.list, 1, 16, &k, 0);

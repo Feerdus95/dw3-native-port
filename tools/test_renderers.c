@@ -58,11 +58,13 @@ int native_stage_wind(float o[3]) { (void)o; return 0; }
 int native_stage_drift(float *c, float *s) { (void)c, (void)s; return 0; }
 float native_stage_horizon(void) { return 0; }
 struct SDL_Surface *const *f3d_scene_page(int tp, int clut, unsigned **tex, float off[4]) { (void)tp, (void)clut, (void)tex, (void)off; return NULL; }
-struct SDL_Surface *const *f3d_scene_hires(int slot, unsigned **tex, int **dirty);
+ScenePic *f3d_scene_hires(int slot);
+static float s_far, s_slide; /* how much farther the camera is, and to the side */
 void gte_scene_view(float r[SV_ROWS][4]) {
     static const float V[3][4] = {{0.9f, 0, 0.43f, 0}, {0.1f, 0.9f, -0.3f, 300}, {-0.4f, 0.3f, 0.86f, 3000}};
 
     SDL_memset(r, 0, SV_ROWS * sizeof *r), SDL_memcpy(r, V, sizeof V);
+    r[0][3] += s_slide, r[2][3] += s_far;
     r[SV_PROJ][0] = 350, r[SV_PROJ][1] = 160, r[SV_PROJ][2] = 120, r[SV_PROJ][3] = 1;
     r[SV_DIR][2] = -1 / 4096.0f, r[SV_DIR + 1][1] = -1 / 4096.0f, r[SV_DIR + 2][0] = 1 / 4096.0f;
     r[SV_COL][0] = r[SV_COL + 1][1] = r[SV_COL + 2][2] = 90, r[SV_COL][3] = r[SV_COL + 1][3] = r[SV_COL + 2][3] = 60; /* red, green and blue, and some of each everywhere */
@@ -71,9 +73,17 @@ int tween_on(void) { return 0; }
 float tween_step(void) { return 1; }
 
 static SDL_Surface *s_img, *s_white, *s_menu;
-static unsigned s_hires;
+static ScenePic s_hires;
 static int s_hires_dirty;
-struct SDL_Surface *const *f3d_scene_hires(int slot, unsigned **tex, int **dirty) { (void)slot, *tex = &s_hires, *dirty = &s_hires_dirty; return &s_img; }
+ScenePic *f3d_scene_hires(int slot) {
+    (void)slot;
+    if (s_hires_dirty) {
+        scene_pic_size(&s_hires, s_img->w, s_img->h);
+        scene_pic_set(&s_hires, SP_COLOR, s_img->pixels);
+        s_hires.sharp = 1, s_hires_dirty = 0;
+    }
+    return &s_hires;
+}
 
 /* An image with a hole: opaque halves of two colours, a clear corner */
 static SDL_Surface *picture(int w, int h, int plain) {
@@ -140,8 +150,9 @@ static const UiDrawList *ui_list(void) {
     return &l;
 }
 
-enum { SC_TRI, SC_INST, SC_FIXED, SC_MODEL, SC_PART, SC_LEAF, SC_HIDDEN, SC_TRODDEN, SC_FOG, SC_FIELD, SC_FREED, SC_KEPT, SC_UI, SC_TILE, SC_SEAM, SC_SCENE, SC_WIRE, SC_SKIN, SC_FLAT, SC_N };
-static const char *const NAMES[SC_N] = {"triangles", "billboards", "flat", "model", "particles", "leaves", "hidden", "trodden", "fog", "field", "freed", "kept", "interface", "tile", "seam", "tables", "wire", "skin", "depth of 2D"};
+enum { SC_TRI, SC_INST, SC_FIXED, SC_MODEL, SC_PART, SC_LEAF, SC_HIDDEN, SC_TRODDEN, SC_FOG, SC_FIELD, SC_FREED, SC_KEPT, SC_UI, SC_TILE, SC_SEAM, SC_SCENE, SC_WIRE, SC_SKIN, SC_FLAT, SC_LIT, SC_SKINLIT, SC_BLINK, SC_N };
+static const char *const NAMES[SC_N] = {"triangles", "billboards", "flat", "model", "particles", "leaves", "hidden", "trodden", "fog", "field", "freed", "kept", "interface", "tile", "seam", "tables", "wire", "skin", "depth of 2D", "light by pixel", "skin's light by pixel", "blink"};
+static int s_look;
 
 /* Models through platform/scene.c as the game hands them over: a box under the lights with a texture of VRAM and its shadow, and a pane of
    each blending before it; the box's edges; a box of two bones with an image of its own; the box again with 2D before and behind it */
@@ -235,7 +246,12 @@ static void scene(const struct Gfx *g, int sc) {
         poly(g, 60, 0, 150, 239, 1500, 200); /* a wall of the stage's before half of them */
     }
     if (sc >= SC_SCENE) {
-        tables(g, sc);
+        g_pixel_light = sc == SC_LIT || sc == SC_SKINLIT;
+        if (sc == SC_BLINK && s_look == 1) { /* (on the card already: it is given the block alone) */
+            scene_pic_stamp(&s_hires, 0, 0, 20, 20, 24, 30);
+        }
+        tables(g, sc == SC_LIT ? SC_SCENE : sc == SC_SKINLIT || sc == SC_BLINK ? SC_SKIN : sc);
+        g_pixel_light = 0;
         return;
     }
     if (sc == SC_TILE) { /* the widescreen field's own tiles (field_tiles.c), over a flat 2D ground as the game's */
@@ -342,11 +358,73 @@ static void scene(const struct Gfx *g, int sc) {
 
 static SDL_Surface *s_shot[2][SC_N];
 
+/* A textured box so far that several texels share a pixel, slid a quarter of a pixel at a time: how much its pixels jump from one picture to the
+   next, of 255. Smoothed, it has to be far less than texel by texel (smooth_3d = 0) */
+static float s_jump[2][2][2]; /* renderer, VRAM's texture or a skin's, smoothed */
+static void jumps(const struct Gfx *g, int which) {
+    static uint16_t kept[64 * 16];
+    SDL_Surface *img = s_img;
+    int kind, smooth, i, x, y, c;
+
+    s_img = picture(64, 64, 0);
+    for (i = 0; i < 64 * 64; i++) { /* a fine pattern: every texel unlike the next */
+        ((Uint32 *)s_img->pixels)[i] = 0xFF000000u | ((i * 2654435761u >> 20 & 1) ? 0xE0D0C0u : 0x203040u);
+    }
+    for (i = 0; i < 64 * 16; i++) {
+        uint16_t *t = &g_vram[(i >> 4) * VRAM_W + 512 + (i & 15)];
+
+        kept[i] = *t, *t = 0;
+        for (c = 0; c < 4; c++) {
+            *t |= (uint16_t)((((unsigned)(i * 4 + c) * 2654435761u >> 20 & 1) ? 13 : 2) << (c * 4));
+        }
+    }
+    g->vram_dirty(512, 0, 16, 64);
+    s_hires_dirty = 1;
+    for (kind = 0; kind < 2; kind++) {
+        for (smooth = 0; smooth < 2; smooth++) {
+            SDL_Surface *was = NULL, *now;
+            double sum = 0;
+            long n = 0;
+
+            g_smooth_3d = smooth, s_far = 24000;
+            for (i = 0; i < 9; i++) {
+                s_slide = (float)i * (3000 + s_far) / 350 / g_res_scale / 4;
+                scene(g, kind ? SC_SKIN : SC_SCENE);
+                g->present(NULL, 0, &now);
+                now = SDL_ConvertSurface(now, SDL_PIXELFORMAT_RGBA32);
+                for (y = 0; was != NULL && y < now->h; y++) {
+                    for (x = 0; x < now->w; x++) {
+                        const Uint8 *p = (Uint8 *)now->pixels + y * now->pitch + x * 4, *q = (Uint8 *)was->pixels + y * was->pitch + x * 4, *o = (Uint8 *)now->pixels + now->pitch + 4;
+
+                        if (SDL_abs(p[0] - o[0]) + SDL_abs(p[1] - o[1]) + SDL_abs(p[2] - o[2]) < 12 || SDL_abs(q[0] - o[0]) + SDL_abs(q[1] - o[1]) + SDL_abs(q[2] - o[2]) < 12) {
+                            continue; /* its outline */
+                        }
+                        for (c = 0; c < 3; c++) {
+                            sum += SDL_abs(p[c] - q[c]), n++;
+                        }
+                    }
+                }
+                SDL_DestroySurface(was);
+                was = now;
+            }
+            SDL_DestroySurface(was);
+            s_jump[which][kind][smooth] = (float)(sum / (double)SDL_max(n, 1));
+        }
+    }
+    g_smooth_3d = 1, s_far = s_slide = 0;
+    for (i = 0; i < 64 * 16; i++) {
+        g_vram[(i >> 4) * VRAM_W + 512 + (i & 15)] = kept[i];
+    }
+    g->vram_dirty(512, 0, 16, 64);
+    SDL_DestroySurface(s_img);
+    s_img = img, s_hires_dirty = 1;
+}
+
 static int draw_all(const struct Gfx *g, int which) {
     SDL_Window *w = SDL_CreateWindow(g->name, 640, 480, g->window_flags() | SDL_WINDOW_BORDERLESS | SDL_WINDOW_HIDDEN);
     int sc, i;
 
-    s_now = g, s_hires = 0;
+    s_now = g, s_hires.tex = 0, s_hires_dirty = 1;
     if (w == NULL || !g->init(w)) {
         printf("%s: not here: %s\n", g->name, SDL_GetError());
         return 0;
@@ -356,6 +434,7 @@ static int draw_all(const struct Gfx *g, int which) {
         for (i = 0; i < 3; i++) { /* both frames in flight */
             SDL_Event e;
 
+            s_look = i;
             while (SDL_PollEvent(&e)) {
             }
             scene(g, sc);
@@ -363,6 +442,7 @@ static int draw_all(const struct Gfx *g, int which) {
             g->present(sc == SC_KEPT ? s_menu : NULL, i == 0, i == 2 ? &s_shot[which][sc] : NULL);
         }
     }
+    jumps(g, which);
     return 1;
 }
 
@@ -426,6 +506,25 @@ int main(int argc, char **argv) {
             SDL_snprintf(path, sizeof path, "%s/%s_gl.png", dir ? dir : ".", NAMES[sc]), SDL_SavePNG(a, path);
             SDL_snprintf(path, sizeof path, "%s/%s_dx.png", dir ? dir : ".", NAMES[sc]), SDL_SavePNG(b, path);
         }
+    }
+    for (sc = 0; sc < 3; sc++) { /* the box's faces are flat: the light by pixel is the corners'; and the blink is seen */
+        static const int OF[3][2] = {{SC_LIT, SC_SCENE}, {SC_SKINLIT, SC_SKIN}, {SC_BLINK, SC_SKIN}};
+        SDL_Surface *a = SDL_ConvertSurface(s_shot[0][OF[sc][0]], SDL_PIXELFORMAT_RGBA32), *b = SDL_ConvertSurface(s_shot[0][OF[sc][1]], SDL_PIXELFORMAT_RGBA32);
+        int i, n = 0, ok;
+
+        for (i = 0; i < a->h * a->pitch; i++) {
+            n += SDL_abs(((Uint8 *)a->pixels)[i] - ((Uint8 *)b->pixels)[i]) > 10;
+        }
+        ok = sc == 2 ? n > 2000 : n < 200;
+        printf("%s %s against %s: %d\n", ok ? "ok  " : "FAIL", NAMES[OF[sc][0]], NAMES[OF[sc][1]], n);
+        bad += !ok;
+    }
+    for (sc = 0; sc < 4; sc++) {
+        const float *j = s_jump[sc >> 1][sc & 1];
+        int ok = j[1] < j[0] * 0.5f;
+
+        printf("%s far %s, %s: a pixel jumps %.1f, texel by texel %.1f\n", ok ? "ok  " : "FAIL", sc & 1 ? "skin" : "VRAM", sc >> 1 ? "dx" : "gl", j[1], j[0]);
+        bad += !ok;
     }
     return bad;
 }
