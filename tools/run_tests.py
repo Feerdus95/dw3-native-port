@@ -60,7 +60,8 @@ TESTS = {
     "rando_economy": [],
     "rando_chests": [],
     "sources": None,
-    "renderers": ["platform/ui_gl.c", "platform/field_tiles.c"] + [f"platform/{d}/{p.name}" for d in ("gl", "d3d12") for p in sorted((NATIVE / "platform" / d).glob("*.c"))],
+    "scene": [],  # the test includes platform/scene.c
+    "renderers": ["platform/ui_gl.c", "platform/field_tiles.c", "platform/scene.c", "platform/scene_shader.c"] + [f"platform/{d}/{p.name}" for d in ("gl", "d3d12") for p in sorted((NATIVE / "platform" / d).glob("*.c"))],
     "turns": ["platform/turns.c"],
     "hits": ["platform/hits.c"],
     "tamer": [],

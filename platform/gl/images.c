@@ -81,7 +81,19 @@ void gl_image(const SDL_Surface *img, unsigned *tex, float x0, float y0, float x
     GL(glBufferData)(GL_ARRAY_BUFFER, sizeof q, q, GL_STREAM_DRAW);
     GL(glActiveTexture)(GL_TEXTURE0);
     GL(glBindTexture)(GL_TEXTURE_2D, *tex);
+    if (g_flat_z > 0) { /* among the models the card draws: hidden by what is nearer (scene.h) */
+        double z = SDL_clamp(1.0 - 64.0 / g_flat_z, 0.0, 1.0);
+
+        GL(glDepthRange)(z, z);
+        GL(glEnable)(GL_DEPTH_TEST);
+        GL(glDepthFunc)(GL_LEQUAL);
+        GL(glDepthMask)(GL_FALSE);
+    }
     GL(glDrawArrays)(GL_TRIANGLE_STRIP, 0, 4);
+    if (g_flat_z > 0) {
+        GL(glDepthRange)(0, 1);
+        GL(glDisable)(GL_DEPTH_TEST);
+    }
     GL(glDisable)(GL_BLEND);
     GL(glDisable)(GL_SCISSOR_TEST);
     GL(glBindFramebuffer)(GL_FRAMEBUFFER, 0);

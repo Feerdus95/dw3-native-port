@@ -1,5 +1,5 @@
---- a/src/engine/gfx/display.c
-+++ b/src/engine/gfx/display.c
+--- a/src/engine/gfx/display.c	2026-12-31 21:39:22.619477600 -0300
++++ b/src/engine/gfx/display.c	2026-12-31 21:39:18.757355000 -0300
 @@ -34,6 +34,10 @@
          GFX.dispBuffer = !GFX.dispBuffer;
          PutDispEnv(&GFX.disp[GFX.dispBuffer]);
@@ -11,7 +11,7 @@
      SsSeqCalledTbyT();
      FLIP_PENDING = 0;
  }
-@@ -52,6 +56,9 @@
+@@ -52,9 +56,15 @@
      s32 i;
      Layer *layer;
  
@@ -21,7 +21,26 @@
      if (draw) {
          s32 j;
  
-@@ -71,13 +78,30 @@
++#ifdef NATIVE
++        native_scene_begin();
++#endif
+         for (j = 0; j < LAYER_COUNT; j++) {
+             layer = GFX.layers[j];
+             if (layer != NULL) {
+@@ -65,19 +75,43 @@
+                     layer->loadLightMatrix(layer);
+                 }
+                 layer->runCallbacks(layer);
++#ifdef NATIVE
++                /* its 3D models, when the card draws them from tables (platform/scene.c) */
++                native_scene_flush(layer->getOt(layer), layer->getOtShift(layer), 0, &GFX.prim, (u8 *)GFX.primBufs[GFX.buffer] + GFX.primBufSize);
++#endif
+             }
+         }
++#ifdef NATIVE
++        native_scene_end();
++#endif
+     }
      DrawSync(0);
      FLIP_PENDING = 1;
      while (*(volatile s32 *)&FLIP_PENDING != 0) {
@@ -52,7 +71,7 @@
      }
      GFX.buffer = GFX.buffer == 0;
  #if PAL_VIDEO
-@@ -130,7 +154,12 @@
+@@ -130,7 +164,12 @@
                  i--;
              }
          }

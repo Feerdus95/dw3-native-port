@@ -3,6 +3,7 @@
 #include "../platform/perf.c"
 #include "../platform/perf_spans.c"
 #include <assert.h>
+void scene_log(FILE *f) {}
 
 int g_ff_speed = 1, g_display_fps, g_fsr;
 uint16_t *g_vram;

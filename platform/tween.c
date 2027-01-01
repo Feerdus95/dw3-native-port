@@ -23,6 +23,7 @@
 #undef RECT
 #include "gfx.h"
 #include "tween.h"
+#include "scene.h"
 #include "../include/native.h"
 
 int g_display_fps; /* display_fps: 0 as the game's ticks, 1 the screen's, then RATES */
@@ -30,7 +31,7 @@ int g_vrr;         /* vrr = 1: the screen follows the pictures (G-Sync, FreeSync
 
 static const int RATES[] = {0, 0, 90, 120, 144};
 
-enum { T_TRI, T_PROPS, T_PIXEL, T_IMAGE, T_INST, T_MODEL, T_PART, T_COPY, T_FOG, T_SHADOWS, T_DCLEAR, T_DSAVE, T_DMODELS, T_GONE };
+enum { T_TRI, T_PROPS, T_PIXEL, T_IMAGE, T_INST, T_MODEL, T_PART, T_COPY, T_FOG, T_SHADOWS, T_DCLEAR, T_DSAVE, T_DMODELS, T_SCENE, T_GONE };
 
 typedef struct {
     int op, clip[4], semi, first, n; /* vertices: List's v (T_TRI) or p (T_PROPS, T_PIXEL) */
@@ -43,6 +44,8 @@ typedef struct {
     int fogged;
     PCam cam;
     PPart part;
+    SceneDraw scene; /* T_SCENE, of the frame c[0] */
+    float z;         /* T_IMAGE: its depth among the card's models */
 } Cmd;
 
 typedef struct {
@@ -232,8 +235,17 @@ void tween_rec_image(const SDL_Surface *img, unsigned *tex, float x0, float y0, 
     Cmd *c = cmd(T_IMAGE, cx1, cy1, cx2, cy2);
 
     if (c != NULL) {
-        c->img = img, c->tex = tex, c->c[0] = add;
+        c->img = img, c->tex = tex, c->c[0] = add, c->z = g_flat_z;
         c->at[0] = x0, c->at[1] = y0, c->at[2] = x1, c->at[3] = y1;
+    }
+}
+
+/* The card's models: their bones and camera of the last frame go with them, so the way there is the card's to find */
+void tween_rec_scene(unsigned serial, const SceneDraw *d) {
+    Cmd *c = cmd(T_SCENE, d->clip[0], d->clip[1], d->clip[2], d->clip[3]);
+
+    if (c != NULL) {
+        c->scene = *d, c->c[0] = (int)serial;
     }
 }
 
@@ -323,7 +335,7 @@ void tween_gone(const unsigned *tex, unsigned buf) {
         for (i = 0; i < s_list[k].ncmd; i++) {
             Cmd *c = &s_list[k].cmd[i];
 
-            if ((tex != NULL && c->tex == tex) || (buf != 0 && c->buf == buf)) {
+            if ((tex != NULL && (c->tex == tex || (c->op == T_SCENE && c->scene.tex == tex))) || (buf != 0 && c->buf == buf)) {
                 c->op = T_GONE;
             }
         }
@@ -482,6 +494,10 @@ static int like(const Unit *u, Unit *as, float dx, float dy) {
 static int cut(void) {
     int i, k, n = 0, jumps = 0;
     float sum = 0, before = s_mean;
+
+    if ((k = scene_moved(&s_mean, &s_whip)) >= 0) { /* (measured as they were handed over) */
+        return k;
+    }
 
     for (i = 0; i < s_b->nu; i++) {
         const Unit *u = &s_b->u[i];
@@ -842,7 +858,29 @@ static void replay(float k) {
             for (j = 0; j < 4; j++) {
                 at[j] = c->at[j] + (c->was[j] - c->at[j]) * k + (j & 1 ? oy : ox);
             }
+            g_flat_z = c->z;
             g->image(c->img, c->tex, at[0], at[1], at[2], at[3], c->c[0], x1, y1, x2, y2);
+            g_flat_z = 0;
+            break;
+        }
+        case T_SCENE: {
+            const SceneData *data = scene_data((unsigned)c->c[0]);
+            SceneDraw d = c->scene;
+
+            if (data == NULL) {
+                break;
+            }
+            d.clip[0] = x1, d.clip[1] = y1, d.clip[2] = x2, d.clip[3] = y2;
+            d.place[1] += (float)ox, d.place[3] += (float)oy;
+            SDL_memset(d.need, 0, sizeof d.need);
+            if (d.was > 0) { /* (not over a cut) */
+                d.k = k, d.was = k + s_step;
+            }
+            if (d.kind == SD_SHADOW) { /* between where it was and where it is: a little more than that */
+                d.box[0] = SDL_max(d.box[0] + ox - 24, x1), d.box[1] = SDL_max(d.box[1] + oy - 24, y1);
+                d.box[2] = SDL_min(d.box[2] + ox + 24, x2 + 1), d.box[3] = SDL_min(d.box[3] + oy + 24, y2 + 1);
+            }
+            g->scene(data, &d);
             break;
         }
         case T_INST: g->props_inst(c->img, c->tex, c->buf, c->c[0], c->c[1], &cam, x1, y1, x2, y2, fog); break;

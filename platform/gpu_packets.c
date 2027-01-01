@@ -1,5 +1,6 @@
 /* GP0 packets: split into commands, each to its handler (gpu_prims.c), and the drawing state they set */
 #include "gpu_int.h"
+#include "scene.h"
 
 /* --- state --- */
 
@@ -72,6 +73,8 @@ void gpu_gp0(const uint32_t *p, int n) {
 
     if (cmd >= 0x20 && cmd < 0x40) {
         gpu_prim_polygon(p, hi_slot, hi_uv);
+    } else if (cmd == NATIVE_PRIM_SCENE) {
+        scene_run(p[0] & 0xFFFFFF, p[1]);
     } else if (cmd == NATIVE_PRIM_TILE) {
         gpu_prim_tile(p);
     } else if (cmd == NATIVE_PRIM_TITLE) {
@@ -119,6 +122,7 @@ int gpu_cmd_words(const uint32_t *p) {
     if (cmd == NATIVE_PRIM_TILE) return 4; /* a field tile (native.h) */
     if (cmd == 0x1B) return 3; /* the journal's picture of a field (native.h) */
     if (cmd == 0x1A) return 3; /* a card's rank (native_cards.h) */
+    if (cmd == NATIVE_PRIM_SCENE) return 2; /* the card's models (native.h) */
     if (cmd == NATIVE_PRIM_NUMBER) return 2; /* a battle's number (native.h) */
     if (cmd == 0x1D) return 2; /* an effect's own image (native.h) */
     if (cmd == 0x1E) return 3; /* a drawing area's background (gpu.c) */

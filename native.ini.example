@@ -24,6 +24,11 @@ perspective = 1
 # sprites and text stay sharp (needs Sub-pixel 3D)
 smooth_3d = 1
 
+# 1: the 3D models placed, lit and drawn by the graphics card; 0: by the
+# processor, as up to v3.0 (1 needs Sub-pixel 3D, Depth and perspective; read
+# as a fight or a map begins)
+gpu_models = 1
+
 # 1: the colours at 8 bits a channel, without the PlayStation's 5-bit banding;
 # dithering is then left out
 true_color = 1

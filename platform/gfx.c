@@ -205,6 +205,11 @@ void gfx_frame_wait(void) {
     s_gfx->frame_wait();
 }
 
+void gfx_scene(const SceneData *data, const SceneDraw *d) {
+    tween_rec_scene(data->serial, d);
+    s_gfx->scene(data, d);
+}
+
 void gfx_battle_fog(int r, int g, int b) {
     tween_rec_fog(r, g, b);
     s_gfx->battle_fog(r, g, b);

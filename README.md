@@ -153,6 +153,7 @@ Page Up / Down); each option has its explanation and default beside it, a yellow
 | Widescreen | battles and the field in 16:9, seeing a third more at the sides; in battles the menus keep their shape at the edges and the HP panels and messages stretch. A map narrower than the picture has black at its sides. The window turns 16:9. Off by default, experimental on the field |
 | Perspective 3D | the 3D's textures in perspective, without the PlayStation's warping (with Sub-pixel 3D) |
 | Smooth 3D textures | the 3D models' textures smoothed when enlarged, not in blocks; sprites and text stay sharp (with Sub-pixel 3D) |
+| Models by the graphics card | the 3D models are placed, lit and drawn by the graphics card instead of the processor, which leaves it freer. With Sub-pixel 3D, Depth buffer and Perspective 3D; taken from the next fight or map. On by default |
 | True colour | the colours at 8 bits a channel, without the PlayStation's 5-bit banding (dithering then has no use) |
 | Dithering | the PlayStation's dithering on shaded polygons |
 | Soft shadows | the shadows under the characters on the field darken the ground, with smooth edges, instead of the original's grey disc. Off by default |
@@ -237,6 +238,7 @@ own Digimon World 2 and Digimon World discs. A file in `data/mods/` still wins. 
     widescreen = 0       ; 1: battles and the field in 16:9 (the window too)
     perspective = 1      ; 0: the 3D's textures warp as on the PlayStation
     smooth_3d = 1        ; 0: the 3D's textures in sharp blocks
+    gpu_models = 1       ; the 3D models drawn by the graphics card; 0: by the processor, as up to v3.0
     true_color = 1       ; 0: the colours at the PlayStation's 5 bits a channel
     dither = 1           ; 0 turns off the PlayStation's dithering
     sharpen = 0          ; 1-10: contrast-adaptive sharpening of the picture

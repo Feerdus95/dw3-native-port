@@ -9,6 +9,7 @@
 #include "../platform.h"
 #include "../gfx.h"
 #include "../tween.h"
+#include "../scene.h"
 #undef RECT
 #define GL_GLEXT_PROTOTYPES
 #include <SDL3/SDL.h>
@@ -32,7 +33,7 @@ GFX_DECLARE(gl) /* renderer.h's, gl_* (gfx.c calls them through GFX_GL) */
     X(glFramebufferRenderbuffer) X(glDepthFunc) X(glDepthMask) X(glClearDepth) X(glClearStencil)                  \
     X(glStencilFunc) X(glStencilOp) X(glPolygonOffset) X(glGenerateMipmap) X(glDrawArraysInstanced)              \
     X(glVertexAttribDivisor) X(glDeleteBuffers) X(glGenQueries) X(glBeginQuery) X(glEndQuery)      \
-    X(glGetQueryObjectiv) X(glGetQueryObjectui64v) X(glFlush)
+    X(glGetQueryObjectiv) X(glGetQueryObjectui64v) X(glFlush) X(glTexBuffer) X(glUniform4i) X(glDepthRange)
 
 #define X(f) extern __typeof__(f) *p_##f;
 GL_FUNCS(X)
@@ -65,7 +66,7 @@ struct GlState {
     GLuint smaa, easu, area_tex, search_tex; /* their programs (0: not on this card) and SMAA's tables */
     GLuint pic_tex[3], pic_fbo[3], up_tex, up_fbo; /* the display area copied and SMAA's two; FSR's output */
     int pic_w, pic_h, up_w, up_h, frame_3d; /* GLS.frame_3d: the frame has 3D in it */
-    int deep; /* the batch is by the depth buffer */
+    int deep; /* the batch is by the depth buffer; 2: it doesn't write it */
     float bg[3]; /* the battle's background colour this frame, 5 bits; GLS.fog_on: drawn */
     float fog[3], fog_amount, fog_from; /* the fog shown: colour (5 bits), at the far side, where it starts */
     int fog_on, fog_shown;
@@ -106,6 +107,8 @@ GLuint gl_program(const char *vs, const char *fs);
 GLuint gl_texture(GLint internal, int w, int h, GLenum format, GLenum type, GLint filter);
 GLuint gl_framebuffer(GLuint tex);
 void gl_flush(void);
+void gl_blend(int semi);
+void gl_upload_blocks(const uint16_t need[8]);
 int gl_post_init(void);
 
 #endif

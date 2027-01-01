@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "platform.h"
+#include "scene.h"
 
 #define ANGLE (6.283185307179586 / 4096) /* radians per PSX angle unit */
 
@@ -823,6 +824,22 @@ int gte_camera_wide(void) {
     return s_cam_wide;
 }
 SAVED MATRIX GsLIGHTWSMATRIX; /* the flat lights' directions, one per row */
+
+/* The view and the lights as they are now, for the models the card draws (scene.h's SV_* rows) */
+void gte_scene_view(float row[SV_ROWS][4]) {
+    int i, j;
+
+    for (i = 0; i < 3; i++) {
+        for (j = 0; j < 3; j++) {
+            row[SV_CUR + i][j] = GsWSMATRIX.m[i][j] / 4096.0f;
+            row[SV_DIR + i][j] = GsLIGHTWSMATRIX.m[i][j] / 4096.0f;
+            row[SV_COL + i][j] = LCM[j][i] / 65536.0f; /* (the GTE's colours have 4 more bits than the GPU's) */
+        }
+        row[SV_CUR + i][3] = (float)GsWSMATRIX.t[i];
+        row[SV_COL + i][3] = BK[i] / 16.0f;
+    }
+    row[SV_PROJ][0] = (float)H, row[SV_PROJ][1] = OFX / 65536.0f, row[SV_PROJ][2] = OFY / 65536.0f, row[SV_PROJ][3] = s_wide ? 0.75f : 1.0f;
+}
 
 void GsInit3D(void) {}
 void GsSetLightMode(int mode) {}

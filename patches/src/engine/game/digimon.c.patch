@@ -1,5 +1,5 @@
---- a/src/engine/game/digimon.c
-+++ b/src/engine/game/digimon.c
+--- a/src/engine/game/digimon.c	2026-12-31 22:38:14.590016200 -0300
++++ b/src/engine/game/digimon.c	2026-12-31 22:38:11.035334100 -0300
 @@ -4,7 +4,38 @@
  #include <libsnd.h>
  
@@ -391,7 +391,7 @@
 +            testfightPartner(GAME.funcs.getPartyMember(i), team + i * 3);
 +        }
 +    }
-+    BATTLE_SETUP.stage = 1;
++    BATTLE_SETUP.stage = native_measure_get("STAGE", 1);
 +    BATTLE_SETUP.battle = 0;
 +    BATTLE_SETUP.music = MUSIC_BATTLE;
 +    BATTLE_SETUP.enemies[0].fighter = enemy;

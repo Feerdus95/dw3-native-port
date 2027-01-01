@@ -1,5 +1,5 @@
---- a/src/battle/battle_mode/model_mesh.c
-+++ b/src/battle/battle_mode/model_mesh.c
+--- a/src/battle/battle_mode/model_mesh.c	2026-12-31 22:51:56.912345000 -0300
++++ b/src/battle/battle_mode/model_mesh.c	2026-12-31 22:51:53.405622800 -0300
 @@ -181,6 +181,38 @@
      }
  }
@@ -50,7 +50,7 @@
      count = 0;
      while (step->index != 0x7FFF) {
          n = step->count;
-@@ -288,6 +324,562 @@
+@@ -288,6 +324,694 @@
      }
  }
  
@@ -74,6 +74,7 @@
 +void free(void *ptr);
 +void gpu_soft_skip(const void *lo, const void *hi, int on);
 +unsigned native_frame(void);
++void gte_camera_save(void);
 +void *malloc(__SIZE_TYPE__ size);
 +/* the hi-res skins' (platform.h) */
 +int gpu_hires_open(void);
@@ -122,6 +123,9 @@
 +    s32 ver; /* 1: 256 page + 8-bit uv; 2: hi-res atlas of the port's own + 16-bit uv */
 +    s32 hie[4]; /* the blink frames' block in the hi-res atlas: x, y, cell w, cell h */
 +    s32 hi_slot; /* the hi-res atlas' and the packets' texels' (platform.h), -1 when ver 1 */
++    MATRIX *place; /* gpu_models: this frame's bones, from the joints at rest; where a hidden one's vertices go, and that it is */
++    int (*hide)[4];
++    u8 (**bones)[8]; /* and each chunk's: 4 bones and 4 weights a vertex */
 +    u16 *hi_of, *hi_base; /* a chunk's draw: each packet's offset in its run, and the corner of the table it
 +                             starts at - by address, as the game emits no packet for a polygon it culls */
 +} NativeSkin;
@@ -151,7 +155,13 @@
 +        free(s->mesh[k].screen);
 +        free(s->mesh[k].depth);
 +        free(s->mesh[k].colors);
++        if (s->bones != NULL) {
++            free(s->bones[k]);
++        }
 +    }
++    free(s->bones);
++    free(s->place);
++    free(s->hide);
 +    free(s->mesh);
 +    for (k = 0; k < 2; k++) {
 +        if (s->packets[k] != NULL) {
@@ -242,10 +252,25 @@
 +    return i;
 +}
 +
++/* gpu_models: a chunk as platform/scene.c has it */
++static void nativeSkinScene(NativeSkin *s, Mesh *m, NativeSceneMesh *o) {
++    memset(o, 0, sizeof *o);
++    o->vertices = m->vertices;
++    o->normals = m->normals;
++    o->commands = m->commands;
++    o->bones = s->bones[m - s->mesh];
++    o->uv = s->hi_slot >= 0 ? (const u16 *)(m->commands + nativeSkinChunk(m->commands, NULL)) : NULL;
++    o->id = s;
++    o->place = s->place;
++    o->hide = (const int (*)[4])s->hide;
++    o->count = s->model->boneCount;
++    o->hires = s->hi_slot;
++}
++
 +static void nativeSkinAttach(Model *model, s32 *after, s32 high) {
 +    u8 *d;
 +    NativeSkin *s;
-+    s32 i, k, bones, n, ver, hdr;
++    s32 i, k, b, bones, n, ver, hdr;
 +
 +    if ((u32)after[0] != NATIVE_SKIN_MAGIC || (d = FILE_CACHE.getEntry(high | after[1])) == NULL) {
 +        return;
@@ -283,15 +308,25 @@
 +        return;
 +    }
 +    s->model = model;
-+    s->packets[0] = HEAP.alloc(NATIVE_SKIN_BYTES, 2);
-+    s->packets[1] = HEAP.alloc(NATIVE_SKIN_BYTES, 2);
-+    if (s->packets[0] == NULL || s->packets[1] == NULL) {
-+        nativeSkinFree(model);
-+        return;
++    if (native_scene_on()) { /* the card skins it: no packets */
++        s->place = calloc(model->boneCount, sizeof(MATRIX));
++        s->hide = calloc(model->boneCount, sizeof *s->hide);
++        s->bones = calloc(s->chunks, sizeof *s->bones);
++        if (s->place == NULL || s->hide == NULL || s->bones == NULL) {
++            nativeSkinFree(model);
++            return;
++        }
++    } else {
++        s->packets[0] = HEAP.alloc(NATIVE_SKIN_BYTES, 2);
++        s->packets[1] = HEAP.alloc(NATIVE_SKIN_BYTES, 2);
++        if (s->packets[0] == NULL || s->packets[1] == NULL) {
++            nativeSkinFree(model);
++            return;
++        }
++        /* their pixels go to the card only (gpu_draw.c) */
++        gpu_soft_skip(s->packets[0], s->packets[0] + NATIVE_SKIN_BYTES, 1);
++        gpu_soft_skip(s->packets[1], s->packets[1] + NATIVE_SKIN_BYTES, 1);
 +    }
-+    /* their pixels go to the card only (gpu_draw.c) */
-+    gpu_soft_skip(s->packets[0], s->packets[0] + NATIVE_SKIN_BYTES, 1);
-+    gpu_soft_skip(s->packets[1], s->packets[1] + NATIVE_SKIN_BYTES, 1);
 +    if (ver == 2) { /* the hi-res atlas: 4-bit rows then a 16-colour CLUT, decoded to the port's own surface */
 +        u16 te = *(u16 *)(d + 12), w = *(u16 *)(d + 14), h = *(u16 *)(d + 16);
 +        u8 *t = FILE_CACHE.getEntry(high | te);
@@ -347,6 +382,26 @@
 +        m->commands = c + *(u16 *)(c + 2);
 +        m->noBoundsCheck = 1;
 +        m->texPos = model->texPos;
++        if (s->bones != NULL) { /* the chunk at rest, and the bones its vertices follow */
++            NativeSceneMesh sm;
++
++            if ((s->bones[k] = calloc(n, 8)) == NULL) {
++                nativeSkinFree(model);
++                return;
++            }
++            for (i = 0; i < n; i++) {
++                NativeSkinVertex *v = &s->vertex[((u16 *)c)[2 + i]];
++
++                memcpy(&m->vertices[i + 1], v->pos, 6);
++                memcpy(&m->normals[i + 1], v->nrm, 6);
++                for (b = 0; b < 4 && v->weight[b]; b++) {
++                    s->bones[k][i][b] = v->bone[b];
++                    s->bones[k][i][4 + b] = v->weight[b];
++                }
++            }
++            nativeSkinScene(s, m, &sm);
++            native_scene_new(&sm);
++        }
 +    }
 +}
 +
@@ -444,6 +499,63 @@
 +    return p == end && n > 0 ? n : -1;
 +}
 +
++/* gpu_models: a mesh handed over to platform/scene.c, O with its geometry and bones already in; 0 when it has to be drawn as the game does */
++static s32 nativeSceneDraw(Mesh *mesh, Layer *layer, NativeSceneMesh *o, s32 wireframe) {
++    o->x = mesh->texPos.x;
++    o->y = mesh->texPos.y;
++    o->color = mesh->colorMode != 0 ? mesh->color.r | mesh->color.g << 8 | mesh->color.b << 16 : -1;
++    o->wire = wireframe;
++    o->stage = layer == GFX.funcs.getLayer(BATTLE_LAYER_STAGE);
++    /* on the models' layer: not the partner view's, where the partner is also drawn */
++    o->shadow = !wireframe && g_battle_shadows && mesh->nativeShadow && layer == GFX.funcs.getLayer(BATTLE_LAYER_MODELS);
++    o->layer = o->stage ? BATTLE_LAYER_STAGE : o->shadow ? BATTLE_LAYER_MODELS : 0;
++    if (o->stage) {
++        gte_camera_save(); /* the battle's camera, for the stage's particles (platform/stagefx.c) */
++    }
++    /* (an actor of the field has a view of its own) */
++    return native_scene_mesh(o, g_f3d_tag ? o->id : layer, g_f3d_tag ? 12 : layer->getOtShift(layer));
++}
++
++/* The same for a bone's mesh. 1 too when there is no room for its packets: the buffers have what is not the card's */
++static s32 nativeSceneMeshDraw(Mesh *mesh, Layer *layer, s32 wireframe) {
++    NativeSceneMesh o;
++    MATRIX m;
++    s32 k;
++
++    if (!native_scene_on()) {
++        return 0;
++    }
++    if (layer == GFX.funcs.getLayer(BATTLE_LAYER_STAGE)) {
++        /* the game's own test decides which of a stage's pieces are seen (noBoundsCheck marks those it would take out wrongly): without it
++           a prop by the camera, never seen in the game, covers the fight (stage 17's satellites) */
++        gte_CompMatrix(&GsWSMATRIX, &mesh->matrix, &m);
++        gte_SetRotMatrix(&m);
++        gte_SetTransMatrix(&m);
++        if (!FIGHTSTG_isMeshOnScreen(mesh, layer)) {
++            return 1;
++        }
++    }
++    memset(&o, 0, sizeof o);
++    o.vertices = mesh->vertices;
++    o.normals = mesh->normals;
++    o.commands = mesh->commands;
++    o.id = mesh;
++    o.place = &mesh->matrix;
++    o.count = 1;
++    o.hires = -1;
++    if (nativeSceneDraw(mesh, layer, &o, wireframe)) {
++        return 1;
++    }
++    for (k = 0; k < 2; k++) {
++        u8 *at = (u8 *)GFX.funcs.getPrim(), *end = (u8 *)GFX.primBufs[k] + GFX.primBufSize;
++
++        if (at >= (u8 *)GFX.primBufs[k] && at < end) {
++            return end - at < 0x8000;
++        }
++    }
++    return 0;
++}
++
 +static void nativeSkinDrawChunk(void *arg, Layer *layer, s32 wireframe) {
 +    s32 buf = GFX.buffer & 1, i;
 +    void *keep = GFX.funcs.getPrim();
@@ -458,6 +570,13 @@
 +        }
 +    }
 +    if (s == NULL) {
++        return;
++    }
++    if (s->bones != NULL) {
++        NativeSceneMesh sm;
++
++        nativeSkinScene(s, arg, &sm);
++        nativeSceneDraw(arg, layer, &sm, wireframe); /* (no other way: a skin of the card's has no room for packets) */
 +        return;
 +    }
 +    if (s->frame[buf] != native_frame() || s->next[buf] == NULL) {
@@ -506,7 +625,8 @@
 +/* Skins the model's body and queues its chunks on the control's layers;
 +   0 when it has no skin */
 +static s32 nativeSkinDraw(Model *model, Mesh **children) {
-+    static MATRIX place[256];
++    static MATRIX rest[256];
++    MATRIX *place;
 +    NativeSkin *s = nativeSkinOf(model);
 +    s32 b, i, j, k, a;
 +
@@ -514,6 +634,7 @@
 +        return 0;
 +    }
 +    /* each bone's matrix, from its joint at rest */
++    place = s->place != NULL ? s->place : rest;
 +    for (b = 1; b < model->boneCount; b++) {
 +        MATRIX *w = &model->bones[b].world;
 +        ShortVec3 *jt = &s->bind[b - 1];
@@ -523,7 +644,18 @@
 +            place[b].t[a] = w->t[a] - ((w->m[a][0] * jt->x + w->m[a][1] * jt->y + w->m[a][2] * jt->z) >> 12);
 +        }
 +    }
-+    for (i = 0; i < s->vertices; i++) {
++    if (s->bones != NULL) {
++        /* v2 only, as below: where a hidden bone's vertices go */
++        for (b = 1; s->ver == 2 && b < model->boneCount; b++) {
++            s->hide[b][3] = !model->bones[b].visible;
++            for (i = b; i != 0 && !model->bones[i].visible; i = model->bones[i].parent) {
++            }
++            for (a = 0; a < 3; a++) {
++                s->hide[b][a] = model->bones[i].world.t[a];
++            }
++        }
++    }
++    for (i = 0; i < s->vertices && s->bones == NULL; i++) {
 +        NativeSkinVertex *v = &s->vertex[i];
 +        s32 p[3] = { 0, 0, 0 }, q[3] = { 0, 0, 0 }, sum = 0;
 +        float len;
@@ -571,7 +703,7 @@
 +        Mesh *m = &s->mesh[k];
 +        u16 *index = (u16 *)(s->data + s->table[k]) + 2;
 +
-+        for (i = 0; i < m->vertices[0].x; i++) {
++        for (i = 0; i < m->vertices[0].x && s->bones == NULL; i++) {
 +            m->vertices[i + 1] = s->world[index[i]];
 +            m->normals[i + 1] = s->normal[index[i]];
 +        }
@@ -613,7 +745,7 @@
  /* The model's task: loads its textures and makes its meshes and face, then
     each frame follows its control's motion, steps and poses it, places the
     root at the control's position, builds each bone's matrices (a bone scaled
-@@ -314,6 +906,9 @@
+@@ -314,6 +1038,9 @@
              initTimLoader(&loader);
              loader.setImagePos(model->texPos.x, model->texPos.y);
              loader.loadArchive(FILE_CACHE.getEntry(model->texFile));
@@ -623,7 +755,7 @@
          }
          for (b = 0, linked = model->bones; b < model->boneCount; b++, linked++) {
              if (b != 0) {
-@@ -357,13 +952,60 @@
+@@ -357,13 +1084,60 @@
              break;
          }
          FIGHTSTG_stepMotion(model);
@@ -684,7 +816,7 @@
          for (i = 0, bone = model->bones; i < model->boneCount; i++, bone++) {
              scale.vx = bone->scale.vx;
              scale.vy = bone->scale.vy;
-@@ -377,9 +1019,43 @@
+@@ -377,9 +1151,43 @@
                  bone->local.t[0] = bone->pos.vx;
                  bone->local.t[1] = bone->pos.vy;
                  bone->local.t[2] = bone->pos.vz;
@@ -713,8 +845,8 @@
 +
 +            for (d = 1; d < model->boneCount; d++) {
 +                children[d + 1]->nativeShadow = fighter;
-+            }
-+        }
+             }
+         }
 +        if (nativeSkinDraw(model, children)) {
 +            break;
 +        }
@@ -722,13 +854,13 @@
 +            scale.vx = scale.vy = scale.vz = model->nativeSize;
 +            for (d = 1; d < model->boneCount; d++) {
 +                ScaleMatrix(&model->bones[d].world, &scale); /* after all are placed */
-             }
-         }
++            }
++        }
 +#endif
          for (j = 0; j < 2; j++) {
              if (model->control->layers[j].enabled) {
                  for (d = 0, drawn = model->bones; d < model->boneCount; d++, drawn++) {
-@@ -397,6 +1073,12 @@
+@@ -397,6 +1205,12 @@
      case TASK_DONE:
          break;
      case TASK_KILL:
@@ -741,7 +873,7 @@
          if (model->bones != NULL) {
              HEAP.free(model->bones);
          }
-@@ -461,6 +1143,15 @@
+@@ -461,6 +1275,15 @@
      model->hasIdle = hasIdle;
      model->texPos = texPos;
      model->texFile = *entry++;
@@ -757,7 +889,7 @@
      if (model->texFile != 0) {
          model->texFile |= high;
      }
-@@ -484,6 +1175,9 @@
+@@ -484,6 +1307,9 @@
          model->bones[i].file = *entry++ | high;
          model->bones[i].keyFile = *entry++ | high;
      }
@@ -767,7 +899,7 @@
      model->setMotion = FIGHTSTG_setMotion;
      model->isMotionDone = FIGHTSTG_isMotionDone;
      model->setColor = FIGHTSTG_setModelColor;
-@@ -536,6 +1230,134 @@
+@@ -536,6 +1362,133 @@
      }
  }
  
@@ -793,12 +925,11 @@
 +   to the ground (y 0) along a light from above, its opaque polygons as GP0 1C
 +   triangles, which only the graphics card draws (darkening the ground once
 +   where they overlap, behind the fighters by the depth buffer); last in the
-+   layer's table, over the stage. The packets go to a buffer of their own */
++   layer's table, over the stage. The packets go to a place of their own, past the game's in its buffers (types.h) */
 +#define NATIVE_SHADOW_VERTICES 1024
-+#define NATIVE_SHADOW_WORDS 0x8000
++#define NATIVE_SHADOW_WORDS (FIGHTSTG_SHADOW_BYTES / 4)
 +#define NATIVE_LIGHT_X 0x5A0 /* the light's way, in 4096ths of its fall */
 +#define NATIVE_LIGHT_Z 0x400
-+static u_long FIGHTSTG_shadowPackets[2][NATIVE_SHADOW_WORDS];
 +static s32 FIGHTSTG_shadowUsed[2];
 +static u32 FIGHTSTG_shadowFrame[2];
 +unsigned native_frame(void);
@@ -810,7 +941,7 @@
 +    if (FIGHTSTG_shadowUsed[buf] + 5 > NATIVE_SHADOW_WORDS) {
 +        return;
 +    }
-+    p = &FIGHTSTG_shadowPackets[buf][FIGHTSTG_shadowUsed[buf]];
++    p = (u_long *)((u8 *)GFX.primBufs[buf] + FIGHTSTG_PRIM_BYTES) + FIGHTSTG_shadowUsed[buf];
 +    FIGHTSTG_shadowUsed[buf] += 5;
 +    p[0] = 4 << 24;
 +    p[1] = 0x1C000000;
@@ -902,7 +1033,7 @@
  /* The screen positions of a Mesh's vertices and their depths in the layer's
     ordering table */
  void FIGHTSTG_projectMesh(Mesh *mesh, Layer *layer) {
-@@ -599,9 +1421,15 @@
+@@ -599,9 +1552,15 @@
          }
          *(s32 *)&state->prim.gt4->x3 = state->sxy[3];
          *(u16 *)&state->prim.gt4->u3 = *(u16 *)state->uv[3];
@@ -918,7 +1049,7 @@
          setPolyGT3(state->prim.gt3);
          if (state->abr) {
              setSemiTrans(state->prim.gt3, 1);
-@@ -629,9 +1457,15 @@
+@@ -629,9 +1588,15 @@
          }
          *(s32 *)&state->prim.ft4->x3 = state->sxy[3];
          *(u16 *)&state->prim.ft4->u3 = *(u16 *)state->uv[3];
@@ -934,7 +1065,7 @@
          setPolyFT3(state->prim.ft3);
          if (state->abr) {
              setSemiTrans(state->prim.ft3, 1);
-@@ -641,6 +1475,11 @@
+@@ -641,6 +1606,11 @@
      }
  }
  
@@ -946,7 +1077,7 @@
  /* Whether a Mesh may be on screen: the screen positions of the 9 points of
     its bounds against the layer's clip, 64 pixels bigger each way;
     noBoundsCheck skips the check. The match depends on the + 128s kept in w
-@@ -662,6 +1501,12 @@
+@@ -662,6 +1632,12 @@
      if (mesh->noBoundsCheck != 0) {
          return 1;
      }
@@ -959,7 +1090,7 @@
      corner = mesh->bounds;
      left = 0;
      right = 0;
-@@ -706,6 +1551,15 @@
+@@ -706,6 +1682,15 @@
      tp = state->cmd[6];
      state->clut = getClut(cx, cy);
      state->tpage = getTPage(tp, state->abr ? state->abr - 1 : 0, x + (state->cmd[2] << 6), y);
@@ -975,7 +1106,7 @@
      state->cmd += 7;
  }
  
-@@ -736,12 +1590,28 @@
+@@ -736,12 +1721,28 @@
          if (state->quad) {
              state->sxy[3] = state->screen[i3];
          }
@@ -1004,7 +1135,7 @@
              if (state->sxy[0] == state->sxy[1] || state->sxy[0] == state->sxy[2] ||
                  state->sxy[1] == state->sxy[2]) {
                  break;
-@@ -754,6 +1624,9 @@
+@@ -754,6 +1755,9 @@
              if (opz <= 0) {
                  break;
              }
@@ -1014,7 +1145,7 @@
              if (state->lit) {
                  p = state->cmd + (state->quad + 3);
                  state->colors[0] = state->normalColors[p[0]];
-@@ -812,6 +1685,123 @@
+@@ -812,6 +1816,123 @@
     (drawMeshPolygons). The match depends on the mesh coming in as a void *,
     on the ?: for q and on each polygon's checks and drawing being a
     do-while (0) with breaks (both in drawMeshPolygons). */
@@ -1138,7 +1269,7 @@
  void FIGHTSTG_drawMesh(void *arg, Layer *layer) {
      Mesh *mesh = arg;
      MATRIX m;
-@@ -820,13 +1810,57 @@
+@@ -820,13 +1941,60 @@
      s32 hi;
      s32 lo;
  
@@ -1146,6 +1277,9 @@
 +    /* fast forward draws one of a fight's frames in g_ff_speed (DrawOTag): the others' meshes are left as they are, with no
 +       projection, light, packets or shadow. Not a mesh's first frame, which allocates what those fill */
 +    if (!native_ff_built() && mesh->screen != NULL && mesh->depth != NULL && (mesh->colors != NULL || mesh->normals->x == 0)) {
++        return;
++    }
++    if (nativeSceneMeshDraw(mesh, layer, 0)) {
 +        return;
 +    }
 +    nativeCompMatrix(mesh, layer, &m);
@@ -1196,7 +1330,7 @@
      FIGHTSTG_lightMesh(mesh);
      state.cmd = mesh->commands;
      state.texPos = mesh->texPos;
-@@ -891,6 +1925,13 @@
+@@ -891,6 +2059,13 @@
          }
      }
      GFX.funcs.setPrim(state.prim.ptr);
@@ -1210,7 +1344,7 @@
  }
  
  /* A primitive tag's word with its address replaced: the top byte of tag and
-@@ -916,6 +1957,11 @@
+@@ -916,6 +2091,14 @@
      s32 n;
      u_long tag;
  
@@ -1218,16 +1352,28 @@
 +    if (!native_ff_built() && mesh->screen != NULL && mesh->depth != NULL) {
 +        return; /* fast forward: a frame that won't be drawn (FIGHTSTG_drawMesh) */
 +    }
++    if (nativeSceneMeshDraw(mesh, layer, 1)) {
++        return;
++    }
 +#endif
      gte_CompMatrix(&GsWSMATRIX, &mesh->matrix, &m);
      gte_SetRotMatrix(&m);
      gte_SetTransMatrix(&m);
-@@ -1069,6 +2115,9 @@
+@@ -1069,6 +2252,18 @@
      mesh->texPos = texPos;
      mesh->draw = FIGHTSTG_queueMeshDraw;
      mesh->drawWireframe = FIGHTSTG_queueMeshWireframe;
 +#ifdef NATIVE
 +    mesh->nativeShadow = 0;
++    {
++        NativeSceneMesh o;
++
++        memset(&o, 0, sizeof o);
++        o.vertices = mesh->vertices;
++        o.normals = mesh->normals;
++        o.commands = mesh->commands;
++        native_scene_new(&o);
++    }
 +#endif
      return mesh;
  }

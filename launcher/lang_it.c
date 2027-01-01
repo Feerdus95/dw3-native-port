@@ -284,6 +284,7 @@ const Lang LANG_IT = {
         [O_RESOLUTION] = {"Risoluzione", "Disegna il 3D da 1 a 8 volte più fine dei 320x240 della PlayStation, sulla scheda grafica."},
         [O_PERSPECTIVE] = {"3D in prospettiva", "Le texture del 3D in prospettiva, senza la deformazione della PlayStation."},
         [O_SMOOTH_3D] = {"Texture 3D smussate", "Smussa le texture dei modelli 3D ingrandite. Sprite e testo restano nitidi."},
+        [O_GPU_MODELS] = {"Modelli dalla scheda", "La scheda video posiziona, illumina e disegna i modelli 3D; il processore resta più libero. Dal prossimo scontro o mappa."},
         [O_TRUE_COLOR] = {"Colore reale", "Colori a 8 bit per canale, senza le bande a 5 bit della PlayStation. Il dithering diventa inutile."},
         [O_DITHER] = {"Dithering", "Il dithering della PlayStation sui poligoni ombreggiati."},
         [O_SOFT_SHADOWS] = {"Ombre morbide", "Le ombre sulle mappe scuriscono il terreno con bordi morbidi, invece del disco grigio originale."},

@@ -10,6 +10,7 @@
 #include <SDL3/SDL.h>
 #include "platform.h"
 #include "renderer.h"
+#include "scene.h"
 
 int g_f3d_tag, g_f3d_capture;
 
@@ -171,6 +172,27 @@ static int slot_for(int tp, int clut) {
     s_at[a].tp[s_at[a].n] = tp & 0x9F, s_at[a].clut[s_at[a].n] = clut;
     decode(a, s_at[a].n, tp, clut);
     return s_at[a].n++;
+}
+
+/* What a model the card draws itself is textured from (scene.c): the atlas of its page, or a hi-res skin's own, by where its picture is
+   (another one takes its place as it gets more), and OFF, where the CLUT's is in it: a texel's place is off[0..1] + texel * off[2..3] */
+SDL_Surface *const *f3d_scene_page(int tp, int clut, unsigned **tex, float off[4]) {
+    int slot = slot_for(tp, clut), a = tp & 15;
+
+    if (slot < 0) {
+        return NULL;
+    }
+    off[0] = 0, off[1] = (float)slot / SLOTS, off[2] = 1 / 256.0f, off[3] = 1 / (256.0f * SLOTS);
+    *tex = &s_at[a].tex;
+    return &s_at[a].img;
+}
+
+SDL_Surface *const *f3d_scene_hires(int id, unsigned **tex, int **dirty) {
+    if (id < 0 || id >= HIRES_SLOTS || s_hi[id].img == NULL) {
+        return NULL;
+    }
+    *tex = &s_hi[id].tex, *dirty = &s_hi[id].dirty;
+    return &s_hi[id].img;
 }
 
 /* The polygons waiting to go together */

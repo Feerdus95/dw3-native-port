@@ -1,8 +1,41 @@
 # Etapa 4: los modelos 3D, directos a la placa
 
-Estado: diseño para revisar (2026-12-31, sobre `f2aad2c`). Nada programado.
+Estado: hecho (2026-12-31). Lo que sigue es el diseño; en qué se apartó lo construido y qué se comprobó, en §0.
 Fuentes: `platform/`, `patches/`, `dw3_decomp/src` (solo lectura) y un conteo de las mallas de `data/files`.
 Las líneas citadas son las de ese commit. `model_mesh.c` es el del juego con nuestro parche.
+
+## 0. Lo construido
+
+Opción `gpu_models` (1 por defecto; 0, el dibujo anterior). Se lee al empezar una pelea o un mapa. Código: `platform/scene.c`,
+`scene_shader.c`, `gl/scene.c`, `d3d12/scene.c`; el juego entra por `nativeSceneMeshDraw` (`model_mesh.c`).
+
+Diferencias con el diseño:
+
+- **Una lista de polígonos por cuadro**, ordenada en el procesador, en lugar de un dibujo por modelo: lo transparente queda en el orden
+  exacto del juego y todo sale en pocas llamadas. La placa ubica, ilumina y recorta cada polígono.
+- **Más imágenes por segundo**: la placa mezcla los huesos y la cámara del cuadro anterior con los de ahora. Los saltos (cortes de cámara) se
+  detectan como en `tween.c`.
+- **Efectos 2D**: cada casillero de la tabla equivale a `4 << (16 - shift)` unidades; se dibujan a la profundidad del medio de su casillero.
+- **Escenario**: se conservan dos descartes del original. Una pieza cuyos 9 puntos caen fuera no se dibuja, y tampoco un polígono
+  vertical de más de 1023 x 511 píxeles. Sin ellos, objetos pegados a la cámara que el juego nunca mostró tapan la pelea (los satélites del
+  escenario 17). Lo que está acostado (el piso) se dibuja entero. Los modelos y efectos no tienen descarte: se recortan.
+- **La imagen interna de 1x** del procesador ya no tiene los modelos. Solo la usan las comparaciones de `tools/replay.py`: con la opción
+  en 1 y en 0 su imagen difiere siempre, el estado no.
+
+Comprobado, con el dibujo anterior al lado:
+
+| Qué | Resultado |
+|---|---|
+| Mallas del disco (6663, 196.481 polígonos) | iguales a un lector independiente (`tools/test_scene.c`) |
+| Peleas, 57 escenarios, digievolución, pieles, OpenGL y Direct3D 12 | difieren los bordes: 0,02 a 0,3 % de los píxeles (hasta 1,5 % en los escenarios de cintas, por su tramado) |
+| Técnicas (82) | iguales, salvo llamas y efectos pegados a la cámara, que antes salían con agujeros |
+| DLSS, FSR 3.1, 144 imágenes, F5 y F9, panorámico, campo con modelos 3D | bien |
+| 60 turnos con la misma semilla | registro de la pelea idéntico |
+| Repetición de una pelea, cuadro a cuadro | mismo estado y mismos números al azar |
+| Procesador por cuadro (juego + dibujo) | OpenGL 3,6 a 0,9 ms; Direct3D 12 3,1 a 0,5 ms. La placa, igual |
+| Lugar libre bajo los 16 MB | 64 bits 834 KB (626 antes) |
+
+Las tablas de decimales de `gte.c` siguen con su tamaño: el dibujo anterior y los efectos 2D las usan.
 
 ## 1. Resumen
 

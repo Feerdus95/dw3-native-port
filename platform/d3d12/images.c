@@ -152,8 +152,9 @@ static void image_draw(const SDL_Surface *img, unsigned *tex, float x0, float y0
     int s = DXS.scale;
     D3D12_VIEWPORT v;
     D3D12_RECT sc = {cx1 * s, cy1 * s, (cx2 + 1) * s, (cy2 + 1) * s};
-    D3D12_CPU_DESCRIPTOR_HANDLE rtv = dx_rtv_at(R_RT);
+    D3D12_CPU_DESCRIPTOR_HANDLE rtv = dx_rtv_at(R_RT), dsv = ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(DXS.dsv_heap);
     D3D12_GPU_DESCRIPTOR_HANDLE g = ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapStart(DXS.srv_heap);
+    int deep = g_flat_z > 0 && DXS.depth.r != NULL; /* among the models the card draws: hidden by what is nearer (scene.h) */
     static const float uv[4] = {0, 0, 1, 1};
 
     if (s == 0 || x1 <= x0 || y1 <= y0) {
@@ -166,10 +167,13 @@ static void image_draw(const SDL_Surface *img, unsigned *tex, float x0, float y0
     dx_list();
     dx_trans(&DXS.rt, D3D12_RESOURCE_STATE_RENDER_TARGET);
     v.TopLeftX = x0 * s, v.TopLeftY = y0 * s, v.Width = (x1 - x0) * s, v.Height = (y1 - y0) * s, v.MinDepth = 0, v.MaxDepth = 1;
+    if (deep) {
+        v.MinDepth = v.MaxDepth = SDL_clamp(1.0f - 64.0f / g_flat_z, 0.0f, 1.0f);
+    }
     g.ptr += (UINT64)(S_COUNT + (int)*tex - 1) * DXS.srv_inc;
-    ID3D12GraphicsCommandList_OMSetRenderTargets(DXS.list, 1, &rtv, FALSE, NULL);
+    ID3D12GraphicsCommandList_OMSetRenderTargets(DXS.list, 1, &rtv, FALSE, deep ? &dsv : NULL);
     ID3D12GraphicsCommandList_SetGraphicsRootSignature(DXS.list, DXS.blit_root);
-    ID3D12GraphicsCommandList_SetPipelineState(DXS.list, add ? DXS.pso_add : s_point[*tex - 1] ? DXS.pso_imgn : DXS.pso_img);
+    ID3D12GraphicsCommandList_SetPipelineState(DXS.list, deep ? DXS.pso_deep[add ? 2 : s_point[*tex - 1] != 0] : add ? DXS.pso_add : s_point[*tex - 1] ? DXS.pso_imgn : DXS.pso_img);
     ID3D12GraphicsCommandList_RSSetViewports(DXS.list, 1, &v);
     ID3D12GraphicsCommandList_RSSetScissorRects(DXS.list, 1, &sc);
     ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable(DXS.list, 0, g);
@@ -287,6 +291,17 @@ static int pixel_tex(const SDL_Surface *img, unsigned *tex, int dirty) {
         dx_trans(&s_pix[i].t, D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
     }
     return 1;
+}
+
+int dx_scene_tex(const SceneDraw *d) {
+    if (!d->point) {
+        return dx_image_tex(*d->img, d->tex) ? S_COUNT + (int)*d->tex - 1 : -1;
+    }
+    if (!pixel_tex(*d->img, d->tex, *d->stale)) {
+        return -1;
+    }
+    *d->stale = 0;
+    return S_COUNT + MAX_IMG + UI_DX_TEX + (int)*d->tex - 1;
 }
 
 int dx_props_pixel(const SDL_Surface *img, unsigned *tex, int dirty, const PropVtx *v, int n, int x1, int y1, int x2, int y2) {

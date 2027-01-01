@@ -137,7 +137,7 @@ const char *BLIT_HLSL =
 
 /* --- pipelines --- */
 
-static void blend_of(D3D12_RENDER_TARGET_BLEND_DESC *b, int semi) {
+void dx_blend_of(D3D12_RENDER_TARGET_BLEND_DESC *b, int semi) {
     b->BlendEnable = semi >= 0;
     b->BlendOp = b->BlendOpAlpha = D3D12_BLEND_OP_ADD;
     b->SrcBlendAlpha = D3D12_BLEND_ONE, b->DestBlendAlpha = D3D12_BLEND_ZERO;
@@ -176,7 +176,7 @@ ID3D12PipelineState *dx_main_pso(int semi, int depth) {
     d.VS.pShaderBytecode = ID3D10Blob_GetBufferPointer(DXS.main_vs), d.VS.BytecodeLength = ID3D10Blob_GetBufferSize(DXS.main_vs);
     d.PS.pShaderBytecode = ID3D10Blob_GetBufferPointer(DXS.data_motion ? DXS.main_psm : DXS.main_ps), d.PS.BytecodeLength = ID3D10Blob_GetBufferSize(DXS.data_motion ? DXS.main_psm : DXS.main_ps);
     d.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID, d.RasterizerState.CullMode = D3D12_CULL_MODE_NONE, d.RasterizerState.DepthClipEnable = TRUE;
-    blend_of(&d.BlendState.RenderTarget[0], semi);
+    dx_blend_of(&d.BlendState.RenderTarget[0], semi);
     if (DXS.data_motion) { /* the motion is written by the opaque pass alone, over what is there */
         d.BlendState.IndependentBlendEnable = TRUE;
         d.BlendState.RenderTarget[1].RenderTargetWriteMask = semi < 0 ? D3D12_COLOR_WRITE_ENABLE_ALL : 0;
@@ -218,11 +218,15 @@ ID3D12PipelineState *dx_mask_pso(int depth) {
     return p;
 }
 
-/* write_alpha: 0 the window's (opaque), 1 the copy's, 2 over (the menu's alpha), 3 back * (1 - front) onto the copy (the shadows); fmt the target's */
+/* write_alpha: + 8 by the depth too (not written); 0 the window's (opaque), 1 the copy's, 2 over (the menu's alpha), 3 back * (1 - front) onto the copy (the shadows); fmt the target's */
 ID3D12PipelineState *dx_blit_pso_on(ID3D12RootSignature *rs, ID3DBlob *vs, ID3DBlob *ps, int write_alpha, DXGI_FORMAT fmt) {
     D3D12_GRAPHICS_PIPELINE_STATE_DESC d = {0};
     ID3D12PipelineState *p = NULL;
 
+    if (write_alpha & 8) {
+        d.DepthStencilState.DepthEnable = TRUE, d.DepthStencilState.DepthFunc = D3D12_COMPARISON_FUNC_LESS_EQUAL, d.DSVFormat = DXGI_FORMAT_D32_FLOAT;
+        write_alpha &= 7;
+    }
     d.pRootSignature = rs;
     d.VS.pShaderBytecode = ID3D10Blob_GetBufferPointer(vs), d.VS.BytecodeLength = ID3D10Blob_GetBufferSize(vs);
     d.PS.pShaderBytecode = ID3D10Blob_GetBufferPointer(ps), d.PS.BytecodeLength = ID3D10Blob_GetBufferSize(ps);

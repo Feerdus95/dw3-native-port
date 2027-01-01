@@ -284,6 +284,7 @@ const Lang LANG_DE = {
         [O_RESOLUTION] = {"Auflösung", "Zeichnet das 3D 1- bis 8-mal feiner als die 320x240 der PlayStation, auf der Grafikkarte."},
         [O_PERSPECTIVE] = {"Perspektivisches 3D", "Die Texturen des 3D perspektivisch, ohne das Verzerren der PlayStation."},
         [O_SMOOTH_3D] = {"Weiche 3D-Texturen", "Glättet die Texturen der 3D-Modelle beim Vergrößern. Sprites und Text bleiben scharf."},
+        [O_GPU_MODELS] = {"Modelle per Grafikkarte", "Die Grafikkarte platziert, beleuchtet und zeichnet die 3D-Modelle; der Prozessor wird entlastet. Ab dem nächsten Kampf oder Gebiet."},
         [O_TRUE_COLOR] = {"Echtfarben", "Farben mit 8 Bit pro Kanal, ohne die 5-Bit-Stufen der PlayStation. Dithering wird dann überflüssig."},
         [O_DITHER] = {"Dithering", "Das Dithering der PlayStation auf schattierten Polygonen."},
         [O_SOFT_SHADOWS] = {"Weiche Schatten", "Schatten auf den Feldern dunkeln den Boden mit weichen Kanten ab, statt der grauen Scheibe des Originals."},

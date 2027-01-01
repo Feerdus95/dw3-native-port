@@ -12,7 +12,12 @@
 #include <string.h>
 #include <SDL3/SDL.h>
 #include "platform.h"
+#include "scene.h"
 
+float g_flat_z; /* (no models by the card here: platform/scene.c) */
+void scene_entry(const uint32_t *p) {}
+void scene_table_end(void) {}
+void scene_run(uint32_t draw, uint32_t serial) {}
 int ResetGraph(int mode);
 int LoadImage(RECT *r, uint32_t *p);
 int MoveImage(RECT *r, int x, int y);

@@ -4,6 +4,7 @@
 #define GFX_H
 
 #include "renderer.h"
+#include "scene.h"
 
 #define PROP_CLEAR 600.0f /* how near in depth a fighter is to a blade of grass, to tread it down */
 
@@ -42,6 +43,8 @@ struct Gfx {
     void (*frame_wait)(void);
     void (*battle_fog)(int r, int g, int b);
     void (*stash)(int x, int y, int w, int h, int back);
+    int (*scene_ready)(void);
+    void (*scene)(const SceneData *data, const SceneDraw *d);
 };
 
 /* A backend's functions, prefix P (gl, dx), declared and put in its table */
@@ -84,7 +87,9 @@ struct Gfx {
     void P##_present(const struct SDL_Surface *menu, int fresh, struct SDL_Surface **shot);                               \
     void P##_frame_wait(void);                                                                                            \
     void P##_battle_fog(int r, int g, int b);                                                                             \
-    void P##_stash(int x, int y, int w, int h, int back); /* a part of the copy (512x256 at most) kept aside, or put BACK */
+    void P##_stash(int x, int y, int w, int h, int back); /* a part of the copy (512x256 at most) kept aside, or put BACK */ \
+    int P##_scene_ready(void); /* it can draw the models from tables (scene.h); this is one of their draws */              \
+    void P##_scene(const SceneData *data, const SceneDraw *d);
 
 #define GFX_TABLE(P, NAME)                                                                                                \
     {.name = NAME, .window_flags = P##_window_flags, .init = P##_init, .sync = P##_sync, .scale = P##_scale,             \
@@ -94,7 +99,8 @@ struct Gfx {
      .mesh_make = P##_mesh_make, .props_model = P##_props_model, .inst_make = P##_inst_make, .buf_make = P##_buf_make,  \
      .inst_free = P##_inst_free, .props_inst = P##_props_inst, .props_part = P##_props_part,                            \
      .depth_save = P##_depth_save, .depth_models = P##_depth_models, .props = P##_props, .image = P##_image,            \
-     .image_prepare = P##_image_prepare, .image_update = P##_image_update, .props_pixel = P##_props_pixel, .image_free = P##_image_free, .present = P##_present, .frame_wait = P##_frame_wait, .battle_fog = P##_battle_fog, .stash = P##_stash}
+     .image_prepare = P##_image_prepare, .image_update = P##_image_update, .props_pixel = P##_props_pixel, .image_free = P##_image_free, .present = P##_present, .frame_wait = P##_frame_wait, .battle_fog = P##_battle_fog, .stash = P##_stash,     \
+     .scene_ready = P##_scene_ready, .scene = P##_scene}
 
 extern const struct Gfx GFX_GL, GFX_D3D12;
 void gl_query_flush(void); /* gl/device.c */

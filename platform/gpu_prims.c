@@ -125,8 +125,9 @@ void gpu_prim_polygon(const uint32_t *p, int hi_slot, const uint16_t *hi_uv) {
 
         for (k = 0; k < nv; k++) {
             gv[k] = gpu_gvtx(fx[k], fy[k], v[k].r, v[k].g, v[k].b, v[k].u, v[k].v, clut, i | (g_gpu_far == nv ? 2048 : 0), dither);
-            gv[k].z = deep ? fz[k] : 0;
-            gv[k].w = known ? fz[k] : 0;
+            if (known) {
+                gv[k].z = deep ? fz[k] : 0, gv[k].w = fz[k], gv[k].mode &= ~4096u;
+            }
             gv[k].mx = fmx[k] * g_gpu_map.s, gv[k].my = fmy[k];
         }
         if (!gpu_too_big(&v[0], &v[1], &v[2])) {
@@ -165,7 +166,7 @@ void gpu_prim_shadow(const uint32_t *p) {
             return;
         }
         gv[k] = gpu_gvtx(fx, fy, 0, 0, 0, 0, 0, 0, 8 | 1024, 0);
-        gv[k].z = gv[k].w = fz;
+        gv[k].z = gv[k].w = fz, gv[k].mode &= ~4096u;
     }
     gfx_triangles(gv, 3, GPU_CLIP, 5);
 }

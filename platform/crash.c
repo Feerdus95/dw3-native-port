@@ -6,6 +6,7 @@
 #include <string.h>
 #include <windows.h>
 #include <dbghelp.h>
+#include "scene.h"
 
 extern uint16_t *g_vram; /* gpu.c: the game's VRAM, 1024 x 512 */
 void soft_all(void);     /* gpu_draw.c: what is queued, drawn into it */
@@ -122,6 +123,7 @@ static void write_report(const char *what, const Trace *t) {
     beside_exe(path, L"crash.txt");
     if ((f = _wfopen(path, L"a")) != NULL) {
         fprintf(f, "%s\n", report);
+        scene_log(f);
         fclose(f);
     }
 }

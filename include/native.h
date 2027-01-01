@@ -754,6 +754,33 @@ void native_measure_end(void);
 #include "native_ui_field.h"
 #include "native_ui_minimap.h"
 #include "native_ui_cards_deck.h"
+/* gpu_models: the 3D models drawn by the graphics card from tables (platform/scene.c). The meshes are handed to it as the layers'
+   callbacks run; what it takes isn't projected, lit or made into packets here. Each of its draws is a packet in the layer's table, {2 words:
+   NATIVE_PRIM_SCENE << 24 | its draw, its frame << 8 | how many} */
+#define NATIVE_PRIM_SCENE 0x16
+typedef struct NativeSceneMesh {
+    const void *vertices, *normals, *commands; /* as a Mesh has them */
+    const void *bones;                         /* a skin's: 4 bones and 4 weights (255ths) for each point; NULL: all of it goes with one */
+    const unsigned short *uv;                  /* a hi-res skin's texels */
+    const void *id;                            /* whose bones these are, the same from a frame to the next */
+    const void *place;                         /* their MATRIXes, COUNT of them */
+    const int (*hide)[4];                      /* where a bone's points go when it isn't shown, and whether it isn't; NULL: all are */
+    int count;
+    int x, y;  /* where its textures are in VRAM */
+    int color; /* Model.setColor's, -1 for none */
+    int shadow, wire, stage, hires, layer; /* HIRES: its skin's atlas, -1 for none */
+} NativeSceneMesh;
+int native_scene_start(void); /* a fight or a map begins: whether its models will be drawn so */
+int native_scene_on(void);
+void native_scene_new(const NativeSceneMesh *mesh); /* converted ahead of its first draw */
+void native_scene_begin(void);                      /* drawFrame's, before the callbacks, and after them */
+void native_scene_end(void);
+int native_scene_mesh(const NativeSceneMesh *mesh, const void *view, int shift); /* 0: the game draws it */
+void native_scene_flush(unsigned *ot, int shift, int actor, void *prim, const void *end);
+int native_stage_wind(float out[3]);
+int native_stage_drift(float *c, float *s);
+float native_stage_horizon(void);
+
 #include "native_ui_cards_shop.h"
 #include "native_ui_itemshop.h"
 #include "native_ui_cards_duel.h"

@@ -4,6 +4,7 @@
 #include <SDL3/SDL_stdinc.h>
 #include "../include/native.h"
 #include "platform.h"
+#include "scene.h"
 
 /* Drawing state (GP0 E1-E6) */
 typedef struct {
@@ -90,10 +91,10 @@ static inline GVtx gpu_gvtx(float x, float y, int r, int gg, int b, int u, int v
     o.twmy = (uint16_t)g_gpu.tw_mask_y;
     o.twox = (uint16_t)g_gpu.tw_off_x;
     o.twoy = (uint16_t)g_gpu.tw_off_y;
-    o.z = 0;
+    o.z = g_flat_z; /* a 2D packet among the card's models: hidden by what is nearer than its place in the table (scene.c) */
     o.w = 0;
     o.mx = o.my = 0;
-    o.mode = (uint32_t)((flags & 2) | (flags & 6) | (flags & 8) | (flags & 512) | (flags & 1024) | (flags & 2048) | g_gpu.depth << 4 | (dither ? 64 : 0) | (g_gpu.set_mask ? 256 : 0));
+    o.mode = (uint32_t)((flags & 2) | (flags & 6) | (flags & 8) | (flags & 512) | (flags & 1024) | (flags & 2048) | g_gpu.depth << 4 | (dither ? 64 : 0) | (g_gpu.set_mask ? 256 : 0) | (g_flat_z > 0 ? 4096 : 0));
     return o;
 }
 

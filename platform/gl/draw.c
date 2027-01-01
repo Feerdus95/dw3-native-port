@@ -11,7 +11,7 @@ static void upload(int x, int y, int w, int h) {
 }
 
 /* The dirty blocks among `need` (a mask per block row), as runs of a row */
-static void upload_blocks(const uint16_t need[8]) {
+void gl_upload_blocks(const uint16_t need[8]) {
     int row, col;
 
     for (row = 0; row < 8; row++) {
@@ -45,6 +45,40 @@ void gl_vram_dirty(int x, int y, int w, int h) {
     need_rect(g_vram_dirty, x, y, w, h);
 }
 
+/* How what is see-through goes over the copy: the GPU's modes, 0 to 3, and the shadows' */
+void gl_blend(int semi) {
+    GL(glEnable)(GL_BLEND);
+    GL(glBlendColor)(0.25f, 0.25f, 0.25f, 0.5f);
+    switch (semi) {
+    case 0: /* (back + front) / 2 */
+        GL(glBlendEquation)(GL_FUNC_ADD);
+        GL(glBlendFuncSeparate)(GL_CONSTANT_ALPHA, GL_CONSTANT_ALPHA, GL_ONE, GL_ZERO);
+        break;
+    case 1: /* back + front */
+        GL(glBlendEquation)(GL_FUNC_ADD);
+        GL(glBlendFuncSeparate)(GL_ONE, GL_ONE, GL_ONE, GL_ZERO);
+        break;
+    case 2: /* back - front */
+        GL(glBlendEquation)(GL_FUNC_REVERSE_SUBTRACT);
+        GL(glBlendFuncSeparate)(GL_ONE, GL_ONE, GL_ZERO, GL_ONE);
+        break;
+    case 4: /* back * (1 - front): a soft shadow (gpu_draw.c) */
+        GL(glBlendEquation)(GL_FUNC_ADD);
+        GL(glBlendFuncSeparate)(GL_ZERO, GL_ONE_MINUS_SRC_COLOR, GL_ZERO, GL_ONE);
+        break;
+    case 5: /* a battle shadow (gpu_draw.c): into the mask, once a pixel */
+        GL(glBlendEquation)(GL_MAX);
+        GL(glBlendFuncSeparate)(GL_ONE, GL_ONE, GL_ONE, GL_ONE);
+        GL(glEnable)(GL_POLYGON_OFFSET_FILL); /* on the ground it lies on */
+        GL(glPolygonOffset)(-1.0f, -4.0f);
+        break;
+    default: /* back + front / 4 */
+        GL(glBlendEquation)(GL_FUNC_ADD);
+        GL(glBlendFuncSeparate)(GL_CONSTANT_COLOR, GL_ONE, GL_ONE, GL_ZERO);
+        break;
+    }
+}
+
 /* The batch, in its two passes when some of it is semi-transparent: the
    opaque pixels first, then the blended ones over them */
 static void flush_batch(void) {
@@ -74,42 +108,13 @@ static void flush_batch(void) {
     if (GLS.deep) {
         GL(glEnable)(GL_DEPTH_TEST);
         GL(glDepthFunc)(GL_LEQUAL);
-        GL(glDepthMask)(GL_TRUE);
+        GL(glDepthMask)(GLS.deep == 1);
     }
     GL(glUniform1i)(GLS.pass_loc, GLS.semi < 0 ? 0 : 1);
     GL(glDrawArrays)(GL_TRIANGLES, 0, GLS.count);
     GL(glDepthMask)(GL_FALSE); /* the blended pixels test, don't hide what's behind */
     if (GLS.semi >= 0) {
-        GL(glEnable)(GL_BLEND);
-        GL(glBlendColor)(0.25f, 0.25f, 0.25f, 0.5f);
-        switch (GLS.semi) {
-        case 0: /* (back + front) / 2 */
-            GL(glBlendEquation)(GL_FUNC_ADD);
-            GL(glBlendFuncSeparate)(GL_CONSTANT_ALPHA, GL_CONSTANT_ALPHA, GL_ONE, GL_ZERO);
-            break;
-        case 1: /* back + front */
-            GL(glBlendEquation)(GL_FUNC_ADD);
-            GL(glBlendFuncSeparate)(GL_ONE, GL_ONE, GL_ONE, GL_ZERO);
-            break;
-        case 2: /* back - front */
-            GL(glBlendEquation)(GL_FUNC_REVERSE_SUBTRACT);
-            GL(glBlendFuncSeparate)(GL_ONE, GL_ONE, GL_ZERO, GL_ONE);
-            break;
-        case 4: /* back * (1 - front): a soft shadow (gpu_draw.c) */
-            GL(glBlendEquation)(GL_FUNC_ADD);
-            GL(glBlendFuncSeparate)(GL_ZERO, GL_ONE_MINUS_SRC_COLOR, GL_ZERO, GL_ONE);
-            break;
-        case 5: /* a battle shadow (gpu_draw.c): into the mask, once a pixel */
-            GL(glBlendEquation)(GL_MAX);
-            GL(glBlendFuncSeparate)(GL_ONE, GL_ONE, GL_ONE, GL_ONE);
-            GL(glEnable)(GL_POLYGON_OFFSET_FILL); /* on the ground it lies on */
-            GL(glPolygonOffset)(-1.0f, -4.0f);
-            break;
-        default: /* back + front / 4 */
-            GL(glBlendEquation)(GL_FUNC_ADD);
-            GL(glBlendFuncSeparate)(GL_CONSTANT_COLOR, GL_ONE, GL_ONE, GL_ZERO);
-            break;
-        }
+        gl_blend(GLS.semi);
         GL(glUniform1i)(GLS.pass_loc, 2);
         GL(glDrawArrays)(GL_TRIANGLES, 0, GLS.count);
         GL(glDisable)(GL_BLEND);
@@ -136,7 +141,7 @@ void gl_flush(void) {
 /* Triangles (n a multiple of 3) for the copy, with gpu_draw.c's state: the
    drawing area, the semi-transparency mode (4: a soft shadow's) */
 void gl_triangles(const GVtx *v, int n, int x1, int y1, int x2, int y2, int semi) {
-    int semi_prim = (v[0].mode & 8) != 0, deep = v[0].z > 0;
+    int semi_prim = (v[0].mode & 8) != 0, deep = v[0].z <= 0 ? 0 : v[0].mode & 4096 ? 2 : 1; /* 2: a 2D one, at its table's depth (scene.h) */
 
     if (GLS.scale == 0) {
         return;
@@ -161,7 +166,7 @@ void gl_triangles(const GVtx *v, int n, int x1, int y1, int x2, int y2, int semi
         if ((need[0] & g_vram_dirty[0]) | (need[1] & g_vram_dirty[1]) | (need[2] & g_vram_dirty[2]) | (need[3] & g_vram_dirty[3]) |
             (need[4] & g_vram_dirty[4]) | (need[5] & g_vram_dirty[5]) | (need[6] & g_vram_dirty[6]) | (need[7] & g_vram_dirty[7])) {
             gl_flush();
-            upload_blocks(need);
+            gl_upload_blocks(need);
         }
     }
     if (semi_prim) {

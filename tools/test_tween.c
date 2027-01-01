@@ -43,7 +43,25 @@ static void triangles(const GVtx *v, int n, int x1, int y1, int x2, int y2, int 
 }
 static void stash(int x, int y, int w, int h, int back) { s_stashed += back ? -1 : 1, s_nlast = back ? s_nlast : 0, s_nall = back ? s_nall : 0; }
 static void nothing(void) {}
-static const struct Gfx GFX = {.triangles = triangles, .stash = stash, .shadows_resolve = nothing, .depth_clear = nothing};
+/* a model the card draws: where it was goes with it, and only how far back to draw it is asked for */
+static float s_model[4][2];
+float g_flat_z;
+int scene_moved(float *mean, int *whip) { *mean = 2, *whip = 0; return 0; }
+const SceneData *scene_data(unsigned serial) { static SceneData d; return serial != 0 ? &d : NULL; }
+static unsigned s_serial;
+static void scene(const SceneData *data, const SceneDraw *d) {
+    const float *m = s_model[s_serial & 3];
+    int i;
+
+    for (i = 0; i < 6; i++) {
+        s_last[0][i].x = m[0] + (m[1] - m[0]) * d->k, s_last[1][i].x = 200;
+    }
+    s_nlast = 2, s_replayed = 1;
+    if (SDL_fabsf(d->was - d->k - s_step) > 1e-4f || d->k < 0 || d->k > 1) {
+        printf("FAIL: a model's motion is counted from %g, drawn at %g, a picture is %g\n", d->was, d->k, s_step), s_bad++;
+    }
+}
+static const struct Gfx GFX = {.triangles = triangles, .stash = stash, .shadows_resolve = nothing, .depth_clear = nothing, .scene = scene};
 const struct Gfx *gfx_now(void) { return &GFX; }
 
 static void (*s_scene)(float x); /* the 3D drawn instead of the two polygons */
@@ -127,6 +145,14 @@ static void tick(float x) {
     }
     native_tween_end();
     g_vram_dirty[0] = 1; /* the game's work after it: a texture for the next tick */
+}
+
+static void models(float x) {
+    SceneDraw d = {.kind = SD_OPAQUE, .clip = {0, 0, 319, 239}, .place = {1, 0, 1, 0}, .was = 1};
+
+    d.clip[1] += s_b->area.y, d.clip[3] += s_b->area.y;
+    s_serial++, s_model[s_serial & 3][0] = x, s_model[s_serial & 3][1] = s_model[(s_serial - 1) & 3][0];
+    tween_rec_scene(s_serial, &d);
 }
 
 static void check(int ok, const char *what, double v) {
@@ -322,6 +348,11 @@ int main(void) {
     }
     rate(1, 0, 0, 60, 60);
     rate(1, 1, 1, 144, 138.24);
+    s_scene = models;
+    for (i = 2; i < 5; i++) {
+        rate(i, 0, 0, 144, RATES[i]);
+    }
+    s_scene = NULL;
 
     /* a jump: never a place between the two */
     s_shown = 0;

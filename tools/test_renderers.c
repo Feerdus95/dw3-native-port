@@ -6,9 +6,12 @@
 #include <SDL3/SDL.h>
 #include <stdio.h>
 #include "d3d12/dx.h" /* (before platform.h: Windows has a RECT too) */
+#undef DrawState
 #include "platform.h"
 #include "gfx.h"
 #include "ui_game.h"
+#include "scene.h"
+#include "gpu_int.h"
 
 int g_depth = 1, g_true_color = 1, g_perspective = 1, g_smooth_3d = 1, g_res_scale = 2, g_sharpen, g_brightness, g_gamma, g_saturation, g_scanlines,
     g_integer_scale, g_smaa, g_fsr, g_up_mode = 1, g_vsync, g_disp_on = 1, g_log, g_smooth_movies;
@@ -41,10 +44,36 @@ void field_tile_draw(unsigned rgb, int slot, float x0, float y0, float x1, float
                      int cy1, int cx2, int cy2);
 int stagefx_uses_depth(void) { return 1; }
 int g_vrr;
+/* the models from tables (platform/scene.c): what it asks of the port */
+int g_subpixel = 1, g_dither_on, g_f3d_tag;
+DrawState g_gpu = {.x2 = 319, .y2 = 239};
+GpuMap g_gpu_map = {0, 1, 0, 0, 1};
+const struct Gfx *gfx_now(void) { return s_now; }
+void gfx_scene(const SceneData *data, const SceneDraw *d) { s_now->scene(data, d); }
+void gfx_depth_clear(void) { s_now->depth_clear(); }
+void gfx_shadows_resolve(void) { s_now->shadows_resolve(); }
+int native_ff_built(void) { return 1; }
+unsigned native_frame(void) { return 1; }
+int native_stage_wind(float o[3]) { (void)o; return 0; }
+int native_stage_drift(float *c, float *s) { (void)c, (void)s; return 0; }
+float native_stage_horizon(void) { return 0; }
+struct SDL_Surface *const *f3d_scene_page(int tp, int clut, unsigned **tex, float off[4]) { (void)tp, (void)clut, (void)tex, (void)off; return NULL; }
+struct SDL_Surface *const *f3d_scene_hires(int slot, unsigned **tex, int **dirty);
+void gte_scene_view(float r[SV_ROWS][4]) {
+    static const float V[3][4] = {{0.9f, 0, 0.43f, 0}, {0.1f, 0.9f, -0.3f, 300}, {-0.4f, 0.3f, 0.86f, 3000}};
+
+    SDL_memset(r, 0, SV_ROWS * sizeof *r), SDL_memcpy(r, V, sizeof V);
+    r[SV_PROJ][0] = 350, r[SV_PROJ][1] = 160, r[SV_PROJ][2] = 120, r[SV_PROJ][3] = 1;
+    r[SV_DIR][2] = -1 / 4096.0f, r[SV_DIR + 1][1] = -1 / 4096.0f, r[SV_DIR + 2][0] = 1 / 4096.0f;
+    r[SV_COL][0] = r[SV_COL + 1][1] = r[SV_COL + 2][2] = 90, r[SV_COL][3] = r[SV_COL + 1][3] = r[SV_COL + 2][3] = 60; /* red, green and blue, and some of each everywhere */
+}
 int tween_on(void) { return 0; }
 float tween_step(void) { return 1; }
 
 static SDL_Surface *s_img, *s_white, *s_menu;
+static unsigned s_hires;
+static int s_hires_dirty;
+struct SDL_Surface *const *f3d_scene_hires(int slot, unsigned **tex, int **dirty) { (void)slot, *tex = &s_hires, *dirty = &s_hires_dirty; return &s_img; }
 
 /* An image with a hole: opaque halves of two colours, a clear corner */
 static SDL_Surface *picture(int w, int h, int plain) {
@@ -111,8 +140,86 @@ static const UiDrawList *ui_list(void) {
     return &l;
 }
 
-enum { SC_TRI, SC_INST, SC_FIXED, SC_MODEL, SC_PART, SC_LEAF, SC_HIDDEN, SC_TRODDEN, SC_FOG, SC_FIELD, SC_FREED, SC_KEPT, SC_UI, SC_TILE, SC_SEAM, SC_N };
-static const char *const NAMES[SC_N] = {"triangles", "billboards", "flat", "model", "particles", "leaves", "hidden", "trodden", "fog", "field", "freed", "kept", "interface", "tile", "seam"};
+enum { SC_TRI, SC_INST, SC_FIXED, SC_MODEL, SC_PART, SC_LEAF, SC_HIDDEN, SC_TRODDEN, SC_FOG, SC_FIELD, SC_FREED, SC_KEPT, SC_UI, SC_TILE, SC_SEAM, SC_SCENE, SC_WIRE, SC_SKIN, SC_FLAT, SC_N };
+static const char *const NAMES[SC_N] = {"triangles", "billboards", "flat", "model", "particles", "leaves", "hidden", "trodden", "fog", "field", "freed", "kept", "interface", "tile", "seam", "tables", "wire", "skin", "depth of 2D"};
+
+/* Models through platform/scene.c as the game hands them over: a box under the lights with a texture of VRAM and its shadow, and a pane of
+   each blending before it; the box's edges; a box of two bones with an image of its own; the box again with 2D before and behind it */
+static void tables(const struct Gfx *g, int sc) {
+    typedef struct { int16_t m[3][3], pad; int32_t t[3]; } Place;
+    static int16_t v[1 + 2 + 3 * 24], n[3 * 7] = {6, 0, 0, 0, 0, -4096, 0, 0, 4096, 0, -4096, 0, 0, 4096, 0, -4096, 0, 0, 4096, 0, 0};
+    static uint8_t cmd[1024], bones[24][8];
+    static uint16_t uv[2 * 4 * 32];
+    static uint32_t ot[4096], prims[256];
+    static const uint8_t F[6][4] = {{0, 1, 2, 3}, {5, 4, 7, 6}, {4, 5, 0, 1}, {2, 3, 6, 7}, {4, 0, 6, 2}, {1, 5, 3, 7}};
+    Place at[2] = {{{{4096, 0, 0}, {0, 4096, 0}, {0, 0, 4096}}, 0, {0, 0, 0}}, {{{2896, -2896, 0}, {2896, 2896, 0}, {0, 0, 4096}}, 0, {-300, -350, 0}}};
+    NativeSceneMesh m = {.vertices = (void *)v, .normals = (void *)n, .commands = (void *)cmd, .id = v, .place = (void *)at, .count = 1, .color = -1, .hires = -1, .x = 512};
+    uint32_t *prim = prims, *p;
+    uint8_t *c = cmd;
+    int i, k;
+
+    v[0] = 24, n[0] = 6;
+    for (i = 0; i < 8; i++) { /* the box, standing on the ground */
+        v[3 + 3 * i] = i & 1 ? 500 : -500, v[4 + 3 * i] = i & 2 ? 0 : -900, v[5 + 3 * i] = i & 4 ? 500 : -500;
+        bones[i][0] = 0, bones[i][1] = 1, bones[i][4] = i & 2 ? 255 : 0, bones[i][5] = i & 2 ? 0 : 255;
+    }
+    for (i = 0; i < 16; i++) { /* the panes */
+        v[27 + 3 * i] = (int16_t)(-900 + (i >> 2) * 450 + (i & 1) * 350), v[28 + 3 * i] = i & 2 ? -200 : -700, v[29 + 3 * i] = -900;
+    }
+    *c++ = 0x81, *c++ = 0x91, *c++ = 0xC1, *c++ = 0xD0, *c++ = 0xE0;
+    *c++ = 1, *c++ = 0, *c++ = 0, *c++ = 0, *c++ = 0, *c++ = 240, *c++ = 0;
+    for (i = 0; i < 12; i++) { /* each face both ways round: one is its back */
+        *c++ = 0;
+        for (k = 0; k < 4; k++) {
+            *c++ = F[i >> 1][k ^ (i & 1)];
+        }
+        for (k = 0; k < 4; k++) {
+            *c++ = (uint8_t)(i >> 1);
+        }
+        for (k = 0; k < 4; k++) {
+            *c++ = (uint8_t)((k ^ (i & 1)) & 1 ? 63 : 0), *c++ = (uint8_t)((k ^ (i & 1)) & 2 ? 63 : 0);
+            uv[(i * 4 + k) * 2] = (uint16_t)((k ^ (i & 1)) & 1 ? 64 : 0), uv[(i * 4 + k) * 2 + 1] = (uint16_t)((k ^ (i & 1)) & 2 ? 64 : 0);
+        }
+    }
+    if (sc == SC_SCENE) {
+        *c++ = 0x90, *c++ = 0xC0;
+        for (i = 0; i < 8; i++) {
+            *c++ = (uint8_t)(0xE1 + (i >> 1));
+            *c++ = 1, *c++ = 0, *c++ = 0, *c++ = 0, *c++ = 0, *c++ = 240, *c++ = 0;
+            *c++ = 2, *c++ = 200, *c++ = 120, *c++ = 40;
+            *c++ = 0;
+            for (k = 0; k < 4; k++) {
+                *c++ = (uint8_t)(8 + (i >> 1) * 4 + (k ^ (i & 1)));
+            }
+        }
+    }
+    *c = 0xFF;
+    m.shadow = sc == SC_SCENE, m.wire = sc == SC_WIRE;
+    if (sc == SC_SKIN) {
+        m.bones = (void *)bones, m.count = 2, m.uv = uv, m.hires = 0;
+    }
+    for (i = 0; i < 4096; i++) {
+        ot[i] = i ? (uint32_t)(uintptr_t)&ot[i - 1] & 0xFFFFFF : 0xFFFFFF;
+    }
+    scene_reset(), native_scene_start(), native_scene_begin();
+    if (!native_scene_mesh(&m, ot, 12)) {
+        printf("%s: not taken\n", g->name);
+    }
+    native_scene_flush(ot, 12, 0, &prim, prims + 256);
+    native_scene_end();
+    poly(g, 0, 0, 319, 239, 0, 90); /* the ground */
+    for (p = prims; p < prim; p += 3) {
+        scene_run(p[1] & 0xFFFFFF, p[2]);
+    }
+    if (sc == SC_FLAT) { /* the table's walk at two depths, one on each side of the box */
+        unsigned tex = 0;
+
+        scene_entry(&ot[3600 / 64]), g->image(s_white, &tex, 60, 80, 150, 110, 0, 0, 0, 319, 239);
+        scene_entry(&ot[1500 / 64]), g->image(s_white, &tex, 150, 130, 260, 160, 0, 0, 0, 319, 239);
+        g->image_free(&tex);
+    }
+    scene_table_end();
+}
 
 static void scene(const struct Gfx *g, int sc) {
     static const float FOG[5] = {200, 40, 40, 1, -0.5f};
@@ -126,6 +233,10 @@ static void scene(const struct Gfx *g, int sc) {
     g->depth_clear();
     if (sc == SC_HIDDEN || sc == SC_FIELD) {
         poly(g, 60, 0, 150, 239, 1500, 200); /* a wall of the stage's before half of them */
+    }
+    if (sc >= SC_SCENE) {
+        tables(g, sc);
+        return;
     }
     if (sc == SC_TILE) { /* the widescreen field's own tiles (field_tiles.c), over a flat 2D ground as the game's */
         static unsigned char pix[128 * 128];
@@ -235,7 +346,7 @@ static int draw_all(const struct Gfx *g, int which) {
     SDL_Window *w = SDL_CreateWindow(g->name, 640, 480, g->window_flags() | SDL_WINDOW_BORDERLESS | SDL_WINDOW_HIDDEN);
     int sc, i;
 
-    s_now = g;
+    s_now = g, s_hires = 0;
     if (w == NULL || !g->init(w)) {
         printf("%s: not here: %s\n", g->name, SDL_GetError());
         return 0;
@@ -265,6 +376,12 @@ int main(int argc, char **argv) {
         return 1;
     }
     g_disp.disp.w = 320, g_disp.disp.h = 240;
+    for (sc = 0; sc < 16; sc++) { /* a texture of 16 colours at 512,0 and its CLUT at 512,240: checks of 8 */
+        g_vram[240 * VRAM_W + 512 + sc] = (uint16_t)(sc * 2 | (31 - sc) << 5 | 12 << 10 | (sc == 15 ? 0x8000 : 0)); /* (half of the checks are see-through) */
+    }
+    for (sc = 0; sc < 64 * 16; sc++) {
+        g_vram[(sc >> 4) * VRAM_W + 512 + (sc & 15)] = (uint16_t)(((sc >> 7 ^ sc >> 1) & 1 ? 0xFFFF : 0x1111) & ((sc & 15) == 0 ? 0xFFF7 : 0xFFFF));
+    }
     s_img = picture(64, 64, 0), s_white = picture(1, 1, 1);
     s_menu = SDL_CreateSurface(1280, 960, SDL_PIXELFORMAT_ABGR8888);
     SDL_FillSurfaceRect(s_menu, &(SDL_Rect){100, 100, 300, 200}, 0xFF20C0F0u);

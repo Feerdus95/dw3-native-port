@@ -1,5 +1,5 @@
---- a/src/field/field_mode/field.c
-+++ b/src/field/field_mode/field.c
+--- a/src/field/field_mode/field.c	2026-12-31 21:39:32.710813300 -0300
++++ b/src/field/field_mode/field.c	2026-12-31 21:39:29.589523600 -0300
 @@ -6,6 +6,54 @@
  
  #include "field/field_mode.h"
@@ -78,8 +78,8 @@
  
      GFX.funcs.reset();
 +#ifdef NATIVE
-+    /* the 3D models of the field (field_model3d, field_npc3d) draw many polygons: more room for them */
-+    GFX.funcs.allocPrimBuffers(g_field_model3d || g_field_npc3d ? 0x20000 : 0x6400);
++    /* the 3D models of the field (field_model3d, field_npc3d) draw many polygons: more room for them, when they aren't the card's (platform/scene.c) */
++    GFX.funcs.allocPrimBuffers(!native_scene_start() && (g_field_model3d || g_field_npc3d) ? 0x20000 : 0x6400);
 +#else
      GFX.funcs.allocPrimBuffers(0x6400);
 +#endif

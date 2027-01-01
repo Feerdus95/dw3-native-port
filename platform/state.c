@@ -14,6 +14,7 @@
 #include <SDL3/SDL.h>
 #include <string.h>
 #include "platform.h"
+#include "scene.h"
 #include "../include/native.h"
 
 extern uint8_t game_vars_begin[], ovl_sub_end[];
@@ -163,6 +164,7 @@ static void load_state(void) {
     spu_cd_clear();
     soft_discard();
     native_vram_keep_reset();
+    scene_reset();
     gfx_sync(1);
     LOG("state: loaded %s", path);
 }

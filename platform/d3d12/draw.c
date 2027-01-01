@@ -15,6 +15,32 @@ static void draw_batch(int semi, int depth, int pass, const Consts *k0) {
     ID3D12GraphicsCommandList_DrawInstanced(DXS.list, (UINT)DXS.count, 1, 0, 0);
 }
 
+/* The copy and its depth drawn to, and the motion where it is kept. DEEP: 3D, in CLIP */
+void dx_targets(int deep, const int clip[4]) {
+    D3D12_CPU_DESCRIPTOR_HANDLE rtv = dx_rtv_at(R_RT), dsv = ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(DXS.dsv_heap);
+
+    dx_trans(&DXS.rt, D3D12_RESOURCE_STATE_RENDER_TARGET);
+    if (DXS.data_motion && DXS.mv.r != NULL) {
+        D3D12_CPU_DESCRIPTOR_HANDLE two[2];
+
+        two[0] = rtv, two[1] = dx_rtv_at(R_MV);
+        if (deep && (clip[2] - clip[0] + 1) * (clip[3] - clip[1] + 1) > DXS.mv_area) { /* the biggest 3D (not a small window's, like the portrait) */
+            DXS.mv_org[0] = clip[0], DXS.mv_org[1] = clip[1], DXS.mv_org_set = 1;
+            DXS.mv_area = (clip[2] - clip[0] + 1) * (clip[3] - clip[1] + 1);
+        }
+        dx_trans(&DXS.mv, D3D12_RESOURCE_STATE_RENDER_TARGET);
+        if (DXS.mv_clear) { /* the first draw of a frame: no motion yet */
+            const float zero[4] = {0, 0, 0, 0};
+
+            ID3D12GraphicsCommandList_ClearRenderTargetView(DXS.list, two[1], zero, 0, NULL);
+            DXS.mv_clear = 0;
+        }
+        ID3D12GraphicsCommandList_OMSetRenderTargets(DXS.list, 2, two, FALSE, &dsv);
+    } else {
+        ID3D12GraphicsCommandList_OMSetRenderTargets(DXS.list, 1, &rtv, FALSE, &dsv);
+    }
+}
+
 /* The batch, in its two passes when some of it is semi-transparent: the opaque pixels first, then the blended ones over them */
 static void flush_batch(void) {
     int s = DXS.scale;
@@ -23,7 +49,7 @@ static void flush_batch(void) {
     D3D12_VERTEX_BUFFER_VIEW vb;
     D3D12_VIEWPORT vp = {0, 0, (float)(VRAM_W * s), (float)(VRAM_H * s), 0, 1};
     D3D12_RECT sc = {DXS.clip[0] * s, DXS.clip[1] * s, (DXS.clip[2] + 1) * s, (DXS.clip[3] + 1) * s};
-    D3D12_CPU_DESCRIPTOR_HANDLE rtv = dx_rtv_at(FRAMES), dsv = ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(DXS.dsv_heap);
+    D3D12_CPU_DESCRIPTOR_HANDLE dsv = ID3D12DescriptorHeap_GetCPUDescriptorHandleForHeapStart(DXS.dsv_heap);
     D3D12_GPU_DESCRIPTOR_HANDLE g = ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapStart(DXS.srv_heap);
     Consts k = {{VRAM_W, VRAM_H}, {0, 0}, {0, 0, 0, 0}, {0, 0}, (float)s, g_perspective, 0, g_true_color, g_smooth_3d, 0};
 
@@ -62,26 +88,7 @@ static void flush_batch(void) {
         DXS.semi = -1;
         return;
     }
-    dx_trans(&DXS.rt, D3D12_RESOURCE_STATE_RENDER_TARGET);
-    if (DXS.data_motion && DXS.mv.r != NULL) {
-        D3D12_CPU_DESCRIPTOR_HANDLE two[2];
-
-        two[0] = rtv, two[1] = dx_rtv_at(R_MV);
-        if (DXS.deep && (DXS.clip[2] - DXS.clip[0] + 1) * (DXS.clip[3] - DXS.clip[1] + 1) > DXS.mv_area) { /* the biggest 3D (not a small window's, like the portrait) */
-            DXS.mv_org[0] = DXS.clip[0], DXS.mv_org[1] = DXS.clip[1], DXS.mv_org_set = 1;
-            DXS.mv_area = (DXS.clip[2] - DXS.clip[0] + 1) * (DXS.clip[3] - DXS.clip[1] + 1);
-        }
-        dx_trans(&DXS.mv, D3D12_RESOURCE_STATE_RENDER_TARGET);
-        if (DXS.mv_clear) { /* the first draw of a frame: no motion yet */
-            const float zero[4] = {0, 0, 0, 0};
-
-            ID3D12GraphicsCommandList_ClearRenderTargetView(DXS.list, two[1], zero, 0, NULL);
-            DXS.mv_clear = 0;
-        }
-        ID3D12GraphicsCommandList_OMSetRenderTargets(DXS.list, 2, two, FALSE, &dsv);
-    } else {
-        ID3D12GraphicsCommandList_OMSetRenderTargets(DXS.list, 1, &rtv, FALSE, &dsv);
-    }
+    dx_targets(DXS.deep == 1, DXS.clip);
     ID3D12GraphicsCommandList_RSSetViewports(DXS.list, 1, &vp);
     ID3D12GraphicsCommandList_RSSetScissorRects(DXS.list, 1, &sc);
     ID3D12GraphicsCommandList_SetGraphicsRootSignature(DXS.list, DXS.main_root);
@@ -89,8 +96,8 @@ static void flush_batch(void) {
     ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable(DXS.list, 0, g);
     ID3D12GraphicsCommandList_IASetPrimitiveTopology(DXS.list, D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
     ID3D12GraphicsCommandList_IASetVertexBuffers(DXS.list, 0, 1, &vb);
-    DXS.depth_used |= DXS.deep;
-    draw_batch(-1, DXS.deep ? 1 : 0, DXS.semi < 0 ? 0 : 1, &k);
+    DXS.depth_used |= DXS.deep == 1;
+    draw_batch(-1, DXS.deep, DXS.semi < 0 ? 0 : 1, &k);
     if (DXS.semi >= 0) { /* the blended pixels test the depth, they don't hide what is behind */
         draw_batch(DXS.semi, DXS.deep ? 2 : 0, 2, &k);
     }
@@ -105,14 +112,14 @@ void dx_flush(void) {
         return;
     }
     dx_list();
-    prev = dx_mark(DXS.semi == 5 ? C_MASK : DXS.deep ? C_3D : C_2D);
+    prev = dx_mark(DXS.semi == 5 ? C_MASK : DXS.deep == 1 ? C_3D : C_2D);
     flush_batch();
     dx_mark(prev);
 }
 
 /* Triangles (n a multiple of 3) for the copy, with gpu_draw.c's state: the drawing area, the semi-transparency mode (4: a soft shadow's) */
 void dx_triangles(const GVtx *v, int n, int x1, int y1, int x2, int y2, int semi) {
-    int semi_prim = (v[0].mode & 8) != 0, deep = v[0].z > 0;
+    int semi_prim = (v[0].mode & 8) != 0, deep = v[0].z <= 0 ? 0 : v[0].mode & 4096 ? 2 : 1; /* 2: a 2D one, at its table's depth (scene.h) */
 
     if (DXS.scale == 0) {
         return;

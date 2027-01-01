@@ -147,6 +147,7 @@ void dx_list(void) {
     if (DXS.open) {
         return;
     }
+    DXS.lists++;
     dx_wait_slot(DXS.slot);
     harvest(DXS.slot);
     release_gone();
@@ -299,6 +300,7 @@ static void dx_release(void) {
     Tex *t[] = {&DXS.pic, &DXS.menu, &DXS.vram, &DXS.rt, &DXS.tmp, &DXS.depth, &DXS.mask, &DXS.blur, &DXS.p[0], &DXS.p[1], &DXS.p[2], &DXS.fsr,
                 &DXS.area, &DXS.search, &DXS.sd, &DXS.fd, &DXS.dout, &DXS.mv, &DXS.mout, &DXS.f3};
     void *o[] = {&DXS.pso_present, &DXS.pso_copy, &DXS.pso_copyn, &DXS.pso_over, &DXS.pso_blur, &DXS.pso_dark, &DXS.pso_img, &DXS.pso_imgn, &DXS.pso_add,
+                 &DXS.pso_deep[0], &DXS.pso_deep[1], &DXS.pso_deep[2],
                  &DXS.pso_mask[0], &DXS.pso_mask[1], &DXS.pso_dkeep, &DXS.pso_dout, &DXS.pso_dview, &DXS.pso_post, &DXS.pso_easu,
                  &DXS.pso_smaa[0], &DXS.pso_smaa[1], &DXS.pso_smaa[2], &DXS.pso_mview, &DXS.pso_mcopy, &DXS.main_root, &DXS.blit_root,
                  &DXS.smaa_root, &DXS.main_vs, &DXS.main_ps, &DXS.main_psm, &DXS.up_pic, &DXS.up_menu, &DXS.read, &DXS.ring_res, &DXS.qread,
@@ -515,6 +517,9 @@ int dx_init(SDL_Window *window) {
     DXS.pso_img = blit_pso(bvs, bps, 4, DXGI_FORMAT_R8G8B8A8_UNORM);
     DXS.pso_imgn = blit_pso(bvs, bpsn, 4, DXGI_FORMAT_R8G8B8A8_UNORM);
     DXS.pso_add = blit_pso(bvs, bps, 5, DXGI_FORMAT_R8G8B8A8_UNORM);
+    DXS.pso_deep[0] = blit_pso(bvs, bps, 8 | 4, DXGI_FORMAT_R8G8B8A8_UNORM);
+    DXS.pso_deep[1] = blit_pso(bvs, bpsn, 8 | 4, DXGI_FORMAT_R8G8B8A8_UNORM);
+    DXS.pso_deep[2] = blit_pso(bvs, bps, 8 | 5, DXGI_FORMAT_R8G8B8A8_UNORM);
     for (i = 0; i < 6 * 3; i++) { /* all the main shader's states now: made in the middle of a fight they would be a hitch */
         if (dx_main_pso(i / 3 - 1, i % 3) == NULL) {
             goto fail;
@@ -536,7 +541,7 @@ int dx_init(SDL_Window *window) {
     DXS.up_pic = dx_buffer(D3D12_HEAP_TYPE_UPLOAD, (UINT64)VRAM_W * 4 * VRAM_H, D3D12_RESOURCE_STATE_GENERIC_READ, &DXS.up_pic_ptr);
     DXS.up_menu = dx_buffer(D3D12_HEAP_TYPE_UPLOAD, (UINT64)((MENU_W * 4 + 255) & ~255) * MENU_H, D3D12_RESOURCE_STATE_GENERIC_READ, &DXS.up_menu_ptr);
     DXS.ring_res = dx_buffer(D3D12_HEAP_TYPE_UPLOAD, RING, D3D12_RESOURCE_STATE_GENERIC_READ, &DXS.ring);
-    if (DXS.pso_present == NULL || DXS.pso_copy == NULL || DXS.pso_copyn == NULL || DXS.pso_over == NULL || DXS.pso_blur == NULL || DXS.pso_dark == NULL || DXS.pso_img == NULL || DXS.pso_imgn == NULL || DXS.pso_add == NULL ||DXS.pso_mask[0] == NULL || DXS.pso_mask[1] == NULL || DXS.pic.r == NULL || DXS.menu.r == NULL || DXS.vram.r == NULL ||
+    if (DXS.pso_present == NULL || DXS.pso_copy == NULL || DXS.pso_copyn == NULL || DXS.pso_over == NULL || DXS.pso_blur == NULL || DXS.pso_dark == NULL || DXS.pso_img == NULL || DXS.pso_imgn == NULL || DXS.pso_add == NULL || DXS.pso_deep[0] == NULL || DXS.pso_deep[1] == NULL || DXS.pso_deep[2] == NULL || DXS.pso_mask[0] == NULL || DXS.pso_mask[1] == NULL || DXS.pic.r == NULL || DXS.menu.r == NULL || DXS.vram.r == NULL ||
         DXS.up_pic == NULL || DXS.up_menu == NULL || DXS.ring_res == NULL) {
         SDL_Log("d3d12: resources");
         goto fail;
@@ -544,7 +549,7 @@ int dx_init(SDL_Window *window) {
     dx_srv(&DXS.pic, S_PIC, DXGI_FORMAT_R8G8B8A8_UNORM);
     dx_srv(&DXS.menu, S_MENU, DXGI_FORMAT_R8G8B8A8_UNORM);
     dx_srv(&DXS.vram, S_VRAM, DXGI_FORMAT_R16_UINT);
-    dx_props_warm(), dx_ui_warm(); /* theirs too: compiled at their first use they were a hitch as the first fight begins */
+    dx_props_warm(), dx_scene_warm(), dx_ui_warm(); /* theirs too: compiled at their first use they were a hitch as the first fight begins */
     if (DXS.fsr3) {
         gte_motion_enable(); /* (here, once nothing can fail: OpenGL taking over doesn't make the motion) */
     }

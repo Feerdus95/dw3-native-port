@@ -1215,6 +1215,19 @@ int native_stage_sway(float x, float y, float z, float *dx, float *dz) {
     return 1;
 }
 
+/* The same for the models the card draws (scene.c): what its shader makes the sway of. 0: no wind here */
+int native_stage_wind(float out[3]) {
+    float bright;
+    const StageFx *fx = stagefx_current(&bright);
+
+    if (fx == NULL || fx->sway <= 0) {
+        return 0;
+    }
+    wind_at((float)s_now, fx->wind, out);
+    out[0] *= fx->sway * 200.0f / 18.0f, out[1] *= fx->sway * 200.0f / 18.0f, out[2] = (float)s_now;
+    return 1;
+}
+
 static void stagefx_log(void) {
     float b;
     const StageFx *fx = stagefx_current(&b);

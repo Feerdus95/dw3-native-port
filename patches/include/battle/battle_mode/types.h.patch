@@ -1,31 +1,40 @@
---- a/include/battle/battle_mode/types.h
-+++ b/include/battle/battle_mode/types.h
-@@ -31,6 +31,15 @@
+--- a/include/battle/battle_mode/types.h	2026-12-31 21:39:11.227802100 -0300
++++ b/include/battle/battle_mode/types.h	2026-12-31 21:39:07.433992800 -0300
+@@ -31,6 +31,24 @@
  #define BATTLE_LAYER_MENUS 0x1005 /* the HUD, the menus and the messages */
  #define BATTLE_LAYER_FRONT 0x1006 /* the fades, the flashes and the sprite effects over all */
  
 +#ifdef NATIVE
 +/* the port's stages can be far bigger than the PSX's (a bone for each tile): their packets and callbacks */
 +#define FIGHTSTG_PRIM_BYTES 0xC0000
++#define FIGHTSTG_SHADOW_BYTES 0x20000 /* and the battle shadows', after them */
++#define FIGHTSTG_ALLOC_PRIMS()                                                                                \
++    if (native_scene_start()) { /* the models are the card's (platform/scene.c): the PSX's own room is enough */ \
++        GFX.funcs.allocPrimBuffers(0x19000);                                                                  \
++    } else {                                                                                                  \
++        GFX.funcs.allocPrimBuffers(FIGHTSTG_PRIM_BYTES + FIGHTSTG_SHADOW_BYTES);                              \
++        GFX.primBufSize = FIGHTSTG_PRIM_BYTES;                                                                \
++    }
 +#define FIGHTSTG_STAGE_CALLBACKS 1024
 +#else
 +#define FIGHTSTG_PRIM_BYTES 0x19000
++#define FIGHTSTG_ALLOC_PRIMS() GFX.funcs.allocPrimBuffers(FIGHTSTG_PRIM_BYTES)
 +#define FIGHTSTG_STAGE_CALLBACKS 40
 +#endif
 +
  /* The body of WFIGHTMN's and WFIGHTTS's layer setups: the display and the
     battle's layers on SCREEN (a RECT), the front one with FRONTCALLBACKS
     callbacks. A macro, as an inline's pointer to SCREEN is taken before the
-@@ -39,7 +48,7 @@
+@@ -39,7 +57,7 @@
      Layer *layer;                                                               \
                                                                                  \
      GFX.funcs.reset();                                                          \
 -    GFX.funcs.allocPrimBuffers(0x19000);                                        \
-+    GFX.funcs.allocPrimBuffers(FIGHTSTG_PRIM_BYTES);                                \
++    FIGHTSTG_ALLOC_PRIMS();                                                     \
      GFX.funcs.setDisplayMode(SCREEN_WIDTH, SCREEN_HEIGHT, 0, 0);                \
      layer = GFX.funcs.createLayer(&(screen), 1, SCREEN_LAYER);                  \
      layer->setOffset(layer, 0xA0, 0x78);                                        \
-@@ -48,7 +57,7 @@
+@@ -48,7 +66,7 @@
      layer->allocCallbacks(layer, 100);                                          \
      layer = GFX.funcs.createLayer(&(screen), 8, BATTLE_LAYER_STAGE);            \
      layer->setOffset(layer, (screen).w / 2, (screen).h / 2);                    \

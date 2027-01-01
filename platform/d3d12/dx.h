@@ -8,6 +8,7 @@
 #include "../platform.h"
 #include "../gfx.h"
 #include "../tween.h"
+#include "../scene.h"
 #undef RECT
 #define COBJMACROS
 #define WIDL_C_INLINE_WRAPPERS /* mingw's d3d12.h: the getters that return a struct */
@@ -108,6 +109,8 @@ struct DxState {
     ID3D12Resource *qread; /* FIF frames' timestamps */
     int cat, qn, qn_slot[FIF];
     int slot;
+    unsigned lists; /* how many command lists were begun: what was put in the ring is good for one */
+    ID3D12PipelineState *pso_deep[3]; /* pso_img, pso_imgn and pso_add, hidden by what is nearer than their viewport's depth */
 };
 extern struct DxState DXS;
 
@@ -141,6 +144,10 @@ void dx_upload(int x, int y, int w, int h);
 void dx_upload_blocks(const uint16_t need[8]);
 void dx_need_rect(uint16_t need[8], int x, int y, int w, int h);
 void dx_flush(void);
+void dx_targets(int deep, const int clip[4]);
+void dx_blend_of(D3D12_RENDER_TARGET_BLEND_DESC *b, int semi);
+int dx_scene_tex(const SceneDraw *d); /* its atlas' slot in the SRV heap, -1: it can't be made */
+void dx_scene_warm(void);
 int dx_image_tex(const SDL_Surface *img, unsigned *tex);
 void dx_quad(int slot, const int vp[4], const float uv[4], ID3D12PipelineState *pso);
 void dx_post_init(void);
