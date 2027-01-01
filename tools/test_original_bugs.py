@@ -1,8 +1,8 @@
 """Builds and runs tools/test_original_bugs.c, or another test on the game's own code (heap: tools/test_heap.c, limits:
-tools/test_limits.c), against the last
+tools/test_limits.c, enemy_ai: tools/test_enemy_ai.c), against the last
 build's objects (python build.py, or --x64, first):
 
-    python native/tools/test_original_bugs.py [--x64] [heap | limits]
+    python native/tools/test_original_bugs.py [--x64] [heap | limits | enemy_ai]
 
 By hand, not in run_tests.py: it needs the game's code (dw3_decomp)."""
 import subprocess

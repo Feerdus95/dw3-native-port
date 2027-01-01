@@ -1,6 +1,7 @@
 # Etapa 6: texturas HD, luz por píxel, materiales, formato de mods e IA enemiga
 
-Estado: diseño, sin implementar. Se apoya en `docs/escena-3d.md` (etapa 4): los modelos ya se dibujan en la placa.
+Estado: implementada (2027-01-01). En la IA, el daño esperado sale de las mismas funciones del juego (`damage.c`, `rolls.c`, sin tirar dados) y no de `techShare`;
+los cambios de Digimon que piden las reglas se respetan, y las técnicas que no sabe valorar quedan a cargo de las reglas del enemigo. Se apoya en `docs/escena-3d.md` (etapa 4): los modelos ya se dibujan en la placa.
 Fuentes: `platform/`, `patches/`, `dw3_decomp/src` (solo lectura) y un conteo de los modelos de `data/files`.
 Las líneas citadas son las del commit `d4d5094`.
 

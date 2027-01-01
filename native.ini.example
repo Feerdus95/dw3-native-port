@@ -465,6 +465,9 @@ ui_theme = classic
 # The Difficulty tab (the in-game menu and the launcher). All of them leave the game as it is at their defaults.
 # How often random battles come, in %: 0 (none: story and event battles still come), 50, 100 (the original), 250 or 500.
 encounter_rate = 100
+# 1: enemies pick, among the attacks and techniques they already had, by what each would do now: the damage with its element, a status the
+# Digimon lacks, a heal they need, a finishing hit. Bosses keep their scripted turns. Battles get harder. From the next turn on.
+enemy_ai = 0
 # 1: every defeated enemy that holds an item drops it, one after the other in the report (Scan shows 100%).
 always_drop = 0
 # 1: every gym training try works, the bonus one too (also when it repeats the last bonus); the other stat can still drop.

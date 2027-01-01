@@ -41,6 +41,7 @@ int g_rules = 0; /* rules = default, rebalance, default_elements or rebalance_el
 int g_extra_elements = 0; /* rules with the elements: earth, light and nature as elements of battle, by the species mod (elements.c) */
 int g_encounter_rate = 100; /* encounter_rate: the random battles' rate in % (0, 50, 100, 250, 500); patches: field/field_mode/battle.c */
 int g_always_drop = 0; /* always_drop = 1: every enemy holding an item drops it (battle/normal_battle/menu.c, report.c) */
+int g_enemy_ai = 0; /* enemy_ai = 1: the enemies pick the action worth the most now (patches: battle/battle_mode/enemy_turn.c) */
 int g_gym_always_works = 0; /* gym_always_works = 1: every gym try works (menus/gym/actor.c) */
 int g_gym_roulette = 0; /* gym_roulette: a roulette shows every gym try, the bonus one with its sign; 1 the game's roll, 2 where it is stopped (menus/gym/result.c) */
 int g_dv_exp_uncapped = 0; /* dv_exp_uncapped = 1: no cap of 10 / 50 on a battle's DV EXP (battle/report/growth.c); so with exp_rate */

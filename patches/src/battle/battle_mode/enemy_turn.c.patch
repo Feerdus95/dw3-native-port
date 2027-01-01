@@ -1,9 +1,263 @@
---- a/src/battle/battle_mode/enemy_turn.c
-+++ b/src/battle/battle_mode/enemy_turn.c
-@@ -228,6 +228,12 @@
+--- a/src/battle/battle_mode/enemy_turn.c	2027-01-01 15:09:25.948462600 -0300
++++ b/src/battle/battle_mode/enemy_turn.c	2027-01-01 15:09:22.538176000 -0300
+@@ -3,6 +3,248 @@
+ 
+ #include "battle/battle_mode.h"
+ 
++#ifdef NATIVE
++/* enemy_ai = 1: an enemy picks among the actions its battle table entry names by what each is worth now, in 10000ths of a life:
++   the partner's for damage and what hinders it, its own for a heal. Its script stays (scripted), and it looks only at what is on
++   the field: not at the player's command, items or other Digimon. With 0 none of this runs and no random number is drawn.
++   ponytail: the worths of what isn't damage or healing are set by hand; measure with tools/testmeasure.py before changing them */
++#define LIFE 10000
++
++int native_tech_base(int id); /* platform/digimon_mods.c */
++s32 FIGHTSTG_nativeEdge(s32 id, BattleStats *user, BattleStats *target); /* tech_menu.c */
++extern s32 FIGHTSTG_nativeEstimate; /* rolls.c */
++
++/* VALUE HP of FIGHTER's life, at most all of it */
++static s32 life(s32 value, BattleFighter *fighter) {
++    if (fighter->maxHp <= 0 || value <= 0) {
++        return 0;
++    }
++    return (value > fighter->maxHp ? fighter->maxHp : value) * LIFE / fighter->maxHp;
++}
++
++/* WORTH at CHANCE in 128 */
++static s32 likely(s32 worth, s32 chance) {
++    return worth * (chance < 0 ? 0 : chance > 128 ? 128 : chance) / 128;
++}
++
++/* What HEAL HP are worth to the enemy: what it lacks of them, half while it has over half its life */
++static s32 healWorth(s32 heal, BattleFighter *enemy) {
++    s32 lost = enemy->maxHp - enemy->hp;
++    s32 worth = life(heal < lost ? heal : lost, enemy);
++
++    return enemy->hp > enemy->maxHp / 2 ? worth / 2 : worth;
++}
++
++/* What the effect of a technique that hits is worth, were it to hit for DAMAGE */
++static s32 effectWorth(s32 id, s32 damage, BattleFighter *enemy, BattleFighter *partner) {
++    BattleFuncs *funcs = &FIGHTSTG_battleFuncs;
++    TechData *tech = &TECHS[id - 1];
++
++    switch (tech->effect) {
++    case TECH_EFFECT_POISON:
++        return partner->flags & FIGHTER_POISONED ? 0 : likely(1500, funcs->rollPoison(SIDE_ENEMY, id));
++    case TECH_EFFECT_PARALYSIS:
++        return partner->flags & FIGHTER_PARALYZED ? 0 : likely(2500, funcs->rollParalysis(SIDE_ENEMY, id));
++    case TECH_EFFECT_CONFUSION:
++        return partner->flags & FIGHTER_CONFUSED ? 0 : likely(2500, funcs->rollConfusion(SIDE_ENEMY, id));
++    case TECH_EFFECT_SLEEP:
++        return partner->flags & FIGHTER_ASLEEP ? 0 : likely(3000, funcs->rollSleep(SIDE_ENEMY, id));
++    case TECH_EFFECT_KNOCK_OUT:
++        return likely(life(partner->hp, partner) * 3 / 2, funcs->rollKnockOut(SIDE_ENEMY, id));
++    case TECH_EFFECT_DRAIN:
++        return healWorth(damage * tech->effectPower / 128, enemy);
++    case TECH_EFFECT_NO_SWITCH:
++        return partner->flags & FIGHTER_NO_SWITCH ? 0 : likely(500, tech->effectChance);
++    case TECH_EFFECT_LOWER_ATTACK:
++        return partner->boosts[0] < 0 ? 0 : 1000;
++    case TECH_EFFECT_LOWER_DEFENSE:
++        return partner->boosts[1] < 0 ? 0 : 1000;
++    case TECH_EFFECT_DRAIN_MP:
++        return partner->mp > 0 ? 500 : 0;
++    }
++    return 0;
++}
++
++/* The damage technique ID does when it hits, on average: a critical one adds 1/2 to 3/2 of it */
++static s32 meanDamage(s32 id, s32 magic) {
++    s32 damage = magic ? FIGHTSTG_battleFuncs.computeMagicDamage(SIDE_ENEMY, id) : FIGHTSTG_battleFuncs.computeDamage(SIDE_ENEMY, id);
++
++    return damage + likely(damage, FIGHTSTG_nativeEstimate - 1);
++}
++
++/* What a technique that deals damage is worth: what it takes of the partner's life, half as much again when it ends it, and its effect */
++static s32 hitWorth(s32 id, BattleFighter *enemy, BattleFighter *partner) {
++    BattleFuncs *funcs = &FIGHTSTG_battleFuncs;
++    TechData *tech = &TECHS[id - 1];
++    s32 magic = tech->icon == TECH_MAGIC;
++    s32 chance = magic ? funcs->rollMagicHit(SIDE_ENEMY, id) : funcs->rollHit(SIDE_ENEMY, id);
++    s32 damage;
++    s32 worth;
++
++    if (tech->effect == TECH_EFFECT_DOUBLE_MAGIC) {
++        damage = meanDamage(0x1B9, 1) + meanDamage(0x1BA, 1);
++    } else {
++        damage = meanDamage(id, magic);
++        if (tech->effect == TECH_EFFECT_MULTI_HIT) {
++            damage *= tech->hitCount;
++        }
++    }
++    worth = damage >= partner->hp ? life(partner->hp, partner) * 3 / 2 : life(damage, partner) + effectWorth(id, damage, enemy, partner);
++    return likely(worth, chance);
++}
++
++/* What a boost of a stat by AMOUNT (below 0, the partner's) is worth: nothing while the fighter has one */
++static s32 boostWorth(TechBoost *boost, s32 base, s32 power, BattleFighter *enemy, BattleFighter *partner) {
++    for (; boost->tech != -1; boost++) {
++        if (boost->tech == base) {
++            if (boost->amount < 0 ? partner->boosts[boost->stat] < 0 : enemy->boosts[boost->stat] > 0) {
++                return 0;
++            }
++            return 1000 + power * 20;
++        }
++    }
++    return 0;
++}
++
++/* What technique ID is worth to the enemy, ATTACK its plain attack's; -1 for one that isn't known here, left to its rules */
++static s32 techWorth(s32 id, s32 attack, BattleTableEntry *entry, BattleFighter *enemy, BattleFighter *partner) {
++    BattleFuncs *funcs = &FIGHTSTG_battleFuncs;
++    TechData *tech = &TECHS[id - 1];
++    s32 base = native_tech_base(id);
++    s32 worth;
++
++    switch (tech->icon) {
++    case TECH_PHYSICAL:
++    case TECH_MAGIC:
++        if (tech->effect == TECH_EFFECT_ENEMY_ONLY && entry->techs[0] != id) {
++            return -1;
++        }
++        return hitWorth(id, enemy, partner);
++    case 4:
++        if (base == 0xBD) {
++            return FIGHTSTG_findEvent(EVENT_RECOVERY, SIDE_ENEMY, FIGHTSTG_battle.state.active[1]) >= 0 ? 0 : 1500;
++        }
++        return base >= 0xB8 && base <= 0xBC ? healWorth(funcs->computeHeal(SIDE_ENEMY, id), enemy) : -1;
++    case 5:
++        switch (base) {
++        case 0xD1:
++        case 0xD2: /* the next hit's, in 64ths: a little less than it adds, for the turn it waits */
++            return enemy->charge != 0 ? 0 : attack * tech->effectPower / 80;
++        case 0xD3:
++            return partner->flags & FIGHTER_NO_SWITCH ? 0 : likely(1000, funcs->rollNoSwitch(SIDE_ENEMY, id));
++        case 0xD4:
++            return partner->flags & FIGHTER_NO_DIGIVOLVE ? 0 : likely(1000, funcs->rollNoDigivolve(SIDE_ENEMY, id));
++        case 0x187:
++            return likely(4000, funcs->rollDedigivolve(SIDE_ENEMY, id));
++        case 0x188: /* (it drains MP: its rules know when it lacks it) */
++            return -1;
++        case 0x190:
++            worth = healWorth(funcs->computeHeal(SIDE_ENEMY, id), enemy);
++            return enemy->charge != 0 ? worth : worth + attack / 3;
++        }
++        worth = boostWorth(FIGHTSTG_techBoosts, base, tech->effectPower, enemy, partner);
++        return worth != 0 ? worth : boostWorth(FIGHTSTG_sideBoosts, base, tech->effectPower, enemy, partner);
++    }
++    return -1;
++}
++
++/* What bringing in the enemy of action KIND (5 to 7 the first to the third, 8 any) is worth: the partner's last technique, when it was
++   the last action, has the advantage over the one that fights and not over the one that comes */
++static s32 switchWorth(s32 kind, s32 attack) {
++    BattleState *state = &FIGHTSTG_battle.state;
++    BattleFighter *enemies = state->fighters[1];
++    BattleStats *user;
++    s32 tech = FIGHTSTG_action.tech;
++    s32 active = state->active[1];
++    s32 i;
++
++    if (FIGHTSTG_action.side != SIDE_PLAYER || tech <= 0) {
++        return 0;
++    }
++    user = FIGHTSTG_computeStats(SIDE_PLAYER, 1, state->active[0]);
++    if (FIGHTSTG_nativeEdge(tech, user, FIGHTSTG_computeStats(SIDE_ENEMY, 0, active)) <= 0) {
++        return 0;
++    }
++    for (i = 0; i < 3; i++) {
++        if (i != active && (kind == 8 || kind - 5 == i) && enemies[i].id != 0 && enemies[i].id != enemies[active].id && enemies[i].hp != 0 &&
++            FIGHTSTG_nativeEdge(tech, user, FIGHTSTG_computeStats(SIDE_ENEMY, 0, i)) <= 0) {
++            return attack > 1500 ? attack : 1500;
++        }
++    }
++    return 0;
++}
++
++/* Whether the action the rules reached (ROW) is the enemy's script: one for a battle, a kind of encounter or every so many turns,
++   running away or a switch */
++static s32 scripted(BattleTableEntry *entry, s32 row) {
++    BattleTableAction *action = &entry->actions[row];
++
++    return action->target >= 4 || (row < BATTLE_TABLE_FALLBACK && (action->condition == 12 || action->condition == 13 ||
++                                                                 (action->condition == 18 && action->conditionArg > 1)));
++}
++
++/* The action (EnemyTurn.target) for the enemy whose rules reached ROW: theirs, or one of those worth at least 6 tenths of the best, the
++   likelier the more it is worth. A technique has to be worth more than the plain attack by what it takes of the MP */
++s32 FIGHTSTG_nativePickAction(s32 row) {
++    BattleState *state = &FIGHTSTG_battle.state;
++    BattleFighter *enemy = &state->fighters[1][state->active[1]];
++    BattleFighter *partner = &state->fighters[0][state->active[0]];
++    BattleTableEntry *entry = FIGHTSTG_battleTableFunc(enemy->id);
++    s32 own = entry->actions[row].target;
++    s32 worth[9] = { 0 };
++    s32 best = 0;
++    s32 total = 0;
++    s32 kind;
++    s32 i;
++
++    if (!g_enemy_ai || state->kind == BATTLE_KIND_UNK2 || entry->techs[0] <= 0) { /* (UNK2 ends by one of its attacks) */
++        return FIGHTSTG_getEnemyAction(own);
++    }
++    if (scripted(entry, row) && !((own == 2 || own == 3) && entry->techs[own - 1] > 0 && enemy->mp < TECHS[entry->techs[own - 1] - 1].mp)) {
++        return FIGHTSTG_getEnemyAction(own); /* (one it has no MP for would lose its turn) */
++    }
++    FIGHTSTG_nativeEstimate = 1;
++    worth[1] = techWorth(entry->techs[0], 0, entry, enemy, partner);
++    for (i = 0; i <= BATTLE_TABLE_FALLBACK; i++) { /* only what its rules name */
++        kind = entry->actions[i].target;
++        if (kind == 2 || kind == 3) {
++            s32 id = entry->techs[kind - 1];
++
++            if (id > 0 && enemy->mp >= TECHS[id - 1].mp) {
++                worth[kind] = techWorth(id, worth[1], entry, enemy, partner);
++                if (worth[kind] > 0 && enemy->maxMp > 0) {
++                    worth[kind] -= worth[1] * TECHS[id - 1].mp / enemy->maxMp / 2;
++                }
++            }
++        } else if (kind >= 5 && kind <= 8) {
++            worth[kind] = switchWorth(kind, worth[1]);
++        }
++    }
++    FIGHTSTG_nativeEstimate = 0;
++    if (worth[1] < 0 || (own <= 3 && worth[own] < 0)) { /* one that isn't known here */
++        return FIGHTSTG_getEnemyAction(own);
++    }
++    for (kind = 1; kind <= 8; kind++) {
++        if (worth[kind] > best) {
++            best = worth[kind];
++        }
++    }
++    if (best == 0) {
++        return 1;
++    }
++    for (kind = 1; kind <= 8; kind++) { /* 36 to 100 each */
++        worth[kind] = worth[kind] * 10 / best;
++        worth[kind] = worth[kind] >= 6 ? worth[kind] * worth[kind] : 0;
++        total += worth[kind];
++    }
++    i = worth[1] == total ? 0 : RANDOM.next() % total;
++    for (kind = 1; kind < 8 && i >= worth[kind]; kind++) {
++        i -= worth[kind];
++    }
++    return FIGHTSTG_getEnemyAction(kind);
++}
++#endif
++
+ /* The enemy that the enemy's turn (FIGHTSTG_updateEnemyTurn) switches to:
+    task->target's, or one of the others at random (not the active one), -1
+    for none */
+@@ -227,7 +469,17 @@
+                     break;
                  }
              }
++#ifdef NATIVE
++            task->target = FIGHTSTG_nativePickAction(i); /* enemy_ai */
++#else
              task->target = FIGHTSTG_getEnemyAction(entry->actions[i].target);
++#endif
 +#if defined(NATIVE) && defined(DW3_TESTFIGHT) /* build.py --testfight: DW3_M_EACT's action, whatever the conditions say (platform/testmeasure.c) */
 +            if (native_measure() && native_measure_get("EACT", 0) > 0) {
 +                task->target = FIGHTSTG_getEnemyAction(native_measure_get("EACT", 0));

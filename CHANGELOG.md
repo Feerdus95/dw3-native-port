@@ -13,6 +13,10 @@
 - **Added**: fight models with PNG textures, at up to 8 times the disc's size and with materials: relief, shine and light of its own.
   `dw2003.exe --export-models` writes every fight model's texture as a PNG with its `model.json`; repaint it and put the folder in
   `data/mods/models`. The model stays the disc's or a mod's, its blinks included, and nothing of it takes the game's memory
+- **Added**: enemies that choose (`enemy_ai`, in Difficulty, off by default). Each one picks, among the attacks and techniques it already had, by
+  what it would do now: the damage with its accuracy and element, a status the Digimon lacks, a heal it needs, a finishing hit, bringing
+  in another enemy. It looks only at the field, never at the command, the items or the other Digimon; bosses keep their scripted turns.
+  Battles are harder; nothing else of the enemies changes, and off is the original turn by turn
 - **Added**: a guide to making mods, `docs/mods.md`: a section for each folder of `data/mods`, with an example that works, its limits and which
   one wins. `dw2003.exe --check-mods` now checks every folder, and names what nothing reads. All the mod files take `schema_version`, and
   the scripts no longer need it

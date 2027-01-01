@@ -259,6 +259,7 @@ const Lang LANG_EN = {
     },
     .option = {
         [O_ENCOUNTER_RATE] = {"Random battles", "How often random battles come while you walk. Off: none at all (story and event battles still happen)."},
+        [O_ENEMY_AI] = {"Enemy tactics", "Enemies choose among their own attacks by what suits them now: element, status, healing, finishing you off. Harder battles."},
         [O_ALWAYS_DROP] = {"Always drop items", "Every defeated enemy that holds an item drops it, one after the other in the report. Scan shows 100%."},
         [O_GYM_ALWAYS] = {"Gym always works", "Every gym training try works, the bonus one too, even when it repeats the last bonus. The other stat can still drop."},
         [O_GYM_ROULETTE] = {"Gym roulette", "Every training try shows on a roulette you stop with X. Game's roll: it shows the game's own roll, odds unchanged. Your timing: the try works if it stops on an O."},

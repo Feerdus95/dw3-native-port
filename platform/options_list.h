@@ -129,6 +129,7 @@ OPTION(RANDO_DV_EXP, "rando_dv_exp", K_RATE, g_rando_dv_exp, 100, 25, 500, 25)
 OPTION(RANDO_BITS, "rando_bits", K_RATE, g_rando_bits, 100, 25, 500, 25)
 /* the Difficulty tab: percentages out of a list (options.h), and switches */
 OPTION(ENCOUNTER_RATE, "encounter_rate", K_ENCOUNTER, g_encounter_rate, 100, 0, 500, 0)
+OPTION(ENEMY_AI, "enemy_ai", K_BOOL, g_enemy_ai, 0, 0, 1, 1)
 OPTION(ALWAYS_DROP, "always_drop", K_BOOL, g_always_drop, 0, 0, 1, 1)
 OPTION(GYM_ALWAYS, "gym_always_works", K_BOOL, g_gym_always_works, 0, 0, 1, 1)
 OPTION(GYM_ROULETTE, "gym_roulette", K_ROULETTE, g_gym_roulette, 0, 0, 2, 1)

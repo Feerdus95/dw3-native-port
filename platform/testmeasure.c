@@ -125,7 +125,7 @@ int native_measure_pop(int type, int time) {
         s_turns++;
         return s_refill ? 1 : 0;
     }
-    return type == 1 ? 2 : 0; /* the battle's end */
+    return type == 1 || (type == 20 && !s_refill) ? 2 : 0; /* the battle's end, or its first knockout: the next partner is the player's pick */
 }
 
 /* Where the game's random numbers go now (RANDOM.seed), or -1 to leave them */

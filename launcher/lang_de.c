@@ -259,6 +259,7 @@ const Lang LANG_DE = {
     },
     .option = {
         [O_ENCOUNTER_RATE] = {"Zufallskämpfe", "Wie oft beim Laufen Zufallskämpfe kommen. Aus: keine (Kämpfe der Geschichte und Ereignisse bleiben)."},
+        [O_ENEMY_AI] = {"Gegnertaktik", "Gegner wählen aus ihren eigenen Angriffen den passendsten: Element, Status, Heilung oder Todesstoß. Schwerere Kämpfe."},
         [O_ALWAYS_DROP] = {"Immer Items", "Jeder besiegte Gegner mit einem Item lässt es fallen, eins nach dem anderen im Bericht. Scan zeigt 100%."},
         [O_GYM_ALWAYS] = {"Training klappt immer", "Jeder Trainingsversuch gelingt, auch der Bonus, selbst wenn er den letzten wiederholt. Der andere Wert kann weiter sinken."},
         [O_GYM_ROULETTE] = {"Trainings-Roulette", "Jeder Trainingsversuch läuft als Roulette, mit X gestoppt. Zufall des Spiels: es zeigt den Wurf des Spiels, gleiche Chancen. Dein Timing: der Versuch gelingt, wenn es auf einem O hält."},

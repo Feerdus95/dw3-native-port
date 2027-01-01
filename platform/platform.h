@@ -318,6 +318,7 @@ extern int g_fix_equip_stacking; /* fix_equip_stacking = 1: Search and Counter C
 extern int g_fix_original_bugs; /* fix_original_bugs = 1: the original's bugs put right (mods.c) */
 extern int g_rules; /* rules: the battle rules' set, 0 to 3 (native.h; mods.c, rebalance.c) */
 extern int g_extra_elements; /* rules with the elements: earth, light and nature as elements of battle (mods.c, elements.c) */
+extern int g_enemy_ai; /* enemy_ai = 1: the enemies pick the action worth the most now (native.h; mods.c) */
 extern int g_gym_roulette;
 extern int g_encounter_rate, g_always_drop, g_gym_always_works, g_dv_exp_uncapped, g_exp_rate, g_bit_rate, g_proxy_percent, g_card_auto_win, g_card_random_hands, g_card_fair_draw, g_card_rebalance; /* Difficulty (mods.c) */
 extern int g_tamer_level; /* tamer_level = 1 (mods.c) */

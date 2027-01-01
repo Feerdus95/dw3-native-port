@@ -259,6 +259,7 @@ const Lang LANG_ES = {
     },
     .option = {
         [O_ENCOUNTER_RATE] = {"Combates aleatorios", "Con qué frecuencia aparecen combates aleatorios al caminar. Desactivado: ninguno (los de historia y eventos siguen)."},
+        [O_ENEMY_AI] = {"Táctica enemiga", "Los enemigos eligen entre sus propios ataques el que más les conviene: elemento, estado, curarse o rematar. Peleas más difíciles."},
         [O_ALWAYS_DROP] = {"Siempre sueltan ítem", "Cada enemigo vencido que lleva un ítem lo suelta, uno tras otro en el informe. Scan muestra 100%."},
         [O_GYM_ALWAYS] = {"Gimnasio sin fallos", "Cada intento de entrenamiento sale bien, también el bonus aunque repita el último. La otra estadística puede bajar igual."},
         [O_GYM_ROULETTE] = {"Ruleta del gimnasio", "Cada intento de entrenamiento sale en una ruleta que paras con X. Azar del juego: muestra la tirada del juego, mismas probabilidades. Tu pulso: el intento sale bien si se detiene en una O."},

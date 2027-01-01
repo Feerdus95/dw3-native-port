@@ -259,6 +259,7 @@ const Lang LANG_IT = {
     },
     .option = {
         [O_ENCOUNTER_RATE] = {"Lotte casuali", "Quanto spesso arrivano le lotte casuali camminando. Disattivato: nessuna (restano quelle della storia e degli eventi)."},
+        [O_ENEMY_AI] = {"Tattica nemica", "I nemici scelgono tra i loro attacchi il più adatto: elemento, stato, cura o colpo finale. Lotte più difficili."},
         [O_ALWAYS_DROP] = {"Oggetti sempre lasciati", "Ogni nemico sconfitto che porta un oggetto lo lascia, uno dopo l'altro nel resoconto. Scan mostra 100%."},
         [O_GYM_ALWAYS] = {"Palestra sempre riuscita", "Ogni tentativo di allenamento riesce, anche il bonus, pure se ripete l'ultimo. L'altra statistica può ancora calare."},
         [O_GYM_ROULETTE] = {"Roulette in palestra", "Ogni tentativo di allenamento esce su una roulette fermata con X. Sorte del gioco: mostra il tiro del gioco, stesse probabilità. Il tuo tempismo: il tentativo riesce se si ferma su una O."},

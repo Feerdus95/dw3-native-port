@@ -259,6 +259,7 @@ const Lang LANG_FR = {
     },
     .option = {
         [O_ENCOUNTER_RATE] = {"Combats aléatoires", "La fréquence des combats aléatoires en marchant. Désactivé : aucun (ceux de l'histoire et des événements restent)."},
+        [O_ENEMY_AI] = {"Tactique ennemie", "Les ennemis choisissent parmi leurs attaques la plus utile : élément, état, soin ou coup fatal. Combats plus difficiles."},
         [O_ALWAYS_DROP] = {"Objets toujours lâchés", "Chaque ennemi vaincu qui porte un objet le lâche, l'un après l'autre dans le bilan. Scan affiche 100%."},
         [O_GYM_ALWAYS] = {"Gym toujours réussi", "Chaque essai d'entraînement réussit, le bonus aussi, même s'il répète le dernier. L'autre stat peut toujours baisser."},
         [O_GYM_ROULETTE] = {"Roulette du gym", "Chaque essai d'entraînement passe sur une roulette arrêtée avec X. Hasard du jeu : elle montre le tirage du jeu, mêmes chances. Ton timing : l'essai réussit si elle s'arrête sur un O."},
