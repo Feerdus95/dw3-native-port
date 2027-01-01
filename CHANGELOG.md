@@ -8,8 +8,8 @@
   triangles. Mods have about 1.3 MB more of the game's memory in a fight. The fights play the same
 - **Changed**: the 3D models' textures no longer shimmer from afar: several of a texture's texels in one pixel are averaged, and the high-resolution
   skins keep smaller sizes of themselves (`smooth_3d`). Seen from near nothing changes
-- **Added**: the 3D models are lit at each pixel, not between a polygon's corners (`pixel_light`, Light at each pixel under Graphics; 0 is the
-  PlayStation's). The same three lights and the same colours, going round a body smoothly
+- **Added**: the 3D models can be lit at each pixel, not between a polygon's corners (`pixel_light`, Light at each pixel under Graphics, off by
+  default). The same three lights and the same colours, going round a body smoothly
 - **Added**: fight models with PNG textures, at up to 8 times the disc's size and with materials: relief, shine and light of its own.
   `dw2003.exe --export-models` writes every fight model's texture as a PNG with its `model.json`; repaint it and put the folder in
   `data/mods/models`. The model stays the disc's or a mod's, its blinks included, and nothing of it takes the game's memory

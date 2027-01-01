@@ -18,7 +18,7 @@
 #include "gpu_int.h"
 #include "../include/native.h"
 
-int g_gpu_models = 1, g_pixel_light = 1;
+int g_gpu_models = 1, g_pixel_light;
 SAVED static int s_on; /* as the fight or the map began: how much room its packets were given goes with it, and with its savestate */
 float g_flat_z;
 

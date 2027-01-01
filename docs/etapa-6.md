@@ -59,7 +59,7 @@ Va atada a `smooth_3d` (1 de fábrica), sin opción nueva.
 La esquina pasa a mandar su normal, y el píxel hace la cuenta con la **misma fórmula** del original: tres luces, ambiente y el mismo tope.
 En la esquina exacta el color es el de hoy; cambia lo que hay entre esquinas.
 
-- Opción `pixel_light`, en Gráficos. Valores: 0 por esquina, como el original; 1 por píxel.
+- Opción `pixel_light`, en Gráficos. Valores: 0 por esquina, como el original, de fábrica; 1 por píxel.
 - Los polígonos sin luz, los de color plano y los que el juego tiñe entero se ven igual en los dos modos.
 - La fórmula se escribe una vez y la usan los dos shaders de píxel, el de VRAM y el de imagen propia, en OpenGL y Direct3D 12. En
   Direct3D 12 la tabla de luces hoy solo la ve el shader de esquinas (`d3d12/scene.c:104`): se abre al de píxel.

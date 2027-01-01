@@ -194,7 +194,7 @@ static int *const PRESET_VARS[] = {&g_perspective, &g_smooth_3d, &g_pixel_light,
 enum { PRESET_N = SDL_arraysize(PRESET_VARS), PRESETS = 3 };
 static const signed char PRESET_VALUES[PRESETS][PRESET_N] = {
     {0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0},
-    {1, 1, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0},
+    {1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0},
     {1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 3, 0},
 };
 
