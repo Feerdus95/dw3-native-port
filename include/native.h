@@ -602,6 +602,9 @@ int native_species(int name_id, int *attribute, int *element, int *weak); /* the
 /* How far BELOW its middle, in screen pixels, the ground under its target is, as the camera has it now: its fire stands there; ABOVE: how
    far over the middle a target that flies is, 0 one that stands */
 void native_effect_ground(int set, int below, int above);
+/* attack_lights: a 2D effect of a fight, EFFECT, whose task is ID, is shown at (SX, SY) of the layer's screen, as deep as AT in the world; SET and TICK
+   what it is drawn from, or -1, the game's own sprites (platform/scene_lamp.c) */
+void native_effect_light(const void *id, int effect, int set, int tick, int element, int sx, int sy, const int at[3]);
 /* --render-sounds (platform/soundrender.c), run by main.c's boot after it starts the sound: the battle sound index I of
    the list or -1, a sound's capture (begin, a frame of the SPU's mix at a time while 1, end writes its WAV) and done exits */
 extern int g_render_sounds;
@@ -768,6 +771,7 @@ typedef struct NativeSceneMesh {
     int x, y;  /* where its textures are in VRAM */
     int color; /* Model.setColor's, -1 for none */
     int shadow, wire, stage, hires, layer; /* HIRES: its skin's atlas, -1 for none */
+    int lamp;  /* attack_lights: 1 a fighter's, lit by the attacks; 2 an effect's, what shines of it gives light */
     int pic;   /* the file of its model when a mod has a picture for it (platform/model_pics.c), or 0 */
 } NativeSceneMesh;
 unsigned native_model_print(unsigned h, const void *commands);

@@ -61,9 +61,9 @@ TESTS = {
     "rando_chests": [],
     "sources": None,
     "mods_doc": None,  # tools/test_mods_doc.py: the examples of docs/mods.md, by the built game when it is there
-    "scene": [],  # the test includes platform/scene.c
+    "scene": ["platform/scene_lamp.c"],  # the test includes platform/scene.c
     "model_pics": ["platform/scene_pic.c", "platform/json.c"],  # the test includes platform/model_pics.c
-    "renderers": ["platform/ui_gl.c", "platform/field_tiles.c", "platform/scene.c", "platform/scene_pic.c", "platform/scene_shader.c"] + [f"platform/{d}/{p.name}" for d in ("gl", "d3d12") for p in sorted((NATIVE / "platform" / d).glob("*.c"))],
+    "renderers": ["platform/ui_gl.c", "platform/field_tiles.c", "platform/scene.c", "platform/scene_lamp.c", "platform/scene_pic.c", "platform/scene_shader.c"] + [f"platform/{d}/{p.name}" for d in ("gl", "d3d12") for p in sorted((NATIVE / "platform" / d).glob("*.c"))],
     "turns": ["platform/turns.c"],
     "hits": ["platform/hits.c"],
     "tamer": [],

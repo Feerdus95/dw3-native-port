@@ -287,6 +287,7 @@ const Lang LANG_DE = {
         [O_SMOOTH_3D] = {"Weiche 3D-Texturen", "Glättet die Texturen der 3D-Modelle beim Vergrößern. Sprites und Text bleiben scharf."},
         [O_GPU_MODELS] = {"Modelle per Grafikkarte", "Die Grafikkarte platziert, beleuchtet und zeichnet die 3D-Modelle; der Prozessor wird entlastet. Ab dem nächsten Kampf oder Gebiet."},
         [O_PIXEL_LIGHT] = {"Licht je Pixel", "Beleuchtet 3D-Modelle Pixel für Pixel: weichere Schatten. Wirkt sofort, auch im Kampf. Benötigt die Modelle per Grafikkarte."},
+        [O_ATTACK_LIGHTS] = {"Licht der Angriffe", "Feuer, Blitz, Licht und Explosionen beleuchten die Digimon in ihrer Farbe. Benötigt die Modelle per Grafikkarte."},
         [O_TRUE_COLOR] = {"Echtfarben", "Farben mit 8 Bit pro Kanal, ohne die 5-Bit-Stufen der PlayStation. Dithering wird dann überflüssig."},
         [O_DITHER] = {"Dithering", "Das Dithering der PlayStation auf schattierten Polygonen."},
         [O_SOFT_SHADOWS] = {"Weiche Schatten", "Schatten auf den Feldern dunkeln den Boden mit weichen Kanten ab, statt der grauen Scheibe des Originals."},

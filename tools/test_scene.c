@@ -24,6 +24,8 @@ struct SDL_Surface *const *f3d_scene_page(int tp, int clut, unsigned **tex, floa
 void model_pics_reset(void) {}
 ScenePic *model_pic(int fid, int x, int y, int cx, int cy) { (void)fid, (void)x, (void)y, (void)cx, (void)cy; return NULL; }
 ScenePic *f3d_scene_hires(int slot) { (void)slot; return NULL; }
+uint16_t *g_vram;
+int native_effect_glow(int set, int tick, float out[6]) { (void)set, (void)tick, (void)out; return 1; }
 static float s_eye_z;
 void gte_scene_view(float r[SV_ROWS][4]) { /* looks down +z, h 350 */
     memset(r, 0, SV_ROWS * sizeof *r);
@@ -192,6 +194,24 @@ static void stage_sizes(void) {
     CHECK(!stage_out(e, 4, 256, up), "a column far away");
 }
 
+/* An attack's light follows its source, knows where it was, and goes out by itself; one of matter gives none */
+static void lamps(void) {
+    float r[SL_ROWS][4];
+    int i, id, at[3] = {100, -50, 2000};
+
+    lamps_reset(), lamps_begin(), s_eye_z = 0;
+    native_effect_light(&id, 7, -1, 0, 3, 160, 120, at);
+    CHECK(lamps_rows(r) == 0, "water shines");
+    native_effect_light(&id, 7, -1, 0, 2, 160, 120, at);
+    CHECK(lamps_rows(r) == 1 && r[2][0] > r[2][2] && fabsf(r[1][0]) < 1 && r[1][2] > 1000 && r[1][2] < 2000, "a fire's: %f %f %f", r[1][0], r[1][1], r[1][2]);
+    lamps_begin(), native_effect_light(&id, 7, -1, 0, 2, 300, 120, at);
+    CHECK(lamps_rows(r) == 1 && r[1][0] > 500 && fabsf(r[3][0]) < 1, "it moved from %f to %f", r[3][0], r[1][0]);
+    for (i = 0; i < 20; i++) { lamp_model((float[3]){(float)i * 5000, 0, 0}, 300, (float[3]){1, 1, 1}); }
+    CHECK(lamps_rows(r) == SL_LAMPS, "too many");
+    for (i = 0; i < 12; i++) { lamps_begin(); }
+    CHECK(lamps_rows(r) == 0, "still on");
+}
+
 int main(int argc, char **argv) {
     const char *why;
     SceneMesh *m = scene_convert(V, NR, CMD, NULL, &why);
@@ -204,6 +224,7 @@ int main(int argc, char **argv) {
     tables_reset();
     frames();
     stage_sizes();
+    lamps();
     SDL_EnumerateDirectory(argc > 1 ? argv[1] : NATIVE_DIR "/data/files", each, NULL);
     printf("%d meshes of the disc, %ld polygons\n", s_meshes, s_polys);
     return s_bad != 0;

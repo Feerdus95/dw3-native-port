@@ -8,6 +8,9 @@
 #include <SDL3/SDL.h>
 #include "platform.h"
 
+int g_attack_lights = 1;
+void lamp_picture(const SDL_Surface *s, float out[6]) { (void)s, SDL_memset(out, 0, 6 * sizeof *out); }
+
 int native_effect_tint(int model, int element, int fighter, int edge, int *scale);
 void native_effect_tint_colors(int tint, unsigned short *colors, int n);
 int native_effect_recipe(int effect, int with, int element, int fighter, int critical, int edge, int *ticks);

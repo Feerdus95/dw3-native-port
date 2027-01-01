@@ -56,6 +56,7 @@ typedef struct SceneMesh {
     int nvert, bones;
     SceneTex *tex;
     int ntex;
+    uint64_t glow; /* those a polygon that adds to what is behind it has, a bit each */
     struct SceneMesh *next;
 } SceneMesh;
 
@@ -79,10 +80,21 @@ enum { SI_MESH, SI_TEX, SI_COLOR, SI_ROWS }; /* {point, first bone's row, view's
 #define SB_SKIN 1
 #define SB_SWAY 2
 #define SB_COLOR 4
+#define SB_LAMPS 8 /* the lamps light it */
 enum { SN_CUR, SN_HIDE = 3, SN_WAS, SN_ROWS = 7 }; /* a bone: its place now (3), {where its points go when it is hidden, hidden}, its place in the last frame (3) */
 enum { SV_CUR, SV_PROJ = 3, SV_WAS, SV_PWAS = 7, SV_DIR, SV_COL = 11, SV_SWAY = 14, SV_ROWS = 15 };
 /* a view: the world to the camera (3), {h, x, y, wide}, the same in the last frame (4), the lights' directions (3), their colours (3: r, g, b of each, {the back colour}),
    the wind {x, z, clock, last frame's} */
+
+/* A frame's first rows are its lamps' (scene_lamp.c) */
+#define SL_LAMPS 6
+#define SL_ROWS (1 + 3 * SL_LAMPS)
+void lamps_reset(void);
+void lamps_begin(void);
+int lamps_rows(float (*row)[4]);
+void lamp_model(const float at[3], float size, const float rgb[3]);
+void lamp_palette(int x, int y, int n, float sum[4]);
+void lamp_picture(const struct SDL_Surface *s, float out[6]);
 
 enum { SD_OPAQUE, SD_BLEND, SD_SHADOW, SD_WIRE };
 typedef struct {
@@ -103,6 +115,7 @@ typedef struct {
     float zfar;      /* the farthest of its opaque polygons */
     uint32_t table;  /* SD_OPAQUE: its layer's ordering table, its entries 1 << shift; 0: a model of the field */
     int shift;
+    int lamps;       /* its frame has some */
 } SceneDraw;
 
 int scene_on(void);
@@ -118,6 +131,7 @@ extern float g_flat_z;       /* what depth the 2D packets have here, among the m
 #define SA_NORMAL 8 /* and its other maps, 8 << (map - 1) */
 #define SA_SHINE 16
 #define SA_GLOW 32
+#define SA_LAMPS 64 /* there are lamps */
 int scene_arg(const SceneDraw *d); /* what D has of them */
 extern const char *SCENE_COMMON, *SCENE_BODY, *SCENE_PIXEL; /* the shaders, in what GLSL and HLSL have alike: both kinds', the vertices', the pixels' */
 const SceneData *scene_data(unsigned serial); /* NULL: gone */

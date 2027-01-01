@@ -181,8 +181,10 @@ static const UiDrawList *ui_list(void) {
     return &l;
 }
 
-enum { SC_TRI, SC_INST, SC_FIXED, SC_MODEL, SC_PART, SC_LEAF, SC_HIDDEN, SC_TRODDEN, SC_FOG, SC_FIELD, SC_FREED, SC_KEPT, SC_UI, SC_TILE, SC_SEAM, SC_SCENE, SC_WIRE, SC_SKIN, SC_FLAT, SC_LIT, SC_SKINLIT, SC_BLINK, SC_PAGE, SC_PLAIN, SC_FLATMAP, SC_RIGHT, SC_UP, SC_BUMPS, SC_N };
-static const char *const NAMES[SC_N] = {"triangles", "billboards", "flat", "model", "particles", "leaves", "hidden", "trodden", "fog", "field", "freed", "kept", "interface", "tile", "seam", "tables", "wire", "skin", "depth of 2D", "light by pixel", "skin's light by pixel", "blink", "picture", "picture alone", "flat relief", "leant right", "leant up", "bumps"};
+enum { SC_TRI, SC_INST, SC_FIXED, SC_MODEL, SC_PART, SC_LEAF, SC_HIDDEN, SC_TRODDEN, SC_FOG, SC_FIELD, SC_FREED, SC_KEPT, SC_UI, SC_TILE, SC_SEAM, SC_SCENE, SC_WIRE, SC_SKIN, SC_FLAT, SC_LIT, SC_SKINLIT, SC_BLINK, SC_PAGE, SC_PLAIN, SC_FLATMAP, SC_RIGHT, SC_UP, SC_BUMPS, SC_LAMP, SC_SKINLAMP, SC_N };
+static const char *const NAMES[SC_N] = {"triangles", "billboards", "flat", "model", "particles", "leaves", "hidden", "trodden", "fog", "field", "freed", "kept", "interface", "tile", "seam", "tables", "wire", "skin", "depth of 2D", "light by pixel", "skin's light by pixel", "blink", "picture", "picture alone", "flat relief", "leant right", "leant up", "bumps", "an attack's light", "skin's attack's light"};
+static int s_lamp_on;
+int native_effect_glow(int set, int tick, float out[6]) { (void)set, (void)tick, (void)out; return 0; }
 static int s_look;
 
 /* Models through platform/scene.c as the game hands them over: a box under the lights with a texture of VRAM and its shadow, and a pane of
@@ -244,6 +246,10 @@ static void tables(const struct Gfx *g, int sc) {
         ot[i] = i ? NATIVE_TAG(&ot[i - 1]) : NATIVE_TAG_END;
     }
     scene_reset(), native_scene_start(), native_scene_begin();
+    if (s_lamp_on) { /* a red one, before the box and to its left */
+        m.lamp = 1, g_attack_lights = 1;
+        lamp_model((float[3]){-700, -450, -900}, 300, (float[3]){1, 0.1f, 0.1f});
+    }
     if (!native_scene_mesh(&m, ot, 12)) {
         printf("%s: not taken\n", g->name);
     }
@@ -278,13 +284,14 @@ static void scene(const struct Gfx *g, int sc) {
     }
     if (sc >= SC_SCENE) {
         g_pixel_light = sc == SC_LIT || sc == SC_SKINLIT;
-        s_relief = sc >= SC_PLAIN ? sc - SC_PLAIN : sc == SC_PAGE ? 0 : -1;
+        s_lamp_on = sc >= SC_LAMP;
+        s_relief = s_lamp_on ? -1 : sc >= SC_PLAIN ? sc - SC_PLAIN : sc == SC_PAGE ? 0 : -1;
         s_page.sharp = s_look == 0; /* (made again) */
         if (sc == SC_BLINK && s_look == 1) { /* (on the card already: it is given the block alone) */
             scene_pic_stamp(&s_hires, 0, 0, 20, 20, 24, 30);
         }
-        tables(g, sc == SC_LIT || sc == SC_PAGE ? SC_SCENE : sc >= SC_PLAIN ? SC_PLAIN : sc == SC_SKINLIT || sc == SC_BLINK ? SC_SKIN : sc);
-        g_pixel_light = 0;
+        tables(g, sc == SC_LAMP ? SC_SCENE : sc == SC_SKINLAMP ? SC_SKIN : sc == SC_LIT || sc == SC_PAGE ? SC_SCENE : sc >= SC_PLAIN ? SC_PLAIN : sc == SC_SKINLIT || sc == SC_BLINK ? SC_SKIN : sc);
+        g_pixel_light = s_lamp_on = 0;
         return;
     }
     if (sc == SC_TILE) { /* the widescreen field's own tiles (field_tiles.c), over a flat 2D ground as the game's */
@@ -560,6 +567,16 @@ int main(int argc, char **argv) {
         was = ((Uint8 *)a->pixels)[a->h * 125 / 240 * a->pitch + a->w * 117 / 320 * 4 + c], now = ((Uint8 *)b->pixels)[b->h * 125 / 240 * b->pitch + b->w * 117 / 320 * 4 + c];
         printf("%s %s: %d, and %d flat\n", now > was + 10 ? "ok  " : "FAIL", NAMES[sc == 0 ? SC_RIGHT : SC_UP], now, was);
         bad += now <= was + 10;
+    }
+    for (sc = 0; sc < 2; sc++) { /* a red light before the box: much of it redder, and the green of it hardly changes (the skin has had its blink by then) */
+        SDL_Surface *a = SDL_ConvertSurface(s_shot[0][sc ? SC_BLINK : SC_SCENE], SDL_PIXELFORMAT_RGBA32), *b = SDL_ConvertSurface(s_shot[0][SC_LAMP + sc], SDL_PIXELFORMAT_RGBA32);
+        int i, red = 0, green = 0;
+
+        for (i = 0; i < a->h * a->pitch; i += 4) {
+            red += ((Uint8 *)b->pixels)[i] > ((Uint8 *)a->pixels)[i] + 25, green += ((Uint8 *)b->pixels)[i + 1] > ((Uint8 *)a->pixels)[i + 1] + 25;
+        }
+        printf("%s %s: %d pixels redder, %d greener\n", red > 5000 && green * 10 < red ? "ok  " : "FAIL", NAMES[SC_LAMP + sc], red, green);
+        bad += red <= 5000 || green * 10 >= red;
     }
     for (sc = 0; sc < 4; sc++) {
         const float *j = s_jump[sc >> 1][sc & 1];

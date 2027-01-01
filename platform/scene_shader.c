@@ -13,6 +13,33 @@ const char *SCENE_COMMON =
     "    vec3 l = max(turned(v + 8, n), vec3(0.0, 0.0, 0.0));\n"
     "    vec4 l0 = ROWS(v + 11), l1 = ROWS(v + 12), l2 = ROWS(v + 13);\n"
     "    return clamp(l0.xyz * l.x + l1.xyz * l.y + l2.xyz * l.z + vec3(l0.w, l1.w, l2.w), 0.0, 255.0);\n"
+    "}\n"
+    /* where the camera of the view at V is, turned about: a point of the world plus this is the point from the camera */
+    "vec3 away(int v) {\n"
+    "    vec4 r0 = ROWS(v), r1 = ROWS(v + 1), r2 = ROWS(v + 2);\n"
+    "    return (r0.xyz * r0.w + r1.xyz * r1.w + r2.xyz * r2.w) / max(dot(r0.xyz, r0.xyz), 0.0001);\n"
+    "}\n"
+    /* and with the attacks' lamps (scene_lamp.c) on what they light, V past LAMPLIT: P is from the camera. A big one gets round a body, a small one
+       doesn't. OVER, of 255, is what shows of them whatever the texture's colour is: a blue body would take nothing of a fire */
+    "#define LAMPLIT 16777216\n"
+    "vec3 shone(int v, vec3 n, vec3 p, out vec3 over) {\n"
+    "    over = vec3(0.0, 0.0, 0.0);\n"
+    "    if (v < LAMPLIT) return lights(v, n);\n"
+    "    v -= LAMPLIT;\n"
+    "    vec3 c = lights(v, n), from = away(v) - p;\n"
+    "    float l = length(n);\n"
+    "    int most = int(ROWS(0).x);\n"
+    "    if (l <= 0.0) return c;\n"
+    "    for (int i = 0; i < most; i++) {\n"
+    "        vec4 a = ROWS(1 + i * 3), b = ROWS(2 + i * 3), w = ROWS(3 + i * 3);\n"
+    "        vec3 d = mix(a.xyz, w.xyz, s_back.x) + from;\n"
+    "        float r = length(d), f = max(1.0 - r * r / (a.w * a.w), 0.0), k = clamp(b.w / max(r, 1.0), 0.2, 1.0);\n"
+    "        over += b.xyz * (mix(1.0, w.w, s_back.x) * f * f * max((dot(n, d) / (l * max(r, 1.0)) + k) / (1.0 + k), 0.0));\n"
+    "    }\n"
+    "    over *= min(1.0, 380.0 / max(max(over.x, over.y), max(over.z, 1.0)));\n"
+    "    c += over;\n"
+    "    over *= 0.3;\n"
+    "    return c;\n"
     "}\n";
 
 const char *SCENE_BODY =
@@ -133,10 +160,8 @@ const char *SCENE_BODY =
     "        vec3 n = normal(m, nth(a.zw, c));\n"
     "        col = floor(lights(m.z, n));\n"
     "        if ((s_arg.w & 2) != 0) { nrm = vec4(n, length(n)); view = m.z; }\n"
-    "        if ((s_arg.w & 24) != 0) {\n" /* from the camera, for what shines and the relief */
-    "            vec4 r0 = ROWS(m.z), r1 = ROWS(m.z + 1), r2 = ROWS(m.z + 2);\n"
-    "            at3 = world(m, nth(a.xy, c), s_back.x) + (r0.xyz * r0.w + r1.xyz * r1.w + r2.xyz * r2.w) / max(dot(r0.xyz, r0.xyz), 0.0001);\n"
-    "        }\n"
+    "        if ((s_arg.w & 64) != 0 && (m.w & 8) != 0) view += LAMPLIT;\n"
+    "        if ((s_arg.w & 88) != 0) at3 = world(m, nth(a.xy, c), s_back.x) + away(m.z);\n" /* from the camera, for what shines, the relief and the lamps */
     "    } else if ((m.w & 4) != 0) {\n"
     "        col = ROWS(in0 + 2).xyz;\n"
     "    }\n"
@@ -184,7 +209,7 @@ const char *SCENE_PIXEL =
     "}\n"
     "vec4 image(vec2 uv, vec3 col, vec4 edge, vec4 nrm, int view, vec3 at3, uint md) {\n"
     "    vec4 c = s_look.x > 1.5 ? picture(uv, edge) : TEXTURE(uv);\n"
-    "    vec3 more = vec3(0.0, 0.0, 0.0);\n"
+    "    vec3 more = vec3(0.0, 0.0, 0.0), over = more;\n"
     /* a polygon that blends: what is half clear does, what isn't is drawn with the rest */
     "    if (md == 0u ? c.a < 0.49 : s_arg.y == 1 ? c.a < 0.25 || c.a >= 0.75 : c.a < 0.75) return vec4(0.0, 0.0, 0.0, 0.0);\n"
     "    if ((s_arg.w & 56) != 0) {\n"
@@ -206,9 +231,9 @@ const char *SCENE_PIXEL =
     "                float p = exp2(1.0 + g.y * 8.0), q = p * len / (len + p * (1.0 - len));\n"
     "                vec3 eye = normalize(-at3);\n"
     "                for (int i = 0; i < 3; i++) {\n"
-    "                    vec3 l = ROWS(view + 8 + i).xyz;\n"
+    "                    vec3 l = ROWS(view % LAMPLIT + 8 + i).xyz;\n"
     "                    float m = length(l);\n"
-    "                    if (m > 0.0 && dot(n, l) > 0.0) more += ROWS(view + 11 + i).xyz * (m * 32.0 * pow(max(dot(n, normalize(l / m + eye)), 0.0001), q));\n"
+    "                    if (m > 0.0 && dot(n, l) > 0.0) more += ROWS(view % LAMPLIT + 11 + i).xyz * (m * 32.0 * pow(max(dot(n, normalize(l / m + eye)), 0.0001), q));\n"
     "                }\n"
     "                more *= g.x * (1.0 + q) / (1.0 + p);\n"
     "            }\n"
@@ -216,8 +241,8 @@ const char *SCENE_PIXEL =
     "        if ((s_arg.w & 32) != 0) more += GLOW(at, dx, dy).xyz;\n"
     "    }\n"
     "    if (view >= 0) {\n"
-    "        col = lights(view, nrm.xyz * (nrm.w / max(length(nrm.xyz), 1.0)));\n"
+    "        col = shone(view, nrm.xyz * (nrm.w / max(length(nrm.xyz), 1.0)), at3, over);\n"
     "        col = s_look.x < 1.5 ? min(col * 2.0 / 255.0, vec3(1.0, 1.0, 1.0)) : col / 255.0;\n"
     "    }\n"
-    "    return vec4(s_look.x > 1.5 ? min(c.rgb * col * (255.0 / 128.0) + more, vec3(1.0, 1.0, 1.0)) : c.rgb / c.a * col, 1.0);\n"
+    "    return vec4(s_look.x > 1.5 ? min(c.rgb * col * (255.0 / 128.0) + more + over / 255.0, vec3(1.0, 1.0, 1.0)) : c.rgb / c.a * col + over / 255.0, 1.0);\n"
     "}\n";

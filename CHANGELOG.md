@@ -10,6 +10,9 @@
   skins keep smaller sizes of themselves (`smooth_3d`). Seen from near nothing changes
 - **Added**: the 3D models can be lit at each pixel, not between a polygon's corners (`pixel_light`, Light at each pixel under Graphics, off by
   default). The same three lights and the same colours, going round a body smoothly
+- **Added**: attacks light the Digimon (`attack_lights`, Attack lights under Graphics, on by default). Fire, thunder, light, darkness and
+  explosions give light in their own colour, from where they are and for as long as they shine, projectiles included; rock, water, leaves
+  and poison give none. Only the picture changes. It needs Models by the graphics card
 - **Added**: fight models with PNG textures, at up to 8 times the disc's size and with materials: relief, shine and light of its own.
   `dw2003.exe --export-models` writes every fight model's texture as a PNG with its `model.json`; repaint it and put the folder in
   `data/mods/models`. The model stays the disc's or a mod's, its blinks included, and nothing of it takes the game's memory

@@ -287,6 +287,7 @@ const Lang LANG_IT = {
         [O_SMOOTH_3D] = {"Texture 3D smussate", "Smussa le texture dei modelli 3D ingrandite. Sprite e testo restano nitidi."},
         [O_GPU_MODELS] = {"Modelli dalla scheda", "La scheda video posiziona, illumina e disegna i modelli 3D; il processore resta più libero. Dal prossimo scontro o mappa."},
         [O_PIXEL_LIGHT] = {"Luce per pixel", "Illumina i modelli 3D pixel per pixel: ombre più morbide. Cambia subito, anche in lotta. Richiede i modelli dalla scheda."},
+        [O_ATTACK_LIGHTS] = {"Luce degli attacchi", "Fuoco, tuoni, luce ed esplosioni illuminano i Digimon con il loro colore. Richiede i modelli dalla scheda."},
         [O_TRUE_COLOR] = {"Colore reale", "Colori a 8 bit per canale, senza le bande a 5 bit della PlayStation. Il dithering diventa inutile."},
         [O_DITHER] = {"Dithering", "Il dithering della PlayStation sui poligoni ombreggiati."},
         [O_SOFT_SHADOWS] = {"Ombre morbide", "Le ombre sulle mappe scuriscono il terreno con bordi morbidi, invece del disco grigio originale."},

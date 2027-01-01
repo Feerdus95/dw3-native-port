@@ -19,6 +19,7 @@
 #include <SDL3/SDL.h>
 #include "platform.h"
 #include "renderer.h"
+#include "scene.h"
 #include "json.h"
 #include "../include/native.h"
 
@@ -48,6 +49,10 @@ static const char *const KIND_NAMES[KINDS] = {"fire", "hit", "pillar", "splash",
     "quake", "boulders", "rays", "halo", "vines", "leaves", "poison", "jolts", "daze", "sleep", "doom", "drain", "chains", "doll", "runes", "ghost", "hand", "twinkle", "pixels",
     "circle", "boost", "wings", "lock", "flurry", "sword", "slash", "claws", "cast", "muzzle"};
 static const char *const TINT_NAMES[TINTS] = {"", "", "fire", "water", "ice", "wind", "thunder", "machine", "dark", "earth", "light", "nature"};
+
+/* How much light each gives (attack_lights): none what is only matter */
+static const float GLOWS[KINDS] = {[FIRE] = 1, [HIT] = 0.7f, [PILLAR] = 1, [SPIRES] = 0.3f, [FROST] = 0.3f, [STRIKES] = 1, [ORBS] = 1, [BLASTS] = 1, [DARK] = 0.7f, [BEAMS] = 1,
+    [RAYS] = 1, [HALO] = 0.9f, [JOLTS] = 0.8f, [RUNES] = 0.7f, [TWINKLE] = 0.5f, [CIRCLE] = 0.7f, [BOOST] = 0.6f, [WINGS] = 0.6f, [SWORD] = 0.5f, [CAST] = 0.8f, [MUZZLE] = 1};
 
 typedef struct {
     float size, at[BURSTS][2];
@@ -82,6 +87,7 @@ typedef struct {
     Uint32 seed;
     SDL_Surface *img;
     unsigned tex;
+    float glow[6]; /* the picture's light (lamp_picture) */
 } Run;
 
 int g_effect_recipes; /* effect_recipes = 1 (options_list.h) */
@@ -850,6 +856,7 @@ int native_effect_recipe(int effect, int with, int element, int fighter, int cri
     run->seed ^= native_frame() * 2654435761u; /* not the same ones each time the game is opened */
     run->seed += run->seed == 0;
     run->step = -1;
+    memset(run->glow, 0, sizeof run->glow);
     *ticks = run->ticks;
     s_next = (s_next + 1) % RUNS;
     return FIRST_RUN + (int)(run - s_run);
@@ -895,6 +902,21 @@ void native_effect_tint_colors(int tint, unsigned short *colors, int n) {
     }
 }
 
+/* Effects.c's native_effect_glow for a run: the picture's shown last */
+int native_recipe_glow(int set, float out[6]) {
+    const Run *run = &s_run[set & (RUNS - 1)];
+    int i;
+
+    if (set < FIRST_RUN || set >= FIRST_RUN + RUNS || run->r == NULL || run->glow[5] <= 0) {
+        return 0;
+    }
+    for (i = 0; i < 3; i++) {
+        out[i] = run->glow[i] * GLOWS[run->r->kind];
+    }
+    out[3] = run->x + (run->glow[3] - 0.5f) * W / Z, out[4] = run->y + (run->glow[4] - 0.5f) * H / Z, out[5] = run->glow[5] * H / Z;
+    return 1;
+}
+
 /* Effects.c's native_effect_draw for a set that is a run: 0 for any other */
 int native_recipe_draw(int set, int tick, float x, float y, float xs, int cx1, int cy1, int cx2, int cy2) {
     static unsigned s_painted[2]; /* the frame, and how many pictures in it */
@@ -915,6 +937,9 @@ int native_recipe_draw(int set, int tick, float x, float y, float xs, int cx1, i
         s_painted[1]++;
         (run->r->kind == HIT ? paint_hit : run->r->kind == PILLAR ? paint_pillar : run->r->kind == FIRE ? paint : paint_element)(run, step);
         run->step = step;
+        if (g_attack_lights && GLOWS[run->r->kind] > 0) {
+            lamp_picture(run->img, run->glow);
+        }
         if (!gfx_image_update(run->img, &run->tex)) {
             run->step = -1;
             return 1;

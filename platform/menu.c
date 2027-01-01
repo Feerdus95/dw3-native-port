@@ -189,13 +189,13 @@ static int window_scale(void) {
 
 /* The Graphics tab as a whole: the PlayStation's picture, the port's own defaults, and those with every extra on.
    Brightness, gamma and saturation are the screen's, and stay as they are, as do Sub-pixel 3D and the Depth buffer */
-static int *const PRESET_VARS[] = {&g_perspective, &g_smooth_3d, &g_pixel_light, &g_true_color, &g_dither_on, &g_soft_shadows,
+static int *const PRESET_VARS[] = {&g_perspective, &g_smooth_3d, &g_pixel_light, &g_attack_lights, &g_true_color, &g_dither_on, &g_soft_shadows,
                                    &g_battle_shadows, &g_battle_sky, &g_smaa, &g_fsr, &g_sharpen, &g_scanlines};
 enum { PRESET_N = SDL_arraysize(PRESET_VARS), PRESETS = 3 };
 static const signed char PRESET_VALUES[PRESETS][PRESET_N] = {
-    {0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0},
-    {1, 1, 0, 1, 1, 0, 1, 0, 0, 0, 0, 0},
-    {1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 3, 0},
+    {0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0},
+    {1, 1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0, 0},
+    {1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0, 3, 0},
 };
 
 /* The resolution a preset goes with: the PlayStation's, or a finer one (the one set, else the window's) */

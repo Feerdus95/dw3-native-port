@@ -24,8 +24,9 @@ static const char *TAIL_MAIN =
     "flat out uint md, deep;\n"
     "out vec4 nrm;\n"
     "flat out int view;\n"
+    "out vec3 at;\n"
     "void main() {\n"
-    "    vec4 p, edge; float z; vec2 mv; vec3 at;\n"
+    "    vec4 p, edge; float z; vec2 mv;\n"
     "    scene(gl_VertexID, p, uv, col, z, t, lim, md, mv, edge, nrm, view, at);\n"
     "    tw = uvec4(0u); vw = z; deep = z > 0.0 ? 1u : 0u;\n"
     "    gl_Position = vec4(p.xy + jit * p.w, s_arg.y == 3 ? 0.0 : p.z * 2.0 - p.w, p.w);\n"
@@ -50,7 +51,7 @@ static const char *FS_HEAD =
     "#version 330 core\n"
     "#define SCENE\n"
     "uniform samplerBuffer rows;\n"
-    "uniform vec2 s_look;\n"
+    "uniform vec2 s_back, s_look;\n"
     "uniform ivec4 s_arg;\n"
     "const float grad = 1.0;\n" /* (no upscaler here makes a bigger picture out of several) */
     "#define ROWS(i) texelFetch(rows, i)\n";

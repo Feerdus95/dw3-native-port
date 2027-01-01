@@ -287,6 +287,7 @@ const Lang LANG_EN = {
         [O_SMOOTH_3D] = {"Smooth 3D textures", "Smooths the 3D models' textures when enlarged. Sprites and text stay sharp."},
         [O_GPU_MODELS] = {"Models by the graphics card", "The graphics card places, lights and draws the 3D models; the processor is left freer. From the next fight or map."},
         [O_PIXEL_LIGHT] = {"Light at each pixel", "Lights the 3D models pixel by pixel: smoother shading. Changes at once, in a fight too. Needs the models by the graphics card."},
+        [O_ATTACK_LIGHTS] = {"Attack lights", "Fire, thunder, light and explosions light up the Digimon near them, in their own colour. Needs the models by the graphics card."},
         [O_TRUE_COLOR] = {"True colour", "Colours at 8 bits a channel, without the PlayStation's 5-bit banding. Dithering then has no use."},
         [O_DITHER] = {"Dithering", "The PlayStation's dithering on shaded polygons."},
         [O_SOFT_SHADOWS] = {"Soft shadows", "Field shadows darken the ground with smooth edges, instead of the original's grey disc."},

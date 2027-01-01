@@ -287,6 +287,7 @@ const Lang LANG_FR = {
         [O_SMOOTH_3D] = {"Textures 3D lissées", "Lisse les textures des modèles 3D agrandies. Les sprites et le texte restent nets."},
         [O_GPU_MODELS] = {"Modèles par la carte", "La carte graphique place, éclaire et dessine les modèles 3D ; le processeur est soulagé. Dès le combat ou la carte suivants."},
         [O_PIXEL_LIGHT] = {"Lumière par pixel", "Éclaire les modèles 3D pixel par pixel : ombres plus douces. Change aussitôt, même en combat. Requiert les modèles par la carte."},
+        [O_ATTACK_LIGHTS] = {"Lumière des attaques", "Le feu, la foudre, la lumière et les explosions éclairent les Digimon de leur couleur. Requiert les modèles par la carte."},
         [O_TRUE_COLOR] = {"Couleurs réelles", "Couleurs sur 8 bits par canal, sans les bandes 5 bits de la PlayStation. Le tramage devient inutile."},
         [O_DITHER] = {"Tramage", "Le tramage de la PlayStation sur les polygones ombrés."},
         [O_SOFT_SHADOWS] = {"Ombres douces", "Les ombres sur les cartes assombrissent le sol avec des bords doux, au lieu du disque gris d'origine."},

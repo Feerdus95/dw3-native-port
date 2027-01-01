@@ -34,6 +34,10 @@ gpu_models = 1
 # A model with a relief or a shine (data/mods/models) always has it
 pixel_light = 0
 
+# 1: what shines of an attack (fire, thunder, light, explosions) lights the
+# Digimon near it, in its own colour; 0: it doesn't, as in the original (1 needs gpu_models)
+attack_lights = 1
+
 # 1: the colours at 8 bits a channel, without the PlayStation's 5-bit banding;
 # dithering is then left out
 true_color = 1

@@ -1,6 +1,6 @@
 --- a/src/battle/battle_mode/sprite_effect.c
 +++ b/src/battle/battle_mode/sprite_effect.c
-@@ -436,6 +436,63 @@
+@@ -436,6 +436,84 @@
      return 0;
  }
  
@@ -13,11 +13,43 @@
 +   a GP0 1D packet for the graphics card. The packets go to a buffer of their
 +   own */
 +#define NATIVE_EFFECT_PACKETS 64
++/* attack_lights: the light TASK gives, as deep as its target or as its own point; its place on the screen is in *SCREEN. Returns its target, NULL none */
++static ModelControl *nativeEffectAt(SpriteEffect *task, Layer *layer, ShortVec3 *screen) {
++    Models *models = task->nativeTarget >= 0 ? TASK_REGISTRY.funcs.find(BATTLE_TASK_MODELS, -1, -1) : NULL;
++    ModelControl *target = models != NULL ? models->get(models, task->nativeTarget) : NULL;
++    s32 placed = task->pos.vz != 0x7FFF && task->pos.vz != -1;
++
++    if (placed) {
++        FIGHTSTG_battle.project(layer, &task->pos, screen);
++    } else {
++        screen->x = task->pos.vx;
++        screen->y = task->pos.vy;
++        screen->z = task->pos.vz != 0x7FFF ? 0xFFF : 0;
++    }
++    if (placed || target != NULL) {
++        int at[3];
++
++        at[0] = placed ? task->pos.vx : target->homePos.x;
++        at[1] = placed ? task->pos.vy : target->homePos.y;
++        at[2] = placed ? task->pos.vz : target->homePos.z;
++        native_effect_light(task, task->effect, task->nativeImages, task->nativeTime, task->nativeElement, screen->x, screen->y, at);
++    }
++    return target;
++}
++
++/* The light alone, of an effect the game's sprites draw */
++static void nativeLightEffect(void *arg, Layer *layer) {
++    ShortVec3 screen;
++
++    nativeEffectAt(arg, layer, &screen);
++}
++
 +static void nativeDrawEffect(void *arg, Layer *layer) {
 +    static u_long packets[2][NATIVE_EFFECT_PACKETS][3];
 +    static s32 used[2];
 +    static u32 frame[2];
 +    SpriteEffect *task = arg;
++    ModelControl *target;
 +    ShortVec3 screen;
 +    s32 buf = GFX.buffer & 1;
 +    u_long *p;
@@ -29,28 +61,17 @@
 +    if (used[buf] == NATIVE_EFFECT_PACKETS) {
 +        return;
 +    }
-+    if (task->pos.vz != 0x7FFF && task->pos.vz != -1) {
-+        FIGHTSTG_battle.project(layer, &task->pos, &screen);
-+    } else {
-+        screen.x = task->pos.vx;
-+        screen.y = task->pos.vy;
-+        screen.z = task->pos.vz != 0x7FFF ? 0xFFF : 0;
-+    }
-+    if (task->nativeTarget >= 0) { /* most are placed on the screen, not in the stage: the ground is the target's */
-+        Models *models = TASK_REGISTRY.funcs.find(BATTLE_TASK_MODELS, -1, -1);
-+        ModelControl *target = models != NULL ? models->get(models, task->nativeTarget) : NULL;
++    target = nativeEffectAt(task, layer, &screen);
++    if (target != NULL) { /* most are placed on the screen, not in the stage: the ground is the target's */
++        SVECTOR at;
++        ShortVec3 foot, body;
 +
-+        if (target != NULL) {
-+            SVECTOR at;
-+            ShortVec3 foot, body;
-+
-+            at.vx = target->homePos.x, at.vy = 0, at.vz = target->homePos.z, at.pad = 0;
-+            FIGHTSTG_battle.project(layer, &at, &foot);
-+            at.vy = target->homePos.y; /* 0, or as high as it flies */
-+            FIGHTSTG_battle.project(layer, &at, &body);
-+            if (foot.z > 0) {
-+                native_effect_ground(task->nativeImages, foot.y - screen.y, at.vy < 0 ? screen.y - body.y : 0);
-+            }
++        at.vx = target->homePos.x, at.vy = 0, at.vz = target->homePos.z, at.pad = 0;
++        FIGHTSTG_battle.project(layer, &at, &foot);
++        at.vy = target->homePos.y; /* 0, or as high as it flies */
++        FIGHTSTG_battle.project(layer, &at, &body);
++        if (foot.z > 0) {
++            native_effect_ground(task->nativeImages, foot.y - screen.y, at.vy < 0 ? screen.y - body.y : 0);
 +        }
 +    }
 +    p = packets[buf][used[buf]++];
@@ -64,7 +85,7 @@
  /* A 2D effect's task: starts a sprite animation for each entry of its
     archive (up to 30), on BATTLE_LAYER_FRONT for effects 1000 to 1002 and
     1007, else on BATTLE_LAYER_MODELS, and ends once they all have */
-@@ -460,6 +517,28 @@
+@@ -460,6 +538,28 @@
          if (task->effect == 1007) {
              layerId = BATTLE_LAYER_FRONT;
          }
@@ -93,7 +114,7 @@
          for (count = 0; count < 30; count++) {
              if (archive[count] == 0) {
                  break;
-@@ -473,6 +552,21 @@
+@@ -473,6 +573,21 @@
          task->nextState(task);
          break;
      case TASK_RUN:
@@ -115,7 +136,21 @@
          done = 1;
          for (j = 0; j < task->count; j++) {
              if (children[j] != NULL) {
-@@ -497,6 +591,18 @@
+@@ -480,6 +595,13 @@
+                 break;
+             }
+         }
++#ifdef NATIVE
++        if (!done) {
++            Layer *layer = GFX.funcs.getLayer(BATTLE_LAYER_MODELS);
++
++            layer->addCallback(layer, nativeLightEffect, task);
++        }
++#endif
+         if (done) {
+             task->setState(task, TASK_KILL);
+         }
+@@ -497,6 +619,18 @@
      SpriteEffectEntry *entry;
  
      task->effect = -1;

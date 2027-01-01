@@ -24,6 +24,7 @@
 #include <SDL3/SDL.h>
 #include "platform.h"
 #include "mod_say.h"
+#include "scene.h"
 
 #define MAX_SETS 256
 #define MAX_FRAMES 512
@@ -39,6 +40,7 @@ static struct EffSet {
     char **names;
     SDL_Surface **img;
     unsigned *tex;
+    float (*glow)[6]; /* what light each image gives (lamp_picture) */
     int frames; /* what plays: an image each, until its tick */
     int bad, off; /* (--check-mods) its effect.json can't be read; "active": 0 */
     short image[MAX_FRAMES], end[MAX_FRAMES];
@@ -163,6 +165,7 @@ static void load_set(int effect, int stage, int critical) {
     s_sets[set].names = names; /* kept, with the images */
     s_sets[set].img = SDL_calloc(n, sizeof *s_sets[set].img);
     s_sets[set].tex = SDL_calloc(n, sizeof *s_sets[set].tex);
+    s_sets[set].glow = SDL_calloc(n, sizeof *s_sets[set].glow);
     for (i = 0; i < n; i++) {
         SDL_Surface *png;
 
@@ -175,6 +178,9 @@ static void load_set(int effect, int stage, int critical) {
         SDL_DestroySurface(png);
         if (s_sets[set].img[i] == NULL) {
             break;
+        }
+        if (s_sets[set].glow != NULL) {
+            lamp_picture(s_sets[set].img[i], s_sets[set].glow[i]);
         }
     }
     s_sets[set].images = i; /* up to the first that failed */
@@ -366,6 +372,29 @@ static void warm(void) {
         }
     }
     native_soundlib_warm();
+}
+
+/* The light of what SET shows at TICK (attack_lights): OUT gets {r, g, b: 1 the brightest, its middle from the effect's point, its radius: in
+   the game's pixels}. 0: none; 1: it shines; 2: only if its technique's element does */
+int native_effect_glow(int set, int tick, float out[6]) {
+    const float *g;
+    int f = 0;
+
+    if (set >= s_count || s_sets[set].frames == 0) {
+        return native_recipe_glow(set, out);
+    }
+    while (f < s_sets[set].frames - 1 && tick >= s_sets[set].end[f]) {
+        f++;
+    }
+    f = s_sets[set].image[f];
+    if (s_sets[set].glow == NULL || (g = s_sets[set].glow[f])[5] <= 0) {
+        return 0;
+    }
+    SDL_memcpy(out, g, 6 * sizeof *out);
+    out[5] *= 240 * s_sets[set].scale;
+    out[3] = s_sets[set].x + (g[3] - 0.5f) * 240 * s_sets[set].scale * (float)s_sets[set].img[f]->w / (float)s_sets[set].img[f]->h;
+    out[4] = s_sets[set].y + (g[4] - 0.5f) * 240 * s_sets[set].scale;
+    return s_sets[set].add ? 1 : 2;
 }
 
 void native_effect_draw(unsigned key, float x, float y, float xs, int cx1, int cy1, int cx2, int cy2) {

@@ -240,6 +240,7 @@ own Digimon World 2 and Digimon World discs. A file in `data/mods/` still wins. 
     smooth_3d = 1        ; 0: the 3D's textures in sharp blocks
     gpu_models = 1       ; the 3D models drawn by the graphics card; 0: by the processor, as up to v3.0
     pixel_light = 0      ; 1: those models lit at each pixel; 0: between each polygon's corners, as the PlayStation
+    attack_lights = 1    ; what shines of an attack lights the Digimon near it (needs gpu_models); 0: as the original
     true_color = 1       ; 0: the colours at the PlayStation's 5 bits a channel
     dither = 1           ; 0 turns off the PlayStation's dithering
     sharpen = 0          ; 1-10: contrast-adaptive sharpening of the picture

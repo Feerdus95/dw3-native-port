@@ -188,6 +188,9 @@ extern int g_dither_on;     /* dither = 0: no GPU dithering (gpu_draw.c) */
 extern int g_true_color;    /* true_color = 0: the card's colours cut to the PSX's 5 bits a channel (gl.c) */
 extern int g_perspective;   /* perspective = 0: the 3D's textures without perspective, as the PSX's (gl.c) */
 extern int g_gpu_models;   /* gpu_models = 0: the 3D models drawn by the processor (scene.c) */
+extern int g_attack_lights; /* attack_lights = 1: what shines of an attack lights the Digimon (scene_lamp.c); needs gpu_models */
+int native_effect_glow(int set, int tick, float out[6]);
+int native_recipe_glow(int set, float out[6]);
 extern int g_pixel_light;  /* pixel_light = 0: gpu_models' light between a polygon's corners, as the PSX's; 1: at each pixel */
 extern int g_smooth_3d;     /* smooth_3d = 0: the 3D's textures by their nearest texel, as the PSX's (gl.c) */
 extern int g_sharpen, g_brightness, g_gamma, g_saturation; /* the post-process pass (gl.c): 0 to 10; -10 to 10 */

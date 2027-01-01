@@ -9,6 +9,9 @@
 #include <SDL3/SDL.h>
 #include "platform.h"
 
+int g_attack_lights = 1;
+void lamp_picture(const SDL_Surface *s, float out[6]) { (void)s, SDL_memset(out, 0, 6 * sizeof *out); }
+
 int native_effect_images(int effect, int critical, int stage, int *ticks);
 int native_fighter_stage(int fighter);
 int native_sound_replace(int index);

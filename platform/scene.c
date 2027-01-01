@@ -71,6 +71,7 @@ static SceneMesh *convert(const int16_t *v, const int16_t *n, const uint8_t *cmd
     uint8_t rgb[4][3] = {{0}}, uv[4][2] = {{0}};
     SceneTex tex[64];
     SceneMesh *m;
+    uint64_t glow = 0;
     uint32_t h;
 
     *why = NULL;
@@ -159,6 +160,7 @@ static SceneMesh *convert(const int16_t *v, const int16_t *n, const uint8_t *cmd
                     tex[ntex++] = (SceneTex){(int16_t)dx, (int16_t)cx, (int16_t)cy, (uint8_t)tp};
                 }
                 o->skin = (uint16_t)i;
+                glow |= (uint64_t)(textured && (o->abr == 2 || o->abr == 4)) << i;
                 corner += c;
                 cmd += 1 + c + (lit ? c : 0) + (textured ? 2 * c : 0);
             } while (*cmd == 0);
@@ -179,7 +181,7 @@ static SceneMesh *convert(const int16_t *v, const int16_t *n, const uint8_t *cmd
     if (ntex > 0) {
         memcpy(m->tex, tex, (size_t)ntex * sizeof *tex);
     }
-    m->hash = h, m->ntex = ntex, m->nvert = nv, m->bones = most + 1;
+    m->hash = h, m->ntex = ntex, m->glow = glow, m->nvert = nv, m->bones = most + 1;
     m->point = s_npoint, m->npoint = nv + nn, s_npoint += nv + nn;
     m->poly = s_npoly, m->npoly = np, s_npoly += np;
     m->next = s_mesh[h % SDL_arraysize(s_mesh)], s_mesh[h % SDL_arraysize(s_mesh)] = m;
@@ -289,6 +291,7 @@ int native_scene_start(void) {
 void scene_reset(void) {
     tables_reset();
     model_pics_reset();
+    lamps_reset();
     s_nnode = s_nshade = s_nwire = s_any = 0;
     s_fr[0].serial = s_fr[1].serial = 0;
 }
@@ -297,7 +300,7 @@ int scene_arg(const SceneDraw *d) {
     const ScenePic *p = d->pic;
     int a = p == NULL ? 0 : (p->page ? SA_EDGE : 0) | (p->own ? SA_OWN : 0) | (p->px[SP_NORMAL] != NULL ? SA_NORMAL : 0) | (p->px[SP_SHINE] != NULL ? SA_SHINE : 0) | (p->px[SP_GLOW] != NULL ? SA_GLOW : 0);
 
-    return a | (g_pixel_light || (a & (SA_NORMAL | SA_SHINE)) ? SA_LIGHT : 0);
+    return a | (d->lamps ? SA_LAMPS : 0) | (g_pixel_light || d->lamps || (a & (SA_NORMAL | SA_SHINE)) ? SA_LIGHT : 0);
 }
 
 void native_scene_new(const NativeSceneMesh *m) {
@@ -321,6 +324,10 @@ void native_scene_begin(void) {
     f->serial = ++s_serial, f->tables = s_tables, f->when = native_frame();
     f->cut = f->whip = f->n = 0, f->mean = 0;
     s_nnode = s_nshade = s_nwire = s_ngroup = s_any = s_read0 = s_moves = s_jumps = 0, s_zfar = s_sum = 0;
+    lamps_begin();
+    if (room(&f->row, &f->crow, SL_ROWS, sizeof *f->row)) { /* without memory nothing else of the frame has room either */
+        memset(f->row, 0, SL_ROWS * sizeof *f->row), f->nrow = SL_ROWS;
+    }
 }
 
 /* The frame before, when this one follows it */
@@ -503,6 +510,36 @@ static int stage_out(const float *const eye[4], int n, float h, float at[3][3]) 
     return m[1] * m[1] < m[0] * m[0] + m[2] * m[2];
 }
 
+/* A part of an attack's model that adds to what is behind it lights the Digimon: from its middle, W its bones, in its palettes' colour */
+static void shines(const NativeSceneMesh *m, const SceneMesh *o, const float (*w)[4]) {
+    const ScenePoint *p = &s_point[o->point];
+    float at[3], mid[3] = {0}, sum[4] = {0}, size = 0, top;
+    int i, k;
+
+    for (i = 0; i < o->nvert; i++) {
+        apply(at, w + p[i].bone[0] * SN_ROWS, &p[i]);
+        for (k = 0; k < 3; k++) {
+            mid[k] += at[k] / (float)o->nvert;
+        }
+    }
+    for (i = 0; i < o->nvert; i++) {
+        apply(at, w + p[i].bone[0] * SN_ROWS, &p[i]);
+        size += sqrtf((at[0] - mid[0]) * (at[0] - mid[0]) + (at[1] - mid[1]) * (at[1] - mid[1]) + (at[2] - mid[2]) * (at[2] - mid[2])) / (float)o->nvert;
+    }
+    for (i = 0; i < o->ntex; i++) {
+        if (o->glow >> i & 1) {
+            lamp_palette(((m->x + o->tex[i].cx) >> 4 & 63) * 16, (m->y + o->tex[i].cy) & 511, o->tex[i].tp == 0 ? 16 : 256, sum);
+        }
+    }
+    top = SDL_max(sum[0], SDL_max(sum[1], sum[2]));
+    if (top > 0) {
+        for (k = 0; k < 3; k++) {
+            sum[k] = sum[k] / top * (m->color >= 0 ? SDL_min((float)(m->color >> (8 * k) & 255) / 128, 1.0f) : 1);
+        }
+        lamp_model(mid, size, sum);
+    }
+}
+
 /* A mesh of the layer whose callbacks are running (the game's patches call it from there; KEY is the layer). 1: it is the card's now,
    0: it has to be drawn as the game does */
 int native_scene_mesh(const NativeSceneMesh *m, const void *key, int shift) {
@@ -588,7 +625,7 @@ int native_scene_mesh(const NativeSceneMesh *m, const void *key, int shift) {
             memcpy(s_f->row[br + SN_WAS], s_f->row[br], 3 * sizeof *s_f->row);
         }
     }
-    flags = (m->bones != NULL ? SB_SKIN : 0) | (m->stage && !allfar && v[SV_SWAY][0] * v[SV_SWAY][0] + v[SV_SWAY][1] * v[SV_SWAY][1] > 0 ? SB_SWAY : 0) | (m->color >= 0 ? SB_COLOR : 0);
+    flags = (m->bones != NULL ? SB_SKIN : 0) | (m->stage && !allfar && v[SV_SWAY][0] * v[SV_SWAY][0] + v[SV_SWAY][1] * v[SV_SWAY][1] > 0 ? SB_SWAY : 0) | (m->color >= 0 ? SB_COLOR : 0) | (m->lamp == 1 ? SB_LAMPS : 0);
     for (i = 0; i < m->count; i++) {
         times(comp[i], v, w + i * SN_ROWS);
     }
@@ -605,6 +642,9 @@ int native_scene_mesh(const NativeSceneMesh *m, const void *key, int shift) {
             apply(at, w + b * SN_ROWS, &p[i]);
             eye[i][3] = at[0] * at[0] + at[2] * at[2] >= far * far;
         }
+    }
+    if (m->lamp == 2 && o->glow != 0 && g_attack_lights) {
+        shines(m, o, w);
     }
     if (out != 0 && !m->shadow) {
         return 1; /* all of it past one side of the picture */
@@ -766,6 +806,7 @@ void native_scene_flush(unsigned *ot, int shift, int actor, void *primp, const v
     if (!s_on || (s_nnode == 0 && s_nshade == 0 && s_nwire == 0)) {
         return;
     }
+    lamps_rows(s_f->row); /* (the layers after this one may have more: they are written again) */
     if (!room(&s_f->list, &s_f->clist, s_f->nlist + s_nnode * 2 + s_nshade + s_nwire, sizeof *s_f->list)) {
         s_nnode = s_nshade = s_nwire = s_ngroup = s_any = 0, s_read0 = s_f->nread;
         return;
@@ -899,6 +940,7 @@ void scene_run(uint32_t index, uint32_t word) {
         d->place[2] = 1, d->place[3] = (float)g_gpu.oy;
         d->dither = g_gpu.dither && g_dither_on;
         d->k = 0, d->was = f->cut ? 0.0f : tween_step();
+        d->lamps = g_attack_lights && f->row[0][0] > 0;
         memset(d->need, 0, sizeof d->need);
         for (r = d->read; r < d->read + d->nread; r++) {
             const Read *a = &f->read[r];
