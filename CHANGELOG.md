@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Changed**: Battle rules apply the moment they change in the menu, in the middle of a fight too. Turns already queued keep their
+  wait
+- **Fixed**: Rebalance gave Omnimon's Double Shot 480 power on each of its two hits; it is 240 a hit
 - **Fixed**: a save that can't be written (a full disk, a read-only folder, an antivirus) no longer says "Saved". The game shows
   "Cannot access MEMORY CARD" and the save that was there stays as it was, with its extra forms
 - **Fixed**: a memory card file that is cut short or damaged is copied to `saves/<card>.damaged.mcd` before the game formats it.

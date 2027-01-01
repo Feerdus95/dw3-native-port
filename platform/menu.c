@@ -422,7 +422,10 @@ static void change(int item, int dir) {
     }
     case O_DV_INDICATOR: g_dv_indicator = (g_dv_indicator + (dir < 0 ? 2 : 1)) % 3; break;
     case O_GYM_ROULETTE: g_gym_roulette = (g_gym_roulette + (dir < 0 ? 2 : 1)) % 3; break;
-    case O_RULES: g_rules = (g_rules + (dir < 0 ? 3 : 1)) % 4; break; /* read at start: the next one's */
+    case O_RULES:
+        g_rules = (g_rules + (dir < 0 ? 3 : 1)) % 4;
+        native_rules_apply(0); /* at once, in a battle too */
+        break;
     case O_FPS: set_fps(!NTSC_MODE); break;
     case O_DISPLAY_FPS: g_display_fps = (g_display_fps + (dir < 0 ? 4 : 1)) % 5; break;
     case O_RESOLUTION: g_res_scale = (g_res_scale + (dir < 0 ? 6 : 0)) % 8 + 1; break; /* 1-8, round */

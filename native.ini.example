@@ -321,7 +321,7 @@ fix_equip_stacking = 0
 # camera slides all the way instead of jumping once one axis arrives.
 fix_original_bugs = 0
 
-# The battle rules, one of four sets (read when the game starts):
+# The battle rules, one of four sets (the menu changes them at once):
 #   default             the game's formulas
 #   rebalance           speed weighs less in turn order (the faster side acts
 #                       1.5 times to 1 at most, not 2) and in accuracy (16 of

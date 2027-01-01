@@ -308,9 +308,7 @@ int main(int argc, char **argv) {
     native_bladegarurumon_setup(); /* the game's tables as read, then its own */
     native_mods_setup();
     native_dcb_setup();
-    native_rules_start();    /* rules: which sets are on, from here to the end */
-    native_elements_setup(); /* extra_elements, over all of the above */
-    native_rebalance_setup(); /* and the rebalance's costs and powers over that */
+    native_rules_apply(1); /* rules, over all of the above; the menu applies them again on a change */
 #ifdef MENU_EDITOR
     native_rando_apply(1);
 #else

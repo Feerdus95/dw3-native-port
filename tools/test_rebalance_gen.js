@@ -18,6 +18,8 @@ const withElements = r => Object.assign({}, r, {extra_elements: true});
 /* the techniques: name, then mp, power, element, element power and effect chance as the port has them, with the rebalance, and
    with the rebalance and the elements */
 const edits = DW3.techPresets[0].edits, ids = Object.keys(edits).map(Number);
+/* the preset's Double Shot is its damage as one hit; the port's hits twice, each of the power */
+ids.forEach(id => { if (DW3.techFor(id, sets[0]).name === 'Double Shot') edits[id] = Object.assign({}, edits[id], {power: edits[id].power / 2}); });
 const row = t => [t.mp, t.power, t.element, t.elementPower, t.effectChance].join(', ');
 const was = {}; ids.forEach(id => { was[id] = DW3.techFor(id, sets[0]); });
 DW3.applyTechEdits(edits);

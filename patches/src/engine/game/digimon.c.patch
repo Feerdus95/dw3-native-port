@@ -39,12 +39,14 @@
      {0x17F, {0x30, 0x2C, 0x29, 0x22, 0x21, 1}, {0x55, 0x7D, 0x50, 0x50, 0x73, 0x64, 0x5F}, {1, 0, 0, 0, 0, 0, 0x35}, 0,
       {0x32, 0xA, 0x14, 0x28, 0x1E}, {0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0}, 0x64, 0, 8, 0x96, 0x64, 0x55, 0x37, {4, 3, 3, 3, 2, 3}, {2, 5, 2, 2, 4, 3, 3}, {9, 0x14, 0x21, 0x2F, 0x2D}, 1, 1},
      {0x181, {0x38, 0x3A, 0x13, 0x11, 0x31, 1}, {0x50, 0x73, 0x69, 0x78, 0x55, 0x73, 0x3C}, {3, 0, 0, 0, 0, 0, 0x37}, 0,
-@@ -116,6 +147,94 @@
+@@ -116,6 +147,98 @@
      {0x1D6, {1, 1, 1, 1, 1, 1}, {1, 1, 1, 1, 1, 1, 1}, {0, 0, 0, 0, 0, 0, 0}, 0,
       {1, 1, 1, 1, 1}, {1, 1, 1, 1, 1, 1}, {1, 1, 1, 1, 1}, 1, 0, 1, 1, 0, 1, 1, {1, 1, 1, 1, 1, 1}, {1, 1, 1, 1, 1, 1, 1}, {0, 0, 0, 0, 0}, 0x37, 1},
  };
 +#ifdef NATIVE
 +DigimonData *DIGIMON_DATA;
++
++static s32 s_techs; /* TECHS' entries */
 +
 +/* DIGIMON_DATA and TECHS with room for MODS Digimon mods past the port's own (native.h): the game's entries copied, the rest zeros
 +   until native_bladegarurumon_setup and native_mods_setup make them. Once, from platform/main.c, before anything reads them */
@@ -52,6 +54,8 @@
 +    DigimonData *d = native_zalloc(NATIVE_MOD_DATA + mods, sizeof(DigimonData));
 +    TechData *t = native_zalloc(NATIVE_MOD_TECH - 1 + 7 * mods + NATIVE_DCB_TECHS, sizeof(TechData));
 +    s32 i;
++
++    s_techs = NATIVE_MOD_TECH - 1 + 7 * mods + NATIVE_DCB_TECHS;
 +
 +    for (i = 0; i < NATIVE_MOD_DATA; i++) { /* the same fields up to nameId, which is wider */
 +        const u8 *from = (const u8 *)&DIGIMON_DATA_BASE[i];
@@ -134,7 +138,7 @@
  
  /* The index in DIGIMON_DATA of Digimon `id` (the first 52 entries are searched), or -1 */
  s32 findDigimon(s32 id) {
-@@ -127,9 +246,171 @@
+@@ -127,9 +250,195 @@
              return i;
          }
      }
@@ -247,6 +251,30 @@
 +    }
 +}
 +
++/* rules, applied now: the techniques as they were before them, then the chosen sets over those. BOOT keeps that copy
++   (platform/main.c, after the other setups); then the menu calls it on every change, in a battle too: the formulas read the sets
++   as they go (native.h). Before BOOT it does nothing */
++void native_rules_apply(s32 boot) {
++    static TechData *was;
++    s32 i;
++
++    if (was == NULL && !boot) {
++        return;
++    }
++    if (was == NULL) {
++        was = native_zalloc(s_techs, sizeof(TechData));
++        for (i = 0; i < s_techs; i++) {
++            was[i] = TECHS[i];
++        }
++    }
++    for (i = 0; i < s_techs; i++) {
++        TECHS[i] = was[i];
++    }
++    native_rules_start();
++    native_elements_setup(); /* extra_elements, over all of the others */
++    native_rebalance_setup(); /* and the rebalance's costs and powers over that */
++}
++
 +/* The Digimon mods as partners' Digimon (native.h, platform/digimon_mods.c): each one's DIGIMON_DATA entry made from its template's
 +   (the growth tables of that Digimon) with the stats, resistances, status resistances and techniques of its manifest; its techniques
 +   (tech .. tech + 5) take their sprites and sounds from an existing technique, with cost, power and element of their own, and a
@@ -306,7 +334,7 @@
  /* The DIGIMON_DATA entry of Digimon `id`, or NULL */
  DigimonData *getDigimon(s32 id) {
      s32 index = findDigimon(id);
-@@ -139,3 +420,79 @@
+@@ -139,3 +448,79 @@
      }
      return NULL;
  }

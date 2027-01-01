@@ -1,5 +1,5 @@
 /* rules = default | rebalance | default_elements | rebalance_elements (native.ini; the Battle tab's one choice of rules): which of
-   the port's two sets of battle rules are on, read once at start.
+   the port's two sets of battle rules are on, read at start and again on every change from the menu.
 
      elements    extra_elements (platform/elements.c): earth, light and nature as elements of battle
      rebalance   what docs/simulador's "Rebalance" set changes of the game's formulas and of the added techniques:
@@ -33,7 +33,7 @@ static const NativeRebalanceTech TABLE[] = {
     {DCB(IMPERIALDRAMON, 1), 90, 400, K, K},            /* Shining Blade */
     {DCB(IMPERIALDRAMON, 2), 150, 560, K, K},           /* Mega Fire */
     {DCB(OMNIMON, 0), 90, 560, K, K},                   /* Garuru Cannon */
-    {DCB(OMNIMON, 1), 95, 480, K, K},                   /* Double Shot */
+    {DCB(OMNIMON, 1), 95, 240, K, K},                   /* Double Shot: a hit of its two */
     {DCB(OMNIMON, 2), 150, 640, K, K},                  /* Transcendent Sword */
     {DCB(METALGARURUMON, 0), K, 420, K, K},             /* Garuru Tomahawk */
     {DCB(METALGARURUMON, 1), 80, 190, K, K},            /* Giga Cross Freezer */
@@ -57,7 +57,7 @@ static const NativeRebalanceTech TABLE[] = {
 int native_rebalance_techs(void) { return (int)(sizeof TABLE / sizeof *TABLE); }
 const NativeRebalanceTech *native_rebalance_tech(int i) { return &TABLE[i]; }
 
-/* The two sets by the option; before the techniques are set (platform/main.c) */
+/* The two sets by the option; before the techniques are set (native_rules_apply) */
 void native_rules_start(void) {
     g_extra_elements = g_rules == NATIVE_RULES_DEFAULT_ELEMENTS || g_rules == NATIVE_RULES_REBALANCE_ELEMENTS;
     native_rebalance_active = g_rules == NATIVE_RULES_REBALANCE || g_rules == NATIVE_RULES_REBALANCE_ELEMENTS;

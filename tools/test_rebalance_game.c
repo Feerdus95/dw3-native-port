@@ -6,6 +6,11 @@
    128 by the speeds and levels, and what a magic and a physical hit without an element deal. The game's code must give the same
    whole numbers, with the rebalance off and on. */
 #include "battle/battle_mode.h"
+#include "native_dcb.h"
+
+extern int g_rules;
+void native_tables_alloc(int mods);
+void native_rules_apply(int boot);
 
 int printf(const char *fmt, ...);
 int fflush(void *);
@@ -94,7 +99,26 @@ static void damage(s32 rules, s32 magic, s32 side, s32 power, s32 a, s32 d, s32 
     check(magic ? "magic" : "a physical hit", rules, power, a, d, magic ? FIGHTSTG_computeMagicDamage(side, 1) : FIGHTSTG_computeDamage(side, 1), want);
 }
 
+/* a change of rules takes at once, both ways: Double Shot's row, over tables as read */
+static void live(void) {
+    s32 id;
+    TechData *t;
+
+    native_tables_alloc(0);
+    id = native_dcb_tech(NATIVE_DCB_OMNIMON) + 1;
+    t = &TECHS[id - 1];
+    g_rules = NATIVE_RULES_DEFAULT;
+    native_rules_apply(1);
+    g_rules = NATIVE_RULES_REBALANCE;
+    native_rules_apply(0);
+    check("live, on", 1, id, 0, 0, t->power, 240);
+    g_rules = NATIVE_RULES_DEFAULT;
+    native_rules_apply(0);
+    check("live, off", 0, id, 0, 0, t->power, 0);
+}
+
 __attribute__((constructor)) static void run(void) {
+    live();
     DIGIMON_DATA = digimon;
     TECHS = techs;
     RANDOM.next = next;
