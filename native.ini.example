@@ -30,7 +30,7 @@ smooth_3d = 1
 gpu_models = 1
 
 # 1: those models lit at each pixel, so a light goes round a body smoothly;
-# 0: between each polygon's corners, as the PlayStation (1 needs gpu_models)
+# 0: between each polygon's corners, as the PlayStation (1 needs gpu_models). Changes at once, in a fight too
 pixel_light = 1
 
 # 1: the colours at 8 bits a channel, without the PlayStation's 5-bit banding;
