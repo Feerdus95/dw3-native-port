@@ -8,6 +8,7 @@
 #include "platform.h"
 #include "../include/native.h"
 #include "launch_slots.h"
+#include "model_pics.h"
 
 #define SECTOR 2048
 #define MAX_FILES NATIVE_MAX_FIDS /* the disc's, then the field editor's new ones (3000 on) */
@@ -337,6 +338,7 @@ void native_read_start(int fid, int sector, int count, void *dst) {
     long size;
 
     note_read(fid, sector, count, dst);
+    model_pics_want(fid);
     if (made_file(fid, &size) != NULL || !reader_up()) {
         native_read_file(fid, sector, count, dst); /* a made file is in memory; no thread: at once */
         return;

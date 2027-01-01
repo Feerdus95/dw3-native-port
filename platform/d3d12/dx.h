@@ -46,7 +46,7 @@ typedef struct {
    passes a table of three views each (t0, t1, t2) */
 enum { S_PIC, S_MENU, S_VRAM, S_RT, S_TMP, S_MASK, S_BLUR, S_P0, S_P1, S_P2, S_FSR, S_AREA, S_SEARCH, S_DSRC, S_SD, S_FD, S_DOUT, S_MV, S_MOUT, S_F3, S_TD, S_T0 = S_TD + 3, S_T1 = S_T0 + 3, S_T2 = S_T1 + 3, S_COUNT = S_T2 + 3 };
 #define UI_DX_TEX 1024 /* the interface theme's textures (ui.c): their slots follow the images' */
-#define MAX_PIC 64 /* the models' pictures (scene.h): theirs, after the skins' */
+#define MAX_PIC 128 /* the models' pictures (scene.h): theirs, after the skins', SP_MAPS each */
 #define PIC_SLOT (S_COUNT + MAX_IMG + UI_DX_TEX + HIRES_SLOTS)
 #define MAX_IMG 1024 /* the port's own images (icons, postcards, effects): their slots follow S_COUNT */
 enum { R_RT = FRAMES, R_MASK, R_BLUR, R_P0, R_P1, R_P2, R_FSR, R_SD, R_FD, R_DOUT, R_MV, R_MOUT, R_COUNT }; /* the RTV heap's, after the back buffers */
@@ -149,6 +149,7 @@ void dx_need_rect(uint16_t need[8], int x, int y, int w, int h);
 void dx_flush(void);
 void dx_targets(int deep, const int clip[4]);
 void dx_blend_of(D3D12_RENDER_TARGET_BLEND_DESC *b, int semi);
+void dx_pic_slot(int i, ID3D12Resource *r, int levels);
 int dx_scene_tex(const SceneDraw *d); /* its atlas' slot in the SRV heap, -1: it can't be made */
 void dx_scene_warm(void);
 int dx_image_tex(const SDL_Surface *img, unsigned *tex);

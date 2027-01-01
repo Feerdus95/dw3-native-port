@@ -61,6 +61,7 @@ TESTS = {
     "rando_chests": [],
     "sources": None,
     "scene": [],  # the test includes platform/scene.c
+    "model_pics": ["platform/scene_pic.c", "platform/json.c"],  # the test includes platform/model_pics.c
     "renderers": ["platform/ui_gl.c", "platform/field_tiles.c", "platform/scene.c", "platform/scene_pic.c", "platform/scene_shader.c"] + [f"platform/{d}/{p.name}" for d in ("gl", "d3d12") for p in sorted((NATIVE / "platform" / d).glob("*.c"))],
     "turns": ["platform/turns.c"],
     "hits": ["platform/hits.c"],

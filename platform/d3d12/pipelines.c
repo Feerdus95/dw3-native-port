@@ -14,7 +14,7 @@ const char *MAIN_HLSL =
     "            nointerpolation uint4 t : TEXCOORD3; nointerpolation uint4 lim : TEXCOORD4; nointerpolation uint4 tw : TEXCOORD5;\n"
     "            nointerpolation uint md : TEXCOORD6; nointerpolation uint deep : TEXCOORD7; float2 mv : TEXCOORD8;\n"
     "#ifdef SCENE\n" /* a model the card places itself (d3d12/scene.c) */
-    "            nointerpolation float4 edge : TEXCOORD9; float4 nrm : TEXCOORD10; nointerpolation int view : TEXCOORD11;\n"
+    "            nointerpolation float4 edge : TEXCOORD9; float4 nrm : TEXCOORD10; nointerpolation int view : TEXCOORD11; float3 at : TEXCOORD12;\n"
     "#endif\n"
     "};\n"
     "#ifndef SCENE\n"

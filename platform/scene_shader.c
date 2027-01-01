@@ -2,7 +2,7 @@
    the types' names, the tables as POINTS(i), POLYS(i), ROWS(i) and LIST(i), and
    s_place: a point's VRAM pixels, x * [0] + [1], y * [2] + [3]; s_arg: the list's first entry, the kind (SD_*), dithered; s_back: how far
    back to the last frame it is drawn, and where its motion is counted from; s_look: 1 an atlas' texels, 2 a picture's (ScenePic), 3 one seen
-   in blocks; a line's width; s_arg.w: 1 the picture is a page of the game's, by its texels, 2 the light is for the pixels to work out */
+   in blocks; a line's width; s_arg.w: scene.h's SA_* */
 #include "scene.h"
 
 const char *SCENE_COMMON =
@@ -78,7 +78,7 @@ const char *SCENE_BODY =
     "int corner(int i) { return i < 3 ? i : i - 2; }\n" /* 0 1 2, 1 2 3 */
     /* pos: in the clip's x and y (up is down), the depth less the near plane, the depth; edge: what of a picture is the polygon's; nrm, view: its
        normal (w: how long) and the view whose lights it takes, -1 where COL is its colour already */
-    "void scene(int id, out vec4 pos, out vec2 uv, out vec3 col, out float deep, out uvec4 tex, out uvec4 lim, out uint md, out vec2 mv, out vec4 edge, out vec4 nrm, out int view) {\n"
+    "void scene(int id, out vec4 pos, out vec2 uv, out vec3 col, out float deep, out uvec4 tex, out uvec4 lim, out uint md, out vec2 mv, out vec4 edge, out vec4 nrm, out int view, out vec3 at3) {\n"
     "    uvec2 e = LIST(s_arg.x + id / 6);\n"
     "    int q = int(e.x) * 3, in0 = int(e.y & 0xFFFFFFu), c = id % 6, i;\n"
     "    ivec4 m = ivec4(ROWS(in0));\n"
@@ -87,7 +87,7 @@ const char *SCENE_BODY =
     "    vec3 p[4];\n"
     "    pos = vec4(2.0, 2.0, 2.0, 1.0); uv = vec2(0.0, 0.0); col = vec3(0.0, 0.0, 0.0); deep = 1.0; mv = vec2(0.0, 0.0);\n"
     "    tex = uvec4(0u, 0u, 0u, 0u); lim = tex; md = 0u;\n"
-    "    edge = vec4(0.0, 0.0, 1.0, 1.0); nrm = vec4(0.0, 0.0, 0.0, 0.0); view = -1;\n"
+    "    edge = vec4(0.0, 0.0, 1.0, 1.0); nrm = vec4(0.0, 0.0, 0.0, 0.0); view = -1; at3 = vec3(0.0, 0.0, 0.0);\n"
     "    if (s_arg.y == 3) {\n" /* an edge of a wireframe: a thin quad, its ends square */
     "        int n = int(e.y >> 28 & 3u), f = n, t = (n + 1) % 3;\n"
     "        if (quad) { f = n == 2 ? 3 : n == 3 ? 2 : n; t = n == 0 ? 1 : n == 1 ? 3 : n == 2 ? 2 : 0; }\n"
@@ -133,6 +133,10 @@ const char *SCENE_BODY =
     "        vec3 n = normal(m, nth(a.zw, c));\n"
     "        col = floor(lights(m.z, n));\n"
     "        if ((s_arg.w & 2) != 0) { nrm = vec4(n, length(n)); view = m.z; }\n"
+    "        if ((s_arg.w & 24) != 0) {\n" /* from the camera, for what shines and the relief */
+    "            vec4 r0 = ROWS(m.z), r1 = ROWS(m.z + 1), r2 = ROWS(m.z + 2);\n"
+    "            at3 = world(m, nth(a.xy, c), s_back.x) + (r0.xyz * r0.w + r1.xyz * r1.w + r2.xyz * r2.w) / max(dot(r0.xyz, r0.xyz), 0.0001);\n"
+    "        }\n"
     "    } else if ((m.w & 4) != 0) {\n"
     "        col = ROWS(in0 + 2).xyz;\n"
     "    }\n"
@@ -143,6 +147,7 @@ const char *SCENE_BODY =
     "    if (s_look.x > 0.0) {\n"
     "        vec4 o = ROWS(int(at.z) + int(d.w & 65535u));\n"
     "        uv = o.xy + uv * o.zw;\n"
+    "        if ((s_arg.w & 4) != 0 && (d.y >> 16 & 255u) != 0u) md = 8u;\n"
     "        if ((s_arg.w & 1) != 0) edge = vec4(o.xy + lo * o.zw, o.xy + (hi + 1.0) * o.zw);\n"
     "        col = s_look.x < 1.5 ? min(col * 2.0 / 255.0, vec3(1.0, 1.0, 1.0)) : col / 255.0;\n"
     "        return;\n"
@@ -155,7 +160,7 @@ const char *SCENE_BODY =
     "}\n";
 
 /* A pixel of a model textured with an image: an atlas' (premultiplied), or a picture's with its smaller sizes. Each renderer has TEXTURE(uv),
-   GRAD(uv, dx, dy), LOAD(place), SIZE, and smooth3d, grad (an upscaler's picture is bigger: its texture's detail goes by that one) */
+   GRAD(uv, dx, dy), LOAD(place), SIZE, its other maps as RELIEF, SHINE and GLOW(uv, dx, dy), and smooth3d, grad (an upscaler's picture is bigger: its texture's detail goes by that one) */
 const char *SCENE_PIXEL =
     "vec4 picture(vec2 uv, vec4 edge) {\n"
     "    vec2 size = SIZE, dx = dFdx(uv) * grad, dy = dFdy(uv) * grad;\n"
@@ -167,12 +172,52 @@ const char *SCENE_PIXEL =
     "    vec4 far = GRAD(clamp(uv, min(edge.xy + in0, mid), max(edge.zw - in0, mid)), dx, dy);\n"
     "    return s_look.x > 2.5 ? mix(near, far, min(lod * 2.0, 1.0)) : far;\n"
     "}\n"
-    "vec4 image(vec2 uv, vec3 col, vec4 edge, vec4 nrm, int view) {\n"
+    /* the normal N (of length 1) leant by the relief T, which way the picture's sides run over the surface found from the pixels around */
+    "vec3 leant(vec3 n, vec3 t, vec3 p, vec2 uv) {\n"
+    "    vec3 p1 = dFdx(p), p2 = dFdy(p), a = cross(p2, n), b = cross(n, p1);\n"
+    "    vec2 u1 = dFdx(uv), u2 = dFdy(uv);\n"
+    "    vec3 s = a * u1.x + b * u2.x, r = a * u1.y + b * u2.y;\n"
+    "    float k = max(dot(s, s), dot(r, r));\n"
+    "    if (k <= 0.0) return n;\n"
+    "    k = (dot(p1, a) < 0.0 ? -1.0 : 1.0) / sqrt(k);\n"
+    "    return normalize(s * (k * t.x) - r * (k * t.y) + n * max(t.z, 0.05));\n" /* (its green is up, and the picture's rows go down) */
+    "}\n"
+    "vec4 image(vec2 uv, vec3 col, vec4 edge, vec4 nrm, int view, vec3 at3, uint md) {\n"
     "    vec4 c = s_look.x > 1.5 ? picture(uv, edge) : TEXTURE(uv);\n"
-    "    if (c.a < 0.5) return vec4(0.0, 0.0, 0.0, 0.0);\n"
+    "    vec3 more = vec3(0.0, 0.0, 0.0);\n"
+    /* a polygon that blends: what is half clear does, what isn't is drawn with the rest */
+    "    if (md == 0u ? c.a < 0.49 : s_arg.y == 1 ? c.a < 0.25 || c.a >= 0.75 : c.a < 0.75) return vec4(0.0, 0.0, 0.0, 0.0);\n"
+    "    if ((s_arg.w & 56) != 0) {\n"
+    "        vec2 size = SIZE, dx = dFdx(uv) * grad, dy = dFdy(uv) * grad;\n"
+    "        vec2 in0 = vec2(max(length(dx * size), 1.0), max(length(dy * size), 1.0));\n"
+    "        in0 = vec2(0.5, 0.5) * min(in0.x, in0.y) / size;\n"
+    "        vec2 mid = (edge.xy + edge.zw) * 0.5, at = clamp(uv, min(edge.xy + in0, mid), max(edge.zw - in0, mid));\n"
+    "        float len = 1.0;\n"
+    "        if (view >= 0 && nrm.w > 0.0 && (s_arg.w & 24) != 0) {\n"
+    "            vec3 n = normalize(nrm.xyz);\n"
+    "            if ((s_arg.w & 8) != 0) {\n"
+    "                vec3 t = RELIEF(at, dx, dy).xyz * 2.0 - 1.0;\n"
+    "                len = clamp(length(t), 0.01, 1.0);\n"
+    "                n = leant(n, t / len, at3, uv);\n"
+    "                nrm = vec4(n * 4096.0, 4096.0);\n"
+    "            }\n"
+    "            if ((s_arg.w & 16) != 0) {\n" /* the three lights' reflections, in their own colours; duller where a pixel takes in much relief (Toksvig) */
+    "                vec4 g = SHINE(at, dx, dy);\n"
+    "                float p = exp2(1.0 + g.y * 8.0), q = p * len / (len + p * (1.0 - len));\n"
+    "                vec3 eye = normalize(-at3);\n"
+    "                for (int i = 0; i < 3; i++) {\n"
+    "                    vec3 l = ROWS(view + 8 + i).xyz;\n"
+    "                    float m = length(l);\n"
+    "                    if (m > 0.0 && dot(n, l) > 0.0) more += ROWS(view + 11 + i).xyz * (m * 32.0 * pow(max(dot(n, normalize(l / m + eye)), 0.0001), q));\n"
+    "                }\n"
+    "                more *= g.x * (1.0 + q) / (1.0 + p);\n"
+    "            }\n"
+    "        }\n"
+    "        if ((s_arg.w & 32) != 0) more += GLOW(at, dx, dy).xyz;\n"
+    "    }\n"
     "    if (view >= 0) {\n"
     "        col = lights(view, nrm.xyz * (nrm.w / max(length(nrm.xyz), 1.0)));\n"
     "        col = s_look.x < 1.5 ? min(col * 2.0 / 255.0, vec3(1.0, 1.0, 1.0)) : col / 255.0;\n"
     "    }\n"
-    "    return vec4(s_look.x > 1.5 ? min(c.rgb * col * (255.0 / 128.0), vec3(1.0, 1.0, 1.0)) : c.rgb / c.a * col, 1.0);\n"
+    "    return vec4(s_look.x > 1.5 ? min(c.rgb * col * (255.0 / 128.0) + more, vec3(1.0, 1.0, 1.0)) : c.rgb / c.a * col, 1.0);\n"
     "}\n";

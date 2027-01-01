@@ -11,6 +11,9 @@ static const char *HEAD =
     "StructuredBuffer<float4> rows : register(t3);\n"
     "StructuredBuffer<uint2> list : register(t4);\n"
     "Texture2D atlas : register(t5);\n"
+    "Texture2D relief : register(t6);\n"
+    "Texture2D shine : register(t7);\n"
+    "Texture2D glow : register(t8);\n"
     "SamplerState smp : register(s0);\n"
     "SamplerState aniso : register(s1);\n"
     "cbuffer S : register(b1) { float4 s_place; int4 s_arg; float2 s_back; float2 s_look; };\n"
@@ -21,6 +24,9 @@ static const char *HEAD =
     "float2 atlas_size() { float w, h; atlas.GetDimensions(w, h); return float2(w, h); }\n"
     "#define TEXTURE(p) atlas.Sample(smp, p)\n"
     "#define GRAD(p, dx, dy) atlas.SampleGrad(aniso, p, dx, dy)\n"
+    "#define RELIEF(p, dx, dy) relief.SampleGrad(aniso, p, dx, dy)\n"
+    "#define SHINE(p, dx, dy) shine.SampleGrad(aniso, p, dx, dy)\n"
+    "#define GLOW(p, dx, dy) glow.SampleGrad(aniso, p, dx, dy)\n"
     "#define LOAD(p) atlas.Load(int3((int2)(p), 0))\n"
     "#define SIZE atlas_size()\n";
 
@@ -28,13 +34,13 @@ static const char *TAIL =
     "VO vs_scene(uint id : SV_VertexID) {\n"
     "    VO o;\n"
     "    float4 p; float z; float2 mv;\n"
-    "    scene((int)id, p, o.uv, o.col, z, o.t, o.lim, o.md, mv, o.edge, o.nrm, o.view);\n"
+    "    scene((int)id, p, o.uv, o.col, z, o.t, o.lim, o.md, mv, o.edge, o.nrm, o.view, o.at);\n"
     "    o.tw = uint4(0, 0, 0, 0); o.vw = z; o.deep = z > 0.0 ? 1u : 0u; o.mv = mv * scale;\n"
     "    o.p = float4(p.x + jit.x * p.w, -p.y + jit.y * p.w, p.z, p.w);\n" /* (clip y runs up) */
     "    return o;\n"
     "}\n"
     "float4 ps_img(VO i) : SV_Target {\n"
-    "    float4 c = image(i.uv, i.col, i.edge, i.nrm, i.view);\n"
+    "    float4 c = image(i.uv, i.col, i.edge, i.nrm, i.view, i.at, i.md);\n"
     "    if (c.a == 0.0) discard;\n"
     "    float3 r = c.rgb;\n"
     "    if (fog.a > 0.0) r = lerp(r, fog.rgb / 31.0, fog.a * smoothstep(fogz.x, fogz.y, i.vw));\n"
@@ -47,7 +53,7 @@ static const char *TAIL =
     "    return o;\n"
     "}\n";
 
-enum { P_OPAQUE, P_BLEND, P_SHADOW = P_BLEND + 4, P_WIRE, P_IMAGE, P_N };
+enum { P_OPAQUE, P_BLEND, P_SHADOW = P_BLEND + 4, P_WIRE, P_IMAGE, P_IMAGE_BLEND, P_N = P_IMAGE_BLEND + 4 };
 static ID3D12RootSignature *s_root;
 static ID3D12PipelineState *s_pso[P_N];
 static int s_ok;
@@ -66,7 +72,7 @@ static ID3D12PipelineState *pso(int k, ID3DBlob *vs, ID3DBlob *ps) {
     d.VS.pShaderBytecode = ID3D10Blob_GetBufferPointer(vs), d.VS.BytecodeLength = ID3D10Blob_GetBufferSize(vs);
     d.PS.pShaderBytecode = ID3D10Blob_GetBufferPointer(ps), d.PS.BytecodeLength = ID3D10Blob_GetBufferSize(ps);
     d.RasterizerState.FillMode = D3D12_FILL_MODE_SOLID, d.RasterizerState.CullMode = D3D12_CULL_MODE_NONE, d.RasterizerState.DepthClipEnable = TRUE;
-    dx_blend_of(b, k >= P_BLEND && k < P_SHADOW ? k - P_BLEND : -1);
+    dx_blend_of(b, k >= P_BLEND && k < P_SHADOW ? k - P_BLEND : k >= P_IMAGE_BLEND ? k - P_IMAGE_BLEND : -1);
     if (k == P_SHADOW) { /* as dx_mask_pso: the largest of what overlaps */
         b->BlendEnable = TRUE, b->SrcBlend = b->DestBlend = b->SrcBlendAlpha = b->DestBlendAlpha = D3D12_BLEND_ONE, b->BlendOp = b->BlendOpAlpha = D3D12_BLEND_OP_MAX;
     }
@@ -89,8 +95,8 @@ static ID3D12PipelineState *pso(int k, ID3DBlob *vs, ID3DBlob *ps) {
 
 /* All it needs, made at start */
 void dx_scene_warm(void) {
-    D3D12_DESCRIPTOR_RANGE range[2] = {{D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 0, 0, 0}, {D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 5, 0, 0}};
-    D3D12_ROOT_PARAMETER rp[8] = {0};
+    D3D12_DESCRIPTOR_RANGE range[3] = {{D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 0, 0, 0}, {D3D12_DESCRIPTOR_RANGE_TYPE_SRV, 1, 5, 0, 0}, {D3D12_DESCRIPTOR_RANGE_TYPE_SRV, SP_MAPS - 1, 6, 0, 0}};
+    D3D12_ROOT_PARAMETER rp[9] = {0};
     D3D12_STATIC_SAMPLER_DESC ss[2] = {{0}};
     D3D12_ROOT_SIGNATURE_DESC rsd = {0};
     ID3DBlob *vs = NULL, *ps = NULL, *pi = NULL, *pm = NULL; /* PS: without the motion, for the shadows */
@@ -106,17 +112,22 @@ void dx_scene_warm(void) {
     for (i = 4; i < 8; i++) {
         rp[i].ParameterType = D3D12_ROOT_PARAMETER_TYPE_SRV, rp[i].Descriptor.ShaderRegister = (UINT)i - 3, rp[i].ShaderVisibility = i == 6 ? D3D12_SHADER_VISIBILITY_ALL : D3D12_SHADER_VISIBILITY_VERTEX; /* (the rows: the pixels' light) */
     }
+    rp[8].ParameterType = D3D12_ROOT_PARAMETER_TYPE_DESCRIPTOR_TABLE, rp[8].DescriptorTable.NumDescriptorRanges = 1; /* a picture's other maps */
+    rp[8].DescriptorTable.pDescriptorRanges = &range[2], rp[8].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL;
+    for (i = 0; i < MAX_PIC * SP_MAPS; i++) {
+        dx_pic_slot(i, NULL, 1);
+    }
     for (i = 0; i < 2; i++) {
         ss[i].Filter = i == 0 ? D3D12_FILTER_MIN_MAG_MIP_LINEAR : D3D12_FILTER_ANISOTROPIC, ss[i].MaxAnisotropy = 8, ss[i].ShaderRegister = (UINT)i;
         ss[i].AddressU = ss[i].AddressV = ss[i].AddressW = D3D12_TEXTURE_ADDRESS_MODE_CLAMP;
         ss[i].ShaderVisibility = D3D12_SHADER_VISIBILITY_PIXEL, ss[i].MaxLOD = D3D12_FLOAT32_MAX;
     }
-    rsd.NumParameters = 8, rsd.pParameters = rp, rsd.NumStaticSamplers = 2, rsd.pStaticSamplers = ss;
+    rsd.NumParameters = 9, rsd.pParameters = rp, rsd.NumStaticSamplers = 2, rsd.pStaticSamplers = ss;
     if ((s_root = dx_root(&rsd)) != NULL && SDL_asprintf(&src, "%s%s%s%s%s%s", HEAD, SCENE_COMMON, MAIN_HLSL, SCENE_BODY, SCENE_PIXEL, TAIL) > 0 && dx_compile(src, "vs_scene", "vs_5_0", &vs) &&
         dx_compile(src, DXS.data_motion ? "psm_img" : "ps_img", "ps_5_0", &pi) && dx_compile(src, "ps", "ps_5_0", &ps) && (!DXS.data_motion || dx_compile(src, "psm", "ps_5_0", &pm))) {
         s_ok = 1;
         for (i = 0; i < P_N; i++) {
-            s_pso[i] = pso(i, vs, i == P_IMAGE ? pi : i == P_SHADOW || pm == NULL ? ps : pm);
+            s_pso[i] = pso(i, vs, i >= P_IMAGE ? pi : i == P_SHADOW || pm == NULL ? ps : pm);
             s_ok &= s_pso[i] != NULL;
         }
     }
@@ -161,7 +172,7 @@ void dx_scene(const SceneData *data, const SceneDraw *d) {
     D3D12_GPU_DESCRIPTOR_HANDLE g = ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapStart(DXS.srv_heap), a = g;
     D3D12_GPU_VIRTUAL_ADDRESS ring;
     Consts k = {{VRAM_W, VRAM_H}, {0, 0}, {0, 0, 0, 0}, {0, 0}, (float)s, 1, 0, g_true_color, g_smooth_3d, 1};
-    struct { float place[4]; int arg[4]; float back[2], look[2]; } v = {{0}, {d->first, d->kind, d->dither, g_pixel_light ? 2 : 0}, {d->k, d->was}, {0, SDL_max(0.4f, 1.0f / (float)SDL_max(s, 1))}};
+    struct { float place[4]; int arg[4]; float back[2], look[2]; } v = {{0}, {d->first, d->kind, d->dither, scene_arg(d)}, {d->k, d->was}, {0, SDL_max(0.4f, 1.0f / (float)SDL_max(s, 1))}};
 
     if (s == 0 || !s_ok || d->n <= 0 || sc.right <= sc.left || sc.bottom <= sc.top || DXS.depth.r == NULL || (d->kind == SD_SHADOW && DXS.mask.r == NULL)) {
         return;
@@ -211,13 +222,15 @@ void dx_scene(const SceneData *data, const SceneDraw *d) {
     ID3D12GraphicsCommandList_RSSetViewports(DXS.list, 1, &vp);
     ID3D12GraphicsCommandList_RSSetScissorRects(DXS.list, 1, &sc);
     ID3D12GraphicsCommandList_SetGraphicsRootSignature(DXS.list, s_root);
-    ID3D12GraphicsCommandList_SetPipelineState(DXS.list, s_pso[d->kind == SD_SHADOW ? P_SHADOW : d->kind == SD_WIRE ? P_WIRE : d->kind == SD_BLEND ? P_BLEND + d->semi : slot != S_VRAM ? P_IMAGE : P_OPAQUE]);
+    ID3D12GraphicsCommandList_SetPipelineState(DXS.list, s_pso[d->kind == SD_SHADOW ? P_SHADOW : d->kind == SD_WIRE ? P_WIRE : d->kind == SD_BLEND ? (slot != S_VRAM ? P_IMAGE_BLEND : P_BLEND) + d->semi : slot != S_VRAM ? P_IMAGE : P_OPAQUE]);
     ID3D12GraphicsCommandList_OMSetBlendFactor(DXS.list, d->semi == 0 ? half : quarter);
     g.ptr += (UINT64)S_VRAM * DXS.srv_inc, a.ptr += (UINT64)slot * DXS.srv_inc;
     ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable(DXS.list, 0, g);
     ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(DXS.list, 1, 16, &k, 0);
     ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable(DXS.list, 2, a);
     ID3D12GraphicsCommandList_SetGraphicsRoot32BitConstants(DXS.list, 3, 12, &v, 0);
+    a = ID3D12DescriptorHeap_GetGPUDescriptorHandleForHeapStart(DXS.srv_heap), a.ptr += (UINT64)((d->pic != NULL ? slot : PIC_SLOT) + 1) * DXS.srv_inc;
+    ID3D12GraphicsCommandList_SetGraphicsRootDescriptorTable(DXS.list, 8, a);
     ring = ID3D12Resource_GetGPUVirtualAddress(DXS.ring_res);
     ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(DXS.list, 4, ID3D12Resource_GetGPUVirtualAddress(s_buf[0].r));
     ID3D12GraphicsCommandList_SetGraphicsRootShaderResourceView(DXS.list, 5, ID3D12Resource_GetGPUVirtualAddress(s_buf[1].r));

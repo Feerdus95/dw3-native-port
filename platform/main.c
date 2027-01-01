@@ -6,6 +6,7 @@
 #include <stdlib.h>
 #include "platform.h"
 #include "launch_slots.h"
+#include "model_pics.h"
 #include "ui_game.h"
 #include "rando.h"
 #include "../include/native.h"
@@ -203,7 +204,7 @@ static void ui_print_line(const char *s) {
 }
 
 /* --check-mods: what the loader makes of each folder of data/mods/digimon, as the game and the launcher get it from native_mods_report,
-   then the script, species and equipment mods. The exit code is how many were rejected */
+   then the script, species and equipment mods, and the models' textures. The exit code is how many were rejected */
 static int check_mods_cli(void) {
     static const char *const STATUS[] = {"loaded", "disabled", "REJECTED", "skipped"};
     int n, dropped, bad = 0;
@@ -230,6 +231,7 @@ static int check_mods_cli(void) {
     bad += native_scripts_check();
     bad += native_species_check();
     bad += native_equipment_load(1);
+    bad += native_model_pics_load(1);
     fflush(stdout);
     return bad;
 }
@@ -294,6 +296,12 @@ int main(int argc, char **argv) {
         int n = native_export_sprites(argc == 3 ? argv[2] : NULL);
 
         printf("%d sheets in %s/sprite_sheets\n", n, data_dir());
+        return n == 0;
+    }
+    if ((argc == 2 || argc == 3) && SDL_strcmp(argv[1], "--export-models") == 0) {
+        int n = native_export_models(argc == 3 ? argv[2] : NULL);
+
+        printf("%d models in %s/model_sheets\n", n, data_dir());
         return n == 0;
     }
     if (argc == 2 && SDL_strcmp(argv[1], "--dump-equipment") == 0) { /* the disc's weapons, armour and accessories, as an equipment mod */
@@ -408,7 +416,8 @@ int main(int argc, char **argv) {
             g_res_scale = SDL_min(s_scale, 4);
         }
     }
-    perf_mark("the custom models and the postcards");
+    native_model_pics_load(0); /* (over the models as they are now: its own are made already) */
+    perf_mark("the custom models, their textures and the postcards");
     if (!load_boot_image() || !video_init(s_scale, s_fullscreen)) {
         return 1;
     }

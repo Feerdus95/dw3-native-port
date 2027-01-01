@@ -1,16 +1,17 @@
---- a/include/battle/battle_mode/model.h
-+++ b/include/battle/battle_mode/model.h
-@@ -35,6 +35,9 @@
+--- a/include/battle/battle_mode/model.h	2027-01-01 13:05:43.081250500 -0300
++++ b/include/battle/battle_mode/model.h	2027-01-01 13:05:39.126377900 -0300
+@@ -35,6 +35,10 @@
      /* 0x84 */ MATRIX matrix;
      /* 0xA4 */ void (*draw)(struct Mesh *mesh, s32 layerId, MATRIX *matrix);
      /* 0xA8 */ void (*drawWireframe)(struct Mesh *mesh, s32 layerId, MATRIX *matrix);
 +#ifdef NATIVE
++    s32 nativePic; /* its model's file when a mod has a picture for it (platform/model_pics.c) */
 +    s32 nativeShadow; /* a fighter's: it casts a shadow (native.h's g_battle_shadows) */
 +#endif
  } Mesh;
  
  /* A Mesh's drawing state while its drawer (FIGHTSTG_drawMesh) walks its command
-@@ -152,13 +155,27 @@
+@@ -152,13 +156,28 @@
      /* 0x0098 */ s32 blend; /* how far, in 4096ths */
      /* 0x009C */ s32 toIdle; /* the motion ends in the idle motion */
      /* 0x00A0 */ s32 keyframeCount;
@@ -32,13 +33,14 @@
      /* 0x262C */ void (*setColor)(); /* (model, mode, color): its meshes' */
      /* 0x2630 */ void (*setBoneNoBoundsCheck)();
 +#ifdef NATIVE
++    s32 nativePic; /* as its meshes have it */
 +    s32 nativeTint; /* an effect's (EffectModel): 0 its file's colours */
 +    s32 nativeSize; /* of each bone's mesh, 0x1000 its file's */
 +#endif
  } Model;
  
  /* A battle effect that is a model (FIGHTSTG_startEffectModel): FIGHTSTG_effectModels lists
-@@ -180,6 +197,11 @@
+@@ -180,6 +199,11 @@
      /* 0x64 */ SVECTOR rot;
      /* 0x6C */ Vec2 texPos;
      /* 0x74 */ ModelControl control;
@@ -50,7 +52,7 @@
  } EffectModel;
  
  /* The fighters' file, which FIGHTSTG_fighterCache.funcs reads */
-@@ -319,6 +341,9 @@
+@@ -319,6 +343,9 @@
      /* 0x060 */ FacePart parts[16];
      /* 0x1A0 */ s32 blinkTimer;
      /* 0x1A4 */ s32 time;
@@ -60,7 +62,7 @@
  } Face;
  
  /* The jump heights and speeds (t per frame) of the Jump kinds 1-6 */
-@@ -401,6 +426,9 @@
+@@ -401,6 +428,9 @@
  void FIGHTSTG_updateEffectModel(EffectModel *task, Model **children);
  s32 FIGHTSTG_getEffectModelFile(s32 id);
  EffectModel *FIGHTSTG_startEffectModel(s32 id, SVECTOR *pos, SVECTOR *rot);

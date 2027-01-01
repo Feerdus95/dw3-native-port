@@ -1,17 +1,24 @@
---- a/src/battle/battle_mode/face.c	2026-12-31 17:47:43.678360800 -0300
-+++ b/src/battle/battle_mode/face.c	2026-12-31 17:47:39.924484700 -0300
-@@ -2,6 +2,10 @@
+--- a/src/battle/battle_mode/face.c	2027-01-01 13:06:06.762359900 -0300
++++ b/src/battle/battle_mode/face.c	2027-01-01 13:06:02.854996000 -0300
+@@ -2,6 +2,17 @@
  
  #include "battle/battle_mode.h"
  
 +#ifdef NATIVE
-+extern void native_face_hires_stamp(Model *model, s32 sx, s32 sy, s32 dx, s32 dy);
++extern void native_face_hires_stamp(Model *model, s32 sx, s32 sy, s32 dx, s32 dy, s32 w, s32 h);
++
++/* FIGHTSTG_moveFacePart in the model's picture of the port's own, if it has one */
++static void nativeFacePart(Face *task, s32 i, s32 frame) {
++    FaceRect *r = &task->parts[i].rect;
++
++    native_face_hires_stamp(task->model, r->frames[frame][0], r->frames[frame][1], r->x, r->y, r->w, r->h);
++}
 +#endif
 +
  /* The eyes' frame for the model's motion: 2 (closed) for motions 4 to 11, 1
     for 2, else 0 (open) */
  s32 FIGHTSTG_getEyesFrame(Face *task) {
-@@ -45,6 +49,9 @@
+@@ -45,6 +56,9 @@
      u_long *ot;
      DR_MOVE *prim;
      s32 eyes;
@@ -21,7 +28,7 @@
      s32 frame;
      s32 i;
  
-@@ -59,10 +66,18 @@
+@@ -59,10 +73,18 @@
          break;
      case TASK_RUN:
          eyes = FIGHTSTG_getEyesFrame(task);
@@ -41,7 +48,7 @@
                  /* fallthrough */
              default:
                  eyes = 0;
-@@ -85,6 +100,11 @@
+@@ -85,6 +107,11 @@
          } else {
              task->blinkTimer = 0;
          }
@@ -53,27 +60,27 @@
          task->time += FIGHTSTG_battle.frames;
          frame = task->time % 18 / 6;
          layer = GFX.funcs.getLayer(SCREEN_LAYER);
-@@ -94,6 +114,9 @@
+@@ -94,6 +121,9 @@
              if (task->parts[i].used && task->parts[i].frame != eyes) {
                  task->parts[i].frame = eyes;
                  FIGHTSTG_moveFacePart(task, prim, i, eyes);
 +#ifdef NATIVE
-+                native_face_hires_stamp(task->model, task->parts[i].rect.frames[eyes][0], task->parts[i].rect.frames[eyes][1], task->parts[i].rect.x, task->parts[i].rect.y);
++                nativeFacePart(task, i, eyes);
 +#endif
                  addPrim(ot, prim);
                  prim++;
              }
-@@ -102,6 +125,9 @@
+@@ -102,6 +132,9 @@
              if (task->parts[i].used && task->parts[i].frame != frame) {
                  task->parts[i].frame = frame;
                  FIGHTSTG_moveFacePart(task, prim, i, frame);
 +#ifdef NATIVE
-+                native_face_hires_stamp(task->model, task->parts[i].rect.frames[frame][0], task->parts[i].rect.frames[frame][1], task->parts[i].rect.x, task->parts[i].rect.y);
++                nativeFacePart(task, i, frame);
 +#endif
                  addPrim(ot, prim);
                  prim++;
              }
-@@ -127,6 +153,9 @@
+@@ -127,6 +160,9 @@
      task = createTask(FIGHTSTG_updateFace, sizeof(Face), 0);
      task->model = model;
      task->texPos = model->texPos;
@@ -83,10 +90,13 @@
      rects = FIGHTSTG_fighterCache.getFace(fighter);
      for (i = 0; i < 16; i++) {
          task->parts[i].used = 0;
-@@ -142,4 +171,4 @@
+@@ -139,6 +175,9 @@
+             task->parts[i].rect = rects[i];
+             task->parts[i].used = 1;
+             task->partCount++;
++#ifdef NATIVE
++            nativeFacePart(task, i, 0); /* (a picture that was here before may have it as it was left) */
++#endif
          }
      }
      return task;
--}
-+}
-\ No newline at end of file

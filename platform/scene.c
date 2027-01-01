@@ -12,6 +12,7 @@
 #include <SDL3/SDL.h>
 #include "platform.h"
 #include "scene.h"
+#include "model_pics.h"
 #include "gfx.h"
 #include "tween.h"
 #include "gpu_int.h"
@@ -287,8 +288,16 @@ int native_scene_start(void) {
 
 void scene_reset(void) {
     tables_reset();
+    model_pics_reset();
     s_nnode = s_nshade = s_nwire = s_any = 0;
     s_fr[0].serial = s_fr[1].serial = 0;
+}
+
+int scene_arg(const SceneDraw *d) {
+    const ScenePic *p = d->pic;
+    int a = p == NULL ? 0 : (p->page ? SA_EDGE : 0) | (p->own ? SA_OWN : 0) | (p->px[SP_NORMAL] != NULL ? SA_NORMAL : 0) | (p->px[SP_SHINE] != NULL ? SA_SHINE : 0) | (p->px[SP_GLOW] != NULL ? SA_GLOW : 0);
+
+    return a | (g_pixel_light || (a & (SA_NORMAL | SA_SHINE)) ? SA_LIGHT : 0);
 }
 
 void native_scene_new(const NativeSceneMesh *m) {
@@ -526,20 +535,28 @@ int native_scene_mesh(const NativeSceneMesh *m, const void *key, int shift) {
         const SceneTex *t = &o->tex[i];
         int tx = (m->x + t->dx) >> 6 & 15, ty = m->y & 256, cx = (m->x + t->cx) >> 4 & 63, cy = (m->y + t->cy) & 511;
 
-        if (g_f3d_tag || m->hires >= 0) {
+        if (g_f3d_tag || m->hires >= 0 || m->pic != 0) {
             SDL_Surface *const *img = NULL;
-            ScenePic *pic = NULL;
+            ScenePic *pic = m->pic != 0 && (m->hires >= 0 || (t->dx == 0 && t->tp == 0)) ? model_pic(m->pic, m->x, m->y, t->cx, t->cy) : NULL;
             unsigned *tex = NULL;
             float off[4] = {0, 0, 0, 0};
 
             if (m->hires >= 0) {
-                if ((pic = f3d_scene_hires(m->hires)) != NULL) {
-                    off[2] = 1.0f / (float)pic->w, off[3] = 1.0f / (float)pic->h;
+                const ScenePic *atlas = f3d_scene_hires(m->hires); /* its texels are the atlas', whatever it is drawn with */
+
+                if (atlas != NULL) {
+                    pic = pic != NULL ? pic : f3d_scene_hires(m->hires);
+                    off[2] = 1.0f / (float)atlas->w, off[3] = 1.0f / (float)atlas->h;
                 }
+            } else if (pic != NULL) {
+                off[2] = off[3] = 1 / 256.0f;
+            } else if (!g_f3d_tag) { /* one of its textures that the picture hasn't */
+                reads(tx * 64, ty, 64 << (t->tp > 2 ? 2 : t->tp), 256);
+                reads(cx * 16, cy, t->tp == 0 ? 16 : 256, 1);
             } else {
                 img = f3d_scene_page(tx | ty >> 4 | t->tp << 7, cx | cy << 6, &tex, off);
             }
-            if ((img == NULL && pic == NULL) || (grp[i] = group_of(img, tex, pic)) < 0 || (r = rows(1)) == NULL) {
+            if ((img == NULL && pic == NULL && (g_f3d_tag || m->hires >= 0)) || (grp[i] = group_of(img, tex, pic)) < 0 || (r = rows(1)) == NULL) {
                 return 0;
             }
             tr = i == 0 ? s_f->nrow - 1 : tr;
@@ -698,7 +715,7 @@ int native_scene_mesh(const NativeSceneMesh *m, const void *key, int shift) {
         bucket = g_f3d_tag ? (int)((d != NULL ? (a[2] + b[2] + c[2] + d[2]) / 4 : (a[2] + b[2] + c[2]) / 3) - v[2][3]) + 2048 : d != NULL ? (z[0] + z[1] + z[2] + z[3]) * 0x100 >> 12 : (z[0] + z[1] + z[2]) * 0x155 >> 12;
         bucket = SDL_clamp(bucket, 0, (1 << shift) - 1);
         x = &s_node[s_nnode];
-        x->poly = (uint32_t)i, x->group = (uint8_t)grp[q->skin], x->abr = s_group[x->group].img == NULL && s_group[x->group].pic == NULL ? q->abr : 0;
+        x->poly = (uint32_t)i, x->group = (uint8_t)grp[q->skin], x->abr = s_group[x->group].img == NULL && (s_group[x->group].pic == NULL || s_group[x->group].pic->own) ? q->abr : 0;
         x->inst = (uint32_t)ir | ((a[3] + b[3] + c[3] + (d != NULL ? d[3] : 1)) == 4 ? SL_FAR : 0u);
         x->next = s_head[bucket], s_head[bucket] = s_nnode++;
         if (q->abr == 0 && !(x->inst & SL_FAR)) {
@@ -789,11 +806,11 @@ void native_scene_flush(unsigned *ot, int shift, int actor, void *primp, const v
             if (s_node[i].abr == 0) {
                 continue;
             }
-            if (d == NULL || d->semi != s_node[i].abr - 1) {
+            if (d == NULL || d->semi != s_node[i].abr - 1 || d->pic != s_group[s_node[i].group].pic) {
                 if ((d = new_draw(SD_BLEND)) == NULL) {
                     break;
                 }
-                d->semi = s_node[i].abr - 1, d->nread = s_f->nread - s_read0;
+                d->semi = s_node[i].abr - 1, d->pic = s_group[s_node[i].group].pic, d->nread = d->pic == NULL ? s_f->nread - s_read0 : 0;
             }
             put_list(&s_node[i].poly), d->n++, blends--;
             runb = b;

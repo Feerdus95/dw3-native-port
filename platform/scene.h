@@ -14,10 +14,12 @@ typedef struct {
     int w, h, levels;
     int sharp;             /* seen from near, its texels are blocks */
     uint8_t *px[SP_MAPS];  /* RGBA; NULL: it hasn't that one */
-    unsigned tex;          /* the renderer's: its place on the card */
+    int own, page;         /* a mod's (model_pics.c): its polygons blend as the game's do; and it is a page of the game's, by its texels */
+    unsigned tex[SP_MAPS]; /* the renderer's: their places on the card */
     int stale, box[4];     /* the card has to be given all of it, or this much: x0, y0 to x1, y1 */
 } ScenePic;
 void scene_pic_size(ScenePic *p, int w, int h);
+uint8_t *scene_pic_room(ScenePic *p, int map); /* where a map goes, with its levels; NULL: no memory */
 int scene_pic_set(ScenePic *p, int map, const void *rgba);
 void scene_pic_stamp(ScenePic *p, int sx, int sy, int dx, int dy, int w, int h);
 size_t scene_pic_bytes(const ScenePic *p); /* of a map, with its levels */
@@ -110,6 +112,13 @@ int scene_moved(float *mean, int *whip); /* the camera's cut in the frame drawn 
 void scene_entry(const uint32_t *p); /* DrawOTag's: the table's walk is at P (g_flat_z) */
 void scene_table_end(void);
 extern float g_flat_z;       /* what depth the 2D packets have here, among the models of their table: 0 for none */
+#define SA_EDGE 1   /* the shaders' s_arg.w: the picture is a page of the game's: kept inside each polygon's texels */
+#define SA_LIGHT 2  /* the pixels work out the light */
+#define SA_OWN 4    /* a mod's picture: a polygon that blends does it where the picture is half clear */
+#define SA_NORMAL 8 /* and its other maps, 8 << (map - 1) */
+#define SA_SHINE 16
+#define SA_GLOW 32
+int scene_arg(const SceneDraw *d); /* what D has of them */
 extern const char *SCENE_COMMON, *SCENE_BODY, *SCENE_PIXEL; /* the shaders, in what GLSL and HLSL have alike: both kinds', the vertices', the pixels' */
 const SceneData *scene_data(unsigned serial); /* NULL: gone */
 SceneMesh *scene_convert(const int16_t *vertices, const int16_t *normals, const uint8_t *commands, const uint16_t *uv16, const char **why);

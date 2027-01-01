@@ -10,6 +10,9 @@
   skins keep smaller sizes of themselves (`smooth_3d`). Seen from near nothing changes
 - **Added**: the 3D models are lit at each pixel, not between a polygon's corners (`pixel_light`, Light at each pixel under Graphics; 0 is the
   PlayStation's). The same three lights and the same colours, going round a body smoothly
+- **Added**: fight models with PNG textures, at up to 8 times the disc's size and with materials: relief, shine and light of its own.
+  `dw2003.exe --export-models` writes every fight model's texture as a PNG with its `model.json`; repaint it and put the folder in
+  `data/mods/models`. The model stays the disc's or a mod's, its blinks included, and nothing of it takes the game's memory
 - **Changed**: the game's memory no longer has to sit in the first 16 MB, a limit of the PlayStation's graphics chip: what is drawn is now
   reached up to 64 MB. Nothing looks or plays differently; it is room for the mods and features to come
 - **Changed**: Battle rules apply the moment they change in the menu, in the middle of a fight too. Turns already queued keep their

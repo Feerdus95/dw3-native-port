@@ -26,6 +26,7 @@ int disk_seeks(const char *dir) { return 0; }
 int ds_ready(int buffered) { return 0; }
 int ds_start(const char *path, long long offset, unsigned bytes, void *dst) { return 0; }
 int ds_wait(void) { return 0; }
+void model_pics_want(int fid) { (void)fid; }
 
 #include "files.c"
 

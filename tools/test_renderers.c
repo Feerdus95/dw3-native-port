@@ -72,6 +72,37 @@ void gte_scene_view(float r[SV_ROWS][4]) {
 int tween_on(void) { return 0; }
 float tween_step(void) { return 1; }
 
+/* a mod's picture (platform/model_pics.c): the page of VRAM the box has, as --export-models writes it, and the maps of the case being drawn */
+static ScenePic s_page;
+static int s_relief; /* 0 none, 1 flat and dull, 2 leant to its right, 3 leant up, 4 bumps that shine and a glow */
+void model_pics_reset(void) {}
+ScenePic *model_pic(int fid, int x, int y, int cx, int cy) {
+    static uint8_t px[256 * 256][4], map[3][256 * 256][4];
+    int i, k;
+
+    (void)fid, (void)x, (void)y, (void)cx, (void)cy;
+    if (s_page.own && s_page.px[SP_COLOR] != NULL && (s_page.px[SP_NORMAL] != NULL) == (s_relief != 0) && !s_page.sharp) {
+        return &s_page;
+    }
+    scene_pic_size(&s_page, 256, 256);
+    for (i = 0; i < 256 * 256; i++) {
+        uint16_t c = g_vram[240 * VRAM_W + 512 + (g_vram[(i >> 8) * VRAM_W + 512 + ((i & 255) >> 2)] >> (i & 3) * 4 & 15)];
+        int u = i & 255, v = i >> 8, a = 128 + (s_relief == 2 ? 64 : s_relief == 4 ? (u & 7) * 16 - 56 : 0), b = 128 + (s_relief == 3 ? 64 : s_relief == 4 ? (v & 7) * 16 - 56 : 0);
+        uint8_t m[3][4] = {{(uint8_t)a, (uint8_t)b, 238, 255}, {s_relief == 4 ? 255 : 0, 120, 0, 255}, {s_relief == 4 && u < 20 ? 200 : 0, 0, 0, 255}};
+
+        px[i][0] = (uint8_t)((c & 31) * 255 / 31), px[i][1] = (uint8_t)((c >> 5 & 31) * 255 / 31), px[i][2] = (uint8_t)((c >> 10 & 31) * 255 / 31), px[i][3] = c == 0 ? 0 : c >> 15 ? 128 : 255;
+        for (k = 0; k < 3; k++) {
+            SDL_memcpy(map[k][i], m[k], 4);
+        }
+    }
+    scene_pic_set(&s_page, SP_COLOR, px);
+    for (k = 0; k < 3 && s_relief != 0; k++) {
+        scene_pic_set(&s_page, SP_NORMAL + k, map[k]);
+    }
+    s_page.own = s_page.page = 1;
+    return &s_page;
+}
+
 static SDL_Surface *s_img, *s_white, *s_menu;
 static ScenePic s_hires;
 static int s_hires_dirty;
@@ -150,8 +181,8 @@ static const UiDrawList *ui_list(void) {
     return &l;
 }
 
-enum { SC_TRI, SC_INST, SC_FIXED, SC_MODEL, SC_PART, SC_LEAF, SC_HIDDEN, SC_TRODDEN, SC_FOG, SC_FIELD, SC_FREED, SC_KEPT, SC_UI, SC_TILE, SC_SEAM, SC_SCENE, SC_WIRE, SC_SKIN, SC_FLAT, SC_LIT, SC_SKINLIT, SC_BLINK, SC_N };
-static const char *const NAMES[SC_N] = {"triangles", "billboards", "flat", "model", "particles", "leaves", "hidden", "trodden", "fog", "field", "freed", "kept", "interface", "tile", "seam", "tables", "wire", "skin", "depth of 2D", "light by pixel", "skin's light by pixel", "blink"};
+enum { SC_TRI, SC_INST, SC_FIXED, SC_MODEL, SC_PART, SC_LEAF, SC_HIDDEN, SC_TRODDEN, SC_FOG, SC_FIELD, SC_FREED, SC_KEPT, SC_UI, SC_TILE, SC_SEAM, SC_SCENE, SC_WIRE, SC_SKIN, SC_FLAT, SC_LIT, SC_SKINLIT, SC_BLINK, SC_PAGE, SC_PLAIN, SC_FLATMAP, SC_RIGHT, SC_UP, SC_BUMPS, SC_N };
+static const char *const NAMES[SC_N] = {"triangles", "billboards", "flat", "model", "particles", "leaves", "hidden", "trodden", "fog", "field", "freed", "kept", "interface", "tile", "seam", "tables", "wire", "skin", "depth of 2D", "light by pixel", "skin's light by pixel", "blink", "picture", "picture alone", "flat relief", "leant right", "leant up", "bumps"};
 static int s_look;
 
 /* Models through platform/scene.c as the game hands them over: a box under the lights with a texture of VRAM and its shadow, and a pane of
@@ -205,7 +236,7 @@ static void tables(const struct Gfx *g, int sc) {
         }
     }
     *c = 0xFF;
-    m.shadow = sc == SC_SCENE, m.wire = sc == SC_WIRE;
+    m.shadow = sc == SC_SCENE, m.pic = s_relief >= 0, m.wire = sc == SC_WIRE;
     if (sc == SC_SKIN) {
         m.bones = (void *)bones, m.count = 2, m.uv = uv, m.hires = 0;
     }
@@ -247,10 +278,12 @@ static void scene(const struct Gfx *g, int sc) {
     }
     if (sc >= SC_SCENE) {
         g_pixel_light = sc == SC_LIT || sc == SC_SKINLIT;
+        s_relief = sc >= SC_PLAIN ? sc - SC_PLAIN : sc == SC_PAGE ? 0 : -1;
+        s_page.sharp = s_look == 0; /* (made again) */
         if (sc == SC_BLINK && s_look == 1) { /* (on the card already: it is given the block alone) */
             scene_pic_stamp(&s_hires, 0, 0, 20, 20, 24, 30);
         }
-        tables(g, sc == SC_LIT ? SC_SCENE : sc == SC_SKINLIT || sc == SC_BLINK ? SC_SKIN : sc);
+        tables(g, sc == SC_LIT || sc == SC_PAGE ? SC_SCENE : sc >= SC_PLAIN ? SC_PLAIN : sc == SC_SKINLIT || sc == SC_BLINK ? SC_SKIN : sc);
         g_pixel_light = 0;
         return;
     }
@@ -424,7 +457,8 @@ static int draw_all(const struct Gfx *g, int which) {
     SDL_Window *w = SDL_CreateWindow(g->name, 640, 480, g->window_flags() | SDL_WINDOW_BORDERLESS | SDL_WINDOW_HIDDEN);
     int sc, i;
 
-    s_now = g, s_hires.tex = 0, s_hires_dirty = 1;
+    s_now = g, s_hires_dirty = 1;
+    SDL_memset(s_hires.tex, 0, sizeof s_hires.tex), SDL_memset(s_page.tex, 0, sizeof s_page.tex);
     if (w == NULL || !g->init(w)) {
         printf("%s: not here: %s\n", g->name, SDL_GetError());
         return 0;
@@ -507,17 +541,25 @@ int main(int argc, char **argv) {
             SDL_snprintf(path, sizeof path, "%s/%s_dx.png", dir ? dir : ".", NAMES[sc]), SDL_SavePNG(b, path);
         }
     }
-    for (sc = 0; sc < 3; sc++) { /* the box's faces are flat: the light by pixel is the corners'; and the blink is seen */
-        static const int OF[3][2] = {{SC_LIT, SC_SCENE}, {SC_SKINLIT, SC_SKIN}, {SC_BLINK, SC_SKIN}};
+    for (sc = 0; sc < 7; sc++) { /* the box's faces are flat: the light by pixel is the corners'; a texture as a picture is as it was; and the blink and the bumps are seen */
+        static const int OF[7][2] = {{SC_LIT, SC_SCENE}, {SC_SKINLIT, SC_SKIN}, {SC_BLINK, SC_SKIN}, {SC_PAGE, SC_SCENE}, {SC_FLATMAP, SC_PLAIN}, {SC_BUMPS, SC_PLAIN}, {SC_RIGHT, SC_UP}};
         SDL_Surface *a = SDL_ConvertSurface(s_shot[0][OF[sc][0]], SDL_PIXELFORMAT_RGBA32), *b = SDL_ConvertSurface(s_shot[0][OF[sc][1]], SDL_PIXELFORMAT_RGBA32);
         int i, n = 0, ok;
 
         for (i = 0; i < a->h * a->pitch; i++) {
             n += SDL_abs(((Uint8 *)a->pixels)[i] - ((Uint8 *)b->pixels)[i]) > 10;
         }
-        ok = sc == 2 ? n > 2000 : n < 200;
+        ok = sc == 2 || sc > 4 ? n > 2000 : n < (sc == 3 ? 12000 : 200); /* (where a pane's half clear texels begin may be a pixel apart) */
         printf("%s %s against %s: %d\n", ok ? "ok  " : "FAIL", NAMES[OF[sc][0]], NAMES[OF[sc][1]], n);
         bad += !ok;
+    }
+    for (sc = 0; sc < 2; sc++) { /* a point of the box's front, lit blue from its right and green from above: leant to either it has more of that one */
+        int c = sc == 0 ? 2 : 1, was, now;
+        SDL_Surface *a = SDL_ConvertSurface(s_shot[0][SC_PLAIN], SDL_PIXELFORMAT_RGBA32), *b = SDL_ConvertSurface(s_shot[0][sc == 0 ? SC_RIGHT : SC_UP], SDL_PIXELFORMAT_RGBA32);
+
+        was = ((Uint8 *)a->pixels)[a->h * 125 / 240 * a->pitch + a->w * 117 / 320 * 4 + c], now = ((Uint8 *)b->pixels)[b->h * 125 / 240 * b->pitch + b->w * 117 / 320 * 4 + c];
+        printf("%s %s: %d, and %d flat\n", now > was + 10 ? "ok  " : "FAIL", NAMES[sc == 0 ? SC_RIGHT : SC_UP], now, was);
+        bad += now <= was + 10;
     }
     for (sc = 0; sc < 4; sc++) {
         const float *j = s_jump[sc >> 1][sc & 1];

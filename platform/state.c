@@ -192,6 +192,16 @@ void state_frame(void) {
     int key = s_key;
 
     s_key = 0;
+#ifdef DW3_TESTFIGHT /* DW3_TEST_STATE=A,B: F5 and F9 at those frames */
+    {
+        static int at[2] = {-1, -1}, n;
+
+        if (n++ == 0 && getenv("DW3_TEST_STATE") != NULL) {
+            SDL_sscanf(getenv("DW3_TEST_STATE"), "%d,%d", &at[0], &at[1]);
+        }
+        key = n == at[0] ? SDLK_F5 : n == at[1] ? SDLK_F9 : key;
+    }
+#endif
     native_dcb_refresh();
     if (g_field_mode != 0 && (getMode() >> 8 == MODE_TITLE >> 8 || getMode() >> 8 == MODE_LANGUAGE >> 8)) {
         int title = MODE_TITLE;

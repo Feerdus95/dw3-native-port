@@ -68,13 +68,16 @@ static void levels(ScenePic *p, int map, int x0, int y0, int x1, int y1) {
 
 /* A picture of W x H without any map: what it had is let go, but not its place on the card */
 void scene_pic_size(ScenePic *p, int w, int h) {
-    int i, tex = (int)p->tex;
+    unsigned tex[SP_MAPS];
+    int i;
 
+    memcpy(tex, p->tex, sizeof tex);
     for (i = 0; i < SP_MAPS; i++) {
         free(p->px[i]);
     }
     memset(p, 0, sizeof *p);
-    p->tex = (unsigned)tex, p->w = w, p->h = h, p->stale = 1;
+    memcpy(p->tex, tex, sizeof tex);
+    p->w = w, p->h = h, p->stale = 1;
     for (p->levels = 1; SDL_min(w, h) >> p->levels >= LEAST; p->levels++) {
     }
 }
@@ -89,9 +92,16 @@ size_t scene_pic_bytes(const ScenePic *p) {
     return n;
 }
 
+uint8_t *scene_pic_room(ScenePic *p, int map) {
+    if (p->px[map] == NULL) {
+        p->px[map] = malloc(scene_pic_bytes(p));
+    }
+    return p->px[map];
+}
+
 /* One of its maps, W x H RGBA. 0: no memory */
 int scene_pic_set(ScenePic *p, int map, const void *rgba) {
-    if (p->px[map] == NULL && (p->px[map] = malloc(scene_pic_bytes(p))) == NULL) {
+    if (scene_pic_room(p, map) == NULL) {
         return 0;
     }
     memcpy(p->px[map], rgba, (size_t)p->w * p->h * 4);

@@ -25,8 +25,8 @@ static const char *TAIL_MAIN =
     "out vec4 nrm;\n"
     "flat out int view;\n"
     "void main() {\n"
-    "    vec4 p, edge; float z; vec2 mv;\n"
-    "    scene(gl_VertexID, p, uv, col, z, t, lim, md, mv, edge, nrm, view);\n"
+    "    vec4 p, edge; float z; vec2 mv; vec3 at;\n"
+    "    scene(gl_VertexID, p, uv, col, z, t, lim, md, mv, edge, nrm, view, at);\n"
     "    tw = uvec4(0u); vw = z; deep = z > 0.0 ? 1u : 0u;\n"
     "    gl_Position = vec4(p.xy + jit * p.w, s_arg.y == 3 ? 0.0 : p.z * 2.0 - p.w, p.w);\n"
     "}\n";
@@ -35,11 +35,13 @@ static const char *TAIL_IMG =
     "out vec3 col;\n"
     "out float vz;\n"
     "out vec4 nrm;\n"
+    "out vec3 at;\n"
     "flat out vec4 edge;\n"
     "flat out int view;\n"
+    "flat out uint md;\n"
     "void main() {\n"
-    "    vec4 p; vec2 mv; uvec4 t, lim; uint md;\n"
-    "    scene(gl_VertexID, p, uv, col, vz, t, lim, md, mv, edge, nrm, view);\n"
+    "    vec4 p; vec2 mv; uvec4 t, lim;\n"
+    "    scene(gl_VertexID, p, uv, col, vz, t, lim, md, mv, edge, nrm, view, at);\n"
     "    gl_Position = vec4(p.xy + jit * p.w, p.z * 2.0 - p.w, p.w);\n"
     "}\n";
 
@@ -49,6 +51,7 @@ static const char *FS_HEAD =
     "#define SCENE\n"
     "uniform samplerBuffer rows;\n"
     "uniform vec2 s_look;\n"
+    "uniform ivec4 s_arg;\n"
     "const float grad = 1.0;\n" /* (no upscaler here makes a bigger picture out of several) */
     "#define ROWS(i) texelFetch(rows, i)\n";
 static const char *FS_IMG =
@@ -56,20 +59,25 @@ static const char *FS_IMG =
     "in vec3 col;\n"
     "in float vz;\n"
     "in vec4 nrm;\n"
+    "in vec3 at;\n"
     "flat in vec4 edge;\n"
     "flat in int view;\n"
-    "uniform sampler2D tex;\n"
+    "flat in uint md;\n"
+    "uniform sampler2D tex, relief, shine, glow;\n"
     "uniform vec4 fog;\n"
     "uniform vec2 fogz;\n"
     "uniform int smooth3d;\n"
     "out vec4 frag;\n"
     "#define TEXTURE(p) texture(tex, p)\n"
     "#define GRAD(p, dx, dy) textureGrad(tex, p, dx, dy)\n"
+    "#define RELIEF(p, dx, dy) textureGrad(relief, p, dx, dy)\n"
+    "#define SHINE(p, dx, dy) textureGrad(shine, p, dx, dy)\n"
+    "#define GLOW(p, dx, dy) textureGrad(glow, p, dx, dy)\n"
     "#define LOAD(p) texelFetch(tex, ivec2(p), 0)\n"
     "#define SIZE vec2(textureSize(tex, 0))\n";
 static const char *FS_IMG_MAIN =
     "void main() {\n"
-    "    vec4 c = image(uv, col, edge, nrm, view);\n"
+    "    vec4 c = image(uv, col, edge, nrm, view, at, md);\n"
     "    if (c.a == 0.0) discard;\n"
     "    if (fog.a > 0.0) c.rgb = mix(c.rgb, fog.rgb / 31.0, fog.a * smoothstep(fogz.x, fogz.y, vz));\n"
     "    frag = vec4(c.rgb, 1.0);\n"
@@ -83,7 +91,7 @@ static unsigned s_tables, s_serial;
 
 int gl_scene_ready(void) {
     static const GLenum FMT[B_N] = {GL_RGBA32UI, GL_RGBA32UI, GL_RGBA32F, GL_RG32UI};
-    static const char *NAME[B_N] = {"points", "polys", "rows", "list"};
+    static const char *NAME[B_N] = {"points", "polys", "rows", "list"}, *MAP[SP_MAPS] = {NULL, "relief", "shine", "glow"};
     const char *main_vs[5] = {HEAD, SCENE_COMMON, SCENE_BODY, TAIL_MAIN, ""}, *img_vs[5] = {HEAD, SCENE_COMMON, SCENE_BODY, TAIL_IMG, ""};
     const char *main_fs[5] = {FS_HEAD, SCENE_COMMON, SDL_strchr(MAIN_FS, '\n'), "", ""}, *img_fs[5] = {FS_HEAD, SCENE_COMMON, FS_IMG, SCENE_PIXEL, FS_IMG_MAIN};
     GLint most = 0;
@@ -121,6 +129,9 @@ int gl_scene_ready(void) {
         s_u[k].place = GL(glGetUniformLocation)(s_prog[k], "s_place"), s_u[k].back = GL(glGetUniformLocation)(s_prog[k], "s_back");
         s_u[k].look = GL(glGetUniformLocation)(s_prog[k], "s_look"), s_u[k].arg = GL(glGetUniformLocation)(s_prog[k], "s_arg");
         GL(glUniform1i)(GL(glGetUniformLocation)(s_prog[k], k == 0 ? "vram" : "tex"), 0);
+        for (i = 1; i < SP_MAPS; i++) {
+            GL(glUniform1i)(GL(glGetUniformLocation)(s_prog[k], MAP[i]), 3 + B_N + i - 1);
+        }
     }
     return 1;
 }
@@ -133,35 +144,43 @@ static void send(int b, const void *p, size_t bytes, GLenum use) {
 #define MAX_ANISOTROPY 0x84FE /* GL_TEXTURE_MAX_ANISOTROPY: of every card, but of OpenGL itself only from 4.6 */
 static int texture(const SceneDraw *d) {
     ScenePic *p = d->pic;
-    int l, r[4];
+    int l, r[4], k, all = p != NULL && p->stale;
 
     GL(glActiveTexture)(GL_TEXTURE0);
     if (p == NULL) {
         return gl_image_prepare(*d->img, d->tex);
     }
+    if (p->px[SP_COLOR] == NULL) {
+        return 0; /* its model left since the frame was made */
+    }
     if (!scene_pic_news(p, 0, r)) {
-        return p->tex != 0;
+        return p->tex[SP_COLOR] != 0;
     }
-    if (p->tex == 0) {
-        p->tex = gl_texture(GL_RGBA8, p->w, p->h, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR), p->stale = 1;
-        GL(glTexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
-        if (SDL_GL_ExtensionSupported("GL_EXT_texture_filter_anisotropic") || SDL_GL_ExtensionSupported("GL_ARB_texture_filter_anisotropic")) {
-            GL(glTexParameteri)(GL_TEXTURE_2D, MAX_ANISOTROPY, 8);
+    for (k = 0; k < SP_MAPS; k++) {
+        if (p->px[k] == NULL) {
+            continue;
         }
-    }
-    GL(glBindTexture)(GL_TEXTURE_2D, p->tex);
-    for (l = 0; l < p->levels && scene_pic_news(p, l, r); l++) {
-        int w = SDL_max(1, p->w >> l), h = SDL_max(1, p->h >> l);
+        if (p->tex[k] == 0) {
+            p->tex[k] = gl_texture(GL_RGBA8, p->w, p->h, GL_RGBA, GL_UNSIGNED_BYTE, GL_LINEAR), p->stale = all = 1;
+            GL(glTexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+            if (SDL_GL_ExtensionSupported("GL_EXT_texture_filter_anisotropic") || SDL_GL_ExtensionSupported("GL_ARB_texture_filter_anisotropic")) {
+                GL(glTexParameteri)(GL_TEXTURE_2D, MAX_ANISOTROPY, 8);
+            }
+        }
+        GL(glBindTexture)(GL_TEXTURE_2D, p->tex[k]);
+        for (l = 0; l < p->levels && scene_pic_news(p, l, r); l++) {
+            int w = SDL_max(1, p->w >> l), h = SDL_max(1, p->h >> l);
 
-        if (p->stale) {
-            GL(glTexImage2D)(GL_TEXTURE_2D, l, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, scene_pic_level(p, SP_COLOR, l));
-        } else {
-            GL(glPixelStorei)(GL_UNPACK_ROW_LENGTH, w);
-            GL(glTexSubImage2D)(GL_TEXTURE_2D, l, r[0], r[1], r[2], r[3], GL_RGBA, GL_UNSIGNED_BYTE, scene_pic_level(p, SP_COLOR, l) + ((size_t)r[1] * w + r[0]) * 4);
+            if (all) {
+                GL(glTexImage2D)(GL_TEXTURE_2D, l, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, scene_pic_level(p, k, l));
+            } else {
+                GL(glPixelStorei)(GL_UNPACK_ROW_LENGTH, w);
+                GL(glTexSubImage2D)(GL_TEXTURE_2D, l, r[0], r[1], r[2], r[3], GL_RGBA, GL_UNSIGNED_BYTE, scene_pic_level(p, k, l) + ((size_t)r[1] * w + r[0]) * 4);
+            }
         }
+        GL(glPixelStorei)(GL_UNPACK_ROW_LENGTH, 0);
+        GL(glTexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, p->levels - 1);
     }
-    GL(glPixelStorei)(GL_UNPACK_ROW_LENGTH, 0);
-    GL(glTexParameteri)(GL_TEXTURE_2D, GL_TEXTURE_MAX_LEVEL, p->levels - 1);
     scene_pic_sent(p);
     return 1;
 }
@@ -203,9 +222,16 @@ void gl_scene(const SceneData *data, const SceneDraw *d) {
         GL(glBindTexture)(GL_TEXTURE_BUFFER, s_tex[i]);
     }
     GL(glActiveTexture)(GL_TEXTURE0);
-    GL(glBindTexture)(GL_TEXTURE_2D, d->pic != NULL ? d->pic->tex : img ? *d->tex : GLS.vram_tex);
+    for (i = 1; d->pic != NULL && i < SP_MAPS; i++) {
+        if (d->pic->px[i] != NULL) {
+            GL(glActiveTexture)(GL_TEXTURE3 + B_N + (GLenum)i - 1);
+            GL(glBindTexture)(GL_TEXTURE_2D, d->pic->tex[i]);
+        }
+    }
+    GL(glActiveTexture)(GL_TEXTURE0);
+    GL(glBindTexture)(GL_TEXTURE_2D, d->pic != NULL ? d->pic->tex[SP_COLOR] : img ? *d->tex : GLS.vram_tex);
     GL(glUniform4f)(s_u[img].place, d->place[0], d->place[1], d->place[2], d->place[3]);
-    GL(glUniform4i)(s_u[img].arg, d->first, d->kind, d->dither, g_pixel_light ? 2 : 0);
+    GL(glUniform4i)(s_u[img].arg, d->first, d->kind, d->dither, scene_arg(d));
     GL(glUniform2f)(s_u[img].back, d->k, d->k); /* (no upscaler here takes the motion) */
     GL(glUniform2f)(s_u[img].look, !img ? 0.0f : d->pic == NULL ? 1.0f : d->pic->sharp ? 3.0f : 2.0f, SDL_max(0.4f, 1.0f / (float)s));
     GL(glUniform2f)(s_u[img].jit, GLS.jit_px[0] * jit / (float)(VRAM_W * s), GLS.jit_px[1] * jit / (float)(VRAM_H * s));

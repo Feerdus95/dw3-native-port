@@ -767,7 +767,12 @@ typedef struct NativeSceneMesh {
     int x, y;  /* where its textures are in VRAM */
     int color; /* Model.setColor's, -1 for none */
     int shadow, wire, stage, hires, layer; /* HIRES: its skin's atlas, -1 for none */
+    int pic;   /* the file of its model when a mod has a picture for it (platform/model_pics.c), or 0 */
 } NativeSceneMesh;
+unsigned native_model_print(unsigned h, const void *commands);
+int native_model_pic_open(int fid, unsigned print, int x, int y);
+void native_model_pic_close(int fid, int x, int y);
+void native_model_pic_face(int fid, int x, int y, int sx, int sy, int dx, int dy, int w, int h);
 int native_scene_start(void); /* a fight or a map begins: whether its models will be drawn so */
 int native_scene_on(void);
 void native_scene_new(const NativeSceneMesh *mesh); /* converted ahead of its first draw */
