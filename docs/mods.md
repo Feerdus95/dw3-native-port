@@ -13,6 +13,7 @@ it was. This page has a section for each folder, with an example that works as i
 | [`scripts/`](#scripts) | what a fighter does in each of its moves | at start | *Custom scripts* |
 | [`species/`](#species) | attribute, element and weaknesses | at start | `"enabled": false` |
 | [`equipment/`](#equipment) | weapons, armour and accessories | at start | `"enabled": false` |
+| [`battles.bin`](#battles) | the enemies of every battle | at start | take it out |
 | [`sprites/`](#sprites) | the characters of the field | as each appears | take it out; *Junior's skin* |
 | [`stages/`, `characters.json`](#stages-and-charactersjson) | the maps of the field and who is in them | as each map starts | take it out |
 | [`fightstages/`](#fight-stages) | plants, leaves and objects of the fight stages | as each fight starts | take it out |
@@ -309,6 +310,12 @@ An entry changes only what it names:
   `machine`, `dark`) for the last one. An accessory gives an effect or a bonus, and two with the same effect aren't worn together.
 
 The names and texts stay the disc's, and there are no new items: a save has room for the game's own. The folders are read in the order of their names, a later one's over an earlier one's. An entry with a mistake is left out alone.
+
+## Battles
+
+`data/mods/battles.bin` says who is in each of the game's 335 battles, with their level, HP, MP and strength. It is what the battle builder's page
+exports ("Export .bin"), and it isn't written by hand. One made for v3.0.1 works as it is: its special `dw2003.fill` isn't needed any more, and the
+game's own goes back with the update. A file that is cut short or names an enemy that can't be is left out whole. The randomizer, when it is on, draws over it.
 
 ## Sprites
 

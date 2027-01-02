@@ -45,6 +45,8 @@
   - the item shop's preview counts the bonus of a complete equipment set, so it says what the status screen will.
   - the field's camera slides to its spot. It jumped the rest as soon as it arrived across or down.
   - the battle camera's moves last what they were given (300 ticks were 316).
+- **Added**: `data/mods/battles.bin`, the enemies of every battle from the battle builder's page, is read by the game itself. The one made for
+  v3.0.1 works as it is, without its special `dw2003.fill`. Without the file the battles are the game's own
 - **Added**: equipment mods. `data/mods/equipment/<folder>/equipment.json` changes what weapons, armour and accessories do, their
   numbers, prices and who wears them, and `dw2003.exe --dump-equipment` writes your disc's to start from (README)
 - **Changed**: limits of the PlayStation raised, for mods: 64 characters on a map (15; more crashed the game), 256 tasks (100),

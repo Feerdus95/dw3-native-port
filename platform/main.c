@@ -239,6 +239,7 @@ static int check_mods_cli(void) {
     bad += native_sprites_check();
     bad += native_stages_check();
     bad += native_props_check();
+    bad += native_battles_load(1);
     bad += native_loose_check();
     printf("%d rejected in all\n", bad);
     fflush(stdout);
@@ -317,6 +318,7 @@ int main(int argc, char **argv) {
         native_equipment_dump();
         return 0;
     }
+    native_battles_load(0); /* data/mods/battles.bin, before the randomizer's draws */
     native_mods_load(); /* data/mods/digimon/<name>/digimon.json, before the tables take them */
     if (argc == 2 && SDL_strcmp(argv[1], "--check-mods") == 0) {
         return check_mods_cli();

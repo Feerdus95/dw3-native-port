@@ -7,7 +7,7 @@
 #define DISC_FILES 2382
 
 int native_loose_check(void) {
-    static const char *const KNOWN[] = {"digimon", "models", "effects", "scripts", "sounds", "species", "equipment", "sprites", "stages", "fightstages", "characters.json"};
+    static const char *const KNOWN[] = {"digimon", "models", "effects", "scripts", "sounds", "species", "equipment", "sprites", "stages", "fightstages", "characters.json", "battles.bin"};
     char dir[1100], path[1200], *end;
     char **names;
     int n = 0, i, k, bad = 0, own = 0, over = 0;

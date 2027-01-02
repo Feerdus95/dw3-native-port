@@ -310,6 +310,7 @@ int native_stages_check(void);  /* data/mods/stages and characters.json (stagemo
 int native_sprites_check(void);
 int native_loose_check(void);   /* data/mods/NNNN.bin, and what isn't a mod's (mods_check.c) */
 int native_scripts_check(void); /* --check-mods: lists the script files, returns how many are rejected */
+int native_battles_load(int tell); /* data/mods/battles.bin into the game's encounters (battles.c); TELL as below. 1: rejected */
 int native_equipment_load(int tell); /* data/mods/equipment into the game's items (equipment.c); with TELL listed for --check-mods. How many are rejected */
 void native_equipment_dump(void); /* --dump-equipment */
 int native_species_check(void); /* --check-mods: lists data/mods/species, returns how many folders and entries are rejected (ui_digimon.c) */
