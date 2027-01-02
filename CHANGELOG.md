@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v3.1.1
+
 - **Changed**: with Enemy tactics on, Galacticmon's last form no longer repeats the technique it copied whatever it does. Each turn it takes that one or
   its own attack, which has no element, by the damage and the effect each would have now, and both hit at least 1 time in 4, as enemies'
   physical attacks do. Its stats, its counter and what it copies are the same, and so is the fight with the option off. Netska's idea
