@@ -88,6 +88,8 @@ void native_elements_hold(int restore);
 #define NATIVE_LOOK(e) (NATIVE_ELEMENT_NEW(e) ? native_elements_look(e) : (e))
 extern int g_effect_recipes; /* the impacts drawn as they play (platform/fxrecipe.c) */
 extern int g_enemy_ai; /* enemy_ai = 1: the enemies pick the action worth the most now (mods.c; battle/battle_mode/enemy_turn.c) */
+#define NATIVE_LAST_COPY 440 /* the last enemy's attack: the technique it copied (WFIGHTMN_bringLastEnemy) */
+#define NATIVE_LAST_OWN 443  /* and what that is made from: its attack when it copied none */
 extern int g_gym_roulette; /* the gym's roulette: 1 shows the game's roll, 2 decides by where it is stopped (menus/gym/result.c) */
 void native_gym_roulette_play(void); /* actor.c's: a try begins... */
 int native_gym_roulette_holds(void); /* ...whether it still waits for the roulette... */

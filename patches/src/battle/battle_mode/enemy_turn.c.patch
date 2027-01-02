@@ -1,6 +1,6 @@
---- a/src/battle/battle_mode/enemy_turn.c	2027-01-01 15:09:25.948462600 -0300
-+++ b/src/battle/battle_mode/enemy_turn.c	2027-01-01 15:09:22.538176000 -0300
-@@ -3,6 +3,248 @@
+--- a/src/battle/battle_mode/enemy_turn.c
++++ b/src/battle/battle_mode/enemy_turn.c
+@@ -3,6 +3,278 @@
  
  #include "battle/battle_mode.h"
  
@@ -184,6 +184,36 @@
 +                                                                 (action->condition == 18 && action->conditionArg > 1)));
 +}
 +
++/* The last battle's third enemy, which only ever repeats the technique it copied (COPY, 440: WFIGHTMN_bringLastEnemy): that one or the
++   attack it has when it copied none (443: the same power, no element or effect), by what each is worth now and drawn as below */
++s32 FIGHTSTG_nativeLastAttack(s32 copy) {
++    BattleState *state = &FIGHTSTG_battle.state;
++    BattleFighter *enemy = &state->fighters[1][state->active[1]];
++    BattleFighter *partner = &state->fighters[0][state->active[0]];
++    s32 ids[2] = { copy, NATIVE_LAST_OWN };
++    s32 worth[2];
++    s32 best;
++    s32 i;
++
++    if (!g_enemy_ai || copy != NATIVE_LAST_COPY || state->tech == 0) {
++        return copy;
++    }
++    FIGHTSTG_nativeEstimate = 1;
++    for (i = 0; i < 2; i++) {
++        worth[i] = hitWorth(ids[i], enemy, partner);
++    }
++    FIGHTSTG_nativeEstimate = 0;
++    best = worth[0] > worth[1] ? worth[0] : worth[1];
++    if (best <= 0) {
++        return copy;
++    }
++    for (i = 0; i < 2; i++) {
++        worth[i] = worth[i] * 10 / best;
++        worth[i] = worth[i] >= 6 ? worth[i] * worth[i] : 0;
++    }
++    return worth[1] == 0 ? copy : worth[0] == 0 ? NATIVE_LAST_OWN : RANDOM.next() % (worth[0] + worth[1]) < worth[0] ? copy : NATIVE_LAST_OWN;
++}
++
 +/* The action (EnemyTurn.target) for the enemy whose rules reached ROW: theirs, or one of those worth at least 6 tenths of the best, the
 +   likelier the more it is worth. A technique has to be worth more than the plain attack by what it takes of the MP */
 +s32 FIGHTSTG_nativePickAction(s32 row) {
@@ -249,7 +279,7 @@
  /* The enemy that the enemy's turn (FIGHTSTG_updateEnemyTurn) switches to:
     task->target's, or one of the others at random (not the active one), -1
     for none */
-@@ -227,7 +469,17 @@
+@@ -227,7 +499,17 @@
                      break;
                  }
              }

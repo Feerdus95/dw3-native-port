@@ -1,5 +1,5 @@
---- a/src/battle/battle_mode/rolls.c	2027-01-01 15:02:54.808171800 -0300
-+++ b/src/battle/battle_mode/rolls.c	2027-01-01 15:02:51.811697100 -0300
+--- a/src/battle/battle_mode/rolls.c
++++ b/src/battle/battle_mode/rolls.c
 @@ -3,6 +3,36 @@
  
  #include "battle/battle_mode.h"
@@ -146,11 +146,15 @@
  }
  
  /* Whether a magic hit lands: the technique's accuracy with the wisdom and
-@@ -186,7 +270,16 @@
+@@ -186,7 +270,20 @@
      diff = atk->stats[BATTLE_STAT_WISDOM] - def->stats[BATTLE_STAT_WISDOM];
      level = atk->level - def->level;
      chance = entry->accuracy + entry->accuracy * (diff / 8 + level) / 128;
 +#ifdef NATIVE
++    if (g_enemy_ai && side != 0 && chance < 0x20 && FIGHTSTG_battle.state.kind == BATTLE_KIND_FINAL_LAST &&
++        (id == NATIVE_LAST_COPY || id == NATIVE_LAST_OWN)) {
++        chance = 0x20; /* the last enemy's attack hits at least 1 in 4, as an enemy's physical ones do */
++    }
 +    if (FIGHTSTG_nativeEstimate) {
 +        return chance;
 +    }
@@ -163,7 +167,7 @@
  }
  
  /* The poison a hit inflicts, or 0: the technique's or the accessory's chance
-@@ -221,13 +314,27 @@
+@@ -221,13 +318,27 @@
          base = entry->effectChance + atk->stats[BATTLE_STAT_WISDOM] / 8;
      }
      chance = base - (def->resist[RESIST_POISON] + def->resist[1] + def->stats[BATTLE_STAT_WISDOM] / 2) / 8;
@@ -191,7 +195,7 @@
          return result;
      }
      return 0;
-@@ -262,13 +369,27 @@
+@@ -262,13 +373,27 @@
          base = entry->effectChance + atk->stats[BATTLE_STAT_WISDOM] / 8;
      }
      chance = base - (def->resist[resist] + def->resist[element] + def->stats[BATTLE_STAT_WISDOM] / 2) / 8;
@@ -219,7 +223,7 @@
  }
  
  /* Whether a hit paralyzes, like rollPoison (BATTLE_BLOCK_PARALYSIS keeps the
-@@ -305,13 +426,27 @@
+@@ -305,13 +430,27 @@
      def = &FIGHTSTG_battleFuncs.stats[1];
      entry = &TECHS[id - 1];
      chance = entry->effectChance + atk->stats[BATTLE_STAT_WISDOM] / 8 - (def->resist[RESIST_SLEEP] + def->resist[2] + def->stats[BATTLE_STAT_WISDOM] / 2) / 8;
@@ -247,7 +251,7 @@
  }
  
  /* Whether a hit knocks the target out, like rollPoison
-@@ -330,9 +465,16 @@
+@@ -330,9 +469,16 @@
      s32 chance;
      s32 power;
      s32 roll;
@@ -264,7 +268,7 @@
              return 0;
          }
          if (FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]].item <= 0) {
-@@ -354,10 +496,24 @@
+@@ -354,10 +500,24 @@
          }
          power = (entry->effectChance + atk->stealBonus) * 100 / 64;
          chance = FIGHTSTG_battleTableFunc(FIGHTSTG_battle.state.fighters[1][FIGHTSTG_battle.state.active[1]].id)->itemChance * ratio * power / 10000;
@@ -290,7 +294,7 @@
      }
      return 0;
  }
-@@ -391,6 +547,11 @@
+@@ -391,6 +551,11 @@
      TechData *entry = &TECHS[id - 1];
      s32 chance = entry->effectChance;
  
@@ -302,7 +306,7 @@
      return (RANDOM.next() & 0x7F) < chance;
  }
  
-@@ -483,6 +644,9 @@
+@@ -483,6 +648,9 @@
              chance += (atk->stats[BATTLE_STAT_SPEED] - def->stats[BATTLE_STAT_SPEED]) / 10;
          }
          chance += atk->runAwayBonus;
@@ -312,7 +316,7 @@
      } else {
  #if VERSION_EU || VERSION_JP
          if (atk->flags & FIGHTER_ASLEEP) {
-@@ -551,7 +715,11 @@
+@@ -551,7 +719,11 @@
      stats = &FIGHTSTG_battleFuncs.stats[1];
      other = side != 0;
      chance = FIGHTSTG_battle.state.fighters[other][FIGHTSTG_battle.state.active[other]].confusion - (stats->resist[RESIST_CONFUSION] + stats->resist[3]) / 8;
@@ -324,7 +328,7 @@
  }
  
  /* FIGHTSTG_battleFuncs.testParalysis: whether side's paralysis costs it the
-@@ -578,5 +746,9 @@
+@@ -578,5 +750,9 @@
      if (chance < 0x20) {
          chance = 0x20;
      }

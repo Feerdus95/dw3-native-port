@@ -7,6 +7,7 @@ int printf(const char *fmt, ...);
 int fflush(void *);
 void _exit(int);
 s32 FIGHTSTG_nativePickAction(s32 row);
+s32 FIGHTSTG_nativeLastAttack(s32 copy);
 extern s32 FIGHTSTG_nativeEstimate;
 
 static BattleTableEntry entry;
@@ -14,7 +15,7 @@ static DigimonData digimon[2];
 static PartnerStats stats;
 static TechData techs[443];
 enum { HIT = 1, STRONG, POISON }; /* made up techniques; the others are by the game's numbers (tech_action.c) */
-static s32 draws, failed;
+static s32 draws, failed, fire = 100, wisdom = 200; /* the partner's */
 static BattleFighter *enemy = &FIGHTSTG_battle.state.fighters[1][0], *partner = &FIGHTSTG_battle.state.fighters[0][0];
 
 static s32 next(void) { return draws++ * 7 & 0xFFF; }
@@ -29,6 +30,8 @@ static void totals(s32 i, PartnerTotals *out) {
     for (i = 0; i < 12; i++) {
         *(i < 5 ? &out->fields.battle[i] : &out->fields.resist[i - 5]) = i < 5 ? 200 : 100;
     }
+    out->fields.battle[BATTLE_STAT_WISDOM] = wisdom;
+    out->fields.resist[0] = fire;
 }
 
 static void check(const char *what, s32 good) {
@@ -44,6 +47,16 @@ static s32 picks(s32 row, s32 target) {
 
     for (i = 0; i < 200; i++) {
         n += FIGHTSTG_nativePickAction(row) == target;
+    }
+    return n;
+}
+
+/* how many of 200 turns of the last enemy are the technique it copied */
+static s32 copies(void) {
+    s32 i, n = 0;
+
+    for (i = 0; i < 200; i++) {
+        n += FIGHTSTG_nativeLastAttack(NATIVE_LAST_COPY) == NATIVE_LAST_COPY;
     }
     return n;
 }
@@ -164,6 +177,35 @@ __attribute__((constructor)) static void run(void) {
             }
         }
     }
+    second(hit); /* the last enemy: the fire it copied, or its own attack */
+    FIGHTSTG_battle.state.kind = BATTLE_KIND_FINAL_LAST, FIGHTSTG_battle.state.tech = STRONG;
+    techs[NATIVE_LAST_OWN - 1] = techs[HIT - 1];
+    techs[NATIVE_LAST_OWN - 1].icon = TECH_MAGIC, techs[NATIVE_LAST_OWN - 1].accuracy = 127;
+    techs[NATIVE_LAST_COPY - 1] = techs[NATIVE_LAST_OWN - 1];
+    techs[NATIVE_LAST_COPY - 1].element = ELEMENT_FIRST;
+    partner->hp = partner->maxHp = 9999;
+    fire = 999;
+    check("the last enemy: not what does nothing", copies() == 0);
+    fire = 20;
+    check("the last enemy: what the partner is weak to", copies() == 200);
+    fire = 100;
+    k = copies();
+    check("the last enemy: both when they are as good", k > 50 && k < 150);
+    techs[NATIVE_LAST_COPY - 1].effect = TECH_EFFECT_SLEEP, techs[NATIVE_LAST_COPY - 1].effectChance = techs[NATIVE_LAST_COPY - 1].effectPower = 127;
+    i = copies();
+    partner->flags = FIGHTER_ASLEEP;
+    check("the last enemy: sleep for one awake", i > k && copies() < i);
+    partner->flags = 0, fire = 999;
+    FIGHTSTG_battle.state.tech = 0;
+    check("the last enemy: it copied none", copies() == 200);
+    FIGHTSTG_battle.state.tech = STRONG, wisdom = 3000;
+    FIGHTSTG_nativeEstimate = 1;
+    check("the last enemy hits 1 in 4 at least", FIGHTSTG_rollMagicHit(SIDE_ENEMY, NATIVE_LAST_COPY) == 0x20 && FIGHTSTG_rollMagicHit(SIDE_ENEMY, NATIVE_LAST_OWN) == 0x20);
+    check("and no other technique", FIGHTSTG_rollMagicHit(SIDE_ENEMY, STRONG) < 0x20);
+    g_enemy_ai = 0;
+    check("off: no least", FIGHTSTG_rollMagicHit(SIDE_ENEMY, NATIVE_LAST_COPY) < 0x20);
+    FIGHTSTG_nativeEstimate = 0, k = draws;
+    check("off: the copy, and no random number", copies() == 200 && draws == k);
     check("the rolls are the game's again", FIGHTSTG_nativeEstimate == 0);
     printf(failed ? "%d failed\n" : "enemy_ai: all passed\n", (int)failed);
     fflush(0);

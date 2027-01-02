@@ -1,6 +1,32 @@
 --- a/src/battle/battle_mode/enemy_attack.c
 +++ b/src/battle/battle_mode/enemy_attack.c
-@@ -32,6 +32,16 @@
+@@ -2,6 +2,10 @@
+ 
+ #include "battle/battle_mode.h"
+ 
++#ifdef NATIVE
++s32 FIGHTSTG_nativeLastAttack(s32 copy); /* enemy_turn.c */
++#endif
++
+ /* Queues the enemy's next turn and says the technique it uses (the weakened
+    enemy's own one, or ends the attack while its weakness lasts), noting
+    whether the player's fighter was asleep. */
+@@ -23,15 +27,31 @@
+     } else {
+         children[0].message = FIGHTSTG_createMessage();
+         task->lines[0] = 0x10;
++#ifdef NATIVE
++        task->tech = FIGHTSTG_nativeLastAttack(entry->techs[0]); /* enemy_ai */
++        task->lines[1] = FIGHTSTG_battle.state.tech != 0 && task->tech == entry->techs[0] ? FIGHTSTG_battle.state.tech : task->tech;
++        children[0].message->show(children[0].message, 3, task->lines);
++#else
+         task->lines[1] = FIGHTSTG_battle.state.tech != 0 ? FIGHTSTG_battle.state.tech : entry->techs[0];
+         children[0].message->show(children[0].message, 3, task->lines);
+         task->tech = entry->techs[0];
++#endif
+     }
+     if (ACTIVE_FIGHTER(0)->flags & FIGHTER_ASLEEP) {
+         task->asleep = 1;
      }
  }
  
@@ -17,7 +43,7 @@
  /* Shows the technique's damage and takes it from the player's active
     fighter's HP (the European version's instant knockout takes it all). */
  static inline void damagePlayer(EnemyAttack *task, BattleChild *children) {
-@@ -133,6 +143,9 @@
+@@ -133,6 +153,9 @@
              if (children[0].task == NULL) {
                  FIGHTSTG_action.start(0x10, task->tech);
                  children[0].script = WFIGHTMN_startTech(0x10, task->tech);
@@ -27,7 +53,7 @@
                  if (task->resetIdleMotion != 0) {
                      WFIGHTMN_setIdleMotion(SIDE_ENEMY, 0);
                      task->resetIdleMotion = 0;
-@@ -210,6 +223,9 @@
+@@ -210,6 +233,9 @@
              case 1:
                  FIGHTSTG_action.start(0x10, entry->techs[1]);
                  children[0].script = WFIGHTMN_startTech(0x10, entry->techs[1]);

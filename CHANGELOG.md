@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Changed**: with Enemy tactics on, Galacticmon's last form no longer repeats the technique it copied whatever it does. Each turn it takes that one or
+  its own attack, which has no element, by the damage and the effect each would have now, and both hit at least 1 time in 4, as enemies'
+  physical attacks do. Its stats, its counter and what it copies are the same, and so is the fight with the option off. Netska's idea
 - **Fixed**: the game could close when a field technique (Ice Field and the like) changed a fight's stage again right as the previous change was
   ending. The original has this error too; fast forward made it much likelier
 
