@@ -106,8 +106,9 @@ void gfx_depth_clear(void) {
 }
 
 void gfx_refresh(int x, int y, int w, int h) {
-    tween_rec_refresh(x, y, w, h);
-    s_gfx->refresh(x, y, w, h);
+    if (!tween_rec_refresh(x, y, w, h)) {
+        s_gfx->refresh(x, y, w, h);
+    }
 }
 
 void gfx_copy(int sx, int sy, int w, int h, int dx, int dy) {

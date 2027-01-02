@@ -30,6 +30,6 @@ void tween_rec_depth_clear(void);
 void tween_rec_depth_save(void);
 void tween_rec_depth_models(void);
 void tween_rec_copy(int sx, int sy, int w, int h, float dx, int dy, float dw);
-void tween_rec_refresh(int x, int y, int w, int h);
+int tween_rec_refresh(int x, int y, int w, int h); /* 1: held, not to the card yet */
 
 #endif

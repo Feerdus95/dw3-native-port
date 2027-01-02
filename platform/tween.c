@@ -303,11 +303,26 @@ void tween_rec_depth_clear(void) { mark(T_DCLEAR); }
 void tween_rec_depth_save(void) { mark(T_DSAVE); }
 void tween_rec_depth_models(void) { mark(T_DMODELS); }
 
+/* What the game loaded after B was drawn is for its next picture: held from the card until the tick ends, so that the
+   pictures between sample the textures B had */
+static PSX_RECT s_held[64];
+static int s_nheld;
+
+static void release_held(void) {
+    int i;
+
+    for (i = 0; i < s_nheld; i++) {
+        gfx_now()->refresh(s_held[i].x, s_held[i].y, s_held[i].w, s_held[i].h);
+    }
+    s_nheld = 0;
+}
+
 /* A copy within VRAM (a menu's highlight): drawn again when it goes to the screen. One from the picture shown (a trail) can't
    be, as the pictures between are drawn over it: B alone then */
 void tween_rec_copy(int sx, int sy, int w, int h, float dx, int dy, float dw) {
     Cmd *c;
 
+    release_held(); /* it copies on the card */
     if (s_rec) {
         if ((c = cmd(T_COPY, (int)dx, dy, (int)(dx + dw) - 1, dy + h - 1)) != NULL) {
             c->c[0] = sx, c->c[1] = sy, c->c[2] = w, c->c[3] = h, c->c[4] = dy, c->at[0] = dx, c->at[1] = dw;
@@ -320,11 +335,25 @@ void tween_rec_copy(int sx, int sy, int w, int h, float dx, int dy, float dw) {
     }
 }
 
-/* The CPU wrote VRAM: when over B's picture, B as it is (its textures may change: picture() draws with those B had) */
-void tween_rec_refresh(int x, int y, int w, int h) {
+/* The CPU wrote VRAM: when over B's picture, B as it is. 1: held, the card gets it later */
+int tween_rec_refresh(int x, int y, int w, int h) {
+    PSX_RECT *r;
+
     if ((s_rec || s_ready) && meets(&s_b->area, x, y, x + w - 1, y + h - 1)) {
         s_b->ok = 0, s_ready = 0;
+        return 0;
     }
+    if (!s_ready || meets(&s_a->area, x, y, x + w - 1, y + h - 1)) {
+        return 0;
+    }
+    if (s_nheld == SDL_arraysize(s_held)) { /* more than a tick's loads: no more pictures between */
+        s_ready = 0;
+        release_held();
+        return 0;
+    }
+    r = &s_held[s_nheld++];
+    r->x = (short)x, r->y = (short)y, r->w = (short)w, r->h = (short)h;
+    return 1;
 }
 
 /* A texture or a table of instances let go: what draws it can't be drawn again */
@@ -343,6 +372,7 @@ void tween_gone(const unsigned *tex, unsigned buf) {
 }
 
 void tween_reset(void) {
+    release_held();
     s_ready = s_rec = 0;
     s_a->ok = s_b->ok = 0;
     s_mean = 0;
@@ -1088,6 +1118,7 @@ void tween_vsync(uint64_t from, uint64_t until, int plain, int late) {
     s_left = !late ? SDL_MAX_SINT32 : !skipped;
     s_from = from, s_until = until;
     s_ready = s_drawn = 0; /* (a tick that draws nothing shows the last picture) */
+    release_held();
     if (s_on != (g_display_fps != 0 && !plain && !s_dead)) {
         s_on = !s_on;
         s_nnext = 0;

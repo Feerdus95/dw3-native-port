@@ -7,6 +7,7 @@
   physical attacks do. Its stats, its counter and what it copies are the same, and so is the fight with the option off. Netska's idea
 - **Fixed**: the game could close when a field technique (Ice Field and the like) changed a fight's stage again right as the previous change was
   ending. The original has this error too; fast forward made it much likelier
+- **Fixed**: with Frames per second above Original, a field character could flicker, drawn for a moment with another image
 
 ## v3.1.0
 
