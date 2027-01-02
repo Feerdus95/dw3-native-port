@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v3.1.0
+
 - **Changed**: the 3D models of fights and of the field are placed, lit and drawn by the graphics card (`gpu_models`, Models by the
   graphics card under Graphics; 0 is the drawing as up to v3.0). The processor's work for a fight's frame is about a quarter of what it
   was, flames and other effects right by the camera no longer come out with holes, and a flash against a body is cut by pixels instead of by
