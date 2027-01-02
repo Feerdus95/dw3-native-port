@@ -17,3 +17,16 @@
      switch (task->state) {
      case TASK_INIT:
      default:
+@@ -167,6 +177,12 @@
+             task->nextSubstate(task);
+             /* fallthrough */
+         case 1:
++#ifdef NATIVE
++            if (children[0] == NULL) { /* another change came between the old stage's end and the new one's model: nothing to fade out */
++                task->setState(task, TASK_RUN);
++                break;
++            }
++#endif
+             advanceStageFade(task);
+             FIGHTSTG_fadeStage(task, children);
+             if (task->fade == 0x1000) {

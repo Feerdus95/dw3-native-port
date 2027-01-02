@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- **Fixed**: the game could close when a field technique (Ice Field and the like) changed a fight's stage again right as the previous change was
+  ending. The original has this error too; fast forward made it much likelier
+
 ## v3.1.0
 
 - **Changed**: the 3D models of fights and of the field are placed, lit and drawn by the graphics card (`gpu_models`, Models by the
